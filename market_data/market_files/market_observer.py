@@ -1,4 +1,5 @@
 import asyncio
+import math
 import time
 
 from market_data.market_files.market_state import MarketState, build_market_state
@@ -66,11 +67,20 @@ def record_market_state(buffer, state: MarketState) -> None:
     if buffer["symbol"] != state.symbol:
         raise ValueError(f"Buffer for {buffer['symbol']} cannot record {state.symbol}")
 
+    # Reject the entire sample before changing any buffer or window boundary.
+    bid, ask = state.best_bid, state.best_ask
+    if (
+        bid is None or ask is None
+        or not math.isfinite(bid) or not math.isfinite(ask)
+        or bid <= 0 or ask <= 0 or ask < bid
+    ):
+        return
+
     timestamp_seconds = state.local_timestamp_ms / 1000.0
 
-    mid = (state.best_bid + state.best_ask) / 2
-
-    spread_bps = (state.best_ask - state.best_bid) * 10000 / mid
+    # Avoid intermediate overflow for large, otherwise valid finite prices.
+    mid = bid + (ask - bid) / 2
+    spread_bps = ((ask - bid) / mid) * 10000
 
     if buffer["window_start"] is None:
         buffer["window_start"] = timestamp_seconds

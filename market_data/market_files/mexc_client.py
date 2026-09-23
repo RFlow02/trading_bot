@@ -41,7 +41,19 @@ async def depth_loop(exchange, symbol, raw_state):
 
         depth_received_ms = int(time.time() * 1000)
 
-        bid_depth, ask_depth = calculate_depth(order_book)
+        depth = calculate_depth(order_book)
+        if depth is None:
+            # A new incomplete book invalidates the previous depth immediately.
+            # Keep the task alive; the next complete book restores readiness.
+            raw_state.update(
+                bid_depth=None,
+                ask_depth=None,
+                depth_timestamp_ms=None,
+                depth_received_ms=None,
+            )
+            continue
+
+        bid_depth, ask_depth = depth
 
         raw_state.update(
             bid_depth=bid_depth,
@@ -53,7 +65,11 @@ async def depth_loop(exchange, symbol, raw_state):
 
 def calculate_depth(
     order_book, distance_percentage: float = 0.5
-) -> tuple[float, float]:
+) -> tuple[float, float] | None:
+    """Return quote-notional depth, or None when either book side is empty."""
+    if not order_book["bids"] or not order_book["asks"]:
+        return None
+
     best_bid = order_book["bids"][0][0]
     best_ask = order_book["asks"][0][0]
 
