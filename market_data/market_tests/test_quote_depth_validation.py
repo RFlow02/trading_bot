@@ -57,6 +57,23 @@ class QuoteValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             observer.record_market_state(observer.create_observation_buffer("OTHER"), state())
 
+    def test_backward_timestamp_is_ignored_and_recovery_continues(self):
+        buffer = observer.create_observation_buffer("TEST/USDT")
+
+        observer.record_market_state(buffer, state(timestamp=2000))
+        before = deepcopy(buffer)
+
+        observer.record_market_state(buffer, state(timestamp=1000))
+        self.assertEqual(buffer, before)
+
+        observer.record_market_state(buffer, state(timestamp=3000))
+
+        self.assertEqual(buffer["window_end"], 3.0)
+        self.assertEqual(len(buffer["mid_samples"]), 2)
+
+
+
+
 
 class DepthValidationTests(unittest.TestCase):
     def test_incomplete_books_return_unavailable_without_mutation(self):
