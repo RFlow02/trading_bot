@@ -1,0 +1,451 @@
+import asyncio
+import time
+
+from market_data.market_files.market_state import MarketState, build_market_state
+
+from market_data.market_files.mexc_client import (
+    start_market_streams,
+    stop_market_streams,
+    get_stream_failure,
+    is_state_ready,
+    is_state_fresh,
+)
+
+from pair_selection.selector_files.pair_metrics_updated import (
+    fixed_horizon_returns,
+    rolling_volatility,
+    markout_curve,
+    markout_profile,
+)
+
+from pair_selection.selector_files.pair_selector import build_pair_profile
+
+
+def create_observation_buffer(symbol: str):
+    """Create per-observation samples; fill proxies are not executed orders."""
+    return {
+        "symbol": symbol,
+        "window_start": None,
+        "window_end": None,
+        "spread_samples": [],
+        "bid_depth_samples": [],
+        "ask_depth_samples": [],
+        "mid_samples": [],
+        "fill_proxy_samples": [],
+    }
+
+
+def consume_trade_events(buffer, trade_events) -> None:
+    """Drain events once, using local receive time and the opposite maker side."""
+    while trade_events:
+        received_ms, exchange_timestamp_ms, taker_side, amount, price = (
+            trade_events.popleft()
+        )
+
+        if taker_side == "sell":
+            maker_side = "BID"
+
+        elif taker_side == "buy":
+            maker_side = "ASK"
+
+        else:
+            continue
+
+        fill_proxy = {
+            "fill_time": received_ms / 1000.0,
+            "fill_price": price,
+            "side": maker_side,
+            "amount": amount,
+            "exchange_timestamp_ms": exchange_timestamp_ms,
+        }
+
+        buffer["fill_proxy_samples"].append(fill_proxy)
+
+
+def record_market_state(buffer, state: MarketState) -> None:
+    if buffer["symbol"] != state.symbol:
+        raise ValueError(f"Buffer for {buffer['symbol']} cannot record {state.symbol}")
+
+    timestamp_seconds = state.local_timestamp_ms / 1000.0
+
+    mid = (state.best_bid + state.best_ask) / 2
+
+    spread_bps = (state.best_ask - state.best_bid) * 10000 / mid
+
+    if buffer["window_start"] is None:
+        buffer["window_start"] = timestamp_seconds
+
+    buffer["window_end"] = timestamp_seconds
+
+    buffer["spread_samples"].append((timestamp_seconds, spread_bps))
+
+    buffer["bid_depth_samples"].append((timestamp_seconds, state.bid_depth))
+
+    buffer["ask_depth_samples"].append((timestamp_seconds, state.ask_depth))
+
+    buffer["mid_samples"].append((timestamp_seconds, mid))
+
+
+def build_markout_samples(fill_proxy_samples, mid_samples, horizons, max_lag_seconds):
+    markout_samples = {
+        "BID": {horizon: [] for horizon in horizons},
+        "ASK": {horizon: [] for horizon in horizons},
+    }
+
+    for fill_proxy in fill_proxy_samples:
+        side = fill_proxy["side"]
+
+        curve = markout_curve(
+            fill_time=fill_proxy["fill_time"],
+            fill_price=fill_proxy["fill_price"],
+            side=side,
+            mid_samples=mid_samples,
+            horizon_seconds=horizons,
+            max_lag_seconds=max_lag_seconds,
+        )
+
+        for horizon, markout in curve.items():
+
+            if markout is None:
+                continue
+
+            markout_samples[side][horizon].append(markout)
+
+    return markout_samples
+
+
+async def remove_failed_streams(
+    streams,
+    active_symbols,
+):
+    failures = {}
+
+    for symbol in active_symbols:
+        failure = get_stream_failure(
+            streams[symbol]
+        )
+
+        if failure is not None:
+            failures[symbol] = failure
+
+    if not failures:
+        return active_symbols, {}
+
+    failed_streams = {
+        symbol: streams[symbol]
+        for symbol in failures
+    }
+
+    await stop_market_streams(
+        failed_streams
+    )
+
+    for symbol in failures:
+        del streams[symbol]
+
+    remaining_symbols = [
+        symbol
+        for symbol in active_symbols
+        if symbol not in failures
+    ]
+
+    return remaining_symbols, failures
+
+
+async def observe_pair_profiles(
+    exchange,
+    symbols,
+    sample_interval_seconds,
+    sample_attempts,
+    max_warmup_attempts,
+    max_ticker_age_ms,
+    max_depth_age_ms,
+    max_flow_age_ms,
+    volatility_horizon_seconds,
+    volatility_window_size,
+    max_return_lag_seconds,
+    spread_threshold_bps,
+    order_notional,
+    max_depth_participation_ratio,
+    volatility_thresholds_bps,
+    max_gap_seconds,
+    markout_horizons,
+    markout_max_lag_seconds,
+):
+    streams = {}
+
+    try:
+        # =========================
+        # START STREAMS
+        # =========================
+
+        streams = await start_market_streams(exchange, symbols)
+
+        # =========================
+        # CREATE BUFFERS
+        # =========================
+
+        buffers = {symbol: create_observation_buffer(symbol) for symbol in symbols}
+
+        # =========================
+        # WARM-UP
+        # =========================
+
+        warmed_symbols = set()
+
+        for _ in range(max_warmup_attempts):
+            await asyncio.sleep(sample_interval_seconds)
+
+            now_ms = int(time.time() * 1000)
+
+            for symbol in symbols:
+                # Se questa coppia ha gia
+                # completato il warm-up,
+                # non serve ricontrollarla.
+                if symbol in warmed_symbols:
+                    continue
+
+                raw_state = streams[symbol]["raw_state"]
+
+                ready = is_state_ready(raw_state)
+
+                fresh = is_state_fresh(
+                    raw_state,
+                    now_ms,
+                    max_ticker_age_ms=max_ticker_age_ms,
+                    max_depth_age_ms=max_depth_age_ms,
+                    max_flow_age_ms=max_flow_age_ms,
+                )
+
+                if ready and fresh:
+                    warmed_symbols.add(symbol)
+
+            # Se tutte sono diventate
+            # utilizzabili, possiamo
+            # terminare prima il warm-up.
+            if len(warmed_symbols) == len(symbols):
+                break
+
+        # Manteniamo l'ordine originale
+        # della shortlist.
+        active_symbols = [symbol for symbol in symbols if symbol in warmed_symbols]
+
+        skipped_symbols = [symbol for symbol in symbols if symbol not in warmed_symbols]
+
+        if not active_symbols:
+            raise TimeoutError("No pair completed the warm-up in time.")
+
+        print("\nWarm-up completed.")
+
+        print("Active symbols:", len(active_symbols))
+
+        for symbol in active_symbols:
+            print("  READY -", symbol)
+
+        if skipped_symbols:
+            print("\nSkipped symbols:")
+
+            for symbol in skipped_symbols:
+                print("  SKIP -", symbol)
+
+            skipped_streams = {symbol : streams[symbol] for symbol in skipped_symbols}
+
+            await stop_market_streams(skipped_streams)
+
+            for symbol in skipped_symbols:
+                del streams[symbol]
+
+        # Scartiamo i trade raccolti durante il warm-up
+        # per le coppie che continueremo ad osservare.
+        for symbol in active_symbols:
+            streams[symbol]["trade_events"].clear()
+
+        # =========================
+        # OBSERVATION
+        # =========================
+
+        for _ in range(sample_attempts):
+            await asyncio.sleep(sample_interval_seconds)
+
+            now_ms = int(time.time() * 1000)
+
+            active_symbols, runtime_failures = await remove_failed_streams(streams, active_symbols)
+
+            if runtime_failures:
+                print("\nRuntime stream failures:")
+
+                for symbol, reason in runtime_failures.items():
+                    print(f"  DROP - {symbol}: {reason}")
+
+            if not active_symbols:
+                break
+
+            
+            for symbol in active_symbols:
+                raw_state = streams[symbol]["raw_state"]
+
+                trade_events = streams[symbol]["trade_events"]
+
+                # Consumiamo ogni trade
+                # una sola volta e lo
+                # convertiamo in fill proxy.
+
+                consume_trade_events(buffers[symbol], trade_events)
+
+                ready = is_state_ready(raw_state)
+
+                fresh = is_state_fresh(
+                    raw_state,
+                    now_ms,
+                    max_ticker_age_ms=max_ticker_age_ms,
+                    max_depth_age_ms=max_depth_age_ms,
+                    max_flow_age_ms=max_flow_age_ms,
+                )
+
+                if not (ready and fresh):
+                    continue
+
+                state = build_market_state(
+                    symbol=symbol, raw_state=raw_state, local_timestamp_ms=now_ms
+                )
+
+                record_market_state(buffers[symbol], state)
+
+            active_symbols, final_runtime_failures = await remove_failed_streams(streams, active_symbols)
+
+            if final_runtime_failures:
+                print("\nFinal runtime stream failures:")
+
+                for symbol, reason in final_runtime_failures.items():
+                    print(f"  DROP - {symbol}: {reason}")
+                
+        # =========================
+        # BUILD PROFILES
+        # =========================
+
+                # =========================
+        # BUILD PROFILES
+        # =========================
+
+        profiles = []
+        skipped_profiles = {}
+
+        for symbol in active_symbols:
+            buffer = buffers[symbol]
+
+            sample_count = len(buffer["mid_samples"])
+
+            if sample_count == 0:
+                skipped_profiles[symbol] = "no usable market samples"
+                continue
+
+            if not (
+                len(buffer["spread_samples"])
+                == sample_count
+                == len(buffer["bid_depth_samples"])
+                == len(buffer["ask_depth_samples"])
+            ):
+                raise ValueError(
+                    f"Inconsistent observation buffer for {symbol}."
+                )
+
+            # =====================
+            # RETURNS
+            # =====================
+
+            returns = fixed_horizon_returns(
+                buffer["mid_samples"],
+                horizon_seconds=volatility_horizon_seconds,
+                max_lag_seconds=max_return_lag_seconds,
+            )
+
+            if not returns:
+                skipped_profiles[symbol] = (
+                    "no valid fixed-horizon returns"
+                )
+                continue
+
+            # =====================
+            # VOLATILITY
+            # =====================
+
+            volatilities = rolling_volatility(
+                returns,
+                window_size=volatility_window_size,
+            )
+
+            if not volatilities:
+                skipped_profiles[symbol] = (
+                    "no rolling volatility values"
+                )
+                continue
+
+            # =====================
+            # MARKOUT SAMPLES
+            # =====================
+
+            markout_samples = build_markout_samples(
+                fill_proxy_samples=buffer["fill_proxy_samples"],
+                mid_samples=buffer["mid_samples"],
+                horizons=markout_horizons,
+                max_lag_seconds=markout_max_lag_seconds,
+            )
+
+            # =====================
+            # MARKOUT STATISTICS
+            # =====================
+
+            markout_stats = markout_profile(
+                markout_samples["BID"],
+                markout_samples["ASK"],
+            )
+
+            # =====================
+            # PAIR PROFILE
+            # =====================
+
+            profile = build_pair_profile(
+                symbol=symbol,
+                window_start=buffer["window_start"],
+                window_end=buffer["window_end"],
+                spread_samples=buffer["spread_samples"],
+                bid_depth_samples=buffer["bid_depth_samples"],
+                ask_depth_samples=buffer["ask_depth_samples"],
+                returns=returns,
+                volatilities=volatilities,
+                spread_threshold_bps=spread_threshold_bps,
+                order_notional=order_notional,
+                max_depth_participation_ratio=(
+                    max_depth_participation_ratio
+                ),
+                volatility_thresholds_bps=(
+                    volatility_thresholds_bps
+                ),
+                volatility_horizon_seconds=(
+                    volatility_horizon_seconds
+                ),
+                volatility_window_size=volatility_window_size,
+                max_gap_seconds=max_gap_seconds,
+                markout_profile=markout_stats,
+            )
+
+            profiles.append(profile)
+
+        if skipped_profiles:
+            print("\nProfiles skipped:")
+
+            for symbol, reason in skipped_profiles.items():
+                print(f"  SKIP - {symbol}: {reason}")
+
+        if not profiles:
+            raise ValueError(
+                "No valid pair profiles could be built."
+            )
+
+        return profiles
+
+        
+
+    finally:
+        if streams:
+            await stop_market_streams(streams)

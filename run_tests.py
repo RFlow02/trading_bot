@@ -1,0 +1,48 @@
+"""Run deterministic function-style and unittest tests; live scripts are opt-in.
+
+Usage from the project root: python -B run_tests.py
+Run a live script explicitly with python -B -m <its dotted module name>.
+"""
+
+import importlib
+import inspect
+from pathlib import Path
+import unittest
+
+LIVE_TEST_FILES = {
+    "test_ccxt_stream.py",
+    "test_multi_stream.py",
+    "test_live_observer.py",
+    "test_live_multi_profile.py",
+    "test_live_market_universe.py",
+}
+
+
+def load_tests(loader, tests, pattern):
+    root = Path(__file__).resolve().parent
+    suite = unittest.TestSuite()
+    for folder in ("market_data/market_tests", "pair_selection/selector_tests"):
+        for path in sorted((root / folder).glob("*test*.py")):
+            if path.name in LIVE_TEST_FILES:
+                continue
+            module_name = ".".join(path.relative_to(root).with_suffix("").parts)
+            suite.addTests(loader.loadTestsFromName(module_name))
+            module = importlib.import_module(module_name)
+            # Existing TestCase wrappers already invoke their module's functions.
+            if any(
+                inspect.isclass(value) and issubclass(value, unittest.TestCase)
+                for value in vars(module).values()
+            ):
+                continue
+            for name, function in vars(module).items():
+                if (
+                    name.startswith("test_")
+                    and inspect.isfunction(function)
+                    and function.__module__ == module_name
+                ):
+                    suite.addTest(unittest.FunctionTestCase(function))
+    return suite
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
