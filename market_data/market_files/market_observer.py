@@ -17,6 +17,7 @@ from pair_selection.selector_files.pair_metrics_updated import (
     rolling_volatility,
     markout_curve,
     markout_profile,
+    entry_edge_bps,
 )
 
 from pair_selection.selector_files.pair_selector import build_pair_profile
@@ -39,9 +40,7 @@ def create_observation_buffer(symbol: str):
 def consume_trade_events(buffer, trade_events) -> None:
     """Drain events once, using local receive time and the opposite maker side."""
     while trade_events:
-        received_ms, exchange_timestamp_ms, taker_side, amount, price = (
-            trade_events.popleft()
-        )
+        received_ms, exchange_timestamp_ms, taker_side, amount, price, entry_mid = trade_events.popleft()
 
         if taker_side == "sell":
             maker_side = "BID"
@@ -55,6 +54,7 @@ def consume_trade_events(buffer, trade_events) -> None:
         fill_proxy = {
             "fill_time": received_ms / 1000.0,
             "fill_price": price,
+            "entry_mid" : entry_mid,
             "side": maker_side,
             "amount": amount,
             "exchange_timestamp_ms": exchange_timestamp_ms,
@@ -125,6 +125,43 @@ def build_markout_samples(fill_proxy_samples, mid_samples, horizons, max_lag_sec
             markout_samples[side][horizon].append(markout)
 
     return markout_samples
+
+
+def build_post_fill_move_samples(fill_proxy_samples, mid_samples, horizons, max_lag_seconds):
+    post_fill_samples = {
+        "BID": {horizon: [] for horizon in horizons},
+        "ASK": {horizon: [] for horizon in horizons},
+    }
+
+    for fill_proxy in fill_proxy_samples:
+        side = fill_proxy["side"]
+        entry_mid = fill_proxy.get("entry_mid")
+
+        if entry_mid is None:
+            continue
+
+        entry_edge = entry_edge_bps(fill_proxy["fill_price"], entry_mid, side)
+
+        if entry_edge is None:
+            continue
+
+        curve = markout_curve(
+            fill_time=fill_proxy["fill_time"],
+            fill_price=fill_proxy["fill_price"],
+            side=side,
+            mid_samples=mid_samples,
+            horizon_seconds=horizons,
+            max_lag_seconds=max_lag_seconds,
+        )
+
+        for horizon, gross_markout in curve.items():
+            if gross_markout is None:
+                continue
+
+            post_fill_move = gross_markout - entry_edge
+            post_fill_samples[side][horizon].append(post_fill_move)
+
+    return post_fill_samples
 
 
 async def remove_failed_streams(
@@ -413,6 +450,9 @@ async def observe_pair_profiles(
                 markout_samples["ASK"],
             )
 
+            post_fill_move_samples = build_post_fill_move_samples(fill_proxy_samples=buffer["fill_proxy_samples"], mid_samples=buffer["mid_samples"], horizons=markout_horizons, max_lag_seconds=markout_max_lag_seconds)
+            post_fill_move_stats = markout_profile(post_fill_move_samples["BID"], post_fill_move_samples["ASK"])
+
             # =====================
             # PAIR PROFILE
             # =====================
@@ -440,6 +480,7 @@ async def observe_pair_profiles(
                 volatility_window_size=volatility_window_size,
                 max_gap_seconds=max_gap_seconds,
                 markout_profile=markout_stats,
+                post_fill_move_profile=post_fill_move_stats,
             )
 
             profiles.append(profile)

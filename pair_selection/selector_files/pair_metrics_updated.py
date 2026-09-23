@@ -858,6 +858,19 @@ def entry_edge_bps(
     return edge
 
 
+def post_fill_move_bps(fill_price: float | None, entry_mid: float | None, future_mid: float | None, side: str ) -> float | None:
+    gross_markout = markout_bps(fill_price, future_mid, side)
+    entry_edge = entry_edge_bps(fill_price, entry_mid, side)
+
+    if gross_markout is None or entry_edge is None:
+        return None
+
+    post_fill_move = gross_markout - entry_edge
+
+    return post_fill_move
+
+
+
 def edge_retention(markout: float | None, entry_edge: float | None) -> float | None:
     """Return markout / entry_edge, or None for missing/nonfinite values or zero edge."""
     if not _is_finite(markout) or not _is_finite(entry_edge) or entry_edge == 0:

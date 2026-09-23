@@ -395,7 +395,7 @@ class SelectorTests(unittest.TestCase):
             ),
         ):
             with self.subTest(markouts=markouts):
-                candidate = replace(profile_a, markout_profile=markouts)
+                candidate = replace(profile_a, post_fill_move_profile=markouts)
                 (result,) = select_pairs([candidate], config)
                 self.assertEqual(
                     result.gate_results["markout_sample_count"].status, expected_status
@@ -424,8 +424,8 @@ class SelectorTests(unittest.TestCase):
                 },
             }
 
-        better = replace(profile_a, symbol="A", markout_profile=markouts(2, 1, 0, 0.1))
-        worse = replace(profile_a, symbol="B", markout_profile=markouts(2, -1, 0, 0.5))
+        better = replace(profile_a, symbol="A", post_fill_move_profile=markouts(2, 1, 0, 0.1))
+        worse = replace(profile_a, symbol="B", post_fill_move_profile=markouts(2, -1, 0, 0.5))
         self.assertEqual(
             selector.build_markout_fields(better, 1),
             {
@@ -439,6 +439,27 @@ class SelectorTests(unittest.TestCase):
         self.assertEqual([r.category_scores["markout"] for r in results], [1, 0.5])
         self.assertEqual([r.score for r in results], [1, 0.9])
 
+    def test_selector_uses_post_fill_profile_instead_of_gross_markout(self):
+        gross_profile = {
+        "BID": {1.0: {"count": 3, "median_markout_bps": 8.0, "negative_ratio": 0.0}},
+        "ASK": {1.0: {"count": 4, "median_markout_bps": 7.0, "negative_ratio": 0.0}},
+    }
+
+        post_fill_profile = {
+        "BID": {1.0: {"count": 3, "median_markout_bps": -2.0, "negative_ratio": 1.0}},
+        "ASK": {1.0: {"count": 4, "median_markout_bps": -1.0, "negative_ratio": 0.75}},
+    }
+        candidate = replace(
+        profile_a,
+        markout_profile=gross_profile,
+        post_fill_move_profile=post_fill_profile,
+    )
+
+        fields = selector.build_markout_fields(candidate, 1.0)
+
+        self.assertEqual(fields["markout_min_sample_count"], 3)
+        self.assertEqual(fields["markout_weaker_median_bps"], -2.0)
+        self.assertEqual(fields["markout_worst_negative_ratio"], 1.0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

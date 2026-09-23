@@ -73,7 +73,6 @@ profile_a = build_pair_profile(
     max_gap_seconds=600.0,
 )
 
-
 # ============================================================
 # PROFILE B
 # Spread migliore, depth più debole
@@ -218,10 +217,10 @@ def sample_markout_profile():
     }
 
 
-profile_a = replace(profile_a, markout_profile=sample_markout_profile())
-profile_b = replace(profile_b, markout_profile=sample_markout_profile())
-profile_c = replace(profile_c, markout_profile=sample_markout_profile())
-profile_d = replace(profile_d, markout_profile=sample_markout_profile())
+profile_a = replace(profile_a, markout_profile=sample_markout_profile(), post_fill_move_profile=sample_markout_profile(),)
+profile_b = replace(profile_b, markout_profile=sample_markout_profile(), post_fill_move_profile=sample_markout_profile(),)
+profile_c = replace(profile_c, markout_profile=sample_markout_profile(), post_fill_move_profile=sample_markout_profile(),)
+profile_d = replace(profile_d, markout_profile=sample_markout_profile(), post_fill_move_profile=sample_markout_profile(),)
 
 profiles = [
     profile_a,
@@ -264,6 +263,21 @@ class ProfileBuilderTests(unittest.TestCase):
         self.assertAlmostEqual(profile.sigma_q90_bps, 2.8)
         self.assertAlmostEqual(profile.volatility_to_spread_ratio, 0.28)
         self.assertEqual(self.build(order_notional=40).required_depth, 800)
+
+    def test_keeps_gross_markout_and_post_fill_move_profiles_separate(self):
+        gross_profile = {
+        "BID": {1.0: {"count": 3, "median_markout_bps": 5.0, "negative_ratio": 0.0}},
+        "ASK": {1.0: {"count": 3, "median_markout_bps": 4.0, "negative_ratio": 0.0}},
+    }
+
+        post_fill_profile = {
+        "BID": {1.0: {"count": 3, "median_markout_bps": -1.0, "negative_ratio": 0.67}},
+        "ASK": {1.0: {"count": 3, "median_markout_bps": -0.5, "negative_ratio": 0.33}},
+    }
+        profile = self.build(markout_profile=gross_profile, post_fill_move_profile=post_fill_profile)
+
+        self.assertEqual(profile.markout_profile, gross_profile)
+        self.assertEqual(profile.post_fill_move_profile, post_fill_profile)
 
     def test_coverage_preserves_minimum_valid_time(self):
         profile = self.build(

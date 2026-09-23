@@ -1,6 +1,7 @@
 import asyncio
 import time
 from collections import deque
+import math
 
 import ccxt.pro
 
@@ -120,16 +121,25 @@ async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events):
 
         trade_received_ms = int(time.time() * 1000)
 
+        best_bid = raw_state["best_bid"]
+        best_ask = raw_state["best_ask"]
+
+        if best_bid is not None and best_ask is not None and math.isfinite(best_bid) and math.isfinite(best_ask) and best_bid > 0 and best_ask > 0 and best_ask >= best_bid:
+            entry_mid = best_bid + (best_ask - best_bid) / 2
+        else:
+            entry_mid = None
+
         for trade in trades:
             exchange_timestamp_ms = trade["timestamp"]
             side = trade["side"]
             amount = trade["amount"]
             price = trade["price"]
 
-            event = (trade_received_ms, exchange_timestamp_ms, side, amount, price)
+            flow_event = (trade_received_ms, exchange_timestamp_ms, side, amount, price,)
+            trade_event = (trade_received_ms, exchange_timestamp_ms, side, amount, price, entry_mid)
 
-            trade_window.append(event)
-            trade_events.append(event)
+            trade_window.append(flow_event)
+            trade_events.append(trade_event)
 
         raw_state.update(
             trade_timestamp_ms=trades[-1]["timestamp"],

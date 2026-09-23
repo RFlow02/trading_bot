@@ -75,6 +75,7 @@ class PairProfile:
     volatility_to_spread_ratio: float | None
 
     markout_profile: dict | None = None
+    post_fill_move_profile: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -208,12 +209,13 @@ def build_markout_fields(
         "markout_worst_negative_ratio": None,
     }
 
-    if not isinstance(profile.markout_profile, dict):
+    post_fill_profile = profile.post_fill_move_profile
+
+    if not isinstance(post_fill_profile, dict):
         return empty
 
-    bid_stats = profile.markout_profile.get("BID", {}).get(horizon_seconds)
-
-    ask_stats = profile.markout_profile.get("ASK", {}).get(horizon_seconds)
+    bid_stats = post_fill_profile.get("BID", {}).get(horizon_seconds)
+    ask_stats = post_fill_profile.get("ASK", {}).get(horizon_seconds)
 
     if not isinstance(bid_stats, dict) or not isinstance(ask_stats, dict):
         return empty
@@ -247,7 +249,6 @@ def build_markout_fields(
         "markout_weaker_median_bps": weaker_median,
         "markout_worst_negative_ratio": worst_negative_ratio,
     }
-
 
 def evaluate_hard_gates(
     profile: PairProfile, config: SelectorConfig
@@ -659,6 +660,7 @@ def build_pair_profile(
     volatility_window_size: int,
     max_gap_seconds: float | None = None,
     markout_profile=None,
+    post_fill_move_profile=None,
 ) -> PairProfile:
     """Build window measurements from preprocessed, chronological samples.
 
@@ -771,6 +773,7 @@ def build_pair_profile(
         **depth_fields,
         **volatility_fields,
         markout_profile=markout_profile,
+        post_fill_move_profile=post_fill_move_profile,
     )
 
 

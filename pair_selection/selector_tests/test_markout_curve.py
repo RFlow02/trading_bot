@@ -3,6 +3,7 @@ import math
 from pair_selection.selector_files.pair_metrics_updated import (
     markout_bps,
     markout_curve,
+    post_fill_move_bps,
 )
 
 
@@ -147,6 +148,54 @@ def test_ask_direction():
     )
 
 
+def test_post_fill_move_is_zero_when_mid_does_not_move():
+    fill_price = 99.95
+    entry_mid = 100.0
+    future_mid = 100.0
+
+    result = post_fill_move_bps(
+        fill_price=fill_price,
+        entry_mid=entry_mid,
+        future_mid=future_mid,
+        side="BID",
+    )
+
+    assert math.isclose(
+        result,
+        0.0,
+        abs_tol=1e-12,
+    )
+
+
+def test_post_fill_move_is_negative_for_adverse_bid_move():
+    fill_price = 99.95
+    entry_mid = 100.0
+    future_mid = 99.90
+
+    result = post_fill_move_bps(
+        fill_price=fill_price,
+        entry_mid=entry_mid,
+        future_mid=future_mid,
+        side="BID",
+    )
+
+    assert result < 0
+
+
+def test_post_fill_move_is_negative_for_adverse_ask_move():
+    fill_price = 100.05
+    entry_mid = 100.0
+    future_mid = 100.10
+
+    result = post_fill_move_bps(
+        fill_price=fill_price,
+        entry_mid=entry_mid,
+        future_mid=future_mid,
+        side="ASK",
+    )
+
+    assert result < 0
+
 def main():
     test_small_lag_is_accepted()
     print("PASS - small lag accepted")
@@ -162,6 +211,15 @@ def main():
 
     test_ask_direction()
     print("PASS - ASK direction correct")
+
+    test_post_fill_move_is_zero_when_mid_does_not_move()
+    print("PASS - post-fill move zero when mid unchanged")
+
+    test_post_fill_move_is_negative_for_adverse_bid_move()
+    print("PASS - adverse BID move is negative")
+
+    test_post_fill_move_is_negative_for_adverse_ask_move()
+    print("PASS - adverse ASK move is negative")
 
     print(
         "\nAll markout-curve tests passed."

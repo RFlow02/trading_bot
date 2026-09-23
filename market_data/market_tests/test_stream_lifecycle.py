@@ -47,6 +47,7 @@ class StreamLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
         exchange = SimpleNamespace(watch_trades=watch_trades)
         raw = client.create_raw_state()
+        raw.update(best_bid = 100.0, best_ask = 101.0,)
         window, events = deque(), deque()
         with patch.object(client.time, "time", return_value=1.0):
             task = asyncio.create_task(
@@ -55,7 +56,7 @@ class StreamLifecycleTests(unittest.IsolatedAsyncioTestCase):
             try:
                 await delivered.wait()
                 self.assertEqual(list(window), [(1000, 900, "sell", 0.25, 100)])
-                self.assertEqual(list(events), list(window))
+                self.assertEqual(list(events), [(1000, 900, "sell", 0.25, 100, 100.5)])
                 self.assertEqual(raw["trade_received_ms"], 1000)
                 self.assertEqual(raw["trade_timestamp_ms"], 900)
                 client.calculate_flow_5s(window, 7000)
@@ -63,6 +64,38 @@ class StreamLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(events), 1)
             finally:
                 await client.stop_market_streams({"TEST": {"tasks": [task]}})
+
+    async def test_trade_loop_uses_none_entry_mid_for_crossed_quote(self):
+        batch = [dict(timestamp=900, side="sell", amount=0.25, price=100)]
+
+        delivered = asyncio.Event()
+
+        async def watch_trades(symbol):
+            if not delivered.is_set():
+                delivered.set()
+                return batch
+
+            await asyncio.Event().wait()
+
+        exchange = SimpleNamespace(watch_trades=watch_trades)
+
+        raw = client.create_raw_state()
+        raw.update(best_bid=102.0, best_ask=100.0)
+
+        window = deque()
+        events = deque()
+
+        with patch.object(client.time, "time", return_value=1.0):
+            task = asyncio.create_task(client.trade_loop(exchange, "TEST", raw, window, events))
+
+            try:
+                await delivered.wait()
+
+                self.assertEqual(list(window), [(1000, 900, "sell", 0.25, 100)])
+                self.assertEqual(list(events), [(1000, 900, "sell", 0.25, 100, None)])
+            finally:
+                await client.stop_market_streams({"TEST": {"tasks": [task]}})
+
 
     async def test_single_stream_demo_closes_all_returned_tasks_and_exchange(self):
         demo = importlib.import_module("market_data.market_tests.test_ccxt_stream")
@@ -98,7 +131,7 @@ class ObserverLifecycleTests(unittest.IsolatedAsyncioTestCase):
             streams[symbol] = {
                 "raw_state": raw,
                 "trade_window": deque(),
-                "trade_events": deque([(1000, 900, "sell", 0.1, 99)]),
+                "trade_events": deque([(1000, 900, "sell", 0.1, 99, 100)]),
                 "tasks": [asyncio.create_task(asyncio.Event().wait())],
             }
         self.addAsyncCleanup(client.stop_market_streams, streams)
@@ -157,6 +190,12 @@ class ObserverLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 "BID": {1: None, 5: None},
                 "ASK": {1: None, 5: None},
             },
+        )
+        self.assertEqual(
+           profiles[0].post_fill_move_profile,{
+        "BID": {1: None, 5: None},
+        "ASK": {1: None, 5: None},
+           },
         )
         self.assertEqual(len(streams["READY"]["trade_events"]), 0)
         self.assert_stopped(streams)

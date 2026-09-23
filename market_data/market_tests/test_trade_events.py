@@ -6,43 +6,36 @@ from market_data.market_files.mexc_client import (
 
 
 def test_trade_window_and_trade_events_are_independent():
-    event = (
-        1000,       # received_ms
-        900,        # exchange_timestamp_ms
-        "sell",     # taker side
-        0.25,       # amount
-        100.0,      # price
+    flow_event = (
+        1000,
+        900,
+        "sell",
+        0.25,
+        100.0,
     )
 
-    trade_window = deque([
-        event,
-    ])
+    trade_event = (
+        1000,
+        900,
+        "sell",
+        0.25,
+        100.0,
+        100.5,
+    )
 
-    trade_events = deque([
-        event,
-    ])
+    trade_window = deque([flow_event])
+    trade_events = deque([trade_event])
 
     assert len(trade_window) == 1
     assert len(trade_events) == 1
 
-    # A now_ms sufficientemente lontano
-    # deve far scadere il trade dalla finestra 5s.
-    buy_volume, sell_volume = calculate_flow_5s(
-        trade_window,
-        now_ms=7000,
-    )
+    buy_volume, sell_volume = calculate_flow_5s(trade_window, now_ms=7000)
 
     assert buy_volume == 0.0
     assert sell_volume == 0.0
-
-    # Il buffer del flow è stato ripulito.
     assert len(trade_window) == 0
-
-    # Il buffer degli eventi invece è indipendente:
-    # nessuno lo ha ancora consumato.
     assert len(trade_events) == 1
-
-    assert trade_events[0] == event
+    assert trade_events[0] == trade_event
 
 
 def test_trade_events_can_be_consumed_separately():
@@ -53,6 +46,7 @@ def test_trade_events_can_be_consumed_separately():
             "sell",
             0.25,
             100.0,
+            100.5,
         ),
         (
             2000,
@@ -60,6 +54,7 @@ def test_trade_events_can_be_consumed_separately():
             "buy",
             0.10,
             101.0,
+            100.5,
         ),
     ])
 
@@ -71,6 +66,7 @@ def test_trade_events_can_be_consumed_separately():
         "sell",
         0.25,
         100.0,
+        100.5,
     )
 
     assert len(trade_events) == 1
@@ -81,6 +77,7 @@ def test_trade_events_can_be_consumed_separately():
         "buy",
         0.10,
         101.0,
+        100.5,
     )
 
 

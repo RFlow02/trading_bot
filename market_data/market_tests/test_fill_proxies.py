@@ -12,21 +12,9 @@ def test_trade_events_become_fill_proxies():
     )
 
     trade_events = deque([
-        (
-            1000,
-            900,
-            "sell",
-            0.25,
-            100.0,
-        ),
-        (
-            2000,
-            1900,
-            "buy",
-            0.10,
-            101.0,
-        ),
-    ])
+    (1000, 900, "sell", 0.25, 100.0, 100.5),
+    (2000, 1900, "buy", 0.10, 101.0, 100.5),
+])
 
     consume_trade_events(
         buffer,
@@ -41,7 +29,10 @@ def test_trade_events_become_fill_proxies():
         "fill_proxy_samples"
     ]
 
+
     assert len(proxies) == 2
+
+    assert proxies[0]["entry_mid"] == 100.5
 
     assert proxies[0][
         "fill_time"
@@ -74,6 +65,8 @@ def test_trade_events_become_fill_proxies():
     assert proxies[1][
         "amount"
     ] == 0.10
+
+    assert proxies[1]["entry_mid"] == 100.5
 
 
 def main():

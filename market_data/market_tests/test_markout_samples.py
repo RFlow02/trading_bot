@@ -2,6 +2,7 @@ import math
 
 from market_data.market_files.market_observer import (
     build_markout_samples,
+    build_post_fill_move_samples,
 )
 
 from pair_selection.selector_files.pair_metrics_updated import (
@@ -143,6 +144,41 @@ def test_missing_horizon_stays_empty():
     assert result["ASK"][5.0] == []
 
 
+def test_post_fill_move_removes_entry_edge():
+    fill_proxy_samples = [
+        {"fill_time": 100.0, "fill_price": 99.95, "entry_mid": 100.0, "side": "BID"},
+    ]
+
+    mid_samples = [
+        (101.003, 100.0),
+    ]
+
+    result = build_post_fill_move_samples(
+        fill_proxy_samples=fill_proxy_samples,
+        mid_samples=mid_samples,
+        horizons=[1.0],
+        max_lag_seconds=0.25,
+    )
+
+    assert len(result["BID"][1.0]) == 1
+    assert math.isclose(result["BID"][1.0][0], 0.0, abs_tol=1e-12)
+
+
+def test_post_fill_move_skips_missing_entry_mid():
+    fill_proxy_samples = [
+        {"fill_time": 100.0, "fill_price": 99.95, "entry_mid": None, "side": "BID"},
+    ]
+
+    mid_samples = [
+        (101.003, 100.0),
+    ]
+
+    result = build_post_fill_move_samples(fill_proxy_samples, mid_samples, [1.0], 0.25)
+
+    assert result["BID"][1.0] == []
+    assert result["ASK"][1.0] == []
+
+
 def main():
     test_build_markout_samples()
 
@@ -159,6 +195,12 @@ def main():
     print(
         "\nAll markout-sample tests passed."
     )
+
+    test_post_fill_move_removes_entry_edge()
+    print("PASS - post-fill move removes entry edge")
+
+    test_post_fill_move_skips_missing_entry_mid()
+    print("PASS - missing entry mid produces no post-fill sample")
 
 
 if __name__ == "__main__":
