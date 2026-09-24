@@ -6,6 +6,8 @@ import math
 import ccxt.pro
 
 TRADE_WINDOW_MS = 5000
+ENTRY_MID_MAX_AGE_MS = 250
+ENTRY_MID_TICKER_HISTORY_SIZE = 1000
 
 
 async def ticker_loop(exchange, symbol, raw_state):
@@ -22,6 +24,26 @@ async def ticker_loop(exchange, symbol, raw_state):
             ticker_timestamp_ms=ticker["timestamp"],
             ticker_received_ms=ticker_received_ms,
         )
+
+        best_bid = ticker["bid"]
+        best_ask = ticker["ask"]
+        ticker_timestamp_ms = ticker["timestamp"]
+
+        if (
+            ticker_timestamp_ms is not None
+            and best_bid is not None
+            and best_ask is not None
+            and math.isfinite(best_bid)
+            and math.isfinite(best_ask)
+            and best_bid > 0
+            and best_ask > 0
+            and best_ask >= best_bid
+        ):
+            mid = best_bid + (best_ask - best_bid) / 2
+
+            raw_state["ticker_history"].append(
+                (ticker_timestamp_ms, mid)
+            )
 
 
 async def fetch_mexc_api_symbols(exchange):
@@ -109,9 +131,38 @@ def create_raw_state():
         "trade_timestamp_ms": None,
         "trade_received_ms": None,
         "flow_updated_ms": None,
+        "entry_mid_alignment_counts": {
+    "POST_TRADE": 0,
+    "SAME_TIMESTAMP": 0,
+    "PRE_TRADE_FRESH": 0,
+    "PRE_TRADE_STALE": 0,
+    "UNAVAILABLE": 0,
+    },
+        "entry_mid_alignment_last_status": None,
+        "entry_mid_alignment_last_delta_ms": None,
+        "ticker_history": deque(maxlen=ENTRY_MID_TICKER_HISTORY_SIZE),
+        "post_trade_entry_mid_recovered": 0,
+        "post_trade_entry_mid_unresolved": 0,
     }
 
 
+def classify_entry_mid_alignment(ticker_timestamp_ms, trade_timestamp_ms, max_age_ms):
+    if ticker_timestamp_ms is None or trade_timestamp_ms is None:
+        return "UNAVAILABLE", None
+
+    delta_ms = trade_timestamp_ms - ticker_timestamp_ms
+
+    if delta_ms < 0:
+        return "POST_TRADE", delta_ms
+
+    if delta_ms == 0:
+        return "SAME_TIMESTAMP", delta_ms
+
+    if 0 < delta_ms <= max_age_ms:
+        return "PRE_TRADE_FRESH", delta_ms
+
+    if delta_ms > max_age_ms:
+        return "PRE_TRADE_STALE", delta_ms
 async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events):
     while True:
         trades = await exchange.watch_trades(symbol)
@@ -121,22 +172,61 @@ async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events):
 
         trade_received_ms = int(time.time() * 1000)
 
-        best_bid = raw_state["best_bid"]
-        best_ask = raw_state["best_ask"]
-
-        if best_bid is not None and best_ask is not None and math.isfinite(best_bid) and math.isfinite(best_ask) and best_bid > 0 and best_ask > 0 and best_ask >= best_bid:
-            entry_mid = best_bid + (best_ask - best_bid) / 2
-        else:
-            entry_mid = None
-
         for trade in trades:
             exchange_timestamp_ms = trade["timestamp"]
             side = trade["side"]
             amount = trade["amount"]
             price = trade["price"]
 
-            flow_event = (trade_received_ms, exchange_timestamp_ms, side, amount, price,)
-            trade_event = (trade_received_ms, exchange_timestamp_ms, side, amount, price, entry_mid)
+            # 1. Diagnostica del ticker corrente rispetto al trade.
+            alignment_status, alignment_delta_ms = classify_entry_mid_alignment(
+                ticker_timestamp_ms=raw_state["ticker_timestamp_ms"],
+                trade_timestamp_ms=exchange_timestamp_ms,
+                max_age_ms=ENTRY_MID_MAX_AGE_MS,
+            )
+
+            raw_state["entry_mid_alignment_counts"][alignment_status] += 1
+            raw_state["entry_mid_alignment_last_status"] = alignment_status
+            raw_state["entry_mid_alignment_last_delta_ms"] = alignment_delta_ms
+
+            # 2. Cerca un ticker sicuramente precedente al trade.
+            if exchange_timestamp_ms is None:
+                entry_mid = None
+                entry_mid_delta_ms = None
+            else:
+                entry_mid, entry_mid_delta_ms = find_pre_trade_mid(
+                    ticker_history=raw_state["ticker_history"],
+                    trade_timestamp_ms=exchange_timestamp_ms,
+                    max_age_ms=ENTRY_MID_MAX_AGE_MS,
+                )
+
+            # 3. Se il ticker corrente era post-trade, misura se la
+            #    ticker history è riuscita a recuperare un entry_mid valido.
+            if alignment_status == "POST_TRADE":
+                if entry_mid is None:
+                    raw_state["post_trade_entry_mid_unresolved"] += 1
+                else:
+                    raw_state["post_trade_entry_mid_recovered"] += 1
+
+            # 4. Il flow continua a usare il contratto a 5 campi.
+            flow_event = (
+                trade_received_ms,
+                exchange_timestamp_ms,
+                side,
+                amount,
+                price,
+            )
+
+            # 5. Il trade event include il vero pre-trade entry_mid,
+            #    oppure None se non è disponibile.
+            trade_event = (
+                trade_received_ms,
+                exchange_timestamp_ms,
+                side,
+                amount,
+                price,
+                entry_mid,
+            )
 
             trade_window.append(flow_event)
             trade_events.append(trade_event)
@@ -145,6 +235,52 @@ async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events):
             trade_timestamp_ms=trades[-1]["timestamp"],
             trade_received_ms=trade_received_ms,
         )
+
+def entry_mid_alignment_ratios(counts):
+    total = sum(counts.values())
+
+    if total == 0:
+        return {status: 0.0 for status in counts}
+
+    return {
+        status: count / total
+        for status, count in counts.items()
+    }
+
+def entry_mid_alignment_snapshot(raw_state):
+        counts = raw_state["entry_mid_alignment_counts"]
+        ratios = entry_mid_alignment_ratios(counts)
+
+        return {
+        "total": sum(counts.values()),
+        "counts": counts.copy(),
+        "ratios": ratios,
+        "last_status": raw_state["entry_mid_alignment_last_status"],
+        "last_delta_ms": raw_state["entry_mid_alignment_last_delta_ms"],
+    }
+
+
+def find_pre_trade_mid(ticker_history, trade_timestamp_ms, max_age_ms):
+    best_timestamp_ms = None
+    best_mid = None
+
+    for ticker_timestamp_ms, mid in ticker_history:
+        if ticker_timestamp_ms >= trade_timestamp_ms:
+            continue
+
+        delta_ms = trade_timestamp_ms - ticker_timestamp_ms
+
+        if delta_ms > max_age_ms:
+            continue
+
+        if best_timestamp_ms is None or ticker_timestamp_ms > best_timestamp_ms:
+            best_timestamp_ms = ticker_timestamp_ms
+            best_mid = mid
+
+    if best_timestamp_ms is None:
+        return None, None
+
+    return best_mid, trade_timestamp_ms - best_timestamp_ms
 
 
 def calculate_flow_5s(trade_window: deque, now_ms: int) -> tuple[float, float]:

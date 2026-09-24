@@ -47,6 +47,9 @@ class StreamLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
         exchange = SimpleNamespace(watch_trades=watch_trades)
         raw = client.create_raw_state()
+        raw["ticker_history"].append(
+        (800, 100.5)
+        )
         raw.update(best_bid = 100.0, best_ask = 101.0,)
         window, events = deque(), deque()
         with patch.object(client.time, "time", return_value=1.0):
