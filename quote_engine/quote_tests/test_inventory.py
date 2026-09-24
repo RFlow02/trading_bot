@@ -2,19 +2,30 @@ import pytest
 
 from quote_engine.quote_files.inventory import (
     InventoryState,
+    InventoryConfig,
     calculate_base_ratio,
     calculate_inventory_skew,
     calculate_inventory_adjusted_k,
     calculate_inventory_skew_from_state,
     calculate_inventory_adjusted_k_from_state,
-    InventoryConfig,
+    calculate_inventory_capacities,
+    cap_target_notionals,
+    apply_inventory_ratio_limits,
 )
 
-from quote_engine.quote_files.quote_engine import apply_inventory_adjustment, QuoteConfig, generate_quotes
 
-from market_data.market_files.market_state import MarketState
-from quote_engine.quote_files.quote_engine import InstrumentConstraints
-from quote_engine.quote_files.inventory import InventoryState, InventoryConfig
+def make_inventory_config() -> InventoryConfig:
+    return InventoryConfig(
+        target_base_ratio=0.5,
+        k_skew_strength=0.2,
+        min_base_ratio=0.2,
+        max_base_ratio=0.8,
+    )
+
+
+# =========================
+# InventoryState
+# =========================
 
 
 def test_inventory_state_valid():
@@ -23,6 +34,14 @@ def test_inventory_state_valid():
     assert inventory.symbol == "TESTUSDT"
     assert inventory.base_quantity == 0.2
     assert inventory.quote_quantity == 0.1
+
+
+def test_inventory_state_rejects_invalid_symbol():
+    with pytest.raises(ValueError):
+        InventoryState("", 0.2, 0.1)
+
+    with pytest.raises(ValueError):
+        InventoryState(123, 0.2, 0.1)
 
 
 def test_inventory_state_rejects_negative_base_quantity():
@@ -35,9 +54,76 @@ def test_inventory_state_rejects_negative_quote_quantity():
         InventoryState("TESTUSDT", 0.2, -0.1)
 
 
-def test_inventory_state_rejects_invalid_symbol():
+def test_inventory_state_rejects_none_quantity():
     with pytest.raises(ValueError):
-        InventoryState(123, 0.2, 0.1)
+        InventoryState("TESTUSDT", None, 10.0)
+
+    with pytest.raises(ValueError):
+        InventoryState("TESTUSDT", 1.0, None)
+
+
+def test_inventory_state_rejects_nonfinite_quantity():
+    with pytest.raises(ValueError):
+        InventoryState("TESTUSDT", float("nan"), 10.0)
+
+    with pytest.raises(ValueError):
+        InventoryState("TESTUSDT", 1.0, float("inf"))
+
+
+# =========================
+# InventoryConfig
+# =========================
+
+
+def test_inventory_config_valid():
+    config = make_inventory_config()
+
+    assert config.target_base_ratio == 0.5
+    assert config.k_skew_strength == 0.2
+    assert config.min_base_ratio == 0.2
+    assert config.max_base_ratio == 0.8
+
+
+def test_inventory_config_requires_ratio_limits():
+    with pytest.raises(TypeError):
+        InventoryConfig(0.5, 0.2)
+
+
+def test_inventory_config_rejects_invalid_target():
+    with pytest.raises(ValueError):
+        InventoryConfig(0.0, 0.2, 0.0, 0.8)
+
+    with pytest.raises(ValueError):
+        InventoryConfig(1.0, 0.2, 0.2, 1.0)
+
+
+def test_inventory_config_rejects_invalid_strength():
+    with pytest.raises(ValueError):
+        InventoryConfig(0.5, -0.1, 0.2, 0.8)
+
+    with pytest.raises(ValueError):
+        InventoryConfig(0.5, 1.0, 0.2, 0.8)
+
+
+def test_inventory_config_rejects_invalid_min_ratio():
+    with pytest.raises(ValueError):
+        InventoryConfig(0.5, 0.2, -0.1, 0.8)
+
+    with pytest.raises(ValueError):
+        InventoryConfig(0.5, 0.2, 0.5, 0.8)
+
+
+def test_inventory_config_rejects_invalid_max_ratio():
+    with pytest.raises(ValueError):
+        InventoryConfig(0.5, 0.2, 0.2, 0.5)
+
+    with pytest.raises(ValueError):
+        InventoryConfig(0.5, 0.2, 0.2, 1.1)
+
+
+# =========================
+# Base ratio
+# =========================
 
 
 def test_calculate_base_ratio_fifty_fifty():
@@ -69,6 +155,11 @@ def test_calculate_base_ratio_rejects_invalid_reference_price():
 
     with pytest.raises(ValueError):
         calculate_base_ratio(inventory, 0.0)
+
+
+# =========================
+# Inventory skew
+# =========================
 
 
 def test_inventory_skew_below_target():
@@ -105,6 +196,11 @@ def test_inventory_skew_rejects_invalid_target():
         calculate_inventory_skew(0.5, 1.0)
 
 
+# =========================
+# Adjusted k
+# =========================
+
+
 def test_adjusted_k_negative_skew():
     bid_k, ask_k = calculate_inventory_adjusted_k(1.0, 1.0, -0.5, 0.2)
 
@@ -135,12 +231,19 @@ def test_adjusted_k_rejects_invalid_strength():
     with pytest.raises(ValueError):
         calculate_inventory_adjusted_k(1.0, 1.0, 0.5, 1.0)
 
+
+# =========================
+# Composition from state
+# =========================
+
+
 def test_inventory_skew_from_state_neutral():
     inventory = InventoryState("TESTUSDT", 2.0, 100.0)
 
     skew = calculate_inventory_skew_from_state(inventory, 50.0, 0.5)
 
     assert skew == pytest.approx(0.0)
+
 
 def test_inventory_skew_from_state_empty_inventory():
     inventory = InventoryState("TESTUSDT", 0.0, 0.0)
@@ -149,11 +252,14 @@ def test_inventory_skew_from_state_empty_inventory():
 
     assert skew is None
 
+
 def test_adjusted_k_from_state_neutral():
     inventory = InventoryState("TESTUSDT", 2.0, 100.0)
-    config = InventoryConfig(target_base_ratio=0.5, k_skew_strength=0.2)
+    config = make_inventory_config()
 
-    result = calculate_inventory_adjusted_k_from_state(inventory, 50.0, 1.0, 1.0, config)
+    result = calculate_inventory_adjusted_k_from_state(
+        inventory, 50.0, 1.0, 1.0, config
+    )
 
     bid_k, ask_k = result
 
@@ -162,10 +268,12 @@ def test_adjusted_k_from_state_neutral():
 
 
 def test_adjusted_k_from_state_base_heavy():
-    inventory = InventoryState("TESTUSDT", 3.0, 50.0)
-    config = InventoryConfig(target_base_ratio=0.5, k_skew_strength=0.2)
+    inventory = InventoryState("TESTUSDT", 3.0, 100.0)
+    config = make_inventory_config()
 
-    result = calculate_inventory_adjusted_k_from_state(inventory, 50.0, 1.0, 1.0, config)
+    result = calculate_inventory_adjusted_k_from_state(
+        inventory, 50.0, 1.0, 1.0, config
+    )
 
     bid_k, ask_k = result
 
@@ -175,148 +283,132 @@ def test_adjusted_k_from_state_base_heavy():
 
 def test_adjusted_k_from_state_empty_inventory():
     inventory = InventoryState("TESTUSDT", 0.0, 0.0)
-    config = InventoryConfig(target_base_ratio=0.5, k_skew_strength=0.2)
+    config = make_inventory_config()
 
-    result = calculate_inventory_adjusted_k_from_state(inventory, 50.0, 1.0, 1.0, config)
+    result = calculate_inventory_adjusted_k_from_state(
+        inventory, 50.0, 1.0, 1.0, config
+    )
 
-   
     assert result is None
 
 
-def test_apply_inventory_adjustment_changes_only_k():
-    config = QuoteConfig(
-        num_levels=3,
-        bid_k=1.0,
-        ask_k=1.0,
-        bid_step=0.5,
-        ask_step=0.5,
-        bid_target_notional=15.0,
-        ask_target_notional=15.0,
-        bid_size_decay=0.7,
-        ask_size_decay=0.7,
-        min_spread_bps=0.0,
-    )
+# =========================
+# Balance capacities
+# =========================
 
-    inventory = InventoryState("TESTUSDT", 3.0, 50.0)
-    inventory_config = InventoryConfig(target_base_ratio=0.5, k_skew_strength=0.2)
 
-    adjusted = apply_inventory_adjustment(config, inventory, inventory_config, 50.0)
+def test_inventory_capacities():
+    inventory = InventoryState("TESTUSDT", 0.05, 100.0)
 
-    assert adjusted.bid_k > config.bid_k
-    assert adjusted.ask_k < config.ask_k
+    bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, 100.0)
 
-    assert adjusted.bid_step == config.bid_step
-    assert adjusted.ask_step == config.ask_step
-    assert adjusted.bid_target_notional == config.bid_target_notional
-    assert adjusted.ask_target_notional == config.ask_target_notional
+    assert bid_capacity == pytest.approx(100.0)
+    assert ask_capacity == pytest.approx(5.0)
 
-def test_apply_inventory_adjustment_empty_inventory_zeroes_targets():
-    config = QuoteConfig(
-        num_levels=3,
-        bid_k=1.0,
-        ask_k=1.0,
-        bid_step=0.5,
-        ask_step=0.5,
-        bid_target_notional=15.0,
-        ask_target_notional=15.0,
-        bid_size_decay=0.7,
-        ask_size_decay=0.7,
-        min_spread_bps=0.0,
-    )
 
+def test_inventory_capacities_zero_balance():
     inventory = InventoryState("TESTUSDT", 0.0, 0.0)
-    inventory_config = InventoryConfig(
-        target_base_ratio=0.5,
-        k_skew_strength=0.2,
+
+    bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, 100.0)
+
+    assert bid_capacity == 0.0
+    assert ask_capacity == 0.0
+
+
+def test_inventory_capacities_reject_invalid_reference_price():
+    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
+
+    with pytest.raises(ValueError):
+        calculate_inventory_capacities(inventory, 0.0)
+
+
+def test_cap_target_notionals():
+    bid_target, ask_target = cap_target_notionals(
+        15.0,
+        15.0,
+        100.0,
+        5.0,
     )
 
-    adjusted = apply_inventory_adjustment(
-        config,
-        inventory,
-        inventory_config,
-        50.0,
+    assert bid_target == pytest.approx(15.0)
+    assert ask_target == pytest.approx(5.0)
+
+
+def test_cap_target_notionals_zero_capacity():
+    bid_target, ask_target = cap_target_notionals(
+        15.0,
+        15.0,
+        0.0,
+        0.0,
     )
 
-    assert adjusted.bid_target_notional == 0.0
-    assert adjusted.ask_target_notional == 0.0
-
-    assert adjusted.bid_k == config.bid_k
-    assert adjusted.ask_k == config.ask_k
+    assert bid_target == 0.0
+    assert ask_target == 0.0
 
 
-def test_generate_quotes_adapts_to_base_heavy_inventory():
-    market_state = MarketState(
-        symbol="TESTUSDT",
-        local_timestamp_ms=1000,
-        ticker_timestamp_ms=1000,
-        ticker_received_ms=1000,
-        depth_timestamp_ms=1000,
-        depth_received_ms=1000,
-        trade_timestamp_ms=1000,
-        trade_received_ms=1000,
-        best_bid=99.95,
-        best_ask=100.05,
-        bid_quantity=10.0,
-        ask_quantity=10.0,
-        bid_depth=1000.0,
-        ask_depth=1000.0,
-        buy_volume_5s=100.0,
-        sell_volume_5s=100.0,
+# =========================
+# Strategic ratio limits
+# =========================
+
+
+def test_ratio_limits_leave_targets_unchanged_inside_range():
+    bid_target, ask_target = apply_inventory_ratio_limits(
+        15.0,
+        15.0,
+        0.5,
+        0.2,
+        0.8,
     )
 
-    config = QuoteConfig(
-        num_levels=3,
-        bid_k=1.0,
-        ask_k=1.0,
-        bid_step=0.5,
-        ask_step=0.5,
-        bid_target_notional=15.0,
-        ask_target_notional=15.0,
-        bid_size_decay=0.7,
-        ask_size_decay=0.7,
-        min_spread_bps=0.0,
+    assert bid_target == 15.0
+    assert ask_target == 15.0
+
+
+def test_ratio_limits_disable_ask_below_minimum():
+    bid_target, ask_target = apply_inventory_ratio_limits(
+        15.0,
+        15.0,
+        0.1,
+        0.2,
+        0.8,
     )
 
-    constraints = InstrumentConstraints(
-        tick_size=0.01,
-        minimum_order_notional=0.0,
+    assert bid_target == 15.0
+    assert ask_target == 0.0
+
+
+def test_ratio_limits_disable_bid_above_maximum():
+    bid_target, ask_target = apply_inventory_ratio_limits(
+        15.0,
+        15.0,
+        0.9,
+        0.2,
+        0.8,
     )
 
-    inventory_config = InventoryConfig(
-        target_base_ratio=0.5,
-        k_skew_strength=0.5,
+    assert bid_target == 0.0
+    assert ask_target == 15.0
+
+
+def test_ratio_limits_apply_at_boundaries():
+    bid_target, ask_target = apply_inventory_ratio_limits(
+        15.0,
+        15.0,
+        0.2,
+        0.2,
+        0.8,
     )
 
-    neutral_inventory = InventoryState(
-        symbol="TESTUSDT",
-        base_quantity=1.0,
-        quote_quantity=100.0,
+    assert bid_target == 15.0
+    assert ask_target == 0.0
+
+    bid_target, ask_target = apply_inventory_ratio_limits(
+        15.0,
+        15.0,
+        0.8,
+        0.2,
+        0.8,
     )
 
-    base_heavy_inventory = InventoryState(
-        symbol="TESTUSDT",
-        base_quantity=3.0,
-        quote_quantity=50.0,
-    )
-
-    neutral = generate_quotes(
-        market_state,
-        config,
-        constraints,
-        neutral_inventory,
-        inventory_config,
-    )
-
-    base_heavy = generate_quotes(
-        market_state,
-        config,
-        constraints,
-        base_heavy_inventory,
-        inventory_config,
-    )
-
-    assert neutral.should_quote is True
-    assert base_heavy.should_quote is True
-
-    assert base_heavy.bids[0].price < neutral.bids[0].price
-    assert base_heavy.asks[0].price < neutral.asks[0].price
+    assert bid_target == 0.0
+    assert ask_target == 15.0

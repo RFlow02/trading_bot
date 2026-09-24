@@ -388,14 +388,27 @@ def has_invalid_quote_geometry(
 
 
 def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints: InstrumentConstraints, inventory: InventoryState | None = None, inventory_config: InventoryConfig | None = None) -> QuoteDecision:
+    """Build, quantize, merge and filter quotes without performing any execution."""
     if (inventory is None) != (inventory_config is None):
         raise ValueError("inventory and inventory_config must be provided together")
 
     if inventory is not None and inventory.symbol != market_state.symbol:
         raise ValueError("inventory symbol must match market_state symbol")
-    
-    """Build, quantize, merge and filter quotes without performing any execution."""
+
+
     reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
+
+    if inventory is not None:
+        if inventory.base_quantity == 0 and inventory.quote_quantity == 0:
+                return QuoteDecision(
+                should_quote=False,
+                symbol=market_state.symbol,
+                reference_price=None,
+                spread_bps=None,
+                bids=(),
+                asks=(),
+                reason="no_inventory",
+            )
 
     if reason is not None:
         return QuoteDecision(

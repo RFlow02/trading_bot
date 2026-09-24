@@ -12,8 +12,11 @@ class InventoryState:
         if not isinstance(self.symbol, str) or not self.symbol:
             raise ValueError("symbol must be a non-empty string")
 
-        if not math.isfinite(self.base_quantity) or self.base_quantity < 0:
-            raise ValueError("base_quantity must be finite and nonnegative")
+        if type(self.base_quantity) not in (int, float) or not math.isfinite(self.base_quantity) or self.base_quantity < 0:
+            raise ValueError("base_quantity must be a finite nonnegative number")
+
+        if type(self.quote_quantity) not in (int, float) or not math.isfinite(self.quote_quantity) or self.quote_quantity < 0:
+            raise ValueError("quote_quantity must be a finite nonnegative number")
 
         if not math.isfinite(self.quote_quantity) or self.quote_quantity < 0:
             raise ValueError("quote_quantity must be finite and nonnegative")
@@ -22,8 +25,8 @@ class InventoryState:
 class InventoryConfig:
     target_base_ratio: float
     k_skew_strength: float
-    min_base_ratio: float = 0.0
-    max_base_ratio: float = 1.0
+    min_base_ratio: float 
+    max_base_ratio: float 
     def __post_init__(self) -> None:
         if not math.isfinite(self.target_base_ratio) or self.target_base_ratio <= 0 or self.target_base_ratio >= 1:
             raise ValueError("target_base_ratio must be finite and inside interval (0,1)")
