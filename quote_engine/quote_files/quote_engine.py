@@ -1,10 +1,16 @@
 """Build quote decisions from market data without managing or executing orders."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 import math
 
 from market_data.market_files.market_state import MarketState
+
+from quote_engine.quote_files.inventory import (
+    InventoryState,
+    InventoryConfig,
+    calculate_inventory_adjusted_k_from_state,
+)
 
 
 @dataclass(frozen=True)
@@ -377,9 +383,13 @@ def has_invalid_quote_geometry(
     return False
 
 
-def generate_quotes(
-    market_state: MarketState, config: QuoteConfig, constraints: InstrumentConstraints
-) -> QuoteDecision:
+def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints: InstrumentConstraints, inventory: InventoryState | None = None, inventory_config: InventoryConfig | None = None) -> QuoteDecision:
+    if (inventory is None) != (inventory_config is None):
+        raise ValueError("inventory and inventory_config must be provided together")
+
+    if inventory is not None and inventory.symbol != market_state.symbol:
+        raise ValueError("inventory symbol must match market_state symbol")
+    
     """Build, quantize, merge and filter quotes without performing any execution."""
     reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
 
@@ -398,7 +408,12 @@ def generate_quotes(
         market_state.best_bid, market_state.best_ask
     )
 
-    if has_invalid_quote_geometry(reference_price, half_spread_bps, config):
+    effective_config = config
+
+    if inventory is not None:
+        effective_config = apply_inventory_adjustment(config, inventory, inventory_config, reference_price)
+
+    if has_invalid_quote_geometry(reference_price, half_spread_bps, effective_config):
         return QuoteDecision(
             should_quote=False,
             symbol=market_state.symbol,
@@ -409,7 +424,7 @@ def generate_quotes(
             reason="invalid_quote_geometry",
         )
 
-    bids, asks = build_quote_ladder(reference_price, half_spread_bps, config)
+    bids, asks = build_quote_ladder(reference_price, half_spread_bps, effective_config)
 
     if has_invalid_quantized_geometry(
         bids, constraints.tick_size
@@ -534,3 +549,20 @@ def has_invalid_quantized_geometry(
             return True
 
     return False
+
+
+def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, inventory_config: InventoryConfig, reference_price: float) -> QuoteConfig:
+    adjusted_k = calculate_inventory_adjusted_k_from_state(
+        inventory,
+        reference_price,
+        config.bid_k,
+        config.ask_k,
+        inventory_config,
+    )
+
+    if adjusted_k is None:
+        return config
+
+    bid_k_eff, ask_k_eff = adjusted_k
+
+    return replace(config, bid_k = bid_k_eff, ask_k = ask_k_eff)
