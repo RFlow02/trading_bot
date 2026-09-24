@@ -12,6 +12,8 @@ from quote_engine.quote_files.quote_engine import (
     quantize_price,
 )
 
+from quote_engine.quote_files.inventory import InventoryConfig, InventoryState
+
 
 def make_market_state(
     symbol: str = "TEST/USDT",
@@ -531,3 +533,158 @@ def test_quantize_price_preserves_near_tick_tolerance():
     assert quantize_price(63451.19 + 1e-9, 0.01, "ASK") == 63451.19
     assert quantize_price(63451.19 - 1e-7, 0.01, "BID") == 63451.18
     assert quantize_price(63451.19 + 1e-7, 0.01, "ASK") == 63451.20
+
+
+def test_inventory_capacity_zero_base_disables_ask():
+    market_state = MarketState(
+        symbol="TESTUSDT",
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=100.0,
+        sell_volume_5s=100.0,
+    )
+
+    config = QuoteConfig(
+        num_levels=3,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=0.5,
+        ask_step=0.5,
+        bid_target_notional=15.0,
+        ask_target_notional=15.0,
+        bid_size_decay=0.7,
+        ask_size_decay=0.7,
+        min_spread_bps=0.0,
+    )
+
+    constraints = InstrumentConstraints(0.01, 0.0)
+    inventory = InventoryState("TESTUSDT", 0.0, 1000.0)
+    inventory_config = InventoryConfig(0.5, 0.2)
+
+    decision = generate_quotes(
+        market_state,
+        config,
+        constraints,
+        inventory,
+        inventory_config,
+    )
+
+    assert decision.should_quote is True
+    assert decision.bids
+    assert decision.asks == ()
+
+
+def test_inventory_capacity_caps_ask_and_disables_bid():
+    market_state = MarketState(
+        symbol="TESTUSDT",
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=100.0,
+        sell_volume_5s=100.0,
+    )
+
+    config = QuoteConfig(
+        num_levels=3,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=0.5,
+        ask_step=0.5,
+        bid_target_notional=15.0,
+        ask_target_notional=15.0,
+        bid_size_decay=0.7,
+        ask_size_decay=0.7,
+        min_spread_bps=0.0,
+    )
+
+    constraints = InstrumentConstraints(0.01, 0.0)
+
+    # reference ≈ 100, quindi 0.05 base ≈ 5 USDT
+    inventory = InventoryState("TESTUSDT", 0.05, 0.0)
+    inventory_config = InventoryConfig(0.5, 0.2)
+
+    decision = generate_quotes(
+        market_state,
+        config,
+        constraints,
+        inventory,
+        inventory_config,
+    )
+
+    assert decision.should_quote is True
+    assert decision.bids == ()
+    assert decision.asks
+
+    total_ask_notional = sum(level.notional for level in decision.asks)
+    assert total_ask_notional == pytest.approx(5.0)
+
+
+def test_zero_inventory_produces_no_quote():
+    market_state = MarketState(
+        symbol="TESTUSDT",
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=100.0,
+        sell_volume_5s=100.0,
+    )
+
+    config = QuoteConfig(
+        num_levels=3,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=0.5,
+        ask_step=0.5,
+        bid_target_notional=15.0,
+        ask_target_notional=15.0,
+        bid_size_decay=0.7,
+        ask_size_decay=0.7,
+        min_spread_bps=0.0,
+    )
+
+    constraints = InstrumentConstraints(0.01, 0.0)
+    inventory = InventoryState("TESTUSDT", 0.0, 0.0)
+    inventory_config = InventoryConfig(0.5, 0.2)
+
+    decision = generate_quotes(
+        market_state,
+        config,
+        constraints,
+        inventory,
+        inventory_config,
+    )
+
+    assert decision.should_quote is False
+    assert decision.bids == ()
+    assert decision.asks == ()

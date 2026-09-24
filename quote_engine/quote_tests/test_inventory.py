@@ -210,7 +210,7 @@ def test_apply_inventory_adjustment_changes_only_k():
     assert adjusted.bid_target_notional == config.bid_target_notional
     assert adjusted.ask_target_notional == config.ask_target_notional
 
-def test_apply_inventory_adjustment_empty_inventory_returns_original_config():
+def test_apply_inventory_adjustment_empty_inventory_zeroes_targets():
     config = QuoteConfig(
         num_levels=3,
         bid_k=1.0,
@@ -225,11 +225,23 @@ def test_apply_inventory_adjustment_empty_inventory_returns_original_config():
     )
 
     inventory = InventoryState("TESTUSDT", 0.0, 0.0)
-    inventory_config = InventoryConfig(target_base_ratio=0.5, k_skew_strength=0.2)
+    inventory_config = InventoryConfig(
+        target_base_ratio=0.5,
+        k_skew_strength=0.2,
+    )
 
-    adjusted = apply_inventory_adjustment(config, inventory, inventory_config, 50.0)
+    adjusted = apply_inventory_adjustment(
+        config,
+        inventory,
+        inventory_config,
+        50.0,
+    )
 
-    assert adjusted == config
+    assert adjusted.bid_target_notional == 0.0
+    assert adjusted.ask_target_notional == 0.0
+
+    assert adjusted.bid_k == config.bid_k
+    assert adjusted.ask_k == config.ask_k
 
 
 def test_generate_quotes_adapts_to_base_heavy_inventory():

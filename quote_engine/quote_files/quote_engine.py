@@ -10,6 +10,8 @@ from quote_engine.quote_files.inventory import (
     InventoryState,
     InventoryConfig,
     calculate_inventory_adjusted_k_from_state,
+    calculate_inventory_capacities,
+    cap_target_notionals,
 )
 
 
@@ -552,6 +554,10 @@ def has_invalid_quantized_geometry(
 
 
 def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, inventory_config: InventoryConfig, reference_price: float) -> QuoteConfig:
+    bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, reference_price)
+
+    effective_bid_target, effective_ask_target = cap_target_notionals(config.bid_target_notional, config.ask_target_notional, bid_capacity, ask_capacity)
+
     adjusted_k = calculate_inventory_adjusted_k_from_state(
         inventory,
         reference_price,
@@ -561,8 +567,15 @@ def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, i
     )
 
     if adjusted_k is None:
-        return config
+        bid_k_eff = config.bid_k
+        ask_k_eff = config.ask_k
+    else:
+        bid_k_eff, ask_k_eff = adjusted_k
 
-    bid_k_eff, ask_k_eff = adjusted_k
-
-    return replace(config, bid_k = bid_k_eff, ask_k = ask_k_eff)
+    return replace(
+    config,
+    bid_k=bid_k_eff,
+    ask_k=ask_k_eff,
+    bid_target_notional=effective_bid_target,
+    ask_target_notional=effective_ask_target,
+)

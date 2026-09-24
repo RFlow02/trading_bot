@@ -93,3 +93,20 @@ def calculate_inventory_adjusted_k_from_state(inventory: InventoryState, referen
         return None
 
     return calculate_inventory_adjusted_k(bid_k, ask_k, inventory_skew, config.k_skew_strength)
+
+
+def calculate_inventory_capacities(inventory: InventoryState, reference_price: float) -> tuple[float, float]:
+    if not math.isfinite(reference_price) or reference_price <= 0:
+        raise ValueError("reference_price must be finite and positive")
+
+    bid_capacity = inventory.quote_quantity
+    ask_capacity = inventory.base_quantity * reference_price
+
+    return bid_capacity, ask_capacity
+
+
+def cap_target_notionals(bid_target_notional: float, ask_target_notional: float, bid_capacity: float, ask_capacity: float,) -> tuple[float, float]:
+    effective_bid_target = min(bid_target_notional, bid_capacity)
+    effective_ask_target = min(ask_target_notional, ask_capacity)
+
+    return effective_bid_target, effective_ask_target
