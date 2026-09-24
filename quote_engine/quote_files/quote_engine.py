@@ -12,6 +12,8 @@ from quote_engine.quote_files.inventory import (
     calculate_inventory_adjusted_k_from_state,
     calculate_inventory_capacities,
     cap_target_notionals,
+    calculate_base_ratio,
+    apply_inventory_ratio_limits,
 )
 
 
@@ -557,6 +559,12 @@ def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, i
     bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, reference_price)
 
     effective_bid_target, effective_ask_target = cap_target_notionals(config.bid_target_notional, config.ask_target_notional, bid_capacity, ask_capacity)
+
+    base_ratio = calculate_base_ratio(inventory, reference_price)
+
+    if base_ratio is not None:
+        effective_bid_target, effective_ask_target = apply_inventory_ratio_limits(effective_bid_target, effective_ask_target, base_ratio, inventory_config.min_base_ratio, inventory_config.max_base_ratio)
+
 
     adjusted_k = calculate_inventory_adjusted_k_from_state(
         inventory,

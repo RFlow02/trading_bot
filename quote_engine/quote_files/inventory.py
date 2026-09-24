@@ -22,12 +22,20 @@ class InventoryState:
 class InventoryConfig:
     target_base_ratio: float
     k_skew_strength: float
+    min_base_ratio: float = 0.0
+    max_base_ratio: float = 1.0
     def __post_init__(self) -> None:
         if not math.isfinite(self.target_base_ratio) or self.target_base_ratio <= 0 or self.target_base_ratio >= 1:
             raise ValueError("target_base_ratio must be finite and inside interval (0,1)")
 
         if not math.isfinite(self.k_skew_strength) or self.k_skew_strength < 0 or self.k_skew_strength >= 1:
             raise ValueError("k_skew_strength must be finite and inside interval [0,1)")
+
+        if not math.isfinite(self.min_base_ratio) or self.min_base_ratio < 0 or self.min_base_ratio >= self.target_base_ratio:
+            raise ValueError("min_base_ratio must be finite and below target_base_ratio")
+
+        if not math.isfinite(self.max_base_ratio) or self.max_base_ratio <= self.target_base_ratio or self.max_base_ratio > 1:
+            raise ValueError("max_base_ratio must be finite and above target_base_ratio")
 
 
 def calculate_base_ratio(inventory: InventoryState, reference_price: float) -> float | None:
@@ -110,3 +118,17 @@ def cap_target_notionals(bid_target_notional: float, ask_target_notional: float,
     effective_ask_target = min(ask_target_notional, ask_capacity)
 
     return effective_bid_target, effective_ask_target
+
+
+def apply_inventory_ratio_limits(bid_target_notional: float, ask_target_notional: float, base_ratio: float, min_base_ratio: float, max_base_ratio: float) -> tuple[float, float]:
+    if not math.isfinite(base_ratio) or base_ratio < 0 or base_ratio > 1:
+        raise ValueError("base_ratio must be finite and inside interval [0,1]")
+
+
+    if base_ratio <= min_base_ratio:
+        ask_target_notional = 0.0
+
+    if base_ratio >= max_base_ratio:
+        bid_target_notional = 0.0
+
+    return bid_target_notional, ask_target_notional

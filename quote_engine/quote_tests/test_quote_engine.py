@@ -688,3 +688,119 @@ def test_zero_inventory_produces_no_quote():
     assert decision.should_quote is False
     assert decision.bids == ()
     assert decision.asks == ()
+
+
+def test_max_base_ratio_disables_bid_even_with_quote_balance():
+    market_state = MarketState(
+        symbol="TESTUSDT",
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=100.0,
+        sell_volume_5s=100.0,
+    )
+
+    config = QuoteConfig(
+        num_levels=3,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=0.5,
+        ask_step=0.5,
+        bid_target_notional=15.0,
+        ask_target_notional=15.0,
+        bid_size_decay=0.7,
+        ask_size_decay=0.7,
+        min_spread_bps=0.0,
+    )
+
+    constraints = InstrumentConstraints(0.01, 0.0)
+
+    # base value = 95, quote = 5 → base_ratio = 0.95
+    inventory = InventoryState("TESTUSDT", 0.95, 5.0)
+
+    inventory_config = InventoryConfig(
+        target_base_ratio=0.5,
+        k_skew_strength=0.2,
+        min_base_ratio=0.2,
+        max_base_ratio=0.8,
+    )
+
+    decision = generate_quotes(
+        market_state,
+        config,
+        constraints,
+        inventory,
+        inventory_config,
+    )
+
+    assert decision.should_quote is True
+    assert decision.bids == ()
+    assert decision.asks
+
+
+def test_min_base_ratio_disables_ask_even_with_base_balance():
+    market_state = MarketState(
+        symbol="TESTUSDT",
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=100.0,
+        sell_volume_5s=100.0,
+    )
+
+    config = QuoteConfig(
+        num_levels=3,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=0.5,
+        ask_step=0.5,
+        bid_target_notional=15.0,
+        ask_target_notional=15.0,
+        bid_size_decay=0.7,
+        ask_size_decay=0.7,
+        min_spread_bps=0.0,
+    )
+
+    constraints = InstrumentConstraints(0.01, 0.0)
+
+    # base value = 5, quote = 95 → base_ratio = 0.05
+    inventory = InventoryState("TESTUSDT", 0.05, 95.0)
+
+    inventory_config = InventoryConfig(
+        target_base_ratio=0.5,
+        k_skew_strength=0.2,
+        min_base_ratio=0.2,
+        max_base_ratio=0.8,
+    )
+
+    decision = generate_quotes(
+        market_state,
+        config,
+        constraints,
+        inventory,
+        inventory_config,
+    )
+
+    assert decision.should_quote is True
+    assert decision.bids
+    assert decision.asks == ()
