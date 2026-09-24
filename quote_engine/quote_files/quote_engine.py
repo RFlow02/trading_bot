@@ -1,0 +1,436 @@
+from dataclasses import dataclass
+import math
+
+from market_data.market_files.market_state import MarketState
+
+from decimal import Decimal, ROUND_FLOOR, ROUND_CEILING
+
+
+@dataclass(frozen=True)
+class QuoteLevel:
+    side: str
+    level: int
+    price: float
+    notional: float
+    distance_bps: float
+
+    def __post_init__(self):
+        if self.side not in ("BID", "ASK"):
+            raise ValueError("side must be 'BID' or 'ASK'")
+
+        if self.level <= 0:
+            raise ValueError("level must be >= 1")
+
+        if not math.isfinite(self.price) or self.price <= 0:
+            raise ValueError("price must be finite and positive")
+
+        if not math.isfinite(self.notional) or self.notional <= 0:
+            raise ValueError("notional must be finite and positive")
+
+        if not math.isfinite(self.distance_bps) or self.distance_bps <= 0:
+            raise ValueError("distance_bps must be finite and positive")
+
+
+@dataclass(frozen=True)
+class QuoteConfig:
+    num_levels: int
+
+    bid_k: float
+    ask_k: float
+
+    bid_step: float
+    ask_step: float
+
+    bid_target_notional: float
+    ask_target_notional: float
+
+    bid_size_decay: float
+    ask_size_decay: float
+
+    min_spread_bps: float
+
+    def __post_init__(self):
+        if type(self.num_levels) is not int or self.num_levels <= 0:
+            raise ValueError("num_levels must be a positive integer")
+
+        for name1 in ("bid_k", "ask_k", "bid_step", "ask_step"):
+            value1 = getattr(self, name1)
+
+            if not math.isfinite(value1) or value1 <= 0:
+                raise ValueError(f"{name1} must be finite and positive")
+
+        for name2 in ("bid_target_notional", "ask_target_notional", "min_spread_bps"):
+            value2 = getattr(self, name2)
+
+            if not math.isfinite(value2) or value2 < 0:
+                 raise ValueError(f"{name2} must be finite and non-negative")
+
+        for name3 in ("bid_size_decay", "ask_size_decay"):
+            value3 = getattr(self, name3)
+
+            if not math.isfinite(value3) or value3 <= 0 or value3 > 1:
+                raise ValueError(f"{name3} must be finite and inside interval (0,1)")
+
+
+
+@dataclass(frozen=True)
+class QuoteDecision:
+    should_quote: bool
+    symbol: str
+    reference_price: float | None
+    spread_bps: float | None
+    bids: tuple[QuoteLevel, ...]
+    asks: tuple[QuoteLevel, ...]
+    reason: str
+
+    def __post_init__(self):
+        if not self.symbol:
+            raise ValueError("symbol must not be empty")
+
+        if not self.reason:
+            raise ValueError("reason must not be empty")
+
+        if self.reference_price is not None:
+            if not math.isfinite(self.reference_price) or self.reference_price <= 0:
+                 raise ValueError("spread_bps must be finite and nonnegative, or None")
+
+        if not self.should_quote:
+            if self.bids or self.asks:
+                raise ValueError("NO_QUOTE decision cannot contain quote levels")
+            return
+
+        if not self.bids and not self.asks:
+            raise ValueError("QUOTE decision must contain at least one quote level")
+
+        if self.reference_price is None or self.spread_bps is None:
+            raise ValueError("QUOTE decision requires reference_price and spread_bps")
+
+        if any(level.side != "BID" for level in self.bids):
+            raise ValueError("bids must contain only BID levels")
+
+        if any(level.side != "ASK" for level in self.asks):
+            raise ValueError("asks must contain only ASK levels")
+
+        if any(self.bids[i].price <= self.bids[i + 1].price for i in range(len(self.bids) - 1)):
+            raise ValueError("bid prices must be strictly decreasing")
+
+        if any(self.asks[i].price >= self.asks[i + 1].price for i in range(len(self.asks) - 1)):
+            raise ValueError("ask prices must be strictly increasing")
+
+        if self.bids and self.asks:
+            if self.bids[0].price >= self.asks[0].price:
+                raise ValueError("quote decision must not be crossed or locked")
+
+
+@dataclass(frozen=True)
+class InstrumentConstraints:
+    tick_size: float
+    minimum_order_notional: float
+
+    def __post_init__(self):
+        if not math.isfinite(self.tick_size) or self.tick_size <= 0:
+            raise ValueError("tick_size must be finite and positive")
+
+        if not math.isfinite(self.minimum_order_notional) or self.minimum_order_notional < 0:
+            raise ValueError("minimum_order_notional must be finite and nonnegative")
+
+
+def quantize_price(price: float, tick_size: float, side: str) -> float:
+    if not math.isfinite(price) or price <= 0:
+        raise ValueError("price must be finite and positive")
+
+    if not math.isfinite(tick_size) or tick_size <= 0:
+        raise ValueError("tick_size must be finite and positive")
+
+    if side not in ("BID", "ASK"):
+        raise ValueError("side must be BID or ASK")
+
+    price_decimal = Decimal(str(price))
+    tick_decimal = Decimal(str(tick_size))
+
+    if side == "BID":
+        rounding = ROUND_FLOOR
+    else:
+        rounding = ROUND_CEILING
+
+    ticks_exact = price_decimal / tick_decimal
+    nearest = ticks_exact.to_integral_value()
+
+    if abs(ticks_exact - nearest) <= Decimal("1e-6"):
+        ticks = nearest
+    else:
+        ticks = ticks_exact.to_integral_value(rounding=rounding)
+
+    return float(ticks * tick_decimal)
+
+
+def calculate_market_geometry(best_bid: float, best_ask: float) -> tuple[float, float, float]:
+    for name, value in (("best_bid", best_bid), ("best_ask", best_ask)):
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be finite and positive")
+    if best_ask <= best_bid:
+        raise ValueError("best_ask must be greater than best_bid")
+
+
+    reference_price = (best_bid + best_ask) / 2
+    spread = best_ask - best_bid
+    spread_bps = spread * 10000 / reference_price
+    half_spread_bps = spread_bps / 2
+
+    return reference_price, spread_bps, half_spread_bps
+
+
+def calculate_level_distance (level:int , k: float, step:float, half_spread_bps: float,) -> float:
+    d_level = half_spread_bps * (k + step * (level - 1))
+    return d_level
+
+
+
+def calculate_level_price(reference_price: float, distance_bps: float, side: str) -> float:
+    if side == "BID":
+        P = reference_price * (1 - (distance_bps / 10000))
+    elif side == "ASK":
+        P = reference_price * (1 + (distance_bps / 10000))
+    else:
+        raise ValueError("side can only be BID or ASK to calculate level_price")
+
+    return P
+
+
+def build_side_geometry(reference_price: float, half_spread_bps: float, num_levels: int, k: float, step: float, side: str):
+    levels = []
+
+    for level in range(1, num_levels + 1):
+        distance_bps = calculate_level_distance(level, k, step, half_spread_bps)
+        price = calculate_level_price(reference_price, distance_bps, side)
+
+        levels.append((level, price, distance_bps))
+
+    return tuple(levels)
+
+
+def calculate_level_notionals(num_levels: int, target_notional: float, decay: float) -> tuple[float, ...]:
+    weights = []
+
+    for level in range(1, num_levels + 1):
+        weight = decay ** (level - 1)
+        weights.append(weight)
+
+    total_weight = sum(weights)
+
+    notionals = []
+
+    for weight in weights:
+        notional = target_notional * (weight / total_weight)
+        notionals.append(notional)
+
+    return tuple(notionals)
+
+
+def build_side_quotes(reference_price: float, half_spread_bps: float, num_levels: int, k: float, step: float, side: str, target_notional: float, decay: float) -> tuple[QuoteLevel, ...]:
+
+    if target_notional == 0:
+        return ()
+
+    geometry = build_side_geometry(reference_price, half_spread_bps, num_levels, k, step, side)
+
+    notionals = calculate_level_notionals(num_levels, target_notional, decay)
+
+    levels = []
+
+    for geometry_item, notional in zip(geometry, notionals):
+        level, price, distance_bps = geometry_item
+
+        quote_level = QuoteLevel(
+            side=side,
+            level=level,
+            price=price,
+            notional=notional,
+            distance_bps=distance_bps,
+        )
+
+        levels.append(quote_level)
+
+    return tuple(levels)
+
+
+
+def build_quote_ladder(reference_price: float, half_spread_bps: float, config: QuoteConfig) -> tuple[tuple[QuoteLevel, ...], tuple[QuoteLevel, ...]]:
+    bids = build_side_quotes(reference_price, half_spread_bps, config.num_levels, config.bid_k, config.bid_step, "BID", config.bid_target_notional, config.bid_size_decay)
+    asks = build_side_quotes(reference_price, half_spread_bps, config.num_levels, config.ask_k, config.ask_step, "ASK", config.ask_target_notional, config.ask_size_decay)
+
+    return bids, asks
+
+
+def get_no_quote_reason(best_bid: float | None, best_ask: float | None, config: QuoteConfig) -> str | None:
+    for value in (best_bid, best_ask):
+        if value is None or not math.isfinite(value) or value <= 0:
+            return "invalid_market_data"
+        
+    if best_ask <= best_bid:
+        return "invalid_top_of_book"
+    if config.bid_target_notional == 0 and config.ask_target_notional == 0:
+        return "no_active_side"
+
+    _, spread_bps, _ = calculate_market_geometry(best_bid, best_ask)
+
+    if spread_bps < config.min_spread_bps:
+         return "spread_below_minimum"
+
+    return None
+
+
+def has_invalid_quote_geometry(reference_price: float, half_spread_bps: float, config: QuoteConfig) -> bool:
+    for side, k, step, target_notional in (
+        ("BID", config.bid_k, config.bid_step, config.bid_target_notional),
+        ("ASK", config.ask_k, config.ask_step, config.ask_target_notional),
+    ):
+        if target_notional == 0:
+            continue
+
+        for level in range(1, config.num_levels + 1):
+            distance_bps = calculate_level_distance(level, k, step, half_spread_bps)
+            price = calculate_level_price(reference_price, distance_bps, side)
+
+            if not math.isfinite(price) or price <= 0:
+                return True
+
+    return False
+
+
+def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints: InstrumentConstraints) -> QuoteDecision:
+    reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
+
+    if reason is not None:
+        return QuoteDecision(
+            should_quote=False,
+            symbol=market_state.symbol,
+            reference_price=None,
+            spread_bps=None,
+            bids=(),
+            asks=(),
+            reason=reason,
+        )
+
+    reference_price, spread_bps, half_spread_bps = calculate_market_geometry(market_state.best_bid, market_state.best_ask)
+    
+
+    if has_invalid_quote_geometry(reference_price, half_spread_bps, config):
+        return QuoteDecision(
+            should_quote=False,
+            symbol=market_state.symbol,
+            reference_price=reference_price,
+            spread_bps=spread_bps,
+            bids=(),
+            asks=(),
+            reason="invalid_quote_geometry",
+        )
+
+    bids, asks = build_quote_ladder(reference_price, half_spread_bps, config)
+
+    if has_invalid_quantized_geometry(bids, constraints.tick_size) or has_invalid_quantized_geometry(asks, constraints.tick_size):
+        return QuoteDecision(
+        should_quote=False,
+        symbol=market_state.symbol,
+        reference_price=reference_price,
+        spread_bps=spread_bps,
+        bids=(),
+        asks=(),
+        reason="invalid_quote_geometry",
+    )
+
+    bids = normalize_side_quotes(bids, reference_price, constraints.tick_size)
+    asks = normalize_side_quotes(asks, reference_price, constraints.tick_size)
+    bids = filter_minimum_notional(bids, constraints.minimum_order_notional)
+    asks = filter_minimum_notional(asks, constraints.minimum_order_notional)
+
+    if not bids and not asks:
+            return QuoteDecision(
+        should_quote=False,
+        symbol=market_state.symbol,
+        reference_price=reference_price,
+        spread_bps=spread_bps,
+        bids=(),
+        asks=(),
+        reason="below_minimum_notional",
+    )
+    
+    return QuoteDecision(
+        should_quote=True,
+        symbol=market_state.symbol,
+        reference_price=reference_price,
+        spread_bps=spread_bps,
+        bids=bids,
+        asks=asks,
+        reason="quote_generated",
+    )
+
+
+def normalize_side_quotes(levels: tuple[QuoteLevel, ...], reference_price: float, tick_size: float) -> tuple[QuoteLevel, ...]:
+    if not levels:
+        return ()
+
+    side = levels[0].side
+
+    if any(level.side != side for level in levels):
+        raise ValueError("levels must contain only one side")
+
+    merged_notionals = {}
+
+    for level in levels:
+        price = quantize_price(level.price, tick_size, side)
+
+        if price in merged_notionals:
+            merged_notionals[price] += level.notional
+        else:
+            merged_notionals[price] = level.notional
+
+    if side == "BID":
+        prices = sorted(merged_notionals.keys(), reverse=True)
+    else:
+        prices = sorted(merged_notionals.keys())
+
+    normalized_levels = []
+
+    for level_number, price in enumerate(prices, start=1):
+        notional = merged_notionals[price]
+        distance_bps = abs(price - reference_price) * 10000 / reference_price
+
+        normalized_level = QuoteLevel(side=side, level=level_number, price=price, notional=notional, distance_bps=distance_bps)
+
+        normalized_levels.append(normalized_level)
+
+    return tuple(normalized_levels)
+
+
+def filter_minimum_notional(levels: tuple[QuoteLevel, ...], minimum_order_notional: float) -> tuple[QuoteLevel, ...]:
+    valid_levels = []
+
+    for level in levels:
+        if level.notional >= minimum_order_notional:
+            valid_levels.append(level)
+
+    filtered_levels = []
+
+    for level_number, level in enumerate(valid_levels, start=1):
+        filtered_level = QuoteLevel(
+            side=level.side,
+            level=level_number,
+            price=level.price,
+            notional=level.notional,
+            distance_bps=level.distance_bps,
+        )
+
+        filtered_levels.append(filtered_level)
+
+    return tuple(filtered_levels)
+
+
+def has_invalid_quantized_geometry(levels: tuple[QuoteLevel, ...], tick_size: float) -> bool:
+    for level in levels:
+        price = quantize_price(level.price, tick_size, level.side)
+
+        if not math.isfinite(price) or price <= 0:
+            return True
+
+    return False
