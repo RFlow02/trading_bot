@@ -11,6 +11,7 @@ ENTRY_MID_TICKER_HISTORY_SIZE = 1000
 
 VOLATILITY_SAMPLE_INTERVAL_SECONDS = 1.0
 VOLATILITY_WINDOW_SIZE = 60
+VOLATILITY_MAX_CLOCK_ROLLBACK_MS = 5_000
 
 
 async def ticker_loop(exchange, symbol, raw_state):
@@ -369,13 +370,9 @@ def update_volatility_sample(
     sample_timestamp_ms: int,
     window_size: int = VOLATILITY_WINDOW_SIZE,
 ) -> float | None:
-    """Sample the current mid even when the book has not changed.
+    """Sample the current mid even when the book has not changed."""
 
-    An invalid book skips this sample and preserves the previous sigma/timestamp;
-    the next return can therefore span a longer interval. This assumes a usable
-    source: the orchestrator must check freshness and stream health before quoting.
-    Repeated sampling alone cannot distinguish a stationary market from a dead feed.
-    """
+   
     if type(window_size) is not int or window_size <= 0:
         raise ValueError("window_size must be a positive integer")
     if type(sample_timestamp_ms) is not int or sample_timestamp_ms < 0:
@@ -384,9 +381,16 @@ def update_volatility_sample(
     if not isinstance(history, deque):
         raise ValueError("volatility_mid_history must be a deque")
     if history.maxlen is not None and history.maxlen < window_size + 1:
-        raise ValueError(
-            "volatility_mid_history capacity must be at least window_size + 1"
-        )
+        raise ValueError("volatility_mid_history capacity must be at least window_size + 1")
+    # Ignore wall-clock rollback/duplicates without changing the published state.
+    # The pure calculator still rejects non-monotonic histories.
+    if history and sample_timestamp_ms <= history[-1][0]:
+        if history[-1][0] - sample_timestamp_ms > VOLATILITY_MAX_CLOCK_ROLLBACK_MS:
+            history.clear()
+            raw_state.update(volatility_bps=None, volatility_updated_ms=None)
+            return None
+        return raw_state["volatility_bps"]
+        
 
     best_bid = raw_state["best_bid"]
     best_ask = raw_state["best_ask"]
@@ -471,9 +475,9 @@ def is_state_fresh(
     flow_age_ms = now_ms - flow_updated_ms
 
     return (
-        ticker_age_ms <= max_ticker_age_ms
-        and depth_age_ms <= max_depth_age_ms
-        and flow_age_ms <= max_flow_age_ms
+        0 <= ticker_age_ms <= max_ticker_age_ms
+        and 0 <= depth_age_ms <= max_depth_age_ms
+        and 0 <= flow_age_ms <= max_flow_age_ms
     )
 
 

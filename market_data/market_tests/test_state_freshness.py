@@ -126,3 +126,24 @@ def test_fresh_volatility_cannot_mask_a_stale_ticker():
     # Receiving the same book again is still a fresh ticker, without a price change.
     raw["ticker_received_ms"] = 61000
     assert is_state_fresh(raw, 61000, 1000, 1000, 500)
+
+
+def test_future_ticker_timestamp_is_not_fresh():
+    raw = build_raw_state(ticker_received_ms=10001)
+    assert is_state_fresh(raw, 10000, 1000, 1000, 500) is False
+    raw["ticker_received_ms"] = 10000
+    assert is_state_fresh(raw, 10000, 1000, 1000, 500) is True
+
+
+def test_future_depth_timestamp_is_not_fresh():
+    raw = build_raw_state(depth_received_ms=10001)
+    assert is_state_fresh(raw, 10000, 1000, 1000, 500) is False
+    raw["depth_received_ms"] = 10000
+    assert is_state_fresh(raw, 10000, 1000, 1000, 500) is True
+
+
+def test_future_flow_timestamp_is_not_fresh():
+    raw = build_raw_state(flow_updated_ms=10001)
+    assert is_state_fresh(raw, 10000, 1000, 1000, 500) is False
+    raw["flow_updated_ms"] = 10000
+    assert is_state_fresh(raw, 10000, 1000, 1000, 500) is True

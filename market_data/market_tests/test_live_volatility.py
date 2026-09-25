@@ -177,9 +177,6 @@ def test_update_rejects_invalid_configuration_without_mutating_history():
             update_volatility_sample(raw, 0, size)
     assert not raw["volatility_mid_history"]
     update_volatility_sample(raw, 1000, 1)
-    for timestamp in (1000, 0):
-        with pytest.raises(ValueError, match="increasing"):
-            update_volatility_sample(raw, timestamp, 1)
     assert list(raw["volatility_mid_history"]) == [(1000, 100.0)]
 
 
@@ -217,4 +214,97 @@ def test_volatility_loop_sleeps_samples_unchanged_book_and_propagates_cancellati
             assert sample.call_count == 2
         assert sleeps == [client.VOLATILITY_SAMPLE_INTERVAL_SECONDS] * 3
         assert list(raw["volatility_mid_history"]) == [(1000, 100.0), (2000, 100.0)]
+    asyncio.run(run())
+
+
+def _assert_clock_glitch_preserves_volatility(timestamp):
+    # Exercise both warm-up (None) and a populated, nonzero volatility estimate.
+    for complete_window in (False, True):
+        raw = create_raw_state()
+        raw.update(best_bid=99, best_ask=101)
+        if complete_window:
+            update_volatility_sample(raw, 3000, 2)
+            raw.update(best_bid=100, best_ask=102)
+            update_volatility_sample(raw, 4000, 2)
+            raw.update(best_bid=99, best_ask=101)
+        update_volatility_sample(raw, 5000, 2)
+        history = raw["volatility_mid_history"]
+        previous_history = list(history)
+        previous_value = raw["volatility_bps"]
+        previous_updated = raw["volatility_updated_ms"]
+        if complete_window:
+            assert previous_value > 0
+        else:
+            assert previous_value is None
+        raw.update(best_bid=109, best_ask=111)
+        assert update_volatility_sample(raw, timestamp, 2) == previous_value
+        assert raw["volatility_mid_history"] is history
+        assert list(history) == previous_history
+        assert raw["volatility_bps"] == previous_value
+        assert raw["volatility_updated_ms"] == previous_updated
+        # Sampling resumes once wall-clock time passes the last accepted sample.
+        update_volatility_sample(raw, 6000, 2)
+        assert history[-1] == (6000, 110.0)
+
+
+def test_update_ignores_backward_timestamp_without_mutation():
+    _assert_clock_glitch_preserves_volatility(4000)
+
+
+def test_update_ignores_duplicate_timestamp_without_mutation():
+    _assert_clock_glitch_preserves_volatility(5000)
+
+
+def test_volatility_task_survives_clock_rollback_and_duplicate_then_resumes():
+    import asyncio
+    from unittest.mock import patch
+    from market_data.market_files import mexc_client as client
+
+    async def run():
+        raw = create_raw_state()
+        raw.update(best_bid=99, best_ask=101)
+        processed = asyncio.Event()
+        real_sleep = asyncio.sleep
+        sleeps = []
+
+        async def sample_sleep(delay):
+            sleeps.append(delay)
+            if len(sleeps) == 5:
+                processed.set()
+                await asyncio.Event().wait()
+            await real_sleep(0)
+
+        with patch.object(client.asyncio, "sleep", side_effect=sample_sleep), patch.object(
+            client.time, "time", side_effect=[5.0, 4.0, 5.0, 6.0]
+        ):
+            task = asyncio.create_task(client.volatility_loop(raw), name="TEST:volatility")
+            try:
+                await asyncio.wait_for(processed.wait(), timeout=1)
+                assert not task.done()
+                assert client.get_stream_failure({"tasks": [task]}) is None
+                assert list(raw["volatility_mid_history"]) == [(5000, 100.0), (6000, 100.0)]
+                assert sleeps == [client.VOLATILITY_SAMPLE_INTERVAL_SECONDS] * 5
+            finally:
+                await client.stop_market_streams({"TEST": {"tasks": [task]}})
+            assert task.cancelled()
+    asyncio.run(run())
+
+
+def test_volatility_loop_still_propagates_corrupt_history_errors():
+    import asyncio
+    from unittest.mock import patch
+    from market_data.market_files import mexc_client as client
+
+    async def run():
+        raw = create_raw_state()
+        raw.update(best_bid=99, best_ask=101)
+        raw["volatility_mid_history"].extend([(5000, 100.0), (4000, 100.0)])
+        async def no_delay(delay):
+            pass
+        with patch.object(client.asyncio, "sleep", side_effect=no_delay), patch.object(
+            client.time, "time", return_value=6.0
+        ):
+            with pytest.raises(ValueError, match="strictly increasing"):
+                await client.volatility_loop(raw)
+        assert list(raw["volatility_mid_history"]) == [(5000, 100.0), (4000, 100.0)]
     asyncio.run(run())
