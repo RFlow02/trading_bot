@@ -135,10 +135,9 @@ def create_raw_state():
         "trade_received_ms": None,
         "flow_updated_ms": None,
 
-        "volatility_bps" : None,
-        "volatility_updated_ms" : None,
-        "volatility_mid_history": deque(
-    maxlen=VOLATILITY_WINDOW_SIZE + 1),
+        "volatility_bps": None,
+        "volatility_updated_ms": None,
+        "volatility_mid_history": deque(maxlen=VOLATILITY_WINDOW_SIZE + 1),
 
         "entry_mid_alignment_counts": {
     "POST_TRADE": 0,
@@ -292,49 +291,59 @@ def find_pre_trade_mid(ticker_history, trade_timestamp_ms, max_age_ms):
     return best_mid, trade_timestamp_ms - best_timestamp_ms
 
 
-def calculate_sampled_volatility_bps(
-    mid_history,
-    window_size: int,
-) -> float | None:
+def _is_finite_number(value: object) -> bool:
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def calculate_sampled_volatility_bps(mid_history, window_size: int) -> float | None:
+    """Population sigma of consecutive log returns, in bps, over the latest window.
+
+    Samples are (timestamp_ms, positive mid), strictly ordered in time. The caller
+    supplies roughly equally spaced samples; gaps are not rescaled or backfilled.
+    A valid incomplete window returns None, not zero.
+    """
     if type(window_size) is not int or window_size <= 0:
         raise ValueError("window_size must be a positive integer")
+    try:
+        samples = list(mid_history)
+    except TypeError as exc:
+        raise ValueError(
+            "mid_history must be an iterable of timestamp/mid pairs"
+        ) from exc
 
-    samples = list(mid_history)
+    window = samples[-(window_size + 1) :]
+    previous_timestamp = None
+    for sample in window:
+        if not isinstance(sample, (tuple, list)) or len(sample) != 2:
+            raise ValueError("samples must be (timestamp_ms, mid) pairs")
+        timestamp, mid = sample
+        if not _is_finite_number(timestamp) or timestamp < 0:
+            raise ValueError("timestamps must be finite nonnegative numbers")
+        if previous_timestamp is not None and timestamp <= previous_timestamp:
+            raise ValueError("sample timestamps must be strictly increasing")
+        if not _is_finite_number(mid) or mid <= 0:
+            raise ValueError("mid prices must be finite and positive")
+        previous_timestamp = timestamp
 
-    if len(samples) < window_size + 1:
+    if len(window) < window_size + 1:
         return None
 
-    window = samples[-(window_size + 1):]
-
     returns = []
-
     for i in range(len(window) - 1):
         _, start_mid = window[i]
         _, end_mid = window[i + 1]
-
-        if (
-            type(start_mid) not in (int, float)
-            or type(end_mid) not in (int, float)
-            or not math.isfinite(start_mid)
-            or not math.isfinite(end_mid)
-            or start_mid <= 0
-            or end_mid <= 0
-        ):
-            raise ValueError("mid prices must be finite and positive")
-
-        log_return_bps = 10000 * math.log(
-            end_mid / start_mid
-        )
-
-        returns.append(log_return_bps)
+        ratio = end_mid / start_mid
+        if not _is_finite_number(ratio) or ratio <= 0:
+            raise ValueError("mid price ratio is outside the representable range")
+        returns.append(10000 * math.log(ratio))
 
     mean = sum(returns) / len(returns)
-
-    variance = sum(
-        (value - mean) ** 2
-        for value in returns
-    ) / len(returns)
-
+    variance = sum((value - mean) ** 2 for value in returns) / len(returns)
     return math.sqrt(variance)
 
 def calculate_flow_5s(trade_window: deque, now_ms: int) -> tuple[float, float]:
@@ -360,14 +369,30 @@ def update_volatility_sample(
     sample_timestamp_ms: int,
     window_size: int = VOLATILITY_WINDOW_SIZE,
 ) -> float | None:
+    """Sample the current mid even when the book has not changed.
+
+    An invalid book skips this sample and preserves the previous sigma/timestamp;
+    the next return can therefore span a longer interval. This assumes a usable
+    source: the orchestrator must check freshness and stream health before quoting.
+    Repeated sampling alone cannot distinguish a stationary market from a dead feed.
+    """
+    if type(window_size) is not int or window_size <= 0:
+        raise ValueError("window_size must be a positive integer")
+    if type(sample_timestamp_ms) is not int or sample_timestamp_ms < 0:
+        raise ValueError("sample_timestamp_ms must be a nonnegative integer")
+    history = raw_state["volatility_mid_history"]
+    if not isinstance(history, deque):
+        raise ValueError("volatility_mid_history must be a deque")
+    if history.maxlen is not None and history.maxlen < window_size + 1:
+        raise ValueError(
+            "volatility_mid_history capacity must be at least window_size + 1"
+        )
+
     best_bid = raw_state["best_bid"]
     best_ask = raw_state["best_ask"]
-
     if (
-        best_bid is None
-        or best_ask is None
-        or not math.isfinite(best_bid)
-        or not math.isfinite(best_ask)
+        not _is_finite_number(best_bid)
+        or not _is_finite_number(best_ask)
         or best_bid <= 0
         or best_ask <= 0
         or best_ask < best_bid
@@ -375,25 +400,18 @@ def update_volatility_sample(
         return None
 
     mid = best_bid + (best_ask - best_bid) / 2
-
-    raw_state["volatility_mid_history"].append(
-        (sample_timestamp_ms, mid)
-    )
-
+    sample = (sample_timestamp_ms, mid)
+    # Validate before mutating the history or published estimate.
     volatility_bps = calculate_sampled_volatility_bps(
-        raw_state["volatility_mid_history"],
-        window_size=window_size,
+        [*history, sample], window_size=window_size
     )
-
+    history.append(sample)
     raw_state.update(
         volatility_bps=volatility_bps,
         volatility_updated_ms=(
-            sample_timestamp_ms
-            if volatility_bps is not None
-            else None
+            sample_timestamp_ms if volatility_bps is not None else None
         ),
     )
-
     return volatility_bps
 
 async def volatility_loop(raw_state):

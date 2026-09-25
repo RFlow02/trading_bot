@@ -890,3 +890,56 @@ def test_generate_quotes_requires_volatility_when_volatility_config_is_enabled()
 
     assert decision.should_quote is False
     assert decision.reason == "volatility_unavailable"
+
+def test_invalid_volatility_data_returns_no_quote_only_when_protection_enabled():
+    for value in (-1, float("nan"), float("inf"), True, False, "1", [], 10**1000):
+        state = replace(make_market_state(), volatility_bps=value)
+        decision = generate_quotes(state, make_config(), make_constraints(),
+                                   volatility_config=VolatilityConfig(0.4, 1.5))
+        assert not decision.should_quote
+        assert decision.reason == "invalid_volatility_data"
+        assert decision.bids == decision.asks == ()
+        assert generate_quotes(state, make_config(), make_constraints()).should_quote
+
+
+def test_full_stationary_warmup_flows_from_raw_state_to_quote_decision():
+    from dataclasses import asdict
+    from market_data.market_files.mexc_client import create_raw_state, update_volatility_sample, VOLATILITY_WINDOW_SIZE
+    from market_data.market_files.market_state import build_market_state
+    raw = create_raw_state()
+    raw.update(asdict(make_market_state()))
+    config, constraints, policy = make_config(), make_constraints(), VolatilityConfig(0.4, 1.5)
+    for index in range(VOLATILITY_WINDOW_SIZE):
+        update_volatility_sample(raw, index * 1000)
+        state = build_market_state("TESTUSDT", raw, index * 1000)
+        assert state.volatility_bps is None
+        assert generate_quotes(state, config, constraints, volatility_config=policy).reason == "volatility_unavailable"
+    update_volatility_sample(raw, VOLATILITY_WINDOW_SIZE * 1000)
+    state = build_market_state("TESTUSDT", raw, VOLATILITY_WINDOW_SIZE * 1000)
+    assert state.volatility_bps == 0.0
+    assert state.volatility_updated_ms == VOLATILITY_WINDOW_SIZE * 1000
+    protected = generate_quotes(state, config, constraints, volatility_config=policy)
+    assert protected.should_quote
+    assert protected == generate_quotes(state, config, constraints)
+
+
+def test_volatility_adjustment_precedes_inventory_without_mixing_responsibilities():
+    from unittest.mock import patch
+    from quote_engine.quote_files import quote_engine as engine
+    state = replace(make_market_state(), volatility_bps=4.0)
+    config = make_config()
+    inventory = InventoryState(state.symbol, 1.5, 100)
+    inventory_config = make_inventory_config()
+    policy = VolatilityConfig(0.4, 1.5)
+    spread = (state.best_ask - state.best_bid) * 10000 / 100
+    widened = apply_volatility_adjustment(config, 4.0, spread, policy)
+    expected = apply_inventory_adjustment(widened, inventory, inventory_config, 100)
+    with patch.object(engine, "apply_inventory_adjustment", wraps=apply_inventory_adjustment) as adjust, patch.object(
+        engine, "build_quote_ladder", wraps=build_quote_ladder
+    ) as ladder:
+        decision = generate_quotes(state, config, make_constraints(), inventory, inventory_config, policy)
+    assert decision.should_quote
+    assert adjust.call_args.args[0] == widened
+    assert ladder.call_args.args[2] == expected
+    assert widened.bid_target_notional == config.bid_target_notional
+    assert widened.ask_target_notional == config.ask_target_notional

@@ -112,3 +112,17 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def test_fresh_volatility_cannot_mask_a_stale_ticker():
+    from market_data.market_files.mexc_client import create_raw_state, update_volatility_sample
+    raw = create_raw_state()
+    raw.update(best_bid=99, best_ask=101, ticker_received_ms=1000,
+               depth_received_ms=61000, flow_updated_ms=61000)
+    for index in range(61):
+        update_volatility_sample(raw, 1000 + index * 1000)
+    assert raw["volatility_bps"] == 0.0
+    assert raw["volatility_updated_ms"] == 61000
+    assert not is_state_fresh(raw, 61000, 1000, 1000, 500)
+    # Receiving the same book again is still a fresh ticker, without a price change.
+    raw["ticker_received_ms"] = 61000
+    assert is_state_fresh(raw, 61000, 1000, 1000, 500)

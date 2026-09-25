@@ -397,7 +397,10 @@ def generate_quotes(
     inventory_config: InventoryConfig | None = None,
     volatility_config: VolatilityConfig | None = None,
 ) -> QuoteDecision:
-    """Build, adapt, quantize, merge and filter quotes without performing execution."""
+    """Build quotes from a state already checked by the caller for freshness/health.
+
+    This pure policy layer does not supervise streams or validate state age.
+    """
 
     # =========================
     # OPTIONAL LAYER CONTRACTS
@@ -482,10 +485,16 @@ def generate_quotes(
                 reason="volatility_unavailable",
             )
 
-        if (
-            not math.isfinite(volatility_bps)
-            or volatility_bps < 0
-        ):
+        try:
+            valid_volatility = (
+                type(volatility_bps) in (int, float)
+                and math.isfinite(volatility_bps)
+                and volatility_bps >= 0
+            )
+        except OverflowError:
+            valid_volatility = False
+
+        if not valid_volatility:
             return QuoteDecision(
                 should_quote=False,
                 symbol=market_state.symbol,

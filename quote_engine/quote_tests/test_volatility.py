@@ -132,3 +132,17 @@ def test_volatility_adjusted_k_from_market_respects_cap():
 
     assert bid_k == pytest.approx(1.5)
     assert ask_k == pytest.approx(1.5)
+
+def test_volatility_policy_rejects_invalid_numeric_types_consistently():
+    for invalid in (None, True, False, "1", [], float("nan"), float("inf"), 10**1000):
+        for kwargs in (dict(widening_strength=invalid, max_widening_factor=1.5),
+                       dict(widening_strength=0.4, max_widening_factor=invalid)):
+            with pytest.raises(ValueError):
+                VolatilityConfig(**kwargs)
+        valid = dict(bid_k=1.0, ask_k=1.0, volatility_to_spread_ratio=0.5,
+                     widening_strength=0.4, max_widening_factor=1.5)
+        for field in valid:
+            with pytest.raises(ValueError, match=field):
+                calculate_volatility_adjusted_k(**(valid | {field: invalid}))
+    with pytest.raises(ValueError, match="config"):
+        calculate_volatility_adjusted_k_from_market(1, 10, 1, 1, None)
