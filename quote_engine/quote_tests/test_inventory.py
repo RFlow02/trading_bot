@@ -412,3 +412,212 @@ def test_ratio_limits_apply_at_boundaries():
 
     assert bid_target == 0.0
     assert ask_target == 15.0
+
+
+# Keep tests callable without arguments so the global unittest runner also runs them.
+INVALID_NUMBERS = (
+    None,
+    True,
+    False,
+    "1",
+    [],
+    1j,
+    float("nan"),
+    float("inf"),
+    -float("inf"),
+    10**1000,
+)
+
+
+def test_inventory_state_rejects_other_invalid_symbols_and_quantity_types():
+    for symbol in (None, True, [], b"TESTUSDT"):
+        with pytest.raises(ValueError, match="symbol"):
+            InventoryState(symbol, 1.0, 10.0)
+    for field in ("base_quantity", "quote_quantity"):
+        for invalid in (True, False, "1", [], 1j, 10**1000):
+            values = dict(symbol="TESTUSDT", base_quantity=1.0, quote_quantity=10.0)
+            values[field] = invalid
+            with pytest.raises(ValueError, match=field):
+                InventoryState(**values)
+
+
+def test_inventory_config_rejects_invalid_numeric_types_and_nonfinite_values():
+    valid = dict(
+        target_base_ratio=0.5,
+        k_skew_strength=0.2,
+        min_base_ratio=0.2,
+        max_base_ratio=0.8,
+    )
+    for field in valid:
+        for invalid in INVALID_NUMBERS:
+            with pytest.raises(ValueError, match=field):
+                InventoryConfig(**(valid | {field: invalid}))
+
+
+def test_inventory_numeric_helpers_reject_invalid_inputs_with_value_error():
+    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
+    cases = (
+        (
+            calculate_base_ratio,
+            dict(inventory=inventory, reference_price=100.0),
+            ("reference_price",),
+        ),
+        (
+            calculate_inventory_capacities,
+            dict(inventory=inventory, reference_price=100.0),
+            ("reference_price",),
+        ),
+        (
+            calculate_inventory_skew,
+            dict(base_ratio=0.4, target_base_ratio=0.5),
+            ("base_ratio", "target_base_ratio"),
+        ),
+        (
+            calculate_inventory_adjusted_k,
+            dict(bid_k=1.0, ask_k=1.0, inventory_skew=0.2, k_skew_strength=0.5),
+            ("bid_k", "ask_k", "inventory_skew", "k_skew_strength"),
+        ),
+        (
+            cap_target_notionals,
+            dict(
+                bid_target_notional=15.0,
+                ask_target_notional=20.0,
+                bid_capacity=10.0,
+                ask_capacity=30.0,
+            ),
+            (
+                "bid_target_notional",
+                "ask_target_notional",
+                "bid_capacity",
+                "ask_capacity",
+            ),
+        ),
+        (
+            apply_inventory_ratio_limits,
+            dict(
+                bid_target_notional=15.0,
+                ask_target_notional=20.0,
+                base_ratio=0.5,
+                min_base_ratio=0.2,
+                max_base_ratio=0.8,
+            ),
+            (
+                "bid_target_notional",
+                "ask_target_notional",
+                "base_ratio",
+                "min_base_ratio",
+                "max_base_ratio",
+            ),
+        ),
+    )
+    for function, valid, fields in cases:
+        for field in fields:
+            for invalid in INVALID_NUMBERS:
+                with pytest.raises(ValueError, match=field):
+                    function(**(valid | {field: invalid}))
+
+
+def test_inventory_helpers_reject_wrong_state_and_config_objects():
+    config = make_inventory_config()
+    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
+    for invalid in (None, False, "inventory", {}, object()):
+        for function in (calculate_base_ratio, calculate_inventory_capacities):
+            with pytest.raises(ValueError, match="inventory"):
+                function(invalid, 100.0)
+        with pytest.raises(ValueError, match="inventory"):
+            calculate_inventory_skew_from_state(invalid, 100.0, 0.5)
+        with pytest.raises(ValueError, match="inventory"):
+            calculate_inventory_adjusted_k_from_state(invalid, 100.0, 1.0, 1.0, config)
+        with pytest.raises(ValueError, match="config"):
+            calculate_inventory_adjusted_k_from_state(
+                inventory, 100.0, 1.0, 1.0, invalid
+            )
+
+
+def test_empty_inventory_does_not_bypass_argument_validation():
+    inventory = InventoryState("TESTUSDT", 0.0, 0.0)
+    config = make_inventory_config()
+    for invalid in INVALID_NUMBERS + (0.0, -1.0):
+        with pytest.raises(ValueError, match="reference_price"):
+            calculate_inventory_skew_from_state(inventory, invalid, 0.5)
+        with pytest.raises(ValueError, match="reference_price"):
+            calculate_inventory_adjusted_k_from_state(
+                inventory, invalid, 1.0, 1.0, config
+            )
+        for bid_k, ask_k, field in ((invalid, 1.0, "bid_k"), (1.0, invalid, "ask_k")):
+            with pytest.raises(ValueError, match=field):
+                calculate_inventory_adjusted_k_from_state(
+                    inventory, 100.0, bid_k, ask_k, config
+                )
+    for invalid in INVALID_NUMBERS + (0.0, 1.0, -0.1, 1.1):
+        with pytest.raises(ValueError, match="target_base_ratio"):
+            calculate_inventory_skew_from_state(inventory, 100.0, invalid)
+
+
+def test_cap_target_notionals_rejects_negative_arguments():
+    valid = dict(
+        bid_target_notional=15.0,
+        ask_target_notional=20.0,
+        bid_capacity=10.0,
+        ask_capacity=30.0,
+    )
+    for field in valid:
+        with pytest.raises(ValueError, match=field):
+            cap_target_notionals(**(valid | {field: -1.0}))
+
+
+def test_ratio_limits_reject_invalid_targets_and_limit_order():
+    for bid_target, ask_target in ((-1.0, 10.0), (10.0, -1.0)):
+        with pytest.raises(ValueError, match="target_notional"):
+            apply_inventory_ratio_limits(bid_target, ask_target, 0.5, 0.2, 0.8)
+    for minimum, maximum in ((-0.1, 0.8), (0.2, 1.1), (0.5, 0.5), (0.8, 0.2)):
+        with pytest.raises(ValueError, match="base_ratio"):
+            apply_inventory_ratio_limits(15.0, 20.0, 0.5, minimum, maximum)
+
+
+def test_inventory_config_accepts_outer_bounds_and_zero_strength():
+    for target in (0.2, 0.8):
+        config = InventoryConfig(target, 0, 0, 1)
+        assert config.target_base_ratio == target
+        for skew in (-1, 1):
+            assert calculate_inventory_adjusted_k(
+                2.0, 3.0, skew, config.k_skew_strength
+            ) == (2.0, 3.0)
+
+
+def test_inventory_skew_extremes_and_asymmetric_target_composition():
+    for target in (0.2, 0.8):
+        config = InventoryConfig(target, 0.2, 0, 1)
+        for inventory, ratio, skew in (
+            (InventoryState("TESTUSDT", 0, 100), 0.0, -1.0),
+            (InventoryState("TESTUSDT", target, 100 * (1 - target)), target, 0.0),
+            (InventoryState("TESTUSDT", 1, 0), 1.0, 1.0),
+        ):
+            assert calculate_base_ratio(inventory, 100.0) == pytest.approx(ratio)
+            assert calculate_inventory_skew(ratio, target) == skew
+            assert calculate_inventory_skew_from_state(
+                inventory, 100.0, target
+            ) == pytest.approx(skew)
+            assert calculate_inventory_adjusted_k_from_state(
+                inventory, 100.0, 2.0, 3.0, config
+            ) == pytest.approx(calculate_inventory_adjusted_k(2.0, 3.0, skew, 0.2))
+
+
+def test_capacities_and_ratio_limits_remain_independent():
+    for base, quote, capacities, targets in (
+        (0, 100, (100, 0), (15, 0)),
+        (1, 0, (0, 100), (0, 20)),
+    ):
+        inventory = InventoryState("TESTUSDT", base, quote)
+        assert calculate_inventory_capacities(inventory, 100) == capacities
+        assert cap_target_notionals(15, 20, *capacities) == targets
+        assert (
+            apply_inventory_ratio_limits(
+                15, 20, calculate_base_ratio(inventory, 100), 0, 1
+            )
+            == targets
+        )
+    # Unused capacity on either side never augments the other side's budget.
+    assert cap_target_notionals(15, 20, 5, 1000) == (5, 20)
+    assert cap_target_notionals(15, 20, 1000, 5) == (15, 5)
+    assert cap_target_notionals(0, 0, 1000, 1000) == (0, 0)

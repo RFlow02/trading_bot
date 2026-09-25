@@ -26,6 +26,10 @@ class MarketState:
     buy_volume_5s: float
     sell_volume_5s: float
 
+    volatility_bps: float | None = None
+    volatility_updated_ms: int | None = None
+
+
 
 def build_market_state(symbol: str, raw_state, local_timestamp_ms: int) -> MarketState:
     """Copy a ready raw state without converting exchange or receive timestamps."""
@@ -40,6 +44,9 @@ def build_market_state(symbol: str, raw_state, local_timestamp_ms: int) -> Marke
 
     buy_volume_5s = raw_state["buy_volume_5s"]
     sell_volume_5s = raw_state["sell_volume_5s"]
+
+    volatility_bps = raw_state.get("volatility_bps")
+    volatility_updated_ms = raw_state.get("volatility_updated_ms")
 
     ticker_timestamp_ms = raw_state["ticker_timestamp_ms"]
     ticker_received_ms = raw_state["ticker_received_ms"]
@@ -67,4 +74,6 @@ def build_market_state(symbol: str, raw_state, local_timestamp_ms: int) -> Marke
         ask_depth=ask_depth,
         buy_volume_5s=buy_volume_5s,
         sell_volume_5s=sell_volume_5s,
+        volatility_bps=volatility_bps,
+        volatility_updated_ms=volatility_updated_ms,
     )

@@ -18,8 +18,12 @@ from quote_engine.quote_files.quote_engine import (
     filter_minimum_notional,
     apply_inventory_adjustment,
     generate_quotes,
+    apply_volatility_adjustment
 )
 
+from quote_engine.quote_files.volatility import VolatilityConfig
+
+from dataclasses import replace
 
 # =========================
 # Helpers
@@ -770,3 +774,119 @@ def test_generate_quotes_without_inventory_preserves_baseline_mode():
     assert decision.should_quote is True
     assert decision.bids
     assert decision.asks
+
+
+def test_apply_volatility_adjustment_widens_both_sides():
+    config = make_config()
+    volatility_config = VolatilityConfig(
+        widening_strength=0.4,
+        max_widening_factor=1.5,
+    )
+
+    adjusted = apply_volatility_adjustment(
+        config,
+        volatility_bps=4.0,
+        spread_bps=8.0,
+        volatility_config=volatility_config,
+    )
+
+    assert adjusted.bid_k == pytest.approx(1.2)
+    assert adjusted.ask_k == pytest.approx(1.2)
+
+
+def test_apply_volatility_adjustment_preserves_other_config_fields():
+    config = make_config()
+    volatility_config = VolatilityConfig(
+        widening_strength=0.4,
+        max_widening_factor=1.5,
+    )
+
+    adjusted = apply_volatility_adjustment(
+        config,
+        volatility_bps=4.0,
+        spread_bps=8.0,
+        volatility_config=volatility_config,
+    )
+
+    assert adjusted.bid_target_notional == config.bid_target_notional
+    assert adjusted.ask_target_notional == config.ask_target_notional
+    assert adjusted.bid_step == config.bid_step
+    assert adjusted.ask_step == config.ask_step
+
+def test_generate_quotes_widens_with_higher_volatility():
+    base_market_state = make_market_state()
+
+    low_volatility_market = replace(
+        base_market_state,
+        volatility_bps=0.0,
+        volatility_updated_ms=1000,
+    )
+
+    high_volatility_market = replace(
+        base_market_state,
+        volatility_bps=4.0,
+        volatility_updated_ms=1000,
+    )
+
+    config = make_config()
+    constraints = make_constraints()
+
+    inventory = InventoryState(
+        symbol=base_market_state.symbol,
+        base_quantity=1.0,
+        quote_quantity=100.0,
+    )
+
+    inventory_config = make_inventory_config()
+
+    volatility_config = VolatilityConfig(
+        widening_strength=0.4,
+        max_widening_factor=1.5,
+    )
+
+    low_volatility = generate_quotes(
+        low_volatility_market,
+        config,
+        constraints,
+        inventory=inventory,
+        inventory_config=inventory_config,
+        volatility_config=volatility_config,
+    )
+
+    high_volatility = generate_quotes(
+        high_volatility_market,
+        config,
+        constraints,
+        inventory=inventory,
+        inventory_config=inventory_config,
+        volatility_config=volatility_config,
+    )
+
+    assert low_volatility.should_quote is True
+    assert high_volatility.should_quote is True
+
+    assert high_volatility.bids[0].price < low_volatility.bids[0].price
+    assert high_volatility.asks[0].price > low_volatility.asks[0].price
+
+
+def test_generate_quotes_requires_volatility_when_volatility_config_is_enabled():
+    market_state = replace(
+        make_market_state(),
+        volatility_bps=None,
+        volatility_updated_ms=None,
+    )
+
+    volatility_config = VolatilityConfig(
+        widening_strength=0.4,
+        max_widening_factor=1.5,
+    )
+
+    decision = generate_quotes(
+        market_state,
+        make_config(),
+        make_constraints(),
+        volatility_config=volatility_config,
+    )
+
+    assert decision.should_quote is False
+    assert decision.reason == "volatility_unavailable"

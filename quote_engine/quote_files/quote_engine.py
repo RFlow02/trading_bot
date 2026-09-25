@@ -16,6 +16,8 @@ from quote_engine.quote_files.inventory import (
     apply_inventory_ratio_limits,
 )
 
+from quote_engine.quote_files.volatility import VolatilityConfig, calculate_volatility_adjusted_k_from_market
+
 
 @dataclass(frozen=True)
 class QuoteLevel:
@@ -387,28 +389,39 @@ def has_invalid_quote_geometry(
     return False
 
 
-def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints: InstrumentConstraints, inventory: InventoryState | None = None, inventory_config: InventoryConfig | None = None) -> QuoteDecision:
-    """Build, quantize, merge and filter quotes without performing any execution."""
+def generate_quotes(
+    market_state: MarketState,
+    config: QuoteConfig,
+    constraints: InstrumentConstraints,
+    inventory: InventoryState | None = None,
+    inventory_config: InventoryConfig | None = None,
+    volatility_config: VolatilityConfig | None = None,
+) -> QuoteDecision:
+    """Build, adapt, quantize, merge and filter quotes without performing execution."""
+
+    # =========================
+    # OPTIONAL LAYER CONTRACTS
+    # =========================
+
     if (inventory is None) != (inventory_config is None):
-        raise ValueError("inventory and inventory_config must be provided together")
+        raise ValueError(
+            "inventory and inventory_config must be provided together"
+        )
 
     if inventory is not None and inventory.symbol != market_state.symbol:
-        raise ValueError("inventory symbol must match market_state symbol")
+        raise ValueError(
+            "inventory symbol must match market_state symbol"
+        )
 
+    # =========================
+    # BASELINE NO-QUOTE GATES
+    # =========================
 
-    reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
-
-    if inventory is not None:
-        if inventory.base_quantity == 0 and inventory.quote_quantity == 0:
-                return QuoteDecision(
-                should_quote=False,
-                symbol=market_state.symbol,
-                reference_price=None,
-                spread_bps=None,
-                bids=(),
-                asks=(),
-                reason="no_inventory",
-            )
+    reason = get_no_quote_reason(
+        market_state.best_bid,
+        market_state.best_ask,
+        config,
+    )
 
     if reason is not None:
         return QuoteDecision(
@@ -421,16 +434,99 @@ def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints:
             reason=reason,
         )
 
-    reference_price, spread_bps, half_spread_bps = calculate_market_geometry(
-        market_state.best_bid, market_state.best_ask
+    # =========================
+    # INVENTORY AVAILABILITY
+    # =========================
+
+    if inventory is not None:
+        if (
+            inventory.base_quantity == 0
+            and inventory.quote_quantity == 0
+        ):
+            return QuoteDecision(
+                should_quote=False,
+                symbol=market_state.symbol,
+                reference_price=None,
+                spread_bps=None,
+                bids=(),
+                asks=(),
+                reason="no_inventory",
+            )
+
+    # =========================
+    # MARKET GEOMETRY
+    # =========================
+
+    reference_price, spread_bps, half_spread_bps = (
+        calculate_market_geometry(
+            market_state.best_bid,
+            market_state.best_ask,
+        )
     )
+
+    # =========================
+    # VOLATILITY DATA
+    # =========================
+
+    if volatility_config is not None:
+        volatility_bps = market_state.volatility_bps
+
+        if volatility_bps is None:
+            return QuoteDecision(
+                should_quote=False,
+                symbol=market_state.symbol,
+                reference_price=reference_price,
+                spread_bps=spread_bps,
+                bids=(),
+                asks=(),
+                reason="volatility_unavailable",
+            )
+
+        if (
+            not math.isfinite(volatility_bps)
+            or volatility_bps < 0
+        ):
+            return QuoteDecision(
+                should_quote=False,
+                symbol=market_state.symbol,
+                reference_price=reference_price,
+                spread_bps=spread_bps,
+                bids=(),
+                asks=(),
+                reason="invalid_volatility_data",
+            )
+
+    # =========================
+    # ADAPTIVE CONFIG
+    # =========================
 
     effective_config = config
 
+    if volatility_config is not None:
+        effective_config = apply_volatility_adjustment(
+            effective_config,
+            market_state.volatility_bps,
+            spread_bps,
+            volatility_config,
+        )
+
     if inventory is not None:
-        effective_config = apply_inventory_adjustment(config, inventory, inventory_config, reference_price)
+        effective_config = apply_inventory_adjustment(
+            effective_config,
+            inventory,
+            inventory_config,
+            reference_price,
+        )
 
-    if has_invalid_quote_geometry(reference_price, half_spread_bps, effective_config):
+    # =========================
+    # THEORETICAL GEOMETRY
+    # =========================
+
+    if has_invalid_quote_geometry(
+        reference_price,
+        half_spread_bps,
+        effective_config,
+    ):
         return QuoteDecision(
             should_quote=False,
             symbol=market_state.symbol,
@@ -441,11 +537,26 @@ def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints:
             reason="invalid_quote_geometry",
         )
 
-    bids, asks = build_quote_ladder(reference_price, half_spread_bps, effective_config)
+    bids, asks = build_quote_ladder(
+        reference_price,
+        half_spread_bps,
+        effective_config,
+    )
 
-    if has_invalid_quantized_geometry(
-        bids, constraints.tick_size
-    ) or has_invalid_quantized_geometry(asks, constraints.tick_size):
+    # =========================
+    # EXCHANGE QUANTIZATION
+    # =========================
+
+    if (
+        has_invalid_quantized_geometry(
+            bids,
+            constraints.tick_size,
+        )
+        or has_invalid_quantized_geometry(
+            asks,
+            constraints.tick_size,
+        )
+    ):
         return QuoteDecision(
             should_quote=False,
             symbol=market_state.symbol,
@@ -456,10 +567,31 @@ def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints:
             reason="invalid_quote_geometry",
         )
 
-    bids = normalize_side_quotes(bids, reference_price, constraints.tick_size)
-    asks = normalize_side_quotes(asks, reference_price, constraints.tick_size)
-    bids = filter_minimum_notional(bids, constraints.minimum_order_notional)
-    asks = filter_minimum_notional(asks, constraints.minimum_order_notional)
+    bids = normalize_side_quotes(
+        bids,
+        reference_price,
+        constraints.tick_size,
+    )
+
+    asks = normalize_side_quotes(
+        asks,
+        reference_price,
+        constraints.tick_size,
+    )
+
+    # =========================
+    # MINIMUM NOTIONAL
+    # =========================
+
+    bids = filter_minimum_notional(
+        bids,
+        constraints.minimum_order_notional,
+    )
+
+    asks = filter_minimum_notional(
+        asks,
+        constraints.minimum_order_notional,
+    )
 
     if not bids and not asks:
         return QuoteDecision(
@@ -472,6 +604,10 @@ def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints:
             reason="below_minimum_notional",
         )
 
+    # =========================
+    # FINAL DECISION
+    # =========================
+
     return QuoteDecision(
         should_quote=True,
         symbol=market_state.symbol,
@@ -481,7 +617,6 @@ def generate_quotes(market_state: MarketState, config: QuoteConfig, constraints:
         asks=asks,
         reason="quote_generated",
     )
-
 
 def normalize_side_quotes(
     levels: tuple[QuoteLevel, ...], reference_price: float, tick_size: float
@@ -600,3 +735,15 @@ def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, i
     bid_target_notional=effective_bid_target,
     ask_target_notional=effective_ask_target,
 )
+
+
+def apply_volatility_adjustment(config: QuoteConfig, volatility_bps: float, spread_bps: float, volatility_config: VolatilityConfig) -> QuoteConfig:
+    bid_k_eff, ask_k_eff = calculate_volatility_adjusted_k_from_market(
+        volatility_bps,
+        spread_bps,
+        config.bid_k,
+        config.ask_k,
+        volatility_config,
+    )
+
+    return replace(config, bid_k=bid_k_eff, ask_k=ask_k_eff)

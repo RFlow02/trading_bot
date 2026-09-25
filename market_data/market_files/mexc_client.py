@@ -9,6 +9,9 @@ TRADE_WINDOW_MS = 5000
 ENTRY_MID_MAX_AGE_MS = 250
 ENTRY_MID_TICKER_HISTORY_SIZE = 1000
 
+VOLATILITY_SAMPLE_INTERVAL_SECONDS = 1.0
+VOLATILITY_WINDOW_SIZE = 60
+
 
 async def ticker_loop(exchange, symbol, raw_state):
     while True:
@@ -131,6 +134,12 @@ def create_raw_state():
         "trade_timestamp_ms": None,
         "trade_received_ms": None,
         "flow_updated_ms": None,
+
+        "volatility_bps" : None,
+        "volatility_updated_ms" : None,
+        "volatility_mid_history": deque(
+    maxlen=VOLATILITY_WINDOW_SIZE + 1),
+
         "entry_mid_alignment_counts": {
     "POST_TRADE": 0,
     "SAME_TIMESTAMP": 0,
@@ -283,6 +292,51 @@ def find_pre_trade_mid(ticker_history, trade_timestamp_ms, max_age_ms):
     return best_mid, trade_timestamp_ms - best_timestamp_ms
 
 
+def calculate_sampled_volatility_bps(
+    mid_history,
+    window_size: int,
+) -> float | None:
+    if type(window_size) is not int or window_size <= 0:
+        raise ValueError("window_size must be a positive integer")
+
+    samples = list(mid_history)
+
+    if len(samples) < window_size + 1:
+        return None
+
+    window = samples[-(window_size + 1):]
+
+    returns = []
+
+    for i in range(len(window) - 1):
+        _, start_mid = window[i]
+        _, end_mid = window[i + 1]
+
+        if (
+            type(start_mid) not in (int, float)
+            or type(end_mid) not in (int, float)
+            or not math.isfinite(start_mid)
+            or not math.isfinite(end_mid)
+            or start_mid <= 0
+            or end_mid <= 0
+        ):
+            raise ValueError("mid prices must be finite and positive")
+
+        log_return_bps = 10000 * math.log(
+            end_mid / start_mid
+        )
+
+        returns.append(log_return_bps)
+
+    mean = sum(returns) / len(returns)
+
+    variance = sum(
+        (value - mean) ** 2
+        for value in returns
+    ) / len(returns)
+
+    return math.sqrt(variance)
+
 def calculate_flow_5s(trade_window: deque, now_ms: int) -> tuple[float, float]:
     """Prune only the rolling flow window; volumes remain in base units."""
     while trade_window and now_ms - trade_window[0][0] > TRADE_WINDOW_MS:
@@ -301,6 +355,61 @@ def calculate_flow_5s(trade_window: deque, now_ms: int) -> tuple[float, float]:
     return buy_volume_5s, sell_volume_5s
 
 
+def update_volatility_sample(
+    raw_state,
+    sample_timestamp_ms: int,
+    window_size: int = VOLATILITY_WINDOW_SIZE,
+) -> float | None:
+    best_bid = raw_state["best_bid"]
+    best_ask = raw_state["best_ask"]
+
+    if (
+        best_bid is None
+        or best_ask is None
+        or not math.isfinite(best_bid)
+        or not math.isfinite(best_ask)
+        or best_bid <= 0
+        or best_ask <= 0
+        or best_ask < best_bid
+    ):
+        return None
+
+    mid = best_bid + (best_ask - best_bid) / 2
+
+    raw_state["volatility_mid_history"].append(
+        (sample_timestamp_ms, mid)
+    )
+
+    volatility_bps = calculate_sampled_volatility_bps(
+        raw_state["volatility_mid_history"],
+        window_size=window_size,
+    )
+
+    raw_state.update(
+        volatility_bps=volatility_bps,
+        volatility_updated_ms=(
+            sample_timestamp_ms
+            if volatility_bps is not None
+            else None
+        ),
+    )
+
+    return volatility_bps
+
+async def volatility_loop(raw_state):
+    while True:
+        await asyncio.sleep(
+            VOLATILITY_SAMPLE_INTERVAL_SECONDS
+        )
+
+        sample_timestamp_ms = int(time.time() * 1000)
+
+        update_volatility_sample(
+            raw_state,
+            sample_timestamp_ms,
+        )
+
+
 async def flow_loop(raw_state, trade_window):
     while True:
         now_ms = int(time.time() * 1000)
@@ -317,6 +426,8 @@ async def flow_loop(raw_state, trade_window):
         )
 
         await asyncio.sleep(0.1)
+
+
 
 
 def is_state_fresh(
@@ -358,8 +469,9 @@ def start_market_stream(exchange, symbol: str):
     depth_task = asyncio.create_task(depth_loop(exchange, symbol, raw_state), name=f"{symbol}:depth")
     trade_task = asyncio.create_task(trade_loop(exchange, symbol, raw_state, trade_window, trade_events), name=f"{symbol}:trade")
     flow_task = asyncio.create_task(flow_loop(raw_state, trade_window), name=f"{symbol}:flow")
+    volatility_task = asyncio.create_task(volatility_loop(raw_state), name=f"{symbol}:volatility")
 
-    tasks = [ticker_task, depth_task, trade_task, flow_task]
+    tasks = [ticker_task, depth_task, trade_task, flow_task, volatility_task]
 
     return raw_state, trade_window, trade_events, tasks
 
