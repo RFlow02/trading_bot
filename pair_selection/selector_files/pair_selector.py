@@ -199,14 +199,14 @@ def evaluate_max_gate(
     )
 
 
-def build_markout_fields(
+def build_post_fill_move_fields(
     profile: PairProfile, horizon_seconds: float
 ) -> dict[str, float | None]:
 
     empty = {
-        "markout_min_sample_count": None,
-        "markout_weaker_median_bps": None,
-        "markout_worst_negative_ratio": None,
+        "post_fill_move_min_sample_count": None,
+        "post_fill_move_weaker_median_bps": None,
+        "post_fill_move_worst_negative_ratio": None,
     }
 
     post_fill_profile = profile.post_fill_move_profile
@@ -245,15 +245,15 @@ def build_markout_fields(
         worst_negative_ratio = max(bid_negative_ratio, ask_negative_ratio)
 
     return {
-        "markout_min_sample_count": min_sample_count,
-        "markout_weaker_median_bps": weaker_median,
-        "markout_worst_negative_ratio": worst_negative_ratio,
+        "post_fill_move_min_sample_count": min_sample_count,
+        "post_fill_move_weaker_median_bps": weaker_median,
+        "post_fill_move_worst_negative_ratio": worst_negative_ratio,
     }
 
 def evaluate_hard_gates(
     profile: PairProfile, config: SelectorConfig
 ) -> dict[str, GateResult]:
-    markout_fields = build_markout_fields(profile, config.markout_horizon_seconds)
+    post_fill_move_fields = build_post_fill_move_fields(profile, config.markout_horizon_seconds)
     gate_results = {
         "window_duration": evaluate_min_gate(
             name="window_duration",
@@ -285,9 +285,9 @@ def evaluate_hard_gates(
             observed=profile.volatility_to_spread_ratio,
             threshold=config.max_volatility_to_spread_ratio,
         ),
-        "markout_sample_count": evaluate_min_gate(
-            name="markout_sample_count",
-            observed=markout_fields["markout_min_sample_count"],
+        "post_fill_move_sample_count": evaluate_min_gate(
+            name="post_fill_move_sample_count",
+            observed=post_fill_move_fields["post_fill_move_min_sample_count"],
             threshold=config.min_markout_samples_per_side,
         ),
     }
@@ -319,9 +319,9 @@ RANKING_CATEGORIES: dict[str, dict[str, Literal["higher", "lower"]]] = {
     },
     "replenishment": {"two_sided_replenishment_ratio": "higher"},
     "volatility": {"volatility_to_spread_ratio": "lower"},
-    "markout": {
-        "markout_weaker_median_bps": "higher",
-        "markout_worst_negative_ratio": "lower",
+    "post_fill_move": {
+        "post_fill_move_weaker_median_bps": "higher",
+        "post_fill_move_worst_negative_ratio": "lower",
     },
 }
 # Derived views; keep feature membership and direction in sync.
@@ -337,13 +337,13 @@ def build_ranking_features(
     profile: PairProfile, config: SelectorConfig
 ) -> dict[str, float | None]:
 
-    markout_fields = build_markout_fields(profile, config.markout_horizon_seconds)
+    post_fill_move_fields = build_post_fill_move_fields(profile, config.markout_horizon_seconds)
 
     features = {}
 
     for name in RANKING_FEATURE_NAMES:
-        if name in markout_fields:
-            features[name] = markout_fields[name]
+        if name in post_fill_move_fields:
+            features[name] = post_fill_move_fields[name]
         else:
             features[name] = getattr(profile, name)
 

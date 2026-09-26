@@ -78,21 +78,21 @@ def test_end_to_end_ranking():
             "depth": 1,
             "replenishment": 1,
             "volatility": 2 / 3,
-            "markout": 1,
+            "post_fill_move": 1,
         },
         "TESTBUSDT": {
             "spread": 1,
             "depth": 2 / 3,
             "replenishment": 2 / 3,
             "volatility": 1,
-            "markout": 1,
+            "post_fill_move": 1,
         },
         "TESTCUSDT": {
             "spread": 1 / 3,
             "depth": 1 / 3,
             "replenishment": 1 / 3,
             "volatility": 1 / 3,
-            "markout": 1,
+            "post_fill_move": 1,
         },
     }
     for symbol, categories in expected.items():
@@ -259,9 +259,9 @@ class SelectorTests(unittest.TestCase):
                 ),
                 "replenishment": {"two_sided_replenishment_ratio": "higher"},
                 "volatility": {"volatility_to_spread_ratio": "lower"},
-                "markout": {
-                    "markout_weaker_median_bps": "higher",
-                    "markout_worst_negative_ratio": "lower",
+                "post_fill_move": {
+                    "post_fill_move_weaker_median_bps": "higher",
+                    "post_fill_move_worst_negative_ratio": "lower",
                 },
             },
         )
@@ -398,7 +398,7 @@ class SelectorTests(unittest.TestCase):
                 candidate = replace(profile_a, post_fill_move_profile=markouts)
                 (result,) = select_pairs([candidate], config)
                 self.assertEqual(
-                    result.gate_results["markout_sample_count"].status, expected_status
+                    result.gate_results["post_fill_move_sample_count"].status, expected_status
                 )
                 self.assertFalse(result.eligible)
                 self.assertFalse(result.rankable)
@@ -427,16 +427,16 @@ class SelectorTests(unittest.TestCase):
         better = replace(profile_a, symbol="A", post_fill_move_profile=markouts(2, 1, 0, 0.1))
         worse = replace(profile_a, symbol="B", post_fill_move_profile=markouts(2, -1, 0, 0.5))
         self.assertEqual(
-            selector.build_markout_fields(better, 1),
+            selector.build_post_fill_move_fields(better, 1),
             {
-                "markout_min_sample_count": 3,
-                "markout_weaker_median_bps": 1,
-                "markout_worst_negative_ratio": 0.1,
+                "post_fill_move_min_sample_count": 3,
+                "post_fill_move_weaker_median_bps": 1,
+                "post_fill_move_worst_negative_ratio": 0.1,
             },
         )
         results = select_pairs([worse, better], config)
         self.assertEqual([r.symbol for r in results], ["A", "B"])
-        self.assertEqual([r.category_scores["markout"] for r in results], [1, 0.5])
+        self.assertEqual([r.category_scores["post_fill_move"] for r in results], [1, 0.5])
         self.assertEqual([r.score for r in results], [1, 0.9])
 
     def test_selector_uses_post_fill_profile_instead_of_gross_markout(self):
@@ -455,11 +455,11 @@ class SelectorTests(unittest.TestCase):
         post_fill_move_profile=post_fill_profile,
     )
 
-        fields = selector.build_markout_fields(candidate, 1.0)
+        fields = selector.build_post_fill_move_fields(candidate, 1.0)
 
-        self.assertEqual(fields["markout_min_sample_count"], 3)
-        self.assertEqual(fields["markout_weaker_median_bps"], -2.0)
-        self.assertEqual(fields["markout_worst_negative_ratio"], 1.0)
+        self.assertEqual(fields["post_fill_move_min_sample_count"], 3)
+        self.assertEqual(fields["post_fill_move_weaker_median_bps"], -2.0)
+        self.assertEqual(fields["post_fill_move_worst_negative_ratio"], 1.0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

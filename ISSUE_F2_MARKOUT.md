@@ -8,8 +8,8 @@ Stato: risolta dopo la fix batch v1 (commit 16e3312 e ff3ab15).
   precedente al trade (timestamp exchange) ed entro 250 ms; altrimenti None.
 
 Aperto: misura live della frazione di trade con entry mid valido
-(test_live_entry_mid_alignment.py); i campi del selector si chiamano ancora
-markout_* pur contenendo il movimento post-fill.
+(test_live_entry_mid_alignment.py). I campi del selector sono stati rinominati
+post_fill_move_* (gate, feature e categoria di ranking).
 
 Il testo sotto e' l'analisi originale, conservata come storico.
 
