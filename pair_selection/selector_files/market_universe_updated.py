@@ -233,13 +233,8 @@ def build_candidate_shortlist(
         max_spread_bps,
     )
 
-    active_candidates = sorted(
-        prescreen_candidates,
-        key=lambda candidate: candidate["quote_volume"],
-        reverse=True,
-    )
 
-    selected_candidates = active_candidates[:count]
+    selected_candidates = prescreen_candidates[:count]
 
     symbols = [
         candidate["symbol"]

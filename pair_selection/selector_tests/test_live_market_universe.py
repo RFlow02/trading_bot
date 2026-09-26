@@ -102,9 +102,9 @@ async def main():
         prescreen_candidates = prescreen_market_making_candidates(
     compatible_markets,
     tickers,
-    min_quote_volume=100_000.0,
-    min_spread_bps=0.5,
-    max_spread_bps=50.0,
+    min_quote_volume=20_000.0,
+    min_spread_bps=3.0,
+    max_spread_bps=100.0,
 )
 
         print("\n=== MARKET-MAKING PRE-SCREEN ===")

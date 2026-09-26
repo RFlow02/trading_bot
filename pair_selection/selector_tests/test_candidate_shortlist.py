@@ -109,8 +109,8 @@ def test_candidate_shortlist():
 
     
     assert symbols == [
-        "AAA/USDT",
         "BBB/USDT",
+        "AAA/USDT",
     ]
 
 
