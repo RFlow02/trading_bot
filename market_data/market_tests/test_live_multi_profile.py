@@ -127,14 +127,16 @@ async def main():
             api_symbols=api_symbols,
             tickers=tickers,
             budget=10.0,
-            min_quote_volume=100_000.0,
-            min_spread_bps=0.5,
-            max_spread_bps=50.0,
+            min_quote_volume=20_000.0,
+            min_spread_bps=3.0,
+            max_spread_bps=100.0,
             count=10,
         )
 
         if not symbols:
             raise RuntimeError("Candidate shortlist is empty.")
+
+        symbols = symbols[:5]
 
         print("\nSelected candidates:")
 
@@ -152,7 +154,7 @@ async def main():
             symbols=symbols,
 
             sample_interval_seconds=0.5,
-            sample_attempts=40,
+            sample_attempts=7200,
             max_warmup_attempts=60,
 
             max_ticker_age_ms=2_000,

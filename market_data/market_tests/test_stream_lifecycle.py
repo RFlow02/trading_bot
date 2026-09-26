@@ -7,6 +7,7 @@ import importlib
 import io
 from types import SimpleNamespace
 import unittest
+from market_data.market_tests.test_market_tick_size import FakeExchange
 from unittest.mock import AsyncMock, patch
 
 from market_data.market_files import market_observer as observer
@@ -142,7 +143,7 @@ class ObserverLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     async def observe(self, streams, **overrides):
         arguments = dict(
-            exchange=object(),
+            exchange=FakeExchange(),
             symbols=list(streams),
             sample_interval_seconds=1,
             sample_attempts=3,
@@ -218,7 +219,7 @@ class ObserverLifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_cancellation_propagates_after_cleanup(self):
         streams = self.make_streams()
-        exchange = SimpleNamespace(close=AsyncMock())
+        exchange = FakeExchange()
         # Cancel while the observer is sleeping during warm-up.
         with patch.object(observer, "start_market_streams", new=AsyncMock(return_value=streams)):
             arguments = dict(

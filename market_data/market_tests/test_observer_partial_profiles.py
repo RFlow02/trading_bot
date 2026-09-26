@@ -1,4 +1,5 @@
 import unittest
+from market_data.market_tests.test_market_tick_size import FakeExchange
 from collections import deque
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -127,7 +128,7 @@ class ObserverPartialProfilesTests(unittest.IsolatedAsyncioTestCase):
             ),
         ):
             profiles = await observe_pair_profiles(
-                exchange=object(),
+                exchange=FakeExchange(),
                 symbols=symbols,
                 sample_interval_seconds=0.01,
                 sample_attempts=3,

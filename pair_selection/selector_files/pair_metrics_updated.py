@@ -1103,5 +1103,241 @@ def flow_quality_profile(
     }
 
 
+def pearson_correlation(samples):
+    if len(samples) < 2:
+        return None
+
+    signals = [sample[1] for sample in samples]
+    returns = [sample[2] for sample in samples]
+
+    mean_signal = sum(signals) / len(signals)
+    mean_return = sum(returns) / len(returns)
+
+    numerator = 0.0
+    signal_squared_deviation = 0.0
+    return_squared_deviation = 0.0
+
+    for signal, future_return in zip(signals, returns):
+        signal_deviation = signal - mean_signal
+        return_deviation = future_return - mean_return
+
+        numerator += (signal_deviation * return_deviation)
+        signal_squared_deviation += signal_deviation ** 2
+        return_squared_deviation += return_deviation ** 2
+
+    denominator = math.sqrt(signal_squared_deviation * return_squared_deviation)
+
+    if denominator == 0:
+        return None
+
+    return numerator / denominator
+
+
+def rank_values(values):
+    indexed_values = list(enumerate(values))
+    indexed_values.sort(key=lambda item: item[1])
+
+    ranks = [0.0] * len(values)
+
+    i = 0
+
+    while i < len(indexed_values):
+        current_value = indexed_values[i][1]
+
+        j = i
+
+        while (
+            j + 1 < len(indexed_values)
+            and indexed_values[j + 1][1] == current_value
+        ):
+            j += 1
+
+        average_rank = ((i + 1) + (j + 1)) / 2
+
+        for k in range(i, j + 1):
+            original_index = indexed_values[k][0]
+            ranks[original_index] = average_rank
+
+        i = j + 1
+
+    return ranks
+
+
+def spearman_correlation(samples):
+    if len(samples) < 2:
+        return None
+
+    signals = [sample[1] for sample in samples]
+    returns = [sample[2] for sample in samples]
+
+    signal_ranks = rank_values(signals)
+    return_ranks = rank_values(returns)
+
+    ranked_samples = []
+
+    for sample, signal_rank, return_rank in zip(samples, signal_ranks, return_ranks):
+        timestamp = sample[0]
+
+        ranked_samples.append((timestamp, signal_rank, return_rank))
+
+    return pearson_correlation(ranked_samples)
+
+
+def directional_hit_summary(samples):
+    hits = 0
+    usable = 0
+
+    for sample in samples:
+        signal = sample[1]
+        future_return = sample[2]
+
+        if signal == 0 or future_return == 0:
+            continue
+
+        usable += 1
+
+        if (
+            (signal > 0 and future_return > 0)
+            or (signal < 0 and future_return < 0)
+        ):
+            hits += 1
+
+    if usable == 0:
+        hit_rate = None
+    else:
+        hit_rate = hits / usable
+
+    return {
+        "usable_count": usable,
+        "hit_rate": hit_rate,
+    }
+
+
+def directional_hit_rate(samples):
+    return directional_hit_summary(samples)["hit_rate"]
+
+
+def signal_bucket(signal):
+    if not math.isfinite(signal):
+        raise ValueError("signal must be finite")
+
+    if signal < -1 or signal > 1:
+        raise ValueError("signal must be inside [-1, 1]")
+
+    if signal < -0.6:
+        return "strong_negative"
+
+    if signal < -0.2:
+        return "negative"
+
+    if signal <= 0.2:
+        return "neutral"
+
+    if signal <= 0.6:
+        return "positive"
+
+    return "strong_positive"
+
+
+def bucket_return_profile(samples):
+    buckets = {
+        "strong_negative": [],
+        "negative": [],
+        "neutral": [],
+        "positive": [],
+        "strong_positive": [],
+    }
+
+    for sample in samples:
+        signal = sample[1]
+        future_return = sample[2]
+
+        bucket = signal_bucket(signal)
+
+        buckets[bucket].append(future_return)
+
+    profile = {}
+
+    for bucket_name, returns in buckets.items():
+        count = len(returns)
+
+        if count == 0:
+            mean_return = None
+        else:
+            mean_return = sum(returns) / count
+
+        profile[bucket_name] = {
+            "count": count,
+            "mean_return_bps": mean_return,
+            "median_return_bps": median_value(returns),
+        }
+
+    return profile
+
+
+def thin_overlapping_samples(samples, min_spacing_seconds):
+    if not math.isfinite(min_spacing_seconds) or min_spacing_seconds < 0:
+        raise ValueError(
+            "min_spacing_seconds must be nonnegative and finite"
+        )
+
+    if not samples:
+        return []
+
+    thinned = [samples[0]]
+
+    last_kept_timestamp = samples[0][0]
+
+    for sample in samples[1:]:
+        timestamp = sample[0]
+
+        elapsed = timestamp - last_kept_timestamp
+
+        if elapsed < min_spacing_seconds:
+            continue
+
+        thinned.append(sample)
+        last_kept_timestamp = timestamp
+
+    return thinned
+
+
+def price_move_ticks(start_mid, future_mid, tick_size):
+    if (not _is_finite(start_mid) or not _is_finite(future_mid) or not _is_finite(tick_size) or start_mid <= 0 or future_mid <= 0 or tick_size <= 0):
+        return None
+
+
+    move_ticks = (future_mid - start_mid) / tick_size
+
+    return move_ticks
+   
+
+
+def tick_move_summary(samples):
+    if not samples:
+        return {
+            "count": 0,
+            "mean_abs_ticks": None,
+            "median_abs_ticks": None,
+            "one_tick_or_more_ratio": None,
+        }
+
+    absolute_moves = [
+        abs(sample[2])
+        for sample in samples
+    ]
+
+    count = len(absolute_moves)
+
+    return {
+        "count": count,
+        "mean_abs_ticks": sum(absolute_moves) / count,
+        "median_abs_ticks": median_value(absolute_moves),
+        "one_tick_or_more_ratio": (
+            sum(move >= 1 for move in absolute_moves)
+            / count
+        ),
+    }
+
 # Backward-compatible spelling for existing callers.
 istantaneous_depth_profile = instantaneous_depth_profile

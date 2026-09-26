@@ -4,6 +4,7 @@ from collections import deque
 from copy import deepcopy
 import math
 import unittest
+from market_data.market_tests.test_market_tick_size import FakeExchange
 from unittest.mock import AsyncMock, patch
 
 from market_data.market_files import market_observer as observer
@@ -144,7 +145,7 @@ class ObservationIntegrationTests(unittest.IsolatedAsyncioTestCase):
               patch.object(observer.asyncio, "sleep", side_effect=advance),
               patch.object(observer.time, "time", side_effect=lambda: float(tick))):
             profiles = await observer.observe_pair_profiles(
-                exchange=object(), symbols=symbols, sample_interval_seconds=1,
+                exchange=FakeExchange(), symbols=symbols, sample_interval_seconds=1,
                 sample_attempts=5, max_warmup_attempts=1,
                 max_ticker_age_ms=10000, max_depth_age_ms=10000, max_flow_age_ms=10000,
                 volatility_horizon_seconds=1, volatility_window_size=2,

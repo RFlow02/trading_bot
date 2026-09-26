@@ -19,6 +19,12 @@ from quote_engine.quote_files.inventory import (
 from quote_engine.quote_files.volatility import VolatilityConfig, calculate_volatility_adjusted_k_from_market
 
 
+from quote_engine.quote_files.sizing import (
+    SizingConfig,
+    cap_target_notionals_by_depth,
+)
+
+
 @dataclass(frozen=True)
 class QuoteLevel:
     """One maker-side level; notional is a quote-currency amount."""
@@ -396,6 +402,7 @@ def generate_quotes(
     inventory: InventoryState | None = None,
     inventory_config: InventoryConfig | None = None,
     volatility_config: VolatilityConfig | None = None,
+    sizing_config: SizingConfig | None = None,
 ) -> QuoteDecision:
     """Build quotes from a state already checked by the caller for freshness/health.
 
@@ -506,6 +513,48 @@ def generate_quotes(
             )
 
     # =========================
+    # DEPTH DATA
+    # =========================
+
+    if sizing_config is not None:
+        bid_depth = market_state.bid_depth
+        ask_depth = market_state.ask_depth
+
+        if bid_depth is None or ask_depth is None:
+            return QuoteDecision(
+                should_quote=False,
+                symbol=market_state.symbol,
+                reference_price=reference_price,
+                spread_bps=spread_bps,
+                bids=(),
+                asks=(),
+                reason="depth_unavailable",
+            )
+
+        try:
+            valid_depth = (
+                type(bid_depth) in (int, float)
+                and type(ask_depth) in (int, float)
+                and math.isfinite(bid_depth)
+                and math.isfinite(ask_depth)
+                and bid_depth >= 0
+                and ask_depth >= 0
+            )
+        except OverflowError:
+            valid_depth = False
+
+        if not valid_depth:
+            return QuoteDecision(
+                should_quote=False,
+                symbol=market_state.symbol,
+                reference_price=reference_price,
+                spread_bps=spread_bps,
+                bids=(),
+                asks=(),
+                reason="invalid_depth_data",
+            )
+
+    # =========================
     # ADAPTIVE CONFIG
     # =========================
 
@@ -525,6 +574,23 @@ def generate_quotes(
             inventory,
             inventory_config,
             reference_price,
+        )
+
+    if sizing_config is not None:
+        effective_bid_target, effective_ask_target = (
+            cap_target_notionals_by_depth(
+                market_state.bid_depth,
+                market_state.ask_depth,
+                effective_config.bid_target_notional,
+                effective_config.ask_target_notional,
+                sizing_config.max_depth_participation_ratio,
+            )
+        )
+
+        effective_config = replace(
+            effective_config,
+            bid_target_notional=effective_bid_target,
+            ask_target_notional=effective_ask_target,
         )
 
     # =========================
