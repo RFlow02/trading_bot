@@ -1,13 +1,6 @@
-import math
-
 from dataclasses import dataclass
 
-
-def _is_finite_number(value):
-    return (
-        type(value) in (int, float)
-        and math.isfinite(value)
-    )
+from common.numbers import is_finite_number as _is_finite_number
 
 
 @dataclass(frozen=True)

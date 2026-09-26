@@ -1,3 +1,4 @@
+import pytest
 import math
 
 from quote_engine.quote_files.sizing import (
@@ -203,3 +204,15 @@ def test_depth_sizing_rejects_bool_ratio():
         assert False
     except ValueError:
         pass
+
+
+def test_depth_sizing_rejects_unrepresentable_integer_with_value_error():
+    # Before the shared helper, 10**1000 escaped as OverflowError.
+    with pytest.raises(ValueError):
+        cap_target_notionals_by_depth(
+            bid_depth=10**1000,
+            ask_depth=1000,
+            bid_target_notional=10,
+            ask_target_notional=10,
+            max_depth_participation_ratio=0.5,
+        )

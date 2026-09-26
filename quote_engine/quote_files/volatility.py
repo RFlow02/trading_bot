@@ -1,15 +1,6 @@
-import math
-
 from dataclasses import dataclass
 
-
-def _is_finite_number(value: object) -> bool:
-    if type(value) not in (int, float):
-        return False
-    try:
-        return math.isfinite(value)
-    except OverflowError:
-        return False
+from common.numbers import is_finite_number as _is_finite_number
 
 
 @dataclass(frozen=True)

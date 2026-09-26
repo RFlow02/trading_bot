@@ -3,6 +3,8 @@ import time
 from collections import deque
 import math
 
+from common.numbers import is_finite_number as _is_finite_number
+
 TRADE_WINDOW_MS = 5000
 ENTRY_MID_MAX_AGE_MS = 250
 ENTRY_MID_TICKER_HISTORY_SIZE = 1000
@@ -288,15 +290,6 @@ def find_pre_trade_mid(ticker_history, trade_timestamp_ms, max_age_ms):
     return best_mid, trade_timestamp_ms - best_timestamp_ms
 
 
-def _is_finite_number(value: object) -> bool:
-    if type(value) not in (int, float):
-        return False
-    try:
-        return math.isfinite(value)
-    except OverflowError:
-        return False
-
-
 def calculate_sampled_volatility_bps(mid_history, window_size: int) -> float | None:
     """Population sigma of consecutive log returns, in bps, over the latest window.
 
@@ -444,8 +437,6 @@ async def flow_loop(raw_state, trade_window):
         )
 
         await asyncio.sleep(0.1)
-
-
 
 
 def is_state_fresh(

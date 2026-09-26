@@ -1,17 +1,8 @@
 """Inventory valuation, quoting skew, physical capacities and strategic side limits."""
 
 from dataclasses import dataclass
-import math
 
-
-def _is_finite_number(value: object) -> bool:
-    """Accept built-in int/float values, excluding bool and unrepresentable integers."""
-    if type(value) not in (int, float):
-        return False
-    try:
-        return math.isfinite(value)
-    except OverflowError:
-        return False
+from common.numbers import is_finite_number as _is_finite_number
 
 
 def _validate_positive_number(value: float, name: str) -> None:
