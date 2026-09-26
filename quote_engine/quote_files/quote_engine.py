@@ -395,6 +395,112 @@ def has_invalid_quote_geometry(
     return False
 
 
+def _validate_inventory_contract(
+    market_state: MarketState,
+    inventory: InventoryState | None,
+    inventory_config: InventoryConfig | None,
+) -> None:
+    """Check paired inventory arguments and symbol agreement before any quote gate."""
+    if (inventory is None) != (inventory_config is None):
+        raise ValueError("inventory and inventory_config must be provided together")
+    if inventory is not None and inventory.symbol != market_state.symbol:
+        raise ValueError("inventory symbol must match market_state symbol")
+
+
+def _get_volatility_data_reason(market_state: MarketState) -> str | None:
+    """Return the existing unavailable/invalid reason for an enabled volatility layer."""
+    volatility_bps = market_state.volatility_bps
+    if volatility_bps is None:
+        return "volatility_unavailable"
+    try:
+        valid_volatility = (
+            type(volatility_bps) in (int, float)
+            and math.isfinite(volatility_bps)
+            and volatility_bps >= 0
+        )
+    except OverflowError:
+        valid_volatility = False
+    if not valid_volatility:
+        return "invalid_volatility_data"
+    return None
+
+
+def _get_depth_data_reason(market_state: MarketState) -> str | None:
+    """Return the existing unavailable/invalid reason for an enabled depth layer."""
+    bid_depth = market_state.bid_depth
+    ask_depth = market_state.ask_depth
+    if bid_depth is None or ask_depth is None:
+        return "depth_unavailable"
+    try:
+        valid_depth = (
+            type(bid_depth) in (int, float)
+            and type(ask_depth) in (int, float)
+            and math.isfinite(bid_depth)
+            and math.isfinite(ask_depth)
+            and bid_depth >= 0
+            and ask_depth >= 0
+        )
+    except OverflowError:
+        valid_depth = False
+    if not valid_depth:
+        return "invalid_depth_data"
+    return None
+
+
+def _build_effective_config(
+    market_state: MarketState,
+    config: QuoteConfig,
+    reference_price: float,
+    spread_bps: float,
+    inventory: InventoryState | None,
+    inventory_config: InventoryConfig | None,
+    volatility_config: VolatilityConfig | None,
+    sizing_config: SizingConfig | None,
+) -> QuoteConfig:
+    """Apply volatility, then inventory, then depth sizing to already-validated data."""
+    effective_config = config
+    if volatility_config is not None:
+        effective_config = apply_volatility_adjustment(
+            effective_config, market_state.volatility_bps, spread_bps, volatility_config
+        )
+    if inventory is not None:
+        effective_config = apply_inventory_adjustment(
+            effective_config, inventory, inventory_config, reference_price
+        )
+    if sizing_config is not None:
+        effective_bid_target, effective_ask_target = cap_target_notionals_by_depth(
+            market_state.bid_depth,
+            market_state.ask_depth,
+            effective_config.bid_target_notional,
+            effective_config.ask_target_notional,
+            sizing_config.max_depth_participation_ratio,
+        )
+        effective_config = replace(
+            effective_config,
+            bid_target_notional=effective_bid_target,
+            ask_target_notional=effective_ask_target,
+        )
+    return effective_config
+
+
+def _no_quote(
+    symbol: str,
+    reason: str,
+    reference_price: float | None = None,
+    spread_bps: float | None = None,
+) -> QuoteDecision:
+    """Construct an empty decision, preserving geometry when it is available."""
+    return QuoteDecision(
+        should_quote=False,
+        symbol=symbol,
+        reference_price=reference_price,
+        spread_bps=spread_bps,
+        bids=(),
+        asks=(),
+        reason=reason,
+    )
+
+
 def generate_quotes(
     market_state: MarketState,
     config: QuoteConfig,
@@ -408,280 +514,67 @@ def generate_quotes(
 
     This pure policy layer does not supervise streams or validate state age.
     """
+    _validate_inventory_contract(market_state, inventory, inventory_config)
 
-    # =========================
-    # OPTIONAL LAYER CONTRACTS
-    # =========================
-
-    if (inventory is None) != (inventory_config is None):
-        raise ValueError(
-            "inventory and inventory_config must be provided together"
-        )
-
-    if inventory is not None and inventory.symbol != market_state.symbol:
-        raise ValueError(
-            "inventory symbol must match market_state symbol"
-        )
-
-    # =========================
-    # BASELINE NO-QUOTE GATES
-    # =========================
-
-    reason = get_no_quote_reason(
-        market_state.best_bid,
-        market_state.best_ask,
-        config,
-    )
-
+    reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
     if reason is not None:
-        return QuoteDecision(
-            should_quote=False,
-            symbol=market_state.symbol,
-            reference_price=None,
-            spread_bps=None,
-            bids=(),
-            asks=(),
-            reason=reason,
-        )
-
-    # =========================
-    # INVENTORY AVAILABILITY
-    # =========================
-
-    if inventory is not None:
-        if (
-            inventory.base_quantity == 0
-            and inventory.quote_quantity == 0
-        ):
-            return QuoteDecision(
-                should_quote=False,
-                symbol=market_state.symbol,
-                reference_price=None,
-                spread_bps=None,
-                bids=(),
-                asks=(),
-                reason="no_inventory",
-            )
-
-    # =========================
-    # MARKET GEOMETRY
-    # =========================
-
-    reference_price, spread_bps, half_spread_bps = (
-        calculate_market_geometry(
-            market_state.best_bid,
-            market_state.best_ask,
-        )
-    )
-
-    # =========================
-    # VOLATILITY DATA
-    # =========================
-
-    if volatility_config is not None:
-        volatility_bps = market_state.volatility_bps
-
-        if volatility_bps is None:
-            return QuoteDecision(
-                should_quote=False,
-                symbol=market_state.symbol,
-                reference_price=reference_price,
-                spread_bps=spread_bps,
-                bids=(),
-                asks=(),
-                reason="volatility_unavailable",
-            )
-
-        try:
-            valid_volatility = (
-                type(volatility_bps) in (int, float)
-                and math.isfinite(volatility_bps)
-                and volatility_bps >= 0
-            )
-        except OverflowError:
-            valid_volatility = False
-
-        if not valid_volatility:
-            return QuoteDecision(
-                should_quote=False,
-                symbol=market_state.symbol,
-                reference_price=reference_price,
-                spread_bps=spread_bps,
-                bids=(),
-                asks=(),
-                reason="invalid_volatility_data",
-            )
-
-    # =========================
-    # DEPTH DATA
-    # =========================
-
-    if sizing_config is not None:
-        bid_depth = market_state.bid_depth
-        ask_depth = market_state.ask_depth
-
-        if bid_depth is None or ask_depth is None:
-            return QuoteDecision(
-                should_quote=False,
-                symbol=market_state.symbol,
-                reference_price=reference_price,
-                spread_bps=spread_bps,
-                bids=(),
-                asks=(),
-                reason="depth_unavailable",
-            )
-
-        try:
-            valid_depth = (
-                type(bid_depth) in (int, float)
-                and type(ask_depth) in (int, float)
-                and math.isfinite(bid_depth)
-                and math.isfinite(ask_depth)
-                and bid_depth >= 0
-                and ask_depth >= 0
-            )
-        except OverflowError:
-            valid_depth = False
-
-        if not valid_depth:
-            return QuoteDecision(
-                should_quote=False,
-                symbol=market_state.symbol,
-                reference_price=reference_price,
-                spread_bps=spread_bps,
-                bids=(),
-                asks=(),
-                reason="invalid_depth_data",
-            )
-
-    # =========================
-    # ADAPTIVE CONFIG
-    # =========================
-
-    effective_config = config
-
-    if volatility_config is not None:
-        effective_config = apply_volatility_adjustment(
-            effective_config,
-            market_state.volatility_bps,
-            spread_bps,
-            volatility_config,
-        )
-
-    if inventory is not None:
-        effective_config = apply_inventory_adjustment(
-            effective_config,
-            inventory,
-            inventory_config,
-            reference_price,
-        )
-
-    if sizing_config is not None:
-        effective_bid_target, effective_ask_target = (
-            cap_target_notionals_by_depth(
-                market_state.bid_depth,
-                market_state.ask_depth,
-                effective_config.bid_target_notional,
-                effective_config.ask_target_notional,
-                sizing_config.max_depth_participation_ratio,
-            )
-        )
-
-        effective_config = replace(
-            effective_config,
-            bid_target_notional=effective_bid_target,
-            ask_target_notional=effective_ask_target,
-        )
-
-    # =========================
-    # THEORETICAL GEOMETRY
-    # =========================
-
-    if has_invalid_quote_geometry(
-        reference_price,
-        half_spread_bps,
-        effective_config,
-    ):
-        return QuoteDecision(
-            should_quote=False,
-            symbol=market_state.symbol,
-            reference_price=reference_price,
-            spread_bps=spread_bps,
-            bids=(),
-            asks=(),
-            reason="invalid_quote_geometry",
-        )
-
-    bids, asks = build_quote_ladder(
-        reference_price,
-        half_spread_bps,
-        effective_config,
-    )
-
-    # =========================
-    # EXCHANGE QUANTIZATION
-    # =========================
+        return _no_quote(market_state.symbol, reason)
 
     if (
-        has_invalid_quantized_geometry(
-            bids,
-            constraints.tick_size,
-        )
-        or has_invalid_quantized_geometry(
-            asks,
-            constraints.tick_size,
-        )
+        inventory is not None
+        and inventory.base_quantity == 0
+        and inventory.quote_quantity == 0
     ):
-        return QuoteDecision(
-            should_quote=False,
-            symbol=market_state.symbol,
-            reference_price=reference_price,
-            spread_bps=spread_bps,
-            bids=(),
-            asks=(),
-            reason="invalid_quote_geometry",
+        return _no_quote(market_state.symbol, "no_inventory")
+
+    reference_price, spread_bps, half_spread_bps = calculate_market_geometry(
+        market_state.best_bid, market_state.best_ask
+    )
+
+    if volatility_config is not None:
+        reason = _get_volatility_data_reason(market_state)
+        if reason is not None:
+            return _no_quote(market_state.symbol, reason, reference_price, spread_bps)
+
+    if sizing_config is not None:
+        reason = _get_depth_data_reason(market_state)
+        if reason is not None:
+            return _no_quote(market_state.symbol, reason, reference_price, spread_bps)
+
+    effective_config = _build_effective_config(
+        market_state,
+        config,
+        reference_price,
+        spread_bps,
+        inventory,
+        inventory_config,
+        volatility_config,
+        sizing_config,
+    )
+
+    if has_invalid_quote_geometry(reference_price, half_spread_bps, effective_config):
+        return _no_quote(
+            market_state.symbol, "invalid_quote_geometry", reference_price, spread_bps
         )
 
-    bids = normalize_side_quotes(
-        bids,
-        reference_price,
-        constraints.tick_size,
-    )
+    bids, asks = build_quote_ladder(reference_price, half_spread_bps, effective_config)
 
-    asks = normalize_side_quotes(
-        asks,
-        reference_price,
-        constraints.tick_size,
-    )
+    if has_invalid_quantized_geometry(
+        bids, constraints.tick_size
+    ) or has_invalid_quantized_geometry(asks, constraints.tick_size):
+        return _no_quote(
+            market_state.symbol, "invalid_quote_geometry", reference_price, spread_bps
+        )
 
-    # =========================
-    # MINIMUM NOTIONAL
-    # =========================
+    bids = normalize_side_quotes(bids, reference_price, constraints.tick_size)
+    asks = normalize_side_quotes(asks, reference_price, constraints.tick_size)
 
-    bids = filter_minimum_notional(
-        bids,
-        constraints.minimum_order_notional,
-    )
-
-    asks = filter_minimum_notional(
-        asks,
-        constraints.minimum_order_notional,
-    )
-
+    bids = filter_minimum_notional(bids, constraints.minimum_order_notional)
+    asks = filter_minimum_notional(asks, constraints.minimum_order_notional)
     if not bids and not asks:
-        return QuoteDecision(
-            should_quote=False,
-            symbol=market_state.symbol,
-            reference_price=reference_price,
-            spread_bps=spread_bps,
-            bids=(),
-            asks=(),
-            reason="below_minimum_notional",
+        return _no_quote(
+            market_state.symbol, "below_minimum_notional", reference_price, spread_bps
         )
-
-    # =========================
-    # FINAL DECISION
-    # =========================
 
     return QuoteDecision(
         should_quote=True,
