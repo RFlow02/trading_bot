@@ -1,0 +1,267 @@
+
+Loading MEXC markets...
+Loaded markets: 3089
+
+Loading MEXC API-enabled symbols...
+API-enabled symbols: 1670
+
+Loading tickers...
+Loaded tickers: 1905
+
+Building candidate shortlist...
+
+Selected candidates:
+  - ENA/USDT
+  - LTC/USDT
+  - NEAR/USDT
+  - LIT/USDT
+  - AERO/USDT
+
+Starting live observation...
+
+Warm-up completed.
+Active symbols: 5
+  READY - ENA/USDT
+  READY - LTC/USDT
+  READY - NEAR/USDT
+  READY - LIT/USDT
+  READY - AERO/USDT
+
+Directional validation - ENA/USDT
+  flow_imbalance
+    +1s raw=6925 thinned=3487 usable=2178 pearson=-0.006057561754425737 spearman=-0.013917141080246479 hit_rate=0.4921946740128558 median_abs_ticks=1.0000000000065512 move>=1tick=0.5219386291941497
+    +5s raw=6910 thinned=710 usable=669 pearson=-0.052220089944411255 spearman=-0.026555471926023144 hit_rate=0.49327354260089684 median_abs_ticks=6.499999999998173 move>=1tick=0.8845070422535212
+    +10s raw=6906 thinned=357 usable=346 pearson=-0.08318278804836267 spearman=-0.04736000768328899 hit_rate=0.5086705202312138 median_abs_ticks=11.000000000005448 move>=1tick=0.9243697478991597
+  obi
+    +1s raw=7111 thinned=3570 usable=2207 pearson=-0.016064492654494292 spearman=-0.0031372442097762267 hit_rate=0.5092886270956049 median_abs_ticks=1.000000000001 move>=1tick=0.5142857142857142
+    +5s raw=7097 thinned=718 usable=662 pearson=-0.0030802303415793904 spearman=0.026467611551054596 hit_rate=0.49395770392749244 median_abs_ticks=6.9999999999958975 move>=1tick=0.8649025069637883
+    +10s raw=7085 thinned=359 usable=353 pearson=-0.021699993135700455 spearman=0.016464534782886973 hit_rate=0.49291784702549574 median_abs_ticks=10.500000000002174 move>=1tick=0.9415041782729805
+
+Directional validation - LTC/USDT
+  flow_imbalance
+    +1s raw=6000 thinned=3049 usable=1101 pearson=0.012791724159215005 spearman=0.012176224579054018 hit_rate=0.5104450499545867 median_abs_ticks=0.0 move>=1tick=0.14332568055100034
+    +5s raw=5966 thinned=653 usable=489 pearson=0.047265724307847104 spearman=0.04799883060279131 hit_rate=0.5316973415132924 median_abs_ticks=0.9999999999990905 move>=1tick=0.4670750382848392
+    +10s raw=5953 thinned=338 usable=298 pearson=0.012300060893693522 spearman=0.00693806494767589 hit_rate=0.5167785234899329 median_abs_ticks=1.500000000001478 move>=1tick=0.6804733727810651
+  obi
+    +1s raw=6982 thinned=3515 usable=1255 pearson=0.03485328770699183 spearman=0.030842638009649065 hit_rate=0.5203187250996016 median_abs_ticks=0.0 move>=1tick=0.14253200568990043
+    +5s raw=6944 thinned=717 usable=523 pearson=0.057050117187326936 spearman=0.05194556510809106 hit_rate=0.5334608030592735 median_abs_ticks=0.9999999999990905 move>=1tick=0.46443514644351463
+    +10s raw=6933 thinned=359 usable=314 pearson=0.019786212134086132 spearman=0.03531101667689514 hit_rate=0.4840764331210191 median_abs_ticks=1.500000000001478 move>=1tick=0.6545961002785515
+
+Directional validation - NEAR/USDT
+  flow_imbalance
+    +1s raw=2128 thinned=1093 usable=518 pearson=-0.061406107828566085 spearman=-0.06883159012916716 hit_rate=0.444015444015444 median_abs_ticks=0.0 move>=1tick=0.3202195791399817
+    +5s raw=2115 thinned=249 usable=215 pearson=-0.09846159500920819 spearman=-0.06566996589893848 hit_rate=0.4511627906976744 median_abs_ticks=9.999999999994458 move>=1tick=0.7550200803212851
+    +10s raw=2112 thinned=183 usable=171 pearson=0.011990758786690977 spearman=-0.0016665977879270042 hit_rate=0.47953216374269003 median_abs_ticks=12.00000000000756 move>=1tick=0.8524590163934426
+  obi
+    +1s raw=7041 thinned=3539 usable=1472 pearson=0.023813481006244114 spearman=0.044732709837359344 hit_rate=0.47758152173913043 median_abs_ticks=0.0 move>=1tick=0.2613732692851088
+    +5s raw=7015 thinned=717 usable=572 pearson=0.061498782690590996 spearman=0.03010354690020954 hit_rate=0.42132867132867136 median_abs_ticks=8.499999999997954 move>=1tick=0.6722454672245467
+    +10s raw=6997 thinned=359 usable=328 pearson=0.027722620173622634 spearman=-0.006223767035374364 hit_rate=0.42378048780487804 median_abs_ticks=14.000000000002899 move>=1tick=0.8495821727019499
+
+Directional validation - LIT/USDT
+  flow_imbalance
+    +1s raw=1966 thinned=1004 usable=637 pearson=-0.021519764083338774 spearman=-0.06052340174968712 hit_rate=0.4803767660910518 median_abs_ticks=0.9999999999976694 move>=1tick=0.4760956175298805
+    +5s raw=1966 thinned=230 usable=214 pearson=-0.09898256999762697 spearman=-0.10269503000044997 hit_rate=0.48598130841121495 median_abs_ticks=6.00000000000378 move>=1tick=0.8043478260869565
+    +10s raw=1966 thinned=158 usable=153 pearson=-0.09488579353491504 spearman=-0.10781856729219332 hit_rate=0.49019607843137253 median_abs_ticks=11.750000000003702 move>=1tick=0.9240506329113924
+  obi
+    +1s raw=7186 thinned=3594 usable=2151 pearson=0.042659015445162866 spearman=0.028124626618852306 hit_rate=0.49837284983728497 median_abs_ticks=0.4999999999988347 move>=1tick=0.43962159154145797
+    +5s raw=7178 thinned=719 usable=670 pearson=0.020814429657535292 spearman=0.007511991483747106 hit_rate=0.5 median_abs_ticks=5.000000000006111 move>=1tick=0.8122392211404729
+    +10s raw=7168 thinned=359 usable=352 pearson=0.04512591173971015 spearman=0.02082115422435805 hit_rate=0.5255681818181818 median_abs_ticks=9.499999999995623 move>=1tick=0.9164345403899722
+
+Directional validation - AERO/USDT
+  flow_imbalance
+    +1s raw=5828 thinned=2950 usable=2183 pearson=-0.01480985111064396 spearman=-5.780744716267353e-05 hit_rate=0.5057260650480989 median_abs_ticks=0.9999999999998899 move>=1tick=0.41084745762711866
+    +5s raw=5823 thinned=627 usable=580 pearson=-0.005752741075507882 spearman=-0.00939903462122556 hit_rate=0.4793103448275862 median_abs_ticks=2.9999999999996696 move>=1tick=0.74481658692185
+    +10s raw=5813 thinned=328 usable=319 pearson=-0.0008797352804813477 spearman=0.03555324674435213 hit_rate=0.5078369905956113 median_abs_ticks=5.0000000000005596 move>=1tick=0.8475609756097561
+  obi
+    +1s raw=7198 thinned=3599 usable=2561 pearson=-0.010437527337147076 spearman=0.0009531964334358817 hit_rate=0.5021475985942991 median_abs_ticks=0.5000000000010552 move>=1tick=0.3823284245623784
+    +5s raw=7190 thinned=719 usable=665 pearson=0.020518685818857157 spearman=0.00262472903583729 hit_rate=0.4992481203007519 median_abs_ticks=2.9999999999996696 move>=1tick=0.7399165507649513
+    +10s raw=7180 thinned=359 usable=348 pearson=-0.010706461299874714 spearman=0.0034028390886055387 hit_rate=0.5028735632183908 median_abs_ticks=4.499999999999504 move>=1tick=0.8384401114206128
+
+Profiles produced: 5
+
+========================================
+MARKOUT PROFILES
+========================================
+
+ENA/USDT
+  BID
+    1.0s:
+      count: 2036
+      median_markout_bps: -0.18408070097847157
+      negative_ratio: 0.5275049115913556
+    5.0s:
+      count: 2033
+      median_markout_bps: -2.031292126436542e-12
+      negative_ratio: 0.5007378258730939
+  ASK
+    1.0s:
+      count: 2143
+      median_markout_bps: 0.18670649738525932
+      negative_ratio: 0.4349043397106859
+    5.0s:
+      count: 2154
+      median_markout_bps: 0.18565275508810172
+      negative_ratio: 0.4647168059424327
+
+LTC/USDT
+  BID
+    1.0s:
+      count: 750
+      median_markout_bps: 0.0
+      negative_ratio: 0.4706666666666667
+    5.0s:
+      count: 730
+      median_markout_bps: 0.0
+      negative_ratio: 0.4534246575342466
+  ASK
+    1.0s:
+      count: 784
+      median_markout_bps: 0.0
+      negative_ratio: 0.38137755102040816
+    5.0s:
+      count: 750
+      median_markout_bps: 0.0
+      negative_ratio: 0.45466666666666666
+
+NEAR/USDT
+  BID
+    1.0s:
+      count: 74
+      median_markout_bps: -1.7925359129120586
+      negative_ratio: 0.7027027027027027
+    5.0s:
+      count: 70
+      median_markout_bps: -2.1288800124812113
+      negative_ratio: 0.6857142857142857
+  ASK
+    1.0s:
+      count: 126
+      median_markout_bps: 1.1693033493334257
+      negative_ratio: 0.30952380952380953
+    5.0s:
+      count: 126
+      median_markout_bps: 1.3726864184951668
+      negative_ratio: 0.36507936507936506
+
+LIT/USDT
+  BID
+    1.0s:
+      count: 240
+      median_markout_bps: 2.488904462792835
+      negative_ratio: 0.36666666666666664
+    5.0s:
+      count: 262
+      median_markout_bps: 2.23805257751527
+      negative_ratio: 0.38549618320610685
+  ASK
+    1.0s:
+      count: 241
+      median_markout_bps: -0.9140582153535936
+      negative_ratio: 0.5435684647302904
+    5.0s:
+      count: 253
+      median_markout_bps: -0.10208248264574005
+      negative_ratio: 0.5019762845849802
+
+AERO/USDT
+  BID
+    1.0s:
+      count: 1436
+      median_markout_bps: -0.5597850425436016
+      negative_ratio: 0.5362116991643454
+    5.0s:
+      count: 1464
+      median_markout_bps: -0.5635711353245347
+      negative_ratio: 0.5314207650273224
+  ASK
+    1.0s:
+      count: 1421
+      median_markout_bps: 0.5634437683106094
+      negative_ratio: 0.40182969739619984
+    5.0s:
+      count: 1439
+      median_markout_bps: 1.2307094830120347e-12
+      negative_ratio: 0.4649061848505907
+
+========================================
+PAIR SELECTOR
+========================================
+
+LIT/USDT
+  eligible: True
+  rankable: True
+  rank: 1
+  score: 0.75
+  category_scores: {'spread': 0.95, 'depth': 0.4, 'replenishment': 0.6, 'volatility': 1.0, 'markout': 0.8}
+  gate_results:
+    - window_duration: PASS (observed=3640.4719998836517, required >= 5.0, margin=3635.4719998836517)
+    - coverage_ratio: PASS (observed=0.9986075981340101, required >= 0.8, margin=0.19860759813401008)
+    - spread_mean_bps: PASS (observed=11.47554588337933, required >= 0.0, margin=11.47554588337933)
+    - spread_persistence_ratio: PASS (observed=0.9983300339405153, required >= 0.0, margin=0.9983300339405153)
+    - two_sided_depth_persistence: PASS (observed=1.0, required >= 0.0, margin=1.0)
+    - volatility_to_spread_ratio: PASS (observed=0.1509256785137531, required <= 1000000.0, margin=999999.8490743214)
+    - markout_sample_count: PASS (observed=240, required >= 3, margin=237)
+
+ENA/USDT
+  eligible: True
+  rankable: True
+  rank: 2
+  score: 0.67
+  category_scores: {'spread': 0.65, 'depth': 0.8, 'replenishment': 0.4, 'volatility': 0.6, 'markout': 0.9}
+  gate_results:
+    - window_duration: PASS (observed=3640.4719998836517, required >= 5.0, margin=3635.4719998836517)
+    - coverage_ratio: PASS (observed=0.9897301780181629, required >= 0.8, margin=0.18973017801816283)
+    - spread_mean_bps: PASS (observed=5.99741178510046, required >= 0.0, margin=5.99741178510046)
+    - spread_persistence_ratio: PASS (observed=0.9925608194375135, required >= 0.0, margin=0.9925608194375135)
+    - two_sided_depth_persistence: PASS (observed=1.0, required >= 0.0, margin=1.0)
+    - volatility_to_spread_ratio: PASS (observed=0.4576224406853506, required <= 1000000.0, margin=999999.5423775594)
+    - markout_sample_count: PASS (observed=2036, required >= 3, margin=2033)
+
+LTC/USDT
+  eligible: True
+  rankable: True
+  rank: 3
+  score: 0.6
+  category_scores: {'spread': 0.4, 'depth': 0.6, 'replenishment': 0.19999999999999996, 'volatility': 0.8, 'markout': 1.0}
+  gate_results:
+    - window_duration: PASS (observed=3639.9699997901917, required >= 5.0, margin=3634.9699997901917)
+    - coverage_ratio: PASS (observed=0.9744742402069939, required >= 0.8, margin=0.17447424020699387)
+    - spread_mean_bps: PASS (observed=5.627018574478353, required >= 0.0, margin=5.627018574478353)
+    - spread_persistence_ratio: PASS (observed=1.0, required >= 0.0, margin=1.0)
+    - two_sided_depth_persistence: PASS (observed=1.0, required >= 0.0, margin=1.0)
+    - volatility_to_spread_ratio: PASS (observed=0.32916023793303517, required <= 1000000.0, margin=999999.6708397621)
+    - markout_sample_count: PASS (observed=750, required >= 3, margin=747)
+
+AERO/USDT
+  eligible: True
+  rankable: True
+  rank: 4
+  score: 0.58
+  category_scores: {'spread': 0.8, 'depth': 0.19999999999999996, 'replenishment': 0.8, 'volatility': 0.4, 'markout': 0.7}
+  gate_results:
+    - window_duration: PASS (observed=3640.4719998836517, required >= 5.0, margin=3635.4719998836517)
+    - coverage_ratio: PASS (observed=1.0, required >= 0.8, margin=0.19999999999999996)
+    - spread_mean_bps: PASS (observed=8.464117579131882, required >= 0.0, margin=8.464117579131882)
+    - spread_persistence_ratio: PASS (observed=1.0, required >= 0.0, margin=1.0)
+    - two_sided_depth_persistence: PASS (observed=0.9805552687584915, required >= 0.0, margin=0.9805552687584915)
+    - volatility_to_spread_ratio: PASS (observed=0.6501139291944323, required <= 1000000.0, margin=999999.3498860708)
+    - markout_sample_count: PASS (observed=1421, required >= 3, margin=1418)
+
+NEAR/USDT
+  eligible: True
+  rankable: True
+  rank: 5
+  score: 0.5199999999999999
+  category_scores: {'spread': 0.19999999999999996, 'depth': 1.0, 'replenishment': 1.0, 'volatility': 0.19999999999999996, 'markout': 0.19999999999999996}
+  gate_results:
+    - window_duration: PASS (observed=3640.4719998836517, required >= 5.0, margin=3635.4719998836517)
+    - coverage_ratio: PASS (observed=0.9817996126286985, required >= 0.8, margin=0.18179961262869848)
+    - spread_mean_bps: PASS (observed=3.0562131923939155, required >= 0.0, margin=3.0562131923939155)
+    - spread_persistence_ratio: PASS (observed=0.9749620476123421, required >= 0.0, margin=0.9749620476123421)
+    - two_sided_depth_persistence: PASS (observed=1.0, required >= 0.0, margin=1.0)
+    - volatility_to_spread_ratio: PASS (observed=0.7644059413921107, required <= 1000000.0, margin=999999.2355940586)
+    - markout_sample_count: PASS (observed=74, required >= 3, margin=71)
+
+========================================
+LIVE MULTI-PROFILE TEST COMPLETED
+========================================

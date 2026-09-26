@@ -56,6 +56,12 @@ This describes layer responsibilities, not a claim that every layer is implement
 - Keep network/live tests opt-in.
 - Historical baseline before the orchestration refactor: 343/343 deterministic tests.
 
+## Repository Layout
+
+- Code packages: market_data/, pair_selection/, quote_engine/, research/, common/.
+- Project documents (roadmap, fix notes, issues): docs/.
+- Research run outputs (UTF-8 text): research/outputs/.
+
 ## Repository Safety
 
 - Never commit secrets, API keys, credentials or local environment files containing them.
