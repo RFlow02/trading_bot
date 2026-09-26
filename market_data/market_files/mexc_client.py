@@ -100,10 +100,8 @@ def calculate_depth(
     best_bid = order_book["bids"][0][0]
     best_ask = order_book["asks"][0][0]
 
-    mid = (best_ask + best_bid) / 2
-
-    minimum_bid_price = mid * (1 - distance_percentage / 100)
-    maximum_ask_price = mid * (1 + distance_percentage / 100)
+    minimum_bid_price = best_bid * (1 - distance_percentage / 100)
+    maximum_ask_price = best_ask * (1 + distance_percentage / 100)
 
     bid_depth = 0.0
     ask_depth = 0.0

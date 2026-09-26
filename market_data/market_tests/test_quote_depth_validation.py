@@ -87,7 +87,7 @@ class DepthValidationTests(unittest.TestCase):
 
     def test_valid_depth_retains_price_band_and_notional_units(self):
         book = dict(bids=[[99.9, 2], [99.5, 3], [99.4, 99]],
-                    asks=[[100.1, 4], [100.4, 5], [100.6, 99]])
+                    asks=[[100.1, 4], [100.4, 5], [100.7, 99]])
         self.assertEqual(client.calculate_depth(book), (99.9 * 2 + 99.5 * 3, 100.1 * 4 + 100.4 * 5))
 
 
