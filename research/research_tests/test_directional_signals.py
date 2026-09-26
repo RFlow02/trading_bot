@@ -1,6 +1,6 @@
 import math
 
-from quote_engine.quote_files.directional_signals import calculate_flow_imbalance, calculate_order_book_imbalance
+from research.research_files.directional_signals import calculate_flow_imbalance, calculate_order_book_imbalance
 
 
 def assert_raises_value_error(function, *args):

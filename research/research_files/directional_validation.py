@@ -19,7 +19,7 @@ from pair_selection.selector_files.pair_metrics_updated import (
     tick_move_summary,
 )
 
-from quote_engine.quote_files.directional_signals import (
+from research.research_files.directional_signals import (
     calculate_flow_imbalance,
     calculate_order_book_imbalance,
 )
