@@ -473,37 +473,6 @@ def test_build_directional_return_samples_complete():
         tick_size=1.0,
     )
 
-    sample = result[0]
-
-    assert sample["returns_bps"][1.0] == log_return_bps(100.0, 101.0)
-    assert sample["returns_bps"][5.0] == log_return_bps(100.0, 102.0)
-    assert sample["returns_bps"][10.0] == log_return_bps(100.0, 103.0)
-
-    assert sample["moves_ticks"][1.0] == 1.0
-    assert sample["moves_ticks"][5.0] == 2.0
-    assert sample["moves_ticks"][10.0] == 3.0
-
-
-def test_build_directional_return_samples_complete():
-    directional_samples = [
-        (0.0, 100.0, 0.5, 0.25),
-    ]
-
-    mid_samples = [
-        (0.0, 100.0),
-        (1.0, 101.0),
-        (5.0, 102.0),
-        (10.0, 103.0),
-    ]
-
-    result = build_directional_return_samples(
-        directional_samples=directional_samples,
-        mid_samples=mid_samples,
-        horizons=(1.0, 5.0, 10.0),
-        max_lag_seconds=0.25,
-        tick_size=1.0,
-    )
-
     assert len(result) == 1
 
     sample = result[0]
