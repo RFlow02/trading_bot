@@ -179,3 +179,27 @@ def test_sizing_config_rejects_zero_ratio():
 
     except ValueError:
         pass
+
+
+def test_sizing_config_rejects_bool_ratio():
+    try:
+        SizingConfig(
+            max_depth_participation_ratio=True,
+        )
+        assert False
+    except ValueError:
+        pass
+
+
+def test_depth_sizing_rejects_bool_ratio():
+    try:
+        cap_target_notionals_by_depth(
+            bid_depth=1000.0,
+            ask_depth=1000.0,
+            bid_target_notional=10.0,
+            ask_target_notional=10.0,
+            max_depth_participation_ratio=True,
+        )
+        assert False
+    except ValueError:
+        pass
