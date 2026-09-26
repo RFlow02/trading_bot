@@ -3,8 +3,6 @@ import time
 from collections import deque
 import math
 
-import ccxt.pro
-
 TRADE_WINDOW_MS = 5000
 ENTRY_MID_MAX_AGE_MS = 250
 ENTRY_MID_TICKER_HISTORY_SIZE = 1000
