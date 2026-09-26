@@ -89,7 +89,7 @@ def record_market_state(buffer, state: MarketState) -> None:
 
     timestamp_seconds = state.local_timestamp_ms / 1000.0
 
-    if(buffer["window_end"] is not None and timestamp_seconds < buffer["window_end"]):
+    if buffer["window_end"] is not None and timestamp_seconds < buffer["window_end"]:
         return
 
     # Avoid intermediate overflow for large, otherwise valid finite prices.

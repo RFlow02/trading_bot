@@ -1,6 +1,17 @@
 # F2 - Separare entry edge e movimento del mid
 
-Stato: aperta, esclusa dalla fix batch v1. Nessuna semantica modificata.
+Stato: risolta dopo la fix batch v1 (commit 16e3312 e ff3ab15).
+
+- 16e3312: il selector usa il movimento del mid post-fill (markout - entry edge,
+  stesso denominatore = prezzo del fill, quindi decomposizione esatta).
+- ff3ab15: entry mid preso dalla ticker history solo se il ticker e' strettamente
+  precedente al trade (timestamp exchange) ed entro 250 ms; altrimenti None.
+
+Aperto: misura live della frazione di trade con entry mid valido
+(test_live_entry_mid_alignment.py); i campi del selector si chiamano ancora
+markout_* pur contenendo il movimento post-fill.
+
+Il testo sotto e' l'analisi originale, conservata come storico.
 
 ## Evidenza
 
