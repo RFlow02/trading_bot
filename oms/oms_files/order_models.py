@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import Enum
 import math
 
@@ -31,7 +32,8 @@ class OrderState:
 
     @property
     def remaining_quantity(self) -> float:
-        return self.original_quantity - self.filled_quantity
+        # Decimal on the shortest repr avoids float residue (1.0 - 0.7 -> 0.3, not 0.30000000000000004).
+        return float(Decimal(str(self.original_quantity)) - Decimal(str(self.filled_quantity)))
 
     def __post_init__(self) -> None:
         if type(self.client_order_id) is not str or not self.client_order_id or self.client_order_id != self.client_order_id.strip():

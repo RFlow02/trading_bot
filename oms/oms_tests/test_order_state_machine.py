@@ -217,23 +217,23 @@ def test_apply_fill_rejects_overfill():
     )
 
 
-def test_apply_fill_rejects_earlier_timestamp():
+def test_apply_fill_accepts_exchange_time_earlier_than_local_update():
+    # Behavior change: fill timestamps are exchange event time, updated_at_ms is
+    # local. A fill that happened on the exchange before a local transition
+    # (e.g. before our cancel request) is real and must be applied.
     order = build_open_order(
         updated_at_ms=1200,
     )
 
-    try:
-        apply_fill(
-            order,
-            fill_quantity=0.2,
-            timestamp_ms=1100,
-        )
-    except ValueError:
-        return
-
-    raise AssertionError(
-        "apply_fill must reject timestamp earlier than updated_at_ms"
+    updated = apply_fill(
+        order,
+        fill_quantity=0.2,
+        timestamp_ms=1100,
     )
+
+    assert updated.status is OrderStatus.PARTIAL
+    assert updated.filled_quantity == 0.2
+    assert updated.updated_at_ms == 1200
 
 
 def test_apply_fill_event_applies_new_fill():
@@ -370,3 +370,61 @@ def test_late_cancel_confirmation_does_not_override_filled():
     assert result.status is OrderStatus.FILLED
     assert result.filled_quantity == 1.0
     assert result.cancel_pending is False
+
+
+def test_decimal_fill_sum_completes_order():
+    order = build_open_order(original_quantity=0.3)
+
+    partial = apply_fill(order, fill_quantity=0.1, timestamp_ms=1100)
+    filled = apply_fill(partial, fill_quantity=0.2, timestamp_ms=1200)
+
+    assert filled.status is OrderStatus.FILLED
+    assert filled.filled_quantity == 0.3
+    assert filled.remaining_quantity == 0.0
+
+
+def test_late_partial_fill_after_cancel_updates_quantity_and_stays_cancelled():
+    cancelled = confirm_cancel(
+        build_open_order(cancel_pending=True, updated_at_ms=1100),
+        timestamp_ms=1200,
+    )
+
+    late = apply_fill(cancelled, fill_quantity=0.4, timestamp_ms=1150)
+
+    assert late.status is OrderStatus.CANCELLED
+    assert late.filled_quantity == 0.4
+    assert late.remaining_quantity == 0.6
+    assert late.cancel_pending is False
+    assert late.updated_at_ms == 1200
+
+
+def test_late_fill_completing_cancelled_order_becomes_filled():
+    cancelled = confirm_cancel(
+        build_open_order(cancel_pending=True, updated_at_ms=1100),
+        timestamp_ms=1200,
+    )
+
+    late = apply_fill(cancelled, fill_quantity=1.0, timestamp_ms=1150)
+
+    assert late.status is OrderStatus.FILLED
+    assert late.filled_quantity == 1.0
+
+
+def test_late_fill_event_after_cancel_is_applied_once():
+    cancelled = confirm_cancel(
+        build_open_order(cancel_pending=True, updated_at_ms=1100),
+        timestamp_ms=1200,
+    )
+    event = FillEvent(
+        fill_id="fill_late",
+        exchange_order_id=cancelled.exchange_order_id,
+        quantity=0.3,
+        timestamp_ms=1150,
+    )
+
+    once, seen = apply_fill_event(cancelled, event, frozenset())
+    twice, seen_again = apply_fill_event(once, event, seen)
+
+    assert once.filled_quantity == 0.3
+    assert twice == once
+    assert seen_again == seen
