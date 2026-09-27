@@ -31,6 +31,7 @@ from research.research_files.directional_validation import (
     format_directional_validation,
 )
 
+from collections.abc import Callable
 
 def create_observation_buffer(symbol: str):
     """Create per-observation samples; fill proxies are not executed orders."""
@@ -274,6 +275,7 @@ async def observe_pair_profiles(
     max_gap_seconds,
     markout_horizons,
     markout_max_lag_seconds,
+    on_market_state: Callable[[MarketState], None] | None = None,
 ):
     streams = {}
 
@@ -471,6 +473,8 @@ async def observe_pair_profiles(
                     raw_state=raw_state,
                     local_timestamp_ms=now_ms,
                 )
+
+                notify_market_state(state, on_market_state)
 
                 record_market_state(
                     buffers[symbol],
@@ -745,3 +749,14 @@ async def observe_pair_profiles(
             await stop_market_streams(
                 streams
             )
+
+
+def notify_market_state(state: MarketState, on_market_state: Callable[[MarketState], None] | None,) -> None:
+    if on_market_state is None:
+        return 
+
+
+    if not isinstance(state, MarketState):
+        raise ValueError("state must be a MarketState")
+
+    on_market_state(state)

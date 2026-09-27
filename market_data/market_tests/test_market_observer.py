@@ -19,7 +19,7 @@ from pair_selection.selector_files.pair_metrics_updated import directional_hit_s
 
 from pair_selection.selector_files.pair_metrics_updated import log_return_bps
 
-
+from market_data.market_files.market_observer import notify_market_state
 
 
 
@@ -754,3 +754,61 @@ def test_directional_hit_summary_reports_usable_count():
 
     assert summary["usable_count"] == 2
     assert summary["hit_rate"] == 1.0
+
+
+
+def test_notify_market_state_calls_hook():
+    state = MarketState(
+        symbol="BTC/USDT",
+        local_timestamp_ms=1_000_000,
+        ticker_timestamp_ms=999_900,
+        ticker_received_ms=999_910,
+        depth_timestamp_ms=999_920,
+        depth_received_ms=999_930,
+        trade_timestamp_ms=999_940,
+        trade_received_ms=999_950,
+        best_bid=100.0,
+        best_ask=101.0,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=50.0,
+        sell_volume_5s=50.0,
+        volatility_bps=2.0,
+        volatility_updated_ms=999_800,
+    )
+
+    received_states = []
+
+    def hook(received_state):
+        received_states.append(received_state)
+
+    notify_market_state(state, hook)
+
+    assert received_states == [state]
+
+
+def test_notify_market_state_accepts_no_hook():
+    state = MarketState(
+        symbol="BTC/USDT",
+        local_timestamp_ms=1_000_000,
+        ticker_timestamp_ms=999_900,
+        ticker_received_ms=999_910,
+        depth_timestamp_ms=999_920,
+        depth_received_ms=999_930,
+        trade_timestamp_ms=999_940,
+        trade_received_ms=999_950,
+        best_bid=100.0,
+        best_ask=101.0,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=50.0,
+        sell_volume_5s=50.0,
+        volatility_bps=2.0,
+        volatility_updated_ms=999_800,
+    )
+
+    notify_market_state(state, None)
