@@ -27,8 +27,13 @@ class OrderState:
     status: OrderStatus
     cancel_pending: bool
 
+    # Local clock: when the OMS created/last processed this order. Monotonic per order.
     created_at_ms: int
     updated_at_ms: int
+
+    # Exchange clock: latest event time reported by the exchange (fills, acks).
+    # Diagnostics only (e.g. fill-report latency); never compared with local times.
+    last_exchange_event_ms: int | None = None
 
     @property
     def remaining_quantity(self) -> float:
@@ -59,6 +64,10 @@ class OrderState:
             raise ValueError("status must be an OrderStatus")
         if type(self.cancel_pending) is not bool:
             raise ValueError("cancel_pending must be a bool")
+        if self.last_exchange_event_ms is not None and (
+            type(self.last_exchange_event_ms) is not int or self.last_exchange_event_ms < 0
+        ):
+            raise ValueError("last_exchange_event_ms must be None or a nonnegative integer")
         if self.updated_at_ms < self.created_at_ms:
             raise ValueError("updated_at_ms must be greater than or equal to created_at_ms")
         if self.filled_quantity > self.original_quantity:
@@ -97,7 +106,7 @@ class FillEvent:
     fill_id: str
     exchange_order_id: str
     quantity: float
-    timestamp_ms: int
+    exchange_timestamp_ms: int  # exchange clock
 
     def __post_init__(self) -> None:
         if (type(self.fill_id) is not str or not self.fill_id or self.fill_id != self.fill_id.strip()):
@@ -109,5 +118,5 @@ class FillEvent:
         if not math.isfinite(self.quantity) or self.quantity <= 0:
             raise ValueError("quantity must be finite and positive")
 
-        if type(self.timestamp_ms) is not int or self.timestamp_ms < 0:
-            raise ValueError("timestamp_ms must be a nonnegative integer")
+        if type(self.exchange_timestamp_ms) is not int or self.exchange_timestamp_ms < 0:
+            raise ValueError("exchange_timestamp_ms must be a nonnegative integer")

@@ -217,10 +217,28 @@ def test_apply_fill_rejects_overfill():
     )
 
 
+def test_apply_fill_rejects_earlier_local_timestamp():
+    order = build_open_order(
+        updated_at_ms=1200,
+    )
+
+    try:
+        apply_fill(
+            order,
+            fill_quantity=0.2,
+            timestamp_ms=1100,
+        )
+    except ValueError:
+        return
+
+    raise AssertionError(
+        "apply_fill must reject a local timestamp earlier than updated_at_ms"
+    )
+
+
 def test_apply_fill_accepts_exchange_time_earlier_than_local_update():
-    # Behavior change: fill timestamps are exchange event time, updated_at_ms is
-    # local. A fill that happened on the exchange before a local transition
-    # (e.g. before our cancel request) is real and must be applied.
+    # The fill happened on the exchange (1100) before our last local
+    # transition (1200); it is processed locally at 1300. Two clocks, two fields.
     order = build_open_order(
         updated_at_ms=1200,
     )
@@ -228,12 +246,14 @@ def test_apply_fill_accepts_exchange_time_earlier_than_local_update():
     updated = apply_fill(
         order,
         fill_quantity=0.2,
-        timestamp_ms=1100,
+        timestamp_ms=1300,
+        exchange_timestamp_ms=1100,
     )
 
     assert updated.status is OrderStatus.PARTIAL
     assert updated.filled_quantity == 0.2
-    assert updated.updated_at_ms == 1200
+    assert updated.updated_at_ms == 1300
+    assert updated.last_exchange_event_ms == 1100
 
 
 def test_apply_fill_event_applies_new_fill():
@@ -243,13 +263,14 @@ def test_apply_fill_event_applies_new_fill():
         fill_id="fill_001",
         exchange_order_id="exchange_001",
         quantity=0.3,
-        timestamp_ms=1100,
+        exchange_timestamp_ms=1100,
     )
 
     updated, processed_ids = apply_fill_event(
         order,
         event,
         frozenset(),
+        processed_at_ms=1100,
     )
 
     assert updated.status is OrderStatus.PARTIAL
@@ -264,19 +285,21 @@ def test_apply_fill_event_ignores_duplicate_fill():
         fill_id="fill_001",
         exchange_order_id="exchange_001",
         quantity=0.3,
-        timestamp_ms=1100,
+        exchange_timestamp_ms=1100,
     )
 
     updated, processed_ids = apply_fill_event(
         order,
         event,
         frozenset(),
+        processed_at_ms=1100,
     )
 
     duplicate_result, duplicate_ids = apply_fill_event(
         updated,
         event,
         processed_ids,
+        processed_at_ms=1200,
     )
 
     assert duplicate_result == updated
@@ -291,7 +314,7 @@ def test_apply_fill_event_rejects_wrong_exchange_order_id():
         fill_id="fill_001",
         exchange_order_id="exchange_WRONG",
         quantity=0.3,
-        timestamp_ms=1100,
+        exchange_timestamp_ms=1100,
     )
 
     try:
@@ -299,6 +322,7 @@ def test_apply_fill_event_rejects_wrong_exchange_order_id():
             order,
             event,
             frozenset(),
+            processed_at_ms=1100,
         )
     except ValueError:
         return
@@ -389,13 +413,14 @@ def test_late_partial_fill_after_cancel_updates_quantity_and_stays_cancelled():
         timestamp_ms=1200,
     )
 
-    late = apply_fill(cancelled, fill_quantity=0.4, timestamp_ms=1150)
+    late = apply_fill(cancelled, fill_quantity=0.4, timestamp_ms=1250, exchange_timestamp_ms=1150)
 
     assert late.status is OrderStatus.CANCELLED
     assert late.filled_quantity == 0.4
     assert late.remaining_quantity == 0.6
     assert late.cancel_pending is False
-    assert late.updated_at_ms == 1200
+    assert late.updated_at_ms == 1250
+    assert late.last_exchange_event_ms == 1150
 
 
 def test_late_fill_completing_cancelled_order_becomes_filled():
@@ -404,7 +429,7 @@ def test_late_fill_completing_cancelled_order_becomes_filled():
         timestamp_ms=1200,
     )
 
-    late = apply_fill(cancelled, fill_quantity=1.0, timestamp_ms=1150)
+    late = apply_fill(cancelled, fill_quantity=1.0, timestamp_ms=1250, exchange_timestamp_ms=1150)
 
     assert late.status is OrderStatus.FILLED
     assert late.filled_quantity == 1.0
@@ -419,12 +444,22 @@ def test_late_fill_event_after_cancel_is_applied_once():
         fill_id="fill_late",
         exchange_order_id=cancelled.exchange_order_id,
         quantity=0.3,
-        timestamp_ms=1150,
+        exchange_timestamp_ms=1150,
     )
 
-    once, seen = apply_fill_event(cancelled, event, frozenset())
-    twice, seen_again = apply_fill_event(once, event, seen)
+    once, seen = apply_fill_event(cancelled, event, frozenset(), processed_at_ms=1250)
+    twice, seen_again = apply_fill_event(once, event, seen, processed_at_ms=1300)
 
     assert once.filled_quantity == 0.3
     assert twice == once
     assert seen_again == seen
+
+
+def test_exchange_event_time_keeps_the_latest_seen():
+    order = build_open_order()
+
+    first = apply_fill(order, fill_quantity=0.1, timestamp_ms=1100, exchange_timestamp_ms=1090)
+    second = apply_fill(first, fill_quantity=0.1, timestamp_ms=1200, exchange_timestamp_ms=1050)
+
+    assert second.last_exchange_event_ms == 1090
+    assert second.updated_at_ms == 1200

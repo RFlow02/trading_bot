@@ -139,7 +139,7 @@ def test_fill_event_is_valid():
         fill_id="fill_001",
         exchange_order_id="exchange_001",
         quantity=0.25,
-        timestamp_ms=1200,
+        exchange_timestamp_ms=1200,
     )
 
     assert event.fill_id == "fill_001"
@@ -152,7 +152,7 @@ def test_fill_event_rejects_invalid_quantity():
             fill_id="fill_001",
             exchange_order_id="exchange_001",
             quantity=0.0,
-            timestamp_ms=1200,
+            exchange_timestamp_ms=1200,
         )
     except ValueError:
         return

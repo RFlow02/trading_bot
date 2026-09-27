@@ -8,8 +8,22 @@ from oms.oms_files.order_models import (
     FillEvent,
 )
 
+# Time semantics:
+# - timestamp_ms / processed_at_ms: LOCAL clock, when the OMS processes the
+#   transition. Must not go backwards for an order; stored in updated_at_ms.
+# - exchange_timestamp_ms: EXCHANGE clock, optional; stored in
+#   last_exchange_event_ms (max seen). The two clocks are never compared.
 
-def accept_order(order: OrderState, exchange_order_id: str, timestamp_ms: int,) -> OrderState:
+
+def _merge_exchange_time(current: int | None, new: int | None) -> int | None:
+    if new is None:
+        return current
+    if type(new) is not int or new < 0:
+        raise ValueError("exchange_timestamp_ms must be None or a nonnegative integer")
+    return new if current is None else max(current, new)
+
+
+def accept_order(order: OrderState, exchange_order_id: str, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
@@ -25,10 +39,10 @@ def accept_order(order: OrderState, exchange_order_id: str, timestamp_ms: int,) 
     if timestamp_ms < order.updated_at_ms:
         raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
 
-    return replace(order, exchange_order_id=exchange_order_id, status=OrderStatus.OPEN, updated_at_ms=timestamp_ms,)
+    return replace(order, exchange_order_id=exchange_order_id, status=OrderStatus.OPEN, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
 
 
-def reject_order(order: OrderState, timestamp_ms: int,) -> OrderState:
+def reject_order(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
@@ -47,18 +61,19 @@ def reject_order(order: OrderState, timestamp_ms: int,) -> OrderState:
             "timestamp_ms cannot be earlier than order updated_at_ms"
         )
 
-    return replace(order, status=OrderStatus.REJECTED, updated_at_ms=timestamp_ms,)
+    return replace(order, status=OrderStatus.REJECTED, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
 
 
-def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int,) -> OrderState:
+def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
     """Apply a real fill.
 
     - Quantities are summed in Decimal, so 0.1 + 0.2 on a 0.3 order is FILLED.
     - A late fill on a CANCELLED order (it happened before the cancel took effect
       but was reported after) still updates filled_quantity; the order never goes
       back to OPEN/PARTIAL, and becomes FILLED only if nothing remains.
-    - timestamp_ms is exchange event time, while updated_at_ms is set by local
-      transitions: an earlier fill time is accepted and updated_at_ms keeps the max.
+    - timestamp_ms is the LOCAL processing time (monotonic per order, like every
+      other transition); the fill's own exchange time goes in exchange_timestamp_ms
+      and may be earlier than any local time without being rejected.
     """
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
@@ -71,6 +86,11 @@ def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int,) -> O
 
     if type(timestamp_ms) is not int or timestamp_ms < 0:
         raise ValueError("timestamp_ms must be a nonnegative integer")
+
+    if timestamp_ms < order.updated_at_ms:
+        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+
+    last_exchange_event_ms = _merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms)
 
     original = Decimal(str(order.original_quantity))
     new_filled = Decimal(str(order.filled_quantity)) + Decimal(str(fill_quantity))
@@ -93,11 +113,12 @@ def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int,) -> O
         filled_quantity=float(new_filled),
         status=new_status,
         cancel_pending=new_cancel_pending,
-        updated_at_ms=max(order.updated_at_ms, timestamp_ms),
+        updated_at_ms=timestamp_ms,
+        last_exchange_event_ms=last_exchange_event_ms,
     )
 
 
-def apply_fill_event(order: OrderState, event: FillEvent, processed_fill_ids: frozenset[str],) -> tuple[OrderState, frozenset[str]]:
+def apply_fill_event(order: OrderState, event: FillEvent, processed_fill_ids: frozenset[str], processed_at_ms: int,) -> tuple[OrderState, frozenset[str]]:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
@@ -113,7 +134,7 @@ def apply_fill_event(order: OrderState, event: FillEvent, processed_fill_ids: fr
     if event.exchange_order_id != order.exchange_order_id:
         raise ValueError("fill event does not belong to this order")
 
-    updated_order = apply_fill(order, fill_quantity=event.quantity, timestamp_ms=event.timestamp_ms,)
+    updated_order = apply_fill(order, fill_quantity=event.quantity, timestamp_ms=processed_at_ms, exchange_timestamp_ms=event.exchange_timestamp_ms,)
 
     updated_fill_ids = (processed_fill_ids | {event.fill_id})
 
@@ -142,7 +163,7 @@ def request_cancel(order: OrderState, timestamp_ms: int,) -> OrderState:
     return replace(order, cancel_pending=True, updated_at_ms=timestamp_ms,)
 
 
-def confirm_cancel(order: OrderState, timestamp_ms: int,) -> OrderState:
+def confirm_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
@@ -167,4 +188,4 @@ def confirm_cancel(order: OrderState, timestamp_ms: int,) -> OrderState:
     if not order.cancel_pending:
         raise ValueError("cancel confirmation requires cancel_pending")
 
-    return replace(order, status=OrderStatus.CANCELLED, cancel_pending=False, updated_at_ms=timestamp_ms,)
+    return replace(order, status=OrderStatus.CANCELLED, cancel_pending=False, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
