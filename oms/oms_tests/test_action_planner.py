@@ -430,3 +430,27 @@ def test_execution_command_cancel_rejects_desired_order():
             desired_order=desired,
             actual_order=actual,
         )
+
+
+def test_plan_action_keep_with_cancel_pending_returns_wait():
+    desired = DesiredOrder(symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0)
+    actual = OrderState(
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        symbol="BTC/USDT",
+        side="BID",
+        price=100.0,
+        original_quantity=1.0,
+        filled_quantity=0.0,
+        status=OrderStatus.OPEN,
+        cancel_pending=True,
+        created_at_ms=1000,
+        updated_at_ms=1000,
+        last_exchange_event_ms=None,
+    )
+
+    result = plan_action(OrderAction(action_type=ActionType.KEEP, desired_order=desired, actual_order=actual))
+
+    assert result.status is PlanStatus.WAIT
+    assert result.commands == ()
+    assert result.reason == "cancel_already_pending"

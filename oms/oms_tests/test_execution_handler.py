@@ -225,3 +225,57 @@ def test_apply_duplicate_fill_is_idempotent():
     assert second_result.processed_fill_ids == frozenset(
         {"fill_001"}
     )
+
+
+# --- fill before ack, cancel rejected ------------------------------------------
+
+def test_fill_before_ack_accepts_order_and_late_ack_is_noop():
+    store = OrderStore()
+    store.add(build_pending_order())
+
+    fill = ExecutionResponse(
+        response_type=ExecutionResponseType.FILL_RECEIVED,
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        processed_at_ms=1100,
+        exchange_timestamp_ms=1090,
+        fill_id="fill_001",
+        fill_quantity=0.4,
+    )
+
+    result = apply_execution_response(fill, store, frozenset())
+
+    assert result.order.status is OrderStatus.PARTIAL
+    assert result.order.exchange_order_id == "exchange_001"
+    assert store.get_by_exchange_id("exchange_001") == result.order
+    assert result.processed_fill_ids == frozenset({"fill_001"})
+
+    late_ack = ExecutionResponse(
+        response_type=ExecutionResponseType.ORDER_ACCEPTED,
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        processed_at_ms=1200,
+    )
+
+    after_ack = apply_execution_response(late_ack, store, result.processed_fill_ids)
+
+    assert after_ack.order == result.order
+
+
+def test_cancel_rejected_clears_cancel_pending():
+    store = OrderStore()
+    store.add(build_open_order(cancel_pending=True))
+
+    response = ExecutionResponse(
+        response_type=ExecutionResponseType.CANCEL_REJECTED,
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        processed_at_ms=1100,
+        reason="rate_limited",
+    )
+
+    result = apply_execution_response(response, store, frozenset())
+
+    assert result.order.cancel_pending is False
+    assert result.order.status is OrderStatus.OPEN
+    assert store.get_by_client_id("client_001").cancel_pending is False

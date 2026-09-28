@@ -3,7 +3,10 @@ from enum import Enum
 from decimal import Decimal
 
 from oms.oms_files.order_normalizer import DesiredOrder, DesiredOrderSet
-from oms.oms_files.order_models import OrderState
+from oms.oms_files.order_models import OrderState, OrderStatus
+
+
+ACTIVE_STATUSES = (OrderStatus.PENDING_NEW, OrderStatus.OPEN, OrderStatus.PARTIAL)
 
 
 class ActionType(str, Enum):
@@ -48,16 +51,42 @@ def orders_match(desired: DesiredOrder, actual: OrderState) -> bool:
     if not isinstance(actual, OrderState):
         raise ValueError("actual must be an OrderState")
 
-    desidered_quantity = Decimal(str(desired.quantity))
+    desired_quantity = Decimal(str(desired.quantity))
     actual_quantity = Decimal(str(actual.remaining_quantity))
 
-    return (desired.symbol == actual.symbol and desired.side == actual.side and desired.price == actual.price and desidered_quantity == actual_quantity)
+    return (desired.symbol == actual.symbol and desired.side == actual.side and desired.price == actual.price and desired_quantity == actual_quantity)
+
+
+def covered_after_fills(desired: DesiredOrder, actual: OrderState) -> bool:
+    """Same side and price, and only fills took remaining below desired.
+
+    remaining <= desired <= original: the order as placed covered the desired
+    size; keeping it preserves queue position instead of cancelling on every
+    partial fill. A desired size above original (increase) or below remaining
+    (too much exposure) is not covered and goes through REPLACE.
+    """
+    if desired.side != actual.side or desired.price != actual.price:
+        return False
+
+    remaining = Decimal(str(actual.remaining_quantity))
+    desired_quantity = Decimal(str(desired.quantity))
+    original = Decimal(str(actual.original_quantity))
+
+    return remaining <= desired_quantity <= original
 
 def diff_orders(desired: DesiredOrderSet, actual_orders: tuple[OrderState, ...]) -> tuple[OrderAction, ...]:
     if not isinstance(desired, DesiredOrderSet):
         raise ValueError("desired must be a DesiredOrderSet")
     if not isinstance(actual_orders, tuple):
         raise ValueError("actual_orders must be a tuple")
+
+    for actual_order in actual_orders:
+        if not isinstance(actual_order, OrderState):
+            raise ValueError("actual_orders must contain only OrderState")
+        if actual_order.symbol != desired.symbol:
+            raise ValueError("actual order symbol does not match desired symbol")
+        if actual_order.status not in ACTIVE_STATUSES:
+            raise ValueError("actual orders must be PENDING_NEW, OPEN or PARTIAL")
 
     if not desired.orders and not actual_orders:
         return ()
@@ -83,9 +112,26 @@ def diff_orders(desired: DesiredOrderSet, actual_orders: tuple[OrderState, ...])
         actions.append(OrderAction(action_type=ActionType.KEEP, desired_order=desired_order, actual_order=matched_actual,),)
         actual_remaining.remove(matched_actual)
 
-    still_unmatched_desired = []
+    not_covered_desired = []
 
     for desired_order in unmatched_desired:
+        covering_actual = None
+
+        for actual_order in actual_remaining:
+            if covered_after_fills(desired_order, actual_order):
+                covering_actual = actual_order
+                break
+
+        if covering_actual is None:
+            not_covered_desired.append(desired_order)
+            continue
+
+        actions.append(OrderAction(action_type=ActionType.KEEP, desired_order=desired_order, actual_order=covering_actual,),)
+        actual_remaining.remove(covering_actual)
+
+    still_unmatched_desired = []
+
+    for desired_order in not_covered_desired:
         replacement_actual = None
 
         for actual_order in actual_remaining:

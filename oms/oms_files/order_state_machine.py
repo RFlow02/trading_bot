@@ -27,6 +27,11 @@ def accept_order(order: OrderState, exchange_order_id: str, timestamp_ms: int, e
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
+    # Idempotent: a fill can arrive before the ack and accept the order first
+    # (see execution_response_handler); the late ack with the same id is a no-op.
+    if order.status is not OrderStatus.PENDING_NEW and order.exchange_order_id == exchange_order_id:
+        return order
+
     if order.status is not OrderStatus.PENDING_NEW:
         raise ValueError("only PENDING_NEW orders can be accepted")
 
@@ -189,3 +194,31 @@ def confirm_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: 
         raise ValueError("cancel confirmation requires cancel_pending")
 
     return replace(order, status=OrderStatus.CANCELLED, cancel_pending=False, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
+
+
+def reject_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
+    """The exchange refused the cancel (rate limit, unknown order, ...).
+
+    Clears cancel_pending so the order is managed again: the next cycle can
+    retry the cancel. FILLED/CANCELLED orders already reached their final
+    state (the cancel lost a race with a fill) and are returned unchanged.
+    """
+    if not isinstance(order, OrderState):
+        raise ValueError("order must be an OrderState")
+
+    if type(timestamp_ms) is not int or timestamp_ms < 0:
+        raise ValueError("timestamp_ms must be a nonnegative integer")
+
+    if timestamp_ms < order.updated_at_ms:
+        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+
+    if order.status in (OrderStatus.FILLED, OrderStatus.CANCELLED):
+        return order
+
+    if order.status not in (OrderStatus.OPEN, OrderStatus.PARTIAL):
+        raise ValueError("only OPEN or PARTIAL orders can have a cancel rejected")
+
+    if not order.cancel_pending:
+        return order
+
+    return replace(order, cancel_pending=False, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)

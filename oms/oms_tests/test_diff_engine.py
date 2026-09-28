@@ -629,3 +629,89 @@ def test_diff_orders_does_not_duplicate_matching_cancel_pending_order():
         action.action_type is ActionType.PLACE
         for action in result
     )
+
+
+# --- partial fills, input guards ---------------------------------------------
+
+def build_partially_filled(*, original: float, filled: float) -> OrderState:
+    return replace(
+        build_actual_order(),
+        original_quantity=original,
+        filled_quantity=filled,
+        status=OrderStatus.PARTIAL,
+    )
+
+
+def test_diff_orders_keeps_partially_filled_order_when_desired_unchanged():
+    actual = build_partially_filled(original=10.0, filled=4.0)
+    desired = DesiredOrderSet(symbol="BTC/USDT", orders=(build_desired(side="BID", price=100.0, quantity=10.0),))
+
+    result = diff_orders(desired, (actual,))
+
+    assert [action.action_type for action in result] == [ActionType.KEEP]
+    assert result[0].actual_order == actual
+
+
+def test_diff_orders_keeps_partially_filled_order_when_desired_between_remaining_and_original():
+    actual = build_partially_filled(original=10.0, filled=4.0)
+    desired = DesiredOrderSet(symbol="BTC/USDT", orders=(build_desired(side="BID", price=100.0, quantity=8.0),))
+
+    result = diff_orders(desired, (actual,))
+
+    assert [action.action_type for action in result] == [ActionType.KEEP]
+
+
+def test_diff_orders_replaces_partially_filled_order_when_remaining_exceeds_desired():
+    actual = build_partially_filled(original=10.0, filled=4.0)
+    desired = DesiredOrderSet(symbol="BTC/USDT", orders=(build_desired(side="BID", price=100.0, quantity=5.0),))
+
+    result = diff_orders(desired, (actual,))
+
+    assert [action.action_type for action in result] == [ActionType.REPLACE]
+
+
+def test_diff_orders_replaces_order_when_desired_exceeds_original():
+    actual = build_partially_filled(original=10.0, filled=4.0)
+    desired = DesiredOrderSet(symbol="BTC/USDT", orders=(build_desired(side="BID", price=100.0, quantity=12.0),))
+
+    result = diff_orders(desired, (actual,))
+
+    assert [action.action_type for action in result] == [ActionType.REPLACE]
+
+
+def test_diff_orders_prefers_exact_match_over_partially_filled_cover():
+    partial = replace(build_partially_filled(original=10.0, filled=4.0), client_order_id="client_a")
+    exact = replace(build_actual_order(), client_order_id="client_b", exchange_order_id="exchange_b", original_quantity=10.0)
+    desired = DesiredOrderSet(symbol="BTC/USDT", orders=(build_desired(side="BID", price=100.0, quantity=10.0),))
+
+    result = diff_orders(desired, (partial, exact))
+
+    keep = [action for action in result if action.action_type is ActionType.KEEP]
+    cancel = [action for action in result if action.action_type is ActionType.CANCEL]
+    assert [action.actual_order.client_order_id for action in keep] == ["client_b"]
+    assert [action.actual_order.client_order_id for action in cancel] == ["client_a"]
+
+
+def test_diff_orders_rejects_actual_order_of_other_symbol():
+    foreign = replace(build_actual_order(), symbol="ETH/USDT")
+    desired = DesiredOrderSet(symbol="BTC/USDT", orders=())
+
+    try:
+        diff_orders(desired, (foreign,))
+    except ValueError:
+        return
+
+    raise AssertionError("expected ValueError for foreign symbol")
+
+
+def test_diff_orders_rejects_terminal_actual_order():
+    for status in (OrderStatus.FILLED, OrderStatus.CANCELLED, OrderStatus.REJECTED):
+        terminal = replace(build_actual_order(), status=status, filled_quantity=1.0 if status is OrderStatus.FILLED else 0.0)
+        desired = DesiredOrderSet(symbol="BTC/USDT", orders=())
+
+        try:
+            diff_orders(desired, (terminal,))
+        except ValueError:
+            continue
+
+        raise AssertionError(f"expected ValueError for {status}")

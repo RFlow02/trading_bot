@@ -7,6 +7,7 @@ class ExecutionResponseType(str, Enum):
     ORDER_ACCEPTED = "ORDER_ACCEPTED"
     ORDER_REJECTED = "ORDER_REJECTED"
     CANCEL_CONFIRMED = "CANCEL_CONFIRMED"
+    CANCEL_REJECTED = "CANCEL_REJECTED"
     FILL_RECEIVED = "FILL_RECEIVED"
 
 
@@ -113,6 +114,12 @@ class ExecutionResponse:
             if self.exchange_order_id is None:
                 raise ValueError(
                     "CANCEL_CONFIRMED requires exchange_order_id"
+                )
+
+        if self.response_type is ExecutionResponseType.CANCEL_REJECTED:
+            if self.exchange_order_id is None:
+                raise ValueError(
+                    "CANCEL_REJECTED requires exchange_order_id"
                 )
 
         if self.response_type is ExecutionResponseType.FILL_RECEIVED:

@@ -1,5 +1,3 @@
-from oms.oms_files.order_models import OrderState
-
 from oms.oms_files.order_models import (
     OrderState,
     OrderStatus,
@@ -71,3 +69,12 @@ class OrderStore:
         orders = [order for order in self.orders_by_client_id.values() if(order.symbol == symbol and order.status in active_statuses)]
 
         return tuple(sorted(orders, key=lambda order : order.client_order_id,))
+
+    def rejected_since(self, symbol: str, since_ms: int) -> tuple[OrderState, ...]:
+        """REJECTED orders for symbol whose rejection was processed at or after since_ms (local clock)."""
+        if type(since_ms) is not int:
+            raise ValueError("since_ms must be an integer")
+
+        orders = [order for order in self.orders_by_client_id.values() if (order.symbol == symbol and order.status is OrderStatus.REJECTED and order.updated_at_ms >= since_ms)]
+
+        return tuple(sorted(orders, key=lambda order: order.client_order_id,))

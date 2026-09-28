@@ -463,3 +463,62 @@ def test_exchange_event_time_keeps_the_latest_seen():
 
     assert second.last_exchange_event_ms == 1090
     assert second.updated_at_ms == 1200
+
+
+# --- idempotent accept, cancel rejected -----------------------------------------
+
+from dataclasses import replace as _replace
+from oms.oms_files.order_state_machine import reject_cancel
+
+
+def _open_order(**changes):
+    order = OrderState(
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        symbol="BTC/USDT",
+        side="BID",
+        price=100.0,
+        original_quantity=1.0,
+        filled_quantity=0.0,
+        status=OrderStatus.OPEN,
+        cancel_pending=False,
+        created_at_ms=1000,
+        updated_at_ms=1000,
+    )
+    return _replace(order, **changes)
+
+
+def test_accept_order_is_idempotent_for_same_exchange_id():
+    order = _open_order(status=OrderStatus.PARTIAL, filled_quantity=0.4)
+
+    assert accept_order(order, exchange_order_id="exchange_001", timestamp_ms=1100) is order
+
+
+def test_reject_cancel_clears_cancel_pending():
+    order = _open_order(cancel_pending=True, updated_at_ms=1100)
+
+    updated = reject_cancel(order, timestamp_ms=1200, exchange_timestamp_ms=1190)
+
+    assert updated.cancel_pending is False
+    assert updated.status is OrderStatus.OPEN
+    assert updated.updated_at_ms == 1200
+    assert updated.last_exchange_event_ms == 1190
+
+
+def test_reject_cancel_on_final_order_is_noop():
+    filled = _open_order(status=OrderStatus.FILLED, filled_quantity=1.0)
+    cancelled = _open_order(status=OrderStatus.CANCELLED)
+
+    assert reject_cancel(filled, timestamp_ms=1100) is filled
+    assert reject_cancel(cancelled, timestamp_ms=1100) is cancelled
+
+
+def test_reject_cancel_on_pending_new_raises():
+    pending = _open_order(status=OrderStatus.PENDING_NEW, exchange_order_id=None)
+
+    try:
+        reject_cancel(pending, timestamp_ms=1100)
+    except ValueError:
+        return
+
+    raise AssertionError("expected ValueError for PENDING_NEW")

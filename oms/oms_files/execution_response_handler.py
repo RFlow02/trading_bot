@@ -8,12 +8,14 @@ from oms.oms_files.execution_response import (
 from oms.oms_files.order_models import (
     FillEvent,
     OrderState,
+    OrderStatus,
 )
 
 from oms.oms_files.order_state_machine import (
     accept_order,
     reject_order,
     confirm_cancel,
+    reject_cancel,
     apply_fill_event,
 )
 
@@ -97,7 +99,30 @@ def apply_execution_response(
             response.exchange_timestamp_ms,
         )
 
+    elif response.response_type is ExecutionResponseType.CANCEL_REJECTED:
+        if current_order.exchange_order_id != response.exchange_order_id:
+            raise ValueError(
+                "exchange_order_id does not match order"
+            )
+
+        updated_order = reject_cancel(
+            current_order,
+            response.processed_at_ms,
+            response.exchange_timestamp_ms,
+        )
+
     elif response.response_type is ExecutionResponseType.FILL_RECEIVED:
+        if current_order.status is OrderStatus.PENDING_NEW:
+            # A fill proves the exchange accepted the order: the WebSocket
+            # fill can arrive before the REST ack. Accept with the fill's
+            # exchange id; the late ack is then a no-op (accept_order).
+            current_order = accept_order(
+                current_order,
+                response.exchange_order_id,
+                response.processed_at_ms,
+                response.exchange_timestamp_ms,
+            )
+
         fill_event = FillEvent(
             fill_id=response.fill_id,
             exchange_order_id=response.exchange_order_id,

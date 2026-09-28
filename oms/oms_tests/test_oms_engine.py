@@ -429,3 +429,78 @@ def test_run_oms_cycle_full_replace_sequence():
     assert new_order.status is OrderStatus.PENDING_NEW
     assert new_order.price == 101.0
     assert new_order.client_order_id == "stark-e2e-00000002"
+
+
+# --- reject cooldown -------------------------------------------------------------
+
+def build_rejected_order(*, side: str, rejected_at_ms: int) -> OrderState:
+    return OrderState(
+        client_order_id=f"rejected_{side}",
+        exchange_order_id=None,
+        symbol="BTC/USDT",
+        side=side,
+        price=100.0,
+        original_quantity=1.0,
+        filled_quantity=0.0,
+        status=OrderStatus.REJECTED,
+        cancel_pending=False,
+        created_at_ms=1000,
+        updated_at_ms=rejected_at_ms,
+        last_exchange_event_ms=None,
+    )
+
+
+def build_two_sided_desired() -> DesiredOrderSet:
+    return DesiredOrderSet(
+        symbol="BTC/USDT",
+        orders=(
+            DesiredOrder(symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0),
+            DesiredOrder(symbol="BTC/USDT", side="ASK", price=101.0, quantity=1.0),
+        ),
+    )
+
+
+def test_build_oms_plan_waits_on_side_rejected_within_cooldown():
+    store = OrderStore()
+    store.add(build_rejected_order(side="BID", rejected_at_ms=2000))
+
+    planned = build_oms_plan(build_two_sided_desired(), store, now_ms=3000, reject_cooldown_ms=5000)
+
+    by_side = {item.action.desired_order.side: item.plan for item in planned}
+    assert by_side["BID"].status is PlanStatus.WAIT
+    assert by_side["BID"].reason == "recent_reject_cooldown"
+    assert by_side["ASK"].status is PlanStatus.READY
+
+
+def test_build_oms_plan_places_again_after_cooldown():
+    store = OrderStore()
+    store.add(build_rejected_order(side="BID", rejected_at_ms=2000))
+
+    planned = build_oms_plan(build_two_sided_desired(), store, now_ms=7001, reject_cooldown_ms=5000)
+
+    assert all(item.plan.status is PlanStatus.READY for item in planned)
+
+
+def test_build_oms_plan_without_now_ignores_cooldown():
+    store = OrderStore()
+    store.add(build_rejected_order(side="BID", rejected_at_ms=2000))
+
+    planned = build_oms_plan(build_two_sided_desired(), store)
+
+    assert all(item.plan.status is PlanStatus.READY for item in planned)
+
+
+def test_run_oms_cycle_does_not_resend_rejected_place_within_cooldown():
+    store = OrderStore()
+    store.add(build_rejected_order(side="BID", rejected_at_ms=2000))
+
+    result = run_oms_cycle(
+        desired=build_two_sided_desired(),
+        store=store,
+        id_generator=ClientOrderIdGenerator(prefix="test"),
+        audit_trail=AuditTrail(),
+        decision_id="decision_001",
+        processed_at_ms=3000,
+    )
+
+    assert [prepared.order.side for prepared in result.prepared_commands] == ["ASK"]

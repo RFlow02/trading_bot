@@ -262,3 +262,17 @@ def test_apply_fill_response_with_audit_preserves_fill_idempotency():
         second_entries[1].event_type
         is AuditEventType.ORDER_STATE_UPDATED
     )
+
+
+def test_cancel_rejected_requires_exchange_order_id():
+    try:
+        ExecutionResponse(
+            response_type=ExecutionResponseType.CANCEL_REJECTED,
+            client_order_id="client_001",
+            exchange_order_id=None,
+            processed_at_ms=1000,
+        )
+    except ValueError:
+        return
+
+    raise AssertionError("expected ValueError")

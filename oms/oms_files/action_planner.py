@@ -98,6 +98,8 @@ def plan_action(action: OrderAction,) -> PlanResult:
     if not isinstance(action, OrderAction):
         raise ValueError("action must be an OrderAction")
     if action.action_type is ActionType.KEEP:
+        if action.actual_order.cancel_pending:
+            return PlanResult(status=PlanStatus.WAIT, commands=(), reason="cancel_already_pending",)
         return PlanResult(status=PlanStatus.NOOP, commands=(), reason="desired_matches_actual",)
     if action.action_type is ActionType.PLACE:
         return PlanResult(status=PlanStatus.READY, commands=(ExecutionCommand(command_type=CommandType.PLACE, desired_order=action.desired_order, actual_order=None,),), reason="place_required",)
@@ -121,4 +123,6 @@ def plan_action(action: OrderAction,) -> PlanResult:
             return PlanResult(status=PlanStatus.WAIT, commands=(), reason="replace_cancel_already_pending",)
 
         return PlanResult(status=PlanStatus.READY, commands=(ExecutionCommand(command_type= CommandType.CANCEL, desired_order=None, actual_order=actual,),),  reason="replace_cancel_required",)
+
+    raise ValueError("unsupported action_type")
 
