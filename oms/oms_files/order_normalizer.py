@@ -1,8 +1,12 @@
 from dataclasses import dataclass
-import math
+from common.numbers import is_finite_number
 from decimal import Decimal, ROUND_FLOOR
 
-from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteLevel, QuoteDecision
+from quote_engine.quote_files.quote_engine import (
+    InstrumentConstraints,
+    QuoteLevel,
+    QuoteDecision,
+)
 
 
 @dataclass(frozen=True)
@@ -14,10 +18,11 @@ class ExecutionConstraints:
     def __post_init__(self) -> None:
         if not isinstance(self.quote_constraints, InstrumentConstraints):
             raise ValueError("quote_constraints must be an InstrumentConstraints")
-        if not math.isfinite(self.minimum_amount) or self.minimum_amount < 0:
+        if not is_finite_number(self.minimum_amount) or self.minimum_amount < 0:
             raise ValueError("minimum_amount must be finite and nonnegative")
-        if not math.isfinite(self.amount_step) or self.amount_step <= 0:
+        if not is_finite_number(self.amount_step) or self.amount_step <= 0:
             raise ValueError("amount_step must be finite and positive")
+
 
 @dataclass(frozen=True)
 class DesiredOrder:
@@ -27,13 +32,19 @@ class DesiredOrder:
     quantity: float
 
     def __post_init__(self) -> None:
-        if type(self.symbol) is not str or not self.symbol or self.symbol != self.symbol.strip():
-            raise ValueError("symbol must be a non-empty string without surrounding whitespace")
+        if (
+            type(self.symbol) is not str
+            or not self.symbol
+            or self.symbol != self.symbol.strip()
+        ):
+            raise ValueError(
+                "symbol must be a non-empty string without surrounding whitespace"
+            )
         if self.side not in ("BID", "ASK"):
             raise ValueError("side must be BID or ASK")
-        if not math.isfinite(self.price) or self.price <= 0:
+        if not is_finite_number(self.price) or self.price <= 0:
             raise ValueError("price must be finite and positive")
-        if not math.isfinite(self.quantity) or self.quantity <= 0:
+        if not is_finite_number(self.quantity) or self.quantity <= 0:
             raise ValueError("quantity must be finite and positive")
 
 
@@ -43,8 +54,14 @@ class DesiredOrderSet:
     orders: tuple[DesiredOrder, ...]
 
     def __post_init__(self) -> None:
-        if type(self.symbol) is not str or not self.symbol or self.symbol != self.symbol.strip():
-            raise ValueError("symbol must be a non-empty string without surrounding whitespace")
+        if (
+            type(self.symbol) is not str
+            or not self.symbol
+            or self.symbol != self.symbol.strip()
+        ):
+            raise ValueError(
+                "symbol must be a non-empty string without surrounding whitespace"
+            )
 
         if type(self.orders) is not tuple:
             raise ValueError("orders must be a tuple")
@@ -57,12 +74,15 @@ class DesiredOrderSet:
                 raise ValueError("all orders must match DesiredOrderSet symbol")
 
 
-
-def quantize_amount_down(quantity: float, amount_step: float,) -> float:
-    if not math.isfinite(quantity) or quantity <= 0:
+def quantize_amount_down(
+    quantity: float,
+    amount_step: float,
+) -> float:
+    """Floor quantity to step, retaining the existing 1e-12 near-integer snap."""
+    if not is_finite_number(quantity) or quantity <= 0:
         raise ValueError("quantity must be finite and positive")
 
-    if not math.isfinite(amount_step) or amount_step <= 0:
+    if not is_finite_number(amount_step) or amount_step <= 0:
         raise ValueError("amount_step must be finite and positive")
 
     quantity_decimal = Decimal(str(quantity))
@@ -79,7 +99,11 @@ def quantize_amount_down(quantity: float, amount_step: float,) -> float:
     return float(steps * step_decimal)
 
 
-def normalize_quote_level(symbol: str, level: QuoteLevel, constraints: ExecutionConstraints,) -> DesiredOrder | None:
+def normalize_quote_level(
+    symbol: str,
+    level: QuoteLevel,
+    constraints: ExecutionConstraints,
+) -> DesiredOrder | None:
     if type(symbol) is not str or not symbol or symbol != symbol.strip():
         raise ValueError(
             "symbol must be a non-empty string without surrounding whitespace"
@@ -109,10 +133,18 @@ def normalize_quote_level(symbol: str, level: QuoteLevel, constraints: Execution
     if actual_notional < constraints.quote_constraints.minimum_order_notional:
         return None
 
-    return DesiredOrder(symbol=symbol, side=level.side, price=level.price, quantity=quantity,)
+    return DesiredOrder(
+        symbol=symbol,
+        side=level.side,
+        price=level.price,
+        quantity=quantity,
+    )
 
 
-def normalize_quote_decision(decision: QuoteDecision, constraints: ExecutionConstraints,) -> DesiredOrderSet:
+def normalize_quote_decision(
+    decision: QuoteDecision,
+    constraints: ExecutionConstraints,
+) -> DesiredOrderSet:
     if not isinstance(decision, QuoteDecision):
         raise ValueError("decision must be a QuoteDecision")
 
@@ -122,9 +154,16 @@ def normalize_quote_decision(decision: QuoteDecision, constraints: ExecutionCons
     normalized_orders = []
 
     for level in decision.bids + decision.asks:
-        order = normalize_quote_level(symbol=decision.symbol, level=level, constraints=constraints,)
+        order = normalize_quote_level(
+            symbol=decision.symbol,
+            level=level,
+            constraints=constraints,
+        )
 
         if order is not None:
             normalized_orders.append(order)
 
-    return DesiredOrderSet(symbol=decision.symbol, orders=tuple(normalized_orders),)
+    return DesiredOrderSet(
+        symbol=decision.symbol,
+        orders=tuple(normalized_orders),
+    )

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from oms.oms_files.action_planner import (
+    CommandType,
     PlanResult,
     PlanStatus,
     plan_action,
@@ -15,8 +16,6 @@ from oms.oms_files.diff_engine import (
 from oms.oms_files.order_normalizer import DesiredOrderSet
 
 from oms.oms_files.order_store import OrderStore
-
-from oms.oms_files.action_planner import CommandType
 
 from oms.oms_files.audit_trail import (
     AuditEntry,
@@ -42,14 +41,19 @@ class PlannedAction:
     action: OrderAction
     plan: PlanResult
 
+
 @dataclass(frozen=True)
 class OmsCycleResult:
     planned_actions: tuple[PlannedAction, ...]
     prepared_commands: tuple[PreparedCommand, ...]
 
 
-
-def build_oms_plan(desired: DesiredOrderSet, store: OrderStore, now_ms: int | None = None, reject_cooldown_ms: int = REJECT_COOLDOWN_MS,) -> tuple[PlannedAction, ...]:
+def build_oms_plan(
+    desired: DesiredOrderSet,
+    store: OrderStore,
+    now_ms: int | None = None,
+    reject_cooldown_ms: int = REJECT_COOLDOWN_MS,
+) -> tuple[PlannedAction, ...]:
     """now_ms=None plans without the reject cooldown (pure preview)."""
 
     if not isinstance(desired, DesiredOrderSet):
@@ -67,21 +71,41 @@ def build_oms_plan(desired: DesiredOrderSet, store: OrderStore, now_ms: int | No
     cooling_sides = frozenset()
 
     if now_ms is not None:
-        cooling_sides = frozenset(order.side for order in store.rejected_since(desired.symbol, now_ms - reject_cooldown_ms))
+        cooling_sides = frozenset(
+            order.side
+            for order in store.rejected_since(
+                desired.symbol, now_ms - reject_cooldown_ms
+            )
+        )
 
     actual_orders = store.active_orders(desired.symbol)
 
-    actions = diff_orders(desired, actual_orders,)
+    actions = diff_orders(
+        desired,
+        actual_orders,
+    )
 
     planned_actions = []
 
     for action in actions:
         plan = plan_action(action)
 
-        if action.action_type is ActionType.PLACE and action.desired_order.side in cooling_sides:
-            plan = PlanResult(status=PlanStatus.WAIT, commands=(), reason="recent_reject_cooldown",)
+        if (
+            action.action_type is ActionType.PLACE
+            and action.desired_order.side in cooling_sides
+        ):
+            plan = PlanResult(
+                status=PlanStatus.WAIT,
+                commands=(),
+                reason="recent_reject_cooldown",
+            )
 
-        planned_actions.append(PlannedAction(action=action, plan=plan,))
+        planned_actions.append(
+            PlannedAction(
+                action=action,
+                plan=plan,
+            )
+        )
 
     return tuple(planned_actions)
 
@@ -97,6 +121,15 @@ def run_oms_cycle(
     """processed_at_ms must come from a monotonic local clock (the adapter's
     job): the state machine and the audit trail reject local time going
     backwards, so a wall-clock step back (NTP) would stop the OMS."""
+
+    if not isinstance(id_generator, ClientOrderIdGenerator):
+        raise ValueError("id_generator must be a ClientOrderIdGenerator")
+    if not isinstance(audit_trail, AuditTrail):
+        raise ValueError("audit_trail must be an AuditTrail")
+    if not isinstance(decision_id, str) or not decision_id.strip():
+        raise ValueError("decision_id must be a non-empty string")
+    if type(processed_at_ms) is not int or processed_at_ms < 0:
+        raise ValueError("processed_at_ms must be a non-negative integer")
 
     planned_actions = build_oms_plan(
         desired,
@@ -134,9 +167,7 @@ def run_oms_cycle(
                 )
 
             else:
-                raise ValueError(
-                    "unsupported command type"
-                )
+                raise ValueError("unsupported command type")
 
             prepared_commands.append(prepared)
 

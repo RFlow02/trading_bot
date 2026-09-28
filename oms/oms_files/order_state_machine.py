@@ -1,6 +1,6 @@
 from dataclasses import replace
 from decimal import Decimal
-import math
+from common.numbers import is_finite_number
 
 from oms.oms_files.order_models import (
     OrderState,
@@ -15,6 +15,14 @@ from oms.oms_files.order_models import (
 #   last_exchange_event_ms (max seen). The two clocks are never compared.
 
 
+def _validate_local_time(order: OrderState, timestamp_ms: int) -> None:
+    """Validate the local processing clock, independently of exchange event time."""
+    if type(timestamp_ms) is not int or timestamp_ms < 0:
+        raise ValueError("timestamp_ms must be a nonnegative integer")
+    if timestamp_ms < order.updated_at_ms:
+        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+
+
 def _merge_exchange_time(current: int | None, new: int | None) -> int | None:
     if new is None:
         return current
@@ -23,53 +31,77 @@ def _merge_exchange_time(current: int | None, new: int | None) -> int | None:
     return new if current is None else max(current, new)
 
 
-def accept_order(order: OrderState, exchange_order_id: str, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
+def accept_order(
+    order: OrderState,
+    exchange_order_id: str,
+    timestamp_ms: int,
+    exchange_timestamp_ms: int | None = None,
+) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
     # Idempotent: a fill can arrive before the ack and accept the order first
     # (see execution_response_handler); the late ack with the same id is a no-op.
-    if order.status is not OrderStatus.PENDING_NEW and order.exchange_order_id == exchange_order_id:
+    if (
+        order.status is not OrderStatus.PENDING_NEW
+        and order.exchange_order_id == exchange_order_id
+    ):
         return order
 
     if order.status is not OrderStatus.PENDING_NEW:
         raise ValueError("only PENDING_NEW orders can be accepted")
 
-    if (type(exchange_order_id) is not str or not exchange_order_id or exchange_order_id != exchange_order_id.strip()):
-        raise ValueError("exchange_order_id must be a non-empty string without surrounding whitespace")
+    if (
+        type(exchange_order_id) is not str
+        or not exchange_order_id
+        or exchange_order_id != exchange_order_id.strip()
+    ):
+        raise ValueError(
+            "exchange_order_id must be a non-empty string without surrounding whitespace"
+        )
 
-    if type(timestamp_ms) is not int or timestamp_ms < 0:
-        raise ValueError("timestamp_ms must be a nonnegative integer")
+    _validate_local_time(order, timestamp_ms)
 
-    if timestamp_ms < order.updated_at_ms:
-        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+    return replace(
+        order,
+        exchange_order_id=exchange_order_id,
+        status=OrderStatus.OPEN,
+        updated_at_ms=timestamp_ms,
+        last_exchange_event_ms=_merge_exchange_time(
+            order.last_exchange_event_ms, exchange_timestamp_ms
+        ),
+    )
 
-    return replace(order, exchange_order_id=exchange_order_id, status=OrderStatus.OPEN, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
 
-
-def reject_order(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
+def reject_order(
+    order: OrderState,
+    timestamp_ms: int,
+    exchange_timestamp_ms: int | None = None,
+) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
     if order.status is not OrderStatus.PENDING_NEW:
-        raise ValueError(
-            "only PENDING_NEW orders can be rejected"
-        )
+        raise ValueError("only PENDING_NEW orders can be rejected")
 
-    if type(timestamp_ms) is not int or timestamp_ms < 0:
-        raise ValueError(
-            "timestamp_ms must be a nonnegative integer"
-        )
+    _validate_local_time(order, timestamp_ms)
 
-    if timestamp_ms < order.updated_at_ms:
-        raise ValueError(
-            "timestamp_ms cannot be earlier than order updated_at_ms"
-        )
-
-    return replace(order, status=OrderStatus.REJECTED, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
+    return replace(
+        order,
+        status=OrderStatus.REJECTED,
+        updated_at_ms=timestamp_ms,
+        last_exchange_event_ms=_merge_exchange_time(
+            order.last_exchange_event_ms, exchange_timestamp_ms
+        ),
+    )
 
 
-def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
+def apply_fill(
+    order: OrderState,
+    fill_quantity: float,
+    timestamp_ms: int,
+    exchange_timestamp_ms: int | None = None,
+) -> OrderState:
     """Apply a real fill.
 
     - Quantities are summed in Decimal, so 0.1 + 0.2 on a 0.3 order is FILLED.
@@ -83,19 +115,23 @@ def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int, excha
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
-    if order.status not in (OrderStatus.OPEN, OrderStatus.PARTIAL, OrderStatus.CANCELLED,):
-        raise ValueError("fills can only be applied to OPEN, PARTIAL or CANCELLED orders")
+    if order.status not in (
+        OrderStatus.OPEN,
+        OrderStatus.PARTIAL,
+        OrderStatus.CANCELLED,
+    ):
+        raise ValueError(
+            "fills can only be applied to OPEN, PARTIAL or CANCELLED orders"
+        )
 
-    if not math.isfinite(fill_quantity) or fill_quantity <= 0:
+    if not is_finite_number(fill_quantity) or fill_quantity <= 0:
         raise ValueError("fill_quantity must be finite and positive")
 
-    if type(timestamp_ms) is not int or timestamp_ms < 0:
-        raise ValueError("timestamp_ms must be a nonnegative integer")
+    _validate_local_time(order, timestamp_ms)
 
-    if timestamp_ms < order.updated_at_ms:
-        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
-
-    last_exchange_event_ms = _merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms)
+    last_exchange_event_ms = _merge_exchange_time(
+        order.last_exchange_event_ms, exchange_timestamp_ms
+    )
 
     original = Decimal(str(order.original_quantity))
     new_filled = Decimal(str(order.filled_quantity)) + Decimal(str(fill_quantity))
@@ -123,7 +159,12 @@ def apply_fill(order: OrderState, fill_quantity: float, timestamp_ms: int, excha
     )
 
 
-def apply_fill_event(order: OrderState, event: FillEvent, processed_fill_ids: frozenset[str], processed_at_ms: int,) -> tuple[OrderState, frozenset[str]]:
+def apply_fill_event(
+    order: OrderState,
+    event: FillEvent,
+    processed_fill_ids: frozenset[str],
+    processed_at_ms: int,
+) -> tuple[OrderState, frozenset[str]]:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
@@ -133,20 +174,35 @@ def apply_fill_event(order: OrderState, event: FillEvent, processed_fill_ids: fr
     if type(processed_fill_ids) is not frozenset:
         raise ValueError("processed_fill_ids must be a frozenset")
 
-    if event.fill_id in processed_fill_ids:
-        return order, processed_fill_ids
+    for fill_id in processed_fill_ids:
+        if type(fill_id) is not str or not fill_id or fill_id != fill_id.strip():
+            raise ValueError(
+                "processed_fill_ids must contain non-empty strings without surrounding whitespace"
+            )
 
+    # A duplicate ID must not hide an event routed to the wrong order.
     if event.exchange_order_id != order.exchange_order_id:
         raise ValueError("fill event does not belong to this order")
 
-    updated_order = apply_fill(order, fill_quantity=event.quantity, timestamp_ms=processed_at_ms, exchange_timestamp_ms=event.exchange_timestamp_ms,)
+    if event.fill_id in processed_fill_ids:
+        return order, processed_fill_ids
 
-    updated_fill_ids = (processed_fill_ids | {event.fill_id})
+    updated_order = apply_fill(
+        order,
+        fill_quantity=event.quantity,
+        timestamp_ms=processed_at_ms,
+        exchange_timestamp_ms=event.exchange_timestamp_ms,
+    )
+
+    updated_fill_ids = processed_fill_ids | {event.fill_id}
 
     return updated_order, updated_fill_ids
 
 
-def request_cancel(order: OrderState, timestamp_ms: int,) -> OrderState:
+def request_cancel(
+    order: OrderState,
+    timestamp_ms: int,
+) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
@@ -156,27 +212,27 @@ def request_cancel(order: OrderState, timestamp_ms: int,) -> OrderState:
     ):
         raise ValueError("only OPEN or PARTIAL orders can request cancellation")
 
-    if type(timestamp_ms) is not int or timestamp_ms < 0:
-        raise ValueError("timestamp_ms must be a nonnegative integer")
-
-    if timestamp_ms < order.updated_at_ms:
-        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+    _validate_local_time(order, timestamp_ms)
 
     if order.cancel_pending:
         return order
 
-    return replace(order, cancel_pending=True, updated_at_ms=timestamp_ms,)
+    return replace(
+        order,
+        cancel_pending=True,
+        updated_at_ms=timestamp_ms,
+    )
 
 
-def confirm_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
+def confirm_cancel(
+    order: OrderState,
+    timestamp_ms: int,
+    exchange_timestamp_ms: int | None = None,
+) -> OrderState:
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
-    if type(timestamp_ms) is not int or timestamp_ms < 0:
-        raise ValueError("timestamp_ms must be a nonnegative integer")
-
-    if timestamp_ms < order.updated_at_ms:
-        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+    _validate_local_time(order, timestamp_ms)
 
     if order.status is OrderStatus.CANCELLED:
         return order
@@ -193,10 +249,22 @@ def confirm_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: 
     if not order.cancel_pending:
         raise ValueError("cancel confirmation requires cancel_pending")
 
-    return replace(order, status=OrderStatus.CANCELLED, cancel_pending=False, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
+    return replace(
+        order,
+        status=OrderStatus.CANCELLED,
+        cancel_pending=False,
+        updated_at_ms=timestamp_ms,
+        last_exchange_event_ms=_merge_exchange_time(
+            order.last_exchange_event_ms, exchange_timestamp_ms
+        ),
+    )
 
 
-def reject_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: int | None = None,) -> OrderState:
+def reject_cancel(
+    order: OrderState,
+    timestamp_ms: int,
+    exchange_timestamp_ms: int | None = None,
+) -> OrderState:
     """The exchange refused the cancel (rate limit, unknown order, ...).
 
     Clears cancel_pending so the order is managed again: the next cycle can
@@ -206,11 +274,7 @@ def reject_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: i
     if not isinstance(order, OrderState):
         raise ValueError("order must be an OrderState")
 
-    if type(timestamp_ms) is not int or timestamp_ms < 0:
-        raise ValueError("timestamp_ms must be a nonnegative integer")
-
-    if timestamp_ms < order.updated_at_ms:
-        raise ValueError("timestamp_ms cannot be earlier than order updated_at_ms")
+    _validate_local_time(order, timestamp_ms)
 
     if order.status in (OrderStatus.FILLED, OrderStatus.CANCELLED):
         return order
@@ -221,4 +285,11 @@ def reject_cancel(order: OrderState, timestamp_ms: int, exchange_timestamp_ms: i
     if not order.cancel_pending:
         return order
 
-    return replace(order, cancel_pending=False, updated_at_ms=timestamp_ms, last_exchange_event_ms=_merge_exchange_time(order.last_exchange_event_ms, exchange_timestamp_ms),)
+    return replace(
+        order,
+        cancel_pending=False,
+        updated_at_ms=timestamp_ms,
+        last_exchange_event_ms=_merge_exchange_time(
+            order.last_exchange_event_ms, exchange_timestamp_ms
+        ),
+    )

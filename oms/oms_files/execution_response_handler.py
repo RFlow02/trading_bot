@@ -41,34 +41,24 @@ def apply_execution_response(
 ) -> ExecutionApplyResult:
 
     if not isinstance(response, ExecutionResponse):
-        raise ValueError(
-            "response must be an ExecutionResponse"
-        )
+        raise ValueError("response must be an ExecutionResponse")
 
     if not isinstance(store, OrderStore):
-        raise ValueError(
-            "store must be an OrderStore"
-        )
+        raise ValueError("store must be an OrderStore")
 
     if not isinstance(processed_fill_ids, frozenset):
-        raise ValueError(
-            "processed_fill_ids must be a frozenset"
-        )
+        raise ValueError("processed_fill_ids must be a frozenset")
 
     for fill_id in processed_fill_ids:
-        if not isinstance(fill_id, str) or not fill_id.strip():
+        if type(fill_id) is not str or not fill_id or fill_id != fill_id.strip():
             raise ValueError(
-                "processed_fill_ids must contain non-empty strings"
+                "processed_fill_ids must contain non-empty strings without surrounding whitespace"
             )
 
-    current_order = store.get_by_client_id(
-        response.client_order_id
-    )
+    current_order = store.get_by_client_id(response.client_order_id)
 
     if current_order is None:
-        raise ValueError(
-            "client_order_id does not exist in store"
-        )
+        raise ValueError("client_order_id does not exist in store")
 
     updated_fill_ids = processed_fill_ids
 
@@ -89,9 +79,7 @@ def apply_execution_response(
 
     elif response.response_type is ExecutionResponseType.CANCEL_CONFIRMED:
         if current_order.exchange_order_id != response.exchange_order_id:
-            raise ValueError(
-                "exchange_order_id does not match order"
-            )
+            raise ValueError("exchange_order_id does not match order")
 
         updated_order = confirm_cancel(
             current_order,
@@ -101,9 +89,7 @@ def apply_execution_response(
 
     elif response.response_type is ExecutionResponseType.CANCEL_REJECTED:
         if current_order.exchange_order_id != response.exchange_order_id:
-            raise ValueError(
-                "exchange_order_id does not match order"
-            )
+            raise ValueError("exchange_order_id does not match order")
 
         updated_order = reject_cancel(
             current_order,
@@ -113,6 +99,10 @@ def apply_execution_response(
 
     elif response.response_type is ExecutionResponseType.FILL_RECEIVED:
         if current_order.status is OrderStatus.PENDING_NEW:
+            if response.fill_id in processed_fill_ids:
+                raise ValueError(
+                    "a processed fill cannot belong to a PENDING_NEW order"
+                )
             # A fill proves the exchange accepted the order: the WebSocket
             # fill can arrive before the REST ack. Accept with the fill's
             # exchange id; the late ack is then a no-op (accept_order).
@@ -138,9 +128,7 @@ def apply_execution_response(
         )
 
     else:
-        raise ValueError(
-            "unsupported execution response type"
-        )
+        raise ValueError("unsupported execution response type")
 
     store.update(updated_order)
 
@@ -158,20 +146,17 @@ def apply_execution_response_with_audit(
     decision_id: str,
 ) -> ExecutionApplyResult:
 
+    if not isinstance(response, ExecutionResponse):
+        raise ValueError("response must be an ExecutionResponse")
+
     if not isinstance(audit_trail, AuditTrail):
-        raise ValueError(
-            "audit_trail must be an AuditTrail"
-        )
+        raise ValueError("audit_trail must be an AuditTrail")
 
     if not isinstance(decision_id, str):
-        raise ValueError(
-            "decision_id must be a string"
-        )
+        raise ValueError("decision_id must be a string")
 
     if not decision_id.strip():
-        raise ValueError(
-            "decision_id cannot be empty"
-        )
+        raise ValueError("decision_id cannot be empty")
 
     audit_trail.append(
         AuditEntry(

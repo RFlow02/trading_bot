@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
-import math
+from common.numbers import is_finite_number
 
 
 class OrderStatus(str, Enum):
@@ -12,8 +12,11 @@ class OrderStatus(str, Enum):
     CANCELLED = "CANCELLED"
     REJECTED = "REJECTED"
 
+
 @dataclass(frozen=True)
 class OrderState:
+    """Immutable OMS knowledge; quantities and price are finite built-in numbers."""
+
     client_order_id: str
     exchange_order_id: str | None
 
@@ -38,23 +41,43 @@ class OrderState:
     @property
     def remaining_quantity(self) -> float:
         # Decimal on the shortest repr avoids float residue (1.0 - 0.7 -> 0.3, not 0.30000000000000004).
-        return float(Decimal(str(self.original_quantity)) - Decimal(str(self.filled_quantity)))
+        return float(
+            Decimal(str(self.original_quantity)) - Decimal(str(self.filled_quantity))
+        )
 
     def __post_init__(self) -> None:
-        if type(self.client_order_id) is not str or not self.client_order_id or self.client_order_id != self.client_order_id.strip():
-            raise ValueError("client_order_id must be a non-empty string without surrounding whitespace")
+        if (
+            type(self.client_order_id) is not str
+            or not self.client_order_id
+            or self.client_order_id != self.client_order_id.strip()
+        ):
+            raise ValueError(
+                "client_order_id must be a non-empty string without surrounding whitespace"
+            )
         if self.exchange_order_id is not None:
-            if type(self.exchange_order_id) is not str or not self.exchange_order_id or self.exchange_order_id != self.exchange_order_id.strip():
-                raise ValueError("exchange_order_id must be None or a non-empty string without surrounding whitespace")
-        if type(self.symbol) is not str or not self.symbol or self.symbol != self.symbol.strip():
-            raise ValueError("symbol must be a non-empty string without surrounding whitespace")
+            if (
+                type(self.exchange_order_id) is not str
+                or not self.exchange_order_id
+                or self.exchange_order_id != self.exchange_order_id.strip()
+            ):
+                raise ValueError(
+                    "exchange_order_id must be None or a non-empty string without surrounding whitespace"
+                )
+        if (
+            type(self.symbol) is not str
+            or not self.symbol
+            or self.symbol != self.symbol.strip()
+        ):
+            raise ValueError(
+                "symbol must be a non-empty string without surrounding whitespace"
+            )
         if self.side not in ("BID", "ASK"):
             raise ValueError("side must be BID or ASK")
-        if not math.isfinite(self.price) or self.price <= 0:
+        if not is_finite_number(self.price) or self.price <= 0:
             raise ValueError("price must be a finite positive number")
-        if not math.isfinite(self.original_quantity) or self.original_quantity <= 0:
+        if not is_finite_number(self.original_quantity) or self.original_quantity <= 0:
             raise ValueError("original_quantity must be a finite positive number")
-        if not math.isfinite(self.filled_quantity) or self.filled_quantity < 0:
+        if not is_finite_number(self.filled_quantity) or self.filled_quantity < 0:
             raise ValueError("filled_quantity must be a finite nonnegative number")
         if type(self.created_at_ms) is not int or self.created_at_ms < 0:
             raise ValueError("created_at_ms must be a nonnegative integer")
@@ -65,37 +88,59 @@ class OrderState:
         if type(self.cancel_pending) is not bool:
             raise ValueError("cancel_pending must be a bool")
         if self.last_exchange_event_ms is not None and (
-            type(self.last_exchange_event_ms) is not int or self.last_exchange_event_ms < 0
+            type(self.last_exchange_event_ms) is not int
+            or self.last_exchange_event_ms < 0
         ):
-            raise ValueError("last_exchange_event_ms must be None or a nonnegative integer")
+            raise ValueError(
+                "last_exchange_event_ms must be None or a nonnegative integer"
+            )
         if self.updated_at_ms < self.created_at_ms:
-            raise ValueError("updated_at_ms must be greater than or equal to created_at_ms")
+            raise ValueError(
+                "updated_at_ms must be greater than or equal to created_at_ms"
+            )
         if self.filled_quantity > self.original_quantity:
             raise ValueError("filled_quantity cannot exceed original_quantity")
 
         if self.status is OrderStatus.PARTIAL:
             if not 0 < self.filled_quantity < self.original_quantity:
-                raise ValueError("PARTIAL order must have filled_quantity between zero and original_quantity")
+                raise ValueError(
+                    "PARTIAL order must have filled_quantity between zero and original_quantity"
+                )
         if self.status is OrderStatus.FILLED:
             if self.original_quantity != self.filled_quantity:
-                raise ValueError("FILLED order must have filled_quantity equal to original_quantity")
+                raise ValueError(
+                    "FILLED order must have filled_quantity equal to original_quantity"
+                )
         if self.status is OrderStatus.OPEN:
             if self.filled_quantity != 0:
                 raise ValueError("OPEN order must have filled_quantity equal to zero")
         if self.status is OrderStatus.PENDING_NEW:
             if self.filled_quantity != 0:
-                raise ValueError("PENDING_NEW order must have filled_quantity equal to zero")
-        if self.status is OrderStatus.PENDING_NEW:
+                raise ValueError(
+                    "PENDING_NEW order must have filled_quantity equal to zero"
+                )
             if self.exchange_order_id is not None:
                 raise ValueError("PENDING_NEW order must not have an exchange_order_id")
-        if self.status in (OrderStatus.OPEN, OrderStatus.PARTIAL, OrderStatus.FILLED, OrderStatus.CANCELLED,):
+        if self.status in (
+            OrderStatus.OPEN,
+            OrderStatus.PARTIAL,
+            OrderStatus.FILLED,
+            OrderStatus.CANCELLED,
+        ):
             if self.exchange_order_id is None:
                 raise ValueError("accepted order states require an exchange_order_id")
-        if self.cancel_pending and self.status not in (OrderStatus.OPEN, OrderStatus.PARTIAL,):
-            raise ValueError("cancel_pending can only be true for OPEN or PARTIAL orders")
+        if self.cancel_pending and self.status not in (
+            OrderStatus.OPEN,
+            OrderStatus.PARTIAL,
+        ):
+            raise ValueError(
+                "cancel_pending can only be true for OPEN or PARTIAL orders"
+            )
         if self.status is OrderStatus.REJECTED:
             if self.filled_quantity != 0:
-                raise ValueError("REJECTED order must have filled_quantity equal to zero")
+                raise ValueError(
+                    "REJECTED order must have filled_quantity equal to zero"
+                )
         if self.status is OrderStatus.CANCELLED:
             if self.filled_quantity >= self.original_quantity:
                 raise ValueError("CANCELLED order must have remaining quantity")
@@ -109,14 +154,29 @@ class FillEvent:
     exchange_timestamp_ms: int  # exchange clock
 
     def __post_init__(self) -> None:
-        if (type(self.fill_id) is not str or not self.fill_id or self.fill_id != self.fill_id.strip()):
-            raise ValueError("fill_id must be a non-empty string without surrounding whitespace")
+        if (
+            type(self.fill_id) is not str
+            or not self.fill_id
+            or self.fill_id != self.fill_id.strip()
+        ):
+            raise ValueError(
+                "fill_id must be a non-empty string without surrounding whitespace"
+            )
 
-        if (type(self.exchange_order_id) is not str or not self.exchange_order_id or self.exchange_order_id != self.exchange_order_id.strip()):
-            raise ValueError("exchange_order_id must be a non-empty string without surrounding whitespace")
+        if (
+            type(self.exchange_order_id) is not str
+            or not self.exchange_order_id
+            or self.exchange_order_id != self.exchange_order_id.strip()
+        ):
+            raise ValueError(
+                "exchange_order_id must be a non-empty string without surrounding whitespace"
+            )
 
-        if not math.isfinite(self.quantity) or self.quantity <= 0:
+        if not is_finite_number(self.quantity) or self.quantity <= 0:
             raise ValueError("quantity must be finite and positive")
 
-        if type(self.exchange_timestamp_ms) is not int or self.exchange_timestamp_ms < 0:
+        if (
+            type(self.exchange_timestamp_ms) is not int
+            or self.exchange_timestamp_ms < 0
+        ):
             raise ValueError("exchange_timestamp_ms must be a nonnegative integer")

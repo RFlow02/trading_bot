@@ -21,32 +21,21 @@ class ClientOrderIdGenerator:
 
     def __post_init__(self) -> None:
         if not isinstance(self.prefix, str):
-            raise ValueError(
-                "prefix must be a string"
-            )
+            raise ValueError("prefix must be a string")
 
-        if not self.prefix.strip():
-            raise ValueError(
-                "prefix cannot be empty"
-            )
+        if not self.prefix.strip() or self.prefix != self.prefix.lstrip():
+            raise ValueError("prefix must be non-empty without leading whitespace")
 
-        if (
-            not isinstance(self.next_sequence, int)
-            or isinstance(self.next_sequence, bool)
+        if not isinstance(self.next_sequence, int) or isinstance(
+            self.next_sequence, bool
         ):
-            raise ValueError(
-                "next_sequence must be an integer"
-            )
+            raise ValueError("next_sequence must be an integer")
 
         if self.next_sequence < 1:
-            raise ValueError(
-                "next_sequence must be at least 1"
-            )
+            raise ValueError("next_sequence must be at least 1")
 
     def next_id(self) -> str:
-        client_order_id = (
-            f"{self.prefix}-{self.next_sequence:08d}"
-        )
+        client_order_id = f"{self.prefix}-{self.next_sequence:08d}"
 
         self.next_sequence += 1
 
@@ -55,9 +44,14 @@ class ClientOrderIdGenerator:
 
 @dataclass(frozen=True)
 class PreparedCommand:
+    """Original intent plus the latest locally prepared snapshot in ``order``.
+
+    Execution retries reuse this object and its client ID; they do not prepare
+    a new PLACE. For CANCEL, ``command.actual_order`` may predate ``order``.
+    """
+
     command: ExecutionCommand
     order: OrderState
-
 
 
 def prepare_place_command(
@@ -68,33 +62,23 @@ def prepare_place_command(
 ) -> PreparedCommand:
 
     if not isinstance(command, ExecutionCommand):
-        raise ValueError(
-            "command must be an ExecutionCommand"
-        )
+        raise ValueError("command must be an ExecutionCommand")
 
     if command.command_type is not CommandType.PLACE:
-        raise ValueError(
-            "command must be PLACE"
-        )
+        raise ValueError("command must be PLACE")
 
     if not isinstance(store, OrderStore):
-        raise ValueError(
-            "store must be an OrderStore"
-        )
+        raise ValueError("store must be an OrderStore")
 
     if not isinstance(id_generator, ClientOrderIdGenerator):
-        raise ValueError(
-            "id_generator must be a ClientOrderIdGenerator"
-        )
+        raise ValueError("id_generator must be a ClientOrderIdGenerator")
 
     if (
         not isinstance(processed_at_ms, int)
         or isinstance(processed_at_ms, bool)
         or processed_at_ms < 0
     ):
-        raise ValueError(
-            "processed_at_ms must be a non-negative integer"
-        )
+        raise ValueError("processed_at_ms must be a non-negative integer")
 
     desired = command.desired_order
 
@@ -130,39 +114,27 @@ def prepare_cancel_command(
 ) -> PreparedCommand:
 
     if not isinstance(command, ExecutionCommand):
-        raise ValueError(
-            "command must be an ExecutionCommand"
-        )
+        raise ValueError("command must be an ExecutionCommand")
 
     if command.command_type is not CommandType.CANCEL:
-        raise ValueError(
-            "command must be CANCEL"
-        )
+        raise ValueError("command must be CANCEL")
 
     if not isinstance(store, OrderStore):
-        raise ValueError(
-            "store must be an OrderStore"
-        )
+        raise ValueError("store must be an OrderStore")
 
     if (
         not isinstance(processed_at_ms, int)
         or isinstance(processed_at_ms, bool)
         or processed_at_ms < 0
     ):
-        raise ValueError(
-            "processed_at_ms must be a non-negative integer"
-        )
+        raise ValueError("processed_at_ms must be a non-negative integer")
 
     actual = command.actual_order
 
-    current_order = store.get_by_client_id(
-        actual.client_order_id
-    )
+    current_order = store.get_by_client_id(actual.client_order_id)
 
     if current_order is None:
-        raise ValueError(
-            "order does not exist in store"
-        )
+        raise ValueError("order does not exist in store")
 
     updated_order = request_cancel(
         current_order,
