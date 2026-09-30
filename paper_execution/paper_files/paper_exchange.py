@@ -10,7 +10,7 @@ from paper_execution.paper_files.paper_models import (
     TopOfBookUpdate,
     same_price,
 )
-from common.quantities import fill_completes
+from common.quantities import add_quantities, fill_completes, quantity_to_float
 
 from oms.oms_files.execution_response import (
     ExecutionResponse,
@@ -22,8 +22,7 @@ from paper_execution.paper_files.book_state import PaperBookState
 from dataclasses import replace, dataclass
 from enum import Enum
 from common.numbers import is_finite_number
-from decimal import Decimal
-import math
+from decimal import Decimal, localcontext
 
 
 ACTIVE_STATUSES = (PaperOrderStatus.RESTING, PaperOrderStatus.CANCEL_PENDING)
@@ -74,6 +73,11 @@ class PaperExchange:
     by adding latencies. A market event that would be processed out of
     (time, priority) order is a causality violation.
 
+    Quantities: amount_steps must contain each symbol's OMS
+    ExecutionConstraints.amount_step. Inputs and derived quantities must stay
+    on that grid. If the public float representation cannot preserve an exact
+    Decimal result, processing fails explicitly instead of rounding a fill.
+
     Failure: any error inside advance_to leaves a partially processed batch
     whose responses were not delivered, so the run is invalid: the exchange
     refuses every further advance_to (fail-stop, no partial recovery).
@@ -89,15 +93,13 @@ class PaperExchange:
         
         self._max_book_age_ms = max_book_age_ms
 
-        # Lot grid per symbol. With a step, every quantity entering the venue
-        # (orders, trades, book levels) must be a multiple of it, so all Decimal
-        # arithmetic stays on the grid and every float<->Decimal conversion at the
-        # boundary with the OMS is exact. Without a step (legacy/unit tests) no
-        # exactness guarantee is given for arbitrary long decimals.
+        # The caller must copy amount_step from each symbol's OMS
+        # ExecutionConstraints. There is no unconstrained/legacy venue mode.
+        if type(amount_steps) is not dict or not amount_steps:
+            raise ValueError("amount_steps is required for every traded symbol")
         self._amount_steps: dict[str, Decimal] = {}
-
-        for symbol, step in (amount_steps or {}).items():
-            if type(symbol) is not str or not symbol or not is_finite_number(step) or step <= 0:
+        for symbol, step in amount_steps.items():
+            if type(symbol) is not str or not symbol or symbol != symbol.strip() or not is_finite_number(step) or step <= 0:
                 raise ValueError("amount_steps must map symbols to finite positive steps")
             self._amount_steps[symbol] = _d(step)
         self._clock = clock
@@ -122,14 +124,24 @@ class PaperExchange:
         step = self._amount_steps.get(symbol)
 
         if step is None:
-            return
+            raise ValueError(f"amount_step is not configured for {symbol}")
+        if not is_finite_number(quantity) or quantity < 0:
+            raise ValueError(f"{what} must be finite and non-negative")
 
         exact = _d(quantity)
 
-        if exact % step != 0:
+        with localcontext() as context:
+            context.prec = max(28, exact.adjusted() - step.as_tuple().exponent + 2)
+            off_grid = exact % step != 0
+        if off_grid:
             raise ValueError(f"{what} {quantity} is not a multiple of amount_step {step} for {symbol}")
         if len(exact.normalize().as_tuple().digits) > 15:
-            raise ValueError(f"{what} {quantity} has more than 15 significant digits: not exactly representable as float")
+            raise ValueError(f"{what} {quantity} exceeds the Paper quantity limit of 15 significant digits")
+
+    def _quantity_float(self, symbol: str, quantity: Decimal, what: str) -> float:
+        value = quantity_to_float(quantity)
+        self._check_on_grid(symbol, value, what)
+        return value
 
     def _ensure_running(self) -> None:
         if self._failed:
@@ -210,7 +222,7 @@ class PaperExchange:
             # Trades at (or through) this level after the snapshot already
             # consumed part of what the snapshot displays.
             traded = self._book_state.get_traded_since_update(order.symbol, order.side, order.price)
-            queue_ahead_quantity = float(max(Decimal(0), displayed - traded))
+            queue_ahead_quantity = self._quantity_float(order.symbol, max(Decimal(0), add_quantities(displayed, traded.copy_negate())), "queue quantity")
 
         updated_order = replace(order, status=PaperOrderStatus.RESTING, exchange_order_id=self._next_exchange_id(), arrival_at_ms=now_ms, queue_ahead_quantity=queue_ahead_quantity, queue_initialized=queue_initialized)
         self._orders_by_client_id[event.client_order_id] = updated_order
@@ -306,29 +318,28 @@ class PaperExchange:
         self._empty_from_top_ms.pop(client_order_id, None)
 
     def _sync_queues_with_top(self, top: TopOfBookUpdate) -> None:
-        """Resting orders follow the same rule as new arrivals: a top our order
-        crosses makes the queue unknown; a top placing it strictly inside the
-        spread, not contradicted, empties it. Otherwise nothing changes: an
-        established queue position is not erased by staleness or by activity
-        at other prices."""
+        """Apply the arrival knowledge rule without erasing established FIFO queues."""
         for client_order_id, order in list(self._orders_by_client_id.items()):
             if order.status not in ACTIVE_STATUSES or order.symbol != top.symbol:
                 continue
 
-            if self._crosses(order, top):
-                self._set_queue_unknown(client_order_id, order)
-            elif self._strictly_inside_spread(order.price, top.best_bid, top.best_ask) and not self._level_contradicts_empty(order, top):
+            knowledge, displayed = self._level_knowledge(order, self._clock.now_ms())
+            if knowledge is LevelKnowledge.UNKNOWN:
+                if self._crosses(order, top) or self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
+                    self._set_queue_unknown(client_order_id, order)
+            elif knowledge is LevelKnowledge.EMPTY:
                 self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
                 self._empty_from_top_ms[client_order_id] = top.exchange_timestamp_ms
+            elif not order.queue_initialized and displayed == 0:
+                # Zero external size proves nobody can be ahead. A positive
+                # snapshot alone cannot reconstruct an unknown FIFO position.
+                self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
 
     def _sync_queues_with_book(self, update: BookLevelUpdate) -> None:
-        """Queue ahead can never exceed what is displayed at our level; and a
-        level with the same exchange ms as the top that emptied our queue, and
-        contradicting it, makes that inference ambiguous: the queue becomes unknown.
+        """Reduce known queues; recover unknown queues only from proven emptiness.
 
-        Events are processed in exchange-time order, so every book update seen
-        here is newer than any trade already applied: taking the minimum never
-        counts the same volume twice.
+        Same-time contradictory TOP/LEVEL data is ambiguous in either insertion
+        order. Later activity at another price preserves an established queue.
         """
         for client_order_id, order in list(self._orders_by_client_id.items()):
             if order.status not in ACTIVE_STATUSES or order.symbol != update.symbol:
@@ -338,15 +349,18 @@ class PaperExchange:
                 self._set_queue_unknown(client_order_id, order)
                 continue
 
-            if not order.queue_initialized or order.side != update.side or not same_price(order.price, update.price):
+            if order.side != update.side or not same_price(order.price, update.price):
                 continue
-
-            displayed = _d(update.displayed_quantity)
-
-            if displayed >= _d(order.queue_ahead_quantity):
+            knowledge, displayed = self._level_knowledge(order, self._clock.now_ms())
+            if knowledge is LevelKnowledge.UNKNOWN:
+                self._set_queue_unknown(client_order_id, order)
                 continue
-
-            self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=float(displayed))
+            if not order.queue_initialized:
+                if knowledge is LevelKnowledge.EMPTY or displayed == 0:
+                    self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
+                continue
+            if knowledge is LevelKnowledge.LEVEL and displayed < _d(order.queue_ahead_quantity):
+                self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=self._quantity_float(order.symbol, displayed, "queue quantity"))
 
     def _process_order_ack(self, event: ScheduledEvent) -> ExecutionResponse:
         order = self._orders_by_client_id.get(event.client_order_id)
@@ -436,6 +450,8 @@ class PaperExchange:
                 self._check_new_trade_id(next_event.trade)
             if next_event.event_type is PaperEventType.BOOK_UPDATE:
                 self._check_on_grid(next_event.book_update.symbol, next_event.book_update.displayed_quantity, "displayed quantity")
+            if next_event.event_type is PaperEventType.TOP_OF_BOOK_UPDATE:
+                self._check_on_grid(next_event.top_of_book.symbol, 0.0, "top of book symbol")
 
             self._clock.advance_to(next_event.scheduled_at_ms)
             event = self._event_queue.pop_next()
@@ -535,34 +551,24 @@ class PaperExchange:
         if not is_finite_number(fill_quantity) or fill_quantity <= 0:
             raise ValueError("fill_quantity must be finite and positive")
 
-        remaining_quantity = _d(order.quantity) - _d(order.filled_quantity)
+        remaining_quantity = add_quantities(_d(order.quantity), _d(order.filled_quantity).copy_negate())
 
-        if _d(fill_quantity) > remaining_quantity and not math.isclose(fill_quantity, float(remaining_quantity), rel_tol=1e-12, abs_tol=0.0):
+        if _d(fill_quantity) > remaining_quantity:
             raise ValueError("fill_quantity cannot exceed remaining quantity")
         if type(exchange_timestamp_ms) is not int or exchange_timestamp_ms < 0:
             raise ValueError("exchange_timestamp_ms must be a non-negative integer")
 
-        new_filled = _d(order.filled_quantity) + _d(fill_quantity)
+        self._check_on_grid(order.symbol, fill_quantity, "fill quantity")
+        new_filled = add_quantities(_d(order.filled_quantity), _d(fill_quantity))
 
-        emitted_quantity = fill_quantity
-
-        # Relative tolerance only: an absolute one would complete tiny orders
-        # (1e-13) after tiny trades (1e-15). fill_completes is the rule the OMS uses.
-        if fill_completes(new_filled, order.quantity) or math.isclose(float(new_filled), order.quantity, rel_tol=1e-12, abs_tol=0.0):
-            # Snapped to FILLED: report exactly the quantity that completes the
-            # order, so the OMS (Decimal sums) reaches FILLED too.
-            new_filled_quantity = order.quantity
-            new_status = PaperOrderStatus.FILLED
-            emitted_quantity = float(remaining_quantity)
-        else:
-            new_filled_quantity = float(new_filled)
-            new_status = order.status
+        new_filled_quantity = self._quantity_float(order.symbol, new_filled, "filled quantity")
+        new_status = PaperOrderStatus.FILLED if fill_completes(new_filled, order.quantity) else order.status
 
         updated_order = replace(order, filled_quantity=new_filled_quantity, status=new_status)
         self._orders_by_client_id[client_order_id] = updated_order
         fill_id = self._next_fill_id_value()
 
-        return ExecutionResponse(response_type=ExecutionResponseType.FILL_RECEIVED, client_order_id=client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(), exchange_timestamp_ms=exchange_timestamp_ms, fill_id=fill_id, fill_quantity=emitted_quantity, fill_price=fill_price)
+        return ExecutionResponse(response_type=ExecutionResponseType.FILL_RECEIVED, client_order_id=client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(), exchange_timestamp_ms=exchange_timestamp_ms, fill_id=fill_id, fill_quantity=fill_quantity, fill_price=fill_price)
 
     def _initialize_queue_ahead(self, client_order_id: str, queue_ahead_quantity: float) -> PaperOrder:
         order = self._orders_by_client_id.get(client_order_id)
@@ -576,6 +582,7 @@ class PaperExchange:
         if order.queue_initialized:
             raise ValueError("queue ahead has already been initialized")
 
+        self._check_on_grid(order.symbol, queue_ahead_quantity, "queue quantity")
         updated_order = replace(order, queue_ahead_quantity=queue_ahead_quantity, queue_initialized=True)
         self._orders_by_client_id[client_order_id] = updated_order
 
@@ -606,22 +613,22 @@ class PaperExchange:
         trade_quantity = _d(trade.quantity)
 
         queue_consumed = min(queue_ahead, trade_quantity)
-        new_queue_ahead = queue_ahead - queue_consumed
-        remaining_trade_quantity = trade_quantity - queue_consumed
+        new_queue_ahead = add_quantities(queue_ahead, queue_consumed.copy_negate())
+        remaining_trade_quantity = add_quantities(trade_quantity, queue_consumed.copy_negate())
 
-        updated_order = replace(order, queue_ahead_quantity=float(new_queue_ahead))
+        updated_order = replace(order, queue_ahead_quantity=self._quantity_float(order.symbol, new_queue_ahead, "queue quantity"))
         self._orders_by_client_id[client_order_id] = updated_order
 
         if remaining_trade_quantity <= 0:
             return None
 
-        remaining_order_quantity = _d(updated_order.quantity) - _d(updated_order.filled_quantity)
+        remaining_order_quantity = add_quantities(_d(updated_order.quantity), _d(updated_order.filled_quantity).copy_negate())
         fill_quantity = min(remaining_trade_quantity, remaining_order_quantity)
 
         if fill_quantity <= 0:
             return None
 
-        return self._apply_fill(client_order_id=client_order_id, fill_quantity=float(fill_quantity), exchange_timestamp_ms=trade.exchange_timestamp_ms)
+        return self._apply_fill(client_order_id=client_order_id, fill_quantity=self._quantity_float(order.symbol, fill_quantity, "fill quantity"), exchange_timestamp_ms=trade.exchange_timestamp_ms)
 
     def process_aggressive_trade(self, trade: AggressiveTradeEvent) -> tuple[ExecutionResponse, ...]:
         """Route one aggressive trade to our resting orders.
@@ -670,7 +677,7 @@ class PaperExchange:
                 break
 
             response, used = self._apply_crossing_trade_to_order(order.client_order_id, trade, available)
-            available -= used
+            available = add_quantities(available, used.copy_negate())
 
             if response is not None:
                 responses.append(response)
@@ -678,14 +685,14 @@ class PaperExchange:
         book_volume = available
 
         if at_price_order is not None and available > 0 and not at_price_order.queue_initialized:
-            self._unmodeled.append(UnmodeledFillOpportunity(client_order_id=at_price_order.client_order_id, trade=trade, available_quantity=float(available), reason="unknown_queue"))
+            self._unmodeled.append(UnmodeledFillOpportunity(client_order_id=at_price_order.client_order_id, trade=trade, available_quantity=self._quantity_float(trade.symbol, available, "available trade quantity"), reason="unknown_queue"))
         elif at_price_order is not None and available > 0:
-            remaining_trade = trade if available == _d(trade.quantity) else replace(trade, quantity=float(available))
+            remaining_trade = trade if available == _d(trade.quantity) else replace(trade, quantity=self._quantity_float(trade.symbol, available, "available trade quantity"))
             response = self._apply_aggressive_trade_to_order(client_order_id=at_price_order.client_order_id, trade=remaining_trade)
 
             if response is not None:
                 responses.append(response)
-                book_volume -= _d(response.fill_quantity)
+                book_volume = add_quantities(book_volume, _d(response.fill_quantity).copy_negate())
 
         self._book_state.record_trade(trade, at_price_quantity=book_volume)
         self._last_processed_key = key if self._last_processed_key is None else max(self._last_processed_key, key)
@@ -725,12 +732,12 @@ class PaperExchange:
         updated_order = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
         self._orders_by_client_id[client_order_id] = updated_order
 
-        fill_quantity = min(available, _d(updated_order.quantity) - _d(updated_order.filled_quantity))
+        fill_quantity = min(available, add_quantities(_d(updated_order.quantity), _d(updated_order.filled_quantity).copy_negate()))
 
         if fill_quantity <= 0:
             return None, Decimal(0)
 
-        response = self._apply_fill(client_order_id=client_order_id, fill_quantity=float(fill_quantity), exchange_timestamp_ms=trade.exchange_timestamp_ms)
+        response = self._apply_fill(client_order_id=client_order_id, fill_quantity=self._quantity_float(order.symbol, fill_quantity, "fill quantity"), exchange_timestamp_ms=trade.exchange_timestamp_ms)
 
         return response, fill_quantity
 
@@ -771,4 +778,4 @@ class PaperExchange:
 
 
 
-        
+

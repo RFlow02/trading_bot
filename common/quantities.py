@@ -1,10 +1,7 @@
-"""Quantity rules shared by the OMS and the PaperExchange.
+"""Exact quantity arithmetic shared by the OMS and PaperExchange."""
 
-Both sides must agree on when an order is complete, otherwise the simulated
-venue says FILLED while the OMS stays PARTIAL (or crashes on its invariants).
-"""
-
-from decimal import Decimal
+from decimal import Decimal, localcontext
+from common.numbers import is_finite_number
 
 
 def to_decimal(value: float) -> Decimal:
@@ -12,12 +9,24 @@ def to_decimal(value: float) -> Decimal:
     return Decimal(str(value))
 
 
-def fill_completes(new_filled: Decimal, original_quantity: float) -> bool:
-    """True when the cumulative fill completes the order.
+def add_quantities(left: Decimal, right: Decimal) -> Decimal:
+    """Add without losing small lots to the default Decimal context precision."""
+    precision = max(left.adjusted(), right.adjusted()) - min(
+        left.as_tuple().exponent, right.as_tuple().exponent
+    ) + 2
+    with localcontext() as context:
+        context.prec = max(28, precision)
+        return left + right
 
-    Complete when the exact Decimal sum reaches the original quantity, or when
-    its float, the value both sides store and exchange, already equals it:
-    long decimals such as 0.12345678901234568 + 0.8765432109876543 sum to
-    0.99999999999999998 in Decimal but to 1.0 as a float.
-    """
-    return new_filled >= to_decimal(original_quantity) or float(new_filled) >= original_quantity
+
+def quantity_to_float(quantity: Decimal) -> float:
+    """Reject a quantity that the public float contract cannot preserve exactly."""
+    value = float(quantity)
+    if not is_finite_number(value) or to_decimal(value) != quantity:
+        raise ValueError("quantity cannot be represented exactly by the float contract")
+    return value
+
+
+def fill_completes(new_filled: Decimal, original_quantity: float) -> bool:
+    """Completion requires the exact economic quantity, without any tolerance."""
+    return new_filled >= to_decimal(original_quantity)

@@ -10,7 +10,7 @@ import pytest
 def test_submit_place_creates_pending_arrival_order():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     order = exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
 
@@ -23,7 +23,7 @@ def test_submit_place_creates_pending_arrival_order():
 def test_advance_before_arrival_changes_only_clock():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     result = exchange.advance_to(1039)
@@ -38,7 +38,7 @@ def test_advance_before_arrival_changes_only_clock():
 def test_place_arrival_moves_order_to_resting():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     result = exchange.advance_to(1040)
@@ -56,7 +56,7 @@ def test_place_arrival_moves_order_to_resting():
 def test_order_ack_returns_order_accepted():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     result = exchange.advance_to(1070)
@@ -80,7 +80,7 @@ def test_order_ack_returns_order_accepted():
 def test_submit_cancel_moves_order_to_cancel_pending():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -96,7 +96,7 @@ def test_submit_cancel_moves_order_to_cancel_pending():
 def test_advance_before_cancel_arrival_keeps_cancel_pending():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -114,7 +114,7 @@ def test_advance_before_cancel_arrival_keeps_cancel_pending():
 def test_cancel_arrival_records_arrival_but_keeps_cancel_pending():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -134,7 +134,7 @@ def test_cancel_arrival_records_arrival_but_keeps_cancel_pending():
 def test_cancel_effective_removes_order_and_returns_cancel_confirmed():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -162,7 +162,7 @@ def test_cancel_effective_removes_order_and_returns_cancel_confirmed():
 def test_submit_cancel_rejects_unknown_client_order_id():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     with pytest.raises(ValueError, match="client_order_id does not exist"):
         exchange.submit_cancel(client_order_id="missing-order", arrival_latency_ms=30, effective_latency_ms=60)
@@ -173,7 +173,7 @@ def test_submit_cancel_rejects_order_before_arrival():
     # order reached the exchange (fill-before-ACK path); before arrival it is not.
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1039)
@@ -185,7 +185,7 @@ def test_submit_cancel_rejects_order_before_arrival():
 def test_submit_cancel_rejects_second_cancel_while_cancel_pending():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -198,7 +198,7 @@ def test_submit_cancel_rejects_second_cancel_while_cancel_pending():
 def test_submit_cancel_rejects_negative_arrival_latency():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -210,7 +210,7 @@ def test_submit_cancel_rejects_negative_arrival_latency():
 def test_submit_cancel_rejects_effective_latency_before_arrival_latency():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -222,7 +222,7 @@ def test_submit_cancel_rejects_effective_latency_before_arrival_latency():
 def test_submit_cancel_rejects_removed_order():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -236,7 +236,7 @@ def test_submit_cancel_rejects_removed_order():
 def test_place_arrival_and_ack_same_timestamp_are_processed_in_sequence():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=0, ack_latency_ms=0)
 
@@ -255,7 +255,7 @@ def test_place_arrival_and_ack_same_timestamp_are_processed_in_sequence():
 def test_cancel_arrival_and_effective_same_timestamp_are_processed_in_sequence():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=0, ack_latency_ms=0)
     exchange.advance_to(1000)
@@ -323,7 +323,7 @@ def test_filled_order_accepts_full_filled_quantity():
 def test_apply_partial_fill_updates_order_and_returns_fill_received():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -346,7 +346,7 @@ def test_apply_partial_fill_updates_order_and_returns_fill_received():
 def test_apply_full_fill_moves_order_to_filled_and_handles_float_precision():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=0.3, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -367,7 +367,7 @@ def test_apply_full_fill_moves_order_to_filled_and_handles_float_precision():
 def test_apply_fill_rejects_unknown_client_order_id():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     with pytest.raises(ValueError, match="client_order_id does not exist in PaperExchange"):
         exchange._apply_fill(client_order_id="missing-order", fill_quantity=0.1, exchange_timestamp_ms=1000)
@@ -376,7 +376,7 @@ def test_apply_fill_rejects_unknown_client_order_id():
 def test_apply_fill_rejects_order_before_arrival():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
 
@@ -387,7 +387,7 @@ def test_apply_fill_rejects_order_before_arrival():
 def test_apply_fill_rejects_nonpositive_quantity():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -399,7 +399,7 @@ def test_apply_fill_rejects_nonpositive_quantity():
 def test_apply_fill_rejects_quantity_above_remaining_quantity():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -412,7 +412,7 @@ def test_apply_fill_rejects_quantity_above_remaining_quantity():
 def test_apply_fill_rejects_fill_after_order_is_filled():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -425,7 +425,7 @@ def test_apply_fill_rejects_fill_after_order_is_filled():
 def test_full_fill_wins_cancel_race_and_cancel_is_rejected():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -462,7 +462,7 @@ def test_full_fill_wins_cancel_race_and_cancel_is_rejected():
 def test_partial_fill_during_cancel_pending_then_cancel_removes_remaining_quantity():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -502,7 +502,7 @@ def test_partial_fill_during_cancel_pending_then_cancel_removes_remaining_quanti
 def test_initialize_queue_ahead_for_resting_order():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1040)
@@ -517,7 +517,7 @@ def test_initialize_queue_ahead_for_resting_order():
 def test_aggressive_trade_consumes_queue_ahead_without_filling_order():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1040)
@@ -537,7 +537,7 @@ def test_aggressive_trade_consumes_queue_ahead_without_filling_order():
 def test_aggressive_trade_generates_partial_fill_after_consuming_queue():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1070)
@@ -562,7 +562,7 @@ def test_aggressive_trade_generates_partial_fill_after_consuming_queue():
 def test_full_fill_before_ack_preserves_filled_status():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1040)
@@ -592,7 +592,7 @@ def test_process_aggressive_trade_routes_to_matching_order():
     # trade moved 1 ms after the processed arrival/ACK: a direct trade at an already processed ms is now a causality violation
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.submit_place(client_order_id="paper-000002", symbol="BTC/USDT", side="ASK", price=101.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
@@ -621,7 +621,7 @@ def test_process_aggressive_trade_rejects_overlapping_orders_without_mutating_st
     # trade moved 1 ms after the processed arrival/ACK: a direct trade at an already processed ms is now a causality violation
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.submit_place(client_order_id="paper-000002", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
@@ -645,7 +645,7 @@ def test_process_aggressive_trade_rejects_overlapping_orders_without_mutating_st
 def test_market_trade_is_processed_automatically_by_advance_to():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1040)
@@ -675,7 +675,7 @@ def test_market_trade_is_processed_automatically_by_advance_to():
 def test_initialized_zero_queue_allows_immediate_fill():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1040)
@@ -700,7 +700,7 @@ def test_unknown_queue_trade_is_recorded_as_unmodeled_without_mutating_order():
     # queue no longer stops the simulation; the trade is skipped and recorded.
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.advance_to(1041)
@@ -725,7 +725,7 @@ def test_invalid_market_trade_does_not_consume_event_or_advance_clock():
     # two orders at the same price, which still has no shared queue model.
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.submit_place(client_order_id="paper-000002", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
@@ -749,7 +749,7 @@ def test_invalid_market_trade_does_not_consume_event_or_advance_clock():
 def test_book_update_is_processed_automatically_by_advance_to():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     update = BookLevelUpdate(symbol="BTC/USDT", side="BID", price=100.0, displayed_quantity=5.0, exchange_timestamp_ms=1040)
     queue.schedule(scheduled_at_ms=1040, event_type=PaperEventType.BOOK_UPDATE, client_order_id=None, current_time_ms=clock.now_ms(), book_update=update)
@@ -768,7 +768,7 @@ def test_book_update_is_processed_automatically_by_advance_to():
 def test_place_arrival_initializes_queue_from_book():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
 
@@ -792,7 +792,7 @@ def test_place_arrival_initializes_queue_from_book():
 def test_book_to_fill_automatic_execution_pipeline():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01})
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
 
@@ -830,7 +830,7 @@ def test_book_state_tracks_reception_timestamp():
 def test_place_arrival_rejects_stale_book_for_queue_initialization():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue, max_book_age_ms=20)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01}, max_book_age_ms=20)
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=60, ack_latency_ms=80)
 
@@ -850,7 +850,7 @@ def test_place_arrival_rejects_stale_book_for_queue_initialization():
 def test_place_arrival_accepts_book_exactly_at_max_age():
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    exchange = PaperExchange(clock, queue, max_book_age_ms=50)
+    exchange = PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01}, max_book_age_ms=50)
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=60, ack_latency_ms=80)
 
@@ -869,4 +869,4 @@ def test_paper_exchange_rejects_invalid_max_book_age_ms():
     queue = EventQueue()
 
     with pytest.raises(ValueError, match="max_book_age_ms must be a non-negative integer"):
-        PaperExchange(clock, queue, max_book_age_ms=-1)
+        PaperExchange(clock, queue, amount_steps={"BTC/USDT": 0.01}, max_book_age_ms=-1)

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from common.quantities import add_quantities
 import math
 
 from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, TopOfBookUpdate, same_price
@@ -52,7 +53,7 @@ class PaperBookState:
 
             if same_price(price, trade.price):
                 if consumed > 0:
-                    self._traded_since_update[key] = self._traded_since_update.get(key, Decimal(0)) + consumed
+                    self._traded_since_update[key] = add_quantities(self._traded_since_update.get(key, Decimal(0)), consumed)
             elif (price > trade.price) if hit_side == "BID" else (price < trade.price):
                 self._traded_since_update[key] = Decimal(str(level.displayed_quantity))
 

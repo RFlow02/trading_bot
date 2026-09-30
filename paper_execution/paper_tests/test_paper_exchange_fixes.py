@@ -22,7 +22,7 @@ SYMBOL = "BTC/USDT"
 def make_exchange(max_book_age_ms: int = 1000):
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
-    return clock, queue, PaperExchange(clock, queue, max_book_age_ms=max_book_age_ms)
+    return clock, queue, PaperExchange(clock, queue, max_book_age_ms=max_book_age_ms, amount_steps={SYMBOL: 1e-15, "ETH/USDT": 1e-15})
 
 
 def schedule_book(queue, clock, at_ms, side, price, quantity, exchange_ms):
@@ -551,18 +551,19 @@ def test_r07_book_from_the_future_cannot_be_scheduled_earlier():
         schedule_book(queue, clock, 1010, "BID", 100.0, 5.0, 2000)
 
 
-def test_r08_clamped_full_fill_reports_the_exact_completing_quantity():
+def test_r08_partial_fill_reports_only_the_actual_quantity():
     clock, queue, exchange = make_exchange()
     place(exchange, "bid", "BID", 100.0, 1.0)
     exchange.advance_to(1070)
 
     response = exchange._apply_fill(client_order_id="bid", fill_quantity=0.9999999999995, exchange_timestamp_ms=1070)
 
-    assert exchange.get_order("bid").status is PaperOrderStatus.FILLED
-    assert response.fill_quantity == 1.0
+    assert exchange.get_order("bid").status is PaperOrderStatus.RESTING
+    assert exchange.get_order("bid").filled_quantity == 0.9999999999995
+    assert response.fill_quantity == 0.9999999999995
 
 
-def test_r08_paper_and_oms_agree_after_clamp():
+def test_r08_paper_and_oms_agree_without_inventing_completion():
     from oms.oms_files.execution_response import ExecutionResponse
     from oms.oms_files.execution_response_handler import apply_execution_response
     from oms.oms_files.order_models import OrderState, OrderStatus
@@ -580,8 +581,9 @@ def test_r08_paper_and_oms_agree_after_clamp():
     response = exchange._apply_fill(client_order_id="bid", fill_quantity=0.9999999999995, exchange_timestamp_ms=1070)
     result = apply_execution_response(response, store, fill_ids)
 
-    assert result.order.status is OrderStatus.FILLED
-    assert result.order.filled_quantity == exchange.get_order("bid").filled_quantity
+    assert result.order.status is OrderStatus.PARTIAL
+    assert exchange.get_order("bid").status is PaperOrderStatus.RESTING
+    assert result.order.filled_quantity == exchange.get_order("bid").filled_quantity == 0.9999999999995
 
 
 def test_r09_error_after_applied_fill_stops_the_exchange():
@@ -827,7 +829,7 @@ def test_s04_completion_after_long_decimal_partial_is_filled_in_paper_and_oms():
     for response in exchange.advance_to(1070).execution_responses:
         fill_ids = apply_execution_response(response, store, fill_ids).processed_fill_ids
 
-    for quantity in (0.12345678901234568, 0.8765432109876543):
+    for quantity in (0.123456789012345, 0.876543210987655):
         response = exchange._apply_fill(client_order_id="bid", fill_quantity=quantity, exchange_timestamp_ms=1070)
         result = apply_execution_response(response, store, fill_ids)
         fill_ids = result.processed_fill_ids
@@ -903,16 +905,16 @@ def test_s07_same_trade_id_on_two_symbols_is_not_a_duplicate():
     assert exchange.failed is False
 
 
-def test_s04_oms_completes_when_float_sum_reaches_original():
+def test_s04_oms_rejects_a_sum_only_float_rounding_would_complete():
     from oms.oms_files.order_models import OrderState, OrderStatus
     from oms.oms_files.order_state_machine import apply_fill
 
     order = OrderState("bid", "ex-1", SYMBOL, "BID", 100.0, 1.0, 0.12345678901234568, OrderStatus.PARTIAL, False, 1000, 1000)
 
-    updated = apply_fill(order, fill_quantity=0.8765432109876543, timestamp_ms=1001)
-
-    assert updated.status is OrderStatus.FILLED
-    assert updated.filled_quantity == 1.0
+    with pytest.raises(ValueError, match="represented exactly"):
+        apply_fill(order, fill_quantity=0.8765432109876543, timestamp_ms=1001)
+    assert order.status is OrderStatus.PARTIAL
+    assert order.filled_quantity == 0.12345678901234568
 
 
 # --- 11. one rule for TOP / level / resting orders, and the lot grid --------------------------

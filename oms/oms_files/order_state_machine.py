@@ -1,7 +1,7 @@
 from dataclasses import replace
 from decimal import Decimal
 from common.numbers import is_finite_number
-from common.quantities import fill_completes
+from common.quantities import add_quantities, fill_completes, quantity_to_float
 
 from oms.oms_files.order_models import (
     OrderState,
@@ -106,6 +106,8 @@ def apply_fill(
     """Apply a real fill.
 
     - Quantities are summed in Decimal, so 0.1 + 0.2 on a 0.3 order is FILLED.
+      A cumulative quantity that cannot be stored exactly as a float is rejected;
+      rounding must not hide a residual lot or manufacture completion.
     - A late fill on a CANCELLED order (it happened before the cancel took effect
       but was reported after) still updates filled_quantity; the order never goes
       back to OPEN/PARTIAL, and becomes FILLED only if nothing remains.
@@ -135,7 +137,7 @@ def apply_fill(
     )
 
     original = Decimal(str(order.original_quantity))
-    new_filled = Decimal(str(order.filled_quantity)) + Decimal(str(fill_quantity))
+    new_filled = add_quantities(Decimal(str(order.filled_quantity)), Decimal(str(fill_quantity)))
 
     if new_filled > original:
         raise ValueError("fill would exceed original_quantity")
@@ -153,7 +155,7 @@ def apply_fill(
 
     return replace(
         order,
-        filled_quantity=float(new_filled),
+        filled_quantity=quantity_to_float(new_filled),
         status=new_status,
         cancel_pending=new_cancel_pending,
         updated_at_ms=timestamp_ms,
