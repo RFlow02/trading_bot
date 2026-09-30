@@ -165,6 +165,7 @@ def test_apply_fill_received_updates_order_and_fill_ids():
         exchange_timestamp_ms=1190,
         fill_id="fill_001",
         fill_quantity=0.4,
+        fill_price=100.0,
     )
 
     result = apply_execution_response(
@@ -202,6 +203,7 @@ def test_apply_duplicate_fill_is_idempotent():
         exchange_timestamp_ms=1190,
         fill_id="fill_001",
         fill_quantity=0.4,
+        fill_price=100.0,
     )
 
     first_result = apply_execution_response(
@@ -241,6 +243,7 @@ def test_fill_before_ack_accepts_order_and_late_ack_is_noop():
         exchange_timestamp_ms=1090,
         fill_id="fill_001",
         fill_quantity=0.4,
+        fill_price=100.0,
     )
 
     result = apply_execution_response(fill, store, frozenset())

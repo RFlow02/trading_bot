@@ -152,6 +152,7 @@ class FillEvent:
     exchange_order_id: str
     quantity: float
     exchange_timestamp_ms: int  # exchange clock
+    price: float
 
     def __post_init__(self) -> None:
         if (
@@ -174,6 +175,9 @@ class FillEvent:
 
         if not is_finite_number(self.quantity) or self.quantity <= 0:
             raise ValueError("quantity must be finite and positive")
+
+        if not is_finite_number(self.price) or self.price <= 0:
+            raise ValueError("price must be finite and positive")
 
         if (
             type(self.exchange_timestamp_ms) is not int

@@ -57,6 +57,7 @@ def response(**changes):
         exchange_timestamp_ms=900,
         fill_id="fill",
         fill_quantity=0.2,
+        fill_price=100.0,
     )
     values.update(changes)
     return ExecutionResponse(**values)
@@ -85,7 +86,7 @@ def test_order_numeric_fields_reject_invalid_types_with_value_error():
 def test_fill_event_and_transition_reject_invalid_quantities_with_value_error():
     for value in INVALID_NUMBERS:
         with pytest.raises(ValueError):
-            FillEvent("fill", "exchange", value, 900)
+            FillEvent("fill", "exchange", value, 900, price=100.0)
         with pytest.raises(ValueError):
             apply_fill(order(), value, 1200)
 
@@ -245,7 +246,7 @@ def test_seen_fill_cannot_accept_an_unrelated_pending_order():
 
 
 def test_fill_event_rejects_invalid_dedup_ids():
-    event = FillEvent("fill", "exchange", 0.2, 900)
+    event = FillEvent("fill", "exchange", 0.2, 900, price=100.0)
     for ids in (
         frozenset({None}),
         frozenset({1}),
@@ -357,6 +358,7 @@ def test_replace_waits_then_places_latest_desired_after_confirmation():
         processed_at_ms=1400,
         fill_id=None,
         fill_quantity=None,
+        fill_price=None,
     )
     apply_execution_response_with_audit(cancel, store, frozenset(), trail, "1200")
     final = cycle(103.0, 1500)

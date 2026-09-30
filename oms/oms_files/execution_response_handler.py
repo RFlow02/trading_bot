@@ -117,6 +117,7 @@ def apply_execution_response(
             fill_id=response.fill_id,
             exchange_order_id=response.exchange_order_id,
             quantity=response.fill_quantity,
+            price=response.fill_price,
             exchange_timestamp_ms=response.exchange_timestamp_ms,
         )
 

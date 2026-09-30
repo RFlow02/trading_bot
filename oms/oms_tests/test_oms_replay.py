@@ -160,6 +160,7 @@ def run_deterministic_oms_scenario():
         exchange_timestamp_ms=1290,
         fill_id="fill_001",
         fill_quantity=0.4,
+        fill_price=101.0,
     )
 
     fill_result = apply_execution_response_with_audit(

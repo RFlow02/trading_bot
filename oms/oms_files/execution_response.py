@@ -22,6 +22,7 @@ class ExecutionResponse:
     reason: str | None = None
     fill_id: str | None = None
     fill_quantity: float | None = None
+    fill_price: float | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(
@@ -46,9 +47,7 @@ class ExecutionResponse:
             or not self.exchange_order_id.strip()
             or self.exchange_order_id != self.exchange_order_id.strip()
         ):
-            raise ValueError(
-                "exchange_order_id must be None or a non-empty string without surrounding whitespace"
-            )
+            raise ValueError("exchange_order_id must be None or a non-empty string without surrounding whitespace")
 
         if (
             not isinstance(self.processed_at_ms, int)
@@ -82,6 +81,10 @@ class ExecutionResponse:
             if not is_finite_number(self.fill_quantity) or self.fill_quantity <= 0:
                 raise ValueError("fill_quantity must be finite and positive or None")
 
+        if self.fill_price is not None:
+            if not is_finite_number(self.fill_price) or self.fill_price <= 0:
+                raise ValueError("fill_price must be finite and positive or None")
+
         if self.response_type is ExecutionResponseType.ORDER_ACCEPTED:
             if self.exchange_order_id is None:
                 raise ValueError("ORDER_ACCEPTED requires exchange_order_id")
@@ -106,3 +109,6 @@ class ExecutionResponse:
 
             if self.exchange_timestamp_ms is None:
                 raise ValueError("FILL_RECEIVED requires exchange_timestamp_ms")
+
+            if self.fill_price is None:
+                raise ValueError("FILL_RECEIVED requires fill_price")

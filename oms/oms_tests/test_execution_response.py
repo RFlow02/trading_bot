@@ -101,6 +101,7 @@ def test_fill_received_requires_fill_fields():
             exchange_timestamp_ms=1190,
             fill_id=None,
             fill_quantity=0.5,
+            fill_price=100.0,
         )
 
     with pytest.raises(ValueError):
@@ -112,6 +113,7 @@ def test_fill_received_requires_fill_fields():
             exchange_timestamp_ms=1190,
             fill_id="fill_001",
             fill_quantity=None,
+            fill_price=100.0,
         )
 
     with pytest.raises(ValueError):
@@ -123,6 +125,7 @@ def test_fill_received_requires_fill_fields():
             exchange_timestamp_ms=None,
             fill_id="fill_001",
             fill_quantity=0.5,
+            fill_price=100.0,
         )
 
 
@@ -135,6 +138,7 @@ def test_valid_fill_received_response():
         exchange_timestamp_ms=1190,
         fill_id="fill_001",
         fill_quantity=0.4,
+        fill_price=100.0,
     )
 
     assert response.response_type is ExecutionResponseType.FILL_RECEIVED
@@ -207,6 +211,7 @@ def test_apply_fill_response_with_audit_preserves_fill_idempotency():
         exchange_timestamp_ms=1190,
         fill_id="fill_001",
         fill_quantity=0.4,
+        fill_price=100.0,
     )
 
     first_result = apply_execution_response_with_audit(

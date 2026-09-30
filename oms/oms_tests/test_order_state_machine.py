@@ -264,6 +264,7 @@ def test_apply_fill_event_applies_new_fill():
         exchange_order_id="exchange_001",
         quantity=0.3,
         exchange_timestamp_ms=1100,
+        price=100.0,
     )
 
     updated, processed_ids = apply_fill_event(
@@ -286,6 +287,7 @@ def test_apply_fill_event_ignores_duplicate_fill():
         exchange_order_id="exchange_001",
         quantity=0.3,
         exchange_timestamp_ms=1100,
+        price=100.0,
     )
 
     updated, processed_ids = apply_fill_event(
@@ -315,6 +317,7 @@ def test_apply_fill_event_rejects_wrong_exchange_order_id():
         exchange_order_id="exchange_WRONG",
         quantity=0.3,
         exchange_timestamp_ms=1100,
+        price=100.0,
     )
 
     try:
@@ -445,6 +448,7 @@ def test_late_fill_event_after_cancel_is_applied_once():
         exchange_order_id=cancelled.exchange_order_id,
         quantity=0.3,
         exchange_timestamp_ms=1150,
+        price=100.0,
     )
 
     once, seen = apply_fill_event(cancelled, event, frozenset(), processed_at_ms=1250)
