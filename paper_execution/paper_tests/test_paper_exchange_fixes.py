@@ -163,10 +163,24 @@ def test_order_crossing_the_spread_at_arrival_stays_unknown():
     assert exchange.get_order("bid").queue_initialized is False
 
 
-def test_fresh_level_takes_precedence_over_top_of_book():
+def test_same_ms_top_and_contradicting_level_make_the_level_unknown():
+    # was test_fresh_level_takes_precedence_over_top_of_book: at the same exchange
+    # ms a top saying "empty" and a level showing 3 contradict each other, and
+    # ambiguity is UNKNOWN (agreed rule), not the level's size.
     clock, queue, exchange = make_exchange()
     schedule_top(queue, clock, 1010, 99.0, 101.0, 1010)
     schedule_book(queue, clock, 1010, "BID", 100.0, 3.0, 1010)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+
+    exchange.advance_to(1040)
+
+    assert exchange.get_order("bid").queue_initialized is False
+
+
+def test_level_newer_than_top_takes_precedence():
+    clock, queue, exchange = make_exchange()
+    schedule_top(queue, clock, 1010, 99.0, 101.0, 1010)
+    schedule_book(queue, clock, 1020, "BID", 100.0, 3.0, 1020)
     place(exchange, "bid", "BID", 100.0, 1.0)
 
     exchange.advance_to(1040)
@@ -899,3 +913,154 @@ def test_s04_oms_completes_when_float_sum_reaches_original():
 
     assert updated.status is OrderStatus.FILLED
     assert updated.filled_quantity == 1.0
+
+
+# --- 11. one rule for TOP / level / resting orders, and the lot grid --------------------------
+
+def test_t01_top_then_same_ms_better_level_makes_new_level_unknown():
+    clock, queue, exchange = make_exchange()
+    schedule_top(queue, clock, 1030, 99.0, 101.0, 1030)
+    schedule_book(queue, clock, 1030, "BID", 100.5, 5.0, 1030)       # inserted after the top
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    schedule_trade(queue, clock, 1050, "SELL", 100.0, 1.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert exchange.get_order("bid").queue_initialized is False
+    assert fills(result) == []
+
+
+def test_t01_same_rule_on_the_ask_side():
+    clock, queue, exchange = make_exchange()
+    schedule_top(queue, clock, 1030, 99.0, 101.0, 1030)
+    schedule_book(queue, clock, 1030, "ASK", 99.5, 5.0, 1030)
+    place(exchange, "ask", "ASK", 100.0, 1.0)
+
+    exchange.advance_to(1060)
+
+    assert exchange.get_order("ask").queue_initialized is False
+
+
+def test_t01_resting_queue_emptied_by_top_becomes_unknown_on_same_ms_contradiction():
+    clock, queue, exchange = make_exchange()
+    place(exchange, "bid", "BID", 100.0, 1.0)                          # arrives 1040, unknown
+    schedule_top(queue, clock, 1045, 99.0, 101.0, 1045)                # empties the queue
+    schedule_book(queue, clock, 1045, "BID", 100.5, 5.0, 1045)         # same ms, contradicts it
+    schedule_trade(queue, clock, 1050, "SELL", 100.0, 1.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert exchange.get_order("bid").queue_initialized is False
+    assert fills(result) == []
+    assert len(exchange.unmodeled_fill_opportunities()) == 1
+
+
+def test_t01_later_level_elsewhere_does_not_erase_an_established_queue():
+    # guard: orders joining at better prices after us do not put anyone ahead of us
+    clock, queue, exchange = make_exchange()
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    schedule_top(queue, clock, 1045, 99.0, 101.0, 1045)
+    schedule_book(queue, clock, 1046, "BID", 100.5, 5.0, 1046)
+    schedule_trade(queue, clock, 1050, "SELL", 100.0, 1.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert fills(result) == [("bid", 1.0)]
+
+
+def test_t03_resting_order_crossed_by_newer_top_becomes_unknown():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 0.0, 1010)
+    place(exchange, "bid", "BID", 100.0, 1.0)                          # known queue 0
+    schedule_top(queue, clock, 1045, 98.0, 100.0, 1045)                # ask at our bid
+    schedule_trade(queue, clock, 1050, "SELL", 100.0, 1.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert exchange.get_order("bid").queue_initialized is False
+    assert fills(result) == []
+    assert [u.reason for u in exchange.unmodeled_fill_opportunities()] == ["unknown_queue"]
+
+
+def test_t03_resting_and_new_order_reach_the_same_state_under_a_crossing_top():
+    # history independence: TOP before arrival or after arrival -> same knowledge
+    def run(top_before_arrival):
+        clock, queue, exchange = make_exchange()
+        schedule_book(queue, clock, 1010, "ASK", 100.0, 0.0, 1010)
+        schedule_top(queue, clock, 1030 if top_before_arrival else 1045, 100.0, 102.0, 1030 if top_before_arrival else 1045)
+        place(exchange, "ask", "ASK", 100.0, 1.0)
+        exchange.advance_to(1060)
+        return exchange.get_order("ask").queue_initialized
+
+    assert run(True) is False
+    assert run(False) is False
+
+
+def grid_exchange(step=0.01):
+    clock = SimulatedClock(start_time_ms=1000)
+    queue = EventQueue()
+    return clock, queue, PaperExchange(clock, queue, amount_steps={SYMBOL: step})
+
+
+def test_g01_off_grid_order_quantity_is_rejected():
+    clock, queue, exchange = grid_exchange()
+
+    with pytest.raises(ValueError, match="not a multiple of amount_step"):
+        place(exchange, "bid", "BID", 100.0, 0.30000000000000004)
+
+
+def test_g01_off_grid_trade_is_rejected_before_any_change():
+    clock, queue, exchange = grid_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 0.0, 1010)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    exchange.advance_to(1045)
+    event = schedule_trade(queue, clock, 1050, "SELL", 100.0, 0.14345678901234568, 1050)
+
+    with pytest.raises(ValueError, match="not a multiple of amount_step"):
+        exchange.advance_to(1060)
+
+    assert queue.peek_next() == event
+    assert exchange.get_order("bid").filled_quantity == 0.0
+    assert exchange.failed is True
+
+
+def test_g01_off_grid_book_quantity_is_rejected():
+    clock, queue, exchange = grid_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 0.305, 1010)
+
+    with pytest.raises(ValueError, match="not a multiple of amount_step"):
+        exchange.advance_to(1020)
+
+
+def test_g01_more_than_15_significant_digits_is_rejected():
+    clock, queue, exchange = grid_exchange(step=1e-8)
+
+    with pytest.raises(ValueError, match="15 significant digits"):
+        place(exchange, "bid", "BID", 100.0, 123456789.12345678)
+
+
+def test_g02_on_grid_partials_complete_exactly_in_paper_and_oms():
+    from oms.oms_files.execution_response_handler import apply_execution_response
+    from oms.oms_files.order_models import OrderState, OrderStatus
+    from oms.oms_files.order_store import OrderStore
+
+    clock, queue, exchange = grid_exchange()
+    store = OrderStore()
+    store.add(OrderState("bid", None, SYMBOL, "BID", 100.0, 1.0, 0.0, OrderStatus.PENDING_NEW, False, 1000, 1000))
+    schedule_book(queue, clock, 1010, "BID", 100.0, 0.3, 1010)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    for at_ms, quantity in ((1050, 0.1), (1051, 0.2), (1052, 0.3), (1053, 0.7)):
+        schedule_trade(queue, clock, at_ms, "SELL", 100.0, quantity, at_ms)
+
+    fill_ids = frozenset()
+    reported = []
+    for response in exchange.advance_to(1080).execution_responses:
+        result = apply_execution_response(response, store, fill_ids)
+        fill_ids = result.processed_fill_ids
+        if response.fill_quantity is not None:
+            reported.append(response.fill_quantity)
+
+    assert reported == [0.3, 0.7]                                       # queue 0.3 consumed exactly, no micro-fill
+    assert exchange.get_order("bid").status is PaperOrderStatus.FILLED
+    assert store.get_by_client_id("bid").status is OrderStatus.FILLED
+    assert store.get_by_client_id("bid").filled_quantity == 1.0

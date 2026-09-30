@@ -20,12 +20,19 @@ from oms.oms_files.execution_response import (
 from paper_execution.paper_files.book_state import PaperBookState
 
 from dataclasses import replace, dataclass
+from enum import Enum
 from common.numbers import is_finite_number
 from decimal import Decimal
 import math
 
 
 ACTIVE_STATUSES = (PaperOrderStatus.RESTING, PaperOrderStatus.CANCEL_PENDING)
+
+
+class LevelKnowledge(Enum):
+    LEVEL = "LEVEL"        # size known from a fresh level update
+    EMPTY = "EMPTY"        # strictly inside a fresh, uncontradicted spread
+    UNKNOWN = "UNKNOWN"    # no reliable information, or ambiguous
 MARKET_EVENTS = (PaperEventType.MARKET_TRADE, PaperEventType.BOOK_UPDATE, PaperEventType.TOP_OF_BOOK_UPDATE)
 
 
@@ -72,7 +79,7 @@ class PaperExchange:
     refuses every further advance_to (fail-stop, no partial recovery).
     """
 
-    def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000) -> None:
+    def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None) -> None:
         if not isinstance(clock, SimulatedClock):
             raise ValueError("clock must be a SimulatedClock")
         if not isinstance(event_queue, EventQueue):
@@ -81,6 +88,18 @@ class PaperExchange:
             raise ValueError("max_book_age_ms must be a non-negative integer")
         
         self._max_book_age_ms = max_book_age_ms
+
+        # Lot grid per symbol. With a step, every quantity entering the venue
+        # (orders, trades, book levels) must be a multiple of it, so all Decimal
+        # arithmetic stays on the grid and every float<->Decimal conversion at the
+        # boundary with the OMS is exact. Without a step (legacy/unit tests) no
+        # exactness guarantee is given for arbitrary long decimals.
+        self._amount_steps: dict[str, Decimal] = {}
+
+        for symbol, step in (amount_steps or {}).items():
+            if type(symbol) is not str or not symbol or not is_finite_number(step) or step <= 0:
+                raise ValueError("amount_steps must map symbols to finite positive steps")
+            self._amount_steps[symbol] = _d(step)
         self._clock = clock
         self._event_queue = event_queue
         self._book_state = PaperBookState()
@@ -92,10 +111,25 @@ class PaperExchange:
         self._seen_trade_ids: set[tuple[str, str]] = set()  # trade ids are unique per symbol
         self._last_processed_key: tuple[int, int] | None = None
         self._failed = False
+        # client_order_id -> exchange ms of the top of book that emptied its queue
+        self._empty_from_top_ms: dict[str, int] = {}
 
     @property
     def failed(self) -> bool:
         return self._failed
+
+    def _check_on_grid(self, symbol: str, quantity: float, what: str) -> None:
+        step = self._amount_steps.get(symbol)
+
+        if step is None:
+            return
+
+        exact = _d(quantity)
+
+        if exact % step != 0:
+            raise ValueError(f"{what} {quantity} is not a multiple of amount_step {step} for {symbol}")
+        if len(exact.normalize().as_tuple().digits) > 15:
+            raise ValueError(f"{what} {quantity} has more than 15 significant digits: not exactly representable as float")
 
     def _ensure_running(self) -> None:
         if self._failed:
@@ -109,6 +143,8 @@ class PaperExchange:
 
         if client_order_id in self._orders_by_client_id:
             raise ValueError("client_order_id already exists")
+
+        self._check_on_grid(symbol, quantity, "order quantity")
 
         now_ms = self._clock.now_ms()
 
@@ -164,45 +200,60 @@ class PaperExchange:
         if self._clock.now_ms() != event.scheduled_at_ms:
             raise ValueError("PLACE_ARRIVAL must be processed at its scheduled time")
 
-        book_level = self._book_state.get_level(order.symbol, order.side, order.price)
-        received_at_ms = self._book_state.get_received_at_ms(order.symbol, order.side, order.price)
         now_ms = self._clock.now_ms()
-
-        book_is_fresh = book_level is not None and received_at_ms is not None and 0 <= now_ms - received_at_ms <= self._max_book_age_ms
+        knowledge, displayed = self._level_knowledge(order, now_ms)
 
         queue_ahead_quantity = 0.0
-        queue_initialized = False
-        top = self._fresh_top_of_book(order.symbol, now_ms)
+        queue_initialized = knowledge is not LevelKnowledge.UNKNOWN
 
-        # The newer of level and top of book wins. A newer top that places our
-        # price strictly inside the spread proves the level empty; a newer top
-        # our order crosses makes the level unknown; at or behind the best
-        # price the level update stays the best information about its size.
-        if top is not None and (not book_is_fresh or top.exchange_timestamp_ms > book_level.exchange_timestamp_ms):
-            if self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
-                book_is_fresh = False
-            elif self._crosses(order, top):
-                book_is_fresh = False
-                top = None
-
-        if book_is_fresh:
+        if knowledge is LevelKnowledge.LEVEL:
             # Trades at (or through) this level after the snapshot already
             # consumed part of what the snapshot displays.
             traded = self._book_state.get_traded_since_update(order.symbol, order.side, order.price)
-            queue_ahead_quantity = float(max(Decimal(0), _d(book_level.displayed_quantity) - traded))
-            queue_initialized = True
-        else:
-            # Strictly between best bid and best ask no order can rest: the level
-            # is known to be empty, unless a newer level update contradicts that
-            # top of book. At or behind the best price, or crossing the spread,
-            # the level is unknown and the queue stays uninitialized.
-            if top is not None and self._strictly_inside_spread(order.price, top.best_bid, top.best_ask) and not self._newer_level_contradicts_empty(order, top):
-                queue_initialized = True
+            queue_ahead_quantity = float(max(Decimal(0), displayed - traded))
 
         updated_order = replace(order, status=PaperOrderStatus.RESTING, exchange_order_id=self._next_exchange_id(), arrival_at_ms=now_ms, queue_ahead_quantity=queue_ahead_quantity, queue_initialized=queue_initialized)
         self._orders_by_client_id[event.client_order_id] = updated_order
-        
-        return updated_order 
+
+        if knowledge is LevelKnowledge.EMPTY:
+            self._empty_from_top_ms[order.client_order_id] = self._book_state.get_top_of_book(order.symbol).exchange_timestamp_ms
+
+        return updated_order
+
+    # --- what we know about the level at our price --------------------------------
+    #
+    # One rule for new arrivals and resting orders: the most recent information
+    # wins; a top of book that places our price strictly inside the spread proves
+    # the level empty, unless a level at least as recent (same exchange ms
+    # included: ambiguous) contradicts it; a top our order crosses makes the
+    # level unknown. Ambiguity is always UNKNOWN, never an empty queue.
+
+    def _fresh_level(self, order: PaperOrder, now_ms: int) -> BookLevelUpdate | None:
+        level = self._book_state.get_level(order.symbol, order.side, order.price)
+        received_at_ms = self._book_state.get_received_at_ms(order.symbol, order.side, order.price)
+
+        if level is None or received_at_ms is None or not 0 <= now_ms - received_at_ms <= self._max_book_age_ms:
+            return None
+
+        return level
+
+    def _level_knowledge(self, order: PaperOrder, now_ms: int) -> tuple["LevelKnowledge", Decimal | None]:
+        level = self._fresh_level(order, now_ms)
+        top = self._fresh_top_of_book(order.symbol, now_ms)
+
+        if top is not None and (level is None or top.exchange_timestamp_ms >= level.exchange_timestamp_ms):
+            if self._crosses(order, top):
+                return LevelKnowledge.UNKNOWN, None
+            if self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
+                if self._level_contradicts_empty(order, top):
+                    return LevelKnowledge.UNKNOWN, None
+                return LevelKnowledge.EMPTY, None
+            # at or behind the best price: the top says nothing about the level size
+
+        if level is None:
+            return LevelKnowledge.UNKNOWN, None
+
+        return LevelKnowledge.LEVEL, _d(level.displayed_quantity)
 
     def _fresh_top_of_book(self, symbol: str, now_ms: int):
         top = self._book_state.get_top_of_book(symbol)
@@ -227,51 +278,67 @@ class PaperExchange:
             return order.price > top.best_ask or same_price(order.price, top.best_ask)
         return order.price < top.best_bid or same_price(order.price, top.best_bid)
 
+    @staticmethod
+    def _level_contradicts_order_price(order: PaperOrder, level: BookLevelUpdate) -> bool:
+        """Liquidity at or better than our price on our side, or at/through our
+        price on the other side, means our level is not strictly inside the spread."""
+        if level.displayed_quantity <= 0:
+            return False
+
+        at_price = same_price(level.price, order.price)
+        level_is_higher = at_price or level.price > order.price
+        level_is_lower = at_price or level.price < order.price
+
+        if order.side == "BID":
+            return (level.side == "BID" and level_is_higher) or (level.side == "ASK" and level_is_lower)
+        return (level.side == "ASK" and level_is_lower) or (level.side == "BID" and level_is_higher)
+
+    def _level_contradicts_empty(self, order: PaperOrder, top: TopOfBookUpdate) -> bool:
+        """A level at least as recent as the top (same ms included) that
+        contradicts it makes the empty-level inference ambiguous."""
+        return any(
+            level.exchange_timestamp_ms >= top.exchange_timestamp_ms and self._level_contradicts_order_price(order, level)
+            for level in self._book_state.levels(order.symbol)
+        )
+
+    def _set_queue_unknown(self, client_order_id: str, order: PaperOrder) -> None:
+        self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=False)
+        self._empty_from_top_ms.pop(client_order_id, None)
+
     def _sync_queues_with_top(self, top: TopOfBookUpdate) -> None:
-        """A top of book with our price strictly inside the spread means no
-        other order rests at our price: nothing is ahead of us."""
+        """Resting orders follow the same rule as new arrivals: a top our order
+        crosses makes the queue unknown; a top placing it strictly inside the
+        spread, not contradicted, empties it. Otherwise nothing changes: an
+        established queue position is not erased by staleness or by activity
+        at other prices."""
         for client_order_id, order in list(self._orders_by_client_id.items()):
             if order.status not in ACTIVE_STATUSES or order.symbol != top.symbol:
                 continue
-            if not self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
-                continue
-            if order.queue_initialized and order.queue_ahead_quantity == 0:
-                continue
 
-            self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
-
-    def _newer_level_contradicts_empty(self, order: PaperOrder, top) -> bool:
-        """A level newer than the top of book, with liquidity, at or better than
-        our price on our side (or at/through our price on the other side)
-        proves the top no longer describes the book around our price."""
-        for level in self._book_state.levels(order.symbol):
-            if level.exchange_timestamp_ms <= top.exchange_timestamp_ms or level.displayed_quantity <= 0:
-                continue
-
-            at_price = same_price(level.price, order.price)
-            level_is_higher = at_price or level.price > order.price
-            level_is_lower = at_price or level.price < order.price
-
-            if order.side == "BID" and ((level.side == "BID" and level_is_higher) or (level.side == "ASK" and level_is_lower)):
-                return True
-            if order.side == "ASK" and ((level.side == "ASK" and level_is_lower) or (level.side == "BID" and level_is_higher)):
-                return True
-
-        return False
+            if self._crosses(order, top):
+                self._set_queue_unknown(client_order_id, order)
+            elif self._strictly_inside_spread(order.price, top.best_bid, top.best_ask) and not self._level_contradicts_empty(order, top):
+                self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
+                self._empty_from_top_ms[client_order_id] = top.exchange_timestamp_ms
 
     def _sync_queues_with_book(self, update: BookLevelUpdate) -> None:
-        """Queue ahead can never exceed what is displayed at our level.
+        """Queue ahead can never exceed what is displayed at our level; and a
+        level with the same exchange ms as the top that emptied our queue, and
+        contradicting it, makes that inference ambiguous: the queue becomes unknown.
 
         Events are processed in exchange-time order, so every book update seen
         here is newer than any trade already applied: taking the minimum never
         counts the same volume twice.
         """
         for client_order_id, order in list(self._orders_by_client_id.items()):
-            if order.status not in ACTIVE_STATUSES or not order.queue_initialized:
+            if order.status not in ACTIVE_STATUSES or order.symbol != update.symbol:
                 continue
-            if order.symbol != update.symbol or order.side != update.side:
+
+            if self._empty_from_top_ms.get(client_order_id) == update.exchange_timestamp_ms and self._level_contradicts_order_price(order, update):
+                self._set_queue_unknown(client_order_id, order)
                 continue
-            if not same_price(order.price, update.price):
+
+            if not order.queue_initialized or order.side != update.side or not same_price(order.price, update.price):
                 continue
 
             displayed = _d(update.displayed_quantity)
@@ -364,8 +431,11 @@ class PaperExchange:
             self._check_causality(next_event)
 
             if next_event.event_type is PaperEventType.MARKET_TRADE:
+                self._check_on_grid(next_event.trade.symbol, next_event.trade.quantity, "trade quantity")
                 self._select_trade_target(next_event.trade)
                 self._check_new_trade_id(next_event.trade)
+            if next_event.event_type is PaperEventType.BOOK_UPDATE:
+                self._check_on_grid(next_event.book_update.symbol, next_event.book_update.displayed_quantity, "displayed quantity")
 
             self._clock.advance_to(next_event.scheduled_at_ms)
             event = self._event_queue.pop_next()
@@ -585,6 +655,7 @@ class PaperExchange:
         if self._last_processed_key is not None and key < self._last_processed_key:
             raise ValueError("causality violation: trade applied after later events at the same exchange time were processed")
 
+        self._check_on_grid(trade.symbol, trade.quantity, "trade quantity")
         at_price_order = self._select_trade_target(trade)
         self._check_new_trade_id(trade)
 
