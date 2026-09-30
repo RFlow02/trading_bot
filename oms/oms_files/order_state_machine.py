@@ -1,6 +1,7 @@
 from dataclasses import replace
 from decimal import Decimal
 from common.numbers import is_finite_number
+from common.quantities import fill_completes
 
 from oms.oms_files.order_models import (
     OrderState,
@@ -139,7 +140,8 @@ def apply_fill(
     if new_filled > original:
         raise ValueError("fill would exceed original_quantity")
 
-    if new_filled == original:
+    if fill_completes(new_filled, order.original_quantity):
+        new_filled = original
         new_status = OrderStatus.FILLED
         new_cancel_pending = False
     elif order.status is OrderStatus.CANCELLED:

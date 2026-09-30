@@ -1,6 +1,14 @@
 from dataclasses import dataclass
 from enum import Enum
 from common.numbers import is_finite_number
+import math
+
+
+def same_price(a: float, b: float) -> bool:
+    """Prices are equal within a relative 1e-12. No absolute tolerance: on
+    micro-priced coins (e.g. 0.0000000012) adjacent ticks differ by less than
+    1e-12 and would be merged into one level."""
+    return math.isclose(a, b, rel_tol=1e-12, abs_tol=0.0)
 
 
 class PaperOrderStatus(str, Enum):

@@ -1,7 +1,7 @@
 from decimal import Decimal
 import math
 
-from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, TopOfBookUpdate
+from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, TopOfBookUpdate, same_price
 
 
 class PaperBookState:
@@ -30,10 +30,17 @@ class PaperBookState:
         self._received_at_ms[key] = received_at_ms
         self._traded_since_update[key] = Decimal(0)
 
-    def record_trade(self, trade: AggressiveTradeEvent) -> None:
-        """A trade at P consumes the hit level at P and exhausts every better level."""
+    def record_trade(self, trade: AggressiveTradeEvent, at_price_quantity: Decimal | None = None) -> None:
+        """A trade at P consumes the hit level at P and exhausts every better level.
+
+        at_price_quantity is the part of the trade that reached the real level
+        at P: volume our simulated orders absorbed is not also taken from the
+        book (each unit of volume is used once). Defaults to the whole trade.
+        """
         if not isinstance(trade, AggressiveTradeEvent):
             raise ValueError("trade must be an AggressiveTradeEvent")
+
+        consumed = Decimal(str(trade.quantity)) if at_price_quantity is None else at_price_quantity
 
         hit_side = "BID" if trade.taker_side == "SELL" else "ASK"
 
@@ -43,8 +50,9 @@ class PaperBookState:
             if symbol != trade.symbol or side != hit_side:
                 continue
 
-            if math.isclose(price, trade.price, rel_tol=1e-12, abs_tol=1e-12):
-                self._traded_since_update[key] = self._traded_since_update.get(key, Decimal(0)) + Decimal(str(trade.quantity))
+            if same_price(price, trade.price):
+                if consumed > 0:
+                    self._traded_since_update[key] = self._traded_since_update.get(key, Decimal(0)) + consumed
             elif (price > trade.price) if hit_side == "BID" else (price < trade.price):
                 self._traded_since_update[key] = Decimal(str(level.displayed_quantity))
 

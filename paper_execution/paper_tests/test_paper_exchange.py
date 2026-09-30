@@ -589,6 +589,7 @@ def test_full_fill_before_ack_preserves_filled_status():
 
 
 def test_process_aggressive_trade_routes_to_matching_order():
+    # trade moved 1 ms after the processed arrival/ACK: a direct trade at an already processed ms is now a causality violation
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
     exchange = PaperExchange(clock, queue)
@@ -596,10 +597,10 @@ def test_process_aggressive_trade_routes_to_matching_order():
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.submit_place(client_order_id="paper-000002", symbol="BTC/USDT", side="ASK", price=101.0, quantity=2.0, arrival_latency_ms=40, ack_latency_ms=70)
 
-    exchange.advance_to(1070)
+    exchange.advance_to(1071)
     exchange._initialize_queue_ahead(client_order_id="paper-000001", queue_ahead_quantity=1.0)
 
-    trade = AggressiveTradeEvent(symbol="BTC/USDT", taker_side="SELL", price=100.0, quantity=2.0, exchange_timestamp_ms=1070)
+    trade = AggressiveTradeEvent(symbol="BTC/USDT", taker_side="SELL", price=100.0, quantity=2.0, exchange_timestamp_ms=1071)
     responses = exchange.process_aggressive_trade(trade)
 
     bid_order = exchange.get_order("paper-000001")
@@ -617,13 +618,14 @@ def test_process_aggressive_trade_routes_to_matching_order():
 
 
 def test_process_aggressive_trade_rejects_overlapping_orders_without_mutating_state():
+    # trade moved 1 ms after the processed arrival/ACK: a direct trade at an already processed ms is now a causality violation
     clock = SimulatedClock(start_time_ms=1000)
     queue = EventQueue()
     exchange = PaperExchange(clock, queue)
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
     exchange.submit_place(client_order_id="paper-000002", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
-    exchange.advance_to(1070)
+    exchange.advance_to(1071)
 
     exchange._initialize_queue_ahead(client_order_id="paper-000001", queue_ahead_quantity=2.0)
     exchange._initialize_queue_ahead(client_order_id="paper-000002", queue_ahead_quantity=3.0)
@@ -631,7 +633,7 @@ def test_process_aggressive_trade_rejects_overlapping_orders_without_mutating_st
     first_before = exchange.get_order("paper-000001")
     second_before = exchange.get_order("paper-000002")
 
-    trade = AggressiveTradeEvent(symbol="BTC/USDT", taker_side="SELL", price=100.0, quantity=5.0, exchange_timestamp_ms=1070)
+    trade = AggressiveTradeEvent(symbol="BTC/USDT", taker_side="SELL", price=100.0, quantity=5.0, exchange_timestamp_ms=1071)
 
     with pytest.raises(ValueError, match="multiple active orders at the same price require a shared queue model"):
         exchange.process_aggressive_trade(trade)
@@ -693,6 +695,7 @@ def test_initialized_zero_queue_allows_immediate_fill():
 
 
 def test_unknown_queue_trade_is_recorded_as_unmodeled_without_mutating_order():
+    # trade moved 1 ms after the processed arrival/ACK: a direct trade at an already processed ms is now a causality violation
     # was test_unknown_queue_rejects_trade_without_mutating_order: an unknown
     # queue no longer stops the simulation; the trade is skipped and recorded.
     clock = SimulatedClock(start_time_ms=1000)
@@ -700,10 +703,10 @@ def test_unknown_queue_trade_is_recorded_as_unmodeled_without_mutating_order():
     exchange = PaperExchange(clock, queue)
 
     exchange.submit_place(client_order_id="paper-000001", symbol="BTC/USDT", side="BID", price=100.0, quantity=1.0, arrival_latency_ms=40, ack_latency_ms=70)
-    exchange.advance_to(1040)
+    exchange.advance_to(1041)
 
     order_before = exchange.get_order("paper-000001")
-    trade = AggressiveTradeEvent(symbol="BTC/USDT", taker_side="SELL", price=100.0, quantity=0.4, exchange_timestamp_ms=1040)
+    trade = AggressiveTradeEvent(symbol="BTC/USDT", taker_side="SELL", price=100.0, quantity=0.4, exchange_timestamp_ms=1041)
 
     responses = exchange.process_aggressive_trade(trade)
     unmodeled = exchange.unmodeled_fill_opportunities()

@@ -662,3 +662,240 @@ def test_r12_market_event_queued_after_its_ms_was_processed_is_rejected():
 
     assert queue.peek_next() == event
     assert exchange.get_order("bid").filled_quantity == 0.0
+
+
+# --- 10. third review (volume reuse, direct API, newer TOP, OMS completion, fail-stop, tolerances, id scope) ---
+
+def test_s01_volume_absorbed_by_our_better_bid_does_not_also_deplete_the_level():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 5.0, 1010)
+    schedule_book(queue, clock, 1010, "BID", 101.0, 0.0, 1010)
+    place(exchange, "better", "BID", 101.0, 4.0)
+    schedule_trade(queue, clock, 1050, "SELL", 100.0, 5.0, 1050)      # 4 to us, only 1 to the level at 100
+    exchange.advance_to(1050)
+
+    place(exchange, "late", "BID", 100.0, 1.0)                         # arrives 1090: queue 5 - 1 = 4
+    schedule_trade(queue, clock, 1100, "SELL", 100.0, 4.5, 1100)
+
+    result = exchange.advance_to(1110)
+
+    assert fills(result) == [("late", 0.5)]
+
+
+def test_s01_same_rule_on_the_ask_side():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "ASK", 101.0, 5.0, 1010)
+    schedule_book(queue, clock, 1010, "ASK", 100.0, 0.0, 1010)
+    place(exchange, "better", "ASK", 100.0, 4.0)
+    schedule_trade(queue, clock, 1050, "BUY", 101.0, 5.0, 1050)
+    exchange.advance_to(1050)
+
+    place(exchange, "late", "ASK", 101.0, 1.0)
+    schedule_trade(queue, clock, 1100, "BUY", 101.0, 4.5, 1100)
+
+    result = exchange.advance_to(1110)
+
+    assert fills(result) == [("late", 0.5)]
+
+
+def test_s02_direct_trade_must_be_at_the_current_exchange_time():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 0.0, 1010)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    exchange.advance_to(1045)
+
+    for exchange_ms in (1030, 2000):                                   # past and future
+        fresh_clock, fresh_queue, fresh_exchange = make_exchange()
+        schedule_book(fresh_queue, fresh_clock, 1010, "BID", 100.0, 0.0, 1010)
+        place(fresh_exchange, "bid", "BID", 100.0, 1.0)
+        fresh_exchange.advance_to(1045)
+
+        with pytest.raises(ValueError, match="processed at its exchange time"):
+            fresh_exchange.process_aggressive_trade(AggressiveTradeEvent(symbol=SYMBOL, taker_side="SELL", price=100.0, quantity=0.4, exchange_timestamp_ms=exchange_ms))
+
+        assert fresh_exchange.get_order("bid").filled_quantity == 0.0
+
+
+def test_s02_direct_trade_at_an_already_processed_ms_is_rejected():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 0.0, 1010)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    exchange.advance_to(1040)                                          # arrival processed at 1040
+
+    with pytest.raises(ValueError, match="causality violation"):
+        exchange.process_aggressive_trade(AggressiveTradeEvent(symbol=SYMBOL, taker_side="SELL", price=100.0, quantity=0.4, exchange_timestamp_ms=1040))
+
+    assert exchange.get_order("bid").filled_quantity == 0.0
+
+
+def test_s02_direct_trade_depletes_the_book_for_later_arrivals():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 5.0, 1010)
+    exchange.advance_to(1020)
+    exchange.process_aggressive_trade(AggressiveTradeEvent(symbol=SYMBOL, taker_side="SELL", price=100.0, quantity=3.0, exchange_timestamp_ms=1020))
+    place(exchange, "bid", "BID", 100.0, 1.0)
+
+    exchange.advance_to(1060)
+
+    assert exchange.get_order("bid").queue_ahead_quantity == 2.0
+
+
+def test_s03_newer_top_of_book_empties_an_older_level_at_arrival():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 5.0, 1010)
+    schedule_top(queue, clock, 1030, 99.0, 101.0, 1030)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+    schedule_trade(queue, clock, 1050, "SELL", 100.0, 1.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert fills(result) == [("bid", 1.0)]
+
+
+def test_s03_newer_top_of_book_empties_the_queue_of_a_resting_order():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "ASK", 101.0, 5.0, 1010)
+    place(exchange, "ask", "ASK", 101.0, 1.0)
+    schedule_top(queue, clock, 1045, 100.0, 102.0, 1045)
+    schedule_trade(queue, clock, 1050, "BUY", 101.0, 1.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert fills(result) == [("ask", 1.0)]
+
+
+def test_s03_newer_top_of_book_initializes_an_unknown_resting_queue():
+    clock, queue, exchange = make_exchange()
+    place(exchange, "bid", "BID", 100.0, 1.0)                           # no book: unknown
+    schedule_top(queue, clock, 1045, 99.0, 101.0, 1045)
+
+    exchange.advance_to(1045)
+    order = exchange.get_order("bid")
+
+    assert order.queue_initialized is True
+    assert order.queue_ahead_quantity == 0.0
+
+
+def test_s03_newer_top_at_our_price_keeps_the_level_size():
+    # guard: at the best price a top says nothing about the level size
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 5.0, 1010)
+    schedule_top(queue, clock, 1030, 100.0, 101.0, 1030)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+
+    exchange.advance_to(1040)
+
+    assert exchange.get_order("bid").queue_ahead_quantity == 5.0
+
+
+def test_s03_newer_top_our_order_crosses_makes_the_level_unknown():
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 100.0, 5.0, 1010)
+    schedule_top(queue, clock, 1030, 98.0, 100.0, 1030)
+    place(exchange, "bid", "BID", 100.0, 1.0)
+
+    exchange.advance_to(1040)
+
+    assert exchange.get_order("bid").queue_initialized is False
+
+
+def test_s04_completion_after_long_decimal_partial_is_filled_in_paper_and_oms():
+    from oms.oms_files.execution_response_handler import apply_execution_response
+    from oms.oms_files.order_models import OrderState, OrderStatus
+    from oms.oms_files.order_store import OrderStore
+
+    clock, queue, exchange = make_exchange()
+    store = OrderStore()
+    store.add(OrderState("bid", None, SYMBOL, "BID", 100.0, 1.0, 0.0, OrderStatus.PENDING_NEW, False, 1000, 1000))
+    place(exchange, "bid", "BID", 100.0, 1.0)
+
+    fill_ids = frozenset()
+    for response in exchange.advance_to(1070).execution_responses:
+        fill_ids = apply_execution_response(response, store, fill_ids).processed_fill_ids
+
+    for quantity in (0.12345678901234568, 0.8765432109876543):
+        response = exchange._apply_fill(client_order_id="bid", fill_quantity=quantity, exchange_timestamp_ms=1070)
+        result = apply_execution_response(response, store, fill_ids)
+        fill_ids = result.processed_fill_ids
+
+    assert exchange.get_order("bid").status is PaperOrderStatus.FILLED
+    assert result.order.status is OrderStatus.FILLED
+    assert result.order.filled_quantity == 1.0
+
+
+def test_s05_every_mutating_call_is_refused_after_a_failure():
+    clock, queue, exchange = make_exchange()
+    place(exchange, "a1", "ASK", 101.0, 1.0)
+    place(exchange, "a2", "ASK", 101.0, 1.0)
+    exchange.advance_to(1070)
+    schedule_trade(queue, clock, 1080, "BUY", 101.0, 1.0, 1080)
+
+    with pytest.raises(ValueError, match="multiple active orders"):
+        exchange.advance_to(1090)
+
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        place(exchange, "new", "BID", 99.0, 1.0)
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        exchange.submit_cancel("a1", arrival_latency_ms=1, effective_latency_ms=2)
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        exchange.process_aggressive_trade(AggressiveTradeEvent(symbol=SYMBOL, taker_side="BUY", price=101.0, quantity=1.0, exchange_timestamp_ms=1080))
+
+
+def test_s05_direct_trade_error_also_stops_the_exchange():
+    clock, queue, exchange = make_exchange()
+    place(exchange, "a1", "ASK", 101.0, 1.0)
+    place(exchange, "a2", "ASK", 101.0, 1.0)
+    exchange.advance_to(1071)
+
+    with pytest.raises(ValueError, match="multiple active orders"):
+        exchange.process_aggressive_trade(AggressiveTradeEvent(symbol=SYMBOL, taker_side="BUY", price=101.0, quantity=1.0, exchange_timestamp_ms=1071))
+
+    assert exchange.failed is True
+
+
+def test_s06_tiny_order_is_not_completed_by_a_much_smaller_fill():
+    clock, queue, exchange = make_exchange()
+    place(exchange, "bid", "BID", 100.0, 1e-13)
+    exchange.advance_to(1070)
+
+    response = exchange._apply_fill(client_order_id="bid", fill_quantity=1e-15, exchange_timestamp_ms=1070)
+
+    assert exchange.get_order("bid").status is PaperOrderStatus.RESTING
+    assert response.fill_quantity == 1e-15
+
+
+def test_s06_adjacent_ticks_of_a_micro_priced_coin_stay_distinct():
+    # 1.2e-9 and 1.1999e-9 differ by 1e-13 (< the old absolute 1e-12): a sell
+    # at the lower tick goes THROUGH our bid, it is not a print at our price
+    clock, queue, exchange = make_exchange()
+    schedule_book(queue, clock, 1010, "BID", 1.2e-9, 5.0, 1010)
+    place(exchange, "bid", "BID", 1.2e-9, 1.0)
+    schedule_trade(queue, clock, 1050, "SELL", 1.1999e-9, 2.0, 1050)
+
+    result = exchange.advance_to(1060)
+
+    assert fills(result) == [("bid", 1.0)]
+
+
+def test_s07_same_trade_id_on_two_symbols_is_not_a_duplicate():
+    clock, queue, exchange = make_exchange()
+    for symbol in (SYMBOL, "ETH/USDT"):
+        trade = AggressiveTradeEvent(symbol=symbol, taker_side="SELL", price=100.0, quantity=1.0, exchange_timestamp_ms=1050, trade_id="42")
+        queue.schedule(scheduled_at_ms=1050, event_type=PaperEventType.MARKET_TRADE, client_order_id=None, current_time_ms=clock.now_ms(), trade=trade)
+
+    result = exchange.advance_to(1060)
+
+    assert len(result.processed_events) == 2
+    assert exchange.failed is False
+
+
+def test_s04_oms_completes_when_float_sum_reaches_original():
+    from oms.oms_files.order_models import OrderState, OrderStatus
+    from oms.oms_files.order_state_machine import apply_fill
+
+    order = OrderState("bid", "ex-1", SYMBOL, "BID", 100.0, 1.0, 0.12345678901234568, OrderStatus.PARTIAL, False, 1000, 1000)
+
+    updated = apply_fill(order, fill_quantity=0.8765432109876543, timestamp_ms=1001)
+
+    assert updated.status is OrderStatus.FILLED
+    assert updated.filled_quantity == 1.0

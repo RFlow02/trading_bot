@@ -7,7 +7,10 @@ from paper_execution.paper_files.paper_models import (
     ScheduledEvent,
     AggressiveTradeEvent,
     BookLevelUpdate,
+    TopOfBookUpdate,
+    same_price,
 )
+from common.quantities import fill_completes
 
 from oms.oms_files.execution_response import (
     ExecutionResponse,
@@ -86,7 +89,7 @@ class PaperExchange:
         self._next_exchange_order_id = 1
         self._next_fill_id = 1
         self._unmodeled: list[UnmodeledFillOpportunity] = []
-        self._seen_trade_ids: set[str] = set()
+        self._seen_trade_ids: set[tuple[str, str]] = set()  # trade ids are unique per symbol
         self._last_processed_key: tuple[int, int] | None = None
         self._failed = False
 
@@ -94,10 +97,16 @@ class PaperExchange:
     def failed(self) -> bool:
         return self._failed
 
+    def _ensure_running(self) -> None:
+        if self._failed:
+            raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
+
     def unmodeled_fill_opportunities(self) -> tuple[UnmodeledFillOpportunity, ...]:
         return tuple(self._unmodeled)
 
     def submit_place(self, client_order_id: str,  symbol: str,  side: str,  price: float,  quantity: float,  arrival_latency_ms: int,  ack_latency_ms: int,) -> PaperOrder:
+        self._ensure_running()
+
         if client_order_id in self._orders_by_client_id:
             raise ValueError("client_order_id already exists")
 
@@ -163,6 +172,18 @@ class PaperExchange:
 
         queue_ahead_quantity = 0.0
         queue_initialized = False
+        top = self._fresh_top_of_book(order.symbol, now_ms)
+
+        # The newer of level and top of book wins. A newer top that places our
+        # price strictly inside the spread proves the level empty; a newer top
+        # our order crosses makes the level unknown; at or behind the best
+        # price the level update stays the best information about its size.
+        if top is not None and (not book_is_fresh or top.exchange_timestamp_ms > book_level.exchange_timestamp_ms):
+            if self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
+                book_is_fresh = False
+            elif self._crosses(order, top):
+                book_is_fresh = False
+                top = None
 
         if book_is_fresh:
             # Trades at (or through) this level after the snapshot already
@@ -171,8 +192,6 @@ class PaperExchange:
             queue_ahead_quantity = float(max(Decimal(0), _d(book_level.displayed_quantity) - traded))
             queue_initialized = True
         else:
-            top = self._fresh_top_of_book(order.symbol, now_ms)
-
             # Strictly between best bid and best ask no order can rest: the level
             # is known to be empty, unless a newer level update contradicts that
             # top of book. At or behind the best price, or crossing the spread,
@@ -198,9 +217,28 @@ class PaperExchange:
     def _strictly_inside_spread(price: float, best_bid: float, best_ask: float) -> bool:
         return (
             best_bid < price < best_ask
-            and not math.isclose(price, best_bid, rel_tol=1e-12, abs_tol=1e-12)
-            and not math.isclose(price, best_ask, rel_tol=1e-12, abs_tol=1e-12)
+            and not same_price(price, best_bid)
+            and not same_price(price, best_ask)
         )
+
+    @staticmethod
+    def _crosses(order: PaperOrder, top: TopOfBookUpdate) -> bool:
+        if order.side == "BID":
+            return order.price > top.best_ask or same_price(order.price, top.best_ask)
+        return order.price < top.best_bid or same_price(order.price, top.best_bid)
+
+    def _sync_queues_with_top(self, top: TopOfBookUpdate) -> None:
+        """A top of book with our price strictly inside the spread means no
+        other order rests at our price: nothing is ahead of us."""
+        for client_order_id, order in list(self._orders_by_client_id.items()):
+            if order.status not in ACTIVE_STATUSES or order.symbol != top.symbol:
+                continue
+            if not self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
+                continue
+            if order.queue_initialized and order.queue_ahead_quantity == 0:
+                continue
+
+            self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
 
     def _newer_level_contradicts_empty(self, order: PaperOrder, top) -> bool:
         """A level newer than the top of book, with liquidity, at or better than
@@ -210,7 +248,7 @@ class PaperExchange:
             if level.exchange_timestamp_ms <= top.exchange_timestamp_ms or level.displayed_quantity <= 0:
                 continue
 
-            at_price = math.isclose(level.price, order.price, rel_tol=1e-12, abs_tol=1e-12)
+            at_price = same_price(level.price, order.price)
             level_is_higher = at_price or level.price > order.price
             level_is_lower = at_price or level.price < order.price
 
@@ -233,7 +271,7 @@ class PaperExchange:
                 continue
             if order.symbol != update.symbol or order.side != update.side:
                 continue
-            if not math.isclose(order.price, update.price, rel_tol=1e-12, abs_tol=1e-12):
+            if not same_price(order.price, update.price):
                 continue
 
             displayed = _d(update.displayed_quantity)
@@ -280,22 +318,20 @@ class PaperExchange:
             return (self._process_cancel_effective(event),)
 
         if event.event_type is PaperEventType.MARKET_TRADE:
-            responses = self.process_aggressive_trade(event.trade)
-            self._book_state.record_trade(event.trade)
-            return responses
+            return self.process_aggressive_trade(event.trade)
         if event.event_type is PaperEventType.BOOK_UPDATE:
             self._book_state.apply_update(event.book_update, received_at_ms=self._clock.now_ms())
             self._sync_queues_with_book(event.book_update)
             return ()
         if event.event_type is PaperEventType.TOP_OF_BOOK_UPDATE:
             self._book_state.apply_top_of_book(event.top_of_book, received_at_ms=self._clock.now_ms())
+            self._sync_queues_with_top(event.top_of_book)
             return ()
 
         raise ValueError("unsupported paper event type")
 
     def advance_to(self, target_ms: int) -> AdvanceResult:
-        if self._failed:
-            raise RuntimeError("PaperExchange stopped after an error during advance_to: this run is invalid")
+        self._ensure_running()
         if type(target_ms) is not int or target_ms < self._clock.now_ms():
             raise ValueError("target_ms must be an integer greater than or equal to current_time_ms")
 
@@ -347,6 +383,8 @@ class PaperExchange:
         return self._orders_by_client_id.get(client_order_id)
 
     def submit_cancel(self, client_order_id: str, arrival_latency_ms: int, effective_latency_ms: int) -> PaperOrder:
+        self._ensure_running()
+
         order = self._orders_by_client_id.get(client_order_id)
 
         if order is None:
@@ -429,7 +467,7 @@ class PaperExchange:
 
         remaining_quantity = _d(order.quantity) - _d(order.filled_quantity)
 
-        if _d(fill_quantity) > remaining_quantity and not math.isclose(fill_quantity, float(remaining_quantity), rel_tol=1e-12, abs_tol=1e-12):
+        if _d(fill_quantity) > remaining_quantity and not math.isclose(fill_quantity, float(remaining_quantity), rel_tol=1e-12, abs_tol=0.0):
             raise ValueError("fill_quantity cannot exceed remaining quantity")
         if type(exchange_timestamp_ms) is not int or exchange_timestamp_ms < 0:
             raise ValueError("exchange_timestamp_ms must be a non-negative integer")
@@ -438,7 +476,9 @@ class PaperExchange:
 
         emitted_quantity = fill_quantity
 
-        if new_filled >= _d(order.quantity) or math.isclose(float(new_filled), order.quantity, rel_tol=1e-12, abs_tol=1e-12):
+        # Relative tolerance only: an absolute one would complete tiny orders
+        # (1e-13) after tiny trades (1e-15). fill_completes is the rule the OMS uses.
+        if fill_completes(new_filled, order.quantity) or math.isclose(float(new_filled), order.quantity, rel_tol=1e-12, abs_tol=0.0):
             # Snapped to FILLED: report exactly the quantity that completes the
             # order, so the OMS (Decimal sums) reaches FILLED too.
             new_filled_quantity = order.quantity
@@ -489,7 +529,7 @@ class PaperExchange:
 
         if order.side != impacted_side:
             return None
-        if not math.isclose(trade.price, order.price, rel_tol=1e-12, abs_tol=1e-12):
+        if not same_price(trade.price, order.price):
             return None
 
         queue_ahead = _d(order.queue_ahead_quantity)
@@ -519,13 +559,37 @@ class PaperExchange:
         A print at price P means every better level on the hit side was
         exhausted first: our orders strictly better than P (BID above / ASK
         below) are filled first, best price first, then the order exactly at P
-        goes through its queue. The trade quantity is shared, never reused.
+        goes through its queue. The trade quantity is shared, never reused:
+        only what our orders did not absorb is taken from the real book.
+
+        Time: the clock must be at the trade's exchange time and no later event
+        of that millisecond may have been processed (same rule as advance_to).
+        An error here invalidates the run (fail-stop).
         """
+        self._ensure_running()
+
+        try:
+            return self._process_aggressive_trade(trade)
+        except Exception:
+            self._failed = True
+            raise
+
+    def _process_aggressive_trade(self, trade: AggressiveTradeEvent) -> tuple[ExecutionResponse, ...]:
+        if not isinstance(trade, AggressiveTradeEvent):
+            raise ValueError("trade must be an AggressiveTradeEvent")
+        if trade.exchange_timestamp_ms != self._clock.now_ms():
+            raise ValueError("a trade must be processed at its exchange time: clock must equal exchange_timestamp_ms")
+
+        key = (trade.exchange_timestamp_ms, EVENT_PRIORITY[PaperEventType.MARKET_TRADE])
+
+        if self._last_processed_key is not None and key < self._last_processed_key:
+            raise ValueError("causality violation: trade applied after later events at the same exchange time were processed")
+
         at_price_order = self._select_trade_target(trade)
         self._check_new_trade_id(trade)
 
         if trade.trade_id is not None:
-            self._seen_trade_ids.add(trade.trade_id)
+            self._seen_trade_ids.add((trade.symbol, trade.trade_id))
 
         responses: list[ExecutionResponse] = []
         available = _d(trade.quantity)
@@ -540,6 +604,8 @@ class PaperExchange:
             if response is not None:
                 responses.append(response)
 
+        book_volume = available
+
         if at_price_order is not None and available > 0 and not at_price_order.queue_initialized:
             self._unmodeled.append(UnmodeledFillOpportunity(client_order_id=at_price_order.client_order_id, trade=trade, available_quantity=float(available), reason="unknown_queue"))
         elif at_price_order is not None and available > 0:
@@ -548,18 +614,22 @@ class PaperExchange:
 
             if response is not None:
                 responses.append(response)
+                book_volume -= _d(response.fill_quantity)
+
+        self._book_state.record_trade(trade, at_price_quantity=book_volume)
+        self._last_processed_key = key if self._last_processed_key is None else max(self._last_processed_key, key)
 
         return tuple(responses)
 
     def _check_new_trade_id(self, trade: AggressiveTradeEvent) -> None:
-        if trade.trade_id is not None and trade.trade_id in self._seen_trade_ids:
+        if trade.trade_id is not None and (trade.symbol, trade.trade_id) in self._seen_trade_ids:
             raise ValueError("duplicate trade_id: each trade must be delivered exactly once")
 
     def _select_crossed_orders(self, trade: AggressiveTradeEvent) -> list[PaperOrder]:
         impacted_side = "BID" if trade.taker_side == "SELL" else "ASK"
 
         def is_crossed(order: PaperOrder) -> bool:
-            if math.isclose(order.price, trade.price, rel_tol=1e-12, abs_tol=1e-12):
+            if same_price(order.price, trade.price):
                 return False
             return order.price > trade.price if impacted_side == "BID" else order.price < trade.price
 
@@ -603,7 +673,7 @@ class PaperExchange:
         if order.status in (PaperOrderStatus.RESTING, PaperOrderStatus.CANCEL_PENDING)
         and order.symbol == trade.symbol
         and order.side == impacted_side
-        and math.isclose(order.price, trade.price, rel_tol=1e-12, abs_tol=1e-12)
+        and same_price(order.price, trade.price)
         ]
 
         if len(matching_orders) > 1:
