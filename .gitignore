@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets: API keys and local configuration never go to GitHub
+.env
+.env.*
+*.key
+secrets/
+
+# Archives prepared for other assistants
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
