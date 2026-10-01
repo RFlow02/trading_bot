@@ -20,7 +20,9 @@ from oms.oms_files.order_store import OrderStore
 from paper_execution.paper_files.clock import SimulatedClock
 from paper_execution.paper_files.event_queue import EventQueue
 from paper_execution.paper_files.oms_paper_adapter import (
+    LocalTimeGuard,
     PaperLatencyConfig,
+    create_paper_exchange,
     remap_execution_response,
     route_prepared_command,
 )
@@ -410,3 +412,74 @@ def test_cancel_after_unreported_fill_keeps_paper_race_and_retry_behavior():
     assert applied.order.last_exchange_event_ms == 1081
     route_prepared_command(prepared, exchange, LATENCY)
     assert queue.peek_next() is None
+
+
+def _constraints(amount_step):
+    return ExecutionConstraints(InstrumentConstraints(0.01, 0.0), amount_step, 0.0)
+
+
+def _submit(exchange, client_id, symbol, quantity):
+    return exchange.submit_place(
+        client_order_id=client_id, symbol=symbol, side="BID", price=100.0,
+        quantity=quantity, arrival_latency_ms=0, ack_latency_ms=0,
+    )
+
+
+def test_factory_copies_each_symbol_amount_step_from_oms_constraints():
+    exchange = create_paper_exchange(
+        SimulatedClock(start_time_ms=1000), EventQueue(),
+        {SYMBOL: _constraints(0.1), "ETH/USDT": _constraints(0.001)},
+    )
+    assert _submit(exchange, "a", SYMBOL, 0.3).quantity == 0.3
+    assert _submit(exchange, "b", "ETH/USDT", 0.123).quantity == 0.123
+    with pytest.raises(ValueError, match="not a multiple"):
+        _submit(exchange, "c", SYMBOL, 0.15)
+    with pytest.raises(ValueError, match="not configured"):
+        _submit(exchange, "d", "SOL/USDT", 1.0)
+
+
+def test_factory_passes_max_book_age_and_rejects_bad_constraints():
+    exchange = create_paper_exchange(
+        SimulatedClock(start_time_ms=0), EventQueue(), {SYMBOL: _constraints(0.1)}, max_book_age_ms=250
+    )
+    assert exchange._max_book_age_ms == 250
+    for bad in (None, {}, [(SYMBOL, _constraints(0.1))], {SYMBOL: 0.1}, {SYMBOL: None}):
+        with pytest.raises(ValueError, match="execution_constraints"):
+            create_paper_exchange(SimulatedClock(start_time_ms=0), EventQueue(), bad)
+    with pytest.raises(ValueError, match="amount_steps"):
+        create_paper_exchange(SimulatedClock(start_time_ms=0), EventQueue(), {" BTC": _constraints(0.1)})
+
+
+def test_local_time_guard_allows_equal_times_and_rejects_earlier_without_state_change():
+    guard = LocalTimeGuard()
+    assert guard.last_local_ms is None
+    assert guard.accept(5000) == 5000
+    assert guard.accept(5000) == 5000
+    with pytest.raises(ValueError, match="earlier"):
+        guard.accept(4999)
+    assert guard.last_local_ms == 5000
+
+    class IntSubclass(int):
+        pass
+
+    for value in (None, True, -1, 5001.0, "5001", IntSubclass(5001)):
+        with pytest.raises(ValueError, match="local_ms"):
+            guard.accept(value)
+    assert guard.last_local_ms == 5000
+
+
+def test_local_time_guard_remap_shares_the_clock_with_oms_cycles():
+    guard = LocalTimeGuard()
+    response = ExecutionResponse(ExecutionResponseType.ORDER_ACCEPTED, "client", "exchange", 1070, None)
+    guard.accept(5000)  # OMS cycle that prepared the order
+    with pytest.raises(ValueError, match="earlier"):
+        guard.remap(response, 4000)
+    assert guard.last_local_ms == 5000
+    with pytest.raises(ValueError, match="response"):
+        guard.remap(None, 6000)
+    assert guard.last_local_ms == 5000
+    first = guard.remap(response, 5001)
+    second = guard.remap(response, 5001)
+    assert (first.processed_at_ms, second.processed_at_ms, response.processed_at_ms) == (5001, 5001, 1070)
+    assert asdict(first) == {**asdict(response), "processed_at_ms": 5001}
+    assert guard.last_local_ms == 5001
