@@ -49,6 +49,7 @@ def create_paper_exchange(
     clock: SimulatedClock,
     event_queue: EventQueue,
     execution_constraints: dict[str, ExecutionConstraints],
+    execution_session_id: str,
     max_book_age_ms: int = 1000,
 ) -> PaperExchange:
     """Build Paper from the OMS constraints, so both sides share one lot grid.
@@ -56,6 +57,8 @@ def create_paper_exchange(
     Each symbol's amount_step is copied from its ExecutionConstraints; symbol and
     step validation stay in PaperExchange.
     """
+    if type(execution_session_id) is not str or not execution_session_id or execution_session_id != execution_session_id.strip():
+        raise ValueError("execution_session_id must be a non-empty string without surrounding whitespace")
     if type(execution_constraints) is not dict or not execution_constraints:
         raise ValueError("execution_constraints must be a non-empty dict of ExecutionConstraints")
     for symbol, constraints in execution_constraints.items():
@@ -69,6 +72,7 @@ def create_paper_exchange(
             symbol: constraints.amount_step
             for symbol, constraints in execution_constraints.items()
         },
+        execution_session_id=execution_session_id,
     )
 
 def route_prepared_command(

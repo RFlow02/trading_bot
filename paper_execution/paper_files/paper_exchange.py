@@ -83,13 +83,16 @@ class PaperExchange:
     refuses every further advance_to (fail-stop, no partial recovery).
     """
 
-    def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None) -> None:
+    def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None, execution_session_id: str | None = None,) -> None:
         if not isinstance(clock, SimulatedClock):
             raise ValueError("clock must be a SimulatedClock")
         if not isinstance(event_queue, EventQueue):
             raise ValueError("event_queue must be an EventQueue")
         if type(max_book_age_ms) is not int or max_book_age_ms < 0:
             raise ValueError("max_book_age_ms must be a non-negative integer")
+        if execution_session_id is not None:
+            if type(execution_session_id) is not str or not execution_session_id or execution_session_id != execution_session_id.strip():
+                raise ValueError("execution_session_id must be None or a non-empty string without surrounding whitespace")
         
         self._max_book_age_ms = max_book_age_ms
 
@@ -109,6 +112,7 @@ class PaperExchange:
 
         self._next_exchange_order_id = 1
         self._next_fill_id = 1
+        self._execution_session_id = execution_session_id
         self._unmodeled: list[UnmodeledFillOpportunity] = []
         self._seen_trade_ids: set[tuple[str, str]] = set()  # trade ids are unique per symbol
         self._last_processed_key: tuple[int, int] | None = None
@@ -196,7 +200,11 @@ class PaperExchange:
         return exchange_order_id
 
     def _next_fill_id_value(self) -> str:
-        fill_id = f"paper-fill-{self._next_fill_id:08d}"
+        if self._execution_session_id is None:
+            fill_id = f"paper-fill-{self._next_fill_id:08d}"
+        else:
+            fill_id = (f"paper:{self._execution_session_id}:" f"fill-{self._next_fill_id:08d}")
+        
         self._next_fill_id += 1
         return fill_id
 

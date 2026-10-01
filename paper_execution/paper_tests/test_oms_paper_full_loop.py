@@ -60,6 +60,7 @@ def make_context():
         execution_constraints={
             SYMBOL: constraints,
         },
+        execution_session_id="full-loop-session",
     )
 
     store = OrderStore()
@@ -790,7 +791,7 @@ def test_full_loop_is_deterministic_from_fresh_state():
     assert response_trace[1][0] == "ORDER_ACCEPTED"
 
     assert processed_fill_ids == (
-        "paper-fill-00000001",
+        "paper:full-loop-session:fill-00000001",
     )
 
     assert final_snapshot[6] == 0.4

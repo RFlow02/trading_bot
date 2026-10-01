@@ -436,6 +436,7 @@ def test_factory_copies_each_symbol_amount_step_from_oms_constraints():
     exchange = create_paper_exchange(
         SimulatedClock(start_time_ms=1000), EventQueue(),
         {SYMBOL: _constraints(0.1), "ETH/USDT": _constraints(0.001)},
+        execution_session_id="adapter-test-session",
     )
     assert _submit(exchange, "a", SYMBOL, 0.3).quantity == 0.3
     assert _submit(exchange, "b", "ETH/USDT", 0.123).quantity == 0.123
@@ -447,14 +448,15 @@ def test_factory_copies_each_symbol_amount_step_from_oms_constraints():
 
 def test_factory_passes_max_book_age_and_rejects_bad_constraints():
     exchange = create_paper_exchange(
-        SimulatedClock(start_time_ms=0), EventQueue(), {SYMBOL: _constraints(0.1)}, max_book_age_ms=250
+        SimulatedClock(start_time_ms=0), EventQueue(), {SYMBOL: _constraints(0.1)}, max_book_age_ms=250,
+        execution_session_id="adapter-test-session",
     )
     assert exchange._max_book_age_ms == 250
     for bad in (None, {}, [(SYMBOL, _constraints(0.1))], {SYMBOL: 0.1}, {SYMBOL: None}):
         with pytest.raises(ValueError, match="execution_constraints"):
-            create_paper_exchange(SimulatedClock(start_time_ms=0), EventQueue(), bad)
+            create_paper_exchange(SimulatedClock(start_time_ms=0), EventQueue(), bad, execution_session_id="adapter-test-session",)
     with pytest.raises(ValueError, match="amount_steps"):
-        create_paper_exchange(SimulatedClock(start_time_ms=0), EventQueue(), {" BTC": _constraints(0.1)})
+        create_paper_exchange(SimulatedClock(start_time_ms=0), EventQueue(), {" BTC": _constraints(0.1)}, execution_session_id="adapter-test-session",)
 
 
 def test_local_time_guard_allows_equal_times_and_rejects_earlier_without_state_change():
@@ -490,3 +492,133 @@ def test_local_time_guard_remap_shares_the_clock_with_oms_cycles():
     assert (first.processed_at_ms, second.processed_at_ms, response.processed_at_ms) == (5001, 5001, 1070)
     assert asdict(first) == {**asdict(response), "processed_at_ms": 5001}
     assert guard.last_local_ms == 5001
+
+
+def _first_fill_id_for_session(execution_session_id: str) -> str:
+    clock = SimulatedClock(start_time_ms=1000)
+    queue = EventQueue()
+
+    exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=queue,
+        execution_constraints={
+            SYMBOL: _constraints(0.1),
+        },
+        execution_session_id=execution_session_id,
+    )
+
+    exchange.submit_place(
+        client_order_id="order-001",
+        symbol=SYMBOL,
+        side="BID",
+        price=100.0,
+        quantity=1.0,
+        arrival_latency_ms=40,
+        ack_latency_ms=70,
+    )
+
+    level = BookLevelUpdate(
+        symbol=SYMBOL,
+        side="BID",
+        price=100.0,
+        displayed_quantity=0.0,
+        exchange_timestamp_ms=1010,
+    )
+
+    queue.schedule(
+        scheduled_at_ms=1010,
+        event_type=PaperEventType.BOOK_UPDATE,
+        client_order_id=None,
+        current_time_ms=clock.now_ms(),
+        book_update=level,
+    )
+
+    trade = AggressiveTradeEvent(
+        symbol=SYMBOL,
+        taker_side="SELL",
+        price=100.0,
+        quantity=0.4,
+        exchange_timestamp_ms=1050,
+        trade_id="trade-001",
+    )
+
+    queue.schedule(
+        scheduled_at_ms=1050,
+        event_type=PaperEventType.MARKET_TRADE,
+        client_order_id=None,
+        current_time_ms=clock.now_ms(),
+        trade=trade,
+    )
+
+    result = exchange.advance_to(1050)
+
+    fill_responses = tuple(
+        response
+        for response in result.execution_responses
+        if response.response_type is ExecutionResponseType.FILL_RECEIVED
+    )
+
+    assert len(fill_responses) == 1
+
+    return fill_responses[0].fill_id
+
+
+def test_same_execution_session_and_same_scenario_produce_same_fill_id():
+    first = _first_fill_id_for_session(
+        "deterministic-session",
+    )
+
+    second = _first_fill_id_for_session(
+        "deterministic-session",
+    )
+
+    assert first == second
+
+    assert first == (
+        "paper:deterministic-session:fill-00000001"
+    )
+
+
+def test_different_execution_sessions_produce_different_fill_ids():
+    first = _first_fill_id_for_session(
+        "session-a",
+    )
+
+    second = _first_fill_id_for_session(
+        "session-b",
+    )
+
+    assert first != second
+
+    assert first == "paper:session-a:fill-00000001"
+    assert second == "paper:session-b:fill-00000001"
+
+
+def test_factory_rejects_invalid_execution_session_id():
+    clock = SimulatedClock(start_time_ms=1000)
+    queue = EventQueue()
+
+    for invalid in (
+        "",
+        " ",
+        " session",
+        "session ",
+        None,
+        True,
+        123,
+    ):
+        try:
+            create_paper_exchange(
+                clock=clock,
+                event_queue=queue,
+                execution_constraints={
+                    SYMBOL: _constraints(0.1),
+                },
+                execution_session_id=invalid,
+            )
+        except ValueError:
+            continue
+
+        raise AssertionError(
+            f"invalid execution_session_id was accepted: {invalid!r}"
+        )
