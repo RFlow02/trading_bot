@@ -1,7 +1,12 @@
 from dataclasses import dataclass
-from decimal import Decimal
 from enum import Enum
 from common.numbers import is_finite_number
+
+from common.quantities import (
+    add_quantities,
+    quantity_to_float,
+    to_decimal,
+)
 
 
 class OrderStatus(str, Enum):
@@ -40,10 +45,9 @@ class OrderState:
 
     @property
     def remaining_quantity(self) -> float:
-        # Decimal on the shortest repr avoids float residue (1.0 - 0.7 -> 0.3, not 0.30000000000000004).
-        return float(
-            Decimal(str(self.original_quantity)) - Decimal(str(self.filled_quantity))
-        )
+        remaining = add_quantities(to_decimal(self.original_quantity), to_decimal(self.filled_quantity).copy_negate(),)
+
+        return quantity_to_float(remaining)
 
     def __post_init__(self) -> None:
         if (

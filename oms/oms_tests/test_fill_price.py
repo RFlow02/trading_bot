@@ -109,5 +109,8 @@ def test_handler_propagates_execution_price_without_changing_order_price():
         assert result.order.status is OrderStatus.PARTIAL
         assert result.order.filled_quantity == 0.4
         assert result.processed_fill_ids == frozenset({"fill_001"})
-        assert duplicate == result
+        assert duplicate.order == result.order
+        assert duplicate.processed_fill_ids == result.processed_fill_ids
+        assert result.applied_fill is not None
+        assert duplicate.applied_fill is None
         assert trail.entries()[0].execution_response.fill_price == 99.5

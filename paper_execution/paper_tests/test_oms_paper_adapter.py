@@ -330,10 +330,14 @@ def test_fill_before_ack_infers_acceptance_and_late_ack_is_idempotent_on_both_si
             assert result.order.last_exchange_event_ms == 1050
             assert result.processed_fill_ids == frozenset({fill.fill_id})
             duplicate = _apply(fill, store, audit, 5002, result.processed_fill_ids)
-            assert duplicate == result
+            assert duplicate.order == result.order
+            assert duplicate.processed_fill_ids == result.processed_fill_ids
+            assert duplicate.applied_fill is None
             ack, = exchange.advance_to(1070).execution_responses
             accepted = _apply(ack, store, audit, 5003, result.processed_fill_ids)
-            assert accepted == result
+            assert accepted.order == result.order
+            assert accepted.processed_fill_ids == result.processed_fill_ids
+            assert accepted.applied_fill is None
             assert store.get_by_client_id(prepared.order.client_order_id) is result.order
             assert audit.entries()[-2].execution_response.exchange_timestamp_ms is None
 
@@ -372,7 +376,10 @@ def test_tiny_grid_valid_fill_and_decimal_completion_remain_exact_through_oms():
         assert result.order.filled_quantity == original
         assert exchange.get_order(prepared.order.client_order_id).status is PaperOrderStatus.FILLED
         ack, = exchange.advance_to(1070).execution_responses
-        assert _apply(ack, store, audit, 5010, fill_ids) == result
+        after_ack = _apply(ack, store, audit, 5010, fill_ids,)
+        assert after_ack.order == result.order
+        assert after_ack.processed_fill_ids == result.processed_fill_ids
+        assert after_ack.applied_fill is None
 
 
 def test_paper_failure_propagates_and_adapter_refuses_new_commands_and_retries():

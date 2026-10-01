@@ -162,3 +162,31 @@ def test_fill_event_rejects_invalid_quantity():
     raise AssertionError(
         "FillEvent must reject non-positive quantity"
     )
+
+
+def test_remaining_quantity_preserves_exact_supported_decimal():
+    order = build_order_state(
+        status=OrderStatus.PARTIAL,
+        original_quantity=1.0,
+        filled_quantity=0.7,
+    )
+
+    assert order.remaining_quantity == 0.3
+
+
+def test_remaining_quantity_rejects_unrepresentable_float_result():
+    order = build_order_state(
+        status=OrderStatus.PARTIAL,
+        original_quantity=1.0,
+        filled_quantity=1e-17,
+    )
+
+    try:
+        order.remaining_quantity
+    except ValueError as error:
+        assert "represented exactly" in str(error)
+        return
+
+    raise AssertionError(
+        "remaining_quantity must reject a result that the float contract cannot represent exactly"
+    )

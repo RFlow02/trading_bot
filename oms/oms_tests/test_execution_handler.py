@@ -282,3 +282,93 @@ def test_cancel_rejected_clears_cancel_pending():
     assert result.order.cancel_pending is False
     assert result.order.status is OrderStatus.OPEN
     assert store.get_by_client_id("client_001").cancel_pending is False
+
+
+def test_new_fill_is_exposed_as_applied_fill():
+    opened = build_open_order()
+
+    store = OrderStore()
+    store.add(opened)
+
+    response = ExecutionResponse(
+        response_type=ExecutionResponseType.FILL_RECEIVED,
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        processed_at_ms=1200,
+        exchange_timestamp_ms=1190,
+        fill_id="fill_001",
+        fill_quantity=0.4,
+        fill_price=100.0,
+    )
+
+    result = apply_execution_response(
+        response=response,
+        store=store,
+        processed_fill_ids=frozenset(),
+    )
+
+    assert result.applied_fill is not None
+    assert result.applied_fill.fill_id == "fill_001"
+    assert result.applied_fill.exchange_order_id == "exchange_001"
+    assert result.applied_fill.quantity == 0.4
+    assert result.applied_fill.price == 100.0
+    assert result.applied_fill.exchange_timestamp_ms == 1190
+
+
+def test_duplicate_fill_is_not_exposed_as_applied_fill_twice():
+    opened = build_open_order()
+
+    store = OrderStore()
+    store.add(opened)
+
+    response = ExecutionResponse(
+        response_type=ExecutionResponseType.FILL_RECEIVED,
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        processed_at_ms=1200,
+        exchange_timestamp_ms=1190,
+        fill_id="fill_001",
+        fill_quantity=0.4,
+        fill_price=100.0,
+    )
+
+    first = apply_execution_response(
+        response=response,
+        store=store,
+        processed_fill_ids=frozenset(),
+    )
+
+    second = apply_execution_response(
+        response=response,
+        store=store,
+        processed_fill_ids=first.processed_fill_ids,
+    )
+
+    assert first.applied_fill is not None
+    assert second.applied_fill is None
+
+    assert second.order == first.order
+    assert second.processed_fill_ids == first.processed_fill_ids
+
+
+def test_non_fill_response_has_no_applied_fill():
+    pending = build_pending_order()
+
+    store = OrderStore()
+    store.add(pending)
+
+    response = ExecutionResponse(
+        response_type=ExecutionResponseType.ORDER_ACCEPTED,
+        client_order_id="client_001",
+        exchange_order_id="exchange_001",
+        processed_at_ms=1100,
+        exchange_timestamp_ms=1090,
+    )
+
+    result = apply_execution_response(
+        response=response,
+        store=store,
+        processed_fill_ids=frozenset(),
+    )
+
+    assert result.applied_fill is None

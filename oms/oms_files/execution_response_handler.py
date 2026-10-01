@@ -32,6 +32,7 @@ from oms.oms_files.order_store import OrderStore
 class ExecutionApplyResult:
     order: OrderState
     processed_fill_ids: frozenset[str]
+    applied_fill: FillEvent | None = None
 
 
 def apply_execution_response(
@@ -61,6 +62,7 @@ def apply_execution_response(
         raise ValueError("client_order_id does not exist in store")
 
     updated_fill_ids = processed_fill_ids
+    applied_fill = None
 
     if response.response_type is ExecutionResponseType.ORDER_ACCEPTED:
         updated_order = accept_order(
@@ -121,12 +123,17 @@ def apply_execution_response(
             exchange_timestamp_ms=response.exchange_timestamp_ms,
         )
 
+        is_new_fill = fill_event.fill_id not in processed_fill_ids
+
         updated_order, updated_fill_ids = apply_fill_event(
             current_order,
             fill_event,
             processed_fill_ids,
             response.processed_at_ms,
         )
+
+        if is_new_fill:
+            applied_fill = fill_event
 
     else:
         raise ValueError("unsupported execution response type")
@@ -136,6 +143,7 @@ def apply_execution_response(
     return ExecutionApplyResult(
         order=updated_order,
         processed_fill_ids=updated_fill_ids,
+        applied_fill=applied_fill,
     )
 
 
