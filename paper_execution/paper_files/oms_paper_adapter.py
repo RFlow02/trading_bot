@@ -1,0 +1,132 @@
+"""Synchronous OMS routing; the caller owns Paper advancement and OMS application.
+
+Construct PaperExchange with amount_steps copied from OMS ExecutionConstraints.
+Routing preserves prepared terms and uses Paper's current exchange clock. Response
+remapping requires the caller's local processing time; it never invents exchange time.
+"""
+
+from dataclasses import dataclass, replace
+
+from oms.oms_files.action_planner import CommandType, ExecutionCommand
+from oms.oms_files.command_preparer import PreparedCommand
+from oms.oms_files.execution_response import ExecutionResponse
+from oms.oms_files.order_models import OrderState
+from paper_execution.paper_files.paper_exchange import PaperExchange
+from paper_execution.paper_files.paper_models import PaperOrder
+
+
+@dataclass(frozen=True)
+class PaperLatencyConfig:
+    """Exchange-side delays in ms, measured from each command's submission."""
+
+    place_arrival_ms: int
+    place_ack_ms: int
+    cancel_arrival_ms: int
+    cancel_effective_ms: int
+
+    def __post_init__(self) -> None:
+        for name in (
+            "place_arrival_ms",
+            "place_ack_ms",
+            "cancel_arrival_ms",
+            "cancel_effective_ms",
+        ):
+            value = getattr(self, name)
+            if type(value) is not int or value < 0:
+                raise ValueError(f"{name} must be a non-negative built-in integer")
+        if self.place_ack_ms < self.place_arrival_ms:
+            raise ValueError("place_ack_ms must be >= place_arrival_ms")
+        if self.cancel_effective_ms < self.cancel_arrival_ms:
+            raise ValueError("cancel_effective_ms must be >= cancel_arrival_ms")
+
+
+def route_prepared_command(
+    prepared_command: PreparedCommand,
+    exchange: PaperExchange,
+    latency_config: PaperLatencyConfig,
+) -> PaperOrder:
+    """Submit PLACE/CANCEL once, or return the existing Paper snapshot on retry.
+
+    Exact immutable terms must match any existing client ID. The first submission
+    fixes lifecycle timing, including on retries after completion. Paper remains
+    authoritative for grid/lifecycle validation; exceptions propagate and failed
+    runs refuse retries. No responses are consumed or applied here.
+    """
+    if not isinstance(exchange, PaperExchange):
+        raise ValueError("exchange must be a PaperExchange")
+    # A retry must not bypass fail-stop just because it needs no new submission.
+    if exchange.failed:
+        raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
+    if not isinstance(latency_config, PaperLatencyConfig):
+        raise ValueError("latency_config must be a PaperLatencyConfig")
+    if not isinstance(prepared_command, PreparedCommand):
+        raise ValueError("prepared_command must be a PreparedCommand")
+
+    command = prepared_command.command
+    order = prepared_command.order
+    if not isinstance(command, ExecutionCommand) or not isinstance(order, OrderState):
+        raise ValueError("PreparedCommand requires ExecutionCommand and OrderState")
+
+    terms = (order.symbol, order.side, order.price, order.original_quantity)
+    if command.command_type is CommandType.PLACE:
+        desired = command.desired_order
+        if desired is None or (
+            desired.symbol, desired.side, desired.price, desired.quantity
+        ) != terms:
+            raise ValueError("prepared PLACE terms do not match desired_order")
+    elif command.command_type is CommandType.CANCEL:
+        actual = command.actual_order
+        # The actual snapshot may be older: compare identity/terms, not lifecycle.
+        if actual is None or (
+            actual.client_order_id, actual.symbol, actual.side,
+            actual.price, actual.original_quantity,
+        ) != (order.client_order_id, *terms):
+            raise ValueError("prepared CANCEL identity/terms do not match actual_order")
+    else:
+        raise ValueError("unsupported prepared command type")
+
+    existing = exchange.get_order(order.client_order_id)
+    if existing is not None:
+        if (existing.symbol, existing.side, existing.price, existing.quantity) != terms:
+            raise ValueError("client_order_id already exists with different immutable terms")
+        if (
+            order.exchange_order_id is not None
+            and order.exchange_order_id != existing.exchange_order_id
+        ):
+            raise ValueError("exchange_order_id does not match Paper order")
+        if command.command_type is CommandType.PLACE:
+            return existing
+        if existing.cancel_submitted_at_ms is not None:
+            return existing
+
+    if command.command_type is CommandType.PLACE:
+        return exchange.submit_place(
+            client_order_id=order.client_order_id,
+            symbol=order.symbol,
+            side=order.side,
+            price=order.price,
+            quantity=order.original_quantity,
+            arrival_latency_ms=latency_config.place_arrival_ms,
+            ack_latency_ms=latency_config.place_ack_ms,
+        )
+    return exchange.submit_cancel(
+        client_order_id=order.client_order_id,
+        arrival_latency_ms=latency_config.cancel_arrival_ms,
+        effective_latency_ms=latency_config.cancel_effective_ms,
+    )
+
+
+def remap_execution_response(
+    response: ExecutionResponse,
+    local_processed_at_ms: int,
+) -> ExecutionResponse:
+    """Copy a Paper report, replacing only its local processing timestamp.
+
+    The caller supplies a local time suitable for OMS/audit monotonicity. Exchange
+    timestamps (including None), identities and economic fields remain unchanged.
+    """
+    if not isinstance(response, ExecutionResponse):
+        raise ValueError("response must be an ExecutionResponse")
+    if type(local_processed_at_ms) is not int or local_processed_at_ms < 0:
+        raise ValueError("local_processed_at_ms must be a non-negative built-in integer")
+    return replace(response, processed_at_ms=local_processed_at_ms)
