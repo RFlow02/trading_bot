@@ -69,6 +69,8 @@ def apply_maker_fill(state: AccountingState, order: OrderState, fill: FillEvent,
 
         return replace(state, base_quantity=new_base, quote_quantity=new_quote, average_cost=average_cost, realized_pnl=realized_pnl, fees_paid_quote=state.fees_paid_quote + fee,)
 
+    raise ValueError("unsupported order side")
+
 
 def apply_execution_result(state: AccountingState, result: ExecutionApplyResult, fee_schedule: FeeSchedule,) -> AccountingState:
     if not isinstance(state, AccountingState):

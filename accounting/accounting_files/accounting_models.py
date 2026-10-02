@@ -6,7 +6,7 @@ ZERO = Decimal("0")
 def _validate_decimal(value: Decimal, name: str) -> None:
     if not isinstance(value, Decimal):
         raise ValueError(f"{name} must be a Decimal")
-    if not value.is_finite:
+    if not value.is_finite():
         raise ValueError(f"{name} must be finite")
 
 
@@ -36,6 +36,8 @@ class AccountingState:
     average_cost: Decimal | None
 
     realized_pnl: Decimal
+    # Fees are already included in cash flows and realized P&L/average cost.
+    # Cumulative reporting only: do not subtract these fees from P&L again.
     fees_paid_quote: Decimal
 
     def __post_init__(self) -> None:

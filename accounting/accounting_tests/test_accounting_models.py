@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+import pytest
+
 from accounting.accounting_files.accounting_models import (
     AccountingState,
     FeeSchedule,
@@ -171,3 +173,33 @@ def test_negative_balances_and_fees_are_rejected():
         raise AssertionError(
             f"invalid accounting state accepted: {case}"
         )
+
+
+def test_accounting_state_rejects_non_finite_decimals():
+    valid_fields = {
+        "symbol": "BTC/USDT",
+        "base_quantity": Decimal("1"),
+        "quote_quantity": Decimal("1000"),
+        "average_cost": Decimal("100"),
+        "realized_pnl": Decimal("0"),
+        "fees_paid_quote": Decimal("0"),
+    }
+    for field in (
+        "base_quantity", "quote_quantity", "average_cost",
+        "realized_pnl", "fees_paid_quote",
+    ):
+        for value in (Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")):
+            with pytest.raises(ValueError, match=f"{field} must be finite"):
+                AccountingState(**{**valid_fields, field: value})
+
+
+def test_fee_schedule_rejects_non_finite_maker_rate():
+    for value in (Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")):
+        with pytest.raises(ValueError, match="maker_rate must be finite"):
+            FeeSchedule(maker_rate=value, taker_rate=Decimal("0"))
+
+
+def test_fee_schedule_rejects_non_finite_taker_rate():
+    for value in (Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")):
+        with pytest.raises(ValueError, match="taker_rate must be finite"):
+            FeeSchedule(maker_rate=Decimal("0"), taker_rate=value)
