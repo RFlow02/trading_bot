@@ -270,6 +270,46 @@ def test_replay_frame_rejects_invalid_available_inventory_type():
             replace(build_valid_replay_frame(), available_inventory_state=value)
 
 
+def test_replay_available_snapshot_requires_total_inventory():
+    available = InventoryState("BTC/USDT", 0.0, 0.0)
+    with pytest.raises(ValueError, match="requires inventory_state"):
+        replace(build_valid_replay_frame(), available_inventory_state=available)
+
+    data = replay_frame_to_dict(replace(
+        build_valid_replay_frame(),
+        inventory_state=available,
+        available_inventory_state=available,
+    ))
+    data["inventory_state"] = None
+    with pytest.raises(ValueError, match="requires inventory_state"):
+        replay_frame_from_dict(data)
+
+
+def test_replay_available_snapshot_cannot_exceed_total_balances():
+    total = InventoryState("BTC/USDT", 1.0, 100.0)
+    for base, quote, message in (
+        (2.0, 100.0, "available base quantity"),
+        (1.0, 101.0, "available quote quantity"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            replace(
+                build_valid_replay_frame(),
+                inventory_state=total,
+                available_inventory_state=InventoryState("BTC/USDT", base, quote),
+            )
+
+
+def test_replay_accepts_available_snapshot_at_or_below_total_and_legacy_none():
+    total = InventoryState("BTC/USDT", 1.0, 100.0)
+    for available in (None, total, InventoryState("BTC/USDT", 0.0, 0.0)):
+        frame = replace(
+            build_valid_replay_frame(),
+            inventory_state=total,
+            available_inventory_state=available,
+        )
+        assert replay_frame_from_dict(replay_frame_to_dict(frame)) == frame
+
+
 def test_legacy_replay_frame_without_available_key_loads_none_without_inference():
     original = replace(
         build_valid_replay_frame(),
@@ -933,7 +973,7 @@ def test_capture_quote_evaluation_records_no_quote():
 
 
 
-def test_replay_capture_forwards_total_and_available_inventory_separately():
+def test_replay_capture_uses_total_inventory_and_records_available_snapshot():
     from unittest.mock import patch
     from replay.replay_files import replay_capture as capture_module
 
@@ -941,31 +981,40 @@ def test_replay_capture_forwards_total_and_available_inventory_separately():
     config = build_valid_replay_config()
     constraints = InstrumentConstraints(0.01, 0.0)
     inventory = InventoryState(state.symbol, 10.0, 1000.0)
-    available = InventoryState(state.symbol, 0.5, 0.0)
     capture = ReplayCapture("unused-frames.jsonl")
-    with patch.object(capture_module, "append_replay_frame") as record, patch.object(
-        capture_module, "generate_quotes", wraps=generate_quotes,
-    ) as quote:
-        decision = capture.capture(
-            config_id="config_001",
-            constraints_id="constraints_001",
-            market_state=state,
-            quote_config=config.quote_config,
-            constraints=constraints,
-            inventory_state=inventory,
-            available_inventory=available,
-            inventory_config=config.inventory_config,
-            volatility_config=None,
-            sizing_config=None,
-        )
-    assert quote.call_args.kwargs["inventory"] is inventory
-    assert quote.call_args.kwargs["available_inventory"] is available
-    assert decision.should_quote and decision.bids == () and decision.asks
-    record.assert_called_once()
-    frame = record.call_args.args[1]
-    assert frame.inventory_state is inventory
-    assert frame.available_inventory_state is available
-    assert frame.observed_quote_decision is decision
+    expected = generate_quotes(
+        state, config.quote_config, constraints,
+        inventory=inventory, inventory_config=config.inventory_config,
+    )
+    for available in (
+        InventoryState(state.symbol, 0.5, 0.0),
+        InventoryState(state.symbol, 0.0, 0.0),
+        inventory,
+    ):
+        with patch.object(capture_module, "append_replay_frame") as record, patch.object(
+            capture_module, "generate_quotes", wraps=generate_quotes,
+        ) as quote:
+            decision = capture.capture(
+                config_id="config_001",
+                constraints_id="constraints_001",
+                market_state=state,
+                quote_config=config.quote_config,
+                constraints=constraints,
+                inventory_state=inventory,
+                available_inventory=available,
+                inventory_config=config.inventory_config,
+                volatility_config=None,
+                sizing_config=None,
+            )
+        assert quote.call_args.kwargs["inventory"] is inventory
+        assert "available_inventory" not in quote.call_args.kwargs
+        assert decision == expected
+        assert decision.should_quote and decision.bids and decision.asks
+        record.assert_called_once()
+        frame = record.call_args.args[1]
+        assert frame.inventory_state is inventory
+        assert frame.available_inventory_state is available
+        assert frame.observed_quote_decision is decision
 
 
 def test_replay_capture_persists_available_inventory_and_reproduces_decision():
@@ -995,13 +1044,12 @@ def test_replay_capture_persists_available_inventory_and_reproduces_decision():
     reproduced = generate_quotes(
         frame.market_state, config.quote_config, constraints,
         inventory=frame.inventory_state,
-        available_inventory=frame.available_inventory_state,
         inventory_config=config.inventory_config,
         volatility_config=config.volatility_config,
         sizing_config=config.sizing_config,
     )
     assert reproduced == decision
-    assert decision.should_quote and decision.bids == () and decision.asks
+    assert decision.should_quote and decision.bids and decision.asks
 
 
 def test_replay_capture_increments_sequence_and_records_every_evaluation():

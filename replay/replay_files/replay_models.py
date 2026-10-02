@@ -44,6 +44,13 @@ class ReplayFrame:
             raise ValueError("inventory_state symbol must be same as market_state symbol")
         if self.available_inventory_state is not None and self.available_inventory_state.symbol != self.market_state.symbol:
             raise ValueError("available_inventory_state symbol must be same as market_state symbol")
+        if self.available_inventory_state is not None:
+            if self.inventory_state is None:
+                raise ValueError("available_inventory_state requires inventory_state")
+            if self.available_inventory_state.base_quantity > self.inventory_state.base_quantity:
+                raise ValueError("available base quantity cannot exceed total base quantity")
+            if self.available_inventory_state.quote_quantity > self.inventory_state.quote_quantity:
+                raise ValueError("available quote quantity cannot exceed total quote quantity")
 
 
 @dataclass(frozen=True)

@@ -16,6 +16,7 @@ from oms.oms_files.diff_engine import (
 from oms.oms_files.order_normalizer import DesiredOrderSet
 
 from oms.oms_files.order_store import OrderStore
+from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget, consume_place_budget
 
 from oms.oms_files.audit_trail import (
     AuditEntry,
@@ -53,8 +54,13 @@ def build_oms_plan(
     store: OrderStore,
     now_ms: int | None = None,
     reject_cooldown_ms: int = REJECT_COOLDOWN_MS,
+    capital_budget: PreTradeCapitalBudget | None = None,
 ) -> tuple[PlannedAction, ...]:
-    """now_ms=None plans without the reject cooldown (pure preview)."""
+    """Plan in diff order; an optional local budget gates only READY PLACE actions.
+
+    now_ms=None disables reject cooldown. capital_budget=None preserves legacy
+    funding behavior. The caller's immutable budget is never changed.
+    """
 
     if not isinstance(desired, DesiredOrderSet):
         raise ValueError("desired must be a DesiredOrderSet")
@@ -67,6 +73,11 @@ def build_oms_plan(
 
     if type(reject_cooldown_ms) is not int or reject_cooldown_ms < 0:
         raise ValueError("reject_cooldown_ms must be a non-negative integer")
+    if capital_budget is not None:
+        if not isinstance(capital_budget, PreTradeCapitalBudget):
+            raise ValueError("capital_budget must be a PreTradeCapitalBudget or None")
+        if capital_budget.symbol != desired.symbol:
+            raise ValueError("capital_budget symbol must match desired symbol")
 
     cooling_sides = frozenset()
 
@@ -86,6 +97,7 @@ def build_oms_plan(
     )
 
     planned_actions = []
+    remaining_budget = capital_budget
 
     for action in actions:
         plan = plan_action(action)
@@ -99,6 +111,21 @@ def build_oms_plan(
                 commands=(),
                 reason="recent_reject_cooldown",
             )
+
+        if (
+            remaining_budget is not None
+            and action.action_type is ActionType.PLACE
+            and plan.status is PlanStatus.READY
+        ):
+            residual = consume_place_budget(remaining_budget, action.desired_order)
+            if residual is None:
+                plan = PlanResult(
+                    status=PlanStatus.WAIT,
+                    commands=(),
+                    reason="insufficient_available_balance",
+                )
+            else:
+                remaining_budget = residual
 
         planned_actions.append(
             PlannedAction(
@@ -117,6 +144,7 @@ def run_oms_cycle(
     audit_trail: AuditTrail,
     decision_id: str,
     processed_at_ms: int,
+    capital_budget: PreTradeCapitalBudget | None = None,
 ) -> OmsCycleResult:
     """processed_at_ms must come from a monotonic local clock (the adapter's
     job): the state machine and the audit trail reject local time going
@@ -135,6 +163,7 @@ def run_oms_cycle(
         desired,
         store,
         now_ms=processed_at_ms,
+        capital_budget=capital_budget,
     )
 
     prepared_commands = []

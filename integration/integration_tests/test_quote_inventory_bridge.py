@@ -15,6 +15,24 @@ from oms.oms_files.order_models import (
 )
 from oms.oms_files.order_store import OrderStore
 
+from market_data.market_files.market_state import MarketState
+
+from oms.oms_files.diff_engine import (
+    ActionType,
+    diff_orders,
+)
+from oms.oms_files.order_normalizer import (
+    ExecutionConstraints,
+    normalize_quote_decision,
+)
+
+from quote_engine.quote_files.inventory import InventoryConfig
+from quote_engine.quote_files.quote_engine import (
+    InstrumentConstraints,
+    QuoteConfig,
+    generate_quotes,
+)
+
 
 D = Decimal
 
@@ -229,3 +247,178 @@ def test_bridge_fails_if_decimal_cannot_cross_float_contract():
             OrderStore(),
             make_fee_schedule(),
         )
+
+
+def test_fully_reserved_active_order_remains_in_desired_book():
+    state = AccountingState(
+        symbol="BTC/USDT",
+        base_quantity=D("0"),
+        quote_quantity=D("99.099"),
+        average_cost=None,
+        realized_pnl=D("0"),
+        fees_paid_quote=D("0"),
+    )
+
+    fees = FeeSchedule(
+        maker_rate=D("0.001"),
+        taker_rate=D("0"),
+    )
+
+    store = OrderStore()
+
+    active_bid = OrderState(
+        client_order_id="bid-1",
+        exchange_order_id="exchange-bid-1",
+        symbol="BTC/USDT",
+        side="BID",
+        price=99.0,
+        original_quantity=1.0,
+        filled_quantity=0.0,
+        status=OrderStatus.OPEN,
+        cancel_pending=False,
+        created_at_ms=1000,
+        updated_at_ms=1000,
+    )
+
+    store.add(active_bid)
+
+    total_inventory, available_inventory = build_quote_inventory_states(
+        state,
+        store,
+        fees,
+    )
+
+    # 1 @ 99 plus 0.1% maker fee reserves the entire quote balance.
+    assert total_inventory.quote_quantity == 99.099
+    assert available_inventory.quote_quantity == 0.0
+
+    market_state = MarketState(
+        symbol="BTC/USDT",
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.0,
+        best_ask=101.0,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=0.0,
+        sell_volume_5s=0.0,
+    )
+
+    quote_config = QuoteConfig(
+        num_levels=1,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=1.0,
+        ask_step=1.0,
+        bid_target_notional=99.0,
+        ask_target_notional=0.0,
+        bid_size_decay=1.0,
+        ask_size_decay=1.0,
+        min_spread_bps=0.0,
+    )
+
+    inventory_config = InventoryConfig(
+        target_base_ratio=0.5,
+        k_skew_strength=0.0,
+        min_base_ratio=0.0,
+        max_base_ratio=1.0,
+    )
+
+    quote_constraints = InstrumentConstraints(
+        tick_size=1.0,
+        minimum_order_notional=0.0,
+    )
+
+    decision = generate_quotes(
+        market_state=market_state,
+        config=quote_config,
+        constraints=quote_constraints,
+        inventory=total_inventory,
+        inventory_config=inventory_config,
+    )
+
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=quote_constraints,
+        amount_step=1.0,
+        minimum_amount=1.0,
+    )
+
+    desired = normalize_quote_decision(
+        decision,
+        execution_constraints,
+    )
+
+    actions = diff_orders(
+        desired,
+        store.active_orders("BTC/USDT"),
+    )
+
+    # The existing order already owns the reserved capital.
+    # Reservation must not make it disappear from the desired total book.
+    assert decision.should_quote
+    assert len(decision.bids) == 1
+
+    assert len(actions) == 1
+    assert actions[0].action_type is ActionType.KEEP
+    assert actions[0].actual_order == active_bid
+
+
+def test_engine_placed_ask_remains_in_desired_book_while_it_reserves_base():
+    # ASK capacity is base * reference price (100) but the level is priced at 101,
+    # so the engine never sizes an ask to the whole base. Use the order the engine
+    # itself would place, then check that reserving it does not change the book.
+    market_state = MarketState(
+        symbol="BTC/USDT", local_timestamp_ms=1000, ticker_timestamp_ms=1000,
+        ticker_received_ms=1000, depth_timestamp_ms=1000, depth_received_ms=1000,
+        trade_timestamp_ms=1000, trade_received_ms=1000, best_bid=99.0, best_ask=101.0,
+        bid_quantity=10.0, ask_quantity=10.0, bid_depth=1000.0, ask_depth=1000.0,
+        buy_volume_5s=0.0, sell_volume_5s=0.0,
+    )
+    quote_config = QuoteConfig(
+        num_levels=1, bid_k=1.0, ask_k=1.0, bid_step=1.0, ask_step=1.0,
+        bid_target_notional=0.0, ask_target_notional=1000.0,
+        bid_size_decay=1.0, ask_size_decay=1.0, min_spread_bps=0.0,
+    )
+    inventory_config = InventoryConfig(
+        target_base_ratio=0.5, k_skew_strength=0.0, min_base_ratio=0.0, max_base_ratio=1.0,
+    )
+    quote_constraints = InstrumentConstraints(tick_size=1.0, minimum_order_notional=0.0)
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=quote_constraints, amount_step=1.0, minimum_amount=1.0,
+    )
+
+    def plan(store):
+        state = make_state(base="2", quote="0")
+        total, available = build_quote_inventory_states(state, store, make_fee_schedule())
+        decision = generate_quotes(
+            market_state=market_state, config=quote_config, constraints=quote_constraints,
+            inventory=total, inventory_config=inventory_config,
+        )
+        desired = normalize_quote_decision(decision, execution_constraints)
+        return total, available, desired, diff_orders(desired, store.active_orders(state.symbol))
+
+    total, available, desired_free, _ = plan(OrderStore())
+    assert available == total
+    (placed,) = desired_free.orders
+    assert (placed.side, placed.price, placed.quantity) == ("ASK", 101.0, 1.0)
+
+    store = OrderStore()
+    active_ask = make_order(
+        side="ASK", quantity=placed.quantity, price=placed.price, client_order_id="ask-1",
+    )
+    store.add(active_ask)
+    total, available, desired_reserved, actions = plan(store)
+
+    assert total.base_quantity == 2.0
+    assert available.base_quantity == 1.0
+    assert desired_reserved == desired_free
+    assert len(actions) == 1
+    assert actions[0].action_type is ActionType.KEEP
+    assert actions[0].actual_order == active_ask

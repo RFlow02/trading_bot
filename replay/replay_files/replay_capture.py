@@ -47,7 +47,6 @@ def capture_quote_evaluation(
         config=quote_config,
         constraints=constraints,
         inventory=inventory_state,
-        available_inventory=available_inventory,
         inventory_config=inventory_config,
         volatility_config=volatility_config,
         sizing_config=sizing_config,

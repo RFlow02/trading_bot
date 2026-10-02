@@ -534,18 +534,14 @@ def test_all_levels_below_minimum_returns_no_quote():
 def test_inventory_arguments_must_be_provided_together():
     inventory = InventoryState("TESTUSDT", 1.0, 100.0)
     policy = make_inventory_config()
-    for total, available, config in (
-        (inventory, None, None),
-        (None, inventory, None),
-        (None, None, policy),
-        (inventory, inventory, None),
-        (inventory, None, policy),
-        (None, inventory, policy),
+    for total, config in (
+        (inventory, None),
+        (None, policy),
     ):
         with pytest.raises(ValueError, match="provided together"):
             generate_quotes(
                 make_market_state(), make_config(), make_constraints(),
-                inventory=total, available_inventory=available, inventory_config=config,
+                inventory=total, inventory_config=config,
             )
 
 
@@ -557,7 +553,7 @@ def test_inventory_symbol_must_match_market_symbol():
             make_market_state(),
             make_config(),
             make_constraints(),
-            inventory, inventory,
+            inventory,
             make_inventory_config(),
         )
 
@@ -573,7 +569,7 @@ def test_apply_inventory_adjustment_changes_only_k_when_balances_are_sufficient(
 
     adjusted = apply_inventory_adjustment(
         config,
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
         100.0,
     )
@@ -599,7 +595,7 @@ def test_apply_inventory_adjustment_empty_inventory_zeroes_targets():
 
     adjusted = apply_inventory_adjustment(
         config,
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
         100.0,
     )
@@ -636,7 +632,7 @@ def test_generate_quotes_adapts_to_base_heavy_inventory():
         market_state,
         config,
         constraints,
-        neutral_inventory, neutral_inventory,
+        neutral_inventory,
         inventory_config,
     )
 
@@ -644,7 +640,7 @@ def test_generate_quotes_adapts_to_base_heavy_inventory():
         market_state,
         config,
         constraints,
-        base_heavy_inventory, base_heavy_inventory,
+        base_heavy_inventory,
         inventory_config,
     )
 
@@ -666,7 +662,7 @@ def test_inventory_capacity_zero_base_disables_ask():
         make_market_state(),
         make_config(),
         make_constraints(),
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
     )
 
@@ -686,7 +682,7 @@ def test_inventory_capacity_caps_ask_and_disables_bid():
         make_market_state(),
         make_config(),
         make_constraints(),
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
     )
 
@@ -710,7 +706,7 @@ def test_zero_inventory_produces_no_quote():
         make_market_state(),
         make_config(),
         make_constraints(),
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
     )
 
@@ -731,7 +727,7 @@ def test_max_base_ratio_disables_bid_even_with_quote_balance():
         make_market_state(),
         make_config(),
         make_constraints(),
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
     )
 
@@ -751,7 +747,7 @@ def test_min_base_ratio_disables_ask_even_with_base_balance():
         make_market_state(),
         make_config(),
         make_constraints(),
-        inventory, inventory,
+        inventory,
         make_inventory_config(),
     )
 
@@ -772,146 +768,30 @@ def test_generate_quotes_without_inventory_preserves_baseline_mode():
     assert decision.asks
 
 
-def test_available_inventory_caps_targets_while_total_inventory_controls_skew():
+def test_total_inventory_caps_desired_targets_and_controls_skew():
     inventory = InventoryState("TESTUSDT", 2.0, 1000.0)
-    available = InventoryState("TESTUSDT", 0.5, 200.0)
     config = make_config(bid_target_notional=1000.0, ask_target_notional=1000.0)
     policy = make_inventory_config(min_base_ratio=0.1, k_skew_strength=0.3)
 
-    adjusted = apply_inventory_adjustment(config, inventory, available, policy, 100.0)
-    assert adjusted.bid_target_notional == 200.0
-    assert adjusted.ask_target_notional == 50.0
-    # Total ratio = 200 / 1200 = 1/6; skew = -2/3, independently of reservations.
+    adjusted = apply_inventory_adjustment(config, inventory, policy, 100.0)
+    assert adjusted.bid_target_notional == 1000.0
+    assert adjusted.ask_target_notional == 200.0
+    # Total ratio = 200 / 1200 = 1/6; skew = -2/3.
     assert adjusted.bid_k == pytest.approx(0.8)
     assert adjusted.ask_k == pytest.approx(1.2)
 
     decision = generate_quotes(
         make_market_state(), config, make_constraints(),
-        inventory=inventory, available_inventory=available, inventory_config=policy,
+        inventory=inventory, inventory_config=policy,
     )
     assert decision == generate_quotes(make_market_state(), adjusted, make_constraints())
-    assert sum(level.notional for level in decision.bids) == pytest.approx(200.0)
-    assert sum(level.notional for level in decision.asks) == pytest.approx(50.0)
-
-
-def test_reserved_quote_balance_disables_bid_even_with_total_quote_balance():
-    inventory = InventoryState("TESTUSDT", 10.0, 1000.0)
-    available = InventoryState("TESTUSDT", 0.5, 0.0)
-    decision = generate_quotes(
-        make_market_state(), make_config(), make_constraints(),
-        inventory=inventory, available_inventory=available,
-        inventory_config=make_inventory_config(),
-    )
-    assert decision.should_quote
-    assert decision.bids == ()
-    assert decision.asks
-
-
-def test_reserved_base_balance_disables_ask_even_with_total_base_balance():
-    inventory = InventoryState("TESTUSDT", 10.0, 1000.0)
-    available = InventoryState("TESTUSDT", 0.0, 200.0)
-    decision = generate_quotes(
-        make_market_state(), make_config(), make_constraints(),
-        inventory=inventory, available_inventory=available,
-        inventory_config=make_inventory_config(),
-    )
-    assert decision.should_quote
-    assert decision.bids
-    assert decision.asks == ()
-
-
-def test_fully_reserved_nonempty_inventory_is_not_no_inventory():
-    inventory = InventoryState("TESTUSDT", 1.0, 1000.0)
-    available = InventoryState("TESTUSDT", 0.0, 0.0)
-    config = make_config()
-    policy = make_inventory_config()
-    adjusted = apply_inventory_adjustment(config, inventory, available, policy, 100.0)
-    assert adjusted.bid_target_notional == adjusted.ask_target_notional == 0.0
-    decision = generate_quotes(
-        make_market_state(), config, make_constraints(),
-        inventory=inventory, available_inventory=available, inventory_config=policy,
-    )
-    assert not decision.should_quote
-    assert decision.bids == decision.asks == ()
-    assert decision.reason == "below_minimum_notional"  # Existing empty-ladder behavior.
-    assert decision.reference_price == 100.0
-
-
-def test_available_inventory_does_not_control_strategic_ratio_limits():
-    inventory = InventoryState("TESTUSDT", 10.0, 1000.0)
-    config = make_config()
-    policy = make_inventory_config()
-    # Total ratio stays at target, while available ratios cross both policy limits.
-    for available in (
-        InventoryState("TESTUSDT", 0.01, 200.0),
-        InventoryState("TESTUSDT", 5.0, 1.0),
-    ):
-        adjusted = apply_inventory_adjustment(config, inventory, available, policy, 100.0)
-        assert adjusted.bid_k == adjusted.ask_k == 1.0
-        assert adjusted.bid_target_notional > 0
-        assert adjusted.ask_target_notional > 0
-        decision = generate_quotes(
-            make_market_state(), config, make_constraints(),
-            inventory=inventory, available_inventory=available, inventory_config=policy,
-        )
-        assert decision.should_quote
-        assert decision.bids and decision.asks
-
-
-def test_available_inventory_symbol_must_match_market_symbol_before_gates():
-    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
-    available = InventoryState("OTHERUSDT", 1.0, 100.0)
-    for state in (make_market_state(), make_market_state(best_bid=None)):
-        with pytest.raises(ValueError, match="available_inventory symbol"):
-            generate_quotes(
-                state, make_config(), make_constraints(),
-                inventory=inventory, available_inventory=available,
-                inventory_config=make_inventory_config(),
-            )
-
-
-def test_available_base_quantity_cannot_exceed_total_before_market_gates():
-    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
-    for quantity in (2.0, 1.0000000000000002):
-        available = InventoryState("TESTUSDT", quantity, 100.0)
-        for state in (make_market_state(), make_market_state(best_bid=None)):
-            with pytest.raises(ValueError, match="available base quantity cannot exceed total base quantity"):
-                generate_quotes(
-                    state, make_config(), make_constraints(),
-                    inventory=inventory, available_inventory=available,
-                    inventory_config=make_inventory_config(),
-                )
-
-
-def test_available_quote_quantity_cannot_exceed_total_before_market_gates():
-    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
-    for quantity in (101.0, 100.00000000000001):
-        available = InventoryState("TESTUSDT", 1.0, quantity)
-        for state in (make_market_state(), make_market_state(best_bid=None)):
-            with pytest.raises(ValueError, match="available quote quantity cannot exceed total quote quantity"):
-                generate_quotes(
-                    state, make_config(), make_constraints(),
-                    inventory=inventory, available_inventory=available,
-                    inventory_config=make_inventory_config(),
-                )
-
-
-def test_available_inventory_equal_to_or_below_total_is_valid():
-    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
-    for available in (inventory, InventoryState("TESTUSDT", 0.5, 50.0)):
-        decision = generate_quotes(
-            make_market_state(), make_config(), make_constraints(),
-            inventory=inventory, available_inventory=available,
-            inventory_config=make_inventory_config(),
-        )
-        assert decision.should_quote
-        assert decision.bids and decision.asks
+    assert sum(level.notional for level in decision.bids) == pytest.approx(1000.0)
+    assert sum(level.notional for level in decision.asks) == pytest.approx(200.0)
 
 
 def test_inventory_contract_rejects_wrong_types_before_market_gates():
     arguments = {
         "inventory": InventoryState("TESTUSDT", 1.0, 100.0),
-        "available_inventory": InventoryState("TESTUSDT", 1.0, 100.0),
         "inventory_config": make_inventory_config(),
     }
     for name in arguments:
@@ -994,7 +874,7 @@ def test_generate_quotes_widens_with_higher_volatility():
         low_volatility_market,
         config,
         constraints,
-        inventory=inventory, available_inventory=inventory,
+        inventory=inventory,
         inventory_config=inventory_config,
         volatility_config=volatility_config,
     )
@@ -1003,7 +883,7 @@ def test_generate_quotes_widens_with_higher_volatility():
         high_volatility_market,
         config,
         constraints,
-        inventory=inventory, available_inventory=inventory,
+        inventory=inventory,
         inventory_config=inventory_config,
         volatility_config=volatility_config,
     )
@@ -1079,11 +959,11 @@ def test_volatility_adjustment_precedes_inventory_without_mixing_responsibilitie
     policy = VolatilityConfig(0.4, 1.5)
     spread = (state.best_ask - state.best_bid) * 10000 / 100
     widened = apply_volatility_adjustment(config, 4.0, spread, policy)
-    expected = apply_inventory_adjustment(widened, inventory, inventory, inventory_config, 100)
+    expected = apply_inventory_adjustment(widened, inventory, inventory_config, 100)
     with patch.object(engine, "apply_inventory_adjustment", wraps=apply_inventory_adjustment) as adjust, patch.object(
         engine, "build_quote_ladder", wraps=build_quote_ladder
     ) as ladder:
-        decision = generate_quotes(state, config, make_constraints(), inventory, inventory, inventory_config, policy)
+        decision = generate_quotes(state, config, make_constraints(), inventory, inventory_config, policy)
     assert decision.should_quote
     assert adjust.call_args.args[0] == widened
     assert ladder.call_args.args[2] == expected

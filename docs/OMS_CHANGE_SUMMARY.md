@@ -18,6 +18,10 @@ The existing flow remains:
 
 `QuoteDecision → DesiredOrderSet → diff → plan → prepared command → execution response → OrderStore`.
 
+Current capital boundary: total inventory determines the Quote Engine desired
+book, skew and ratio; available balance determines pre-trade PLACE feasibility.
+Reservations for already-active orders must not remove them from the desired book.
+
 Desired state and actual knowledge are separate. Immutable order snapshots,
 explicit enums, Decimal fill arithmetic, deterministic sorting, conservative
 replacement, append-only audit entries and reproducible replay are strong parts

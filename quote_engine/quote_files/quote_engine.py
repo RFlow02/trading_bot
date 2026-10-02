@@ -398,31 +398,19 @@ def has_invalid_quote_geometry(
 def _validate_inventory_contract(
     market_state: MarketState,
     inventory: InventoryState | None,
-    available_inventory: InventoryState | None,
     inventory_config: InventoryConfig | None,
 ) -> None:
-    """Require all three inventory arguments, or none, before any quote gate."""
-    arguments = (inventory, available_inventory, inventory_config)
-    if all(value is None for value in arguments):
+    """Check paired total-inventory arguments and symbol before any quote gate."""
+    if (inventory is None) != (inventory_config is None):
+        raise ValueError("inventory and inventory_config must be provided together")
+    if inventory is None:
         return
-    if any(value is None for value in arguments):
-        raise ValueError(
-            "inventory, available_inventory and inventory_config must be provided together"
-        )
     if not isinstance(inventory, InventoryState):
         raise ValueError("inventory must be an InventoryState")
-    if not isinstance(available_inventory, InventoryState):
-        raise ValueError("available_inventory must be an InventoryState")
     if not isinstance(inventory_config, InventoryConfig):
         raise ValueError("inventory_config must be an InventoryConfig")
     if inventory.symbol != market_state.symbol:
         raise ValueError("inventory symbol must match market_state symbol")
-    if available_inventory.symbol != market_state.symbol:
-        raise ValueError("available_inventory symbol must match market_state symbol")
-    if available_inventory.base_quantity > inventory.base_quantity:
-        raise ValueError("available base quantity cannot exceed total base quantity")
-    if available_inventory.quote_quantity > inventory.quote_quantity:
-        raise ValueError("available quote quantity cannot exceed total quote quantity")
 
 
 def _get_volatility_data_reason(market_state: MarketState) -> str | None:
@@ -471,7 +459,6 @@ def _build_effective_config(
     reference_price: float,
     spread_bps: float,
     inventory: InventoryState | None,
-    available_inventory: InventoryState | None,
     inventory_config: InventoryConfig | None,
     volatility_config: VolatilityConfig | None,
     sizing_config: SizingConfig | None,
@@ -484,7 +471,7 @@ def _build_effective_config(
         )
     if inventory is not None:
         effective_config = apply_inventory_adjustment(
-            effective_config, inventory, available_inventory, inventory_config, reference_price
+            effective_config, inventory, inventory_config, reference_price
         )
     if sizing_config is not None:
         effective_bid_target, effective_ask_target = cap_target_notionals_by_depth(
@@ -525,7 +512,6 @@ def generate_quotes(
     config: QuoteConfig,
     constraints: InstrumentConstraints,
     inventory: InventoryState | None = None,
-    available_inventory: InventoryState | None = None,
     inventory_config: InventoryConfig | None = None,
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
@@ -533,9 +519,9 @@ def generate_quotes(
     """Build quotes from a state already checked by the caller for freshness/health.
 
     This pure policy layer does not supervise streams or validate state age.
-    Total inventory controls skew/ratio limits; available inventory caps budgets.
+    The desired book uses total inventory for capacities, skew and ratio limits.
     """
-    _validate_inventory_contract(market_state, inventory, available_inventory, inventory_config)
+    _validate_inventory_contract(market_state, inventory, inventory_config)
 
     reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
     if reason is not None:
@@ -568,7 +554,6 @@ def generate_quotes(
         reference_price,
         spread_bps,
         inventory,
-        available_inventory,
         inventory_config,
         volatility_config,
         sizing_config,
@@ -693,9 +678,9 @@ def has_invalid_quantized_geometry(
     return False
 
 
-def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, available_inventory: InventoryState, inventory_config: InventoryConfig, reference_price: float) -> QuoteConfig:
-    """Cap budgets with available balances; use total balances for strategic ratios/skew."""
-    bid_capacity, ask_capacity = calculate_inventory_capacities(available_inventory, reference_price)
+def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, inventory_config: InventoryConfig, reference_price: float) -> QuoteConfig:
+    """Use total balances for desired-book capacities, strategic ratios and skew."""
+    bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, reference_price)
 
     effective_bid_target, effective_ask_target = cap_target_notionals(config.bid_target_notional, config.ask_target_notional, bid_capacity, ask_capacity)
 

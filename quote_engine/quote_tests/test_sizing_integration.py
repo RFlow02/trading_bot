@@ -147,15 +147,15 @@ def test_contract_and_baseline_gates_precede_inventory_and_adaptive_data():
     empty = InventoryState(state.symbol, 0, 0)
     policy = InventoryConfig(0.5, 0.2, 0.2, 0.8)
     with pytest.raises(ValueError, match="provided together"):
-        generate_quotes(state, make_quote_config(), make_constraints(), inventory=empty, available_inventory=empty)
+        generate_quotes(state, make_quote_config(), make_constraints(), inventory=empty)
     result = generate_quotes(
-        state, make_quote_config(), make_constraints(), empty, empty, policy,
+        state, make_quote_config(), make_constraints(), empty, policy,
         VolatilityConfig(0.4, 1.5), SizingConfig(0.01),
     )
     assert result.reason == "invalid_market_data"
     assert result.reference_price is None and result.spread_bps is None
     result = generate_quotes(
-        replace(state, best_bid=99.0), make_quote_config(), make_constraints(), empty, empty, policy,
+        replace(state, best_bid=99.0), make_quote_config(), make_constraints(), empty, policy,
         VolatilityConfig(0.4, 1.5), SizingConfig(0.01),
     )
     assert result.reason == "no_inventory"
@@ -175,13 +175,13 @@ def test_combined_layers_apply_volatility_inventory_then_depth():
     inventory_policy = InventoryConfig(0.5, 0.2, 0.2, 0.8)
     volatility_policy = VolatilityConfig(0.4, 1.5)
     widened = engine.apply_volatility_adjustment(config, 100.0, 200.0, volatility_policy)
-    skewed = engine.apply_inventory_adjustment(widened, inventory, inventory, inventory_policy, 100.0)
+    skewed = engine.apply_inventory_adjustment(widened, inventory, inventory_policy, 100.0)
     expected = replace(skewed, bid_target_notional=1.0)
     with patch.object(engine, "apply_inventory_adjustment", wraps=engine.apply_inventory_adjustment) as adjust, patch.object(
         engine, "cap_target_notionals_by_depth", wraps=engine.cap_target_notionals_by_depth
     ) as depth:
         result = generate_quotes(
-            state, config, make_constraints(), inventory, inventory, inventory_policy,
+            state, config, make_constraints(), inventory, inventory_policy,
             volatility_policy, SizingConfig(0.01),
         )
     assert adjust.call_args.args[0] == widened
