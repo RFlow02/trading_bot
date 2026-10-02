@@ -1,6 +1,7 @@
 from dataclasses import replace
 from decimal import Decimal
 
+
 from accounting.accounting_files.accounting_models import (
     AccountingState,
     FeeSchedule,
@@ -10,6 +11,7 @@ from oms.oms_files.order_models import (
     OrderState,
 )
 
+from oms.oms_files.execution_response_handler import ExecutionApplyResult
 
 def apply_maker_fill(state: AccountingState, order: OrderState, fill: FillEvent, fee_schedule: FeeSchedule,) -> AccountingState:
     if not isinstance(state, AccountingState):
@@ -66,6 +68,42 @@ def apply_maker_fill(state: AccountingState, order: OrderState, fill: FillEvent,
             average_cost = None
 
         return replace(state, base_quantity=new_base, quote_quantity=new_quote, average_cost=average_cost, realized_pnl=realized_pnl, fees_paid_quote=state.fees_paid_quote + fee,)
+
+
+def apply_execution_result(state: AccountingState, result: ExecutionApplyResult, fee_schedule: FeeSchedule,) -> AccountingState:
+    if not isinstance(state, AccountingState):
+        raise ValueError("state must be an AccountingState")
+    if not isinstance(result, ExecutionApplyResult):
+        raise ValueError("result must be an ExecutionApplyResult")
+    if not isinstance(fee_schedule, FeeSchedule):
+        raise ValueError("fee_schedule must be a FeeSchedule")
+    
+    if result.applied_fill is None:
+        return state
+    else:
+       return apply_maker_fill(state, result.order, result.applied_fill, fee_schedule,)
+
+
+def calculate_unrealized_pnl(state: AccountingState, mark_price: Decimal,) -> Decimal:
+    if not isinstance(state, AccountingState):
+        raise ValueError("state must be an AccountingState")
+    if not isinstance(mark_price, Decimal):
+        raise ValueError("mark_price must be a Decimal")
+    if not mark_price.is_finite():
+        raise ValueError("mark_price must be finite")
+    if mark_price <= 0:
+        raise ValueError("mark_price must be positive")
+
+    if state.base_quantity == 0:
+        return Decimal("0")
+
+    return state.base_quantity * (mark_price - state.average_cost)
+
+
+def calculate_total_pnl(state: AccountingState, mark_price: Decimal) -> Decimal:
+    unrealized_pnl = calculate_unrealized_pnl(state, mark_price)
+
+    return unrealized_pnl + state.realized_pnl
 
     
 
