@@ -23,6 +23,15 @@ This describes layer responsibilities, not a claim that every layer is implement
 - No fill/partial-fill, queue or latency simulation.
 - No market-data freshness supervision, P&L accounting or risk-engine duties.
 
+## Capital Boundaries
+
+- Total inventory controls strategic inventory state: base ratio, skew and strategic side limits.
+- Executable capacity controls only physical desired-book capacity.
+- Available balance controls only feasibility of new PLACE actions in the OMS.
+- Existing reservations must not remove already-funded active orders from the desired book.
+- Do not substitute available balance for total inventory or executable capacity.
+- An orchestration cycle should derive these views from one coherent capital/order snapshot.
+
 ## Layer Responsibilities
 
 - OMS owns desired-vs-live order reconciliation and order lifecycle.
