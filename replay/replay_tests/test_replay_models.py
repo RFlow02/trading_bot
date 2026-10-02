@@ -3,6 +3,8 @@ import tempfile
 from pathlib import Path
 from dataclasses import replace
 
+import pytest
+
 from market_data.market_files.market_state import MarketState
 
 from quote_engine.quote_files.inventory import (
@@ -190,13 +192,19 @@ def test_replay_frame_round_trip():
         constraints_id="TEST_USDT_constraints_001",
         market_state=market_state,
         inventory_state=inventory_state,
+        available_inventory_state=InventoryState("TEST/USDT", 1.0, 100.0),
         observed_quote_decision=quote_decision,
     )
 
     serialized = replay_frame_to_dict(original_frame)
     restored_frame = replay_frame_from_dict(serialized)
 
+    assert serialized["available_inventory_state"] == {
+        "symbol": "TEST/USDT", "base_quantity": 1.0, "quote_quantity": 100.0,
+    }
     assert restored_frame == original_frame
+    assert restored_frame.inventory_state == inventory_state
+    assert restored_frame.available_inventory_state == original_frame.available_inventory_state
 
 
 def test_replay_frame_round_trip_no_inventory_no_quote():
@@ -244,7 +252,35 @@ def test_replay_frame_round_trip_no_inventory_no_quote():
     serialized = replay_frame_to_dict(original_frame)
     restored_frame = replay_frame_from_dict(serialized)
 
+    assert serialized["available_inventory_state"] is None
     assert restored_frame == original_frame
+
+
+def test_replay_frame_rejects_available_inventory_symbol_mismatch():
+    with pytest.raises(ValueError, match="available_inventory_state symbol"):
+        replace(
+            build_valid_replay_frame(),
+            available_inventory_state=InventoryState("ETH/USDT", 1.0, 100.0),
+        )
+
+
+def test_replay_frame_rejects_invalid_available_inventory_type():
+    for value in (object(), {}, "inventory", 1):
+        with pytest.raises(ValueError, match="available_inventory_state must be an InventoryState or None"):
+            replace(build_valid_replay_frame(), available_inventory_state=value)
+
+
+def test_legacy_replay_frame_without_available_key_loads_none_without_inference():
+    original = replace(
+        build_valid_replay_frame(),
+        inventory_state=InventoryState("BTC/USDT", 1.0, 100.0),
+    )
+    data = replay_frame_to_dict(original)
+    del data["available_inventory_state"]
+    restored = replay_frame_from_dict(data)
+    assert restored.inventory_state == original.inventory_state
+    assert restored.available_inventory_state is None
+    assert restored == original
 
 
 def test_replay_frame_rejects_quote_symbol_mismatch():
@@ -928,7 +964,44 @@ def test_replay_capture_forwards_total_and_available_inventory_separately():
     record.assert_called_once()
     frame = record.call_args.args[1]
     assert frame.inventory_state is inventory
+    assert frame.available_inventory_state is available
     assert frame.observed_quote_decision is decision
+
+
+def test_replay_capture_persists_available_inventory_and_reproduces_decision():
+    state = build_valid_market_state()
+    config = build_valid_replay_config()
+    constraints = InstrumentConstraints(0.01, 0.0)
+    inventory = InventoryState(state.symbol, 10.0, 1000.0)
+    available = InventoryState(state.symbol, 0.5, 0.0)
+    with tempfile.TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "frames.jsonl"
+        decision = ReplayCapture(path).capture(
+            config_id="config_001",
+            constraints_id="constraints_001",
+            market_state=state,
+            quote_config=config.quote_config,
+            constraints=constraints,
+            inventory_state=inventory,
+            available_inventory=available,
+            inventory_config=config.inventory_config,
+            volatility_config=config.volatility_config,
+            sizing_config=config.sizing_config,
+        )
+        frame, = load_replay_frames(path)
+    assert frame.inventory_state == inventory
+    assert frame.available_inventory_state == available
+    assert frame.observed_quote_decision == decision
+    reproduced = generate_quotes(
+        frame.market_state, config.quote_config, constraints,
+        inventory=frame.inventory_state,
+        available_inventory=frame.available_inventory_state,
+        inventory_config=config.inventory_config,
+        volatility_config=config.volatility_config,
+        sizing_config=config.sizing_config,
+    )
+    assert reproduced == decision
+    assert decision.should_quote and decision.bids == () and decision.asks
 
 
 def test_replay_capture_increments_sequence_and_records_every_evaluation():

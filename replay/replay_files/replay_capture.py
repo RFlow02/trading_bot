@@ -60,6 +60,7 @@ def capture_quote_evaluation(
         constraints_id=constraints_id,
         market_state=market_state,
         inventory_state=inventory_state,
+        available_inventory_state=available_inventory,
         observed_quote_decision=decision,
     )
 

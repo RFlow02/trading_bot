@@ -870,6 +870,44 @@ def test_available_inventory_symbol_must_match_market_symbol_before_gates():
             )
 
 
+def test_available_base_quantity_cannot_exceed_total_before_market_gates():
+    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
+    for quantity in (2.0, 1.0000000000000002):
+        available = InventoryState("TESTUSDT", quantity, 100.0)
+        for state in (make_market_state(), make_market_state(best_bid=None)):
+            with pytest.raises(ValueError, match="available base quantity cannot exceed total base quantity"):
+                generate_quotes(
+                    state, make_config(), make_constraints(),
+                    inventory=inventory, available_inventory=available,
+                    inventory_config=make_inventory_config(),
+                )
+
+
+def test_available_quote_quantity_cannot_exceed_total_before_market_gates():
+    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
+    for quantity in (101.0, 100.00000000000001):
+        available = InventoryState("TESTUSDT", 1.0, quantity)
+        for state in (make_market_state(), make_market_state(best_bid=None)):
+            with pytest.raises(ValueError, match="available quote quantity cannot exceed total quote quantity"):
+                generate_quotes(
+                    state, make_config(), make_constraints(),
+                    inventory=inventory, available_inventory=available,
+                    inventory_config=make_inventory_config(),
+                )
+
+
+def test_available_inventory_equal_to_or_below_total_is_valid():
+    inventory = InventoryState("TESTUSDT", 1.0, 100.0)
+    for available in (inventory, InventoryState("TESTUSDT", 0.5, 50.0)):
+        decision = generate_quotes(
+            make_market_state(), make_config(), make_constraints(),
+            inventory=inventory, available_inventory=available,
+            inventory_config=make_inventory_config(),
+        )
+        assert decision.should_quote
+        assert decision.bids and decision.asks
+
+
 def test_inventory_contract_rejects_wrong_types_before_market_gates():
     arguments = {
         "inventory": InventoryState("TESTUSDT", 1.0, 100.0),

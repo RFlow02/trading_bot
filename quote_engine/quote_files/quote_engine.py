@@ -419,6 +419,10 @@ def _validate_inventory_contract(
         raise ValueError("inventory symbol must match market_state symbol")
     if available_inventory.symbol != market_state.symbol:
         raise ValueError("available_inventory symbol must match market_state symbol")
+    if available_inventory.base_quantity > inventory.base_quantity:
+        raise ValueError("available base quantity cannot exceed total base quantity")
+    if available_inventory.quote_quantity > inventory.quote_quantity:
+        raise ValueError("available quote quantity cannot exceed total quote quantity")
 
 
 def _get_volatility_data_reason(market_state: MarketState) -> str | None:

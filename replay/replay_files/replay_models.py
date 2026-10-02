@@ -19,6 +19,7 @@ class ReplayFrame:
     market_state: MarketState
     inventory_state: InventoryState | None 
     observed_quote_decision: QuoteDecision
+    available_inventory_state: InventoryState | None = None
     def __post_init__(self) -> None:
         if type(self.sequence) is not int or self.sequence <= 0:
             raise ValueError("sequence must be a positive integer")
@@ -32,6 +33,8 @@ class ReplayFrame:
             raise ValueError("market_state must be a MarketState")
         if self.inventory_state is not None and not isinstance(self.inventory_state, InventoryState):
             raise ValueError("inventory_state must be an InventoryState or None")
+        if self.available_inventory_state is not None and not isinstance(self.available_inventory_state, InventoryState):
+            raise ValueError("available_inventory_state must be an InventoryState or None")
         if not isinstance(self.observed_quote_decision, QuoteDecision):
             raise ValueError("observed_quote_decision must be a QuoteDecision")
 
@@ -39,6 +42,8 @@ class ReplayFrame:
             raise ValueError("market_state symbol must be same as obsvered_quote_decision_symbol")
         if self.inventory_state is not None and self.inventory_state.symbol != self.market_state.symbol:
             raise ValueError("inventory_state symbol must be same as market_state symbol")
+        if self.available_inventory_state is not None and self.available_inventory_state.symbol != self.market_state.symbol:
+            raise ValueError("available_inventory_state symbol must be same as market_state symbol")
 
 
 @dataclass(frozen=True)
@@ -192,6 +197,7 @@ def replay_frame_to_dict(frame: ReplayFrame) -> dict:
         "constraints_id" : frame.constraints_id,
         "market_state" : market_state_to_dict(frame.market_state),
         "inventory_state" : inventory_state_to_dict(frame.inventory_state),
+        "available_inventory_state" : inventory_state_to_dict(frame.available_inventory_state),
         "observed_quote_decision" : quote_decision_to_dict(frame.observed_quote_decision)
     }
 
@@ -262,6 +268,7 @@ def replay_frame_from_dict(data: dict) -> ReplayFrame:
         constraints_id=data["constraints_id"],
         market_state=market_state_from_dict(data["market_state"]),
         inventory_state=inventory_state_from_dict(data["inventory_state"]),
+        available_inventory_state=inventory_state_from_dict(data.get("available_inventory_state")),
         observed_quote_decision=quote_decision_from_dict(
             data["observed_quote_decision"]
         ),
