@@ -52,6 +52,8 @@ def calculate_order_reservation(order: OrderState, fee_schedule: FeeSchedule,) -
 
             return reserved_base, Decimal("0")
 
+        raise ValueError("unsupported order side")
+
 
 def calculate_total_reservations(orders: tuple[OrderState, ...], fee_schedule: FeeSchedule,) -> tuple[Decimal, Decimal]:
     if not isinstance(fee_schedule, FeeSchedule):

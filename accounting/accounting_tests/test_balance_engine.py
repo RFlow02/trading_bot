@@ -388,3 +388,19 @@ def test_available_balance_rejects_symbol_mismatch():
             orders,
             make_fee_schedule(),
         )
+
+
+def test_pending_new_order_reserves_balance():
+    order = make_order(
+        side="BID",
+        original_quantity=1.0,
+        status=OrderStatus.PENDING_NEW,
+    )
+
+    reserved_base, reserved_quote = calculate_order_reservation(
+        order,
+        make_fee_schedule(),
+    )
+
+    assert reserved_base == D("0")
+    assert reserved_quote == D("100.10")
