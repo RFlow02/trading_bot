@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from market_data.market_files.market_state import MarketState
-from quote_engine.quote_files.inventory import InventoryState, InventoryConfig
+from quote_engine.quote_files.inventory import InventoryState, InventoryConfig, ExecutableCapacity, validate_executable_capacity
 from quote_engine.quote_files.quote_engine import QuoteDecision, QuoteLevel, QuoteConfig, SizingConfig, VolatilityConfig, InstrumentConstraints
 
 from collections.abc import Mapping
@@ -20,6 +20,7 @@ class ReplayFrame:
     inventory_state: InventoryState | None 
     observed_quote_decision: QuoteDecision
     available_inventory_state: InventoryState | None = None
+    executable_capacity: ExecutableCapacity | None = None
     def __post_init__(self) -> None:
         if type(self.sequence) is not int or self.sequence <= 0:
             raise ValueError("sequence must be a positive integer")
@@ -51,6 +52,7 @@ class ReplayFrame:
                 raise ValueError("available base quantity cannot exceed total base quantity")
             if self.available_inventory_state.quote_quantity > self.inventory_state.quote_quantity:
                 raise ValueError("available quote quantity cannot exceed total quote quantity")
+        validate_executable_capacity(self.executable_capacity, self.inventory_state)
 
 
 @dataclass(frozen=True)
@@ -205,8 +207,30 @@ def replay_frame_to_dict(frame: ReplayFrame) -> dict:
         "market_state" : market_state_to_dict(frame.market_state),
         "inventory_state" : inventory_state_to_dict(frame.inventory_state),
         "available_inventory_state" : inventory_state_to_dict(frame.available_inventory_state),
+        "executable_capacity": executable_capacity_to_dict(frame.executable_capacity),
         "observed_quote_decision" : quote_decision_to_dict(frame.observed_quote_decision)
     }
+
+
+def executable_capacity_to_dict(capacity: ExecutableCapacity | None) -> dict | None:
+    if capacity is None:
+        return None
+    return {
+        "symbol": capacity.symbol,
+        "bid_notional": capacity.bid_notional,
+        "ask_base_quantity": capacity.ask_base_quantity,
+    }
+
+
+def executable_capacity_from_dict(data: dict | None) -> ExecutableCapacity | None:
+    if data is None:
+        return None
+    if not isinstance(data, dict):
+        raise ValueError("executable_capacity must be a dict or None")
+    return ExecutableCapacity(
+        symbol=data["symbol"], bid_notional=data["bid_notional"],
+        ask_base_quantity=data["ask_base_quantity"],
+    )
 
 
 def quote_level_from_dict(data) -> QuoteLevel:
@@ -276,6 +300,7 @@ def replay_frame_from_dict(data: dict) -> ReplayFrame:
         market_state=market_state_from_dict(data["market_state"]),
         inventory_state=inventory_state_from_dict(data["inventory_state"]),
         available_inventory_state=inventory_state_from_dict(data.get("available_inventory_state")),
+        executable_capacity=executable_capacity_from_dict(data.get("executable_capacity")),
         observed_quote_decision=quote_decision_from_dict(
             data["observed_quote_decision"]
         ),

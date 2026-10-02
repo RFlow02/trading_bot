@@ -138,3 +138,42 @@ def test_ask_gate_consumption_matches_accounting_reservation_for_fractional_term
     )
     assert consumed == calculate_order_reservation(actual, fees)
     assert consumed == (Decimal("0.375"), Decimal("0"))
+
+
+def test_fee_aware_bid_crosses_real_quote_normalizer_and_funding_boundary():
+    from integration.integration_files.quote_inventory_bridge import (
+        build_quote_inventory_states, build_quote_executable_capacity,
+    )
+    from quote_engine.quote_files.inventory import InventoryConfig, calculate_base_ratio
+    from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig, generate_quotes
+    from quote_engine.quote_tests.test_quote_engine import make_market_state
+    from oms.oms_files.order_normalizer import ExecutionConstraints, normalize_quote_decision
+
+    state, fees, store = make_state(base="0", quote="1000"), make_fee_schedule(), OrderStore()
+    total, available = build_quote_inventory_states(state, store, fees)
+    capacity = build_quote_executable_capacity(state, fees)
+    assert total.quote_quantity == available.quote_quantity == 1000.0
+    assert calculate_base_ratio(total, 100.0) == 0.0
+    assert 0 < capacity.bid_notional < total.quote_quantity
+    constraints = InstrumentConstraints(1.0, 1.0)
+    config = QuoteConfig(1, 1.0, 1.0, 1.0, 1.0, 1000.0, 0.0, 1.0, 1.0, 0.0)
+    inventory_config = InventoryConfig(0.5, 0.0, 0.0, 1.0)
+    market = make_market_state(state.symbol, best_bid=99.0, best_ask=101.0)
+    kwargs = dict(inventory=total, inventory_config=inventory_config)
+    legacy = generate_quotes(market, config, constraints, **kwargs)
+    decision = generate_quotes(market, config, constraints, executable_capacity=capacity, **kwargs)
+    assert decision.should_quote and len(decision.bids) == 1 and not decision.asks
+    assert decision.bids[0].notional == capacity.bid_notional
+    assert decision.bids[0].price == legacy.bids[0].price
+    funds = build_pre_trade_capital_budget(state, store, fees)
+    assert funds.quote_quantity == state.quote_quantity
+    execution = ExecutionConstraints(constraints, 0.000001, 0.000001)
+    legacy_desired = normalize_quote_decision(legacy, execution)
+    assert build_oms_plan(legacy_desired, store, capital_budget=funds)[0].plan.status is PlanStatus.WAIT
+    desired = normalize_quote_decision(decision, execution)
+    planned, = build_oms_plan(desired, store, capital_budget=funds)
+    assert planned.action.action_type is ActionType.PLACE
+    assert planned.plan.status is PlanStatus.READY
+    assert planned.plan.commands[0].desired_order == desired.orders[0]
+    actual = make_order(side="BID", quantity=desired.orders[0].quantity, price=desired.orders[0].price)
+    assert calculate_order_reservation(actual, fees)[1] <= state.quote_quantity

@@ -30,6 +30,51 @@ from dataclasses import replace
 # =========================
 
 
+def test_executable_capacity_changes_only_targets_not_total_skew_or_ratio_limits():
+    from quote_engine.quote_files.inventory import ExecutableCapacity, calculate_base_ratio
+    state = make_market_state()
+    inventory = InventoryState(state.symbol, 1.0, 1000.0)
+    inventory_config = make_inventory_config()
+    config = make_config(num_levels=1, bid_target_notional=1500.0, ask_target_notional=1500.0)
+    capacity = ExecutableCapacity(state.symbol, 400.0, 0.5)
+    original = apply_inventory_adjustment(config, inventory, inventory_config, 100.0)
+    capped = apply_inventory_adjustment(config, inventory, inventory_config, 100.0, executable_capacity=capacity)
+    assert calculate_base_ratio(inventory, 100.0) == 100.0 / 1100.0
+    assert capped.bid_k == original.bid_k and capped.ask_k == original.ask_k
+    assert capped.bid_target_notional == 400.0
+    assert capped.ask_target_notional == original.ask_target_notional == 0.0  # TOTAL ratio disables ASK.
+    decision = generate_quotes(state, config, make_constraints(), inventory, inventory_config, executable_capacity=capacity)
+    legacy = generate_quotes(state, config, make_constraints(), inventory, inventory_config)
+    assert decision.bids[0].price == legacy.bids[0].price
+    assert decision.bids[0].notional == 400.0 and not decision.asks
+    upper_total = InventoryState(state.symbol, 50.0, 1000.0)
+    upper_capacity = ExecutableCapacity(state.symbol, 1.0, 50.0)
+    upper = apply_inventory_adjustment(config, upper_total, inventory_config, 100.0, executable_capacity=upper_capacity)
+    assert upper.bid_target_notional == 0.0  # TOTAL ratio disables BID.
+
+
+def test_executable_capacity_zero_fee_and_absent_input_preserve_legacy_decision():
+    from quote_engine.quote_files.inventory import ExecutableCapacity
+    state = make_market_state()
+    total = InventoryState(state.symbol, 10.0, 1000.0)
+    config = make_config(bid_target_notional=1500.0, ask_target_notional=1500.0)
+    args = (state, config, make_constraints(), total, make_inventory_config())
+    expected = generate_quotes(*args)
+    assert generate_quotes(*args, executable_capacity=None) == expected
+    assert generate_quotes(*args, executable_capacity=ExecutableCapacity(state.symbol, 1000.0, 10.0)) == expected
+
+
+def test_invalid_executable_capacity_is_rejected_before_quote_gates():
+    from quote_engine.quote_files.inventory import ExecutableCapacity
+    state = make_market_state(best_bid=None)
+    total = InventoryState(state.symbol, 2.0, 1000.0)
+    for capacity in (object(), ExecutableCapacity("ETHUSDT", 1.0, 1.0), ExecutableCapacity(state.symbol, 1001.0, 1.0), ExecutableCapacity(state.symbol, 1.0, 3.0)):
+        with pytest.raises(ValueError):
+            generate_quotes(state, make_config(), make_constraints(), total, make_inventory_config(), executable_capacity=capacity)
+    with pytest.raises(ValueError):
+        generate_quotes(state, make_config(), make_constraints(), executable_capacity=ExecutableCapacity(state.symbol, 1.0, 0.0))
+
+
 def make_market_state(
     symbol="TESTUSDT",
     best_bid=99.95,

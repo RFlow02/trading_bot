@@ -5,6 +5,7 @@ from market_data.market_files.market_state import MarketState
 
 from quote_engine.quote_files.inventory import (
     InventoryState,
+    ExecutableCapacity,
     InventoryConfig,
 )
 
@@ -37,6 +38,7 @@ def capture_quote_evaluation(
     constraints: InstrumentConstraints,
     inventory_state: InventoryState | None,
     available_inventory: InventoryState | None = None,
+    executable_capacity: ExecutableCapacity | None = None,
     inventory_config: InventoryConfig | None,
     volatility_config: VolatilityConfig | None,
     sizing_config: SizingConfig | None,
@@ -47,6 +49,7 @@ def capture_quote_evaluation(
         config=quote_config,
         constraints=constraints,
         inventory=inventory_state,
+        executable_capacity=executable_capacity,
         inventory_config=inventory_config,
         volatility_config=volatility_config,
         sizing_config=sizing_config,
@@ -60,6 +63,7 @@ def capture_quote_evaluation(
         market_state=market_state,
         inventory_state=inventory_state,
         available_inventory_state=available_inventory,
+        executable_capacity=executable_capacity,
         observed_quote_decision=decision,
     )
 
@@ -84,6 +88,7 @@ class ReplayCapture:
         constraints: InstrumentConstraints,
         inventory_state: InventoryState | None,
         available_inventory: InventoryState | None = None,
+        executable_capacity: ExecutableCapacity | None = None,
         inventory_config: InventoryConfig | None,
         volatility_config: VolatilityConfig | None,
         sizing_config: SizingConfig | None,
@@ -101,6 +106,7 @@ class ReplayCapture:
             constraints=constraints,
             inventory_state=inventory_state,
             available_inventory=available_inventory,
+            executable_capacity=executable_capacity,
             inventory_config=inventory_config,
             volatility_config=volatility_config,
             sizing_config=sizing_config,

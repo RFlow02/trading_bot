@@ -142,28 +142,160 @@ def test_ask_funding_uses_only_available_base():
             assert planned.plan.commands[0].desired_order is placed
 
 
-def test_two_bid_places_consume_budget_sequentially_in_unchanged_diff_order():
-    first, second = order(), order(price=200.0, quantity=0.5)
-    funds = budget(quote="150")
-    assert consume_place_budget(funds, first).quote_quantity == D("50")
-    for book in (desired(second, first), desired(first, second)):
-        planned = build_oms_plan(book, OrderStore(), capital_budget=funds)
-        assert tuple(item.action for item in planned) == diff_orders(book, ())
-        assert tuple(item.action.desired_order for item in planned) == (first, second)
-        assert tuple(item.plan.status for item in planned) == (PlanStatus.READY, PlanStatus.WAIT)
-        assert planned[1].plan.reason == "insufficient_available_balance"
-        assert planned[1].plan.commands == ()
-        assert build_oms_plan(book, OrderStore(), capital_budget=funds) == planned
-    assert funds.quote_quantity == D("150")
-
-
-def test_two_ask_places_cannot_reuse_available_base():
-    planned = build_oms_plan(
-        desired(order("ASK", 101.0), order("ASK", 100.0)), OrderStore(),
-        capital_budget=budget(base="1.5"),
+def test_bid_place_funding_prioritizes_nearest_to_touch_without_reordering_diff():
+    far = order(
+        side="BID",
+        price=100.0,
+        quantity=1.0,
     )
-    assert tuple(item.plan.status for item in planned) == (PlanStatus.READY, PlanStatus.WAIT)
-    assert planned[1].plan.commands == ()
+    near = order(
+        side="BID",
+        price=101.0,
+        quantity=1.0,
+    )
+
+    funds = budget(
+        quote="101",
+    )
+
+    for book in (
+        desired(far, near),
+        desired(near, far),
+    ):
+        actions = diff_orders(
+            book,
+            (),
+        )
+
+        # diff_orders keeps its existing deterministic semantics:
+        # BID prices are currently emitted low -> high.
+        assert tuple(
+            action.desired_order
+            for action in actions
+        ) == (
+            far,
+            near,
+        )
+
+        planned = build_oms_plan(
+            book,
+            OrderStore(),
+            capital_budget=funds,
+        )
+
+        # Funding priority must NOT reorder the returned diff actions.
+        assert tuple(
+            item.action
+            for item in planned
+        ) == actions
+
+        # But capital must be assigned nearest-to-touch:
+        # higher BID price first.
+        assert tuple(
+            item.plan.status
+            for item in planned
+        ) == (
+            PlanStatus.WAIT,
+            PlanStatus.READY,
+        )
+
+        assert (
+            planned[0].plan.reason
+            == "insufficient_available_balance"
+        )
+        assert planned[0].plan.commands == ()
+
+        assert (
+            planned[1].plan.reason
+            == "place_required"
+        )
+        assert len(planned[1].plan.commands) == 1
+        assert (
+            planned[1].plan.commands[0].desired_order
+            is near
+        )
+
+        # Same state -> same plan.
+        assert build_oms_plan(
+            book,
+            OrderStore(),
+            capital_budget=funds,
+        ) == planned
+
+    # Caller-owned immutable budget is unchanged.
+    assert funds.quote_quantity == D("101")
+
+
+def test_ask_place_funding_prioritizes_nearest_to_touch_without_reordering_diff():
+    near = order(
+        side="ASK",
+        price=100.0,
+        quantity=1.0,
+    )
+    far = order(
+        side="ASK",
+        price=101.0,
+        quantity=1.0,
+    )
+
+    funds = budget(
+        base="1",
+    )
+
+    for book in (
+        desired(near, far),
+        desired(far, near),
+    ):
+        actions = diff_orders(
+            book,
+            (),
+        )
+
+        # Existing diff semantics already emit ASK low -> high.
+        assert tuple(
+            action.desired_order
+            for action in actions
+        ) == (
+            near,
+            far,
+        )
+
+        planned = build_oms_plan(
+            book,
+            OrderStore(),
+            capital_budget=funds,
+        )
+
+        assert tuple(
+            item.action
+            for item in planned
+        ) == actions
+
+        # Lower ASK price is nearest to touch and receives capital first.
+        assert tuple(
+            item.plan.status
+            for item in planned
+        ) == (
+            PlanStatus.READY,
+            PlanStatus.WAIT,
+        )
+
+        assert (
+            planned[0].plan.reason
+            == "place_required"
+        )
+        assert (
+            planned[0].plan.commands[0].desired_order
+            is near
+        )
+
+        assert (
+            planned[1].plan.reason
+            == "insufficient_available_balance"
+        )
+        assert planned[1].plan.commands == ()
+
+    assert funds.base_quantity == D("1")
 
 
 def test_unfunded_wait_does_not_consume_budget_for_later_funded_place():
@@ -173,6 +305,35 @@ def test_unfunded_wait_does_not_consume_budget_for_later_funded_place():
     )
     assert tuple(item.plan.status for item in planned) == (PlanStatus.WAIT, PlanStatus.READY)
     assert planned[1].plan.commands[0].desired_order.quantity == 0.5
+
+
+def test_unfundable_nearest_bid_leaves_budget_for_farther_order():
+    near, far = order(price=200.0), order(price=100.0)
+    funds = budget(quote="100")
+    planned = build_oms_plan(desired(near, far), OrderStore(), capital_budget=funds)
+    assert tuple(item.action.desired_order for item in planned) == (far, near)
+    assert tuple(item.plan.status for item in planned) == (PlanStatus.READY, PlanStatus.WAIT)
+    assert planned[1].plan.reason == "insufficient_available_balance"
+    assert planned[1].plan.commands == ()
+    assert funds.quote_quantity == D("100")
+
+
+def test_mixed_sides_allocate_independently_in_nearest_priority():
+    from itertools import permutations
+    far_bid, near_bid = order(), order(price=101.0)
+    near_ask, far_ask = order("ASK", 102.0), order("ASK", 103.0)
+    funds = budget(base="1", quote="101")
+    expected = None
+    for orders in permutations((far_bid, near_bid, near_ask, far_ask)):
+        book = desired(*orders)
+        plan = build_oms_plan(book, OrderStore(), capital_budget=funds)
+        assert tuple(item.action for item in plan) == diff_orders(book, ())
+        funded = tuple(item.action.desired_order for item in plan if item.plan.status is PlanStatus.READY)
+        assert funded == (near_ask, near_bid)
+        if expected is None:
+            expected = plan
+        assert plan == expected
+    assert funds == budget(base="1", quote="101")
 
 
 def test_keep_cancel_replace_and_lifecycle_wait_do_not_consume_budget():
@@ -213,18 +374,92 @@ def test_reject_cooldown_precedes_capital_check_and_consumes_nothing():
     assert planned.plan.commands == ()
 
 
-def test_run_cycle_forwards_budget_and_prepares_only_funded_place():
-    store, generator, trail = OrderStore(), ClientOrderIdGenerator("gated"), AuditTrail()
-    result = run_oms_cycle(
-        desired(order(), order(price=200.0, quantity=0.5)), store, generator, trail,
-        "decision", 1000, capital_budget=budget(quote="150"),
+def test_run_cycle_preserves_diff_order_but_prepares_nearest_funded_bid():
+    store = OrderStore()
+    generator = ClientOrderIdGenerator("gated")
+    trail = AuditTrail()
+
+    far = order(
+        side="BID",
+        price=100.0,
+        quantity=1.0,
     )
-    assert tuple(item.plan.status for item in result.planned_actions) == (PlanStatus.READY, PlanStatus.WAIT)
+    near = order(
+        side="BID",
+        price=200.0,
+        quantity=0.5,
+    )
+
+    book = desired(
+        far,
+        near,
+    )
+
+    expected_actions = diff_orders(
+        book,
+        (),
+    )
+
+    result = run_oms_cycle(
+        book,
+        store,
+        generator,
+        trail,
+        "decision",
+        1000,
+        capital_budget=budget(
+            quote="150",
+        ),
+    )
+
+    # Public OMS ordering remains the diff ordering.
+    assert tuple(
+        item.action
+        for item in result.planned_actions
+    ) == expected_actions
+
+    assert tuple(
+        item.action.desired_order
+        for item in result.planned_actions
+    ) == (
+        far,
+        near,
+    )
+
+    # Funding nevertheless goes to the higher BID first.
+    assert tuple(
+        item.plan.status
+        for item in result.planned_actions
+    ) == (
+        PlanStatus.WAIT,
+        PlanStatus.READY,
+    )
+
+    assert (
+        result.planned_actions[0].plan.reason
+        == "insufficient_available_balance"
+    )
+    assert result.planned_actions[0].plan.commands == ()
+
     prepared, = result.prepared_commands
-    assert prepared.order.original_quantity == 1.0 and prepared.order.price == 100.0
-    assert store.active_orders(SYMBOL) == (prepared.order,)
+
+    assert prepared.order.side == "BID"
+    assert prepared.order.price == 200.0
+    assert prepared.order.original_quantity == 0.5
+
+    assert store.active_orders(SYMBOL) == (
+        prepared.order,
+    )
+
+    # Only one PLACE was actually prepared.
     assert generator.next_sequence == 2
-    assert any(entry.plan is not None and entry.plan.reason == "insufficient_available_balance" for entry in trail.entries())
+
+    assert any(
+        entry.plan is not None
+        and entry.plan.reason
+        == "insufficient_available_balance"
+        for entry in trail.entries()
+    )
 
 
 def test_capital_budget_type_and_symbol_are_checked_even_for_empty_plan():

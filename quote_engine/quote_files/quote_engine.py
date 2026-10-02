@@ -8,6 +8,8 @@ from market_data.market_files.market_state import MarketState
 
 from quote_engine.quote_files.inventory import (
     InventoryState,
+    ExecutableCapacity,
+    validate_executable_capacity,
     InventoryConfig,
     calculate_inventory_adjusted_k_from_state,
     calculate_inventory_capacities,
@@ -462,6 +464,7 @@ def _build_effective_config(
     inventory_config: InventoryConfig | None,
     volatility_config: VolatilityConfig | None,
     sizing_config: SizingConfig | None,
+    executable_capacity: ExecutableCapacity | None = None,
 ) -> QuoteConfig:
     """Apply volatility, then inventory, then depth sizing to already-validated data."""
     effective_config = config
@@ -471,7 +474,8 @@ def _build_effective_config(
         )
     if inventory is not None:
         effective_config = apply_inventory_adjustment(
-            effective_config, inventory, inventory_config, reference_price
+            effective_config, inventory, inventory_config, reference_price,
+            executable_capacity=executable_capacity,
         )
     if sizing_config is not None:
         effective_bid_target, effective_ask_target = cap_target_notionals_by_depth(
@@ -515,13 +519,16 @@ def generate_quotes(
     inventory_config: InventoryConfig | None = None,
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
+    executable_capacity: ExecutableCapacity | None = None,
 ) -> QuoteDecision:
     """Build quotes from a state already checked by the caller for freshness/health.
 
     This pure policy layer does not supervise streams or validate state age.
-    The desired book uses total inventory for capacities, skew and ratio limits.
+    Total inventory drives strategy. Executable capacity only caps physical side
+    targets; None retains total-capital capacity for legacy callers.
     """
     _validate_inventory_contract(market_state, inventory, inventory_config)
+    validate_executable_capacity(executable_capacity, inventory)
 
     reason = get_no_quote_reason(market_state.best_bid, market_state.best_ask, config)
     if reason is not None:
@@ -557,6 +564,7 @@ def generate_quotes(
         inventory_config,
         volatility_config,
         sizing_config,
+        executable_capacity,
     )
 
     if has_invalid_quote_geometry(reference_price, half_spread_bps, effective_config):
@@ -678,9 +686,9 @@ def has_invalid_quantized_geometry(
     return False
 
 
-def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, inventory_config: InventoryConfig, reference_price: float) -> QuoteConfig:
-    """Use total balances for desired-book capacities, strategic ratios and skew."""
-    bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, reference_price)
+def apply_inventory_adjustment(config: QuoteConfig, inventory: InventoryState, inventory_config: InventoryConfig, reference_price: float, executable_capacity: ExecutableCapacity | None = None) -> QuoteConfig:
+    """Cap physical targets separately; total balances still drive ratios and skew."""
+    bid_capacity, ask_capacity = calculate_inventory_capacities(inventory, reference_price, executable_capacity)
 
     effective_bid_target, effective_ask_target = cap_target_notionals(config.bid_target_notional, config.ask_target_notional, bid_capacity, ask_capacity)
 

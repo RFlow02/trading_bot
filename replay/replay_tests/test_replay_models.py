@@ -323,6 +323,79 @@ def test_legacy_replay_frame_without_available_key_loads_none_without_inference(
     assert restored == original
 
 
+def test_executable_capacity_replay_roundtrip_and_legacy_compatibility():
+    from quote_engine.quote_files.inventory import ExecutableCapacity
+    frame = replace(build_valid_replay_frame(),
+        inventory_state=InventoryState("BTC/USDT", 10.0, 1000.0),
+        executable_capacity=ExecutableCapacity("BTC/USDT", 999.0, 10.0),
+    )
+    data = replay_frame_to_dict(frame)
+    assert data["executable_capacity"] == {"symbol": "BTC/USDT", "bid_notional": 999.0, "ask_base_quantity": 10.0}
+    assert replay_frame_from_dict(json.loads(json.dumps(data))) == frame
+    data.pop("executable_capacity")
+    legacy = replay_frame_from_dict(data)
+    assert legacy.executable_capacity is None
+    assert replay_frame_to_dict(legacy)["executable_capacity"] is None
+
+
+def test_replay_executable_capacity_rejects_impossible_snapshot():
+    from quote_engine.quote_files.inventory import ExecutableCapacity
+    frame = replace(build_valid_replay_frame(), inventory_state=InventoryState("BTC/USDT", 10.0, 1000.0))
+    for capacity in (object(), ExecutableCapacity("ETH/USDT", 1.0, 1.0), ExecutableCapacity("BTC/USDT", 1001.0, 10.0), ExecutableCapacity("BTC/USDT", 1.0, 11.0)):
+        with pytest.raises(ValueError):
+            replace(frame, executable_capacity=capacity)
+    with pytest.raises(ValueError):
+        replace(frame, inventory_state=None, executable_capacity=ExecutableCapacity("BTC/USDT", 1.0, 1.0))
+    for malformed in ([], "capacity", {"symbol": "BTC/USDT", "bid_notional": -1, "ask_base_quantity": 0}):
+        data = replay_frame_to_dict(frame)
+        data["executable_capacity"] = malformed
+        with pytest.raises(ValueError):
+            replay_frame_from_dict(data)
+
+
+def test_capture_and_reproduce_fee_aware_capacity_excludes_available_from_decision():
+    from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
+    from integration.integration_tests.test_quote_inventory_bridge import make_state, make_fee_schedule
+    state = build_valid_market_state()
+    config = replace(build_valid_replay_config(),
+        quote_config=replace(build_valid_replay_config().quote_config, num_levels=1, bid_target_notional=2000.0, ask_target_notional=0.0),
+        sizing_config=None, volatility_config=None,
+    )
+    total = InventoryState(state.symbol, 2.0, 1000.0)
+    capacity = build_quote_executable_capacity(make_state(), make_fee_schedule())
+    constraints = InstrumentConstraints(0.01, 0.0)
+    expected = generate_quotes(state, config.quote_config, constraints, total, config.inventory_config, executable_capacity=capacity)
+    assert expected.bids[0].notional == capacity.bid_notional
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "frames.jsonl"
+        capture = ReplayCapture(path)
+        for available in (total, InventoryState(state.symbol, 0.0, 0.0)):
+            observed = capture.capture(
+                config_id="config_001", constraints_id="constraints_001", market_state=state,
+                quote_config=config.quote_config, constraints=constraints, inventory_state=total,
+                available_inventory=available, executable_capacity=capacity,
+                inventory_config=config.inventory_config, volatility_config=None, sizing_config=None,
+            )
+            assert observed == expected
+        frames = load_replay_frames(path)
+    assert frames[0].available_inventory_state != frames[1].available_inventory_state
+    for frame in frames:
+        assert frame.inventory_state == total and frame.executable_capacity == capacity
+        for _ in range(2):
+            reproduced = generate_quotes(frame.market_state, config.quote_config, constraints,
+                inventory=frame.inventory_state, inventory_config=config.inventory_config,
+                executable_capacity=frame.executable_capacity,
+            )
+            assert reproduced == frame.observed_quote_decision == expected
+    legacy_data = replay_frame_to_dict(frames[0])
+    legacy_data.pop("executable_capacity")
+    legacy = replay_frame_from_dict(legacy_data)
+    assert generate_quotes(legacy.market_state, config.quote_config, constraints,
+        inventory=legacy.inventory_state, inventory_config=config.inventory_config,
+        executable_capacity=legacy.executable_capacity,
+    ) == generate_quotes(state, config.quote_config, constraints, total, config.inventory_config)
+
+
 def test_replay_frame_rejects_quote_symbol_mismatch():
     market_state = MarketState(
         symbol="BTC/USDT",

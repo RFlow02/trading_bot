@@ -250,6 +250,7 @@ def test_bridge_fails_if_decimal_cannot_cross_float_contract():
 
 
 def test_fully_reserved_active_order_remains_in_desired_book():
+    from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
     state = AccountingState(
         symbol="BTC/USDT",
         base_quantity=D("0"),
@@ -342,6 +343,7 @@ def test_fully_reserved_active_order_remains_in_desired_book():
         constraints=quote_constraints,
         inventory=total_inventory,
         inventory_config=inventory_config,
+        executable_capacity=build_quote_executable_capacity(state, fees),
     )
 
     execution_constraints = ExecutionConstraints(
@@ -371,6 +373,7 @@ def test_fully_reserved_active_order_remains_in_desired_book():
 
 
 def test_engine_placed_ask_remains_in_desired_book_while_it_reserves_base():
+    from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
     # ASK capacity is base * reference price (100) but the level is priced at 101,
     # so the engine never sizes an ask to the whole base. Use the order the engine
     # itself would place, then check that reserving it does not change the book.
@@ -400,6 +403,7 @@ def test_engine_placed_ask_remains_in_desired_book_while_it_reserves_base():
         decision = generate_quotes(
             market_state=market_state, config=quote_config, constraints=quote_constraints,
             inventory=total, inventory_config=inventory_config,
+            executable_capacity=build_quote_executable_capacity(state, make_fee_schedule()),
         )
         desired = normalize_quote_decision(decision, execution_constraints)
         return total, available, desired, diff_orders(desired, store.active_orders(state.symbol))
@@ -422,3 +426,67 @@ def test_engine_placed_ask_remains_in_desired_book_while_it_reserves_base():
     assert len(actions) == 1
     assert actions[0].action_type is ActionType.KEEP
     assert actions[0].actual_order == active_ask
+
+
+def test_executable_capacity_uses_total_capital_with_fee_aware_bid_only():
+    from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
+    from decimal import localcontext
+    state = make_state()
+    capacity = build_quote_executable_capacity(state, make_fee_schedule())
+    assert capacity.symbol == state.symbol
+    assert capacity.ask_base_quantity == 2.0
+    with localcontext() as context:
+        context.prec = 100
+        assert D(str(capacity.bid_notional)) * D("1.001") <= state.quote_quantity
+        assert capacity.bid_notional > 999.0
+    zero_fees = FeeSchedule(D("0"), D("0.5"))
+    for quote in ("1000", "0.1", "99.099"):
+        zero_state = make_state(quote=quote)
+        total, _ = build_quote_inventory_states(zero_state, OrderStore(), zero_fees)
+        assert build_quote_executable_capacity(zero_state, zero_fees).bid_notional == total.quote_quantity
+    assert build_quote_executable_capacity(make_state(base="0", quote="0"), zero_fees).bid_notional == 0.0
+    for fees in (make_fee_schedule(), zero_fees):
+        store = OrderStore()
+        store.add(make_order(side="BID", quantity=1.0))
+        store.add(make_order(side="ASK", quantity=1.0, client_order_id="ask"))
+        _, available = build_quote_inventory_states(state, store, fees)
+        reserved_capacity = build_quote_executable_capacity(state, fees)
+        assert reserved_capacity == (capacity if fees == make_fee_schedule() else build_quote_executable_capacity(state, zero_fees))
+        assert reserved_capacity.bid_notional > available.quote_quantity
+        assert reserved_capacity.ask_base_quantity > available.base_quantity
+
+
+def test_capacity_decimal_division_is_conservative_even_for_tiny_fee_and_low_precision():
+    from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
+    from common.quantities import add_quantities
+    from decimal import localcontext
+    state = make_state(base="0", quote="1000")
+    for fee in ("0.001", "1e-40", "2", "1e100"):
+        with localcontext() as context:
+            context.prec = 6
+            fees = FeeSchedule(D(fee), D("0"))
+            capacity = build_quote_executable_capacity(state, fees)
+        with localcontext() as context:
+            context.prec = 300
+            denominator = add_quantities(D(1), D(fee))
+            assert D(str(capacity.bid_notional)) * denominator <= state.quote_quantity
+        assert 0 <= capacity.bid_notional < 1000.0
+
+
+def test_conservative_capacity_conversion_has_no_epsilon_or_overflow():
+    from common.quantities import quantity_to_float_down
+    import math
+    for amount in (D("0"), D("0.1"), D("999.000999000999000999000999"), D("1e-1000"), D("1.000000000000000000000001")):
+        result = quantity_to_float_down(amount)
+        assert math.isfinite(result) and 0 <= D(str(result)) <= amount
+    assert quantity_to_float_down(D("0.1")) == 0.1
+    for amount in (D("-1"), D("NaN"), D("Infinity"), D("1e1000"), 1.0, None):
+        with pytest.raises(ValueError):
+            quantity_to_float_down(amount)
+
+
+def test_executable_capacity_rejects_invalid_boundary_inputs():
+    from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
+    for state, fees in ((None, make_fee_schedule()), (make_state(), None)):
+        with pytest.raises(ValueError):
+            build_quote_executable_capacity(state, fees)

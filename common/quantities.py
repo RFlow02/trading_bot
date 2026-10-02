@@ -1,6 +1,7 @@
 """Exact quantity arithmetic shared by the OMS and PaperExchange."""
 
 from decimal import Decimal, localcontext
+import math
 from common.numbers import is_finite_number
 
 
@@ -24,6 +25,22 @@ def quantity_to_float(quantity: Decimal) -> float:
     value = float(quantity)
     if not is_finite_number(value) or to_decimal(value) != quantity:
         raise ValueError("quantity cannot be represented exactly by the float contract")
+    return value
+
+
+def quantity_to_float_down(quantity: Decimal) -> float:
+    """Conservative capacity in the public Decimal(str(float)) quantity contract.
+
+    Round down by one representable float when the normal conversion overshoots;
+    underflow to zero is safe, overflow is rejected. No economic tolerance.
+    """
+    if not isinstance(quantity, Decimal) or not quantity.is_finite() or quantity < 0:
+        raise ValueError("capacity must be a finite nonnegative Decimal")
+    value = float(quantity)
+    if not is_finite_number(value):
+        raise ValueError("capacity cannot be represented by a finite float")
+    if to_decimal(value) > quantity:
+        value = math.nextafter(value, 0.0)
     return value
 
 

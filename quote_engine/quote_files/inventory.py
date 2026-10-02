@@ -37,6 +37,40 @@ class InventoryState:
 
 
 @dataclass(frozen=True)
+class ExecutableCapacity:
+    """Physical BID quote notional and ASK base quantity, separate from strategy."""
+
+    symbol: str
+    bid_notional: float
+    ask_base_quantity: float
+
+    def __post_init__(self) -> None:
+        if type(self.symbol) is not str or not self.symbol or self.symbol != self.symbol.strip():
+            raise ValueError("symbol must be a non-empty string without surrounding whitespace")
+        for name in ("bid_notional", "ask_base_quantity"):
+            value = getattr(self, name)
+            if not _is_finite_number(value) or value < 0:
+                raise ValueError(f"{name} must be a finite nonnegative number")
+
+
+def validate_executable_capacity(
+    capacity: ExecutableCapacity | None, inventory: InventoryState | None,
+) -> None:
+    if capacity is None:
+        return
+    if not isinstance(capacity, ExecutableCapacity):
+        raise ValueError("executable_capacity must be an ExecutableCapacity or None")
+    if not isinstance(inventory, InventoryState):
+        raise ValueError("executable_capacity requires total inventory")
+    if capacity.symbol != inventory.symbol:
+        raise ValueError("executable_capacity symbol must match total inventory symbol")
+    if capacity.bid_notional > inventory.quote_quantity:
+        raise ValueError("executable BID capacity cannot exceed total quote quantity")
+    if capacity.ask_base_quantity > inventory.base_quantity:
+        raise ValueError("executable ASK capacity cannot exceed total base quantity")
+
+
+@dataclass(frozen=True)
 class InventoryConfig:
     """Strategic skew and ratio limits; 0 <= min < target < max <= 1."""
 
@@ -174,15 +208,18 @@ def calculate_inventory_adjusted_k_from_state(
 
 
 def calculate_inventory_capacities(
-    inventory: InventoryState, reference_price: float
+    inventory: InventoryState, reference_price: float,
+    executable_capacity: ExecutableCapacity | None = None,
 ) -> tuple[float, float]:
     """Return physical BID/ASK capacities in quote currency, independent of ratio limits."""
     if not isinstance(inventory, InventoryState):
         raise ValueError("inventory must be an InventoryState")
     _validate_positive_number(reference_price, "reference_price")
+    validate_executable_capacity(executable_capacity, inventory)
 
-    bid_capacity = inventory.quote_quantity
-    ask_capacity = inventory.base_quantity * reference_price
+    bid_capacity = inventory.quote_quantity if executable_capacity is None else executable_capacity.bid_notional
+    ask_quantity = inventory.base_quantity if executable_capacity is None else executable_capacity.ask_base_quantity
+    ask_capacity = ask_quantity * reference_price
 
     return bid_capacity, ask_capacity
 

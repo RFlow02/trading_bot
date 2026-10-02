@@ -1,4 +1,5 @@
 import pytest
+from dataclasses import FrozenInstanceError
 
 from quote_engine.quote_files.inventory import (
     InventoryState,
@@ -21,6 +22,31 @@ def make_inventory_config() -> InventoryConfig:
         min_base_ratio=0.2,
         max_base_ratio=0.8,
     )
+
+
+def test_executable_capacity_validates_separate_physical_contract():
+    from quote_engine.quote_files.inventory import ExecutableCapacity, validate_executable_capacity
+    inventory = InventoryState("TESTUSDT", 2.0, 1000.0)
+    capacity = ExecutableCapacity("TESTUSDT", 999.0, 2.0)
+    validate_executable_capacity(capacity, inventory)
+    validate_executable_capacity(None, inventory)
+    with pytest.raises(FrozenInstanceError):
+        capacity.bid_notional = 1.0
+    for symbol, bid, ask in (("ETHUSDT", 999.0, 2.0), ("TESTUSDT", 1001.0, 2.0), ("TESTUSDT", 999.0, 3.0)):
+        with pytest.raises(ValueError):
+            validate_executable_capacity(ExecutableCapacity(symbol, bid, ask), inventory)
+    for total in (None, object()):
+        with pytest.raises(ValueError):
+            validate_executable_capacity(capacity, total)
+    with pytest.raises(ValueError):
+        validate_executable_capacity(object(), inventory)
+    for symbol in (None, True, "", " TESTUSDT", "TESTUSDT "):
+        with pytest.raises(ValueError):
+            ExecutableCapacity(symbol, 0.0, 0.0)
+    for invalid in (None, True, "1", -1, float("nan"), float("inf"), 10**400):
+        for bid, ask in ((invalid, 0.0), (0.0, invalid)):
+            with pytest.raises(ValueError):
+                ExecutableCapacity("TESTUSDT", bid, ask)
 
 
 # =========================

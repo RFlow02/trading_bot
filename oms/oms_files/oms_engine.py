@@ -56,7 +56,7 @@ def build_oms_plan(
     reject_cooldown_ms: int = REJECT_COOLDOWN_MS,
     capital_budget: PreTradeCapitalBudget | None = None,
 ) -> tuple[PlannedAction, ...]:
-    """Plan in diff order; an optional local budget gates only READY PLACE actions.
+    """Return diff order; fund READY PLACE actions nearest to touch on each side.
 
     now_ms=None disables reject cooldown. capital_budget=None preserves legacy
     funding behavior. The caller's immutable budget is never changed.
@@ -97,7 +97,6 @@ def build_oms_plan(
     )
 
     planned_actions = []
-    remaining_budget = capital_budget
 
     for action in actions:
         plan = plan_action(action)
@@ -112,27 +111,42 @@ def build_oms_plan(
                 reason="recent_reject_cooldown",
             )
 
-        if (
-            remaining_budget is not None
-            and action.action_type is ActionType.PLACE
-            and plan.status is PlanStatus.READY
-        ):
-            residual = consume_place_budget(remaining_budget, action.desired_order)
-            if residual is None:
-                plan = PlanResult(
-                    status=PlanStatus.WAIT,
-                    commands=(),
-                    reason="insufficient_available_balance",
-                )
-            else:
-                remaining_budget = residual
-
         planned_actions.append(
             PlannedAction(
                 action=action,
                 plan=plan,
             )
         )
+
+    if capital_budget is not None:
+        # Allocate independently of diff/matching order, then update original slots.
+        candidates = [
+            index for index, planned in enumerate(planned_actions)
+            if planned.action.action_type is ActionType.PLACE
+            and planned.plan.status is PlanStatus.READY
+        ]
+        candidates.sort(key=lambda index: (
+            planned_actions[index].action.desired_order.side,
+            -planned_actions[index].action.desired_order.price
+            if planned_actions[index].action.desired_order.side == "BID"
+            else planned_actions[index].action.desired_order.price,
+            index,
+        ))
+        remaining_budget = capital_budget
+        for index in candidates:
+            planned = planned_actions[index]
+            residual = consume_place_budget(remaining_budget, planned.action.desired_order)
+            if residual is None:
+                planned_actions[index] = PlannedAction(
+                    action=planned.action,
+                    plan=PlanResult(
+                        status=PlanStatus.WAIT,
+                        commands=(),
+                        reason="insufficient_available_balance",
+                    ),
+                )
+            else:
+                remaining_budget = residual
 
     return tuple(planned_actions)
 
