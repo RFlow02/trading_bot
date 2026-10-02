@@ -897,6 +897,40 @@ def test_capture_quote_evaluation_records_no_quote():
 
 
 
+def test_replay_capture_forwards_total_and_available_inventory_separately():
+    from unittest.mock import patch
+    from replay.replay_files import replay_capture as capture_module
+
+    state = build_valid_market_state()
+    config = build_valid_replay_config()
+    constraints = InstrumentConstraints(0.01, 0.0)
+    inventory = InventoryState(state.symbol, 10.0, 1000.0)
+    available = InventoryState(state.symbol, 0.5, 0.0)
+    capture = ReplayCapture("unused-frames.jsonl")
+    with patch.object(capture_module, "append_replay_frame") as record, patch.object(
+        capture_module, "generate_quotes", wraps=generate_quotes,
+    ) as quote:
+        decision = capture.capture(
+            config_id="config_001",
+            constraints_id="constraints_001",
+            market_state=state,
+            quote_config=config.quote_config,
+            constraints=constraints,
+            inventory_state=inventory,
+            available_inventory=available,
+            inventory_config=config.inventory_config,
+            volatility_config=None,
+            sizing_config=None,
+        )
+    assert quote.call_args.kwargs["inventory"] is inventory
+    assert quote.call_args.kwargs["available_inventory"] is available
+    assert decision.should_quote and decision.bids == () and decision.asks
+    record.assert_called_once()
+    frame = record.call_args.args[1]
+    assert frame.inventory_state is inventory
+    assert frame.observed_quote_decision is decision
+
+
 def test_replay_capture_increments_sequence_and_records_every_evaluation():
     market_state = build_valid_market_state()
     replay_config = build_valid_replay_config()
