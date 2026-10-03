@@ -2,8 +2,13 @@ from decimal import Decimal
 
 import pytest
 
-from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
-from integration.integration_files.paper_feedback_cycle import run_paper_feedback_cycle
+from accounting.accounting_files.accounting_models import (
+    AccountingState,
+    FeeSchedule,
+)
+from integration.integration_files.paper_feedback_cycle import (
+    run_paper_feedback_cycle,
+)
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
 from oms.oms_files.execution_response import ExecutionResponseType
@@ -23,12 +28,14 @@ from paper_execution.paper_files.oms_paper_adapter import (
     create_paper_exchange,
     route_prepared_command,
 )
+from paper_execution.paper_files.paper_exchange import PaperExchange
 from paper_execution.paper_files.paper_models import (
     AggressiveTradeEvent,
     BookLevelUpdate,
     PaperEventType,
 )
 from quote_engine.quote_files.quote_engine import InstrumentConstraints
+
 
 SYMBOL = "BTC/USDT"
 
@@ -47,7 +54,9 @@ def make_fee_schedule() -> FeeSchedule:
     )
 
 
-def make_accounting_state(quote: str = "1000") -> AccountingState:
+def make_accounting_state(
+    quote: str = "1000",
+) -> AccountingState:
     return AccountingState(
         symbol=SYMBOL,
         base_quantity=Decimal("0"),
@@ -97,13 +106,13 @@ def make_context():
 
 
 def route_bid_place(
-    paper_exchange,
-    order_store,
-    id_generator,
-    audit_trail,
-    local_time_guard,
+    paper_exchange: PaperExchange,
+    order_store: OrderStore,
+    id_generator: ClientOrderIdGenerator,
+    audit_trail: AuditTrail,
+    local_time_guard: LocalTimeGuard,
 ):
-    local_time_guard.accept(5000)
+    _ = local_time_guard.accept(5000)
 
     desired = DesiredOrderSet(
         symbol=SYMBOL,
@@ -130,7 +139,7 @@ def route_bid_place(
 
     prepared = cycle.prepared_commands[0]
 
-    route_prepared_command(
+    _ = route_prepared_command(
         prepared_command=prepared,
         exchange=paper_exchange,
         latency_config=LATENCY,
@@ -140,8 +149,8 @@ def route_bid_place(
 
 
 def schedule_bid_fill(
-    clock,
-    event_queue,
+    clock: SimulatedClock,
+    event_queue: EventQueue,
     quantity: float = 0.4,
 ):
     book_update = BookLevelUpdate(
@@ -152,7 +161,7 @@ def schedule_bid_fill(
         exchange_timestamp_ms=1010,
     )
 
-    event_queue.schedule(
+    _ = event_queue.schedule(
         scheduled_at_ms=1010,
         event_type=PaperEventType.BOOK_UPDATE,
         client_order_id=None,
@@ -169,7 +178,7 @@ def schedule_bid_fill(
         trade_id="feedback-fill-trade",
     )
 
-    event_queue.schedule(
+    _ = event_queue.schedule(
         scheduled_at_ms=1050,
         event_type=PaperEventType.MARKET_TRADE,
         client_order_id=None,
@@ -219,8 +228,11 @@ def test_feedback_cycle_with_no_responses_preserves_local_state():
     assert result.accounting_state == accounting_state
     assert result.processed_fill_ids == frozenset()
 
-    order = order_store.get_by_client_id(prepared.order.client_order_id)
+    order = order_store.get_by_client_id(
+        prepared.order.client_order_id,
+    )
 
+    assert order is not None
     assert order.status is OrderStatus.PENDING_NEW
     assert clock.now_ms() == 1030
     assert paper_exchange.failed is False
@@ -272,8 +284,11 @@ def test_feedback_cycle_applies_ack_to_oms_without_changing_accounting():
     assert apply_result.order.status is OrderStatus.OPEN
     assert apply_result.applied_fill is None
 
-    stored_order = order_store.get_by_client_id(prepared.order.client_order_id)
+    stored_order = order_store.get_by_client_id(
+        prepared.order.client_order_id,
+    )
 
+    assert stored_order is not None
     assert stored_order.status is OrderStatus.OPEN
     assert stored_order.exchange_order_id is not None
 
@@ -339,10 +354,15 @@ def test_feedback_cycle_applies_fill_once_then_late_ack_without_double_accountin
     assert fill_result.applied_fill is not None
     assert ack_result.applied_fill is None
 
-    assert result.processed_fill_ids == frozenset({fill_response.fill_id})
+    assert result.processed_fill_ids == frozenset(
+        {fill_response.fill_id}
+    )
 
-    order = order_store.get_by_client_id(prepared.order.client_order_id)
+    order = order_store.get_by_client_id(
+        prepared.order.client_order_id,
+    )
 
+    assert order is not None
     assert order.status is OrderStatus.PARTIAL
     assert order.filled_quantity == 0.4
     assert order.remaining_quantity == 0.6
@@ -368,7 +388,7 @@ def test_local_time_failure_happens_before_paper_advance():
         local_time_guard,
     ) = make_context()
 
-    route_bid_place(
+    _ = route_bid_place(
         paper_exchange,
         order_store,
         id_generator,
@@ -380,7 +400,7 @@ def test_local_time_failure_happens_before_paper_advance():
         ValueError,
         match="earlier than the last accepted",
     ):
-        run_paper_feedback_cycle(
+        _ = run_paper_feedback_cycle(
             paper_exchange=paper_exchange,
             target_exchange_ms=1070,
             local_processed_at_ms=4999,
@@ -408,7 +428,7 @@ def test_response_application_failure_invalidates_paper_run():
         local_time_guard,
     ) = make_context()
 
-    paper_exchange.submit_place(
+    _ = paper_exchange.submit_place(
         client_order_id="orphan-order",
         symbol=SYMBOL,
         side="BID",
@@ -422,7 +442,7 @@ def test_response_application_failure_invalidates_paper_run():
         ValueError,
         match="client_order_id does not exist in store",
     ):
-        run_paper_feedback_cycle(
+        _ = run_paper_feedback_cycle(
             paper_exchange=paper_exchange,
             target_exchange_ms=1070,
             local_processed_at_ms=5001,
@@ -439,7 +459,7 @@ def test_response_application_failure_invalidates_paper_run():
     assert paper_exchange.failed is True
 
     with pytest.raises(RuntimeError, match="run is invalid"):
-        paper_exchange.advance_to(1080)
+        _ = paper_exchange.advance_to(1080)
 
 
 def test_accounting_failure_after_fill_invalidates_paper_run():
@@ -471,7 +491,7 @@ def test_accounting_failure_after_fill_invalidates_paper_run():
         ValueError,
         match="insufficient quote balance",
     ):
-        run_paper_feedback_cycle(
+        _ = run_paper_feedback_cycle(
             paper_exchange=paper_exchange,
             target_exchange_ms=1050,
             local_processed_at_ms=5001,
@@ -480,12 +500,17 @@ def test_accounting_failure_after_fill_invalidates_paper_run():
             processed_fill_ids=frozenset(),
             audit_trail=audit_trail,
             decision_id="decision-1",
-            accounting_state=make_accounting_state(quote="1"),
+            accounting_state=make_accounting_state(
+                quote="1",
+            ),
             fee_schedule=make_fee_schedule(),
         )
 
-    order = order_store.get_by_client_id(prepared.order.client_order_id)
+    order = order_store.get_by_client_id(
+        prepared.order.client_order_id,
+    )
 
+    assert order is not None
     assert order.status is OrderStatus.PARTIAL
     assert order.filled_quantity == 0.4
 
@@ -493,4 +518,4 @@ def test_accounting_failure_after_fill_invalidates_paper_run():
     assert clock.now_ms() == 1050
 
     with pytest.raises(RuntimeError, match="run is invalid"):
-        paper_exchange.advance_to(1070)
+        _ = paper_exchange.advance_to(1070)
