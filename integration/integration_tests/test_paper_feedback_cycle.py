@@ -36,7 +36,6 @@ from paper_execution.paper_files.paper_models import (
 )
 from quote_engine.quote_files.quote_engine import InstrumentConstraints
 
-
 SYMBOL = "BTC/USDT"
 
 LATENCY = PaperLatencyConfig(
