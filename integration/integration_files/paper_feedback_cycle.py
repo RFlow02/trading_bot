@@ -34,6 +34,16 @@ def run_paper_feedback_cycle(
     accounting_state: AccountingState,
     fee_schedule: FeeSchedule,
 ) -> PaperFeedbackCycleResult:
+    """Advance Paper, then process responses sequentially in returned order.
+
+    Local time is validated before advance_to(); Paper advances before response
+    processing. This is not transactional: any post-advance processing error,
+    including OMS application or accounting, invalidates PaperExchange and
+    re-raises the original exception. Partial mutations to Paper, OrderStore,
+    AuditTrail and LocalTimeGuard are not rolled back; local immutable accounting
+    updates may never be returned. Discard the whole runtime context after such
+    a failure; do not resume with these collaborators.
+    """
     local_time_guard.accept(local_processed_at_ms)
 
     advance_result = paper_exchange.advance_to(target_exchange_ms)

@@ -518,3 +518,94 @@ def test_accounting_failure_after_fill_invalidates_paper_run():
 
     with pytest.raises(RuntimeError, match="run is invalid"):
         _ = paper_exchange.advance_to(1070)
+
+
+def test_later_accounting_failure_preserves_partial_feedback_and_invalidates_context():
+    (
+        clock,
+        event_queue,
+        paper_exchange,
+        order_store,
+        id_generator,
+        audit_trail,
+        local_time_guard,
+    ) = make_context()
+
+    prepared = route_bid_place(
+        paper_exchange,
+        order_store,
+        id_generator,
+        audit_trail,
+        local_time_guard,
+    )
+    schedule_bid_fill(clock, event_queue, quantity=0.4)
+    _ = event_queue.schedule(
+        scheduled_at_ms=1060,
+        event_type=PaperEventType.MARKET_TRADE,
+        client_order_id=None,
+        current_time_ms=clock.now_ms(),
+        trade=AggressiveTradeEvent(
+            symbol=SYMBOL,
+            taker_side="SELL",
+            price=100.0,
+            quantity=0.2,
+            exchange_timestamp_ms=1060,
+            trade_id="feedback-second-fill-trade",
+        ),
+    )
+
+    # The first fill costs 40.04; the second costs 20.02, exceeding the remainder.
+    accounting_state = make_accounting_state(quote="50")
+    initial_audit_count = len(audit_trail.entries())
+
+    with pytest.raises(ValueError, match="^insufficient quote balance for BID fill$"):
+        _ = run_paper_feedback_cycle(
+            paper_exchange=paper_exchange,
+            target_exchange_ms=1060,
+            local_processed_at_ms=5001,
+            local_time_guard=local_time_guard,
+            order_store=order_store,
+            processed_fill_ids=frozenset(),
+            audit_trail=audit_trail,
+            decision_id="decision-1",
+            accounting_state=accounting_state,
+            fee_schedule=make_fee_schedule(),
+        )
+
+    entries = audit_trail.entries()[initial_audit_count:]
+    assert len(entries) == 4
+    first_response = entries[0].execution_response
+    first_order_update = entries[1].order_state
+    later_response = entries[2].execution_response
+    later_order_update = entries[3].order_state
+    assert first_response is not None
+    assert first_order_update is not None
+    assert later_response is not None
+    assert later_order_update is not None
+    assert first_response.response_type is ExecutionResponseType.FILL_RECEIVED
+    assert later_response.response_type is ExecutionResponseType.FILL_RECEIVED
+    assert first_response.fill_quantity == 0.4
+    assert later_response.fill_quantity == 0.2
+    assert first_response.exchange_timestamp_ms == 1050
+    assert later_response.exchange_timestamp_ms == 1060
+    assert first_order_update.status is OrderStatus.PARTIAL
+    assert first_order_update.filled_quantity == 0.4
+    # Reaching the second OMS update means the first response completed accounting.
+    assert later_order_update.filled_quantity == 0.6
+    assert order_store.get_by_client_id(prepared.order.client_order_id) == later_order_update
+
+    paper_order = paper_exchange.get_order(prepared.order.client_order_id)
+    assert paper_order is not None
+    assert paper_order.filled_quantity == 0.6
+    assert clock.now_ms() == 1060
+    assert local_time_guard.last_local_ms == 5001
+    assert paper_exchange.failed is True
+    # Local immutable accounting replacements are not returned when the cycle raises.
+    assert accounting_state.base_quantity == Decimal("0")
+    assert accounting_state.quote_quantity == Decimal("50")
+
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        _ = paper_exchange.advance_to(1070)
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        _ = route_prepared_command(prepared, paper_exchange, LATENCY)
+    assert clock.now_ms() == 1060
