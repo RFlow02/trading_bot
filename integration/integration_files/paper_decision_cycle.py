@@ -62,7 +62,8 @@ def run_paper_decision_cycle(
     """Route one decision; the caller owns MarketState freshness/health validation.
 
     This function does not advance Paper time or consume execution responses.
-    A partial routing failure invalidates the Paper run; do not reuse the exchange.
+    Any routing failure invalidates the Paper run: OMS preparation has already
+    mutated the OrderStore. Discard both the exchange and the store; do not reuse them.
     """
     capital_snapshot = build_capital_cycle_snapshot(
         accounting_state,
@@ -98,8 +99,7 @@ def run_paper_decision_cycle(
                 latency_config=latency_config,
             )
         except Exception:
-            if routed_orders:
-                paper_exchange.invalidate_run()
+            paper_exchange.invalidate_run()
             raise
         routed_orders.append(routed_order)
     return PaperDecisionCycleResult(

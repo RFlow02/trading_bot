@@ -808,7 +808,7 @@ def test_symbol_mismatch_fails_before_paper_routing():
     assert clock.now_ms() == 1000
 
 
-def test_paper_routing_failure_propagates():
+def test_first_routing_failure_invalidates_paper_run():
     instrument_constraints = InstrumentConstraints(
         tick_size=0.01,
         minimum_order_notional=0.0,
@@ -870,9 +870,10 @@ def test_paper_routing_failure_propagates():
         )
 
     assert clock.now_ms() == 1000
-    assert paper_exchange.failed is False
-    paper_exchange.advance_to(1000)
-    assert paper_exchange.failed is False
+    assert paper_exchange.failed is True
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.advance_to(1000)
+    assert clock.now_ms() == 1000
 
 
 def test_equivalent_fresh_contexts_are_deterministic():
