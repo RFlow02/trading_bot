@@ -1,0 +1,82 @@
+from dataclasses import dataclass
+
+from accounting.accounting_files.accounting_engine import apply_execution_result
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from oms.oms_files.audit_trail import AuditTrail
+from oms.oms_files.execution_response import ExecutionResponse
+from oms.oms_files.execution_response_handler import (
+    ExecutionApplyResult,
+    apply_execution_response_with_audit,
+)
+from oms.oms_files.order_store import OrderStore
+from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard
+from paper_execution.paper_files.paper_exchange import AdvanceResult, PaperExchange
+
+
+@dataclass(frozen=True)
+class PaperFeedbackCycleResult:
+    advance_result: AdvanceResult
+    remapped_responses: tuple[ExecutionResponse, ...]
+    apply_results: tuple[ExecutionApplyResult, ...]
+    accounting_state: AccountingState
+    processed_fill_ids: frozenset[str]
+
+
+def run_paper_feedback_cycle(
+    paper_exchange: PaperExchange,
+    target_exchange_ms: int,
+    local_processed_at_ms: int,
+    local_time_guard: LocalTimeGuard,
+    order_store: OrderStore,
+    processed_fill_ids: frozenset[str],
+    audit_trail: AuditTrail,
+    decision_id: str,
+    accounting_state: AccountingState,
+    fee_schedule: FeeSchedule,
+) -> PaperFeedbackCycleResult:
+    local_time_guard.accept(local_processed_at_ms)
+
+    advance_result = paper_exchange.advance_to(target_exchange_ms)
+
+    current_accounting_state = accounting_state
+    current_processed_fill_ids = processed_fill_ids
+
+    remapped_responses = []
+    apply_results = []
+
+    try:
+        for response in advance_result.execution_responses:
+            remapped_response = local_time_guard.remap(
+                response,
+                local_processed_at_ms,
+            )
+
+            apply_result = apply_execution_response_with_audit(
+                response=remapped_response,
+                store=order_store,
+                processed_fill_ids=current_processed_fill_ids,
+                audit_trail=audit_trail,
+                decision_id=decision_id,
+            )
+
+            current_processed_fill_ids = apply_result.processed_fill_ids
+
+            current_accounting_state = apply_execution_result(
+                current_accounting_state,
+                apply_result,
+                fee_schedule,
+            )
+
+            remapped_responses.append(remapped_response)
+            apply_results.append(apply_result)
+    except Exception:
+        paper_exchange.invalidate_run()
+        raise
+
+    return PaperFeedbackCycleResult(
+        advance_result=advance_result,
+        remapped_responses=tuple(remapped_responses),
+        apply_results=tuple(apply_results),
+        accounting_state=current_accounting_state,
+        processed_fill_ids=current_processed_fill_ids,
+    )
