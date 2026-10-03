@@ -124,6 +124,10 @@ class PaperExchange:
     def failed(self) -> bool:
         return self._failed
 
+    def invalidate_run(self) -> None:
+        """Fail-stop this run after partial routing; preserve all existing state."""
+        self._failed = True
+
     def _check_on_grid(self, symbol: str, quantity: float, what: str) -> None:
         step = self._amount_steps.get(symbol)
 

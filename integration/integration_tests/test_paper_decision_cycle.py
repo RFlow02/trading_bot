@@ -870,6 +870,9 @@ def test_paper_routing_failure_propagates():
         )
 
     assert clock.now_ms() == 1000
+    assert paper_exchange.failed is False
+    paper_exchange.advance_to(1000)
+    assert paper_exchange.failed is False
 
 
 def test_equivalent_fresh_contexts_are_deterministic():
@@ -931,3 +934,113 @@ def test_equivalent_fresh_contexts_are_deterministic():
     assert first.oms_result.planned_actions == second.oms_result.planned_actions
     assert first.oms_result.prepared_commands == second.oms_result.prepared_commands
     assert first.routed_orders == second.routed_orders
+
+
+def test_second_routing_failure_invalidates_paper_run():
+    accounting_state = AccountingState(
+        symbol=SYMBOL,
+        base_quantity=Decimal("10"),
+        quote_quantity=Decimal("1000"),
+        average_cost=Decimal("100"),
+        realized_pnl=Decimal("0"),
+        fees_paid_quote=Decimal("0"),
+    )
+
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+
+    order_store = OrderStore()
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={
+            SYMBOL: execution_constraints,
+        },
+        execution_session_id="batch-preflight-test",
+    )
+
+    paper_exchange.submit_place(
+        client_order_id="batch-00000002",
+        symbol=SYMBOL,
+        side="BID",
+        price=101.0,
+        quantity=1.0,
+        arrival_latency_ms=0,
+        ack_latency_ms=0,
+    )
+
+    paper_exchange.advance_to(1000)
+
+    assert event_queue.peek_next() is None
+    existing_order = paper_exchange.get_order("batch-00000002")
+
+    with pytest.raises(
+        ValueError,
+        match="different immutable terms",
+    ):
+        run_paper_decision_cycle(
+            market_state=make_market_state(),
+            accounting_state=accounting_state,
+            order_store=order_store,
+            fee_schedule=make_fee_schedule(),
+            quote_config=make_quote_config(),
+            instrument_constraints=instrument_constraints,
+            execution_constraints=execution_constraints,
+            inventory_config=make_inventory_config(),
+            id_generator=ClientOrderIdGenerator("batch"),
+            audit_trail=AuditTrail(),
+            paper_exchange=paper_exchange,
+            latency_config=PaperLatencyConfig(
+                place_arrival_ms=40,
+                place_ack_ms=70,
+                cancel_arrival_ms=30,
+                cancel_effective_ms=60,
+            ),
+            decision_id="batch-preflight-1",
+            processed_at_ms=5000,
+        )
+
+    first_order = paper_exchange.get_order("batch-00000001")
+    assert first_order is not None
+    assert first_order.status is PaperOrderStatus.PENDING_ARRIVAL
+    assert paper_exchange.get_order("batch-00000002") == existing_order
+    pending_event = event_queue.peek_next()
+    assert pending_event is not None
+    assert pending_event.client_order_id == first_order.client_order_id
+    assert paper_exchange.failed is True
+    assert clock.now_ms() == 1000
+
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.advance_to(1070)
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.submit_place(
+            client_order_id="after-batch-failure",
+            symbol=SYMBOL,
+            side="BID",
+            price=99.0,
+            quantity=1.0,
+            arrival_latency_ms=40,
+            ack_latency_ms=70,
+        )
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.submit_cancel(
+            client_order_id=first_order.client_order_id,
+            arrival_latency_ms=30,
+            effective_latency_ms=60,
+        )
+
+    assert clock.now_ms() == 1000
+    assert event_queue.peek_next() == pending_event
+    assert paper_exchange.get_order("after-batch-failure") is None
+    assert paper_exchange.get_order(first_order.client_order_id) == first_order

@@ -59,6 +59,11 @@ def run_paper_decision_cycle(
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
 ) -> PaperDecisionCycleResult:
+    """Route one decision; the caller owns MarketState freshness/health validation.
+
+    This function does not advance Paper time or consume execution responses.
+    A partial routing failure invalidates the Paper run; do not reuse the exchange.
+    """
     capital_snapshot = build_capital_cycle_snapshot(
         accounting_state,
         order_store,
@@ -84,18 +89,23 @@ def run_paper_decision_cycle(
         processed_at_ms=processed_at_ms,
         capital_budget=capital_snapshot.pre_trade_capital_budget,
     )
-    routed_orders = tuple(
-        route_prepared_command(
-            prepared_command=prepared_command,
-            exchange=paper_exchange,
-            latency_config=latency_config,
-        )
-        for prepared_command in oms_result.prepared_commands
-    )
+    routed_orders: list[PaperOrder] = []
+    for prepared_command in oms_result.prepared_commands:
+        try:
+            routed_order = route_prepared_command(
+                prepared_command=prepared_command,
+                exchange=paper_exchange,
+                latency_config=latency_config,
+            )
+        except Exception:
+            if routed_orders:
+                paper_exchange.invalidate_run()
+            raise
+        routed_orders.append(routed_order)
     return PaperDecisionCycleResult(
         capital_snapshot=capital_snapshot,
         quote_decision=quote_decision,
         desired_orders=desired_orders,
         oms_result=oms_result,
-        routed_orders=routed_orders,
+        routed_orders=tuple(routed_orders),
     )
