@@ -1,0 +1,479 @@
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.paper_simulation_runner import (
+    PaperSimulationStep,
+    _schedule_step_market_events,
+    run_paper_simulation,
+)
+from market_data.market_files.market_state import MarketState
+from oms.oms_files.audit_trail import AuditTrail
+from oms.oms_files.command_preparer import ClientOrderIdGenerator
+from oms.oms_files.diff_engine import ActionType
+from oms.oms_files.execution_response import ExecutionResponseType
+from oms.oms_files.order_normalizer import ExecutionConstraints
+from oms.oms_files.order_store import OrderStore
+from paper_execution.paper_files.clock import SimulatedClock
+from paper_execution.paper_files.event_queue import EventQueue
+from paper_execution.paper_files.oms_paper_adapter import (
+    LocalTimeGuard,
+    PaperLatencyConfig,
+    create_paper_exchange,
+)
+from paper_execution.paper_files.paper_models import AggressiveTradeEvent
+from quote_engine.quote_files.inventory import InventoryConfig
+from quote_engine.quote_files.quote_engine import (
+    InstrumentConstraints,
+    QuoteConfig,
+)
+
+SYMBOL = "BTC/USDT"
+
+
+def make_market_state() -> MarketState:
+    return MarketState(
+        symbol=SYMBOL,
+        local_timestamp_ms=1000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=1000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=1000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=1000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=10.0,
+        ask_quantity=10.0,
+        bid_depth=1000.0,
+        ask_depth=1000.0,
+        buy_volume_5s=100.0,
+        sell_volume_5s=100.0,
+    )
+
+
+def make_accounting_state() -> AccountingState:
+    return AccountingState(
+        symbol=SYMBOL,
+        base_quantity=Decimal("0"),
+        quote_quantity=Decimal("1000"),
+        average_cost=None,
+        realized_pnl=Decimal("0"),
+        fees_paid_quote=Decimal("0"),
+    )
+
+
+def make_fee_schedule() -> FeeSchedule:
+    return FeeSchedule(
+        maker_rate=Decimal("0.001"),
+        taker_rate=Decimal("0.002"),
+    )
+
+
+def make_quote_config() -> QuoteConfig:
+    return QuoteConfig(
+        num_levels=1,
+        bid_k=1.0,
+        ask_k=1.0,
+        bid_step=0.5,
+        ask_step=0.5,
+        bid_target_notional=100.0,
+        ask_target_notional=100.0,
+        bid_size_decay=1.0,
+        ask_size_decay=1.0,
+        min_spread_bps=0.0,
+    )
+
+
+def make_inventory_config() -> InventoryConfig:
+    return InventoryConfig(
+        target_base_ratio=0.5,
+        k_skew_strength=0.2,
+        min_base_ratio=0.2,
+        max_base_ratio=0.8,
+    )
+
+
+def make_latency_config() -> PaperLatencyConfig:
+    return PaperLatencyConfig(
+        place_arrival_ms=40,
+        place_ack_ms=70,
+        cancel_arrival_ms=30,
+        cancel_effective_ms=60,
+    )
+
+
+def test_runner_executes_multiple_steps_and_carries_state_forward():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={
+            SYMBOL: execution_constraints,
+        },
+        execution_session_id="simulation-runner-test",
+    )
+
+    steps = (
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(),
+            decision_id="simulation-step-1",
+            decision_processed_at_ms=5000,
+            feedback_processed_at_ms=5001,
+            target_exchange_ms=1040,
+        ),
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(),
+            decision_id="simulation-step-2",
+            decision_processed_at_ms=5002,
+            feedback_processed_at_ms=5003,
+            target_exchange_ms=1070,
+        ),
+    )
+
+    result = run_paper_simulation(
+        steps=steps,
+        initial_accounting_state=make_accounting_state(),
+        initial_processed_fill_ids=frozenset(),
+        initial_exchange_ms=1000,
+        order_store=OrderStore(),
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=ClientOrderIdGenerator("simulation"),
+        audit_trail=AuditTrail(),
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=LocalTimeGuard(),
+    )
+
+    assert len(result.step_results) == 2
+
+    first_step = result.step_results[0]
+    second_step = result.step_results[1]
+
+    assert first_step.feedback_result.advance_result.final_time_ms == 1040
+
+    assert second_step.feedback_result.advance_result.final_time_ms == 1070
+
+    assert result.final_accounting_state == make_accounting_state()
+    assert result.final_processed_fill_ids == frozenset()
+
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is False
+
+
+def test_runner_schedules_trade_and_carries_fill_into_final_accounting():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={
+            SYMBOL: execution_constraints,
+        },
+        execution_session_id="simulation-fill-test",
+    )
+
+    steps = (
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(),
+            decision_id="simulation-fill-step-1",
+            decision_processed_at_ms=5000,
+            feedback_processed_at_ms=5001,
+            target_exchange_ms=1040,
+        ),
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(
+                AggressiveTradeEvent(
+                    symbol=SYMBOL,
+                    taker_side="SELL",
+                    price=99.95,
+                    quantity=0.4,
+                    exchange_timestamp_ms=1050,
+                    trade_id="simulation-fill-1",
+                ),
+            ),
+            decision_id="simulation-fill-step-2",
+            decision_processed_at_ms=5002,
+            feedback_processed_at_ms=5003,
+            target_exchange_ms=1070,
+        ),
+    )
+
+    result = run_paper_simulation(
+        steps=steps,
+        initial_accounting_state=make_accounting_state(),
+        initial_processed_fill_ids=frozenset(),
+        initial_exchange_ms=1000,
+        order_store=OrderStore(),
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=ClientOrderIdGenerator("simulation-fill"),
+        audit_trail=AuditTrail(),
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=LocalTimeGuard(),
+    )
+
+    assert len(result.step_results) == 2
+
+    second_step = result.step_results[1]
+
+    assert len(second_step.feedback_result.remapped_responses) == 2
+
+    fill_response = second_step.feedback_result.remapped_responses[0]
+    ack_response = second_step.feedback_result.remapped_responses[1]
+
+    assert fill_response.response_type is ExecutionResponseType.FILL_RECEIVED
+    assert fill_response.fill_quantity == 0.4
+    assert fill_response.fill_price == 99.96
+
+    assert ack_response.response_type is ExecutionResponseType.ORDER_ACCEPTED
+
+    assert result.final_accounting_state.base_quantity == Decimal("0.4")
+    assert result.final_accounting_state.quote_quantity == Decimal("959.976016")
+    assert result.final_accounting_state.fees_paid_quote == Decimal("0.039984")
+
+    assert len(result.final_processed_fill_ids) == 1
+
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is False
+
+
+def test_runner_uses_fill_state_to_change_next_decision():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    order_store = OrderStore()
+
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="simulation-reaction-test",
+    )
+
+    steps = (
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(),
+            decision_id="simulation-reaction-1",
+            decision_processed_at_ms=5000,
+            feedback_processed_at_ms=5001,
+            target_exchange_ms=1040,
+        ),
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(
+                AggressiveTradeEvent(
+                    symbol=SYMBOL,
+                    taker_side="SELL",
+                    price=99.95,
+                    quantity=0.4,
+                    exchange_timestamp_ms=1050,
+                    trade_id="simulation-reaction-fill-1",
+                ),
+            ),
+            decision_id="simulation-reaction-2",
+            decision_processed_at_ms=5002,
+            feedback_processed_at_ms=5003,
+            target_exchange_ms=1070,
+        ),
+        PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(),
+            decision_id="simulation-reaction-3",
+            decision_processed_at_ms=5004,
+            feedback_processed_at_ms=5005,
+            target_exchange_ms=1130,
+        ),
+    )
+
+    result = run_paper_simulation(
+        steps=steps,
+        initial_accounting_state=make_accounting_state(),
+        initial_processed_fill_ids=frozenset(),
+        initial_exchange_ms=1000,
+        order_store=order_store,
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=ClientOrderIdGenerator("simulation-reaction"),
+        audit_trail=AuditTrail(),
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=LocalTimeGuard(),
+    )
+
+    assert len(result.step_results) == 3
+
+    second_step = result.step_results[1]
+    third_step = result.step_results[2]
+
+    # Step 2 receives the fill.
+    assert (
+        second_step.feedback_result.accounting_state.base_quantity
+        == Decimal("0.4")
+    )
+
+    assert (
+        second_step.feedback_result.accounting_state.quote_quantity
+        == Decimal("959.976016")
+    )
+
+    # Updated inventory changes the next desired quote.
+    assert third_step.decision_result.quote_decision.bids[0].price == 99.95
+
+    assert len(third_step.decision_result.oms_result.planned_actions) == 1
+
+    assert (
+        third_step.decision_result.oms_result.planned_actions[0].action.action_type
+        is ActionType.REPLACE
+    )
+
+    # REPLACE is cancel-first.
+    assert len(third_step.decision_result.routed_orders) == 1
+
+    assert len(third_step.feedback_result.remapped_responses) == 1
+
+    cancel_response = third_step.feedback_result.remapped_responses[0]
+
+    assert cancel_response.response_type is ExecutionResponseType.CANCEL_CONFIRMED
+
+    # No new fill in step 3.
+    assert (
+        result.final_accounting_state
+        == second_step.feedback_result.accounting_state
+    )
+
+    assert len(result.final_processed_fill_ids) == 1
+
+    assert order_store.active_orders(SYMBOL) == ()
+
+    assert clock.now_ms() == 1130
+    assert paper_exchange.failed is False
+
+
+def test_invalid_step_does_not_partially_schedule_market_events():
+    event_queue = EventQueue()
+
+    step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(
+            AggressiveTradeEvent(
+                symbol=SYMBOL,
+                taker_side="SELL",
+                price=99.95,
+                quantity=0.4,
+                exchange_timestamp_ms=1050,
+                trade_id="valid-first-event",
+            ),
+            AggressiveTradeEvent(
+                symbol=SYMBOL,
+                taker_side="SELL",
+                price=99.95,
+                quantity=0.4,
+                exchange_timestamp_ms=1100,
+                trade_id="invalid-second-event",
+            ),
+        ),
+        decision_id="invalid-step",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="market event cannot occur after target_exchange_ms",
+    ):
+        _schedule_step_market_events(
+            event_queue=event_queue,
+            step=step,
+            current_exchange_ms=1000,
+        )
+
+    assert event_queue.peek_next() is None
+
+
+def test_unsupported_event_does_not_partially_schedule_market_events():
+    event_queue = EventQueue()
+    step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(
+            AggressiveTradeEvent(
+                symbol=SYMBOL,
+                taker_side="SELL",
+                price=99.95,
+                quantity=0.4,
+                exchange_timestamp_ms=1050,
+                trade_id="valid-before-unsupported-event",
+            ),
+            SimpleNamespace(symbol=SYMBOL, exchange_timestamp_ms=1060),
+        ),
+        decision_id="unsupported-event-step",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+
+    with pytest.raises(ValueError, match="unsupported Paper market event"):
+        _schedule_step_market_events(
+            event_queue=event_queue,
+            step=step,
+            current_exchange_ms=1000,
+        )
+
+    assert event_queue.peek_next() is None
