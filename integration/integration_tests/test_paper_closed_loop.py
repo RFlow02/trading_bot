@@ -1,4 +1,5 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 
@@ -7,7 +8,7 @@ from integration.integration_files.paper_closed_loop import (
     run_paper_closed_loop_step,
 )
 from market_data.market_files.market_state import MarketState
-from oms.oms_files.audit_trail import AuditTrail
+from oms.oms_files.audit_trail import AuditEventType, AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
 from oms.oms_files.diff_engine import ActionType
 from oms.oms_files.execution_response import ExecutionResponseType
@@ -469,3 +470,177 @@ def test_closed_loop_invalidates_paper_if_feedback_fails_after_decision():
         match="PaperExchange stopped after an error",
     ):
         paper_exchange.advance_to(1000)
+
+
+def test_delayed_ack_in_next_step_correlates_to_originating_decision():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="delayed-ack-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("delayed-ack")
+    local_time_guard = LocalTimeGuard()
+    accounting_state = make_accounting_state()
+    fee_schedule = make_fee_schedule()
+    quote_config = make_quote_config()
+    inventory_config = make_inventory_config()
+    latency_config = make_latency_config()
+
+    # Paper arrival is at 1040, but its ACK is not emitted until 1070.
+    first_result = run_paper_closed_loop_step(
+        market_state=make_market_state(),
+        accounting_state=accounting_state,
+        processed_fill_ids=frozenset(),
+        order_store=order_store,
+        fee_schedule=fee_schedule,
+        quote_config=quote_config,
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=inventory_config,
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        latency_config=latency_config,
+        local_time_guard=local_time_guard,
+        decision_id="delayed-ack-decision-1",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1040,
+    )
+    assert len(first_result.decision_result.routed_orders) == 1
+    assert first_result.feedback_result.remapped_responses == ()
+    pending_orders = order_store.active_orders(SYMBOL)
+    assert len(pending_orders) == 1
+    pending_order = pending_orders[0]
+    assert pending_order.status is OrderStatus.PENDING_NEW
+    assert clock.now_ms() == 1040
+    assert paper_exchange.failed is False
+    initial_audit_count = len(audit_trail.entries())
+
+    second_result = run_paper_closed_loop_step(
+        market_state=make_market_state(),
+        accounting_state=first_result.feedback_result.accounting_state,
+        processed_fill_ids=first_result.feedback_result.processed_fill_ids,
+        order_store=order_store,
+        fee_schedule=fee_schedule,
+        quote_config=quote_config,
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=inventory_config,
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        latency_config=latency_config,
+        local_time_guard=local_time_guard,
+        decision_id="delayed-ack-decision-2",
+        decision_processed_at_ms=5002,
+        feedback_processed_at_ms=5003,
+        target_exchange_ms=1070,
+    )
+    assert second_result.decision_result.oms_result.prepared_commands == ()
+    assert second_result.decision_result.routed_orders == ()
+    assert len(second_result.feedback_result.remapped_responses) == 1
+    ack = second_result.feedback_result.remapped_responses[0]
+    assert ack.response_type is ExecutionResponseType.ORDER_ACCEPTED
+    assert ack.client_order_id == pending_order.client_order_id
+    # ACKs have no exchange_timestamp_ms; raw processing uses the Paper clock.
+    assert ack.exchange_timestamp_ms is None
+    raw_ack = second_result.feedback_result.advance_result.execution_responses[0]
+    assert raw_ack.processed_at_ms == 1070
+    assert ack.processed_at_ms == 5003
+
+    # The second decision exists, but response and state-update audit retain origin.
+    new_entries = audit_trail.entries()[initial_audit_count:]
+    assert tuple(entry.event_type for entry in new_entries) == (
+        AuditEventType.ACTION_PLANNED,
+        AuditEventType.EXECUTION_RESPONSE_RECEIVED,
+        AuditEventType.ORDER_STATE_UPDATED,
+    )
+    assert new_entries[0].decision_id == "delayed-ack-decision-2"
+    response_entry, state_entry = new_entries[1:]
+    assert response_entry.decision_id == "delayed-ack-decision-1"
+    assert response_entry.execution_response == ack
+    assert state_entry.decision_id == "delayed-ack-decision-1"
+    assert response_entry.recorded_at_ms == state_entry.recorded_at_ms == 5003
+    assert audit_trail.resolve_response_decision_id(ack) == "delayed-ack-decision-1"
+
+    open_order = order_store.get_by_client_id(pending_order.client_order_id)
+    assert open_order is not None
+    assert open_order.status is OrderStatus.OPEN
+    assert state_entry.order_state == open_order
+    assert order_store.active_orders(SYMBOL) == (open_order,)
+    assert second_result.feedback_result.accounting_state == accounting_state
+    assert second_result.feedback_result.processed_fill_ids == frozenset()
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is False
+
+
+def test_feedback_interrupt_and_exit_invalidate_paper_after_decision():
+    for original_error in (KeyboardInterrupt("feedback interrupted"), SystemExit(2)):
+        instrument_constraints = InstrumentConstraints(
+            tick_size=0.01,
+            minimum_order_notional=0.0,
+        )
+        execution_constraints = ExecutionConstraints(
+            quote_constraints=instrument_constraints,
+            amount_step=0.1,
+            minimum_amount=0.1,
+        )
+        clock = SimulatedClock(start_time_ms=1000)
+        event_queue = EventQueue()
+        paper_exchange = create_paper_exchange(
+            clock=clock,
+            event_queue=event_queue,
+            execution_constraints={SYMBOL: execution_constraints},
+            execution_session_id="feedback-interrupt-test",
+        )
+        order_store = OrderStore()
+        with patch(
+            "integration.integration_files.paper_closed_loop.run_paper_feedback_cycle",
+            side_effect=original_error,
+        ) as feedback:
+            with pytest.raises(type(original_error)) as caught:
+                run_paper_closed_loop_step(
+                    market_state=make_market_state(),
+                    accounting_state=make_accounting_state(),
+                    processed_fill_ids=frozenset(),
+                    order_store=order_store,
+                    fee_schedule=make_fee_schedule(),
+                    quote_config=make_quote_config(),
+                    instrument_constraints=instrument_constraints,
+                    execution_constraints=execution_constraints,
+                    inventory_config=make_inventory_config(),
+                    id_generator=ClientOrderIdGenerator("feedback-interrupt"),
+                    audit_trail=AuditTrail(),
+                    paper_exchange=paper_exchange,
+                    latency_config=make_latency_config(),
+                    local_time_guard=LocalTimeGuard(),
+                    decision_id="feedback-interrupt-decision",
+                    decision_processed_at_ms=5000,
+                    feedback_processed_at_ms=5001,
+                    target_exchange_ms=1070,
+                )
+        feedback.assert_called_once()
+        assert caught.value is original_error
+        active_orders = order_store.active_orders(SYMBOL)
+        assert len(active_orders) == 1
+        assert active_orders[0].status is OrderStatus.PENDING_NEW
+        assert paper_exchange.get_order(active_orders[0].client_order_id) is not None
+        assert paper_exchange.failed is True
+        assert clock.now_ms() == 1000
+        with pytest.raises(RuntimeError, match="run is invalid"):
+            paper_exchange.advance_to(1070)

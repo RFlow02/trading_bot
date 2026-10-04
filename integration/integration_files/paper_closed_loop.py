@@ -56,11 +56,13 @@ def run_paper_closed_loop_step(
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
 ) -> PaperClosedLoopStepResult:
-    """Run a decision and its feedback using shared runtime state.
+    """Run one execution/accounting closed-loop step using shared runtime state.
 
     Decision and feedback timestamps share the local clock domain; Paper time
     is separate. Feed returned accounting state and fill IDs into the next step.
     Any feedback failure invalidates Paper without rollback: discard the runtime.
+    Market book/trade events remain caller-supplied; a simulation/event runner
+    belongs to a future orchestration layer.
     """
     if feedback_processed_at_ms < decision_processed_at_ms:
         raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
@@ -97,7 +99,8 @@ def run_paper_closed_loop_step(
             accounting_state=accounting_state,
             fee_schedule=fee_schedule,
         )
-    except:
+    except BaseException:
+        # Interrupts and exits must also invalidate a runtime with decision effects.
         paper_exchange.invalidate_run()
         raise
 
