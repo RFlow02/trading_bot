@@ -1,0 +1,107 @@
+from dataclasses import dataclass
+
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.paper_decision_cycle import (
+    PaperDecisionCycleResult,
+    run_paper_decision_cycle,
+)
+from integration.integration_files.paper_feedback_cycle import (
+    PaperFeedbackCycleResult,
+    run_paper_feedback_cycle,
+)
+from market_data.market_files.market_state import MarketState
+from oms.oms_files.audit_trail import AuditTrail
+from oms.oms_files.command_preparer import ClientOrderIdGenerator
+from oms.oms_files.order_normalizer import ExecutionConstraints
+from oms.oms_files.order_store import OrderStore
+from paper_execution.paper_files.oms_paper_adapter import (
+    LocalTimeGuard,
+    PaperLatencyConfig,
+)
+from paper_execution.paper_files.paper_exchange import PaperExchange
+from quote_engine.quote_files.inventory import InventoryConfig
+from quote_engine.quote_files.quote_engine import (
+    InstrumentConstraints,
+    QuoteConfig,
+)
+from quote_engine.quote_files.sizing import SizingConfig
+from quote_engine.quote_files.volatility import VolatilityConfig
+
+
+@dataclass(frozen=True)
+class PaperClosedLoopStepResult:
+    decision_result: PaperDecisionCycleResult
+    feedback_result: PaperFeedbackCycleResult
+
+
+def run_paper_closed_loop_step(
+    market_state: MarketState,
+    accounting_state: AccountingState,
+    processed_fill_ids: frozenset[str],
+    order_store: OrderStore,
+    fee_schedule: FeeSchedule,
+    quote_config: QuoteConfig,
+    instrument_constraints: InstrumentConstraints,
+    execution_constraints: ExecutionConstraints,
+    inventory_config: InventoryConfig,
+    id_generator: ClientOrderIdGenerator,
+    audit_trail: AuditTrail,
+    paper_exchange: PaperExchange,
+    latency_config: PaperLatencyConfig,
+    local_time_guard: LocalTimeGuard,
+    decision_id: str,
+    decision_processed_at_ms: int,
+    feedback_processed_at_ms: int,
+    target_exchange_ms: int,
+    volatility_config: VolatilityConfig | None = None,
+    sizing_config: SizingConfig | None = None,
+) -> PaperClosedLoopStepResult:
+    """Run a decision and its feedback using shared runtime state.
+
+    Decision and feedback timestamps share the local clock domain; Paper time
+    is separate. Feed returned accounting state and fill IDs into the next step.
+    Any feedback failure invalidates Paper without rollback: discard the runtime.
+    """
+    if feedback_processed_at_ms < decision_processed_at_ms:
+        raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
+
+    local_time_guard.accept(decision_processed_at_ms)
+    decision_result = run_paper_decision_cycle(
+        market_state=market_state,
+        accounting_state=accounting_state,
+        order_store=order_store,
+        fee_schedule=fee_schedule,
+        quote_config=quote_config,
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=inventory_config,
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        latency_config=latency_config,
+        decision_id=decision_id,
+        processed_at_ms=decision_processed_at_ms,
+        volatility_config=volatility_config,
+        sizing_config=sizing_config,
+    )
+
+    try:
+        feedback_result = run_paper_feedback_cycle(
+            paper_exchange=paper_exchange,
+            target_exchange_ms=target_exchange_ms,
+            local_processed_at_ms=feedback_processed_at_ms,
+            local_time_guard=local_time_guard,
+            order_store=order_store,
+            processed_fill_ids=processed_fill_ids,
+            audit_trail=audit_trail,
+            accounting_state=accounting_state,
+            fee_schedule=fee_schedule,
+        )
+    except:
+        paper_exchange.invalidate_run()
+        raise
+
+    return PaperClosedLoopStepResult(
+        decision_result=decision_result,
+        feedback_result=feedback_result,
+    )
