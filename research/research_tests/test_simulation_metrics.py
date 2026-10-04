@@ -1,20 +1,25 @@
 import math
 from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal, localcontext
+from unittest.mock import patch
 
 import pytest
 
 from research.research_files.simulation_metrics import (
+    HorizonCoverageSummary,
     adverse_selection_profile,
     inventory_exposure_samples,
     market_spread_samples,
     markout_profile,
+    markout_coverage_profile,
     markout_samples_by_horizon,
     post_fill_move_profile,
+    post_fill_move_coverage_profile,
     post_fill_move_samples_by_horizon,
     strategy_spread_samples,
     summarize_distribution,
     summarize_inventory,
+    summarize_horizon_coverage,
     summarize_order_fills,
 )
 from research.research_files.simulation_observations import (
@@ -934,3 +939,128 @@ def test_order_fill_summary_uses_exact_decimal_sums_and_detects_tiny_overfill():
         summarize_order_fills(
             replace(observations, fills=observations.fills + (tiny_extra_fill,))
         )
+
+
+def test_markout_and_post_fill_coverage_are_full_for_both_sides():
+    steps = tuple(
+        replace(
+            make_step(sequence, 99.95, 100.05, 99.95, 100.05),
+            ticker_timestamp_ms=ticker_ms,
+            target_exchange_ms=target_ms,
+        )
+        for sequence, (ticker_ms, target_ms) in enumerate(
+            ((1000, 1150), (1150, 1550), (1550, 1550)), start=1
+        )
+    )
+    bid_fill = SimulationFillObservation(
+        sequence=1, fill_id="bid-fill", client_order_id="bid-order", symbol="BTC/USDT",
+        side="BID", fill_price=100.0, fill_quantity=0.4,
+        exchange_timestamp_ms=1050, processed_at_ms=5101,
+    )
+    ask_fill = replace(bid_fill, fill_id="ask-fill", client_order_id="ask-order", side="ASK")
+    observations = SimulationObservations(steps=steps, fills=(bid_fill, ask_fill), placed_orders=())
+    profiles = (
+        markout_coverage_profile(observations, horizons_ms=(100, 500), max_lag_ms=50),
+        post_fill_move_coverage_profile(
+            observations, horizons_ms=(100, 500), max_lag_ms=50, max_entry_age_ms=100
+        ),
+    )
+    for profile in profiles:
+        assert set(profile) == {"BID", "ASK"}
+        for side in ("BID", "ASK"):
+            for horizon_ms in (100, 500):
+                assert profile[side][horizon_ms] == HorizonCoverageSummary(1, 1, 1.0)
+
+
+def test_coverage_varies_by_horizon_side_and_available_post_fill_entry_mid():
+    steps = tuple(
+        replace(
+            make_step(sequence, 99.95, 100.05, 99.95, 100.05),
+            ticker_timestamp_ms=ticker_ms,
+            target_exchange_ms=target_ms,
+        )
+        for sequence, (ticker_ms, target_ms) in enumerate(
+            ((1000, 1150), (1150, 1550), (1550, 2250), (2250, 2250)), start=1
+        )
+    )
+    first_bid = SimulationFillObservation(
+        sequence=1, fill_id="bid-1", client_order_id="bid-order", symbol="BTC/USDT",
+        side="BID", fill_price=100.0, fill_quantity=0.4,
+        exchange_timestamp_ms=1050, processed_at_ms=5101,
+    )
+    late_bid = replace(
+        first_bid, sequence=3, fill_id="bid-2",
+        exchange_timestamp_ms=2100, processed_at_ms=5103,
+    )
+    ask_fill = replace(
+        first_bid, sequence=2, fill_id="ask-1", client_order_id="ask-order", side="ASK",
+        exchange_timestamp_ms=1450, processed_at_ms=5102,
+    )
+    observations = SimulationObservations(
+        steps=steps, fills=(first_bid, ask_fill, late_bid), placed_orders=()
+    )
+    markouts = markout_coverage_profile(
+        observations, horizons_ms=(100, 500, 1000), max_lag_ms=50
+    )
+    post_fill = post_fill_move_coverage_profile(
+        observations, horizons_ms=(100, 500, 1000), max_lag_ms=50, max_entry_age_ms=400
+    )
+    assert markouts["BID"][100] == HorizonCoverageSummary(2, 2, 1.0)
+    assert post_fill["BID"][100] == HorizonCoverageSummary(2, 1, 0.5)
+    for profile in (markouts, post_fill):
+        assert profile["BID"][500] == HorizonCoverageSummary(2, 1, 0.5)
+        assert profile["BID"][1000] == HorizonCoverageSummary(2, 0, 0.0)
+        assert profile["ASK"][100] == HorizonCoverageSummary(1, 1, 1.0)
+        assert profile["ASK"][500] == HorizonCoverageSummary(1, 0, 0.0)
+        assert profile["ASK"][1000] == HorizonCoverageSummary(1, 0, 0.0)
+
+
+def test_zero_eligible_fill_coverage_is_none_and_summary_is_immutable():
+    observations = SimulationObservations(steps=(), fills=(), placed_orders=())
+    for build_profile in (markout_coverage_profile, post_fill_move_coverage_profile):
+        profile = build_profile(observations, horizons_ms=(100, 500))
+        for side in ("BID", "ASK"):
+            for horizon_ms in (100, 500):
+                summary = profile[side][horizon_ms]
+                assert summary == HorizonCoverageSummary(0, 0, None)
+                with pytest.raises(FrozenInstanceError):
+                    summary.sampled_fills = 1
+
+
+def test_horizon_coverage_reuses_existing_samples_without_midpoint_matching():
+    steps = (
+        replace(
+            make_step(1, 99.95, 100.05, 99.95, 100.05),
+            ticker_timestamp_ms=1000, target_exchange_ms=1150,
+        ),
+        replace(
+            make_step(2, 99.95, 100.05, 99.95, 100.05),
+            ticker_timestamp_ms=1150, target_exchange_ms=1150,
+        ),
+    )
+    bid_fill = SimulationFillObservation(
+        sequence=1, fill_id="bid-fill", client_order_id="bid-order", symbol="BTC/USDT",
+        side="BID", fill_price=100.0, fill_quantity=0.4,
+        exchange_timestamp_ms=1050, processed_at_ms=5101,
+    )
+    observations = SimulationObservations(steps=steps, fills=(bid_fill,), placed_orders=())
+    existing_samples = (
+        markout_samples_by_horizon(observations, horizons_ms=(100,), max_lag_ms=0),
+        post_fill_move_samples_by_horizon(
+            observations, horizons_ms=(100,), max_lag_ms=0, max_entry_age_ms=100
+        ),
+    )
+    with patch(
+        "research.research_files.simulation_metrics.markout_samples_by_horizon",
+        side_effect=AssertionError("matching must not be recomputed"),
+    ):
+        with patch(
+            "research.research_files.simulation_metrics.post_fill_move_samples_by_horizon",
+            side_effect=AssertionError("matching must not be recomputed"),
+        ):
+            for samples in existing_samples:
+                coverage = summarize_horizon_coverage(observations, samples)
+                assert coverage["BID"][100] == HorizonCoverageSummary(1, 1, 1.0)
+                assert coverage["ASK"][100] == HorizonCoverageSummary(0, 0, None)
+    with pytest.raises(ValueError, match="sampled fills cannot exceed eligible fills"):
+        summarize_horizon_coverage(observations, {"BID": {100: (0.0, 0.0)}})

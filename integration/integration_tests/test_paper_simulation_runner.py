@@ -1364,3 +1364,162 @@ def test_defensive_step_validation_failure_after_execution_is_fail_stop():
     assert local_time_guard.last_local_ms == 5001
     with pytest.raises(RuntimeError, match="run is invalid"):
         paper_exchange.advance_to(1140)
+
+
+def test_runner_accepts_ticker_snapshots_in_the_step_paper_clock_domain():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01, minimum_order_notional=0.0
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints, amount_step=0.1, minimum_amount=0.1
+    )
+    for initial_ticker_ms in (0, 999, 1000):
+        clock = SimulatedClock(start_time_ms=1000)
+        event_queue = EventQueue()
+        paper_exchange = create_paper_exchange(
+            clock=clock,
+            event_queue=event_queue,
+            execution_constraints={SYMBOL: execution_constraints},
+            execution_session_id="same-exchange-clock-test",
+        )
+        first_step = PaperSimulationStep(
+            market_state=replace(make_market_state(), ticker_timestamp_ms=initial_ticker_ms),
+            market_events=(),
+            decision_id="same-clock-first",
+            decision_processed_at_ms=10,
+            feedback_processed_at_ms=11,
+            target_exchange_ms=1040,
+        )
+        second_step = replace(
+            first_step,
+            market_state=replace(make_market_state(), ticker_timestamp_ms=1040),
+            decision_id="same-clock-second",
+            decision_processed_at_ms=12,
+            feedback_processed_at_ms=13,
+            target_exchange_ms=1070,
+        )
+        local_time_guard = LocalTimeGuard()
+        result = run_paper_simulation(
+            steps=(first_step, second_step),
+            initial_accounting_state=make_accounting_state(),
+            initial_processed_fill_ids=frozenset(),
+            initial_exchange_ms=1000,
+            order_store=OrderStore(),
+            fee_schedule=make_fee_schedule(),
+            quote_config=make_quote_config(),
+            instrument_constraints=instrument_constraints,
+            execution_constraints=execution_constraints,
+            inventory_config=make_inventory_config(),
+            id_generator=ClientOrderIdGenerator("same-clock"),
+            audit_trail=AuditTrail(),
+            paper_exchange=paper_exchange,
+            event_queue=event_queue,
+            latency_config=make_latency_config(),
+            local_time_guard=local_time_guard,
+        )
+        assert len(result.step_results) == 2
+        assert clock.now_ms() == 1070
+        assert local_time_guard.last_local_ms == 13
+        assert paper_exchange.failed is False
+
+
+def test_runner_rejects_invalid_or_foreign_ticker_times_before_any_batch_mutation():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01, minimum_order_notional=0.0
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints, amount_step=0.1, minimum_amount=0.1
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="foreign-ticker-clock-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("foreign-ticker-clock")
+    local_time_guard = LocalTimeGuard()
+    accounting_state = make_accounting_state()
+    first_step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(
+            AggressiveTradeEvent(
+                symbol=SYMBOL, taker_side="SELL", price=99.95, quantity=0.4,
+                exchange_timestamp_ms=1050, trade_id="first-step-would-fill",
+            ),
+        ),
+        decision_id="foreign-clock-first",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+    second_step = replace(
+        first_step,
+        market_events=(),
+        decision_id="foreign-clock-second",
+        decision_processed_at_ms=5002,
+        feedback_processed_at_ms=5003,
+        target_exchange_ms=1140,
+    )
+    run_kwargs = dict(
+        initial_accounting_state=accounting_state,
+        initial_processed_fill_ids=frozenset(),
+        initial_exchange_ms=1000,
+        order_store=order_store,
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=local_time_guard,
+    )
+    for bad_step_index, expected_exchange_ms in ((0, 1000), (1, 1070)):
+        for bad_ticker_ms in (
+            -1, True, 1000.0, "1000", None, 1_700_000_000_000, expected_exchange_ms + 1
+        ):
+            steps = [first_step, second_step]
+            steps[bad_step_index] = replace(
+                steps[bad_step_index],
+                market_state=replace(make_market_state(), ticker_timestamp_ms=bad_ticker_ms),
+            )
+            with patch.object(event_queue, "schedule", wraps=event_queue.schedule) as schedule:
+                with patch(
+                    "integration.integration_files.paper_simulation_runner.run_paper_closed_loop_step",
+                    wraps=run_paper_closed_loop_step,
+                ) as closed_loop:
+                    with pytest.raises(ValueError) as caught:
+                        run_paper_simulation(steps=tuple(steps), **run_kwargs)
+            if type(bad_ticker_ms) is not int or bad_ticker_ms < 0:
+                assert str(caught.value) == (
+                    "market_state.ticker_timestamp_ms must be a non-negative built-in integer"
+                )
+            else:
+                assert str(caught.value) == (
+                    "market_state.ticker_timestamp_ms cannot be after current exchange time"
+                )
+            schedule.assert_not_called()
+            closed_loop.assert_not_called()
+            assert clock.now_ms() == 1000
+            assert paper_exchange.failed is False
+            assert event_queue.peek_next() is None
+            assert paper_exchange.get_order("foreign-ticker-clock-00000001") is None
+            assert order_store.active_orders(SYMBOL) == ()
+            assert audit_trail.entries() == ()
+            assert id_generator.next_sequence == 1
+            assert local_time_guard.last_local_ms is None
+            assert accounting_state == make_accounting_state()
+
+    # The valid first step would mutate both order state and accounting if executed.
+    result = run_paper_simulation(steps=(first_step,), **run_kwargs)
+    assert result.final_accounting_state.base_quantity == Decimal("0.4")
+    assert order_store.active_orders(SYMBOL)
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is False

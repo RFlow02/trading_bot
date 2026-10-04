@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from decimal import Decimal, localcontext
 
 from common.numbers import is_finite_number
-from common.quantities import to_decimal
+from common.quantities import add_quantities, to_decimal
 
 from pair_selection.selector_files.pair_metrics_updated import (
     markout_bps,
@@ -47,6 +47,8 @@ class AdverseSelectionSummary:
 
 @dataclass(frozen=True)
 class InventoryExposureSample:
+    """Research proxy using post-feedback balances and the decision snapshot mark."""
+
     sequence: int
     symbol: str
     base_quantity: Decimal
@@ -59,6 +61,8 @@ class InventoryExposureSample:
 
 @dataclass(frozen=True)
 class InventorySummary:
+    """Step-weighted inventory proxy; irregular durations do not receive time weights."""
+
     samples: tuple[InventoryExposureSample, ...]
     base_inventory_distribution: DistributionSummary
     inventory_fraction_distribution: DistributionSummary
@@ -68,22 +72,21 @@ class InventorySummary:
     final_inventory_state: SimulationStepObservation | None
 
 
-def _add_decimal_values(left: Decimal, right: Decimal) -> Decimal:
-    """Add validated Decimal values without rounding aligned operands."""
-    with localcontext() as context:
-        context.prec = max(
-            context.prec,
-            max(left.adjusted(), right.adjusted())
-            - min(left.as_tuple().exponent, right.as_tuple().exponent) + 2,
-        )
-        return left + right
+@dataclass(frozen=True)
+class HorizonCoverageSummary:
+    eligible_fills: int
+    sampled_fills: int
+    coverage_ratio: float | None
 
 
 def inventory_exposure_samples(
     observations: SimulationObservations,
 ) -> tuple[InventoryExposureSample, ...]:
-    """Mark post-feedback balances at each step's market midpoint for one symbol.
+    """Research proxy: mark post-feedback balances at the decision snapshot midpoint.
 
+    Balances are end-of-step accounting values, while the midpoint belongs to
+    the market snapshot used for that step's decision. This is not a true
+    end-of-step market mark. Analytics cover one symbol without freshness policy.
     Monetary arithmetic uses Decimal without rounding products or equity sums.
     Fractions use the caller's Decimal precision; zero equity gives None.
     Fees and realized P&L already affect the balances and are not applied again.
@@ -137,7 +140,7 @@ def inventory_exposure_samples(
                 + len(midpoint.as_tuple().digits),
             )
             inventory_value = step.base_quantity * midpoint
-            equity = _add_decimal_values(step.quote_quantity, inventory_value)
+            equity = add_quantities(step.quote_quantity, inventory_value)
             context.prec = fraction_precision
             fraction = inventory_value / equity if equity > 0 else None
 
@@ -182,8 +185,11 @@ def _summarize_decimal_distribution(
 def summarize_inventory(
     observations: SimulationObservations,
 ) -> InventorySummary:
-    """Summarize equally weighted steps; fraction aggregates omit only zero equity.
+    """Summarize equally weighted proxy marks; omit only zero-equity fractions.
 
+    Distributions are step-weighted, not time-weighted, even for irregular step
+    durations. The mark pairs post-feedback balances with the decision midpoint,
+    rather than a true end-of-step market snapshot.
     Existing float distribution helpers supply the percentiles. Decimal samples,
     maxima and mean fraction are retained; the final state is the last immutable
     step observation. Empty input has empty distributions and no final state.
@@ -196,7 +202,7 @@ def summarize_inventory(
     )
     total_fraction = Decimal("0")
     for fraction in fractions:
-        total_fraction = _add_decimal_values(total_fraction, fraction)
+        total_fraction = add_quantities(total_fraction, fraction)
     with localcontext():
         mean_fraction = total_fraction / Decimal(len(fractions)) if fractions else None
     return InventorySummary(
@@ -277,6 +283,36 @@ def strategy_spread_samples(
     return tuple(samples)
 
 
+def summarize_horizon_coverage(
+    observations: SimulationObservations,
+    samples: dict[str, dict[int, tuple[float, ...]]],
+) -> dict[str, dict[int, HorizonCoverageSummary]]:
+    """Count existing samples against all applied fills for each side and horizon.
+
+    Missing future mids or entry mids still contribute to the denominator.
+    No midpoint matching or clock conversion is performed here.
+    """
+    eligible_by_side = {"BID": 0, "ASK": 0}
+    for fill in observations.fills:
+        eligible_by_side[fill.side] += 1
+
+    coverage = {}
+    for side, side_samples in samples.items():
+        eligible_fills = eligible_by_side[side]
+        side_coverage = {}
+        for horizon_ms, values in side_samples.items():
+            sampled_fills = len(values)
+            if sampled_fills > eligible_fills:
+                raise ValueError("sampled fills cannot exceed eligible fills")
+            side_coverage[horizon_ms] = HorizonCoverageSummary(
+                eligible_fills=eligible_fills,
+                sampled_fills=sampled_fills,
+                coverage_ratio=sampled_fills / eligible_fills if eligible_fills else None,
+            )
+        coverage[side] = side_coverage
+    return coverage
+
+
 def markout_samples_by_horizon(
     observations: SimulationObservations,
     horizons_ms: tuple[int, ...] = (100, 500, 1000, 5000),
@@ -350,6 +386,21 @@ def markout_profile(
     )
 
     return summarize_markouts_by_horizon(samples)
+
+
+def markout_coverage_profile(
+    observations: SimulationObservations,
+    horizons_ms: tuple[int, ...] = (100, 500, 1000, 5000),
+    max_lag_ms: int = 250,
+) -> dict[str, dict[int, HorizonCoverageSummary]]:
+    """Expose total-markout coverage without changing the existing matching rule."""
+    samples = markout_samples_by_horizon(
+        observations=observations,
+        horizons_ms=horizons_ms,
+        max_lag_ms=max_lag_ms,
+    )
+    return summarize_horizon_coverage(observations, samples)
+
 
 def _entry_mid_for_fill(
     observations: SimulationObservations,
@@ -457,6 +508,26 @@ def post_fill_move_profile(
 
     return summarize_markouts_by_horizon(samples)
 
+
+def post_fill_move_coverage_profile(
+    observations: SimulationObservations,
+    horizons_ms: tuple[int, ...] = (100, 500, 1000, 5000),
+    max_lag_ms: int = 250,
+    max_entry_age_ms: int = 250,
+) -> dict[str, dict[int, HorizonCoverageSummary]]:
+    """Coverage shared by post-fill movement and adverse-selection samples.
+
+    All applied fills remain eligible, including those missing a valid entry mid.
+    """
+    samples = post_fill_move_samples_by_horizon(
+        observations=observations,
+        horizons_ms=horizons_ms,
+        max_lag_ms=max_lag_ms,
+        max_entry_age_ms=max_entry_age_ms,
+    )
+    return summarize_horizon_coverage(observations, samples)
+
+
 def summarize_adverse_selection(
     values: tuple[float, ...],
 ) -> AdverseSelectionSummary:
@@ -514,7 +585,7 @@ def summarize_order_fills(
         if not is_finite_number(fill.fill_quantity) or fill.fill_quantity <= 0:
             raise ValueError("fill_quantity must be finite and positive")
         seen_fill_ids.add(fill.fill_id)
-        filled_by_order[fill.client_order_id] = _add_decimal_values(
+        filled_by_order[fill.client_order_id] = add_quantities(
             filled_by_order.get(fill.client_order_id, Decimal("0")),
             to_decimal(fill.fill_quantity),
         )
@@ -538,17 +609,15 @@ def summarize_order_fills(
     total_filled_quantity = Decimal("0")
 
     for order in placed_orders:
-        original_quantity = Decimal(
-            str(order.original_quantity)
-        )
+        original_quantity = to_decimal(order.original_quantity)
 
         filled_quantity = filled_by_order.get(
             order.client_order_id,
             Decimal("0"),
         )
 
-        total_placed_quantity = _add_decimal_values(total_placed_quantity, original_quantity)
-        total_filled_quantity = _add_decimal_values(total_filled_quantity, filled_quantity)
+        total_placed_quantity = add_quantities(total_placed_quantity, original_quantity)
+        total_filled_quantity = add_quantities(total_filled_quantity, filled_quantity)
 
         if filled_quantity <= 0:
             continue

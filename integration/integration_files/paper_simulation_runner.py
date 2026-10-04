@@ -36,6 +36,11 @@ PaperMarketEvent = AggressiveTradeEvent | BookLevelUpdate | TopOfBookUpdate
 
 @dataclass(frozen=True)
 class PaperSimulationStep:
+    """A decision snapshot and events using the run's Paper exchange coordinates.
+
+    Decision/feedback processed timestamps belong to a separate local clock.
+    """
+
     market_state: MarketState
     market_events: tuple[PaperMarketEvent, ...]
     decision_id: str
@@ -91,7 +96,10 @@ def _validate_simulation_step(
     step: PaperSimulationStep,
     current_exchange_ms: int,
 ) -> None:
-    """Validate structure and each clock domain without mutating runtime state."""
+    """Validate structure and each clock domain without mutating runtime state.
+
+    The ticker uses Paper exchange coordinates; stale snapshots are allowed.
+    """
     if not isinstance(step, PaperSimulationStep):
         raise ValueError("step must be a PaperSimulationStep")
     if not isinstance(step.market_state, MarketState):
@@ -101,6 +109,15 @@ def _validate_simulation_step(
         or not step.market_state.symbol.strip()
     ):
         raise ValueError("market_state symbol must be a non-empty string")
+    ticker_timestamp_ms = step.market_state.ticker_timestamp_ms
+    if type(ticker_timestamp_ms) is not int or ticker_timestamp_ms < 0:
+        raise ValueError(
+            "market_state.ticker_timestamp_ms must be a non-negative built-in integer"
+        )
+    if ticker_timestamp_ms > current_exchange_ms:
+        raise ValueError(
+            "market_state.ticker_timestamp_ms cannot be after current exchange time"
+        )
     if not isinstance(step.market_events, tuple):
         raise ValueError("market_events must be a tuple")
     if not isinstance(step.decision_id, str) or not step.decision_id.strip():
@@ -197,6 +214,10 @@ def run_paper_simulation(
     plan validation failures are recoverable. Preflight predicts exchange time
     from each target and local time from each feedback, starting at the guard's
     last accepted time. The two clock domains are compared independently.
+    Paper time, market-event timestamps, ticker timestamps and fill timestamps
+    must share one exchange-time coordinate system. A decision ticker snapshot
+    may be stale but cannot be ahead of that step's Paper time. Local processed
+    timestamps remain separate; no implicit clock conversion is performed.
     Per-step validation remains a defensive execution check. Any BaseException
     during execution invalidates Paper and is re-raised unchanged, including
     scheduling and defensive validation failures. No rollback is attempted.

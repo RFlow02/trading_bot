@@ -1,6 +1,8 @@
 from decimal import Decimal
 from types import SimpleNamespace
 
+import pytest
+
 from accounting.accounting_files.accounting_models import AccountingState
 from integration.integration_files.paper_simulation_runner import (
     PaperSimulationResult,
@@ -195,3 +197,63 @@ def test_extracts_step_fill_and_placed_order_observations():
     assert order_observation.price == 99.95
     assert order_observation.original_quantity == 0.4
     assert order_observation.created_at_ms == 5000
+
+
+def test_observation_extraction_rejects_divergent_response_and_apply_lengths():
+    market_state = MarketState(
+        symbol="BTC/USDT",
+        local_timestamp_ms=5000,
+        ticker_timestamp_ms=1000,
+        ticker_received_ms=5000,
+        depth_timestamp_ms=1000,
+        depth_received_ms=5000,
+        trade_timestamp_ms=1000,
+        trade_received_ms=5000,
+        best_bid=99.95,
+        best_ask=100.05,
+        bid_quantity=2.0,
+        ask_quantity=2.0,
+        bid_depth=10.0,
+        ask_depth=10.0,
+        buy_volume_5s=5.0,
+        sell_volume_5s=4.0,
+    )
+    step = PaperSimulationStep(
+        market_state=market_state,
+        market_events=(),
+        decision_id="strict-observations",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5100,
+        target_exchange_ms=1100,
+    )
+    state = AccountingState(
+        symbol="BTC/USDT", base_quantity=Decimal("0"), quote_quantity=Decimal("1000"),
+        average_cost=None, realized_pnl=Decimal("0"), fees_paid_quote=Decimal("0"),
+    )
+    response = SimpleNamespace(client_order_id="ack-order", processed_at_ms=5100)
+    apply_result = SimpleNamespace(applied_fill=None)
+    decision_result = SimpleNamespace(
+        quote_decision=SimpleNamespace(bids=(), asks=()),
+        oms_result=SimpleNamespace(prepared_commands=()),
+    )
+    for response_count, apply_count in ((1, 0), (0, 1), (2, 1), (1, 2), (1, 1)):
+        feedback_result = SimpleNamespace(
+            accounting_state=state,
+            remapped_responses=(response,) * response_count,
+            apply_results=(apply_result,) * apply_count,
+        )
+        result = PaperSimulationResult(
+            step_results=(
+                SimpleNamespace(decision_result=decision_result, feedback_result=feedback_result),
+            ),
+            final_accounting_state=state,
+            final_processed_fill_ids=frozenset(),
+        )
+        if response_count != apply_count:
+            with pytest.raises(ValueError, match="zip"):
+                extract_simulation_observations((step,), result)
+        else:
+            observations = extract_simulation_observations((step,), result)
+            assert len(observations.steps) == 1
+            assert observations.fills == ()
+            assert observations.placed_orders == ()

@@ -10,6 +10,12 @@ from oms.oms_files.action_planner import CommandType
 
 @dataclass(frozen=True)
 class SimulationStepObservation:
+    """Post-feedback balances paired with the decision's market/quote snapshot.
+
+    Ticker time uses the run's Paper exchange coordinates; decision and feedback
+    processed times are local. The midpoint is not an end-of-step market mark.
+    """
+
     sequence: int
     decision_id: str
     symbol: str
@@ -34,6 +40,8 @@ class SimulationStepObservation:
 
 @dataclass(frozen=True)
 class SimulationFillObservation:
+    """A newly applied fill, with Paper exchange time and separate local processing time."""
+
     sequence: int
     fill_id: str
     client_order_id: str
@@ -151,6 +159,7 @@ def extract_simulation_observations(
         for response, apply_result in zip(
             step_result.feedback_result.remapped_responses,
             step_result.feedback_result.apply_results,
+            strict=True,
         ):
             applied_fill = apply_result.applied_fill
 
