@@ -14,11 +14,15 @@ VOLATILITY_WINDOW_SIZE = 60
 VOLATILITY_MAX_CLOCK_ROLLBACK_MS = 5_000
 
 
-async def ticker_loop(exchange, symbol, raw_state):
+async def ticker_loop(exchange, symbol, raw_state, recorder=None, stream_generation=1):
     while True:
         ticker = await exchange.watch_ticker(symbol)
 
         ticker_received_ms = int(time.time() * 1000)
+        if recorder is not None:
+            ticker_received_monotonic_ns = time.monotonic_ns()
+            recorder.record_ticker(symbol, stream_generation, ticker,
+                                   ticker_received_ms, ticker_received_monotonic_ns)
 
         raw_state.update(
             best_bid=ticker["bid"],
@@ -61,12 +65,16 @@ async def fetch_mexc_api_symbols(exchange):
     return set(api_symbols)
 
 
-async def depth_loop(exchange, symbol, raw_state):
+async def depth_loop(exchange, symbol, raw_state, recorder=None, stream_generation=1):
 
     while True:
         order_book = await exchange.watch_order_book(symbol)
 
         depth_received_ms = int(time.time() * 1000)
+        if recorder is not None:
+            depth_received_monotonic_ns = time.monotonic_ns()
+            recorder.record_book(symbol, stream_generation, order_book,
+                                 depth_received_ms, depth_received_monotonic_ns)
 
         depth = calculate_depth(order_book)
         if depth is None:
@@ -170,16 +178,26 @@ def classify_entry_mid_alignment(ticker_timestamp_ms, trade_timestamp_ms, max_ag
 
     if delta_ms > max_age_ms:
         return "PRE_TRADE_STALE", delta_ms
-async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events):
+async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events,
+                     recorder=None, stream_generation=1):
     while True:
         trades = await exchange.watch_trades(symbol)
+
+        if recorder is not None:
+            trade_received_ms = int(time.time() * 1000)
+            trade_received_monotonic_ns = time.monotonic_ns()
 
         if not trades:
             continue
 
-        trade_received_ms = int(time.time() * 1000)
+        if recorder is None:
+            trade_received_ms = int(time.time() * 1000)
 
         for trade in trades:
+            if recorder is not None:
+                # One watch return is one receive boundary; keep individual trades.
+                recorder.record_trade(symbol, stream_generation, trade,
+                                      trade_received_ms, trade_received_monotonic_ns)
             exchange_timestamp_ms = trade["timestamp"]
             side = trade["side"]
             amount = trade["amount"]
@@ -468,15 +486,19 @@ def is_state_fresh(
     )
 
 
-def start_market_stream(exchange, symbol: str):
+def start_market_stream(exchange, symbol: str, recorder=None):
     """Return raw state, independent flow/event deques, and caller-owned tasks."""
     raw_state = create_raw_state()
     trade_window = deque()
     trade_events = deque()
 
-    ticker_task = asyncio.create_task(ticker_loop(exchange, symbol, raw_state), name=f"{symbol}:ticker")
-    depth_task = asyncio.create_task(depth_loop(exchange, symbol, raw_state), name=f"{symbol}:depth")
-    trade_task = asyncio.create_task(trade_loop(exchange, symbol, raw_state, trade_window, trade_events), name=f"{symbol}:trade")
+    recording_args = {} if recorder is None else {
+        "recorder": recorder, "stream_generation": recorder.start_stream(symbol),
+    }
+
+    ticker_task = asyncio.create_task(ticker_loop(exchange, symbol, raw_state, **recording_args), name=f"{symbol}:ticker")
+    depth_task = asyncio.create_task(depth_loop(exchange, symbol, raw_state, **recording_args), name=f"{symbol}:depth")
+    trade_task = asyncio.create_task(trade_loop(exchange, symbol, raw_state, trade_window, trade_events, **recording_args), name=f"{symbol}:trade")
     flow_task = asyncio.create_task(flow_loop(raw_state, trade_window), name=f"{symbol}:flow")
     volatility_task = asyncio.create_task(volatility_loop(raw_state), name=f"{symbol}:volatility")
 
@@ -485,7 +507,7 @@ def start_market_stream(exchange, symbol: str):
     return raw_state, trade_window, trade_events, tasks
 
 
-async def start_market_streams(exchange, symbols):
+async def start_market_streams(exchange, symbols, recorder=None):
     symbol_list = list(symbols)
 
     seen_symbols = set()
@@ -511,6 +533,7 @@ async def start_market_streams(exchange, symbols):
             raw_state, trade_window, trade_events, tasks = start_market_stream(
                 exchange,
                 symbol,
+                **({} if recorder is None else {"recorder": recorder}),
             )
 
             streams[symbol] = {
@@ -519,6 +542,10 @@ async def start_market_streams(exchange, symbols):
                 "trade_events": trade_events,
                 "tasks": tasks,
             }
+            if recorder is not None:
+                streams[symbol].update(symbol=symbol, recorder=recorder,
+                                       stream_generation=recorder.generation_for(symbol),
+                                       raw_recording_stopped=False)
 
     except Exception:
         if streams:
@@ -534,12 +561,22 @@ async def stop_market_streams(streams) -> None:
     all_tasks = []
 
     for stream in streams.values():
+        recorder = stream.get("recorder")
+        if recorder is not None and not stream["raw_recording_stopped"]:
+            failure = get_stream_failure(stream)
+            if failure is not None:
+                recorder.record_stream_failure(stream["symbol"], stream["stream_generation"], failure)
         all_tasks.extend(stream["tasks"])
 
     for task in all_tasks:
         task.cancel()
 
     await asyncio.gather(*all_tasks, return_exceptions=True)
+    for stream in streams.values():
+        recorder = stream.get("recorder")
+        if recorder is not None and not stream["raw_recording_stopped"]:
+            recorder.stop_stream(stream["symbol"], stream["stream_generation"])
+            stream["raw_recording_stopped"] = True
 
 
 def get_stream_failure(stream) -> str | None:

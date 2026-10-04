@@ -276,6 +276,7 @@ async def observe_pair_profiles(
     markout_horizons,
     markout_max_lag_seconds,
     on_market_state: Callable[[MarketState], None] | None = None,
+    recorder=None,
 ):
     streams = {}
 
@@ -298,6 +299,7 @@ async def observe_pair_profiles(
         streams = await start_market_streams(
             exchange,
             symbols,
+            **({} if recorder is None else {"recorder": recorder}),
         )
 
         # =========================
