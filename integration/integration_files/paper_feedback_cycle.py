@@ -30,23 +30,23 @@ def run_paper_feedback_cycle(
     order_store: OrderStore,
     processed_fill_ids: frozenset[str],
     audit_trail: AuditTrail,
-    decision_id: str,
     accounting_state: AccountingState,
     fee_schedule: FeeSchedule,
 ) -> PaperFeedbackCycleResult:
     """Advance Paper, then process responses sequentially in returned order.
 
     Local time is validated before advance_to(); Paper advances before response
-    processing. This is not transactional: any post-advance processing error,
-    including OMS application or accounting, invalidates PaperExchange and
-    re-raises the original exception. Partial mutations to Paper, OrderStore,
-    AuditTrail and LocalTimeGuard are not rolled back; local immutable accounting
-    updates may never be returned. Discard the whole runtime context after such
-    a failure; do not resume with these collaborators.
+    processing. Each response resolves its originating decision from AuditTrail
+    before OMS application. Processing is not transactional: any post-advance
+    error invalidates PaperExchange and re-raises the original exception.
+    Partial mutations are not rolled back; discard the whole runtime context
+    after such a failure.
     """
     local_time_guard.accept(local_processed_at_ms)
 
-    advance_result = paper_exchange.advance_to(target_exchange_ms)
+    advance_result = paper_exchange.advance_to(
+        target_exchange_ms,
+    )
 
     current_accounting_state = accounting_state
     current_processed_fill_ids = processed_fill_ids
@@ -61,12 +61,18 @@ def run_paper_feedback_cycle(
                 local_processed_at_ms,
             )
 
+            response_decision_id = (
+                audit_trail.resolve_response_decision_id(
+                    remapped_response,
+                )
+            )
+
             apply_result = apply_execution_response_with_audit(
                 response=remapped_response,
                 store=order_store,
                 processed_fill_ids=current_processed_fill_ids,
                 audit_trail=audit_trail,
-                decision_id=decision_id,
+                decision_id=response_decision_id,
             )
 
             current_processed_fill_ids = apply_result.processed_fill_ids
@@ -79,6 +85,7 @@ def run_paper_feedback_cycle(
 
             remapped_responses.append(remapped_response)
             apply_results.append(apply_result)
+
     except Exception:
         paper_exchange.invalidate_run()
         raise

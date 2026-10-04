@@ -1,11 +1,15 @@
 from dataclasses import dataclass
 from enum import Enum
 
-from oms.oms_files.action_planner import PlanResult
+from oms.oms_files.action_planner import CommandType, PlanResult
 from oms.oms_files.command_preparer import PreparedCommand
 from oms.oms_files.diff_engine import OrderAction
 from oms.oms_files.order_models import OrderState
-from oms.oms_files.execution_response import ExecutionResponse
+from oms.oms_files.execution_response import (
+    ExecutionResponse,
+    ExecutionResponseType,
+)
+
 
 
 class AuditEventType(str, Enum):
@@ -29,9 +33,7 @@ class AuditEntry:
 
     def __post_init__(self) -> None:
         if not isinstance(self.decision_id, str):
-            raise ValueError(
-                "decision_id must be a string"
-            )
+            raise ValueError("decision_id must be a string")
 
         if not self.decision_id.strip():
             raise ValueError(
@@ -39,9 +41,7 @@ class AuditEntry:
             )
 
         if not isinstance(self.event_type, AuditEventType):
-            raise ValueError(
-                "event_type must be an AuditEventType"
-            )
+            raise ValueError("event_type must be an AuditEventType")
 
         if (
             not isinstance(self.recorded_at_ms, int)
@@ -160,9 +160,7 @@ class AuditTrail:
     ) -> tuple[AuditEntry, ...]:
 
         if not isinstance(decision_id, str):
-            raise ValueError(
-                "decision_id must be a string"
-            )
+            raise ValueError("decision_id must be a string")
 
         if not decision_id.strip():
             raise ValueError(
@@ -173,4 +171,46 @@ class AuditTrail:
             entry
             for entry in self._entries
             if entry.decision_id == decision_id
+        )
+
+    def resolve_response_decision_id(
+        self,
+        response: ExecutionResponse,
+    ) -> str:
+        if not isinstance(response, ExecutionResponse):
+            raise ValueError("response must be an ExecutionResponse")
+    
+        if response.response_type in (
+            ExecutionResponseType.CANCEL_CONFIRMED,
+            ExecutionResponseType.CANCEL_REJECTED,
+        ):
+            target_command_type = CommandType.CANCEL
+    
+        elif response.response_type in (
+            ExecutionResponseType.ORDER_ACCEPTED,
+            ExecutionResponseType.ORDER_REJECTED,
+            ExecutionResponseType.FILL_RECEIVED,
+        ):
+            target_command_type = CommandType.PLACE
+    
+        else:
+            raise ValueError("unsupported execution response type")
+    
+        for entry in reversed(self._entries):
+            if entry.event_type is not AuditEventType.COMMAND_PREPARED:
+                continue
+    
+            prepared_command = entry.prepared_command
+    
+            if prepared_command is None:
+                continue
+    
+            if (
+                prepared_command.order.client_order_id == response.client_order_id
+                and prepared_command.command.command_type is target_command_type
+            ):
+                return entry.decision_id
+    
+        raise ValueError(
+            "no matching prepared command for execution response"
         )

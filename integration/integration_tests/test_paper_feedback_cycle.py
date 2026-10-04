@@ -9,7 +9,7 @@ from accounting.accounting_files.accounting_models import (
 from integration.integration_files.paper_feedback_cycle import (
     run_paper_feedback_cycle,
 )
-from oms.oms_files.audit_trail import AuditTrail
+from oms.oms_files.audit_trail import AuditEventType, AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
 from oms.oms_files.execution_response import ExecutionResponseType
 from oms.oms_files.oms_engine import run_oms_cycle
@@ -215,7 +215,6 @@ def test_feedback_cycle_with_no_responses_preserves_local_state():
         order_store=order_store,
         processed_fill_ids=frozenset(),
         audit_trail=audit_trail,
-        decision_id="decision-1",
         accounting_state=accounting_state,
         fee_schedule=make_fee_schedule(),
     )
@@ -266,7 +265,6 @@ def test_feedback_cycle_applies_ack_to_oms_without_changing_accounting():
         order_store=order_store,
         processed_fill_ids=frozenset(),
         audit_trail=audit_trail,
-        decision_id="decision-1",
         accounting_state=accounting_state,
         fee_schedule=make_fee_schedule(),
     )
@@ -295,6 +293,13 @@ def test_feedback_cycle_applies_ack_to_oms_without_changing_accounting():
     assert result.processed_fill_ids == frozenset()
     assert clock.now_ms() == 1070
     assert paper_exchange.failed is False
+
+
+    response_entry, order_entry = audit_trail.entries()[-2:]
+    assert response_entry.event_type is AuditEventType.EXECUTION_RESPONSE_RECEIVED
+    assert order_entry.event_type is AuditEventType.ORDER_STATE_UPDATED
+    assert response_entry.decision_id == "decision-1"
+    assert order_entry.decision_id == "decision-1"
 
 
 def test_feedback_cycle_applies_fill_once_then_late_ack_without_double_accounting():
@@ -330,7 +335,6 @@ def test_feedback_cycle_applies_fill_once_then_late_ack_without_double_accountin
         order_store=order_store,
         processed_fill_ids=frozenset(),
         audit_trail=audit_trail,
-        decision_id="decision-1",
         accounting_state=make_accounting_state(),
         fee_schedule=make_fee_schedule(),
     )
@@ -407,7 +411,6 @@ def test_local_time_failure_happens_before_paper_advance():
             order_store=order_store,
             processed_fill_ids=frozenset(),
             audit_trail=audit_trail,
-            decision_id="decision-1",
             accounting_state=make_accounting_state(),
             fee_schedule=make_fee_schedule(),
         )
@@ -422,19 +425,17 @@ def test_response_application_failure_invalidates_paper_run():
         _,
         paper_exchange,
         order_store,
-        _,
+        id_generator,
         audit_trail,
         local_time_guard,
     ) = make_context()
 
-    _ = paper_exchange.submit_place(
-        client_order_id="orphan-order",
-        symbol=SYMBOL,
-        side="BID",
-        price=100.0,
-        quantity=1.0,
-        arrival_latency_ms=40,
-        ack_latency_ms=70,
+    prepared = route_bid_place(
+        paper_exchange,
+        order_store,
+        id_generator,
+        audit_trail,
+        local_time_guard,
     )
 
     with pytest.raises(
@@ -446,16 +447,21 @@ def test_response_application_failure_invalidates_paper_run():
             target_exchange_ms=1070,
             local_processed_at_ms=5001,
             local_time_guard=local_time_guard,
-            order_store=order_store,
+            order_store=OrderStore(),
             processed_fill_ids=frozenset(),
             audit_trail=audit_trail,
-            decision_id="decision-orphan",
             accounting_state=make_accounting_state(),
             fee_schedule=make_fee_schedule(),
         )
 
     assert clock.now_ms() == 1070
     assert paper_exchange.failed is True
+
+    response_entry = audit_trail.entries()[-1]
+    assert response_entry.event_type is AuditEventType.EXECUTION_RESPONSE_RECEIVED
+    assert response_entry.decision_id == "decision-1"
+    assert response_entry.execution_response is not None
+    assert response_entry.execution_response.client_order_id == prepared.order.client_order_id
 
     with pytest.raises(RuntimeError, match="run is invalid"):
         _ = paper_exchange.advance_to(1080)
@@ -498,7 +504,6 @@ def test_accounting_failure_after_fill_invalidates_paper_run():
             order_store=order_store,
             processed_fill_ids=frozenset(),
             audit_trail=audit_trail,
-            decision_id="decision-1",
             accounting_state=make_accounting_state(
                 quote="1",
             ),
@@ -567,7 +572,6 @@ def test_later_accounting_failure_preserves_partial_feedback_and_invalidates_con
             order_store=order_store,
             processed_fill_ids=frozenset(),
             audit_trail=audit_trail,
-            decision_id="decision-1",
             accounting_state=accounting_state,
             fee_schedule=make_fee_schedule(),
         )
@@ -609,3 +613,48 @@ def test_later_accounting_failure_preserves_partial_feedback_and_invalidates_con
     with pytest.raises(RuntimeError, match="run is invalid"):
         _ = route_prepared_command(prepared, paper_exchange, LATENCY)
     assert clock.now_ms() == 1060
+
+
+def test_unmatched_response_invalidates_paper_run():
+    (
+        clock,
+        _,
+        paper_exchange,
+        order_store,
+        _,
+        audit_trail,
+        local_time_guard,
+    ) = make_context()
+
+    _ = paper_exchange.submit_place(
+        client_order_id="orphan-order",
+        symbol=SYMBOL,
+        side="BID",
+        price=100.0,
+        quantity=1.0,
+        arrival_latency_ms=40,
+        ack_latency_ms=70,
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="no matching prepared command for execution response",
+    ):
+        _ = run_paper_feedback_cycle(
+            paper_exchange=paper_exchange,
+            target_exchange_ms=1070,
+            local_processed_at_ms=5001,
+            local_time_guard=local_time_guard,
+            order_store=order_store,
+            processed_fill_ids=frozenset(),
+            audit_trail=audit_trail,
+            accounting_state=make_accounting_state(),
+            fee_schedule=make_fee_schedule(),
+        )
+
+    assert audit_trail.entries() == ()
+    assert clock.now_ms() == 1070
+    assert local_time_guard.last_local_ms == 5001
+    assert paper_exchange.failed is True
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        _ = paper_exchange.advance_to(1080)
