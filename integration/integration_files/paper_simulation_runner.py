@@ -136,7 +136,12 @@ def run_paper_simulation(
 
     The caller supplies initial_exchange_ms from the Paper clock. After each
     step, feedback's final_time_ms supplies the current exchange time.
+    The queue must be Paper's own queue. Event preflight errors are recoverable;
+    once events are scheduled, any step failure invalidates Paper without rollback.
     """
+    if paper_exchange.event_queue is not event_queue:
+        raise ValueError("event_queue must be the PaperExchange event_queue")
+
     current_accounting_state = initial_accounting_state
     current_processed_fill_ids = initial_processed_fill_ids
     current_exchange_ms = initial_exchange_ms
@@ -149,34 +154,38 @@ def run_paper_simulation(
             current_exchange_ms=current_exchange_ms,
         )
 
-        step_result = run_paper_closed_loop_step(
-            market_state=step.market_state,
-            accounting_state=current_accounting_state,
-            processed_fill_ids=current_processed_fill_ids,
-            order_store=order_store,
-            fee_schedule=fee_schedule,
-            quote_config=quote_config,
-            instrument_constraints=instrument_constraints,
-            execution_constraints=execution_constraints,
-            inventory_config=inventory_config,
-            id_generator=id_generator,
-            audit_trail=audit_trail,
-            paper_exchange=paper_exchange,
-            latency_config=latency_config,
-            local_time_guard=local_time_guard,
-            decision_id=step.decision_id,
-            decision_processed_at_ms=step.decision_processed_at_ms,
-            feedback_processed_at_ms=step.feedback_processed_at_ms,
-            target_exchange_ms=step.target_exchange_ms,
-            volatility_config=volatility_config,
-            sizing_config=sizing_config,
-        )
+        try:
+            step_result = run_paper_closed_loop_step(
+                market_state=step.market_state,
+                accounting_state=current_accounting_state,
+                processed_fill_ids=current_processed_fill_ids,
+                order_store=order_store,
+                fee_schedule=fee_schedule,
+                quote_config=quote_config,
+                instrument_constraints=instrument_constraints,
+                execution_constraints=execution_constraints,
+                inventory_config=inventory_config,
+                id_generator=id_generator,
+                audit_trail=audit_trail,
+                paper_exchange=paper_exchange,
+                latency_config=latency_config,
+                local_time_guard=local_time_guard,
+                decision_id=step.decision_id,
+                decision_processed_at_ms=step.decision_processed_at_ms,
+                feedback_processed_at_ms=step.feedback_processed_at_ms,
+                target_exchange_ms=step.target_exchange_ms,
+                volatility_config=volatility_config,
+                sizing_config=sizing_config,
+            )
 
-        step_results.append(step_result)
+            step_results.append(step_result)
 
-        current_accounting_state = step_result.feedback_result.accounting_state
-        current_processed_fill_ids = step_result.feedback_result.processed_fill_ids
-        current_exchange_ms = step_result.feedback_result.advance_result.final_time_ms
+            current_accounting_state = step_result.feedback_result.accounting_state
+            current_processed_fill_ids = step_result.feedback_result.processed_fill_ids
+            current_exchange_ms = step_result.feedback_result.advance_result.final_time_ms
+        except BaseException:
+            paper_exchange.invalidate_run()
+            raise
 
     return PaperSimulationResult(
         step_results=tuple(step_results),

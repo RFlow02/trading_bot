@@ -124,6 +124,11 @@ class PaperExchange:
     def failed(self) -> bool:
         return self._failed
 
+    @property
+    def event_queue(self) -> EventQueue:
+        """Return the event queue owned by this exchange."""
+        return self._event_queue
+
     def invalidate_run(self) -> None:
         """Fail-stop this run after partial routing; preserve all existing state."""
         self._failed = True
