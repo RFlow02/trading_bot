@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from accounting.accounting_files.accounting_models import AccountingState
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from common.numbers import is_finite_number
 from integration.integration_files.paper_simulation_runner import PaperSimulationResult, PaperSimulationStep
 from research.research_files import simulation_metrics as metrics
@@ -12,6 +12,10 @@ from research.research_files.simulation_observations import (
     extract_simulation_observations,
 )
 from research.research_files.simulation_scenarios import SyntheticScenarioConfig, ScenarioRegime
+from research.research_files.simulation_reconciliation import (
+    BalanceReconciliationResult,
+    reconcile_simulation_balances,
+)
 
 
 @dataclass(frozen=True)
@@ -79,6 +83,7 @@ class SimulationRunReport:
     total_placed_order_count: int | None
     final_realized_pnl: Decimal | None
     fees_paid_quote: Decimal | None
+    balance_reconciliation: BalanceReconciliationResult | None
     evidence_kind: str = field(default="SYNTHETIC_STRESS", init=False)
     inventory_mark_label: str = field(default="DECISION_SNAPSHOT_INVENTORY_RESEARCH_PROXY", init=False)
 
@@ -101,6 +106,9 @@ def build_simulation_run_report(
     result: PaperSimulationResult,
     quality_policy: SimulationQualityPolicy,
     analytics_config: SimulationAnalyticsConfig = SimulationAnalyticsConfig(),
+    *,
+    initial_accounting_state: AccountingState,
+    fee_schedule: FeeSchedule,
 ) -> SimulationRunReport:
     """Technical completion is independent of stale/unavailable analytics.
 
@@ -150,6 +158,11 @@ def build_simulation_run_report(
                 posts[side][horizon], post_coverage[side][horizon],
                 metrics.summarize_adverse_selection(post_samples[side][horizon])))
     final_state = result.final_accounting_state
+    reconciliation = reconcile_simulation_balances(
+        initial_accounting_state, observations.fills, fee_schedule, final_state,
+    )
+    if not reconciliation.matches:
+        issues.append("balance_reconciliation_mismatch: independent base/quote/maker-fee reconstruction differs")
     return SimulationRunReport(
         scenario_config=scenario_config, analytics_config=analytics_config, quality_policy=quality_policy,
         completed_step_count=len(result.step_results), success=True,
@@ -164,6 +177,7 @@ def build_simulation_run_report(
         total_applied_fill_count=len(observations.fills),
         total_placed_order_count=len(observations.placed_orders),
         final_realized_pnl=final_state.realized_pnl, fees_paid_quote=final_state.fees_paid_quote,
+        balance_reconciliation=reconciliation,
     )
 
 
@@ -185,4 +199,5 @@ def failed_simulation_run_report(
         strategy_spread_distribution=None, order_fill_summary=None, inventory_summary=None,
         horizon_reports=(), final_accounting_state=None, total_applied_fill_count=None,
         total_placed_order_count=None, final_realized_pnl=None, fees_paid_quote=None,
+        balance_reconciliation=None,
     )

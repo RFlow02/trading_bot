@@ -7,7 +7,7 @@ from accounting.accounting_files.accounting_models import AccountingState, FeeSc
 from common.numbers import is_finite_number
 from integration.integration_files.paper_simulation_runner import (
     PaperSimulationResult,
-    _validate_simulation_plan,
+    validate_simulation_plan,
     run_paper_simulation,
 )
 from oms.oms_files.audit_trail import AuditTrail
@@ -125,7 +125,7 @@ def _run_episode(
         steps = generate_synthetic_scenario(scenario)
         phase = "preflight"
         # Reuse the runner's full-plan preflight before constructing mutable state.
-        _validate_simulation_plan(steps, scenario.initial_exchange_ms, None)
+        validate_simulation_plan(steps, scenario.initial_exchange_ms, None)
         clock = SimulatedClock(scenario.initial_exchange_ms)
         queue = EventQueue()
         session = f"campaign-{episode_index}-{scenario.regime.value}-{scenario.seed}"
@@ -154,7 +154,11 @@ def _run_episode(
             accounting, fill_ids = result.final_accounting_state, result.final_processed_fill_ids
         result = PaperSimulationResult(tuple(completed), accounting, fill_ids)
         phase = "analytics"
-        return build_simulation_run_report(scenario, steps, result, quality_policy, analytics_config)
+        return build_simulation_run_report(
+            scenario, steps, result, quality_policy, analytics_config,
+            initial_accounting_state=runtime.initial_accounting_state,
+            fee_schedule=runtime.fee_schedule,
+        )
     except Exception as exception:
         if paper is not None:
             paper.invalidate_run()

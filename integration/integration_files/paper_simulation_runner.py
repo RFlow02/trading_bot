@@ -172,6 +172,15 @@ def _validate_simulation_plan(
         last_local_ms = step.feedback_processed_at_ms
 
 
+def validate_simulation_plan(
+    steps: tuple[PaperSimulationStep, ...],
+    initial_exchange_ms: int,
+    initial_local_ms: int | None = None,
+) -> None:
+    """Public pure preflight; preserve the existing validation/clock semantics."""
+    _validate_simulation_plan(steps, initial_exchange_ms, initial_local_ms)
+
+
 def _schedule_step_market_events(
     event_queue: EventQueue,
     step: PaperSimulationStep,

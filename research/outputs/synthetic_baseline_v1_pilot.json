@@ -1,0 +1,5984 @@
+{
+  "baseline_id": "SYNTHETIC_BASELINE_V1",
+  "evidence_kind": "SYNTHETIC_STRESS",
+  "source_commit": "6d453f110604e5d40ba6ca39ed2f77e34904d224",
+  "implementation_lf_sha256": {
+    "research/research_files/simulation_baselines.py": "f267984d184170526497adef1107f9364f7f3353fe842d5fc3798da73efc4ceb",
+    "research/research_files/simulation_reconciliation.py": "8e14d9c5c2d4d65d6f0eb14947d8d67582ceae292d6553ce65541b657fcf308c",
+    "research/research_files/simulation_report.py": "f47995946b620005a186aee1d4335cd831ff578c69f73144f0ed2d60f7ca7158",
+    "research/research_files/simulation_campaign.py": "34c73bb84f6a5fb78d351c5057a8503394e3527d78ad2815b38839f81f436ea1",
+    "integration/integration_files/paper_simulation_runner.py": "4e49b7657005403167803bb57f5017242d485fdf3464b70f6faf10e42a8413b0",
+    "research/run_synthetic_baseline.py": "f4cb62e06b252df66e287ae035ae8e0fd0f0734935eec0ee6953682277384d83"
+  },
+  "baseline_frozen_before_pilot": true,
+  "python_version": "3.14.7",
+  "baseline_configuration": {
+    "baseline_id": "SYNTHETIC_BASELINE_V1",
+    "evidence_kind": "SYNTHETIC_STRESS",
+    "runtime_config": {
+      "initial_accounting_state": {
+        "symbol": "SYNTH/USDT",
+        "base_quantity": "5",
+        "quote_quantity": "500",
+        "average_cost": "100",
+        "realized_pnl": "0",
+        "fees_paid_quote": "0"
+      },
+      "fee_schedule": {
+        "maker_rate": "0",
+        "taker_rate": "0.001"
+      },
+      "quote_config": {
+        "num_levels": 1,
+        "bid_k": 1.0,
+        "ask_k": 1.0,
+        "bid_step": 0.5,
+        "ask_step": 0.5,
+        "bid_target_notional": 20.0,
+        "ask_target_notional": 20.0,
+        "bid_size_decay": 1.0,
+        "ask_size_decay": 1.0,
+        "min_spread_bps": 2.0
+      },
+      "instrument_constraints": {
+        "tick_size": 0.01,
+        "minimum_order_notional": 0.0
+      },
+      "execution_constraints": {
+        "quote_constraints": {
+          "tick_size": 0.01,
+          "minimum_order_notional": 0.0
+        },
+        "amount_step": 0.1,
+        "minimum_amount": 0.1
+      },
+      "inventory_config": {
+        "target_base_ratio": 0.5,
+        "k_skew_strength": 0.2,
+        "min_base_ratio": 0.2,
+        "max_base_ratio": 0.8
+      },
+      "latency_config": {
+        "place_arrival_ms": 5,
+        "place_ack_ms": 10,
+        "cancel_arrival_ms": 5,
+        "cancel_effective_ms": 10
+      },
+      "max_book_age_ms": 1000,
+      "volatility_config": null,
+      "sizing_config": null
+    },
+    "quality_policy": {
+      "max_snapshot_age_ms": 0,
+      "minimum_markout_coverage": 0.8
+    },
+    "analytics_config": {
+      "horizons_ms": [
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "max_lag_ms": 250,
+      "max_entry_age_ms": 250
+    },
+    "scenario_template": {
+      "symbol": "SYNTH/USDT",
+      "regime": "CALM",
+      "seed": 41,
+      "step_count": 2000,
+      "initial_exchange_ms": 1000000,
+      "decision_interval_ms": 100,
+      "reference_price": 100.0,
+      "tick_size": 0.01,
+      "baseline_spread_ticks": 6,
+      "book_levels": 8,
+      "displayed_quantity": 0.2,
+      "trade_intensity": 2.0,
+      "trade_quantity": 1.0
+    },
+    "pilot_seeds": [
+      41,
+      42,
+      43
+    ],
+    "pilot_regimes": [
+      "CALM",
+      "CHOPPY",
+      "TREND_UP",
+      "TREND_DOWN",
+      "HIGH_VOL",
+      "TOXIC_FLOW"
+    ]
+  },
+  "regimes": [
+    "CALM",
+    "CHOPPY",
+    "TREND_UP",
+    "TREND_DOWN",
+    "HIGH_VOL",
+    "TOXIC_FLOW"
+  ],
+  "seeds": [
+    41,
+    42,
+    43
+  ],
+  "steps_per_episode": 2000,
+  "requested_decision_cycles": 36000,
+  "runs": [
+    {
+      "regime": "CALM",
+      "seed": 41,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2058,
+      "applied_fills": 980,
+      "order_fill_ratio": 0.47619047619047616,
+      "quantity_fill_ratio": 0.4746526473901615,
+      "realized_pnl": "5.354104106949956092798417007",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4593891053422055321670502204",
+      "max_inventory_fraction": "0.5792573772015660467315221379",
+      "final_inventory_fraction": "0.4992349670275262740856140993",
+      "final_base_quantity": "5.0",
+      "final_quote_quantity": "503.689",
+      "reconciliation": {
+        "expected_base_quantity": "5.0",
+        "actual_base_quantity": "5.0",
+        "expected_quote_quantity": "503.689",
+        "actual_quote_quantity": "503.689",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 18.689316,
+      "peak_traced_bytes": 66696917,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.9976019184653415
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.30472103004291845
+          },
+          "markout_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 466,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 466,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.9979014689718335
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.3956989247311828
+          },
+          "markout_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 465,
+            "coverage_ratio": 0.9978540772532188
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 465,
+            "coverage_ratio": 0.9978540772532188
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.001801080648503
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.38660907127429806
+          },
+          "markout_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 463,
+            "coverage_ratio": 0.9935622317596566
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 463,
+            "coverage_ratio": 0.9935622317596566
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 3.987439575275095
+          },
+          "post_fill_movement": {
+            "p50": 0.9969592766907138
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.3898678414096916
+          },
+          "markout_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 454,
+            "coverage_ratio": 0.9742489270386266
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 466,
+            "sampled_fills": 454,
+            "coverage_ratio": 0.9742489270386266
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.993414488126236
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.33657587548638135
+          },
+          "markout_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 514,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 514,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.993862589160967
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.419921875
+          },
+          "markout_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9961089494163424
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9961089494163424
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 2.9898345624876557
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4657534246575342
+          },
+          "markout_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 511,
+            "coverage_ratio": 0.9941634241245136
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 511,
+            "coverage_ratio": 0.9941634241245136
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 2.001200720431861
+          },
+          "post_fill_movement": {
+            "p50": -0.9961151509119548
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5029940119760479
+          },
+          "markout_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.9747081712062257
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 514,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.9747081712062257
+          }
+        }
+      ]
+    },
+    {
+      "regime": "CALM",
+      "seed": 42,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2047,
+      "applied_fills": 988,
+      "order_fill_ratio": 0.48265754763067903,
+      "quantity_fill_ratio": 0.48203441295546556,
+      "realized_pnl": "5.390045637185802726211274710",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4382502466120147179247287268",
+      "max_inventory_fraction": "0.5574929015876308606158041028",
+      "final_inventory_fraction": "0.5074276343578403359256590553",
+      "final_base_quantity": "5.1",
+      "final_quote_quantity": "495.614",
+      "reconciliation": {
+        "expected_base_quantity": "5.1",
+        "actual_base_quantity": "5.1",
+        "expected_quote_quantity": "495.614",
+        "actual_quote_quantity": "495.614",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 7.017516,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.005409737527664
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.29568788501026694
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 487,
+            "coverage_ratio": 0.9979508196721312
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 487,
+            "coverage_ratio": 0.9979508196721312
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.0049581885360093
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4012345679012346
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 486,
+            "coverage_ratio": 0.9959016393442623
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 486,
+            "coverage_ratio": 0.9959016393442623
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.005108684764213
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.41358024691358025
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 486,
+            "coverage_ratio": 0.9959016393442623
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 486,
+            "coverage_ratio": 0.9959016393442623
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 3.00601202404821
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.45473684210526316
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 475,
+            "coverage_ratio": 0.9733606557377049
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 475,
+            "coverage_ratio": 0.9733606557377049
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.002702432189084
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.322
+          },
+          "markout_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 500,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 500,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.0030030030031165
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4188376753507014
+          },
+          "markout_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 499,
+            "coverage_ratio": 0.998
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 499,
+            "coverage_ratio": 0.998
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.002702432189084
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4346076458752515
+          },
+          "markout_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 497,
+            "coverage_ratio": 0.994
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 497,
+            "coverage_ratio": 0.994
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 3.0013506152830356
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.48770491803278687
+          },
+          "markout_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 488,
+            "coverage_ratio": 0.976
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 500,
+            "sampled_fills": 488,
+            "coverage_ratio": 0.976
+          }
+        }
+      ]
+    },
+    {
+      "regime": "CALM",
+      "seed": 43,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2035,
+      "applied_fills": 992,
+      "order_fill_ratio": 0.48746928746928747,
+      "quantity_fill_ratio": 0.48366013071895425,
+      "realized_pnl": "3.946061513161658722850580496",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4796123569226832768953371687",
+      "max_inventory_fraction": "0.5587853221773686636588397983",
+      "final_inventory_fraction": "0.4990449329660458232996520329",
+      "final_base_quantity": "5.0",
+      "final_quote_quantity": "503.018",
+      "reconciliation": {
+        "expected_base_quantity": "5.0",
+        "actual_base_quantity": "5.0",
+        "expected_quote_quantity": "503.018",
+        "actual_quote_quantity": "503.018",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 6.912923,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.993414488126236
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.34024896265560167
+          },
+          "markout_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 482,
+            "coverage_ratio": 0.9979296066252588
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 482,
+            "coverage_ratio": 0.9979296066252588
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.996105063417671
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.3900414937759336
+          },
+          "markout_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 482,
+            "coverage_ratio": 0.9979296066252588
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 482,
+            "coverage_ratio": 0.9979296066252588
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 2.996105063417671
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.40540540540540543
+          },
+          "markout_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 481,
+            "coverage_ratio": 0.9958592132505176
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 481,
+            "coverage_ratio": 0.9958592132505176
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 2.9979014689718335
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.45222929936305734
+          },
+          "markout_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 471,
+            "coverage_ratio": 0.9751552795031055
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 483,
+            "sampled_fills": 471,
+            "coverage_ratio": 0.9751552795031055
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.9907287409033136
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.35826771653543305
+          },
+          "markout_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 508,
+            "coverage_ratio": 0.9980353634577603
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 508,
+            "coverage_ratio": 0.9980353634577603
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.9911760381435357
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.40551181102362205
+          },
+          "markout_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 508,
+            "coverage_ratio": 0.9980353634577603
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 508,
+            "coverage_ratio": 0.9980353634577603
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 2.9886431560072864
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.47731755424063116
+          },
+          "markout_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 507,
+            "coverage_ratio": 0.9960707269155207
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 507,
+            "coverage_ratio": 0.9960707269155207
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 2.9886431560072864
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4949698189134809
+          },
+          "markout_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 497,
+            "coverage_ratio": 0.9764243614931237
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 509,
+            "sampled_fills": 497,
+            "coverage_ratio": 0.9764243614931237
+          }
+        }
+      ]
+    },
+    {
+      "regime": "CHOPPY",
+      "seed": 41,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 1689,
+      "applied_fills": 951,
+      "order_fill_ratio": 0.5630550621669627,
+      "quantity_fill_ratio": 0.5282861896838602,
+      "realized_pnl": "3.737590791730976538041822266",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4881484529180817160510184869",
+      "max_inventory_fraction": "0.5481274095100646257011749040",
+      "final_inventory_fraction": "0.5179819423525942926358905703",
+      "final_base_quantity": "5.2",
+      "final_quote_quantity": "483.896",
+      "reconciliation": {
+        "expected_base_quantity": "5.2",
+        "actual_base_quantity": "5.2",
+        "expected_quote_quantity": "483.896",
+        "actual_quote_quantity": "483.896",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 5.808544,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11356466876971609
+          },
+          "markout_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 317,
+            "coverage_ratio": 0.9968553459119497
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 317,
+            "coverage_ratio": 0.9968553459119497
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11041009463722397
+          },
+          "markout_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 317,
+            "coverage_ratio": 0.9968553459119497
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 317,
+            "coverage_ratio": 0.9968553459119497
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.09177215189873418
+          },
+          "markout_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 316,
+            "coverage_ratio": 0.9937106918238994
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 316,
+            "coverage_ratio": 0.9937106918238994
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11974110032362459
+          },
+          "markout_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 309,
+            "coverage_ratio": 0.9716981132075472
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 318,
+            "sampled_fills": 309,
+            "coverage_ratio": 0.9716981132075472
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.1263823064770932
+          },
+          "markout_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 633,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 633,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11568938193343899
+          },
+          "markout_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 631,
+            "coverage_ratio": 0.9968404423380727
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 631,
+            "coverage_ratio": 0.9968404423380727
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.1271860095389507
+          },
+          "markout_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 629,
+            "coverage_ratio": 0.9936808846761453
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 629,
+            "coverage_ratio": 0.9936808846761453
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.14634146341463414
+          },
+          "markout_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 615,
+            "coverage_ratio": 0.9715639810426541
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 633,
+            "sampled_fills": 615,
+            "coverage_ratio": 0.9715639810426541
+          }
+        }
+      ]
+    },
+    {
+      "regime": "CHOPPY",
+      "seed": 42,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 1680,
+      "applied_fills": 937,
+      "order_fill_ratio": 0.5577380952380953,
+      "quantity_fill_ratio": 0.5238893545683152,
+      "realized_pnl": "3.678917448166939556796506747",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4881727693244187008028947649",
+      "max_inventory_fraction": "0.5486623611634834274039890746",
+      "final_inventory_fraction": "0.5180087742716995867883854463",
+      "final_base_quantity": "5.2",
+      "final_quote_quantity": "483.844",
+      "reconciliation": {
+        "expected_base_quantity": "5.2",
+        "actual_base_quantity": "5.2",
+        "expected_quote_quantity": "483.844",
+        "actual_quote_quantity": "483.844",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 5.820269,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11217948717948718
+          },
+          "markout_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 312,
+            "coverage_ratio": 0.9968051118210862
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 312,
+            "coverage_ratio": 0.9968051118210862
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.1346153846153846
+          },
+          "markout_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 312,
+            "coverage_ratio": 0.9968051118210862
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 312,
+            "coverage_ratio": 0.9968051118210862
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.12540192926045016
+          },
+          "markout_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 311,
+            "coverage_ratio": 0.9936102236421726
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 311,
+            "coverage_ratio": 0.9936102236421726
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11437908496732026
+          },
+          "markout_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 306,
+            "coverage_ratio": 0.9776357827476039
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 313,
+            "sampled_fills": 306,
+            "coverage_ratio": 0.9776357827476039
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.1201923076923077
+          },
+          "markout_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 624,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 624,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.14285714285714285
+          },
+          "markout_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 623,
+            "coverage_ratio": 0.9983974358974359
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 623,
+            "coverage_ratio": 0.9983974358974359
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.1157556270096463
+          },
+          "markout_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 622,
+            "coverage_ratio": 0.9967948717948718
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 622,
+            "coverage_ratio": 0.9967948717948718
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.13562091503267973
+          },
+          "markout_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 612,
+            "coverage_ratio": 0.9807692307692307
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 624,
+            "sampled_fills": 612,
+            "coverage_ratio": 0.9807692307692307
+          }
+        }
+      ]
+    },
+    {
+      "regime": "CHOPPY",
+      "seed": 43,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 1715,
+      "applied_fills": 934,
+      "order_fill_ratio": 0.5446064139941691,
+      "quantity_fill_ratio": 0.5102375102375102,
+      "realized_pnl": "3.665387193571663133057916565",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4882656803035617486687286757",
+      "max_inventory_fraction": "0.5582905144447701139112038937",
+      "final_inventory_fraction": "0.5180180628913775893431730200",
+      "final_base_quantity": "5.2",
+      "final_quote_quantity": "483.826",
+      "reconciliation": {
+        "expected_base_quantity": "5.2",
+        "actual_base_quantity": "5.2",
+        "expected_quote_quantity": "483.826",
+        "actual_quote_quantity": "483.826",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 6.005201,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.09646302250803858
+          },
+          "markout_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 311,
+            "coverage_ratio": 0.9967948717948718
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 311,
+            "coverage_ratio": 0.9967948717948718
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.12540192926045016
+          },
+          "markout_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 311,
+            "coverage_ratio": 0.9967948717948718
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 311,
+            "coverage_ratio": 0.9967948717948718
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.12903225806451613
+          },
+          "markout_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 310,
+            "coverage_ratio": 0.9935897435897436
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 310,
+            "coverage_ratio": 0.9935897435897436
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 3.000900270081138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11147540983606558
+          },
+          "markout_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 305,
+            "coverage_ratio": 0.9775641025641025
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 312,
+            "sampled_fills": 305,
+            "coverage_ratio": 0.9775641025641025
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.12218649517684887
+          },
+          "markout_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 622,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 622,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.12096774193548387
+          },
+          "markout_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 620,
+            "coverage_ratio": 0.9967845659163987
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 620,
+            "coverage_ratio": 0.9967845659163987
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.13709677419354838
+          },
+          "markout_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 620,
+            "coverage_ratio": 0.9967845659163987
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 620,
+            "coverage_ratio": 0.9967845659163987
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 2.999100269919138
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.11551155115511551
+          },
+          "markout_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 606,
+            "coverage_ratio": 0.9742765273311897
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 622,
+            "sampled_fills": 606,
+            "coverage_ratio": 0.9742765273311897
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_UP",
+      "seed": 41,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2055,
+      "applied_fills": 1027,
+      "order_fill_ratio": 0.4997566909975669,
+      "quantity_fill_ratio": 0.49927149101505586,
+      "realized_pnl": "90.73363755638905941847620623",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4497577276524644945697577277",
+      "max_inventory_fraction": "0.5108170606372045220966084275",
+      "final_inventory_fraction": "0.4821152185563877209153353891",
+      "final_base_quantity": "4.4",
+      "final_quote_quantity": "569.159",
+      "reconciliation": {
+        "expected_base_quantity": "4.4",
+        "actual_base_quantity": "4.4",
+        "expected_quote_quantity": "569.159",
+        "actual_quote_quantity": "569.159",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.973385,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 4.580852384530868
+          },
+          "post_fill_movement": {
+            "p50": 1.8323409538120867
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 510,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 510,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 8.328475056217917
+          },
+          "post_fill_movement": {
+            "p50": 5.563282336578793
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 509,
+            "coverage_ratio": 0.9980392156862745
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 509,
+            "coverage_ratio": 0.9980392156862745
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 12.915679732718509
+          },
+          "post_fill_movement": {
+            "p50": 10.211238707467345
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 508,
+            "coverage_ratio": 0.996078431372549
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 508,
+            "coverage_ratio": 0.996078431372549
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 49.914887062723494
+          },
+          "post_fill_movement": {
+            "p50": 47.2590523315393
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 498,
+            "coverage_ratio": 0.9764705882352941
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 510,
+            "sampled_fills": 498,
+            "coverage_ratio": 0.9764705882352941
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 1.3926832632040664e-12
+          },
+          "post_fill_movement": {
+            "p50": -1.8238212611253042
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.8953488372093024
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 516,
+            "coverage_ratio": 0.9980657640232108
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 516,
+            "coverage_ratio": 0.9980657640232108
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": -3.3604973536076654
+          },
+          "post_fill_movement": {
+            "p50": -5.596492864470484
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 515,
+            "coverage_ratio": 0.9961315280464217
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 515,
+            "coverage_ratio": 0.9961315280464217
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": -7.834943849569375
+          },
+          "post_fill_movement": {
+            "p50": -10.188487009679449
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 513,
+            "coverage_ratio": 0.9922630560928434
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 513,
+            "coverage_ratio": 0.9922630560928434
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -44.959363652084576
+          },
+          "post_fill_movement": {
+            "p50": -47.14757190004715
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 503,
+            "coverage_ratio": 0.9729206963249516
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 503,
+            "coverage_ratio": 0.9729206963249516
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_UP",
+      "seed": 42,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2071,
+      "applied_fills": 1037,
+      "order_fill_ratio": 0.5007242877836794,
+      "quantity_fill_ratio": 0.5002409638554217,
+      "realized_pnl": "89.51245632982457543371255204",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4445629688032936888677606336",
+      "max_inventory_fraction": "0.5199968800187198876806739160",
+      "final_inventory_fraction": "0.5032987816099074592002390501",
+      "final_base_quantity": "4.6",
+      "final_quote_quantity": "545.218",
+      "reconciliation": {
+        "expected_base_quantity": "4.6",
+        "actual_base_quantity": "4.6",
+        "expected_quote_quantity": "545.218",
+        "actual_quote_quantity": "545.218",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.648482,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 4.598550009893639
+          },
+          "post_fill_movement": {
+            "p50": 1.8394200039575859
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9961240310077519
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9961240310077519
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 8.31950196122898
+          },
+          "post_fill_movement": {
+            "p50": 5.546334640819101
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9922480620155039
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9922480620155039
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 12.782469782403211
+          },
+          "post_fill_movement": {
+            "p50": 10.058543842327573
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9922480620155039
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9922480620155039
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 49.252418645558684
+          },
+          "post_fill_movement": {
+            "p50": 46.56360588563979
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.9709302325581395
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.9709302325581395
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.8465966813414423
+          },
+          "post_fill_movement": {
+            "p50": -1.839249586168477
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.9078694817658349
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 521,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 521,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": -3.333055578701112
+          },
+          "post_fill_movement": {
+            "p50": -5.520794994479414
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.9980732177263969
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 519,
+            "coverage_ratio": 0.9961612284069098
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 519,
+            "coverage_ratio": 0.9961612284069098
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": -7.793557325942951
+          },
+          "post_fill_movement": {
+            "p50": -10.107507121199452
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 517,
+            "coverage_ratio": 0.9923224568138196
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 517,
+            "coverage_ratio": 0.9923224568138196
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -44.35651564363903
+          },
+          "post_fill_movement": {
+            "p50": -46.51370821952231
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 506,
+            "coverage_ratio": 0.9712092130518234
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 506,
+            "coverage_ratio": 0.9712092130518234
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_UP",
+      "seed": 43,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2058,
+      "applied_fills": 1009,
+      "order_fill_ratio": 0.4902818270165209,
+      "quantity_fill_ratio": 0.490053372149442,
+      "realized_pnl": "89.17355387886083512663920283",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4147137057674002069846955872",
+      "max_inventory_fraction": "0.5105674542976885300696783483",
+      "final_inventory_fraction": "0.5036606448345650855182740775",
+      "final_base_quantity": "4.6",
+      "final_quote_quantity": "544.928",
+      "reconciliation": {
+        "expected_base_quantity": "4.6",
+        "actual_base_quantity": "4.6",
+        "expected_quote_quantity": "544.928",
+        "actual_quote_quantity": "544.928",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.708948,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 4.603203829865325
+          },
+          "post_fill_movement": {
+            "p50": 1.8412815319458682
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.99800796812749
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.99800796812749
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 8.365089692350907
+          },
+          "post_fill_movement": {
+            "p50": 5.602240896358757
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.99800796812749
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 501,
+            "coverage_ratio": 0.99800796812749
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 12.804727930589983
+          },
+          "post_fill_movement": {
+            "p50": 10.127437203041374
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 500,
+            "coverage_ratio": 0.9960159362549801
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 500,
+            "coverage_ratio": 0.9960159362549801
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 49.16504195982015
+          },
+          "post_fill_movement": {
+            "p50": 46.56160458452686
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 491,
+            "coverage_ratio": 0.9780876494023905
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 502,
+            "sampled_fills": 491,
+            "coverage_ratio": 0.9780876494023905
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.8422471153040609
+          },
+          "post_fill_movement": {
+            "p50": -1.8216595318331377
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.8875739644970414
+          },
+          "markout_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 507,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 507,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": -2.963841167043366
+          },
+          "post_fill_movement": {
+            "p50": -5.442921446137717
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.9960474308300395
+          },
+          "markout_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 506,
+            "coverage_ratio": 0.9980276134122288
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 506,
+            "coverage_ratio": 0.9980276134122288
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": -7.652442375787633
+          },
+          "post_fill_movement": {
+            "p50": -10.033293310589514
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 506,
+            "coverage_ratio": 0.9980276134122288
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 506,
+            "coverage_ratio": 0.9980276134122288
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -44.43259575224385
+          },
+          "post_fill_movement": {
+            "p50": -46.724516067511665
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 497,
+            "coverage_ratio": 0.980276134122288
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 507,
+            "sampled_fills": 497,
+            "coverage_ratio": 0.980276134122288
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_DOWN",
+      "seed": 41,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2063,
+      "applied_fills": 1034,
+      "order_fill_ratio": 0.5012118274357732,
+      "quantity_fill_ratio": 0.5012124151309408,
+      "realized_pnl": "-93.91557650328046791625409867",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4805051347287252617250693064",
+      "max_inventory_fraction": "0.5905939614333246750034014868",
+      "final_inventory_fraction": "0.4912453684118191135109686890",
+      "final_base_quantity": "5.5",
+      "final_quote_quantity": "458.189",
+      "reconciliation": {
+        "expected_base_quantity": "5.5",
+        "actual_base_quantity": "5.5",
+        "expected_quote_quantity": "458.189",
+        "actual_quote_quantity": "458.189",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.732179,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 1.047778720639358
+          },
+          "post_fill_movement": {
+            "p50": -2.185677671385907
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.8725868725868726
+          },
+          "markout_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 518,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 518,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": -3.5612535612520095
+          },
+          "post_fill_movement": {
+            "p50": -6.597756762700932
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 517,
+            "coverage_ratio": 0.9980694980694981
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 517,
+            "coverage_ratio": 0.9980694980694981
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": -9.073956611633598
+          },
+          "post_fill_movement": {
+            "p50": -12.05413434574422
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9922779922779923
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9922779922779923
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -52.69825521952674
+          },
+          "post_fill_movement": {
+            "p50": -55.46846818866305
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 502,
+            "coverage_ratio": 0.9691119691119691
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 518,
+            "sampled_fills": 502,
+            "coverage_ratio": 0.9691119691119691
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 5.425358017409809
+          },
+          "post_fill_movement": {
+            "p50": 2.170143206964077
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 516,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 516,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 9.82117559114145
+          },
+          "post_fill_movement": {
+            "p50": 6.4805336905159665
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9961240310077519
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9961240310077519
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 15.409299383441223
+          },
+          "post_fill_movement": {
+            "p50": 12.110569510631898
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9922480620155039
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 512,
+            "coverage_ratio": 0.9922480620155039
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 58.622894905137194
+          },
+          "post_fill_movement": {
+            "p50": 55.37779965542737
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 499,
+            "coverage_ratio": 0.9670542635658915
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 516,
+            "sampled_fills": 499,
+            "coverage_ratio": 0.9670542635658915
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_DOWN",
+      "seed": 42,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2075,
+      "applied_fills": 1038,
+      "order_fill_ratio": 0.5002409638554217,
+      "quantity_fill_ratio": 0.5004821600771456,
+      "realized_pnl": "-95.66964626599774933066075893",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4808649554497336939388408635",
+      "max_inventory_fraction": "0.5853616589137129004782808098",
+      "final_inventory_fraction": "0.5170907359064577366208435985",
+      "final_base_quantity": "5.8",
+      "final_quote_quantity": "433.978",
+      "reconciliation": {
+        "expected_base_quantity": "5.8",
+        "actual_base_quantity": "5.8",
+        "expected_quote_quantity": "433.978",
+        "actual_quote_quantity": "433.978",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.734495,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 1.0312467773543483
+          },
+          "post_fill_movement": {
+            "p50": -2.2266755733685173
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.8809980806142035
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 521,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 521,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": -3.6701737215545545
+          },
+          "post_fill_movement": {
+            "p50": -6.700915791823549
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 519,
+            "coverage_ratio": 0.9961612284069098
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 519,
+            "coverage_ratio": 0.9961612284069098
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": -9.413979759943315
+          },
+          "post_fill_movement": {
+            "p50": -12.169891687965015
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 519,
+            "coverage_ratio": 0.9961612284069098
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 519,
+            "coverage_ratio": 0.9961612284069098
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -53.69807497467083
+          },
+          "post_fill_movement": {
+            "p50": -56.73587638821811
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 507,
+            "coverage_ratio": 0.9731285988483686
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 521,
+            "sampled_fills": 507,
+            "coverage_ratio": 0.9731285988483686
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 5.545081512697921
+          },
+          "post_fill_movement": {
+            "p50": 2.2180326050788532
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 517,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 517,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 10.09998990001096
+          },
+          "post_fill_movement": {
+            "p50": 6.768953068592314
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 515,
+            "coverage_ratio": 0.9961315280464217
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 515,
+            "coverage_ratio": 0.9961315280464217
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 15.73183742378216
+          },
+          "post_fill_movement": {
+            "p50": 12.292443580408033
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9941972920696325
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9941972920696325
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 59.63338373617451
+          },
+          "post_fill_movement": {
+            "p50": 56.12014822964958
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 504,
+            "coverage_ratio": 0.9748549323017408
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 517,
+            "sampled_fills": 504,
+            "coverage_ratio": 0.9748549323017408
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_DOWN",
+      "seed": 43,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2051,
+      "applied_fills": 1034,
+      "order_fill_ratio": 0.5041443198439786,
+      "quantity_fill_ratio": 0.5040253720419614,
+      "realized_pnl": "-94.63614396568201782660909529",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4807602633689590211329341764",
+      "max_inventory_fraction": "0.6266110910845225169608416636",
+      "final_inventory_fraction": "0.5353460988396274886175841921",
+      "final_base_quantity": "6.0",
+      "final_quote_quantity": "417.814",
+      "reconciliation": {
+        "expected_base_quantity": "6.0",
+        "actual_base_quantity": "6.0",
+        "expected_quote_quantity": "417.814",
+        "actual_quote_quantity": "417.814",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.825699,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 1.0228086325053816
+          },
+          "post_fill_movement": {
+            "p50": -2.1551724137926747
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.8921001926782274
+          },
+          "markout_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 519,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 519,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": -3.5597751616010456
+          },
+          "post_fill_movement": {
+            "p50": -6.617774525600325
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.9980694980694981
+          },
+          "markout_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 518,
+            "coverage_ratio": 0.9980732177263969
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 518,
+            "coverage_ratio": 0.9980732177263969
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": -9.000690854837295
+          },
+          "post_fill_movement": {
+            "p50": -11.95726345752714
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 516,
+            "coverage_ratio": 0.9942196531791907
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 516,
+            "coverage_ratio": 0.9942196531791907
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -53.40599455040816
+          },
+          "post_fill_movement": {
+            "p50": -56.24872161996289
+          },
+          "adverse_selection": {
+            "adverse_ratio": 1.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 505,
+            "coverage_ratio": 0.9730250481695568
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 519,
+            "sampled_fills": 505,
+            "coverage_ratio": 0.9730250481695568
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 5.55000561838699
+          },
+          "post_fill_movement": {
+            "p50": 2.220002247354481
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9980582524271845
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9980582524271845
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 9.946416021843564
+          },
+          "post_fill_movement": {
+            "p50": 6.6309440145621155
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9980582524271845
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 514,
+            "coverage_ratio": 0.9980582524271845
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 15.3139356814702
+          },
+          "post_fill_movement": {
+            "p50": 12.032378035440761
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 513,
+            "coverage_ratio": 0.996116504854369
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 513,
+            "coverage_ratio": 0.996116504854369
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 59.20735432418243
+          },
+          "post_fill_movement": {
+            "p50": 55.67037361650648
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.0
+          },
+          "markout_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 502,
+            "coverage_ratio": 0.974757281553398
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 515,
+            "sampled_fills": 502,
+            "coverage_ratio": 0.974757281553398
+          }
+        }
+      ]
+    },
+    {
+      "regime": "HIGH_VOL",
+      "seed": 41,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2278,
+      "applied_fills": 938,
+      "order_fill_ratio": 0.4117647058823529,
+      "quantity_fill_ratio": 0.4094955489614243,
+      "realized_pnl": "13.86314480837844309717577842",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4370937048491169265950883877",
+      "max_inventory_fraction": "0.5561363572492482365174381025",
+      "final_inventory_fraction": "0.4867650741969820299292467598",
+      "final_base_quantity": "4.8",
+      "final_quote_quantity": "524.600",
+      "reconciliation": {
+        "expected_base_quantity": "4.8",
+        "actual_base_quantity": "4.8",
+        "expected_quote_quantity": "524.600",
+        "actual_quote_quantity": "524.600",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.370025,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.031838006520819
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.48268398268398266
+          },
+          "markout_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 462,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 462,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.0309277113024438
+          },
+          "post_fill_movement": {
+            "p50": 0.4991532383793862
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.47835497835497837
+          },
+          "markout_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 462,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 462,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 5.563149184977886
+          },
+          "post_fill_movement": {
+            "p50": 2.262238677075289
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.45217391304347826
+          },
+          "markout_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 460,
+            "coverage_ratio": 0.9956709956709957
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 460,
+            "coverage_ratio": 0.9956709956709957
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 8.86262924667685
+          },
+          "post_fill_movement": {
+            "p50": 5.513784461152142
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4146341463414634
+          },
+          "markout_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 451,
+            "coverage_ratio": 0.9761904761904762
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 462,
+            "sampled_fills": 451,
+            "coverage_ratio": 0.9761904761904762
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 1.996805111820689
+          },
+          "post_fill_movement": {
+            "p50": -0.5024620641137023
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5284210526315789
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 475,
+            "coverage_ratio": 0.9978991596638656
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 475,
+            "coverage_ratio": 0.9978991596638656
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 1.4853117747288147
+          },
+          "post_fill_movement": {
+            "p50": -1.004117699251181
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5232067510548524
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 474,
+            "coverage_ratio": 0.9957983193277311
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 474,
+            "coverage_ratio": 0.9957983193277311
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 0.4985541928417253
+          },
+          "post_fill_movement": {
+            "p50": -3.004205888243655
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5412262156448203
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 473,
+            "coverage_ratio": 0.9936974789915967
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 473,
+            "coverage_ratio": 0.9936974789915967
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -1.999999999999602
+          },
+          "post_fill_movement": {
+            "p50": -4.993009786298897
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5658747300215983
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 463,
+            "coverage_ratio": 0.9726890756302521
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 463,
+            "coverage_ratio": 0.9726890756302521
+          }
+        }
+      ]
+    },
+    {
+      "regime": "HIGH_VOL",
+      "seed": 42,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2278,
+      "applied_fills": 937,
+      "order_fill_ratio": 0.4113257243195786,
+      "quantity_fill_ratio": 0.41278772378516626,
+      "realized_pnl": "-0.191096640704999690917923285",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4494775715141047437977092077",
+      "max_inventory_fraction": "0.5578701436785629345681948544",
+      "final_inventory_fraction": "0.5157829102907173105401262633",
+      "final_base_quantity": "5.2",
+      "final_quote_quantity": "484.588",
+      "reconciliation": {
+        "expected_base_quantity": "5.2",
+        "actual_base_quantity": "5.2",
+        "expected_quote_quantity": "484.588",
+        "actual_quote_quantity": "484.588",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.326663,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.008744217575247
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.48043478260869565
+          },
+          "markout_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 460,
+            "coverage_ratio": 0.9978308026030369
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 460,
+            "coverage_ratio": 0.9978308026030369
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 1.9988007195678614
+          },
+          "post_fill_movement": {
+            "p50": -1.0045203415360024
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5119825708061002
+          },
+          "markout_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 459,
+            "coverage_ratio": 0.9956616052060737
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 459,
+            "coverage_ratio": 0.9956616052060737
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.0138637733561304
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4890829694323144
+          },
+          "markout_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 458,
+            "coverage_ratio": 0.9934924078091106
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 458,
+            "coverage_ratio": 0.9934924078091106
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -3.759718409243681
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5288888888888889
+          },
+          "markout_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 450,
+            "coverage_ratio": 0.9761388286334056
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 461,
+            "sampled_fills": 450,
+            "coverage_ratio": 0.9761388286334056
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.012804426375659
+          },
+          "post_fill_movement": {
+            "p50": -0.24920255183461748
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5021008403361344
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 476,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 476,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 3.0205427317993983
+          },
+          "post_fill_movement": {
+            "p50": 0.4997503695714838
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4704641350210971
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 474,
+            "coverage_ratio": 0.9957983193277311
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 474,
+            "coverage_ratio": 0.9957983193277311
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.5152922361837984
+          },
+          "post_fill_movement": {
+            "p50": 0.5035584050153781
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.47468354430379744
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 474,
+            "coverage_ratio": 0.9957983193277311
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 474,
+            "coverage_ratio": 0.9957983193277311
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 5.991611743559244
+          },
+          "post_fill_movement": {
+            "p50": 2.995805871779622
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.47096774193548385
+          },
+          "markout_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 465,
+            "coverage_ratio": 0.976890756302521
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 476,
+            "sampled_fills": 465,
+            "coverage_ratio": 0.976890756302521
+          }
+        }
+      ]
+    },
+    {
+      "regime": "HIGH_VOL",
+      "seed": 43,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2285,
+      "applied_fills": 968,
+      "order_fill_ratio": 0.4236323851203501,
+      "quantity_fill_ratio": 0.4232887490165224,
+      "realized_pnl": "13.83733343535405255384970182",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4640828026232148991025635964",
+      "max_inventory_fraction": "0.5493592916460430072045317054",
+      "final_inventory_fraction": "0.5036461911417493821018801475",
+      "final_base_quantity": "5.0",
+      "final_quote_quantity": "502.862",
+      "reconciliation": {
+        "expected_base_quantity": "5.0",
+        "actual_base_quantity": "5.0",
+        "expected_quote_quantity": "502.862",
+        "actual_quote_quantity": "502.862",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 9.512868,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 3.0135610246108624
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.48643006263048016
+          },
+          "markout_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 479,
+            "coverage_ratio": 0.9979166666666667
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 479,
+            "coverage_ratio": 0.9979166666666667
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.926258291065269
+          },
+          "post_fill_movement": {
+            "p50": 0.48899755501178044
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4780793319415449
+          },
+          "markout_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 479,
+            "coverage_ratio": 0.9979166666666667
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 479,
+            "coverage_ratio": 0.9979166666666667
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 1.9694734714974045
+          },
+          "post_fill_movement": {
+            "p50": -0.9827562994244379
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5167364016736402
+          },
+          "markout_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 478,
+            "coverage_ratio": 0.9958333333333333
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 478,
+            "coverage_ratio": 0.9958333333333333
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 8.29997070598652
+          },
+          "post_fill_movement": {
+            "p50": 5.950609937517411
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.44562899786780386
+          },
+          "markout_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 469,
+            "coverage_ratio": 0.9770833333333333
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 480,
+            "sampled_fills": 469,
+            "coverage_ratio": 0.9770833333333333
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 2.925117032488724
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.49385245901639346
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 488,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 488,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 2.477209671027119
+          },
+          "post_fill_movement": {
+            "p50": -0.49222287852034485
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5154004106776181
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 487,
+            "coverage_ratio": 0.9979508196721312
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 487,
+            "coverage_ratio": 0.9979508196721312
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 3.9024485332712997
+          },
+          "post_fill_movement": {
+            "p50": 0.49788847298159933
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.4794238683127572
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 486,
+            "coverage_ratio": 0.9959016393442623
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 486,
+            "coverage_ratio": 0.9959016393442623
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -4.4061490257516605
+          },
+          "post_fill_movement": {
+            "p50": -6.829268292682261
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5639412997903563
+          },
+          "markout_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 477,
+            "coverage_ratio": 0.9774590163934426
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 488,
+            "sampled_fills": 477,
+            "coverage_ratio": 0.9774590163934426
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TOXIC_FLOW",
+      "seed": 41,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2289,
+      "applied_fills": 868,
+      "order_fill_ratio": 0.37920489296636084,
+      "quantity_fill_ratio": 0.37934806388098885,
+      "realized_pnl": "-5.89797092739698545887177373",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.3773438388008236189947382133",
+      "max_inventory_fraction": "0.6536058558626767494753164001",
+      "final_inventory_fraction": "0.4967977223781571804279686013",
+      "final_base_quantity": "5.0",
+      "final_quote_quantity": "500.723",
+      "reconciliation": {
+        "expected_base_quantity": "5.0",
+        "actual_base_quantity": "5.0",
+        "expected_quote_quantity": "500.723",
+        "actual_quote_quantity": "500.723",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 9.075305,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -3.0105368790768825
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.7251732101616628
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 433,
+            "coverage_ratio": 0.9976958525345622
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 433,
+            "coverage_ratio": 0.9976958525345622
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -3.0260238047207118
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6304849884526559
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 433,
+            "coverage_ratio": 0.9976958525345622
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 433,
+            "coverage_ratio": 0.9976958525345622
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -2.0412329046754674
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6018518518518519
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 432,
+            "coverage_ratio": 0.9953917050691244
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 432,
+            "coverage_ratio": 0.9953917050691244
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -4.0225261464191515
+          },
+          "post_fill_movement": {
+            "p50": -6.087044739779069
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 425,
+            "coverage_ratio": 0.9792626728110599
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 425,
+            "coverage_ratio": 0.9792626728110599
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -2.030972333238257
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.7027649769585254
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 434,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 434,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 1.0078613285201024
+          },
+          "post_fill_movement": {
+            "p50": -2.0157226570402047
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6036866359447005
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 434,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 434,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -2.0185708518364978
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5727482678983834
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 433,
+            "coverage_ratio": 0.9976958525345622
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 433,
+            "coverage_ratio": 0.9976958525345622
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 4.049818674054039
+          },
+          "post_fill_movement": {
+            "p50": 1.0146628067171124
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.47417840375586856
+          },
+          "markout_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 426,
+            "coverage_ratio": 0.9815668202764977
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 434,
+            "sampled_fills": 426,
+            "coverage_ratio": 0.9815668202764977
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TOXIC_FLOW",
+      "seed": 42,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2319,
+      "applied_fills": 910,
+      "order_fill_ratio": 0.39241052177662783,
+      "quantity_fill_ratio": 0.3927830775611779,
+      "realized_pnl": "3.395266695128777496526954597",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.4205650884530136752324569771",
+      "max_inventory_fraction": "0.5697525046671749035050333455",
+      "final_inventory_fraction": "0.4905268911804429229483243260",
+      "final_base_quantity": "4.9",
+      "final_quote_quantity": "510.758",
+      "reconciliation": {
+        "expected_base_quantity": "4.9",
+        "actual_base_quantity": "4.9",
+        "expected_quote_quantity": "510.758",
+        "actual_quote_quantity": "510.758",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 8.981845,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.9937394513315928
+          },
+          "post_fill_movement": {
+            "p50": -1.9893569452899378
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6784140969162996
+          },
+          "markout_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 454,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 454,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 0.9943323058571261
+          },
+          "post_fill_movement": {
+            "p50": -1.9898517560437787
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.609271523178808
+          },
+          "markout_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 453,
+            "coverage_ratio": 0.9977973568281938
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 453,
+            "coverage_ratio": 0.9977973568281938
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 0.9937394415189423
+          },
+          "post_fill_movement": {
+            "p50": -1.9910403185660548
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5720620842572062
+          },
+          "markout_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 451,
+            "coverage_ratio": 0.9933920704845814
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 451,
+            "coverage_ratio": 0.9933920704845814
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 1.9936204146740664
+          },
+          "post_fill_movement": {
+            "p50": 0.0
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.49435665914221216
+          },
+          "markout_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 443,
+            "coverage_ratio": 0.9757709251101322
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 454,
+            "sampled_fills": 443,
+            "coverage_ratio": 0.9757709251101322
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.9940357852873664
+          },
+          "post_fill_movement": {
+            "p50": -1.9904458598722155
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6747252747252748
+          },
+          "markout_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 455,
+            "coverage_ratio": 0.9978070175438597
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 455,
+            "coverage_ratio": 0.9978070175438597
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -1.9932230614560527
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6409691629955947
+          },
+          "markout_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 454,
+            "coverage_ratio": 0.9956140350877193
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 454,
+            "coverage_ratio": 0.9956140350877193
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -1.9938191804175927
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6321585903083701
+          },
+          "markout_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 454,
+            "coverage_ratio": 0.9956140350877193
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 454,
+            "coverage_ratio": 0.9956140350877193
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -1.987182794378834
+          },
+          "post_fill_movement": {
+            "p50": -4.002601701117943
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6040723981900452
+          },
+          "markout_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 442,
+            "coverage_ratio": 0.9692982456140351
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 456,
+            "sampled_fills": 442,
+            "coverage_ratio": 0.9692982456140351
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TOXIC_FLOW",
+      "seed": 43,
+      "technical_success": true,
+      "interpretable": true,
+      "completed_steps": 2000,
+      "placed_orders": 2306,
+      "applied_fills": 883,
+      "order_fill_ratio": 0.3829141370338248,
+      "quantity_fill_ratio": 0.38483650736615166,
+      "realized_pnl": "6.501554282928121361590733852",
+      "fees_paid_quote": "0.000",
+      "min_inventory_fraction": "0.3298467978836656447856050843",
+      "max_inventory_fraction": "0.5894436313619809758724730765",
+      "final_inventory_fraction": "0.4927412383119528602800162962",
+      "final_base_quantity": "4.9",
+      "final_quote_quantity": "510.490",
+      "reconciliation": {
+        "expected_base_quantity": "4.9",
+        "actual_base_quantity": "4.9",
+        "expected_quote_quantity": "510.490",
+        "actual_quote_quantity": "510.490",
+        "expected_fees_paid_quote": "0.000",
+        "actual_fees_paid_quote": "0.000",
+        "matches": true
+      },
+      "quality_issues": [],
+      "failure_type": null,
+      "failure_message": null,
+      "duration_seconds": 9.195303,
+      "peak_traced_bytes": null,
+      "horizon_reports": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.9900009900000896
+          },
+          "post_fill_movement": {
+            "p50": -1.9731649565899785
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6190476190476191
+          },
+          "markout_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 441,
+            "coverage_ratio": 1.0
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 441,
+            "coverage_ratio": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 0.993048669177724
+          },
+          "post_fill_movement": {
+            "p50": -1.9579059610192076
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5795454545454546
+          },
+          "markout_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 440,
+            "coverage_ratio": 0.9977324263038548
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 440,
+            "coverage_ratio": 0.9977324263038548
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 1.0021044192795776
+          },
+          "post_fill_movement": {
+            "p50": -0.9997000899735196
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5375854214123007
+          },
+          "markout_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 439,
+            "coverage_ratio": 0.9954648526077098
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 439,
+            "coverage_ratio": 0.9954648526077098
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": 0.9843504651208748
+          },
+          "post_fill_movement": {
+            "p50": -1.9684084441809668
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5348837209302325
+          },
+          "markout_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 430,
+            "coverage_ratio": 0.9750566893424036
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 441,
+            "sampled_fills": 430,
+            "coverage_ratio": 0.9750566893424036
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -2.0002000200016026
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6984126984126984
+          },
+          "markout_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 441,
+            "coverage_ratio": 0.997737556561086
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 441,
+            "coverage_ratio": 0.997737556561086
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout": {
+            "p50": 0.9787608887153876
+          },
+          "post_fill_movement": {
+            "p50": -1.9794140934279514
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.6145124716553289
+          },
+          "markout_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 441,
+            "coverage_ratio": 0.997737556561086
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 441,
+            "coverage_ratio": 0.997737556561086
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout": {
+            "p50": 0.0
+          },
+          "post_fill_movement": {
+            "p50": -1.9905453109523996
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5954545454545455
+          },
+          "markout_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 440,
+            "coverage_ratio": 0.995475113122172
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 440,
+            "coverage_ratio": 0.995475113122172
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout": {
+            "p50": -0.9863016523687954
+          },
+          "post_fill_movement": {
+            "p50": -3.465151178706016
+          },
+          "adverse_selection": {
+            "adverse_ratio": 0.5509259259259259
+          },
+          "markout_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 432,
+            "coverage_ratio": 0.9773755656108597
+          },
+          "post_fill_coverage": {
+            "eligible_fills": 442,
+            "sampled_fills": 432,
+            "coverage_ratio": 0.9773755656108597
+          }
+        }
+      ]
+    }
+  ],
+  "status": "PASS",
+  "total_duration_seconds": 156.39035569998669,
+  "total_episodes": 18,
+  "successful_episodes": 18,
+  "failed_episodes": 0,
+  "interpretable_episodes": 18,
+  "uninterpretable_episodes": 0,
+  "regime_summaries": [
+    {
+      "regime": "CALM",
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "scalar_summaries": {
+        "applied_fills": {
+          "count": 3,
+          "minimum": 980,
+          "median": 988,
+          "maximum": 992
+        },
+        "order_fill_ratio": {
+          "count": 3,
+          "minimum": 0.47619047619047616,
+          "median": 0.48265754763067903,
+          "maximum": 0.48746928746928747
+        },
+        "quantity_fill_ratio": {
+          "count": 3,
+          "minimum": 0.4746526473901615,
+          "median": 0.48203441295546556,
+          "maximum": 0.48366013071895425
+        },
+        "realized_pnl": {
+          "count": 3,
+          "minimum": "3.946061513161658722850580496",
+          "median": "5.354104106949956092798417007",
+          "maximum": "5.390045637185802726211274710"
+        },
+        "max_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5574929015876308606158041028",
+          "median": "0.5587853221773686636588397983",
+          "maximum": "0.5792573772015660467315221379"
+        },
+        "final_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.4990449329660458232996520329",
+          "median": "0.4992349670275262740856140993",
+          "maximum": "0.5074276343578403359256590553"
+        }
+      },
+      "horizon_summaries": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.993414488126236,
+            "median": 2.9976019184653415,
+            "maximum": 3.005409737527664
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.29568788501026694,
+            "median": 0.30472103004291845,
+            "maximum": 0.34024896265560167
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9979296066252588,
+            "median": 0.9979508196721312,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9979296066252588,
+            "median": 0.9979508196721312,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.996105063417671,
+            "median": 2.9979014689718335,
+            "maximum": 3.0049581885360093
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.3900414937759336,
+            "median": 0.3956989247311828,
+            "maximum": 0.4012345679012346
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9959016393442623,
+            "median": 0.9978540772532188,
+            "maximum": 0.9979296066252588
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9959016393442623,
+            "median": 0.9978540772532188,
+            "maximum": 0.9979296066252588
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.996105063417671,
+            "median": 3.001801080648503,
+            "maximum": 3.005108684764213
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.38660907127429806,
+            "median": 0.40540540540540543,
+            "maximum": 0.41358024691358025
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9935622317596566,
+            "median": 0.9958592132505176,
+            "maximum": 0.9959016393442623
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9935622317596566,
+            "median": 0.9958592132505176,
+            "maximum": 0.9959016393442623
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.9979014689718335,
+            "median": 3.00601202404821,
+            "maximum": 3.987439575275095
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.9969592766907138
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.3898678414096916,
+            "median": 0.45222929936305734,
+            "maximum": 0.45473684210526316
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9733606557377049,
+            "median": 0.9742489270386266,
+            "maximum": 0.9751552795031055
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9733606557377049,
+            "median": 0.9742489270386266,
+            "maximum": 0.9751552795031055
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.9907287409033136,
+            "median": 2.993414488126236,
+            "maximum": 3.002702432189084
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.322,
+            "median": 0.33657587548638135,
+            "maximum": 0.35826771653543305
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9980353634577603,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9980353634577603,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.9911760381435357,
+            "median": 2.993862589160967,
+            "maximum": 3.0030030030031165
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.40551181102362205,
+            "median": 0.4188376753507014,
+            "maximum": 0.419921875
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9961089494163424,
+            "median": 0.998,
+            "maximum": 0.9980353634577603
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9961089494163424,
+            "median": 0.998,
+            "maximum": 0.9980353634577603
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.9886431560072864,
+            "median": 2.9898345624876557,
+            "maximum": 3.002702432189084
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.4346076458752515,
+            "median": 0.4657534246575342,
+            "maximum": 0.47731755424063116
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.994,
+            "median": 0.9941634241245136,
+            "maximum": 0.9960707269155207
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.994,
+            "median": 0.9941634241245136,
+            "maximum": 0.9960707269155207
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.001200720431861,
+            "median": 2.9886431560072864,
+            "maximum": 3.0013506152830356
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -0.9961151509119548,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.48770491803278687,
+            "median": 0.4949698189134809,
+            "maximum": 0.5029940119760479
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9747081712062257,
+            "median": 0.976,
+            "maximum": 0.9764243614931237
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9747081712062257,
+            "median": 0.976,
+            "maximum": 0.9764243614931237
+          }
+        }
+      ]
+    },
+    {
+      "regime": "CHOPPY",
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "scalar_summaries": {
+        "applied_fills": {
+          "count": 3,
+          "minimum": 934,
+          "median": 937,
+          "maximum": 951
+        },
+        "order_fill_ratio": {
+          "count": 3,
+          "minimum": 0.5446064139941691,
+          "median": 0.5577380952380953,
+          "maximum": 0.5630550621669627
+        },
+        "quantity_fill_ratio": {
+          "count": 3,
+          "minimum": 0.5102375102375102,
+          "median": 0.5238893545683152,
+          "maximum": 0.5282861896838602
+        },
+        "realized_pnl": {
+          "count": 3,
+          "minimum": "3.665387193571663133057916565",
+          "median": "3.678917448166939556796506747",
+          "maximum": "3.737590791730976538041822266"
+        },
+        "max_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5481274095100646257011749040",
+          "median": "0.5486623611634834274039890746",
+          "maximum": "0.5582905144447701139112038937"
+        },
+        "final_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5179819423525942926358905703",
+          "median": "0.5180087742716995867883854463",
+          "maximum": "0.5180180628913775893431730200"
+        }
+      },
+      "horizon_summaries": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 3.000900270081138,
+            "median": 3.000900270081138,
+            "maximum": 3.000900270081138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.09646302250803858,
+            "median": 0.11217948717948718,
+            "maximum": 0.11356466876971609
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9967948717948718,
+            "median": 0.9968051118210862,
+            "maximum": 0.9968553459119497
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9967948717948718,
+            "median": 0.9968051118210862,
+            "maximum": 0.9968553459119497
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 3.000900270081138,
+            "median": 3.000900270081138,
+            "maximum": 3.000900270081138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.11041009463722397,
+            "median": 0.12540192926045016,
+            "maximum": 0.1346153846153846
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9967948717948718,
+            "median": 0.9968051118210862,
+            "maximum": 0.9968553459119497
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9967948717948718,
+            "median": 0.9968051118210862,
+            "maximum": 0.9968553459119497
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 3.000900270081138,
+            "median": 3.000900270081138,
+            "maximum": 3.000900270081138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.09177215189873418,
+            "median": 0.12540192926045016,
+            "maximum": 0.12903225806451613
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9935897435897436,
+            "median": 0.9936102236421726,
+            "maximum": 0.9937106918238994
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9935897435897436,
+            "median": 0.9936102236421726,
+            "maximum": 0.9937106918238994
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 3.000900270081138,
+            "median": 3.000900270081138,
+            "maximum": 3.000900270081138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.11147540983606558,
+            "median": 0.11437908496732026,
+            "maximum": 0.11974110032362459
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9716981132075472,
+            "median": 0.9775641025641025,
+            "maximum": 0.9776357827476039
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9716981132075472,
+            "median": 0.9775641025641025,
+            "maximum": 0.9776357827476039
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.999100269919138,
+            "median": 2.999100269919138,
+            "maximum": 2.999100269919138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.1201923076923077,
+            "median": 0.12218649517684887,
+            "maximum": 0.1263823064770932
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.999100269919138,
+            "median": 2.999100269919138,
+            "maximum": 2.999100269919138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.11568938193343899,
+            "median": 0.12096774193548387,
+            "maximum": 0.14285714285714285
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9967845659163987,
+            "median": 0.9968404423380727,
+            "maximum": 0.9983974358974359
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9967845659163987,
+            "median": 0.9968404423380727,
+            "maximum": 0.9983974358974359
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.999100269919138,
+            "median": 2.999100269919138,
+            "maximum": 2.999100269919138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.1157556270096463,
+            "median": 0.1271860095389507,
+            "maximum": 0.13709677419354838
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9936808846761453,
+            "median": 0.9967845659163987,
+            "maximum": 0.9967948717948718
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9936808846761453,
+            "median": 0.9967845659163987,
+            "maximum": 0.9967948717948718
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 2.999100269919138,
+            "median": 2.999100269919138,
+            "maximum": 2.999100269919138
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.11551155115511551,
+            "median": 0.13562091503267973,
+            "maximum": 0.14634146341463414
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9715639810426541,
+            "median": 0.9742765273311897,
+            "maximum": 0.9807692307692307
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9715639810426541,
+            "median": 0.9742765273311897,
+            "maximum": 0.9807692307692307
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_UP",
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "scalar_summaries": {
+        "applied_fills": {
+          "count": 3,
+          "minimum": 1009,
+          "median": 1027,
+          "maximum": 1037
+        },
+        "order_fill_ratio": {
+          "count": 3,
+          "minimum": 0.4902818270165209,
+          "median": 0.4997566909975669,
+          "maximum": 0.5007242877836794
+        },
+        "quantity_fill_ratio": {
+          "count": 3,
+          "minimum": 0.490053372149442,
+          "median": 0.49927149101505586,
+          "maximum": 0.5002409638554217
+        },
+        "realized_pnl": {
+          "count": 3,
+          "minimum": "89.17355387886083512663920283",
+          "median": "89.51245632982457543371255204",
+          "maximum": "90.73363755638905941847620623"
+        },
+        "max_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5105674542976885300696783483",
+          "median": "0.5108170606372045220966084275",
+          "maximum": "0.5199968800187198876806739160"
+        },
+        "final_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.4821152185563877209153353891",
+          "median": "0.5032987816099074592002390501",
+          "maximum": "0.5036606448345650855182740775"
+        }
+      },
+      "horizon_summaries": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 4.580852384530868,
+            "median": 4.598550009893639,
+            "maximum": 4.603203829865325
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 1.8323409538120867,
+            "median": 1.8394200039575859,
+            "maximum": 1.8412815319458682
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9961240310077519,
+            "median": 0.99800796812749,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9961240310077519,
+            "median": 0.99800796812749,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 8.31950196122898,
+            "median": 8.328475056217917,
+            "maximum": 8.365089692350907
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 5.546334640819101,
+            "median": 5.563282336578793,
+            "maximum": 5.602240896358757
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9922480620155039,
+            "median": 0.99800796812749,
+            "maximum": 0.9980392156862745
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9922480620155039,
+            "median": 0.99800796812749,
+            "maximum": 0.9980392156862745
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 12.782469782403211,
+            "median": 12.804727930589983,
+            "maximum": 12.915679732718509
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 10.058543842327573,
+            "median": 10.127437203041374,
+            "maximum": 10.211238707467345
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9922480620155039,
+            "median": 0.9960159362549801,
+            "maximum": 0.996078431372549
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9922480620155039,
+            "median": 0.9960159362549801,
+            "maximum": 0.996078431372549
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 49.16504195982015,
+            "median": 49.252418645558684,
+            "maximum": 49.914887062723494
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 46.56160458452686,
+            "median": 46.56360588563979,
+            "maximum": 47.2590523315393
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9709302325581395,
+            "median": 0.9764705882352941,
+            "maximum": 0.9780876494023905
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9709302325581395,
+            "median": 0.9764705882352941,
+            "maximum": 0.9780876494023905
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 1.3926832632040664e-12,
+            "median": 0.8422471153040609,
+            "maximum": 0.8465966813414423
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -1.839249586168477,
+            "median": -1.8238212611253042,
+            "maximum": -1.8216595318331377
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.8875739644970414,
+            "median": 0.8953488372093024,
+            "maximum": 0.9078694817658349
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9980657640232108,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9980657640232108,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -3.3604973536076654,
+            "median": -3.333055578701112,
+            "maximum": -2.963841167043366
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -5.596492864470484,
+            "median": -5.520794994479414,
+            "maximum": -5.442921446137717
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.9960474308300395,
+            "median": 0.9980732177263969,
+            "maximum": 1.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9961315280464217,
+            "median": 0.9961612284069098,
+            "maximum": 0.9980276134122288
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9961315280464217,
+            "median": 0.9961612284069098,
+            "maximum": 0.9980276134122288
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -7.834943849569375,
+            "median": -7.793557325942951,
+            "maximum": -7.652442375787633
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -10.188487009679449,
+            "median": -10.107507121199452,
+            "maximum": -10.033293310589514
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9922630560928434,
+            "median": 0.9923224568138196,
+            "maximum": 0.9980276134122288
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9922630560928434,
+            "median": 0.9923224568138196,
+            "maximum": 0.9980276134122288
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -44.959363652084576,
+            "median": -44.43259575224385,
+            "maximum": -44.35651564363903
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -47.14757190004715,
+            "median": -46.724516067511665,
+            "maximum": -46.51370821952231
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9712092130518234,
+            "median": 0.9729206963249516,
+            "maximum": 0.980276134122288
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9712092130518234,
+            "median": 0.9729206963249516,
+            "maximum": 0.980276134122288
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TREND_DOWN",
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "scalar_summaries": {
+        "applied_fills": {
+          "count": 3,
+          "minimum": 1034,
+          "median": 1034,
+          "maximum": 1038
+        },
+        "order_fill_ratio": {
+          "count": 3,
+          "minimum": 0.5002409638554217,
+          "median": 0.5012118274357732,
+          "maximum": 0.5041443198439786
+        },
+        "quantity_fill_ratio": {
+          "count": 3,
+          "minimum": 0.5004821600771456,
+          "median": 0.5012124151309408,
+          "maximum": 0.5040253720419614
+        },
+        "realized_pnl": {
+          "count": 3,
+          "minimum": "-95.66964626599774933066075893",
+          "median": "-94.63614396568201782660909529",
+          "maximum": "-93.91557650328046791625409867"
+        },
+        "max_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5853616589137129004782808098",
+          "median": "0.5905939614333246750034014868",
+          "maximum": "0.6266110910845225169608416636"
+        },
+        "final_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.4912453684118191135109686890",
+          "median": "0.5170907359064577366208435985",
+          "maximum": "0.5353460988396274886175841921"
+        }
+      },
+      "horizon_summaries": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 1.0228086325053816,
+            "median": 1.0312467773543483,
+            "maximum": 1.047778720639358
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -2.2266755733685173,
+            "median": -2.185677671385907,
+            "maximum": -2.1551724137926747
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.8725868725868726,
+            "median": 0.8809980806142035,
+            "maximum": 0.8921001926782274
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -3.6701737215545545,
+            "median": -3.5612535612520095,
+            "maximum": -3.5597751616010456
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -6.700915791823549,
+            "median": -6.617774525600325,
+            "maximum": -6.597756762700932
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.9980694980694981,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9961612284069098,
+            "median": 0.9980694980694981,
+            "maximum": 0.9980732177263969
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9961612284069098,
+            "median": 0.9980694980694981,
+            "maximum": 0.9980732177263969
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -9.413979759943315,
+            "median": -9.073956611633598,
+            "maximum": -9.000690854837295
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -12.169891687965015,
+            "median": -12.05413434574422,
+            "maximum": -11.95726345752714
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9922779922779923,
+            "median": 0.9942196531791907,
+            "maximum": 0.9961612284069098
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9922779922779923,
+            "median": 0.9942196531791907,
+            "maximum": 0.9961612284069098
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -53.69807497467083,
+            "median": -53.40599455040816,
+            "maximum": -52.69825521952674
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -56.73587638821811,
+            "median": -56.24872161996289,
+            "maximum": -55.46846818866305
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 1.0,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9691119691119691,
+            "median": 0.9730250481695568,
+            "maximum": 0.9731285988483686
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9691119691119691,
+            "median": 0.9730250481695568,
+            "maximum": 0.9731285988483686
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 5.425358017409809,
+            "median": 5.545081512697921,
+            "maximum": 5.55000561838699
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 2.170143206964077,
+            "median": 2.2180326050788532,
+            "maximum": 2.220002247354481
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9980582524271845,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9980582524271845,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 9.82117559114145,
+            "median": 9.946416021843564,
+            "maximum": 10.09998990001096
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 6.4805336905159665,
+            "median": 6.6309440145621155,
+            "maximum": 6.768953068592314
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9961240310077519,
+            "median": 0.9961315280464217,
+            "maximum": 0.9980582524271845
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9961240310077519,
+            "median": 0.9961315280464217,
+            "maximum": 0.9980582524271845
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 15.3139356814702,
+            "median": 15.409299383441223,
+            "maximum": 15.73183742378216
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 12.032378035440761,
+            "median": 12.110569510631898,
+            "maximum": 12.292443580408033
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9922480620155039,
+            "median": 0.9941972920696325,
+            "maximum": 0.996116504854369
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9922480620155039,
+            "median": 0.9941972920696325,
+            "maximum": 0.996116504854369
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 58.622894905137194,
+            "median": 59.20735432418243,
+            "maximum": 59.63338373617451
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 55.37779965542737,
+            "median": 55.67037361650648,
+            "maximum": 56.12014822964958
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9670542635658915,
+            "median": 0.974757281553398,
+            "maximum": 0.9748549323017408
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9670542635658915,
+            "median": 0.974757281553398,
+            "maximum": 0.9748549323017408
+          }
+        }
+      ]
+    },
+    {
+      "regime": "HIGH_VOL",
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "scalar_summaries": {
+        "applied_fills": {
+          "count": 3,
+          "minimum": 937,
+          "median": 938,
+          "maximum": 968
+        },
+        "order_fill_ratio": {
+          "count": 3,
+          "minimum": 0.4113257243195786,
+          "median": 0.4117647058823529,
+          "maximum": 0.4236323851203501
+        },
+        "quantity_fill_ratio": {
+          "count": 3,
+          "minimum": 0.4094955489614243,
+          "median": 0.41278772378516626,
+          "maximum": 0.4232887490165224
+        },
+        "realized_pnl": {
+          "count": 3,
+          "minimum": "-0.191096640704999690917923285",
+          "median": "13.83733343535405255384970182",
+          "maximum": "13.86314480837844309717577842"
+        },
+        "max_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5493592916460430072045317054",
+          "median": "0.5561363572492482365174381025",
+          "maximum": "0.5578701436785629345681948544"
+        },
+        "final_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.4867650741969820299292467598",
+          "median": "0.5036461911417493821018801475",
+          "maximum": "0.5157829102907173105401262633"
+        }
+      },
+      "horizon_summaries": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 3.008744217575247,
+            "median": 3.0135610246108624,
+            "maximum": 3.031838006520819
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.48043478260869565,
+            "median": 0.48268398268398266,
+            "maximum": 0.48643006263048016
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9978308026030369,
+            "median": 0.9979166666666667,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9978308026030369,
+            "median": 0.9979166666666667,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 1.9988007195678614,
+            "median": 2.926258291065269,
+            "maximum": 3.0309277113024438
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -1.0045203415360024,
+            "median": 0.48899755501178044,
+            "maximum": 0.4991532383793862
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.4780793319415449,
+            "median": 0.47835497835497837,
+            "maximum": 0.5119825708061002
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9956616052060737,
+            "median": 0.9979166666666667,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9956616052060737,
+            "median": 0.9979166666666667,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 1.9694734714974045,
+            "median": 3.0138637733561304,
+            "maximum": 5.563149184977886
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -0.9827562994244379,
+            "median": 0.0,
+            "maximum": 2.262238677075289
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.45217391304347826,
+            "median": 0.4890829694323144,
+            "maximum": 0.5167364016736402
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9934924078091106,
+            "median": 0.9956709956709957,
+            "maximum": 0.9958333333333333
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9934924078091106,
+            "median": 0.9956709956709957,
+            "maximum": 0.9958333333333333
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 8.29997070598652,
+            "maximum": 8.86262924667685
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -3.759718409243681,
+            "median": 5.513784461152142,
+            "maximum": 5.950609937517411
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.4146341463414634,
+            "median": 0.44562899786780386,
+            "maximum": 0.5288888888888889
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9761388286334056,
+            "median": 0.9761904761904762,
+            "maximum": 0.9770833333333333
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9761388286334056,
+            "median": 0.9761904761904762,
+            "maximum": 0.9770833333333333
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 1.996805111820689,
+            "median": 2.925117032488724,
+            "maximum": 3.012804426375659
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -0.5024620641137023,
+            "median": -0.24920255183461748,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.49385245901639346,
+            "median": 0.5021008403361344,
+            "maximum": 0.5284210526315789
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9978991596638656,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9978991596638656,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 1.4853117747288147,
+            "median": 2.477209671027119,
+            "maximum": 3.0205427317993983
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -1.004117699251181,
+            "median": -0.49222287852034485,
+            "maximum": 0.4997503695714838
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.4704641350210971,
+            "median": 0.5154004106776181,
+            "maximum": 0.5232067510548524
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9957983193277311,
+            "median": 0.9957983193277311,
+            "maximum": 0.9979508196721312
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9957983193277311,
+            "median": 0.9957983193277311,
+            "maximum": 0.9979508196721312
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.4985541928417253,
+            "median": 3.5152922361837984,
+            "maximum": 3.9024485332712997
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -3.004205888243655,
+            "median": 0.49788847298159933,
+            "maximum": 0.5035584050153781
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.47468354430379744,
+            "median": 0.4794238683127572,
+            "maximum": 0.5412262156448203
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9936974789915967,
+            "median": 0.9957983193277311,
+            "maximum": 0.9959016393442623
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9936974789915967,
+            "median": 0.9957983193277311,
+            "maximum": 0.9959016393442623
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -4.4061490257516605,
+            "median": -1.999999999999602,
+            "maximum": 5.991611743559244
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -6.829268292682261,
+            "median": -4.993009786298897,
+            "maximum": 2.995805871779622
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.47096774193548385,
+            "median": 0.5639412997903563,
+            "maximum": 0.5658747300215983
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9726890756302521,
+            "median": 0.976890756302521,
+            "maximum": 0.9774590163934426
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9726890756302521,
+            "median": 0.976890756302521,
+            "maximum": 0.9774590163934426
+          }
+        }
+      ]
+    },
+    {
+      "regime": "TOXIC_FLOW",
+      "seeds": [
+        41,
+        42,
+        43
+      ],
+      "scalar_summaries": {
+        "applied_fills": {
+          "count": 3,
+          "minimum": 868,
+          "median": 883,
+          "maximum": 910
+        },
+        "order_fill_ratio": {
+          "count": 3,
+          "minimum": 0.37920489296636084,
+          "median": 0.3829141370338248,
+          "maximum": 0.39241052177662783
+        },
+        "quantity_fill_ratio": {
+          "count": 3,
+          "minimum": 0.37934806388098885,
+          "median": 0.38483650736615166,
+          "maximum": 0.3927830775611779
+        },
+        "realized_pnl": {
+          "count": 3,
+          "minimum": "-5.89797092739698545887177373",
+          "median": "3.395266695128777496526954597",
+          "maximum": "6.501554282928121361590733852"
+        },
+        "max_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.5697525046671749035050333455",
+          "median": "0.5894436313619809758724730765",
+          "maximum": "0.6536058558626767494753164001"
+        },
+        "final_inventory_fraction": {
+          "count": 3,
+          "minimum": "0.4905268911804429229483243260",
+          "median": "0.4927412383119528602800162962",
+          "maximum": "0.4967977223781571804279686013"
+        }
+      },
+      "horizon_summaries": [
+        {
+          "side": "BID",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.9900009900000896,
+            "maximum": 0.9937394513315928
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -3.0105368790768825,
+            "median": -1.9893569452899378,
+            "maximum": -1.9731649565899785
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.6190476190476191,
+            "median": 0.6784140969162996,
+            "maximum": 0.7251732101616628
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9976958525345622,
+            "median": 1.0,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9976958525345622,
+            "median": 1.0,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.993048669177724,
+            "maximum": 0.9943323058571261
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -3.0260238047207118,
+            "median": -1.9898517560437787,
+            "maximum": -1.9579059610192076
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.5795454545454546,
+            "median": 0.609271523178808,
+            "maximum": 0.6304849884526559
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9976958525345622,
+            "median": 0.9977324263038548,
+            "maximum": 0.9977973568281938
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9976958525345622,
+            "median": 0.9977324263038548,
+            "maximum": 0.9977973568281938
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.9937394415189423,
+            "maximum": 1.0021044192795776
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -2.0412329046754674,
+            "median": -1.9910403185660548,
+            "maximum": -0.9997000899735196
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.5375854214123007,
+            "median": 0.5720620842572062,
+            "maximum": 0.6018518518518519
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9933920704845814,
+            "median": 0.9953917050691244,
+            "maximum": 0.9954648526077098
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9933920704845814,
+            "median": 0.9953917050691244,
+            "maximum": 0.9954648526077098
+          }
+        },
+        {
+          "side": "BID",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -4.0225261464191515,
+            "median": 0.9843504651208748,
+            "maximum": 1.9936204146740664
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -6.087044739779069,
+            "median": -1.9684084441809668,
+            "maximum": 0.0
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.49435665914221216,
+            "median": 0.5348837209302325,
+            "maximum": 0.6
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9750566893424036,
+            "median": 0.9757709251101322,
+            "maximum": 0.9792626728110599
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9750566893424036,
+            "median": 0.9757709251101322,
+            "maximum": 0.9792626728110599
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 100,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.9940357852873664
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -2.030972333238257,
+            "median": -2.0002000200016026,
+            "maximum": -1.9904458598722155
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.6747252747252748,
+            "median": 0.6984126984126984,
+            "maximum": 0.7027649769585254
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.997737556561086,
+            "median": 0.9978070175438597,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.997737556561086,
+            "median": 0.9978070175438597,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 500,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.9787608887153876,
+            "maximum": 1.0078613285201024
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -2.0157226570402047,
+            "median": -1.9932230614560527,
+            "maximum": -1.9794140934279514
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.6036866359447005,
+            "median": 0.6145124716553289,
+            "maximum": 0.6409691629955947
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9956140350877193,
+            "median": 0.997737556561086,
+            "maximum": 1.0
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9956140350877193,
+            "median": 0.997737556561086,
+            "maximum": 1.0
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 1000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": 0.0,
+            "median": 0.0,
+            "maximum": 0.0
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -2.0185708518364978,
+            "median": -1.9938191804175927,
+            "maximum": -1.9905453109523996
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.5727482678983834,
+            "median": 0.5954545454545455,
+            "maximum": 0.6321585903083701
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.995475113122172,
+            "median": 0.9956140350877193,
+            "maximum": 0.9976958525345622
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.995475113122172,
+            "median": 0.9956140350877193,
+            "maximum": 0.9976958525345622
+          }
+        },
+        {
+          "side": "ASK",
+          "horizon_ms": 5000,
+          "markout_p50": {
+            "count": 3,
+            "minimum": -1.987182794378834,
+            "median": -0.9863016523687954,
+            "maximum": 4.049818674054039
+          },
+          "post_fill_p50": {
+            "count": 3,
+            "minimum": -4.002601701117943,
+            "median": -3.465151178706016,
+            "maximum": 1.0146628067171124
+          },
+          "adverse_ratio": {
+            "count": 3,
+            "minimum": 0.47417840375586856,
+            "median": 0.5509259259259259,
+            "maximum": 0.6040723981900452
+          },
+          "markout_coverage": {
+            "count": 3,
+            "minimum": 0.9692982456140351,
+            "median": 0.9773755656108597,
+            "maximum": 0.9815668202764977
+          },
+          "post_fill_coverage": {
+            "count": 3,
+            "minimum": 0.9692982456140351,
+            "median": 0.9773755656108597,
+            "maximum": 0.9815668202764977
+          }
+        }
+      ]
+    }
+  ]
+}
