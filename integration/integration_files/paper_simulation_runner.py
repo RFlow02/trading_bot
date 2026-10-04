@@ -87,12 +87,38 @@ def _schedule_market_event(
     raise ValueError("unsupported Paper market event")
 
 
-def _schedule_step_market_events(
-    event_queue: EventQueue,
+def _validate_simulation_step(
     step: PaperSimulationStep,
     current_exchange_ms: int,
 ) -> None:
-    """Validate the whole interval before scheduling any of its market events."""
+    """Validate structure and each clock domain without mutating runtime state."""
+    if not isinstance(step, PaperSimulationStep):
+        raise ValueError("step must be a PaperSimulationStep")
+    if not isinstance(step.market_state, MarketState):
+        raise ValueError("market_state must be a MarketState")
+    if (
+        not isinstance(step.market_state.symbol, str)
+        or not step.market_state.symbol.strip()
+    ):
+        raise ValueError("market_state symbol must be a non-empty string")
+    if not isinstance(step.market_events, tuple):
+        raise ValueError("market_events must be a tuple")
+    if not isinstance(step.decision_id, str) or not step.decision_id.strip():
+        raise ValueError("decision_id must be a non-empty string")
+
+    for name, value in (
+        ("decision_processed_at_ms", step.decision_processed_at_ms),
+        ("feedback_processed_at_ms", step.feedback_processed_at_ms),
+        ("target_exchange_ms", step.target_exchange_ms),
+    ):
+        if type(value) is not int or value < 0:
+            raise ValueError(f"{name} must be a non-negative integer")
+
+    if step.feedback_processed_at_ms < step.decision_processed_at_ms:
+        raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
+    if step.target_exchange_ms < current_exchange_ms:
+        raise ValueError("target_exchange_ms must be >= current_exchange_ms")
+
     for event in step.market_events:
         if not isinstance(event, PaperMarketEvent):
             raise ValueError("unsupported Paper market event")
@@ -104,6 +130,13 @@ def _schedule_step_market_events(
         if event.exchange_timestamp_ms > step.target_exchange_ms:
             raise ValueError("market event cannot occur after target_exchange_ms")
 
+
+def _schedule_step_market_events(
+    event_queue: EventQueue,
+    step: PaperSimulationStep,
+    current_exchange_ms: int,
+) -> None:
+    """Schedule market events after the step has passed pure validation."""
     for event in step.market_events:
         _schedule_market_event(
             event_queue=event_queue,
@@ -134,13 +167,20 @@ def run_paper_simulation(
 ) -> PaperSimulationResult:
     """Run deterministic steps with shared execution state.
 
-    The caller supplies initial_exchange_ms from the Paper clock. After each
-    step, feedback's final_time_ms supplies the current exchange time.
-    The queue must be Paper's own queue. Event preflight errors are recoverable;
-    once events are scheduled, any step failure invalidates Paper without rollback.
+    The queue must be Paper's own queue, and initial_exchange_ms must match
+    its current clock. After each step, feedback's final_time_ms supplies the
+    current exchange time. Pure step validation failures are recoverable.
+    Local timestamps are compared only within their own clock domain.
+    From the first scheduling operation onward, any BaseException invalidates
+    Paper and is re-raised unchanged. No rollback is attempted.
     """
     if paper_exchange.event_queue is not event_queue:
         raise ValueError("event_queue must be the PaperExchange event_queue")
+    if (
+        type(initial_exchange_ms) is not int
+        or initial_exchange_ms != paper_exchange.current_time_ms
+    ):
+        raise ValueError("initial_exchange_ms must match PaperExchange current_time_ms")
 
     current_accounting_state = initial_accounting_state
     current_processed_fill_ids = initial_processed_fill_ids
@@ -148,13 +188,17 @@ def run_paper_simulation(
     step_results: list[PaperClosedLoopStepResult] = []
 
     for step in steps:
-        _schedule_step_market_events(
-            event_queue=event_queue,
+        _validate_simulation_step(
             step=step,
             current_exchange_ms=current_exchange_ms,
         )
 
         try:
+            _schedule_step_market_events(
+                event_queue=event_queue,
+                step=step,
+                current_exchange_ms=current_exchange_ms,
+            )
             step_result = run_paper_closed_loop_step(
                 market_state=step.market_state,
                 accounting_state=current_accounting_state,

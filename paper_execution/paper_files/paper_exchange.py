@@ -129,6 +129,11 @@ class PaperExchange:
         """Return the event queue owned by this exchange."""
         return self._event_queue
 
+    @property
+    def current_time_ms(self) -> int:
+        """Return the current Paper exchange time in milliseconds."""
+        return self._clock.now_ms()
+
     def invalidate_run(self) -> None:
         """Fail-stop this run after partial routing; preserve all existing state."""
         self._failed = True

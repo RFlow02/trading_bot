@@ -6,10 +6,10 @@ from unittest.mock import patch
 import pytest
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
-from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
 from integration.integration_files.paper_simulation_runner import (
     PaperSimulationStep,
     _schedule_step_market_events,
+    _validate_simulation_step,
     run_paper_simulation,
 )
 from market_data.market_files.market_state import MarketState
@@ -184,6 +184,329 @@ def test_runner_executes_multiple_steps_and_carries_state_forward():
 
     assert clock.now_ms() == 1070
     assert paper_exchange.failed is False
+
+
+def test_runner_rejects_invalid_steps_before_scheduling():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="pure-step-validation-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("pure-step-validation")
+    local_time_guard = LocalTimeGuard()
+    market_event = AggressiveTradeEvent(
+        symbol=SYMBOL,
+        taker_side="SELL",
+        price=99.95,
+        quantity=0.4,
+        exchange_timestamp_ms=1050,
+        trade_id="pure-validation-event",
+    )
+    step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(market_event,),
+        decision_id="pure-validation-decision",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+    invalid_steps = (
+        (None, "step must be a PaperSimulationStep"),
+        (replace(step, market_state=None), "market_state must be a MarketState"),
+        (
+            replace(step, market_state=replace(step.market_state, symbol=" ")),
+            "market_state symbol must be a non-empty string",
+        ),
+        (replace(step, market_events=[market_event]), "market_events must be a tuple"),
+        (replace(step, decision_id=" "), "decision_id must be a non-empty string"),
+        (
+            replace(step, decision_processed_at_ms=-1),
+            "decision_processed_at_ms must be a non-negative integer",
+        ),
+        (
+            replace(step, feedback_processed_at_ms=True),
+            "feedback_processed_at_ms must be a non-negative integer",
+        ),
+        (
+            replace(step, target_exchange_ms="1070"),
+            "target_exchange_ms must be a non-negative integer",
+        ),
+        (
+            replace(step, feedback_processed_at_ms=4999),
+            "feedback_processed_at_ms must be >= decision_processed_at_ms",
+        ),
+        (
+            replace(step, target_exchange_ms=999),
+            "target_exchange_ms must be >= current_exchange_ms",
+        ),
+        (
+            replace(step, market_events=(SimpleNamespace(symbol=SYMBOL),)),
+            "unsupported Paper market event",
+        ),
+        (
+            replace(step, market_events=(replace(market_event, symbol="ETH/USDT"),)),
+            "market event symbol must match step market_state symbol",
+        ),
+        (
+            replace(
+                step,
+                market_events=(replace(market_event, exchange_timestamp_ms=999),),
+            ),
+            "market event cannot occur before current exchange time",
+        ),
+        (
+            replace(
+                step,
+                market_events=(replace(market_event, exchange_timestamp_ms=1100),),
+            ),
+            "market event cannot occur after target_exchange_ms",
+        ),
+    )
+    run_kwargs = dict(
+        initial_accounting_state=make_accounting_state(),
+        initial_processed_fill_ids=frozenset(),
+        initial_exchange_ms=1000,
+        order_store=order_store,
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=local_time_guard,
+    )
+    for invalid_step, expected_message in invalid_steps:
+        with patch.object(event_queue, "schedule", wraps=event_queue.schedule) as schedule:
+            with patch(
+                "integration.integration_files.paper_simulation_runner.run_paper_closed_loop_step",
+            ) as closed_loop:
+                with pytest.raises(ValueError) as caught:
+                    run_paper_simulation(steps=(invalid_step,), **run_kwargs)
+        assert str(caught.value) == expected_message
+        schedule.assert_not_called()
+        closed_loop.assert_not_called()
+        assert event_queue.peek_next() is None
+        assert order_store.active_orders(SYMBOL) == ()
+        assert audit_trail.entries() == ()
+        assert id_generator.next_sequence == 1
+        assert local_time_guard.last_local_ms is None
+        assert clock.now_ms() == 1000
+        assert paper_exchange.failed is False
+
+    # Local time can be numerically earlier than exchange time in its own domain.
+    valid_step = replace(step, decision_processed_at_ms=10, feedback_processed_at_ms=11)
+    result = run_paper_simulation(steps=(valid_step,), **run_kwargs)
+    assert len(result.step_results) == 1
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is False
+
+
+def test_runner_rejects_initial_exchange_time_mismatch_before_mutation():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="initial-time-validation-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("initial-time-validation")
+    local_time_guard = LocalTimeGuard()
+    step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(
+            AggressiveTradeEvent(
+                symbol=SYMBOL,
+                taker_side="SELL",
+                price=99.95,
+                quantity=0.4,
+                exchange_timestamp_ms=1050,
+                trade_id="initial-time-validation-event",
+            ),
+        ),
+        decision_id="initial-time-validation-decision",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+    run_kwargs = dict(
+        steps=(step,),
+        initial_accounting_state=make_accounting_state(),
+        initial_processed_fill_ids=frozenset(),
+        order_store=order_store,
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=local_time_guard,
+    )
+    for initial_exchange_ms in (999, 1001, True, 1000.0, "1000"):
+        with pytest.raises(
+            ValueError,
+            match="^initial_exchange_ms must match PaperExchange current_time_ms$",
+        ):
+            run_paper_simulation(initial_exchange_ms=initial_exchange_ms, **run_kwargs)
+        assert event_queue.peek_next() is None
+        assert order_store.active_orders(SYMBOL) == ()
+        assert audit_trail.entries() == ()
+        assert id_generator.next_sequence == 1
+        assert local_time_guard.last_local_ms is None
+        assert paper_exchange.current_time_ms == 1000
+        assert paper_exchange.failed is False
+
+    with pytest.raises(AttributeError):
+        paper_exchange.current_time_ms = 1001
+    result = run_paper_simulation(initial_exchange_ms=1000, **run_kwargs)
+    assert len(result.step_results) == 1
+    assert paper_exchange.current_time_ms == 1070
+    assert type(paper_exchange.current_time_ms) is int
+    assert paper_exchange.failed is False
+
+
+def test_partial_market_event_scheduling_failure_invalidates_paper():
+    for original_error in (
+        RuntimeError("second event scheduling failed"),
+        KeyboardInterrupt("second event scheduling interrupted"),
+        SystemExit(2),
+    ):
+        instrument_constraints = InstrumentConstraints(
+            tick_size=0.01,
+            minimum_order_notional=0.0,
+        )
+        execution_constraints = ExecutionConstraints(
+            quote_constraints=instrument_constraints,
+            amount_step=0.1,
+            minimum_amount=0.1,
+        )
+        clock = SimulatedClock(start_time_ms=1000)
+        event_queue = EventQueue()
+        paper_exchange = create_paper_exchange(
+            clock=clock,
+            event_queue=event_queue,
+            execution_constraints={SYMBOL: execution_constraints},
+            execution_session_id="partial-event-scheduling-test",
+        )
+        order_store = OrderStore()
+        audit_trail = AuditTrail()
+        id_generator = ClientOrderIdGenerator("partial-event-scheduling")
+        local_time_guard = LocalTimeGuard()
+        first_event = AggressiveTradeEvent(
+            symbol=SYMBOL,
+            taker_side="SELL",
+            price=99.95,
+            quantity=0.4,
+            exchange_timestamp_ms=1050,
+            trade_id="first-scheduled-event",
+        )
+        step = PaperSimulationStep(
+            market_state=make_market_state(),
+            market_events=(
+                first_event,
+                replace(first_event, exchange_timestamp_ms=1060, trade_id="second-event"),
+            ),
+            decision_id="partial-event-scheduling-decision",
+            decision_processed_at_ms=5000,
+            feedback_processed_at_ms=5001,
+            target_exchange_ms=1070,
+        )
+        real_schedule = event_queue.schedule
+        scheduling_count = 0
+
+        def fail_second_schedule(**kwargs):
+            nonlocal scheduling_count
+            scheduling_count += 1
+            if scheduling_count == 2:
+                raise original_error
+            return real_schedule(**kwargs)
+
+        with patch.object(
+            event_queue, "schedule", side_effect=fail_second_schedule
+        ) as schedule:
+            with patch(
+                "integration.integration_files.paper_simulation_runner.run_paper_closed_loop_step",
+            ) as closed_loop:
+                with pytest.raises(type(original_error)) as caught:
+                    run_paper_simulation(
+                        steps=(step,),
+                        initial_accounting_state=make_accounting_state(),
+                        initial_processed_fill_ids=frozenset(),
+                        initial_exchange_ms=1000,
+                        order_store=order_store,
+                        fee_schedule=make_fee_schedule(),
+                        quote_config=make_quote_config(),
+                        instrument_constraints=instrument_constraints,
+                        execution_constraints=execution_constraints,
+                        inventory_config=make_inventory_config(),
+                        id_generator=id_generator,
+                        audit_trail=audit_trail,
+                        paper_exchange=paper_exchange,
+                        event_queue=event_queue,
+                        latency_config=make_latency_config(),
+                        local_time_guard=local_time_guard,
+                    )
+        assert schedule.call_count == 2
+        closed_loop.assert_not_called()
+        assert caught.value is original_error
+        assert type(caught.value) is type(original_error)
+        queued_event = event_queue.peek_next()
+        assert queued_event is not None
+        assert queued_event.trade is first_event
+        assert order_store.active_orders(SYMBOL) == ()
+        assert audit_trail.entries() == ()
+        assert id_generator.next_sequence == 1
+        assert local_time_guard.last_local_ms is None
+        assert clock.now_ms() == 1000
+        assert paper_exchange.failed is True
+        with pytest.raises(RuntimeError, match="run is invalid"):
+            paper_exchange.advance_to(1070)
+        with pytest.raises(RuntimeError, match="run is invalid"):
+            paper_exchange.submit_place(
+                client_order_id="after-partial-scheduling",
+                symbol=SYMBOL,
+                side="BID",
+                price=99.95,
+                quantity=1.0,
+                arrival_latency_ms=40,
+                ack_latency_ms=70,
+            )
+        assert event_queue.peek_next() == queued_event
+        assert clock.now_ms() == 1000
+        assert paper_exchange.get_order("after-partial-scheduling") is None
 
 
 def test_runner_schedules_trade_and_carries_fill_into_final_accounting():
@@ -442,6 +765,7 @@ def test_invalid_step_does_not_partially_schedule_market_events():
         ValueError,
         match="market event cannot occur after target_exchange_ms",
     ):
+        _validate_simulation_step(step=step, current_exchange_ms=1000)
         _schedule_step_market_events(
             event_queue=event_queue,
             step=step,
@@ -473,6 +797,7 @@ def test_unsupported_event_does_not_partially_schedule_market_events():
     )
 
     with pytest.raises(ValueError, match="unsupported Paper market event"):
+        _validate_simulation_step(step=step, current_exchange_ms=1000)
         _schedule_step_market_events(
             event_queue=event_queue,
             step=step,
@@ -483,7 +808,11 @@ def test_unsupported_event_does_not_partially_schedule_market_events():
 
 
 def test_step_failure_after_scheduling_invalidates_paper_and_preserves_exception():
-    for interrupt in (None, KeyboardInterrupt("step interrupted"), SystemExit(2)):
+    for original_error in (
+        ValueError("step execution failed"),
+        KeyboardInterrupt("step interrupted"),
+        SystemExit(2),
+    ):
         instrument_constraints = InstrumentConstraints(
             tick_size=0.01,
             minimum_order_notional=0.0,
@@ -518,26 +847,14 @@ def test_step_failure_after_scheduling_invalidates_paper_and_preserves_exception
             market_events=(market_event,),
             decision_id="runner-step-failure-decision",
             decision_processed_at_ms=5000,
-            feedback_processed_at_ms=4999,
+            feedback_processed_at_ms=5001,
             target_exchange_ms=1070,
         )
-        original_errors = []
-
-        def record_step_exception(**kwargs):
-            try:
-                if interrupt is not None:
-                    raise interrupt
-                return run_paper_closed_loop_step(**kwargs)
-            except BaseException as error:
-                original_errors.append(error)
-                raise
-
-        expected_type = ValueError if interrupt is None else type(interrupt)
         with patch(
             "integration.integration_files.paper_simulation_runner.run_paper_closed_loop_step",
-            side_effect=record_step_exception,
+            side_effect=original_error,
         ) as closed_loop:
-            with pytest.raises(expected_type) as caught:
+            with pytest.raises(type(original_error)) as caught:
                 run_paper_simulation(
                     steps=(step,),
                     initial_accounting_state=make_accounting_state(),
@@ -558,15 +875,8 @@ def test_step_failure_after_scheduling_invalidates_paper_and_preserves_exception
                 )
 
         closed_loop.assert_called_once()
-        assert len(original_errors) == 1
-        assert caught.value is original_errors[0]
-        assert type(caught.value) is expected_type
-        if interrupt is None:
-            assert str(caught.value) == (
-                "feedback_processed_at_ms must be >= decision_processed_at_ms"
-            )
-        else:
-            assert caught.value is interrupt
+        assert caught.value is original_error
+        assert type(caught.value) is type(original_error)
         queued_event = event_queue.peek_next()
         assert queued_event is not None
         assert queued_event.trade is market_event
