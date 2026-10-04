@@ -131,6 +131,30 @@ def _validate_simulation_step(
             raise ValueError("market event cannot occur after target_exchange_ms")
 
 
+def _validate_simulation_plan(
+    steps: tuple[PaperSimulationStep, ...],
+    initial_exchange_ms: int,
+    initial_local_ms: int | None,
+) -> None:
+    """Preflight all steps using expected clock times without mutating runtime."""
+    expected_exchange_ms = initial_exchange_ms
+    last_local_ms = initial_local_ms
+
+    for step in steps:
+        _validate_simulation_step(
+            step=step,
+            current_exchange_ms=expected_exchange_ms,
+        )
+        decision_local_ms = step.decision_processed_at_ms
+        if last_local_ms is not None and decision_local_ms < last_local_ms:
+            raise ValueError(
+                f"local time {decision_local_ms} is earlier than the last accepted {last_local_ms}"
+            )
+
+        expected_exchange_ms = step.target_exchange_ms
+        last_local_ms = step.feedback_processed_at_ms
+
+
 def _schedule_step_market_events(
     event_queue: EventQueue,
     step: PaperSimulationStep,
@@ -169,10 +193,13 @@ def run_paper_simulation(
 
     The queue must be Paper's own queue, and initial_exchange_ms must match
     its current clock. After each step, feedback's final_time_ms supplies the
-    current exchange time. Pure step validation failures are recoverable.
-    Local timestamps are compared only within their own clock domain.
-    From the first scheduling operation onward, any BaseException invalidates
-    Paper and is re-raised unchanged. No rollback is attempted.
+    current exchange time. The entire plan is validated before any mutation;
+    plan validation failures are recoverable. Preflight predicts exchange time
+    from each target and local time from each feedback, starting at the guard's
+    last accepted time. The two clock domains are compared independently.
+    Per-step validation remains a defensive execution check. Any BaseException
+    during execution invalidates Paper and is re-raised unchanged, including
+    scheduling and defensive validation failures. No rollback is attempted.
     """
     if paper_exchange.event_queue is not event_queue:
         raise ValueError("event_queue must be the PaperExchange event_queue")
@@ -182,18 +209,23 @@ def run_paper_simulation(
     ):
         raise ValueError("initial_exchange_ms must match PaperExchange current_time_ms")
 
+    _validate_simulation_plan(
+        steps=steps,
+        initial_exchange_ms=initial_exchange_ms,
+        initial_local_ms=local_time_guard.last_local_ms,
+    )
+
     current_accounting_state = initial_accounting_state
     current_processed_fill_ids = initial_processed_fill_ids
     current_exchange_ms = initial_exchange_ms
     step_results: list[PaperClosedLoopStepResult] = []
 
     for step in steps:
-        _validate_simulation_step(
-            step=step,
-            current_exchange_ms=current_exchange_ms,
-        )
-
         try:
+            _validate_simulation_step(
+                step=step,
+                current_exchange_ms=current_exchange_ms,
+            )
             _schedule_step_market_events(
                 event_queue=event_queue,
                 step=step,

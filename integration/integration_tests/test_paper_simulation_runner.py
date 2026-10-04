@@ -6,6 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
 from integration.integration_files.paper_simulation_runner import (
     PaperSimulationStep,
     _schedule_step_market_events,
@@ -1058,3 +1059,308 @@ def test_runner_event_preflight_failure_is_recoverable():
     assert event_queue.peek_next() is None
     assert clock.now_ms() == 1070
     assert paper_exchange.failed is False
+
+
+def test_invalid_later_step_is_rejected_before_any_plan_execution():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="whole-plan-preflight-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("whole-plan-preflight")
+    local_time_guard = LocalTimeGuard()
+    accounting_state = make_accounting_state()
+    accounting_snapshot = replace(accounting_state)
+    processed_fill_ids = frozenset({"previous-fill"})
+    market_event = AggressiveTradeEvent(
+        symbol=SYMBOL,
+        taker_side="SELL",
+        price=99.95,
+        quantity=0.4,
+        exchange_timestamp_ms=1050,
+        trade_id="whole-plan-first-step-fill",
+    )
+    first_step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(market_event,),
+        decision_id="whole-plan-first-decision",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+    second_step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(),
+        decision_id="whole-plan-second-decision",
+        decision_processed_at_ms=5002,
+        feedback_processed_at_ms=5003,
+        target_exchange_ms=1140,
+    )
+    invalid_later_steps = (
+        (
+            replace(second_step, feedback_processed_at_ms=5001),
+            "feedback_processed_at_ms must be >= decision_processed_at_ms",
+        ),
+        (
+            replace(second_step, target_exchange_ms=1069),
+            "target_exchange_ms must be >= current_exchange_ms",
+        ),
+        (
+            replace(second_step, market_events=(market_event,)),
+            "market event cannot occur before current exchange time",
+        ),
+        (
+            replace(
+                second_step,
+                market_events=(replace(market_event, exchange_timestamp_ms=1141),),
+            ),
+            "market event cannot occur after target_exchange_ms",
+        ),
+    )
+    run_kwargs = dict(
+        initial_accounting_state=accounting_state,
+        initial_processed_fill_ids=processed_fill_ids,
+        initial_exchange_ms=1000,
+        order_store=order_store,
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=local_time_guard,
+    )
+
+    for invalid_step, expected_message in invalid_later_steps:
+        with patch.object(event_queue, "schedule", wraps=event_queue.schedule) as schedule:
+            with patch(
+                "integration.integration_files.paper_simulation_runner.run_paper_closed_loop_step",
+                wraps=run_paper_closed_loop_step,
+            ) as closed_loop:
+                with pytest.raises(ValueError) as caught:
+                    run_paper_simulation(steps=(first_step, invalid_step), **run_kwargs)
+        assert str(caught.value) == expected_message
+        schedule.assert_not_called()
+        closed_loop.assert_not_called()
+        assert clock.now_ms() == 1000
+        assert paper_exchange.failed is False
+        assert event_queue.peek_next() is None
+        assert paper_exchange.get_order("whole-plan-preflight-00000001") is None
+        assert order_store.active_orders(SYMBOL) == ()
+        assert audit_trail.entries() == ()
+        assert id_generator.next_sequence == 1
+        assert local_time_guard.last_local_ms is None
+        assert accounting_state == accounting_snapshot
+        assert processed_fill_ids == frozenset({"previous-fill"})
+
+    # The rejected batch's first step really would create an order and apply a fill.
+    result = run_paper_simulation(steps=(first_step,), **run_kwargs)
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is False
+    assert paper_exchange.get_order("whole-plan-preflight-00000001") is not None
+    assert order_store.active_orders(SYMBOL)
+    assert audit_trail.entries()
+    assert id_generator.next_sequence > 1
+    assert local_time_guard.last_local_ms == 5001
+    assert result.final_accounting_state.base_quantity == Decimal("0.4")
+    assert result.final_accounting_state != accounting_snapshot
+    assert processed_fill_ids < result.final_processed_fill_ids
+
+
+def test_plan_preflight_checks_local_time_from_guard_and_previous_feedback():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="plan-local-time-preflight-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("plan-local-time")
+    local_time_guard = LocalTimeGuard()
+    local_time_guard.accept(5000)
+    accounting_state = make_accounting_state()
+    first_step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(),
+        decision_id="plan-local-first-decision",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5003,
+        target_exchange_ms=1070,
+    )
+    second_step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(),
+        decision_id="plan-local-second-decision",
+        decision_processed_at_ms=5004,
+        feedback_processed_at_ms=5005,
+        target_exchange_ms=1140,
+    )
+    invalid_plans = (
+        (
+            (replace(first_step, decision_processed_at_ms=4999), second_step),
+            "local time 4999 is earlier than the last accepted 5000",
+        ),
+        (
+            (first_step, replace(second_step, decision_processed_at_ms=5002)),
+            "local time 5002 is earlier than the last accepted 5003",
+        ),
+    )
+    run_kwargs = dict(
+        initial_accounting_state=accounting_state,
+        initial_processed_fill_ids=frozenset(),
+        initial_exchange_ms=1000,
+        order_store=order_store,
+        fee_schedule=make_fee_schedule(),
+        quote_config=make_quote_config(),
+        instrument_constraints=instrument_constraints,
+        execution_constraints=execution_constraints,
+        inventory_config=make_inventory_config(),
+        id_generator=id_generator,
+        audit_trail=audit_trail,
+        paper_exchange=paper_exchange,
+        event_queue=event_queue,
+        latency_config=make_latency_config(),
+        local_time_guard=local_time_guard,
+    )
+    for steps, expected_message in invalid_plans:
+        with patch.object(
+            local_time_guard, "accept", wraps=local_time_guard.accept
+        ) as accept:
+            with patch(
+                "integration.integration_files.paper_simulation_runner.run_paper_closed_loop_step",
+                wraps=run_paper_closed_loop_step,
+            ) as closed_loop:
+                with pytest.raises(ValueError) as caught:
+                    run_paper_simulation(steps=steps, **run_kwargs)
+        assert str(caught.value) == expected_message
+        accept.assert_not_called()
+        closed_loop.assert_not_called()
+        assert clock.now_ms() == 1000
+        assert paper_exchange.failed is False
+        assert event_queue.peek_next() is None
+        assert paper_exchange.get_order("plan-local-time-00000001") is None
+        assert order_store.active_orders(SYMBOL) == ()
+        assert audit_trail.entries() == ()
+        assert id_generator.next_sequence == 1
+        assert local_time_guard.last_local_ms == 5000
+        assert accounting_state == make_accounting_state()
+
+    # Equality with the guard and between steps remains valid in the local domain.
+    second_step = replace(
+        second_step, decision_processed_at_ms=5003, feedback_processed_at_ms=5003
+    )
+    result = run_paper_simulation(steps=(first_step, second_step), **run_kwargs)
+    assert len(result.step_results) == 2
+    assert clock.now_ms() == 1140
+    assert local_time_guard.last_local_ms == 5003
+    assert paper_exchange.failed is False
+
+
+def test_defensive_step_validation_failure_after_execution_is_fail_stop():
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="defensive-step-validation-test",
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("defensive-step-validation")
+    local_time_guard = LocalTimeGuard()
+    first_step = PaperSimulationStep(
+        market_state=make_market_state(),
+        market_events=(),
+        decision_id="defensive-first-decision",
+        decision_processed_at_ms=5000,
+        feedback_processed_at_ms=5001,
+        target_exchange_ms=1070,
+    )
+    second_step = replace(
+        first_step,
+        decision_id="defensive-second-decision",
+        decision_processed_at_ms=5002,
+        feedback_processed_at_ms=5003,
+        target_exchange_ms=1140,
+    )
+    original_error = KeyboardInterrupt("defensive step validation interrupted")
+
+    def interrupt_validation_after_first_step(step, current_exchange_ms):
+        if step is second_step and paper_exchange.current_time_ms == 1070:
+            raise original_error
+        _validate_simulation_step(step, current_exchange_ms)
+
+    with patch(
+        "integration.integration_files.paper_simulation_runner._validate_simulation_step",
+        side_effect=interrupt_validation_after_first_step,
+    ):
+        with pytest.raises(KeyboardInterrupt) as caught:
+            run_paper_simulation(
+                steps=(first_step, second_step),
+                initial_accounting_state=make_accounting_state(),
+                initial_processed_fill_ids=frozenset(),
+                initial_exchange_ms=1000,
+                order_store=order_store,
+                fee_schedule=make_fee_schedule(),
+                quote_config=make_quote_config(),
+                instrument_constraints=instrument_constraints,
+                execution_constraints=execution_constraints,
+                inventory_config=make_inventory_config(),
+                id_generator=id_generator,
+                audit_trail=audit_trail,
+                paper_exchange=paper_exchange,
+                event_queue=event_queue,
+                latency_config=make_latency_config(),
+                local_time_guard=local_time_guard,
+            )
+
+    assert caught.value is original_error
+    assert clock.now_ms() == 1070
+    assert paper_exchange.failed is True
+    assert paper_exchange.get_order("defensive-step-validation-00000001") is not None
+    assert order_store.active_orders(SYMBOL)
+    assert audit_trail.entries()
+    assert id_generator.next_sequence > 1
+    assert local_time_guard.last_local_ms == 5001
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.advance_to(1140)
