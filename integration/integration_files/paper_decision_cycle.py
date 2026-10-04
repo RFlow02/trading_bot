@@ -62,8 +62,11 @@ def run_paper_decision_cycle(
     """Route one decision; the caller owns MarketState freshness/health validation.
 
     This function does not advance Paper time or consume execution responses.
-    OMS preparation or routing errors invalidate Paper: they may leave partial
-    OrderStore/AuditTrail mutations. Discard the whole runtime; no rollback.
+    Failures in the capital snapshot, quote generation or normalization are
+    recoverable and do not invalidate Paper. Once OMS preparation begins, any
+    failure (including interrupts/exits) is fail-stop: partial OrderStore/AuditTrail
+    mutations may exist. Routing failures are also fail-stop. No rollback is
+    attempted; discard the whole runtime.
     """
     capital_snapshot = build_capital_cycle_snapshot(
         accounting_state,
@@ -91,7 +94,7 @@ def run_paper_decision_cycle(
             processed_at_ms=processed_at_ms,
             capital_budget=capital_snapshot.pre_trade_capital_budget,
         )
-    except Exception:
+    except BaseException:
         paper_exchange.invalidate_run()
         raise
     routed_orders: list[PaperOrder] = []
@@ -102,7 +105,7 @@ def run_paper_decision_cycle(
                 exchange=paper_exchange,
                 latency_config=latency_config,
             )
-        except Exception:
+        except BaseException:
             paper_exchange.invalidate_run()
             raise
         routed_orders.append(routed_order)

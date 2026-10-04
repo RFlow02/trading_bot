@@ -1149,3 +1149,225 @@ def test_later_oms_preparation_failure_invalidates_paper_with_partial_state():
     assert audit_trail.entries() == entries
     assert event_queue.peek_next() is None
     assert clock.now_ms() == 1000
+
+
+def test_oms_preparation_interrupt_preserves_partial_state_and_invalidates_paper():
+    accounting_state = AccountingState(
+        symbol=SYMBOL,
+        base_quantity=Decimal("10"),
+        quote_quantity=Decimal("1000"),
+        average_cost=Decimal("100"),
+        realized_pnl=Decimal("0"),
+        fees_paid_quote=Decimal("0"),
+    )
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("oms-interrupt")
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="oms-interrupt-test",
+    )
+    latency_config = PaperLatencyConfig(
+        place_arrival_ms=40,
+        place_ack_ms=70,
+        cancel_arrival_ms=30,
+        cancel_effective_ms=60,
+    )
+    original_interrupt = KeyboardInterrupt("second OMS preparation interrupted")
+    preparation_count = 0
+
+    def interrupt_second_preparation(**kwargs):
+        nonlocal preparation_count
+        preparation_count += 1
+        if preparation_count == 2:
+            raise original_interrupt
+        return prepare_place_command(**kwargs)
+
+    # The first preparation is real; the second interrupts its partial OMS batch.
+    with patch(
+        "oms.oms_files.oms_engine.prepare_place_command",
+        side_effect=interrupt_second_preparation,
+    ) as prepare:
+        with pytest.raises(KeyboardInterrupt) as caught:
+            run_paper_decision_cycle(
+                market_state=make_market_state(),
+                accounting_state=accounting_state,
+                order_store=order_store,
+                fee_schedule=make_fee_schedule(),
+                quote_config=make_quote_config(),
+                instrument_constraints=instrument_constraints,
+                execution_constraints=execution_constraints,
+                inventory_config=make_inventory_config(),
+                id_generator=id_generator,
+                audit_trail=audit_trail,
+                paper_exchange=paper_exchange,
+                latency_config=latency_config,
+                decision_id="oms-interrupt-decision",
+                processed_at_ms=5000,
+            )
+
+    assert prepare.call_count == 2
+    assert caught.value is original_interrupt
+    active_orders = order_store.active_orders(SYMBOL)
+    assert len(active_orders) == 1
+    first_order = active_orders[0]
+    assert first_order.status is OrderStatus.PENDING_NEW
+    assert first_order.client_order_id == "oms-interrupt-00000001"
+    assert id_generator.next_sequence == 2
+    entries = audit_trail.entries_for_decision("oms-interrupt-decision")
+    assert tuple(entry.event_type for entry in entries) == (
+        AuditEventType.ACTION_PLANNED,
+        AuditEventType.COMMAND_PREPARED,
+        AuditEventType.ORDER_STATE_UPDATED,
+        AuditEventType.ACTION_PLANNED,
+    )
+    prepared_command = entries[1].prepared_command
+    assert prepared_command is not None
+    assert prepared_command.order == first_order
+    assert entries[2].order_state == first_order
+    assert paper_exchange.get_order(first_order.client_order_id) is None
+    assert event_queue.peek_next() is None
+    assert clock.now_ms() == 1000
+    assert paper_exchange.failed is True
+
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.advance_to(1070)
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        route_prepared_command(prepared_command, paper_exchange, latency_config)
+    assert order_store.active_orders(SYMBOL) == active_orders
+    assert audit_trail.entries() == entries
+    assert event_queue.peek_next() is None
+    assert clock.now_ms() == 1000
+
+
+def test_routing_interrupt_preserves_prepared_and_routed_state_and_invalidates_paper():
+    accounting_state = AccountingState(
+        symbol=SYMBOL,
+        base_quantity=Decimal("10"),
+        quote_quantity=Decimal("1000"),
+        average_cost=Decimal("100"),
+        realized_pnl=Decimal("0"),
+        fees_paid_quote=Decimal("0"),
+    )
+    instrument_constraints = InstrumentConstraints(
+        tick_size=0.01,
+        minimum_order_notional=0.0,
+    )
+    execution_constraints = ExecutionConstraints(
+        quote_constraints=instrument_constraints,
+        amount_step=0.1,
+        minimum_amount=0.1,
+    )
+    order_store = OrderStore()
+    audit_trail = AuditTrail()
+    id_generator = ClientOrderIdGenerator("routing-interrupt")
+    clock = SimulatedClock(start_time_ms=1000)
+    event_queue = EventQueue()
+    paper_exchange = create_paper_exchange(
+        clock=clock,
+        event_queue=event_queue,
+        execution_constraints={SYMBOL: execution_constraints},
+        execution_session_id="routing-interrupt-test",
+    )
+    latency_config = PaperLatencyConfig(
+        place_arrival_ms=40,
+        place_ack_ms=70,
+        cancel_arrival_ms=30,
+        cancel_effective_ms=60,
+    )
+    original_interrupt = KeyboardInterrupt("second routing interrupted")
+    routing_count = 0
+
+    def interrupt_second_route(**kwargs):
+        nonlocal routing_count
+        routing_count += 1
+        if routing_count == 2:
+            raise original_interrupt
+        return route_prepared_command(**kwargs)
+
+    # OMS completes and the first command reaches Paper before routing interrupts.
+    with patch(
+        "integration.integration_files.paper_decision_cycle.route_prepared_command",
+        side_effect=interrupt_second_route,
+    ) as route:
+        with pytest.raises(KeyboardInterrupt) as caught:
+            run_paper_decision_cycle(
+                market_state=make_market_state(),
+                accounting_state=accounting_state,
+                order_store=order_store,
+                fee_schedule=make_fee_schedule(),
+                quote_config=make_quote_config(),
+                instrument_constraints=instrument_constraints,
+                execution_constraints=execution_constraints,
+                inventory_config=make_inventory_config(),
+                id_generator=id_generator,
+                audit_trail=audit_trail,
+                paper_exchange=paper_exchange,
+                latency_config=latency_config,
+                decision_id="routing-interrupt-decision",
+                processed_at_ms=5000,
+            )
+
+    assert route.call_count == 2
+    assert caught.value is original_interrupt
+    active_orders = order_store.active_orders(SYMBOL)
+    assert len(active_orders) == 2
+    assert all(order.status is OrderStatus.PENDING_NEW for order in active_orders)
+    assert id_generator.next_sequence == 3
+    entries = audit_trail.entries_for_decision("routing-interrupt-decision")
+    assert tuple(entry.event_type for entry in entries) == (
+        AuditEventType.ACTION_PLANNED,
+        AuditEventType.COMMAND_PREPARED,
+        AuditEventType.ORDER_STATE_UPDATED,
+        AuditEventType.ACTION_PLANNED,
+        AuditEventType.COMMAND_PREPARED,
+        AuditEventType.ORDER_STATE_UPDATED,
+    )
+    first_prepared = entries[1].prepared_command
+    second_prepared = entries[4].prepared_command
+    assert first_prepared is not None
+    assert second_prepared is not None
+    assert (
+        order_store.get_by_client_id(first_prepared.order.client_order_id)
+        == first_prepared.order
+    )
+    assert (
+        order_store.get_by_client_id(second_prepared.order.client_order_id)
+        == second_prepared.order
+    )
+    first_paper_order = paper_exchange.get_order(first_prepared.order.client_order_id)
+    assert first_paper_order is not None
+    assert first_paper_order.status is PaperOrderStatus.PENDING_ARRIVAL
+    assert paper_exchange.get_order(second_prepared.order.client_order_id) is None
+    pending_event = event_queue.peek_next()
+    assert pending_event is not None
+    assert pending_event.client_order_id == first_prepared.order.client_order_id
+    assert clock.now_ms() == 1000
+    assert paper_exchange.failed is True
+
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        paper_exchange.advance_to(1070)
+    with pytest.raises(RuntimeError, match="run is invalid"):
+        route_prepared_command(second_prepared, paper_exchange, latency_config)
+    assert order_store.active_orders(SYMBOL) == active_orders
+    assert audit_trail.entries() == entries
+    assert (
+        paper_exchange.get_order(first_prepared.order.client_order_id)
+        == first_paper_order
+    )
+    assert paper_exchange.get_order(second_prepared.order.client_order_id) is None
+    assert event_queue.peek_next() == pending_event
+    assert clock.now_ms() == 1000
