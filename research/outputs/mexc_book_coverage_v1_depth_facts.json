@@ -1,0 +1,36 @@
+{
+  "checked_utc": "2026-10-05T10:46:04.170043+00:00",
+  "symbol": "BTC/USDT",
+  "ccxt_version": "4.5.78",
+  "python_version": "3.14.7",
+  "os": "Windows-11-10.0.26200-SP0",
+  "ccxt_mexc_source_sha256": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+  "source_facts": {
+    "watch_limit_forwarded_to_subscription": false,
+    "bootstrap_reads_subscription_limit": true,
+    "subscription_stores_watch_limit": false,
+    "explicit_load_order_book_limit_forwarded_to_rest": true,
+    "watch_max_retries_research_override": 1
+  },
+  "measurements": [
+    {
+      "requested_limit": null,
+      "bid_count": 100,
+      "ask_count": 100,
+      "nonce": 82958789064,
+      "best_bid": 86043.54,
+      "best_ask": 86043.55,
+      "elapsed_ms": 5272.8791
+    },
+    {
+      "requested_limit": 2000,
+      "bid_count": 2000,
+      "ask_count": 2000,
+      "nonce": 82958789064,
+      "best_bid": 86043.54,
+      "best_ask": 86043.55,
+      "elapsed_ms": 414.7473
+    }
+  ],
+  "smoke_or_evidence_trial": false
+}
