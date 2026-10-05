@@ -1,0 +1,586 @@
+{
+  "format_id": "MEXC_BOOK_BOOTSTRAP_AB_V1_COMPARISON",
+  "configuration": {
+    "experiment_id": "MEXC_BOOK_BOOTSTRAP_AB_V1",
+    "ccxt_version": "4.5.78",
+    "ccxt_mexc_source_sha256": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+    "upstream_patch_head": "9533a295e18f90302d879450c863d18b4a89a99a",
+    "symbol": "BTC/USDT",
+    "bootstraps": 20,
+    "sample_times_seconds": [
+      5,
+      15,
+      30,
+      60
+    ],
+    "rest_limit": 2000,
+    "depth_band_percent": 0.5,
+    "startup_timeout_seconds": 30,
+    "request_timeout_seconds": 10,
+    "cooldown_seconds": 2,
+    "diagnostic_depth_relative_threshold": 0.05,
+    "diagnostic_quantity_relative_threshold": 0.05,
+    "near_touch_band_bps": 10,
+    "temporal_elapsed_warning_ms": 1000,
+    "level_example_limit": 20,
+    "minimum_repeated_causal_trials": 3,
+    "minimum_relative_reduction": 0.5,
+    "stock_snapshot_delay": 25,
+    "ws_frequency": "100ms"
+  },
+  "configuration_sha256": "8f7b9623d56c923617a79c1f18c90af36c9055d5c8d13b60ba216a73ffc57208",
+  "environment": {
+    "ccxt_version": "4.5.78",
+    "python_version": "3.14.7",
+    "os": "Windows-11-10.0.26200-SP0"
+  },
+  "arms": {
+    "stock": {
+      "attempted_bootstraps": 20,
+      "successful_bootstraps": 20,
+      "failed_bootstraps": 0,
+      "trial_flag_counts": {
+        "TEMPORAL_AMBIGUITY": 20,
+        "PERSISTENT_WS_REST_DIVERGENCE": 15,
+        "CROSSED_MAINTAINED_BOOK": 9,
+        "BOOTSTRAP_STRADDLE_DIVERGENCE": 11
+      },
+      "crossed_trial_count": 10,
+      "crossed_trial_rate": 0.5,
+      "sampled_crossed_trial_count": 9,
+      "straddling_trial_count": 12,
+      "straddling_trial_rate": 0.6,
+      "causal_opportunity_trial_count": 11,
+      "attributable_bootstrap_defect_trial_count": 11,
+      "contiguous_causal_opportunity_trial_count": 11,
+      "midstream_gap_trial_count": 0,
+      "midstream_gap_trial_rate": 0.0,
+      "total_midstream_gaps": 0,
+      "max_gap_size": 0,
+      "persistent_divergence_trial_count": 15,
+      "persistent_divergence_trial_rate": 0.75,
+      "observed_crossing_span_seconds": 348.0964695,
+      "depth_ratio_distribution": {
+        "count": 320,
+        "minimum": 0.26954904996307355,
+        "p50": 1.0275216091717332,
+        "p95": 2.802825311665564,
+        "maximum": 6.769915942920912
+      },
+      "largest_depth_relative_distortion": 5.769915942920912,
+      "level_difference_counts": {
+        "WS_ONLY_LEVEL": 4619,
+        "REST_ONLY_LEVEL": 54991,
+        "QUANTITY_MISMATCH": 327,
+        "MATERIAL_QUANTITY_MISMATCH": 270
+      },
+      "total_near_touch_ws_only": 4478,
+      "native_version_continuity_counts": {
+        "FIRST_OBSERVATION": 20,
+        "CONTIGUOUS": 13665
+      },
+      "live_version_continuity_counts": {
+        "CONTIGUOUS": 12126
+      },
+      "near_touch_ws_only_trial_count": 20,
+      "near_touch_ws_only_trial_rate": 1.0,
+      "near_touch_ws_only_observations_per_bracket": 27.9875,
+      "sample_count": 80,
+      "rest_elapsed_ms_range": [
+        394.9908,
+        878.9957
+      ],
+      "crossing_interval_count": 18,
+      "right_censored_crossing_interval_count": 5,
+      "longest_crossing_interval_seconds": 47.4292062,
+      "crossed_trials_without_attributed_initial_defect": [],
+      "time_to_clean_book_seconds": null,
+      "time_to_clean_book_reason": "NOT_MEASURABLE: an uncrossed touch does not prove removal of hidden stale levels or complete depth coverage"
+    },
+    "patched": {
+      "attempted_bootstraps": 20,
+      "successful_bootstraps": 20,
+      "failed_bootstraps": 0,
+      "trial_flag_counts": {
+        "PERSISTENT_WS_REST_DIVERGENCE": 14,
+        "TEMPORAL_AMBIGUITY": 20
+      },
+      "crossed_trial_count": 0,
+      "crossed_trial_rate": 0.0,
+      "sampled_crossed_trial_count": 0,
+      "straddling_trial_count": 17,
+      "straddling_trial_rate": 0.85,
+      "causal_opportunity_trial_count": 10,
+      "attributable_bootstrap_defect_trial_count": 0,
+      "contiguous_causal_opportunity_trial_count": 10,
+      "midstream_gap_trial_count": 0,
+      "midstream_gap_trial_rate": 0.0,
+      "total_midstream_gaps": 0,
+      "max_gap_size": 0,
+      "persistent_divergence_trial_count": 14,
+      "persistent_divergence_trial_rate": 0.7,
+      "observed_crossing_span_seconds": 0,
+      "depth_ratio_distribution": {
+        "count": 320,
+        "minimum": 0.10896615313131869,
+        "p50": 0.987009282159614,
+        "p95": 2.1613565901506337,
+        "maximum": 6.81686163384768
+      },
+      "largest_depth_relative_distortion": 5.81686163384768,
+      "level_difference_counts": {
+        "WS_ONLY_LEVEL": 2788,
+        "REST_ONLY_LEVEL": 53842,
+        "QUANTITY_MISMATCH": 235,
+        "MATERIAL_QUANTITY_MISMATCH": 182
+      },
+      "total_near_touch_ws_only": 2679,
+      "native_version_continuity_counts": {
+        "FIRST_OBSERVATION": 20,
+        "CONTIGUOUS": 13668
+      },
+      "live_version_continuity_counts": {
+        "CONTIGUOUS": 12122
+      },
+      "near_touch_ws_only_trial_count": 20,
+      "near_touch_ws_only_trial_rate": 1.0,
+      "near_touch_ws_only_observations_per_bracket": 16.74375,
+      "sample_count": 80,
+      "rest_elapsed_ms_range": [
+        401.8321,
+        872.6058
+      ],
+      "crossing_interval_count": 0,
+      "right_censored_crossing_interval_count": 0,
+      "longest_crossing_interval_seconds": 0,
+      "crossed_trials_without_attributed_initial_defect": [],
+      "time_to_clean_book_seconds": null,
+      "time_to_clean_book_reason": "NOT_MEASURABLE: an uncrossed touch does not prove removal of hidden stale levels or complete depth coverage"
+    }
+  },
+  "final_statement": "MEXC BOOK BOOTSTRAP A/B VALIDATION v1: HYPOTHESIS SUPPORTED",
+  "causal_assessment": {
+    "bootstrap_splice": "BOOTSTRAP SPLICE HYPOTHESIS SUPPORTED",
+    "frozen_checks": {
+      "campaigns_complete": true,
+      "evidence_quality_available": true,
+      "repeated_contiguous_stock_defects": true,
+      "analogous_contiguous_patched_opportunities": true,
+      "predeclared_relative_reduction_met": true
+    },
+    "stock_attributed_defect_rate": 0.55,
+    "patched_attributed_defect_rate": 0.0,
+    "relative_attributed_defect_reduction": 1.0,
+    "midstream_gap": "NO MIDSTREAM GAP OBSERVED IN RECEIVED DECODED FRAMES",
+    "residual_depth_cause": "CAUSE REMAINS UNRESOLVED",
+    "question_a": "Initial straddle defects reduced on otherwise contiguous versions",
+    "question_b": "Raw native gap events: 0",
+    "question_c": "Descriptive residual WS/REST depth divergence remains",
+    "scope": "Initial same-input splice behavior in this pinned environment; no global bug proof or production integrity claim"
+  },
+  "strongest_retained_cancellation_examples": [
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 9,
+      "snapshot_nonce": 82954027909,
+      "side": "bids",
+      "price": 86078.83,
+      "left_quantity": 16.566914,
+      "right_quantity": null,
+      "initial_quantity": 16.566914,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954027862",
+        "to_version": "82954028016"
+      },
+      "stock_selected_index": 78,
+      "patched_selected_index": 77,
+      "quote_notional": 1426060.5738306202,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 7,
+      "snapshot_nonce": 82953897034,
+      "side": "bids",
+      "price": 86135.68,
+      "left_quantity": 10.173488,
+      "right_quantity": null,
+      "initial_quantity": 10.173488,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82953896933",
+        "to_version": "82953897294"
+      },
+      "stock_selected_index": 74,
+      "patched_selected_index": 73,
+      "quote_notional": 876300.30685184,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 17,
+      "snapshot_nonce": 82954762017,
+      "side": "asks",
+      "price": 85845.58,
+      "left_quantity": 10.084958,
+      "right_quantity": null,
+      "initial_quantity": 10.084958,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954762016",
+        "to_version": "82954762114"
+      },
+      "stock_selected_index": 75,
+      "patched_selected_index": 74,
+      "quote_notional": 865749.0687856401,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 13,
+      "snapshot_nonce": 82954300739,
+      "side": "bids",
+      "price": 85962.02,
+      "left_quantity": 8.269261,
+      "right_quantity": null,
+      "initial_quantity": 8.269261,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954300637",
+        "to_version": "82954300901"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 710842.37946722,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 17,
+      "snapshot_nonce": 82954762017,
+      "side": "asks",
+      "price": 85864.51,
+      "left_quantity": 6.39854309,
+      "right_quantity": null,
+      "initial_quantity": 6.39854309,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954762016",
+        "to_version": "82954762114"
+      },
+      "stock_selected_index": 75,
+      "patched_selected_index": 74,
+      "quote_notional": 549407.767136736,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 9,
+      "snapshot_nonce": 82954027909,
+      "side": "bids",
+      "price": 86060.68,
+      "left_quantity": 6.37708875,
+      "right_quantity": null,
+      "initial_quantity": 6.37708875,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954027862",
+        "to_version": "82954028016"
+      },
+      "stock_selected_index": 78,
+      "patched_selected_index": 77,
+      "quote_notional": 548816.59424535,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 18,
+      "snapshot_nonce": 82954870959,
+      "side": "asks",
+      "price": 85819.42,
+      "left_quantity": 6.34931734,
+      "right_quantity": null,
+      "initial_quantity": 6.34931734,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954870842",
+        "to_version": "82954871168"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 544894.7315147428,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 10,
+      "snapshot_nonce": 82954108457,
+      "side": "bids",
+      "price": 86080.79,
+      "left_quantity": 6.32754037,
+      "right_quantity": null,
+      "initial_quantity": 6.32754037,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954108456",
+        "to_version": "82954108506"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 544679.6738064922,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 17,
+      "snapshot_nonce": 82954762017,
+      "side": "asks",
+      "price": 85851.33,
+      "left_quantity": 6.31222629,
+      "right_quantity": null,
+      "initial_quantity": 6.31222629,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954762016",
+        "to_version": "82954762114"
+      },
+      "stock_selected_index": 75,
+      "patched_selected_index": 74,
+      "quote_notional": 541913.0222574658,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 5,
+      "snapshot_nonce": 82953781669,
+      "side": "bids",
+      "price": 86155.59,
+      "left_quantity": 6.23894171,
+      "right_quantity": null,
+      "initial_quantity": 6.23894171,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82953781644",
+        "to_version": "82953781719"
+      },
+      "stock_selected_index": 74,
+      "patched_selected_index": 73,
+      "quote_notional": 537519.7040006588,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 10,
+      "snapshot_nonce": 82954108457,
+      "side": "asks",
+      "price": 86113.31,
+      "left_quantity": 6.22885965,
+      "right_quantity": null,
+      "initial_quantity": 6.22885965,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954108456",
+        "to_version": "82954108506"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 536387.7219869415,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 9,
+      "snapshot_nonce": 82954027909,
+      "side": "bids",
+      "price": 86072.8,
+      "left_quantity": 6.22512677,
+      "right_quantity": null,
+      "initial_quantity": 6.22512677,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954027862",
+        "to_version": "82954028016"
+      },
+      "stock_selected_index": 78,
+      "patched_selected_index": 77,
+      "quote_notional": 535814.091448856,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 18,
+      "snapshot_nonce": 82954870959,
+      "side": "bids",
+      "price": 85779.51,
+      "left_quantity": 6.21219833,
+      "right_quantity": null,
+      "initial_quantity": 6.21219833,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954870842",
+        "to_version": "82954871168"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 532879.3287702182,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 10,
+      "snapshot_nonce": 82954108457,
+      "side": "asks",
+      "price": 86101.89,
+      "left_quantity": 6.17326834,
+      "right_quantity": null,
+      "initial_quantity": 6.17326834,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954108456",
+        "to_version": "82954108506"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 531530.0715511626,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 7,
+      "snapshot_nonce": 82953897034,
+      "side": "asks",
+      "price": 86152.45,
+      "left_quantity": 6.09732673,
+      "right_quantity": null,
+      "initial_quantity": 6.09732673,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82953896933",
+        "to_version": "82953897294"
+      },
+      "stock_selected_index": 74,
+      "patched_selected_index": 73,
+      "quote_notional": 525299.6362399885,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 7,
+      "snapshot_nonce": 82953897034,
+      "side": "bids",
+      "price": 86119.68,
+      "left_quantity": 6.08931557,
+      "right_quantity": null,
+      "initial_quantity": 6.08931557,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82953896933",
+        "to_version": "82953897294"
+      },
+      "stock_selected_index": 74,
+      "patched_selected_index": 73,
+      "quote_notional": 524409.9083074175,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 13,
+      "snapshot_nonce": 82954300739,
+      "side": "bids",
+      "price": 85956.36,
+      "left_quantity": 5.99892751,
+      "right_quantity": null,
+      "initial_quantity": 5.99892751,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954300637",
+        "to_version": "82954300901"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 515645.97266346356,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 20,
+      "snapshot_nonce": 82955042915,
+      "side": "bids",
+      "price": 85853.69,
+      "left_quantity": 5.94175336,
+      "right_quantity": null,
+      "initial_quantity": 5.94175336,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82955042914",
+        "to_version": "82955042995"
+      },
+      "stock_selected_index": 78,
+      "patched_selected_index": 77,
+      "quote_notional": 510121.4510258984,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 14,
+      "snapshot_nonce": 82954382998,
+      "side": "bids",
+      "price": 85971.89,
+      "left_quantity": 5.92146184,
+      "right_quantity": null,
+      "initial_quantity": 5.92146184,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82954382933",
+        "to_version": "82954383025"
+      },
+      "stock_selected_index": 76,
+      "patched_selected_index": 75,
+      "quote_notional": 509079.2659476776,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    },
+    {
+      "label": "BOOTSTRAP_RETAINED_CANCELLED_LEVEL",
+      "trial_index": 20,
+      "snapshot_nonce": 82955042915,
+      "side": "bids",
+      "price": 85862.8,
+      "left_quantity": 5.89238096,
+      "right_quantity": null,
+      "initial_quantity": 5.89238096,
+      "existed_in_initial_snapshot": true,
+      "omitted_range": {
+        "from_version": "82955042914",
+        "to_version": "82955042995"
+      },
+      "stock_selected_index": 78,
+      "patched_selected_index": 77,
+      "quote_notional": 505936.327892288,
+      "evidence": "SAME_INPUT_REPLAY + OMITTED_ZERO_QUANTITY_UPDATE + ACTUAL_STOCK_MATCH + CONTIGUOUS_NATIVE_RANGES"
+    }
+  ],
+  "limitations": [
+    "Sequential campaigns have different market conditions; improvement is descriptive, not statistical significance.",
+    "WS/REST samples are not simultaneous; generic WS-only levels are not proof of phantom levels.",
+    "Native bootstrap has 100 levels per side; deeper unchanged levels can be absent independently of splice.",
+    "Contiguous received ranges do not prove completeness before the first observed range or long-term integrity.",
+    "No production changes; the installed CCXT package is unchanged."
+  ],
+  "input_reports": {
+    "stock": {
+      "path": "mexc_book_bootstrap_ab_v1_stock.json",
+      "sha256": "ad73d160a74e15d9e026a2a5c162f692dc29b0b725e6177b074fb5ddb09f21df",
+      "size_bytes": 10097480,
+      "started_utc": "2026-10-05T08:57:27.095500+00:00",
+      "finished_utc": "2026-10-05T09:22:23.909083+00:00"
+    },
+    "patched": {
+      "path": "mexc_book_bootstrap_ab_v1_patched.json",
+      "sha256": "2ac9a7508353fdfcecad057d375285c22cc6ce341a00a63d11836a5f6f4c3e7f",
+      "size_bytes": 7878082,
+      "started_utc": "2026-10-05T09:24:45.049388+00:00",
+      "finished_utc": "2026-10-05T09:49:44.197498+00:00"
+    }
+  }
+}

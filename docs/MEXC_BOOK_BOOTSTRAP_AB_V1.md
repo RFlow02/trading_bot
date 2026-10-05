@@ -1,5 +1,11 @@
 # CCXT/MEXC Spot Book Bootstrap A/B Validation v1
 
+**MEXC BOOK BOOTSTRAP A/B VALIDATION v1: HYPOTHESIS SUPPORTED**
+
+The predeclared initial bootstrap splice hypothesis is supported in this pinned
+environment. Residual WS/REST depth divergence remains unresolved; this is not a
+claim that production book integrity is fixed. Evidence and gates follow below.
+
 Research contract frozen before live outcomes, 2026-10-05 (Europe/Rome).
 Only research/tests/docs change. Installed CCXT, market-data/depth, recorder,
 replay/domain/strategy and production main remain unchanged. Public spot data,
@@ -18,8 +24,8 @@ Campaigns must reject a different installed version/source before connecting.
 [Issue #30637](https://github.com/ccxt/ccxt/issues/30637) reports bootstrap
 updates discarded when an aggregated range straddles the REST snapshot.
 [PR #30638](https://github.com/ccxt/ccxt/pull/30638) is open/unmerged as checked
-today; patch head `9533a295e18f90302d879450c863d18b4a89a99a`. This is a plausible
-upstream bug hypothesis, not yet causally verified in this repository.
+at experiment freeze; patch head `9533a295e18f90302d879450c863d18b4a89a99a`. At freeze
+this was a plausible upstream bug hypothesis, not yet causally verified here.
 The experiment reproduces only that proposed two-method change locally.
 [MEXC synchronization procedure](https://www.mexc.com/api-docs/spot-v3/websocket-market-streams/how-to-properly-maintain-a-local-copy-of-the-order-book)
 uses the end of an aggregated range for stale filtering and local version.
@@ -241,3 +247,110 @@ Stage-6 gate: all trial indices, configuration/hash, sample offsets, native rang
 classifications and tail-based local application nonces independently checked;
 no Python code changed. Full offline suite **1147/1147** passed before its commit.
 The final comparison and causal verdict follow in their own stage.
+
+## Stage 7: A/B comparison and causal interpretation
+
+Compact output: `research/outputs/mexc_book_bootstrap_ab_v1_comparison.json`.
+The offline comparator independently reconstructs continuity, local nonce
+semantics, same-input bootstrap replay, trial flags and campaign metrics. It
+rejects changed configuration/environment, inconsistent evidence/summaries and
+missing successful samples; incomplete campaigns remain INCONCLUSIVE. Input
+report byte hashes and UTC windows are retained. Reproduce into a NEW file:
+
+```text
+python -B -m research.compare_mexc_book_bootstrap_ab --stock research/outputs/mexc_book_bootstrap_ab_v1_stock.json --patched research/outputs/mexc_book_bootstrap_ab_v1_patched.json --output research/outputs/mexc_book_bootstrap_ab_v1_comparison_recheck.json
+```
+
+| Metric | STOCK | PATCHED |
+| --- | ---: | ---: |
+| Independent attempts / successful / failed | 20 / 20 / 0 | 20 / 20 / 0 |
+| Sample times / count | +5/+15/+30/+60 s / 80 | same / 80 |
+| Straddle trials | 12/20 (60%) | 17/20 (85%) |
+| Contiguous causal opportunities | 11 | 10 |
+| Directly attributed initial defects | 11/20 (55%) | 0/20 (0%) |
+| Crossed at any observed local state | 10/20 (50%) | 0/20 (0%) |
+| Crossed at a REST-bracket sample | 9/20 (45%) | 0/20 (0%) |
+| Persistent WS/REST depth flag | 15/20 (75%) | 14/20 (70%) |
+| Midstream gap trials / events / maximum size | 0 / 0 / 0 | 0 / 0 / 0 |
+| Received native contiguous pushes | 13,665 | 13,668 |
+| Live contiguous / live pushes | 12,126 / 12,126 | 12,122 / 12,122 |
+| First observations / unknowns / overlaps / backwards | 20 / 0 / 0 / 0 | 20 / 0 / 0 / 0 |
+| Sum of observed local crossed-state spans | 348.096 s | 0 s |
+| Crossing intervals / right-censored | 18 / 5 | 0 / 0 |
+| Longest observed crossing interval | 47.429 s | none observed |
+| Depth ratio p50 / p95 (320 observations each) | 1.027522 / 2.802825 | 0.987009 / 2.161357 |
+| Minimum / maximum depth ratio | 0.269549 / 6.769916 | 0.108966 / 6.816862 |
+| Largest absolute depth distortion | 576.99% | 581.69% |
+| WS-only / REST-only observations | 4,619 / 54,991 | 2,788 / 53,842 |
+| Quantity mismatch / material mismatch observations | 327 / 270 | 235 / 182 |
+| Trials with WS-only within 10 bps | 20/20 (100%) | 20/20 (100%) |
+| Near-touch WS-only observations / mean per bracket | 4,478 / 27.9875 | 2,679 / 16.74375 |
+| Time to fully clean book | not measurable | not measurable |
+
+STOCK UTC window: 08:57:27-09:22:24 on 2026-10-05; PATCHED:
+09:24:45-09:49:44. These are successive market windows, not simultaneous trials.
+All 40 actual post-splice states match their own replay. The predeclared minimum
+three directly attributed contiguous stock defects and three analogous patched
+opportunities are exceeded; attributable initial defect frequency decreases
+**100% relatively** (55% to 0%), above the frozen 50% diagnostic reduction rule.
+This is descriptive improvement, not a statistical-significance claim. Generic
+depth ratios/mismatches are temporally separated and were never the causal gate.
+
+Strongest retained-cancellation example by initial quote notional: STOCK trial 9,
+snapshot **82954027909**, omitted range **82954027862..82954028016**, stock index
+78 versus patched index 77. Snapshot bid **86078.83 / 16.566914 BTC** remains in
+actual stock but is deleted by same-input patched replay, with an explicit zero
+quantity in the omitted straddle. Initial notional is about **1,426,060.57 USDT**;
+this is a stale local level, not executable capital or a P&L estimate. Trial 7
+similarly retains bid 86135.68/10.173488, and trial 17 retains ask
+85845.58/10.084958. The bounded comparison report ranks 20 such examples and
+links each to original cached ranges. Trial 5's near-touch recurring-cross example
+above demonstrates why an uncrossed touch does not prove complete repair.
+
+Answers to the causal questions:
+
+- **A: yes for initial straddle defects on contiguous frames.** Actual maintained
+  states and the same-input two-arm counterfactual identify discarded updates.
+  All ten crossed STOCK trials also have an attributed initial defect; this
+  association and 0/20 patched crossings support the identified mechanism, not
+  attribution of every later quantity difference.
+- **B: no midstream gap observed.** All 24,248 observed live ranges are contiguous;
+  no overlaps/backwards/missing fields occur either. No evidence here supports
+  midstream message loss, while loss outside observed windows remains untested.
+- **C: yes, residual depth divergence remains with contiguous patched frames.**
+  Persistent flags 75% versus 70%, and a slightly worse extreme distortion,
+  cannot establish splice as the primary cause of ALL observed depth divergence.
+  Residual cause is **CAUSE REMAINS UNRESOLVED**: asynchronous REST/WS movement,
+  100-level initial coverage and another maintained-state issue are not separated
+  by this campaign. No forced single cause or full-book-integrity claim.
+
+The final SUPPORTED statement applies to the explicitly frozen initial-splice
+hypothesis. Similar unexplained depth divergence remains inconclusive for that
+separate cause, exactly as the contract requires. Time-to-clean is null: hidden
+stale levels/deep coverage are not continuously validated by an uncrossed BBO.
+No second symbol was run; BTC fulfilled the requested independent A/B design.
+
+Stage-7 gate: two Python files compiled, **10 focused comparison tests passed**,
+both complete real reports independently revalidated, full offline suite
+**1157/1157** passed. Production/library/recorder/replay behavior unchanged.
+
+Recommended next dedicated task: **post-patch book coverage validation and
+mitigation review**. Separate residual coverage from temporal movement with
+research observations aligned by native versions, then assess a pinned upstream
+patch/adapter and explicit integrity supervision in a reviewed client task.
+Do not adopt the research patch, resync, truncate depth or change sizing now.
+
+Focused stage commits through stage 6 (baseline `9bbf53a`):
+
+| Stage | Commit | Result |
+| --- | --- | --- |
+| 0: freeze contract/configuration | `32266e7` | 1116/1116 |
+| 1: passive stock instrumentation | `ab816f6` | 5 focused; 1121/1121 |
+| 2: isolated patched subclass | `0a31ab9` | 9 cumulative focused; 1125/1125 |
+| 3: deterministic bootstrap models | `08fbd2a` | 20 cumulative focused; 1136/1136 |
+| 4: bounded independent campaign runner | `3000793` | 31 cumulative focused; 1147/1147 |
+| 5: STOCK evidence | `291677f` | report checked; 1147/1147 |
+| 6: PATCHED evidence | `be48632` | report checked; 1147/1147 |
+
+Stage 7 comparison and stage 8 provenance have their own subsequent commits.
+No manual push; existing post-commit synchronization hook remains responsible.
