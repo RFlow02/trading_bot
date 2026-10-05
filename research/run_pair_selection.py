@@ -1,0 +1,337 @@
+"""Public research runner adapted from test_live_multi_profile; never executes orders."""
+import argparse
+import asyncio
+from dataclasses import asdict, fields
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+from time import monotonic
+
+import ccxt
+
+from market_data.market_files.book_integrity import RecoveryPolicy
+from market_data.market_files.market_observer import observe_pair_profiles
+from market_data.market_files.mexc_client import fetch_mexc_api_symbols
+from market_data.market_files.validated_mexc import ValidatedMexc, CCXT_VERSION, SOURCE_PINS
+from pair_selection.selector_files.market_universe_updated import (
+    filter_gate0, filter_budget_compatible, prescreen_market_making_candidates,
+)
+from pair_selection.selector_files.pair_selector import SelectorConfig, select_pairs
+
+FORMAT = "pair_selector_live_runner_v1"
+SCORE_MEANING = (
+    "PAIR SELECTOR SCORES ARE RELATIVE RANK SCORES WITHIN THE OBSERVED ELIGIBLE / RANKABLE COHORT."
+)
+SCORE_EXCLUSIONS = ["expected P&L", "expected edge", "probability of profitability", "absolute quality score"]
+
+
+def parser():
+    result = argparse.ArgumentParser(description=__doc__)
+    result.add_argument("--duration-seconds", type=float, default=900.0)
+    result.add_argument("--sample-interval-seconds", type=float, default=0.5)
+    result.add_argument("--prescreen-count", type=int, default=10)
+    result.add_argument("--live-candidate-count", type=int, default=5)
+    result.add_argument("--budget", type=float, default=10.0)
+    result.add_argument("--min-quote-volume", type=float, default=20000.0)
+    result.add_argument("--min-spread-bps", type=float, default=3.0)
+    result.add_argument("--max-spread-bps", type=float, default=100.0)
+    result.add_argument("--selector-config", type=Path, required=True)
+    result.add_argument("--output", type=Path, default=Path("research/outputs/pair_selection_v1/session.json"))
+    return result
+
+
+def validate_arguments(args):
+    for name in ("duration_seconds", "sample_interval_seconds", "budget",
+                 "min_quote_volume", "min_spread_bps", "max_spread_bps"):
+        value = getattr(args, name)
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be finite and nonnegative")
+    if min(args.duration_seconds, args.sample_interval_seconds, args.budget) <= 0:
+        raise ValueError("duration, sample interval and budget must be positive")
+    if args.max_spread_bps < args.min_spread_bps:
+        raise ValueError("max spread must be >= min spread")
+    if args.prescreen_count < 1 or args.live_candidate_count < 1:
+        raise ValueError("candidate counts must be positive")
+    if args.live_candidate_count > args.prescreen_count:
+        raise ValueError("live-candidate-count must not exceed prescreen-count")
+    attempts = args.duration_seconds / args.sample_interval_seconds
+    if not math.isfinite(attempts):
+        raise ValueError("duration/sample interval must be finite")
+    return math.ceil(attempts)
+
+
+def load_selector_config(path):
+    """Exact eight-field mapping; validation uses the existing SelectorConfig."""
+    path = path.resolve()
+    raw = path.read_bytes()
+
+    def unique_object(pairs):
+        data = {}
+        for key, value in pairs:
+            if key in data:
+                raise ValueError(f"duplicate config field: {key}")
+            data[key] = value
+        return data
+
+    def invalid_constant(value):
+        raise ValueError(f"nonfinite JSON config value: {value}")
+
+    contents = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object,
+                          parse_constant=invalid_constant)
+    names = {field.name for field in fields(SelectorConfig)}
+    if not isinstance(contents, dict) or set(contents) != names:
+        raise ValueError("selector config must contain exactly the eight SelectorConfig fields")
+    for name, value in contents.items():
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError(f"{name} must be a finite JSON number")
+    if type(contents["min_markout_samples_per_side"]) is not int:
+        raise ValueError("min_markout_samples_per_side must be an integer")
+    config = SelectorConfig(**contents)
+    return config, {"path": str(path), "contents": contents,
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                    "threshold_validation": "USER_SUPPLIED / NO CANONICAL VALIDATED CONFIG ESTABLISHED"}
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def git_head():
+    root = Path(__file__).resolve().parents[1]
+    try:
+        return subprocess.check_output(
+            ["git", "-c", f"safe.directory={root.as_posix()}", "rev-parse", "HEAD"],
+            cwd=root, text=True, stderr=subprocess.DEVNULL, timeout=5,
+        ).strip()
+    except (OSError, subprocess.SubprocessError):
+        return None  # Explicitly unavailable, never invent a revision.
+
+
+def require_validated_public_exchange(exchange):
+    if not isinstance(exchange, ValidatedMexc):
+        raise ValueError("Pair selection requires repository-owned ValidatedMexc; stock MEXC is rejected")
+    if any(getattr(exchange, key, None) for key in ("apiKey", "secret", "password", "uid")):
+        raise ValueError("public-only runner disallows credentials")
+    if exchange.options.get("defaultType") != "spot":
+        raise ValueError("public spot exchange required")
+    supervisor = exchange.book_supervisor
+    if (supervisor.book_policy is not RecoveryPolicy.FAIL_STOP
+            or supervisor.transport_policy is not RecoveryPolicy.FAIL_STOP):
+        raise ValueError("runner requires FAIL_STOP book and transport policies")
+
+
+def observation_parameters(args, attempts):
+    # Existing exploratory flow settings. Budget supplies the same research
+    # notional to the universe check and observer; it does not fund an order.
+    return dict(
+        sample_interval_seconds=args.sample_interval_seconds, sample_attempts=attempts,
+        max_warmup_attempts=60, max_ticker_age_ms=2000, max_depth_age_ms=2000,
+        max_flow_age_ms=2000, volatility_horizon_seconds=1.0, volatility_window_size=5,
+        max_return_lag_seconds=0.25, spread_threshold_bps=1.0, order_notional=args.budget,
+        max_depth_participation_ratio=0.01, volatility_thresholds_bps=[0.5, 1.0, 2.0],
+        max_gap_seconds=1.0, markout_horizons=[1.0, 5.0], markout_max_lag_seconds=0.25,
+    )
+
+
+async def run_selection(args, config, config_evidence, cli_args, *, exchange=None):
+    """Own one validated adapter; reuse universe primitives, observer and selector."""
+    attempts = validate_arguments(args)
+    started, clock_start = utc_now(), monotonic()
+    observation = observation_parameters(args, attempts)
+    counts = {name: None for name in (
+        "total_markets", "spot_usdt_markets", "active_spot_usdt_markets",
+        "api_enabled_spot_usdt", "limit_maker_supported", "eligible_markets",
+        "budget_compatible_markets", "prescreen_candidate_count",
+        "live_observation_candidate_count", "profiles_produced",
+        "selector_eligible_count", "selector_rankable_count",
+    )}
+    counts.update(profiles_produced=0, selector_eligible_count=0, selector_rankable_count=0)
+    report = {
+        "metadata": {"format": FORMAT, "git_head": git_head(), "utc_start": started,
+                     "utc_end": None, "elapsed_wall_seconds": None,
+                     "entrypoint": "python -B -m research.run_pair_selection",
+                     "cli_args": list(cli_args), "ccxt_version": ccxt.__version__,
+                     "validated_mexc": {"adapter": "ValidatedMexc", "required_ccxt_version": CCXT_VERSION,
+                                        "source_pins": dict(SOURCE_PINS),
+                                        "book_policy": "FAIL_STOP", "transport_policy": "FAIL_STOP",
+                                        "source_verification": "NOT_STARTED"},
+                     "market_scope": "PUBLIC MEXC SPOT ONLY", "status": "NOT_STARTED",
+                     "errors": [], "score_meaning": SCORE_MEANING,
+                     "scores_do_not_measure": SCORE_EXCLUSIONS,
+                     "unavailable_metrics": "null; see lifecycle, gate status and missing-feature reasons",
+                     "scaling": "scaling beyond the tested symbol count remains unvalidated; no authoritative per-connection limit verified"},
+        "configuration": {
+            "selector_config": config_evidence,
+            "requested_duration_seconds": args.duration_seconds,
+            "sample_interval_seconds": args.sample_interval_seconds,
+            "derived_sample_attempts": attempts,
+            "duration_policy": "ceil(duration/interval); warm-up, REST, processing and cleanup add wall time; stream failure may end sampling early",
+            "prescreen": {name: getattr(args, name) for name in (
+                "prescreen_count", "live_candidate_count", "budget", "min_quote_volume",
+                "min_spread_bps", "max_spread_bps")},
+            "observation": observation,
+            "freshness": {key: observation[key] for key in (
+                "max_ticker_age_ms", "max_depth_age_ms", "max_flow_age_ms")},
+            "sampling_counters": "per-symbol observation attempts; readiness/freshness skips may overlap; warm-up counted separately",
+        },
+        "pipeline_counts": counts, "prescreen_candidates": [],
+        "live_observation_symbols": [], "observation_diagnostics": {},
+        "profiles": [], "selector_results": [],
+    }
+    stage = "ADAPTER_SETUP"
+    try:
+        if exchange is None:
+            exchange = ValidatedMexc({"newUpdates": True, "enableRateLimit": True})
+        require_validated_public_exchange(exchange)
+        report["metadata"]["validated_mexc"]["source_verification"] = "VERIFIED_BY_ADAPTER_CONSTRUCTOR"
+        stage = "PRESCREEN"
+        markets = await exchange.load_markets()
+        counts["total_markets"] = len(markets)
+        api_symbols = await fetch_mexc_api_symbols(exchange)
+        tickers = await exchange.fetch_tickers()
+        eligible, gate_counts = filter_gate0(markets, api_symbols)
+        counts.update(gate_counts)
+        compatible = filter_budget_compatible(eligible, tickers, args.budget)
+        counts["budget_compatible_markets"] = len(compatible)
+        candidates = prescreen_market_making_candidates(
+            compatible, tickers, args.min_quote_volume, args.min_spread_bps, args.max_spread_bps,
+        )
+        live = [row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
+        counts["prescreen_candidate_count"] = len(candidates)
+        counts["live_observation_candidate_count"] = len(live)
+        report["live_observation_symbols"] = live
+        report["prescreen_candidates"] = [
+            dict(row, prescreen_rank=rank, selected_for_live_observation=row["symbol"] in live,
+                 within_prescreen_count=rank <= args.prescreen_count,
+                 status="SELECTED_FOR_OBSERVATION" if row["symbol"] in live else "PRESCREENED_NOT_OBSERVED",
+                 exclusion_reason=None if row["symbol"] in live else (
+                     "prescreen_count cutoff" if rank > args.prescreen_count else "live_candidate_count cutoff"))
+            for rank, row in enumerate(candidates, 1)
+        ]
+        report["configuration"]["live_count_availability"] = (
+            "requested count available" if len(live) == args.live_candidate_count
+            else f"only {len(live)} prescreen candidates available for requested {args.live_candidate_count}"
+        )
+        if not live:
+            report["metadata"]["status"] = "NO_CANDIDATES"
+            return report
+        stage = "OBSERVATION"
+        diagnostics = report["observation_diagnostics"]
+        profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, **observation)
+        report["profiles"] = [asdict(profile) for profile in profiles]
+        counts["profiles_produced"] = len(profiles)
+        for symbol in live:
+            row = diagnostics.setdefault(symbol, {})
+            row["profile_returned"] = any(profile.symbol == symbol for profile in profiles)
+            if not row["profile_returned"] and not row.get("profile_construction_failure_reason"):
+                row.update(status="PROFILE_BUILD_FAILED", profile_construction_status="UNAVAILABLE",
+                           profile_construction_failure_reason="observer returned no profile for symbol")
+        stage = "SELECTOR"
+        results = select_pairs(profiles, config)
+        report["selector_results"] = [asdict(result) for result in results]
+        counts["selector_eligible_count"] = sum(result.eligible for result in results)
+        counts["selector_rankable_count"] = sum(result.rankable for result in results)
+        for result in results:
+            diagnostics[result.symbol]["status"] = (
+                "SELECTOR_REJECTED" if not result.eligible else
+                "SELECTOR_UNRANKABLE" if not result.rankable else "RANKED"
+            )
+        report["metadata"]["status"] = "COMPLETE" if len(profiles) == len(live) else "PARTIAL"
+    except Exception as error:
+        report["metadata"].update(status=f"{stage}_FAILED")
+        report["metadata"]["errors"].append(f"{stage}: {type(error).__name__}: {error}")
+        for symbol in report["live_observation_symbols"]:
+            row = report["observation_diagnostics"].setdefault(symbol, {})
+            if stage == "OBSERVATION":
+                row["profile_returned"] = False
+                if row.get("status") in (None, "PROFILE_BUILT", "NOT_STARTED", "OBSERVING"):
+                    row.update(status="OBSERVATION_FAILED",
+                               profile_construction_failure_reason=f"observer aborted without returning profiles: {error}")
+            elif stage == "SELECTOR":
+                row.update(status="SELECTOR_FAILED", selector_failure_reason=str(error))
+    finally:
+        if exchange is not None:
+            try:
+                await exchange.close()
+            except Exception as error:
+                report["metadata"]["errors"].append(f"CLEANUP: {type(error).__name__}: {error}")
+                report["metadata"]["status"] = "CLEANUP_FAILED"
+        report["metadata"].update(utc_end=utc_now(), elapsed_wall_seconds=monotonic() - clock_start)
+    return report
+
+
+def print_summary(report):
+    print(SCORE_MEANING)
+    print("Scores do not measure " + ", ".join(SCORE_EXCLUSIONS) + ".")
+    print("Prescreen (full list): SYMBOL | SPREAD BPS | QUOTE VOLUME | LIVE | STATUS / REASON")
+    for row in report["prescreen_candidates"]:
+        print(f"{row['prescreen_rank']:>3} {row['symbol']:<18} {row['spread_bps']:>10.3f} "
+              f"{row['quote_volume']:>14.2f} {str(row['selected_for_live_observation']):<5} "
+              f"{row['status']} {row['exclusion_reason'] or ''}")
+    print("Observed:", ", ".join(report["live_observation_symbols"]) or "none")
+    print("Profiled:", ", ".join(row["symbol"] for row in report["profiles"]) or "none")
+    print("RANK | SYMBOL | ELIGIBLE | RANKABLE | RELATIVE SCORE | STATUS")
+    for row in report["selector_results"]:
+        status = report["observation_diagnostics"][row["symbol"]]["status"]
+        print(f"{row['rank']} | {row['symbol']} | {row['eligible']} | {row['rankable']} | {row['score']} | {status}")
+        print("  absolute features:", json.dumps(row["ranking_features"], allow_nan=False))
+        for name, gate in row["gate_results"].items():
+            if gate["status"] != "PASS":
+                print(f"  gate {name}: {gate['status']} observed={gate['observed']} threshold={gate['threshold']}")
+        if row["missing_ranking_features"]:
+            print("  missing:", ", ".join(row["missing_ranking_features"]))
+    for symbol, row in report["observation_diagnostics"].items():
+        print(f"  {symbol}: {row.get('status')} samples={row.get('recorded_samples', 'unavailable')} "
+              f"attempts={row.get('sample_attempts', 'unavailable')} "
+              f"not-ready={row.get('skipped_not_ready', 'unavailable')} not-fresh={row.get('skipped_not_fresh', 'unavailable')}")
+        for key in ("warmup_failure_reason", "runtime_stream_failure_reason", "profile_construction_failure_reason"):
+            if row.get(key):
+                print(f"    {key}: {row[key]}")
+    print("Counts:", json.dumps(report["pipeline_counts"]))
+    for error in report["metadata"]["errors"]:
+        print("ERROR:", error)
+    print("Status:", report["metadata"]["status"])
+
+
+def strict_report(report):
+    """Export nonfinite observations as unavailable, after selector evaluation."""
+    unavailable = []
+
+    def export(value, path):
+        if isinstance(value, float) and not math.isfinite(value):
+            unavailable.append(path)
+            return None
+        if isinstance(value, dict):
+            return {key: export(item, f"{path}.{key}") for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [export(item, f"{path}[{index}]") for index, item in enumerate(value)]
+        return value
+
+    result = export(report, "report")
+    result["metadata"]["nonfinite_observations_exported_as_unavailable"] = unavailable
+    return result
+
+
+def main(argv=None):
+    cli_args = list(sys.argv[1:] if argv is None else argv)
+    argument_parser = parser()
+    args = argument_parser.parse_args(cli_args)
+    try:
+        validate_arguments(args)
+        config, evidence = load_selector_config(args.selector_config)
+    except (OSError, ValueError, TypeError, OverflowError) as error:
+        argument_parser.error(str(error))
+    report = strict_report(asyncio.run(run_selection(args, config, evidence, cli_args)))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print_summary(report)
+    print("JSON:", args.output.resolve())
+    return 0 if report["metadata"]["status"] in ("COMPLETE", "PARTIAL") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

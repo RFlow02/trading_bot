@@ -277,8 +277,26 @@ async def observe_pair_profiles(
     markout_max_lag_seconds,
     on_market_state: Callable[[MarketState], None] | None = None,
     recorder=None,
+    diagnostics=None,
 ):
+    """Observe existing profiles; optional diagnostics never change sampling or failures.
+
+    Counters cover observation only (warm-up has its own count). Readiness and
+    freshness skips can overlap. Coverage is available only from a built profile.
+    """
     streams = {}
+    if diagnostics is not None:
+        for symbol in symbols:
+            diagnostics[symbol] = {
+                "status": "NOT_STARTED", "sample_attempts": 0,
+                "recorded_samples": 0, "skipped_not_ready": 0,
+                "skipped_not_fresh": 0, "skipped_record_rejected": 0,
+                "coverage_ratio": None, "warmup_attempts": 0,
+                "warmup_status": "NOT_STARTED", "warmup_failure_reason": None,
+                "runtime_stream_failure_reason": None,
+                "profile_construction_status": "NOT_ATTEMPTED",
+                "profile_construction_failure_reason": None,
+            }
 
     try:
         # =========================
@@ -345,6 +363,13 @@ async def observe_pair_profiles(
                 if ready and fresh:
                     warmed_symbols.add(symbol)
 
+                if diagnostics is not None:
+                    diagnostics[symbol].update(
+                        warmup_attempts=diagnostics[symbol]["warmup_attempts"] + 1,
+                        warmup_status="READY" if ready and fresh else "WAITING",
+                        warmup_last_ready=ready, warmup_last_fresh=fresh,
+                    )
+
             if len(warmed_symbols) == len(symbols):
                 break
 
@@ -359,6 +384,18 @@ async def observe_pair_profiles(
             for symbol in symbols
             if symbol not in warmed_symbols
         ]
+
+        if diagnostics is not None:
+            for symbol in active_symbols:
+                diagnostics[symbol]["status"] = "OBSERVING"
+            for symbol in skipped_symbols:
+                reason = get_stream_failure(streams[symbol])
+                diagnostics[symbol].update(
+                    status="WARMUP_FAILED", warmup_status="FAILED",
+                    warmup_failure_reason=reason or "not ready and fresh within warm-up attempts",
+                    profile_construction_status="NOT_ATTEMPTED",
+                    profile_construction_failure_reason="warm-up failed",
+                )
 
         if not active_symbols:
             raise TimeoutError(
@@ -414,6 +451,10 @@ async def observe_pair_profiles(
                 sample_interval_seconds
             )
 
+            if diagnostics is not None:
+                for symbol in active_symbols:
+                    diagnostics[symbol]["sample_attempts"] += 1
+
             now_ms = int(time.time() * 1000)
 
             (
@@ -432,6 +473,11 @@ async def observe_pair_profiles(
                 for symbol, reason in (
                     runtime_failures.items()
                 ):
+                    if diagnostics is not None:
+                        diagnostics[symbol].update(
+                            status="STREAM_FAILED", runtime_stream_failure_reason=reason,
+                            profile_construction_failure_reason="runtime stream failed",
+                        )
                     print(
                         f"  DROP - {symbol}: {reason}"
                     )
@@ -467,6 +513,10 @@ async def observe_pair_profiles(
                     max_flow_age_ms=max_flow_age_ms,
                 )
 
+                if diagnostics is not None:
+                    diagnostics[symbol]["skipped_not_ready"] += int(not ready)
+                    diagnostics[symbol]["skipped_not_fresh"] += int(not fresh)
+
                 if not (ready and fresh):
                     continue
 
@@ -482,6 +532,12 @@ async def observe_pair_profiles(
                     buffers[symbol],
                     state,
                 )
+
+                if diagnostics is not None:
+                    row = diagnostics[symbol]
+                    recorded = len(buffers[symbol]["mid_samples"])
+                    row["skipped_record_rejected"] += int(recorded == row["recorded_samples"])
+                    row["recorded_samples"] = recorded
 
             (
                 active_symbols,
@@ -499,6 +555,11 @@ async def observe_pair_profiles(
                 for symbol, reason in (
                     final_runtime_failures.items()
                 ):
+                    if diagnostics is not None:
+                        diagnostics[symbol].update(
+                            status="STREAM_FAILED", runtime_stream_failure_reason=reason,
+                            profile_construction_failure_reason="runtime stream failed",
+                        )
                     print(
                         f"  DROP - {symbol}: {reason}"
                     )
@@ -512,6 +573,8 @@ async def observe_pair_profiles(
 
         for symbol in active_symbols:
             buffer = buffers[symbol]
+            if diagnostics is not None:
+                diagnostics[symbol]["profile_construction_status"] = "BUILDING"
 
             sample_count = len(
                 buffer["mid_samples"]
@@ -521,6 +584,12 @@ async def observe_pair_profiles(
                 skipped_profiles[
                     symbol
                 ] = "no usable market samples"
+
+                if diagnostics is not None:
+                    diagnostics[symbol].update(
+                        status="NO_USABLE_SAMPLES", profile_construction_status="SKIPPED",
+                        profile_construction_failure_reason=skipped_profiles[symbol],
+                    )
 
                 continue
 
@@ -585,6 +654,12 @@ async def observe_pair_profiles(
                     "returns"
                 )
 
+                if diagnostics is not None:
+                    diagnostics[symbol].update(
+                        status="PROFILE_BUILD_FAILED", profile_construction_status="SKIPPED",
+                        profile_construction_failure_reason=skipped_profiles[symbol],
+                    )
+
                 continue
 
             # =====================
@@ -602,6 +677,12 @@ async def observe_pair_profiles(
                 skipped_profiles[symbol] = (
                     "no rolling volatility values"
                 )
+
+                if diagnostics is not None:
+                    diagnostics[symbol].update(
+                        status="PROFILE_BUILD_FAILED", profile_construction_status="SKIPPED",
+                        profile_construction_failure_reason=skipped_profiles[symbol],
+                    )
 
                 continue
 
@@ -720,6 +801,11 @@ async def observe_pair_profiles(
             )
 
             profiles.append(profile)
+            if diagnostics is not None:
+                diagnostics[symbol].update(
+                    status="PROFILE_BUILT", profile_construction_status="BUILT",
+                    coverage_ratio=getattr(profile, "coverage_ratio", None),
+                )
 
         # =========================
         # FINAL VALIDATION
@@ -746,6 +832,17 @@ async def observe_pair_profiles(
 
         return profiles
 
+    except Exception as error:
+        if diagnostics is not None:
+            for symbol in symbols:
+                row = diagnostics[symbol]
+                if row["profile_construction_status"] == "BUILDING":
+                    row.update(status="PROFILE_BUILD_FAILED", profile_construction_status="FAILED",
+                               profile_construction_failure_reason=f"{type(error).__name__}: {error}")
+                elif row["status"] in ("NOT_STARTED", "OBSERVING"):
+                    row.update(status="OBSERVATION_FAILED",
+                               profile_construction_failure_reason=f"observation aborted: {type(error).__name__}: {error}")
+        raise
     finally:
         if streams:
             await stop_market_streams(
