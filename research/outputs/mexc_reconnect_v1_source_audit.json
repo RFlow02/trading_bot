@@ -1,0 +1,48 @@
+{
+  "baseline_commit": "073a6e488ed58d6f243e3444266ed1fe71354398",
+  "baseline_suite": {
+    "passed": 1226,
+    "failed": 0
+  },
+  "installed_source_sha256": {
+    "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+    "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+    "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c",
+    "aiohttp_client_ws": "ff371d7169a24c902b4e7d5216f46e7679353ef6d1f7a3fd81bd514f954c8362"
+  },
+  "installed_source_paths": {
+    "mexc": "C:\\Users\\flavi\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\ccxt\\pro\\mexc.py",
+    "exchange": "C:\\Users\\flavi\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\ccxt\\async_support\\base\\exchange.py",
+    "client": "C:\\Users\\flavi\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\ccxt\\async_support\\base\\ws\\client.py",
+    "aiohttp_client_ws": "C:\\Users\\flavi\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\aiohttp\\client_ws.py"
+  },
+  "ccxt_version": "4.5.78",
+  "aiohttp_version": "3.14.3",
+  "python_version": "3.14.7",
+  "os": "Windows-11-10.0.26200-SP0",
+  "source_answers": {
+    "client_failure_deletes_book": false,
+    "exchange_book_survives": true,
+    "automatic_load_after_reconnect": "Only if actual symbol book is absent/nonce=None; transport replacement alone does not request REST",
+    "new_rest_snapshot": "Not automatic for surviving non-null nonce",
+    "snapshot_delay_restarts": "Only for absent/nonce=None book; counts its cache",
+    "old_nonce_can_survive": true,
+    "old_prices_can_survive": true,
+    "strict_live_continuity_enforced": false,
+    "watcher_exception": "Client.on_close rejects NetworkError; error paths reject actual error. Runtime type depends on aiohttp abort path; CancelledError is not injection success",
+    "natural_consumer": "Catch watch exception and call watch_order_book again on same Exchange; current production depth_loop has no such catch, so it exits and supervisor detects failure"
+  },
+  "ack_source": {
+    "raw_aggregated_topic": "spot@public.aggre.depth.v3.api.pb@100ms@BTCUSDT",
+    "handler_part_index": 2,
+    "chosen_part": "100ms",
+    "expected_symbol": "BTC/USDT",
+    "status": "SOURCE HYPOTHESIS; runtime payload/keys/identities will confirm or falsify"
+  },
+  "cleanup": {
+    "explicit_unwatch": "handle_unsubscriptions deletes symbol orderbook; not used in NATURAL",
+    "load_failure": "Single-attempt load rejects watcher and replaces symbol book with empty book; not a transport reseed",
+    "spawn": "Background bootstrap only when nonce absent and cache reaches snapshotDelay=25; no autonomous restart of user watcher",
+    "cache_owner": "OrderBook object .cache, not Client; survives if same maintained object survives"
+  }
+}
