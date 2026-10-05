@@ -1,0 +1,108 @@
+{
+  "experiment_id": "MEXC_LONG_HORIZON_DEEP_BOOK_INTEGRITY_FORCED_RECONNECT_V1",
+  "baseline_commit": "073a6e488ed58d6f243e3444266ed1fe71354398",
+  "book_source": "ccxt_mexc_patched_deep_research_v1",
+  "patch_id": "toVersion_v1",
+  "symbol": "BTC/USDT",
+  "deep_rest_limit": 2000,
+  "trial_count": 3,
+  "trial_duration_seconds": 900,
+  "outages": [
+    {
+      "at_seconds": 300,
+      "hold_seconds": 2
+    },
+    {
+      "at_seconds": 600,
+      "hold_seconds": 15
+    }
+  ],
+  "normal_reference_times_seconds": [
+    10,
+    120,
+    240,
+    360,
+    480,
+    720,
+    840
+  ],
+  "pre_outage_lead_seconds": 5,
+  "stabilized_post_reconnect_delay_seconds": 10,
+  "rest_cadence_seconds": 120,
+  "bracketing_timeout_seconds": 2,
+  "depth_band_percent": 0.5,
+  "comparison_band_policy": "Frozen initial trial M0 +/-0.5%, same REST frontier and 10bps rules as coverage v1; unchanged across reseeds",
+  "near_touch_band_bps": 10,
+  "quantity_relative_tolerance": 0.05,
+  "mismatch_example_limit": 12,
+  "stale_example_limit": 20,
+  "startup_timeout_seconds": 45,
+  "request_timeout_seconds": 10,
+  "reconnect_timeout_seconds": 30,
+  "watch_max_retries": 1,
+  "ws_frequency": "100ms",
+  "max_native_frames_per_trial": 20000,
+  "max_journal_events": 1500,
+  "rolling_anchor_interval_seconds": 1,
+  "rolling_anchor_count": 6,
+  "fault_injection_mechanism": "aiohttp ClientWebSocketResponse._writer.transport.abort(); no Client.close() for fault injection",
+  "natural_recovery_policy": "Catch actual non-cancellation watcher failure; one resume attempt per injected outage after hold; SAME Exchange; no clear/reset/load/reseed",
+  "unexpected_failure_policy": "Retain failed attempt and stop that trial; no retries/replacements",
+  "book_lineage_policy": "Object replacement/invalidation or proven authoritative REST reseed only; transport generation never resets book continuity",
+  "external_bracket_policy": "Observed actual-state rolling anchor + complete validated pushes; local bracket can align after an earlier recorded gap; gap remains in lineage evidence",
+  "conditional_arm_b_policy": "Only after all NATURAL trials finish and defect trigger; 2 fresh trials, SAME schedule/horizon, fresh Exchange after each injected failure; RESEARCH MITIGATION CANDIDATE",
+  "arm_b_trial_count": 2,
+  "conditional_trigger": "Any surviving-book gap/no-reseed/stale contamination/persistent REST error/lifecycle defect; no automatic Arm B on clean NATURAL",
+  "repeated_error_checkpoint_minimum": 2,
+  "selected_concurrency": 3,
+  "arm_b_concurrency": 2,
+  "start_stagger_seconds": 1,
+  "smoke": {
+    "trial_count": 1,
+    "trial_duration_seconds": 120,
+    "outages": [
+      {
+        "at_seconds": 45,
+        "hold_seconds": 2
+      }
+    ],
+    "normal_reference_times_seconds": [
+      10,
+      30,
+      90
+    ],
+    "heartbeat_interval_seconds": 0.05,
+    "event_loop_lag_p95_ms_max": 100,
+    "event_loop_lag_max_ms_max": 500,
+    "native_callback_p95_ms_max": 20,
+    "native_callback_max_ms_max": 100,
+    "estimated_three_instance_cpu_one_core_percent_max": 70,
+    "healthy_main_concurrency": 3,
+    "unhealthy_main_concurrency": 1
+  },
+  "ccxt_version": "4.5.78",
+  "installed_source_sha256": {
+    "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+    "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+    "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c",
+    "aiohttp_client_ws": "ff371d7169a24c902b4e7d5216f46e7679353ef6d1f7a3fd81bd514f954c8362"
+  },
+  "aiohttp_version": "3.14.3",
+  "python_version": "3.14.7",
+  "os": "Windows-11-10.0.26200-SP0",
+  "implementation_commit": "796f5ca41e170210d4bb50c16008ee120cdbd3c4",
+  "implementation_source_sha256": {
+    "research/mexc_reconnect_lifecycle.py": "4f0702e70c12d09587eb8cce5fff6dff6e2aaba3526987ea6181abdd7a4461f4",
+    "research/mexc_reconnect_analysis.py": "d8673b9dfa055af69fad04d24b644cd600ff735c88a64ee4291e7fad0349161d",
+    "research/run_mexc_reconnect_integrity.py": "f7938176862b0c10d0eeaeb8e1aa9d1a02b73a688533331879b37025e9f53cf3",
+    "research/mexc_book_patch.py": "37046f0c293c0582ceb4192161ceab226b0e8a1c08300126b8b198001c5cf9fc",
+    "research/mexc_book_instrumentation.py": "1d8613f8590bb633f2bfb5fe630dba5d305097b789a27a08965ba4fe2332fc1e",
+    "research/mexc_book_ab_models.py": "c7e0e0b2fd4cbacb94fbbca1cb557287feb3e0838b59e48ecbc7e854f8658dc7",
+    "research/mexc_book_ab_analysis.py": "f2e9c2aff553c8db450ce34afb9948c8585354360ac06a669586cf7e0b02ea7a",
+    "research/mexc_book_coverage_models.py": "9f79cce88cf810f180acefa8142d4edc6e193aa72de5c2fd88dfe9b355224541",
+    "research/mexc_book_coverage_fidelity.py": "7b7ff7c4af12527af4be2cbce56609cdb3bf8b25d8653f69f2275f97c1c827be",
+    "research/run_mexc_book_bootstrap_ab.py": "c60f0dc97db0adc3d50810d557a53fa81cdcd885332e67dc2b8808bb8fa6ffb6"
+  },
+  "natural_configuration_sha256": "290ebef1b7ba5537f80c53a8ff3c6b0c8eeabb5e8ee510e287787094a0399df2",
+  "measurement_revision": "complete_provenance_counts_exhausted_cache_bracket_audit_and_compact_touch_ledger_v2; book semantics and frozen protocol unchanged"
+}

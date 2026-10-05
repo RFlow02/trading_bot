@@ -2,11 +2,13 @@
 
 **MEXC LONG-HORIZON DEEP BOOK INTEGRITY + FORCED RECONNECT v1: RECONNECT LIFECYCLE DEFECT SUPPORTED**
 
-CONDITIONAL ARM B PENDING
+EXPLICIT INVALIDATION / DEEP RESEED MITIGATION SUPPORTED IN RESEARCH
 
 Research only. No installed library, production market-data/reconnect/recorder/replay/Quote Engine/OMS/accounting behavior was changed.
 
 NATURAL UTC: 2026-10-05T16:13:31.498345+00:00 → 2026-10-05T16:28:47.457995+00:00.
+
+MITIGATION UTC: 2026-10-05T16:40:47.182952+00:00 → 2026-10-05T16:56:00.082770+00:00.
 
 ![Lifecycle checkpoints](../research/outputs/mexc_reconnect_v1_timeline.png)
 
@@ -82,13 +84,13 @@ NATURAL UTC: 2026-10-05T16:13:31.498345+00:00 → 2026-10-05T16:28:47.457995+00:
 
 35. **NATURAL policy passed:** False; 3/3 trials show post-outage external error. Primary verdict: **RECONNECT LIFECYCLE DEFECT SUPPORTED**.
 
-36. **Conditional Arm B executed:** False; predeclared trigger is True. It starts only after the completed NATURAL campaign; no NATURAL repair.
+36. **Conditional Arm B executed:** True; predeclared trigger is True. It starts only after the completed NATURAL campaign; no NATURAL repair.
 
-37. **Arm B result:** CONDITIONAL ARM B PENDING. Fresh Exchange invalidation is a RESEARCH MITIGATION CANDIDATE, not production behavior.
+37. **Arm B result:** EXPLICIT INVALIDATION / DEEP RESEED MITIGATION SUPPORTED IN RESEARCH. 2/2 completed/interpretable 900-second trials; 4 genuine failures recovered, 4 authoritative post-fault reseeds, 0 gaps. Zero crossed/invalid states and zero unexplained presence, material quantity or near-touch errors. 25/26 REST checkpoints aligned; one early POST_RESEED reference was older than the actual anchor and was excluded. All reseeds use correct toVersion semantics.. Fresh Exchange invalidation is a RESEARCH MITIGATION CANDIDATE, not production behavior.
 
-38. **Full-suite result:** Baseline 1226/1226; Stage 1 1263/1263 with 37 dedicated tests; Stage 3 diagnostic revision 1266/1266 with 40 focused tests. No existing test was weakened or skipped.
+38. **Full-suite result:** Baseline 1226/1226; Stage 1 1263/1263 with 37 dedicated tests; Stage 3 diagnostic revision 1266/1266 with 40 focused tests. Final full suite after both completed campaigns: 1266/1266 in 18.985 s. No existing test was weakened or skipped.
 
-39. **Commits:** Stage 0 `9c1c328`; Stage 1 `47c165c`; Stage 2 `4d8ee71`. Stage 3/conditional Stage 4 are the focused result commits containing this report; final response records their hashes. No manual push.
+39. **Commits:** Stage 0 `9c1c328`; Stage 1 `47c165c`; Stage 2 `4d8ee71`; Stage 3 `796f5ca`. Conditional Stage 4 is the focused mitigation result commit containing the completed report; final response records its hash. No manual push.
 
 40. **Limitations:** Pinned CCXT/aiohttp/Python/OS, one symbol, three 15-minute NATURAL trials; concurrent regimes correlated, no hour/day universal correctness or statistical significance. REST limited by returned frontier and frozen M0 ±0.5% band; near-touch must be fully comparable. Full ladders are not recorded continuously. Native decoded payloads are hashed; rolling anchors/journal are transient, so every intermediate quantity state cannot be replayed from the compact artifact. Stale provenance examples are bounded and are not total unique stale-price counts; fidelity counts are uncapped. Consumer hold is a deliberate reconnect delay after actual TCP/TLS abort, not a system-wide WAN outage.
 
@@ -105,6 +107,11 @@ Counts are descriptive correlated checkpoint-level observations; the independent
 | NATURAL / PRE_OUTAGE_2 | 3 / 3 | 124 | 0 | 0 | 0 |
 | NATURAL / POST_OUTAGE_2 | 5 / 6 | 537 | 147 | 2 | 1 |
 | NATURAL / LONG_RUN_NORMAL | 21 / 21 | 670 | 23 | 0 | 0 |
+| MITIGATION / PRE_OUTAGE_1 | 2 / 2 | 0 | 0 | 0 | 0 |
+| MITIGATION / POST_OUTAGE_1 | 3 / 4 | 0 | 0 | 0 | 1 |
+| MITIGATION / PRE_OUTAGE_2 | 2 / 2 | 0 | 0 | 0 | 0 |
+| MITIGATION / POST_OUTAGE_2 | 4 / 4 | 0 | 0 | 0 | 0 |
+| MITIGATION / LONG_RUN_NORMAL | 14 / 14 | 0 | 0 | 0 | 0 |
 
 ## Trial lifecycle summary
 
@@ -113,6 +120,8 @@ Counts are descriptive correlated checkpoint-level observations; the independent
 | NATURAL / 1 | 900.0026 | 3 | 1 | 2 | 19838 | 0 | 2 | True |
 | NATURAL / 2 | 900.0026 | 3 | 1 | 2 | 20167 | 0 | 2 | True |
 | NATURAL / 3 | 900.0037 | 3 | 1 | 2 | 20005 | 0 | 2 | True |
+| MITIGATION / 1 | 900.0086 | 3 | 3 | 0 | 0 | 2 | 0 | True |
+| MITIGATION / 2 | 900.0060 | 3 | 3 | 0 | 0 | 2 | 0 | True |
 
 ## Bounded stale-state evidence
 
@@ -133,6 +142,23 @@ Example tuple: arm/trial/checkpoint, side/price, kind, pre quantity, model quant
 | 1 / FIRST_POST_RECONNECT_PUSH_1 | bids / 85184.83 | WS_ONLY | 0.11973763 / 0.11973763 / None | True / True / False |
 | 1 / FIRST_POST_RECONNECT_PUSH_1 | bids / 85184.62 | WS_ONLY | 0.013992 / 0.013992 / None | True / True / False |
 
+## Observed recovery latency
+
+Fault-to-first-post-state includes the deliberate 2/15-second consumer hold. A returned NATURAL state can still be stale; a returned Arm B state follows its recorded authoritative seed. These times do not measure a production recovery service-level objective.
+
+| Arm / trial / outage | Actual hold s | Fault → first post-state s |
+|---|---:|---:|
+| NATURAL / 1 / 1 | 2.006 | 3.464 |
+| NATURAL / 1 / 2 | 15.010 | 16.032 |
+| NATURAL / 2 / 1 | 2.014 | 3.231 |
+| NATURAL / 2 / 2 | 15.002 | 16.236 |
+| NATURAL / 3 / 1 | 2.004 | 2.974 |
+| NATURAL / 3 / 2 | 15.011 | 15.989 |
+| MITIGATION / 1 / 1 | 2.003 | 13.197 |
+| MITIGATION / 1 / 2 | 15.010 | 27.706 |
+| MITIGATION / 2 / 1 | 2.014 | 12.997 |
+| MITIGATION / 2 / 2 | 15.014 | 27.118 |
+
 ## Measurement revision after NATURAL completion
 
 The original NATURAL configuration and evidence remain immutable. Before conditional Arm B, a separately pinned diagnostic revision handles the valid exhausted-cache index without IndexError, counts provenance for all unexplained differences while persisting bounded examples, records bracket anchor/next-push evidence, and persists touch-ledger totals instead of the full in-memory ledger. The book helper, fault mechanism, trial duration, schedules, comparison thresholds and verdict logic did not change. Three deterministic regression tests cover the revised audit paths. NATURAL stale-pattern totals remain bounded-example counts; Arm B adds uncapped classified-pattern counts. Neither count is a total of unique stale prices.
@@ -144,3 +170,7 @@ Offline audit independently reclassified native ranges within each actual book l
 NATURAL config SHA-256 `290ebef1b7ba5537f80c53a8ff3c6b0c8eeabb5e8ee510e287787094a0399df2`; implementation commit `47c165c2a229876d2d46566bd633c779c0cf1f2f`. Relevant source hashes and original environment pins are in the frozen config and derived summary.
 
 NATURAL canonical JSON SHA-256 `6c8f1eb9483f251bddbc9cf05d6d30e096632bd5d90205619e439d47eacf8d87`.
+
+MITIGATION config SHA-256 `2d85685a8d4ac92af6cbaca5ce5830ae51b940586a0f7b10f7ed29b6a99a7792`; implementation commit `796f5ca41e170210d4bb50c16008ee120cdbd3c4`. Relevant source hashes and original environment pins are in the frozen config and derived summary.
+
+MITIGATION canonical JSON SHA-256 `466b48066c833a123508ef757f89216379d1339a52ca0d3e8fa0f3e54d04e153`.
