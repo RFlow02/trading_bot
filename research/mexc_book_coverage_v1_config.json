@@ -10,9 +10,18 @@
   "near_touch_band_bps": 10,
   "quantity_relative_tolerance": 0.05,
   "trial_duration_seconds": 35,
-  "sample_times_seconds": [0, 5, 15, 30],
+  "sample_times_seconds": [
+    0,
+    5,
+    15,
+    30
+  ],
   "initial_reference_is_shared_seed": true,
-  "independent_reference_times_seconds": [5, 15, 30],
+  "independent_reference_times_seconds": [
+    5,
+    15,
+    30
+  ],
   "bracketing_timeout_seconds": 2,
   "startup_timeout_seconds": 30,
   "request_timeout_seconds": 10,
@@ -21,7 +30,12 @@
   "observation_mode": "EVERY_APPLIED_LIVE_PUSH_PLUS_SEED_AND_POST_SPLICE",
   "max_native_pushes_per_trial": 1500,
   "mismatch_example_limit": 12,
-  "coverage_thresholds": [0.5, 0.9, 0.95, 0.99],
+  "coverage_thresholds": [
+    0.5,
+    0.9,
+    0.95,
+    0.99
+  ],
   "initial_outer_material_missing_fraction": 0.05,
   "round_1_attempts": 10,
   "round_2_attempts": 10,
@@ -42,7 +56,10 @@
   "smoke": {
     "instances": 2,
     "duration_seconds": 8,
-    "sample_times_seconds": [0, 5],
+    "sample_times_seconds": [
+      0,
+      5
+    ],
     "heartbeat_interval_seconds": 0.05,
     "event_loop_lag_p95_ms_max": 100,
     "event_loop_lag_max_ms_max": 500,
@@ -56,9 +73,21 @@
   "start_stagger_seconds": 0.25,
   "cohort_cooldown_seconds": 2,
   "reference_sharing": "PER_TRIAL_REST; no shared WS or reference state",
-  "selected_concurrency": null,
-  "implementation_commit": null,
-  "implementation_source_sha256": {},
+  "selected_concurrency": 4,
+  "implementation_commit": "b36d63ce0c238d10b98d6c25b013efd89a1e4326",
+  "implementation_source_sha256": {
+    "research/mexc_book_coverage_models.py": "9f79cce88cf810f180acefa8142d4edc6e193aa72de5c2fd88dfe9b355224541",
+    "research/mexc_book_coverage_exchange.py": "443885c1fafb8fefec7a7f5e039149d28788258f91c4dc0bced5985d603969b2",
+    "research/mexc_book_coverage_fidelity.py": "7b7ff7c4af12527af4be2cbce56609cdb3bf8b25d8653f69f2275f97c1c827be",
+    "research/mexc_book_coverage_analysis.py": "3aa5ba39dc816b2697fb1db39935de472002a64077b43d4d85d36664e3b1d834",
+    "research/run_mexc_book_coverage_ab.py": "4ddf64c812fa955e6255680ea9b9f93a8928b94f3ff110c8024f283d2ce20bbb",
+    "research/mexc_book_patch.py": "37046f0c293c0582ceb4192161ceab226b0e8a1c08300126b8b198001c5cf9fc",
+    "research/mexc_book_instrumentation.py": "1d8613f8590bb633f2bfb5fe630dba5d305097b789a27a08965ba4fe2332fc1e",
+    "research/mexc_book_ab_analysis.py": "f2e9c2aff553c8db450ce34afb9948c8585354360ac06a669586cf7e0b02ea7a",
+    "research/mexc_book_ab_models.py": "c7e0e0b2fd4cbacb94fbbca1cb557287feb3e0838b59e48ecbc7e854f8658dc7",
+    "research/run_mexc_book_bootstrap_ab.py": "c60f0dc97db0adc3d50810d557a53fa81cdcd885332e67dc2b8808bb8fa6ffb6",
+    "research/raw_market_report_provenance.py": "eb3f5167843d8df6b48ba07d1f7371f359f5c4fc9c58ee1144ef94cab95d3d45"
+  },
   "ccxt_version": "4.5.78",
   "ccxt_mexc_source_sha256": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
   "python_version": "3.14.7",

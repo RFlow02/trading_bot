@@ -183,3 +183,29 @@ before one focused commit. No manual push; existing synchronization hook handles
 - All 61 focused model/fidelity/runner tests passed before smoke. Tiny fake
   transport tests use a 0.3 s core to accommodate Windows timer resolution;
   live evidence remains fixed at 35 s, smoke at 8 s.
+
+## Stage 3 excluded smoke and frozen campaign pins
+
+Smoke: 2 fresh concurrent instances, 8 s core,
+0/5 s checkpoints. Evidence included: **false**. Health gates:
+
+- Failed trials / 429 or throttler / WS failures: 0 /
+  0 / 0.
+- Native anomalies / local drops / input backlog / writer backlog:
+  0 / 0 /
+  0 / 0.
+- Heartbeat lag p95 / maximum: 13.5054 /
+  69.9278 ms.
+- Native callback p95 / maximum: 4.4182 /
+  5.3583 ms.
+- Process CPU: 6.6780% of one core.
+- Selected main concurrency: **4**, fixed for both rounds.
+
+Implementation commit: `b36d63ce0c238d10b98d6c25b013efd89a1e4326`. Eleven relevant research files
+are pinned by actual file-byte SHA-256. Installed CCXT/class, Python and OS
+pins remain unchanged. Frozen configuration SHA-256:
+`61cd3e3b46302d78df084cab06edb3465018c158a1246746332c4d9ac2215942`.
+
+Stage 2 full offline suite: **1226/1226**, focused **61/61**. No evidence
+trial has run when these pins are written. Planned start stagger 0.25 s,
+cohort cooldown 2 s, individual references, 35 s core, 10 first-round attempts.
