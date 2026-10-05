@@ -111,3 +111,41 @@ separate reviewed task even if this research supports the patch.
 
 Stage 0 pins environment, references, configuration and interpretation before
 instrumentation or live campaign. Compile: not applicable (Markdown/JSON only).
+
+Stages 0-3 implemented separately: environment/config check + full 1116/1116;
+stock telemetry 5 focused + full 1121/1121; isolated patch 9 focused + full
+1125/1125; same-input models 20 focused + full 1136/1136. Deterministic fixtures
+show discarded straddle deletions/quantities/new levels in stock and preserved
+updates in patched. These fixtures do not establish the cause of our real runs.
+
+Stage 4: runner and predeclared per-trial metrics implemented. Four Python files
+compiled (including one additional passive post-splice timestamp); 31 focused
+tests and full **1147/1147** passed before live network campaigns. Imports are
+offline; live calls require explicitly running the research CLI.
+
+```text
+python -B -m research.run_mexc_book_bootstrap_ab --arm stock --output research/outputs/mexc_book_bootstrap_ab_v1_stock.json
+python -B -m research.run_mexc_book_bootstrap_ab --arm patched --output research/outputs/mexc_book_bootstrap_ab_v1_patched.json
+```
+
+Outputs are new, exclusive campaign files. After each recorded trial they are
+atomically replaced with the saved prefix, configuration hash and RUNNING status;
+completion status means every requested trial was attempted, not that each trial
+passed. Failures, incomplete prefixes and HTTP 429 interruption remain visible.
+Configuration is copied before any network so a caller cannot tune future trials
+through an external mutable object. A rate-limit error stops further requests.
+
+Native version evidence is retained losslessly as rows with explicit shared
+column names (`version_frame_columns`, `version_application_columns`) to keep
+reports compact. Every received decoded range and application nonce/state is
+represented. Only initial/post-splice ladders and bounded bootstrap updates are
+retained; comparison samples store scalar depth plus capped level examples,
+with uncapped mismatch counts. No full live ladder history is persisted.
+
+Crossing intervals use final post-splice state and later maintained LIVE states,
+excluding unpublished intermediate buffered-replay states. An open interval is
+right-censored at trial end. These reconstruct observed local maintained state,
+not venue crossing duration; failed/unknown trials remain in frequency
+denominators and are separately counted. Timing gaps and actual sample offsets
+remain in every comparison. Largest depth distortion combines all bracket/side
+ratios and is descriptive, never attributed from timing-separated quantities.

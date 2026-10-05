@@ -138,4 +138,5 @@ class StockInstrumentedMexc(ccxt.pro.mexc):
             # Same synchronous post-splice state, before another message callback.
             if self._pending_bootstrap is not None and self.orderbooks.get(symbol, {}).get('nonce') is not None:
                 self._pending_bootstrap['actual_post_splice'] = freeze_snapshot(self.orderbooks[symbol])
+                self._pending_bootstrap['actual_post_splice_monotonic_ns'] = time.monotonic_ns()
             self._loading_symbols.discard(symbol)
