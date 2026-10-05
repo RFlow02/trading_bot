@@ -1,0 +1,597 @@
+{
+  "session_id": "27beb261c18c43988712f82108292fb9",
+  "session_complete": true,
+  "families": [
+    {
+      "record_type": "MARKET_TICKER",
+      "observed_exchange_to_local_delay_ms": {
+        "count": 35972,
+        "minimum": 478,
+        "p50": 578.0,
+        "p90": 637.0,
+        "p95": 639.0,
+        "p99": 642.0,
+        "maximum": 804,
+        "negative_delay_count": 0
+      },
+      "receive_to_enqueue_us": {
+        "count": 35972,
+        "minimum": 2.5,
+        "p50": 6.5,
+        "p90": 10.8,
+        "p95": 12.3,
+        "p99": 15.2,
+        "maximum": 62.7,
+        "negative_delay_count": 0
+      },
+      "enqueue_to_writer_dequeue_us": {
+        "count": 35972,
+        "minimum": 26.0,
+        "p50": 998.2,
+        "p90": 2044.8900000000003,
+        "p95": 2303.2,
+        "p99": 2902.732000000001,
+        "maximum": 39613.6,
+        "negative_delay_count": 0
+      },
+      "missing_exchange_timestamp_count": 0,
+      "missing_writer_dequeue_count": 0,
+      "estimated_clock_corrected_delay_ms": {
+        "count": 35446,
+        "minimum": 142.4004659967963,
+        "p50": 155.13288483013318,
+        "p90": 162.01754625624463,
+        "p95": 163.8840184627869,
+        "p99": 168.12963138668024,
+        "maximum": 375.34215372685856,
+        "negative_delay_count": 0
+      },
+      "raw_sample_count": 35972,
+      "corrected_sample_count": 35446,
+      "corrected_coverage_ratio": 0.9853775158456577,
+      "interpolated_offset_ms": {
+        "count": 35446,
+        "minimum": -488.9951911400398,
+        "p50": -422.810592459605,
+        "p90": -339.7031628990007,
+        "p95": -333.8579366234774,
+        "p99": -329.0,
+        "maximum": -329.0,
+        "negative_delay_count": 35446
+      },
+      "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+    },
+    {
+      "record_type": "MARKET_BOOK",
+      "observed_exchange_to_local_delay_ms": {
+        "count": 23136,
+        "minimum": 478,
+        "p50": 576.0,
+        "p90": 635.0,
+        "p95": 637.0,
+        "p99": 641.0,
+        "maximum": 814,
+        "negative_delay_count": 0
+      },
+      "receive_to_enqueue_us": {
+        "count": 23136,
+        "minimum": 64.8,
+        "p50": 308.0,
+        "p90": 536.8499999999999,
+        "p95": 635.675,
+        "p99": 847.2850000000013,
+        "maximum": 1084.4,
+        "negative_delay_count": 0
+      },
+      "enqueue_to_writer_dequeue_us": {
+        "count": 23136,
+        "minimum": 40.8,
+        "p50": 421.0,
+        "p90": 828.5,
+        "p95": 972.0,
+        "p99": 1233.1750000000022,
+        "maximum": 2759.1,
+        "negative_delay_count": 0
+      },
+      "missing_exchange_timestamp_count": 0,
+      "missing_writer_dequeue_count": 0,
+      "estimated_clock_corrected_delay_ms": {
+        "count": 22886,
+        "minimum": 142.1084898791321,
+        "p50": 152.9185391905029,
+        "p90": 159.7695799368392,
+        "p95": 162.17604709833714,
+        "p99": 166.35640285571452,
+        "maximum": 261.9027872195785,
+        "negative_delay_count": 0
+      },
+      "raw_sample_count": 23136,
+      "corrected_sample_count": 22886,
+      "corrected_coverage_ratio": 0.9891943291839558,
+      "interpolated_offset_ms": {
+        "count": 22886,
+        "minimum": -488.99562830912714,
+        "p50": -422.73744480566745,
+        "p90": -339.5173977184802,
+        "p95": -333.7418632983869,
+        "p99": -329.0,
+        "maximum": -329.0,
+        "negative_delay_count": 22886
+      },
+      "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+    },
+    {
+      "record_type": "MARKET_TRADE",
+      "observed_exchange_to_local_delay_ms": {
+        "count": 9696,
+        "minimum": 493,
+        "p50": 616.0,
+        "p90": 674.0,
+        "p95": 676.0,
+        "p99": 683.0,
+        "maximum": 741,
+        "negative_delay_count": 0
+      },
+      "receive_to_enqueue_us": {
+        "count": 9696,
+        "minimum": 2.7,
+        "p50": 174.75,
+        "p90": 309.2,
+        "p95": 364.04999999999995,
+        "p99": 543.3449999999993,
+        "maximum": 1372.0,
+        "negative_delay_count": 0
+      },
+      "enqueue_to_writer_dequeue_us": {
+        "count": 9696,
+        "minimum": 285.2,
+        "p50": 2031.35,
+        "p90": 2757.75,
+        "p95": 3060.2749999999996,
+        "p99": 3696.569999999996,
+        "maximum": 37428.4,
+        "negative_delay_count": 0
+      },
+      "missing_exchange_timestamp_count": 0,
+      "missing_writer_dequeue_count": 0,
+      "estimated_clock_corrected_delay_ms": {
+        "count": 9546,
+        "minimum": 151.40276766205392,
+        "p50": 191.59871356820756,
+        "p90": 199.1493924616415,
+        "p95": 202.68136826783115,
+        "p99": 236.76602393876237,
+        "maximum": 315.04021174299453,
+        "negative_delay_count": 0
+      },
+      "raw_sample_count": 9696,
+      "corrected_sample_count": 9546,
+      "corrected_coverage_ratio": 0.9845297029702971,
+      "interpolated_offset_ms": {
+        "count": 9546,
+        "minimum": -488.9807687741874,
+        "p50": -425.0841216707903,
+        "p90": -340.000751325744,
+        "p95": -334.2826477587295,
+        "p99": -329.0,
+        "maximum": -329.0,
+        "negative_delay_count": 9546
+      },
+      "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+    }
+  ],
+  "interpretation": "PUBLIC_FEED_INGESTION_TIMING_NOT_ORDER_EXECUTION_LATENCY",
+  "raw_interpretation": "RAW_OBSERVED_DELAY_NOT_EXECUTION_LATENCY",
+  "clock_correction": {
+    "max_clock_probe_rtt_ms": 330,
+    "valid_clock_probe_count": 170,
+    "rejected_clock_probe_count": 4,
+    "rejection_reasons": [
+      [
+        "rtt_above_threshold",
+        4
+      ]
+    ],
+    "all_probe_rtt_ms": {
+      "count": 174,
+      "minimum": 278.9046,
+      "p50": 292.326,
+      "p90": 307.97726,
+      "p95": 319.581885,
+      "p99": 356.12867800000043,
+      "maximum": 756.7915,
+      "negative_delay_count": 0
+    },
+    "valid_probe_rtt_ms": {
+      "count": 170,
+      "minimum": 278.9046,
+      "p50": 292.17184999999995,
+      "p90": 306.50847000000005,
+      "p95": 315.59988999999996,
+      "p99": 323.17588600000005,
+      "maximum": 327.6877,
+      "negative_delay_count": 0
+    },
+    "valid_probe_uncertainty_ms": {
+      "count": 170,
+      "minimum": 139.4523,
+      "p50": 146.08592499999997,
+      "p90": 153.25423500000002,
+      "p95": 157.79994499999998,
+      "p99": 161.58794300000002,
+      "maximum": 163.84385,
+      "negative_delay_count": 0
+    },
+    "first_probe_midpoint_wall_ms": 1791180380489.5,
+    "last_probe_midpoint_wall_ms": 1791182152736.5,
+    "first_server_minus_local_offset_ms": -479.5,
+    "last_server_minus_local_offset_ms": -329.5,
+    "extrapolation": "NONE"
+  },
+  "symbols": [
+    {
+      "symbol": "BTC/USDT",
+      "families": [
+        {
+          "record_type": "MARKET_TICKER",
+          "observed_exchange_to_local_delay_ms": {
+            "count": 17987,
+            "minimum": 478,
+            "p50": 575.0,
+            "p90": 634.0,
+            "p95": 635.0,
+            "p99": 637.0,
+            "maximum": 799,
+            "negative_delay_count": 0
+          },
+          "receive_to_enqueue_us": {
+            "count": 17987,
+            "minimum": 2.8,
+            "p50": 5.7,
+            "p90": 7.0,
+            "p95": 7.7,
+            "p99": 9.6,
+            "maximum": 55.9,
+            "negative_delay_count": 0
+          },
+          "enqueue_to_writer_dequeue_us": {
+            "count": 17987,
+            "minimum": 26.0,
+            "p50": 1592.8,
+            "p90": 2300.44,
+            "p95": 2570.7500000000005,
+            "p99": 3129.514,
+            "maximum": 39613.6,
+            "negative_delay_count": 0
+          },
+          "missing_exchange_timestamp_count": 0,
+          "missing_writer_dequeue_count": 0,
+          "estimated_clock_corrected_delay_ms": {
+            "count": 17723,
+            "minimum": 142.4004659967963,
+            "p50": 151.99738080225058,
+            "p90": 158.0803919504353,
+            "p95": 159.6943425713912,
+            "p99": 164.7675042379038,
+            "maximum": 370.3416690898517,
+            "negative_delay_count": 0
+          },
+          "raw_sample_count": 17987,
+          "corrected_sample_count": 17723,
+          "corrected_coverage_ratio": 0.9853227330850058,
+          "interpolated_offset_ms": {
+            "count": 17723,
+            "minimum": -488.9951911400398,
+            "p50": -422.8107137658305,
+            "p90": -339.7036563005933,
+            "p95": -333.85839604576876,
+            "p99": -329.0,
+            "maximum": -329.0,
+            "negative_delay_count": 17723
+          },
+          "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+        },
+        {
+          "record_type": "MARKET_BOOK",
+          "observed_exchange_to_local_delay_ms": {
+            "count": 17943,
+            "minimum": 478,
+            "p50": 574.0,
+            "p90": 633.0,
+            "p95": 635.0,
+            "p99": 637.0,
+            "maximum": 770,
+            "negative_delay_count": 0
+          },
+          "receive_to_enqueue_us": {
+            "count": 17943,
+            "minimum": 70.8,
+            "p50": 371.7,
+            "p90": 569.4800000000001,
+            "p95": 676.4899999999998,
+            "p99": 867.6,
+            "maximum": 1084.4,
+            "negative_delay_count": 0
+          },
+          "enqueue_to_writer_dequeue_us": {
+            "count": 17943,
+            "minimum": 44.6,
+            "p50": 413.8,
+            "p90": 844.6400000000003,
+            "p95": 976.0899999999998,
+            "p99": 1221.4579999999999,
+            "maximum": 2319.8,
+            "negative_delay_count": 0
+          },
+          "missing_exchange_timestamp_count": 0,
+          "missing_writer_dequeue_count": 0,
+          "estimated_clock_corrected_delay_ms": {
+            "count": 17719,
+            "minimum": 142.1084898791321,
+            "p50": 151.51801736262672,
+            "p90": 157.54508763039215,
+            "p95": 159.13130457085634,
+            "p99": 163.99211410090524,
+            "maximum": 261.9027872195785,
+            "negative_delay_count": 0
+          },
+          "raw_sample_count": 17943,
+          "corrected_sample_count": 17719,
+          "corrected_coverage_ratio": 0.9875160229616006,
+          "interpolated_offset_ms": {
+            "count": 17719,
+            "minimum": -488.9951911400398,
+            "p50": -422.8104711533796,
+            "p90": -339.7060382111455,
+            "p95": -333.8579236944954,
+            "p99": -329.0,
+            "maximum": -329.0,
+            "negative_delay_count": 17719
+          },
+          "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+        },
+        {
+          "record_type": "MARKET_TRADE",
+          "observed_exchange_to_local_delay_ms": {
+            "count": 9516,
+            "minimum": 493,
+            "p50": 617.0,
+            "p90": 674.0,
+            "p95": 676.0,
+            "p99": 683.0,
+            "maximum": 739,
+            "negative_delay_count": 0
+          },
+          "receive_to_enqueue_us": {
+            "count": 9516,
+            "minimum": 2.7,
+            "p50": 175.0,
+            "p90": 308.7,
+            "p95": 362.875,
+            "p99": 543.2100000000002,
+            "maximum": 1372.0,
+            "negative_delay_count": 0
+          },
+          "enqueue_to_writer_dequeue_us": {
+            "count": 9516,
+            "minimum": 285.2,
+            "p50": 2040.1999999999998,
+            "p90": 2760.95,
+            "p95": 3065.825,
+            "p99": 3690.2850000000003,
+            "maximum": 37428.4,
+            "negative_delay_count": 0
+          },
+          "missing_exchange_timestamp_count": 0,
+          "missing_writer_dequeue_count": 0,
+          "estimated_clock_corrected_delay_ms": {
+            "count": 9366,
+            "minimum": 151.40276766205392,
+            "p50": 191.72512087764457,
+            "p90": 199.2330722660506,
+            "p95": 202.79921656265537,
+            "p99": 236.82641875289704,
+            "maximum": 315.04021174299453,
+            "negative_delay_count": 0
+          },
+          "raw_sample_count": 9516,
+          "corrected_sample_count": 9366,
+          "corrected_coverage_ratio": 0.9842370744010088,
+          "interpolated_offset_ms": {
+            "count": 9366,
+            "minimum": -488.9807687741874,
+            "p50": -426.1780084396372,
+            "p90": -339.90530505266224,
+            "p95": -334.2826477587295,
+            "p99": -329.0,
+            "maximum": -329.0,
+            "negative_delay_count": 9366
+          },
+          "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+        }
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "families": [
+        {
+          "record_type": "MARKET_TICKER",
+          "observed_exchange_to_local_delay_ms": {
+            "count": 17985,
+            "minimum": 484,
+            "p50": 581.0,
+            "p90": 639.0,
+            "p95": 641.0,
+            "p99": 643.0,
+            "maximum": 804,
+            "negative_delay_count": 0
+          },
+          "receive_to_enqueue_us": {
+            "count": 17985,
+            "minimum": 2.5,
+            "p50": 8.4,
+            "p90": 12.3,
+            "p95": 13.6,
+            "p99": 15.9,
+            "maximum": 62.7,
+            "negative_delay_count": 0
+          },
+          "enqueue_to_writer_dequeue_us": {
+            "count": 17985,
+            "minimum": 26.9,
+            "p50": 399.8,
+            "p90": 1065.1000000000001,
+            "p95": 1259.6199999999997,
+            "p99": 1673.6239999999998,
+            "maximum": 4442.9,
+            "negative_delay_count": 0
+          },
+          "missing_exchange_timestamp_count": 0,
+          "missing_writer_dequeue_count": 0,
+          "estimated_clock_corrected_delay_ms": {
+            "count": 17723,
+            "minimum": 148.03712691094393,
+            "p50": 157.50458404074703,
+            "p90": 163.5,
+            "p95": 165.0,
+            "p99": 169.88529559156174,
+            "maximum": 375.34215372685856,
+            "negative_delay_count": 0
+          },
+          "raw_sample_count": 17985,
+          "corrected_sample_count": 17723,
+          "corrected_coverage_ratio": 0.9854323046983597,
+          "interpolated_offset_ms": {
+            "count": 17723,
+            "minimum": -488.9951911400398,
+            "p50": -422.8104711533796,
+            "p90": -339.70420917440276,
+            "p95": -333.85956069149364,
+            "p99": -329.0,
+            "maximum": -329.0,
+            "negative_delay_count": 17723
+          },
+          "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+        },
+        {
+          "record_type": "MARKET_BOOK",
+          "observed_exchange_to_local_delay_ms": {
+            "count": 5193,
+            "minimum": 484,
+            "p50": 579.0,
+            "p90": 639.0,
+            "p95": 641.0,
+            "p99": 642.0,
+            "maximum": 814,
+            "negative_delay_count": 0
+          },
+          "receive_to_enqueue_us": {
+            "count": 5193,
+            "minimum": 64.8,
+            "p50": 102.6,
+            "p90": 133.76000000000005,
+            "p95": 145.23999999999995,
+            "p99": 167.10799999999998,
+            "maximum": 225.3,
+            "negative_delay_count": 0
+          },
+          "enqueue_to_writer_dequeue_us": {
+            "count": 5193,
+            "minimum": 40.8,
+            "p50": 432.8,
+            "p90": 766.78,
+            "p95": 941.9,
+            "p99": 1293.1719999999998,
+            "maximum": 2759.1,
+            "negative_delay_count": 0
+          },
+          "missing_exchange_timestamp_count": 0,
+          "missing_writer_dequeue_count": 0,
+          "estimated_clock_corrected_delay_ms": {
+            "count": 5167,
+            "minimum": 148.29744295923456,
+            "p50": 157.26157058909234,
+            "p90": 163.29884722980472,
+            "p95": 164.92701352960157,
+            "p99": 169.5790714820926,
+            "maximum": 242.32308812818644,
+            "negative_delay_count": 0
+          },
+          "raw_sample_count": 5193,
+          "corrected_sample_count": 5167,
+          "corrected_coverage_ratio": 0.9949932601579049,
+          "interpolated_offset_ms": {
+            "count": 5167,
+            "minimum": -488.99562830912714,
+            "p50": -422.5193362123344,
+            "p90": -338.82561081879936,
+            "p95": -333.37930912718355,
+            "p99": -329.0,
+            "maximum": -329.0,
+            "negative_delay_count": 5167
+          },
+          "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+        },
+        {
+          "record_type": "MARKET_TRADE",
+          "observed_exchange_to_local_delay_ms": {
+            "count": 180,
+            "minimum": 505,
+            "p50": 586.0,
+            "p90": 661.0,
+            "p95": 661.05,
+            "p99": 662.21,
+            "maximum": 741,
+            "negative_delay_count": 0
+          },
+          "receive_to_enqueue_us": {
+            "count": 180,
+            "minimum": 6.1,
+            "p50": 10.05,
+            "p90": 341.57,
+            "p95": 397.4899999999998,
+            "p99": 504.7900000000009,
+            "maximum": 699.6,
+            "negative_delay_count": 0
+          },
+          "enqueue_to_writer_dequeue_us": {
+            "count": 180,
+            "minimum": 452.3,
+            "p50": 1535.35,
+            "p90": 2140.73,
+            "p95": 2330.1249999999986,
+            "p99": 3762.5150000000003,
+            "maximum": 3851.8,
+            "negative_delay_count": 0
+          },
+          "missing_exchange_timestamp_count": 0,
+          "missing_writer_dequeue_count": 0,
+          "estimated_clock_corrected_delay_ms": {
+            "count": 180,
+            "minimum": 162.77241814825612,
+            "p50": 177.8058249215712,
+            "p90": 183.5266148615833,
+            "p95": 187.55508618596747,
+            "p99": 229.96784461685027,
+            "maximum": 263.5269896697221,
+            "negative_delay_count": 0
+          },
+          "raw_sample_count": 180,
+          "corrected_sample_count": 180,
+          "corrected_coverage_ratio": 1.0,
+          "interpolated_offset_ms": {
+            "count": 180,
+            "minimum": -488.7675158479546,
+            "p50": -406.6712262320528,
+            "p90": -340.38543388829316,
+            "p95": -334.5970753745377,
+            "p99": -330.68227601781064,
+            "maximum": -329.0,
+            "negative_delay_count": 180
+          },
+          "corrected_interpretation": "CLOCK_CORRECTED_PUBLIC_FEED_DELAY_ESTIMATE_NOT_EXECUTION_LATENCY"
+        }
+      ]
+    }
+  ]
+}
