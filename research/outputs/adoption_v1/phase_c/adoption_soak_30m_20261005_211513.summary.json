@@ -1,0 +1,5742 @@
+{
+  "format": "MEXC_BOOK_ADOPTION_SOAK_V1",
+  "evidence_kind": "USER_RUN_LIVE",
+  "status": "USER_RUN_RESULT_REQUIRES_OFFLINE_ANALYSIS",
+  "configuration": {
+    "symbols": [
+      "BTC/USDT",
+      "PYTH/USDT"
+    ],
+    "duration_seconds": 1800.0,
+    "book_policy": "SYMBOL_INVALIDATE_RESEED",
+    "transport_policy": "SHARED_EXCHANGE_RESEED",
+    "fault_times_seconds": [
+      300.0,
+      600.0,
+      900.0,
+      1200.0,
+      1500.0
+    ],
+    "fault_kinds": [
+      "book_gap",
+      "transport",
+      "book_crossed",
+      "transport",
+      "explicit_invalidation"
+    ],
+    "fault_durations_seconds": [
+      2.0,
+      2.0,
+      15.0,
+      15.0,
+      2.0
+    ],
+    "fault_symbol": "BTC/USDT",
+    "rest_cadence_seconds": 120.0,
+    "record": true,
+    "record_band_bps": 100.0,
+    "record_max_levels_per_side": 5000,
+    "recorder_queue_capacity": 10000,
+    "max_recovery_attempts": 2,
+    "recovery_window_seconds": 600,
+    "recovery_backoff_seconds": 1,
+    "recovery_backoff_multiplier": 2,
+    "startup_timeout_seconds": 90
+  },
+  "configuration_sha256": "c188db57ce1014304ac22a9bc1a4fe3c5182b89eaae226fdd6b26496ce33161f",
+  "provenance": {
+    "ccxt_version": "4.5.78",
+    "installed_source_sha256": {
+      "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+      "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+      "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c"
+    },
+    "repository_source_sha256": {
+      "common/mexc_book_protocol.py": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+      "market_data/market_files/validated_mexc.py": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+      "market_data/market_files/book_integrity.py": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+      "market_data/market_files/mexc_stream_supervisor.py": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+      "replay/replay_files/validated_market_models.py": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+      "replay/replay_files/validated_market_recorder.py": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+      "research/mexc_adoption_probe.py": "e9363e0b49884353a387b86dab2c379d89d40f9b9e00b0683c3e2e5cb0bce545",
+      "research/run_mexc_book_adoption_soak.py": "8f2c142bf5078f41759d238fa81fb7656134f7d923a749513af20b44f064db1d",
+      "research/analyze_mexc_book_adoption_soak.py": "5d75fe0fe4af0f29a81be726e6c7e8ca4f22cbf4cffd0132623dc13082426620"
+    }
+  },
+  "runtime_complete": true,
+  "elapsed_seconds": 1815.424723600001,
+  "observed_duration_seconds": 1801.049402499997,
+  "shared_architecture": "one Exchange / one public spot Client per context; all spot symbols share transport",
+  "fault_duration_semantics": "minimum imposed hold before authoritative recovery; no truth mutation / no missed-trade reconstruction",
+  "counters": {
+    "active_structural_failures": 0,
+    "active_known_gap": 0,
+    "invalid_depth_exposed": 0,
+    "stale_lineage_exposed": 0,
+    "rest_checks": 44,
+    "rest_errors": 0,
+    "rest_429_errors": 0,
+    "rest_aligned": 39,
+    "rest_unaligned": 5,
+    "near_comparable_checks": 39,
+    "unexplained_near_failures": 0,
+    "unexplained_presence": 0,
+    "unexplained_material_quantity": 0
+  },
+  "native_continuity_counts": {
+    "BTC/USDT": {
+      "FIRST_OBSERVATION": 6,
+      "CONTIGUOUS": 17376
+    },
+    "PYTH/USDT": {
+      "FIRST_OBSERVATION": 3,
+      "CONTIGUOUS": 3620
+    }
+  },
+  "aligned_by_symbol": {
+    "BTC/USDT": 22,
+    "PYTH/USDT": 17
+  },
+  "faults": [
+    {
+      "fault_id": 1,
+      "kind": "book_gap",
+      "scheduled_seconds": 300.0,
+      "imposed_hold_seconds": 2.0,
+      "affected_symbols": [
+        "BTC/USDT"
+      ],
+      "old_lineages": {
+        "BTC/USDT": 1,
+        "PYTH/USDT": 1
+      },
+      "old_transport_generation": 1,
+      "pre_active": true,
+      "started_monotonic_ns": 32663808824900,
+      "mechanism": "supervisor injection; no external/native ladder mutation",
+      "invalidated_symbols": [
+        "BTC/USDT"
+      ],
+      "unaffected_active": true,
+      "completed": true,
+      "recovered": true,
+      "new_lineages": {
+        "BTC/USDT": 2,
+        "PYTH/USDT": 1
+      },
+      "post_fault_rest": {
+        "BTC/USDT": 2
+      },
+      "synthetic": true,
+      "fault_to_invalid_ms": {
+        "BTC/USDT": 0.0231
+      },
+      "invalidation_channels": {
+        "BTC/USDT": [
+          "depth"
+        ]
+      },
+      "new_transport_generation": 1,
+      "recovery_seconds": 5.0750682
+    },
+    {
+      "fault_id": 2,
+      "kind": "transport",
+      "scheduled_seconds": 600.0,
+      "imposed_hold_seconds": 2.0,
+      "affected_symbols": [
+        "BTC/USDT",
+        "PYTH/USDT"
+      ],
+      "old_lineages": {
+        "BTC/USDT": 2,
+        "PYTH/USDT": 1
+      },
+      "old_transport_generation": 1,
+      "pre_active": true,
+      "started_monotonic_ns": 32963815216600,
+      "mechanism": {
+        "mechanism": "aiohttp websocket writer transport.abort()",
+        "client_object_id": 1892663545536,
+        "connection_object_id": 1892663555280,
+        "transport_object_id": 1892663677328,
+        "requested_monotonic_ns": 32963815287500
+      },
+      "invalidated_symbols": [
+        "BTC/USDT",
+        "PYTH/USDT"
+      ],
+      "unaffected_active": true,
+      "completed": true,
+      "recovered": true,
+      "new_lineages": {
+        "BTC/USDT": 3,
+        "PYTH/USDT": 2
+      },
+      "post_fault_rest": {
+        "BTC/USDT": 2,
+        "PYTH/USDT": 2
+      },
+      "synthetic": false,
+      "fault_to_invalid_ms": {
+        "BTC/USDT": 4.2899,
+        "PYTH/USDT": 4.3228
+      },
+      "invalidation_channels": {
+        "BTC/USDT": [
+          "ticker",
+          "trades",
+          "depth"
+        ],
+        "PYTH/USDT": [
+          "ticker",
+          "trades",
+          "depth"
+        ]
+      },
+      "new_transport_generation": 2,
+      "recovery_seconds": 16.7366428
+    },
+    {
+      "fault_id": 3,
+      "kind": "book_crossed",
+      "scheduled_seconds": 900.0,
+      "imposed_hold_seconds": 15.0,
+      "affected_symbols": [
+        "BTC/USDT"
+      ],
+      "old_lineages": {
+        "BTC/USDT": 3,
+        "PYTH/USDT": 2
+      },
+      "old_transport_generation": 2,
+      "pre_active": true,
+      "started_monotonic_ns": 33263810931500,
+      "mechanism": "supervisor injection; no external/native ladder mutation",
+      "invalidated_symbols": [
+        "BTC/USDT"
+      ],
+      "unaffected_active": true,
+      "completed": true,
+      "recovered": true,
+      "new_lineages": {
+        "BTC/USDT": 4,
+        "PYTH/USDT": 2
+      },
+      "post_fault_rest": {
+        "BTC/USDT": 2
+      },
+      "synthetic": true,
+      "fault_to_invalid_ms": {
+        "BTC/USDT": 0.0295
+      },
+      "invalidation_channels": {
+        "BTC/USDT": [
+          "depth"
+        ]
+      },
+      "new_transport_generation": 2,
+      "recovery_seconds": 17.9954068
+    },
+    {
+      "fault_id": 4,
+      "kind": "transport",
+      "scheduled_seconds": 1200.0,
+      "imposed_hold_seconds": 15.0,
+      "affected_symbols": [
+        "BTC/USDT",
+        "PYTH/USDT"
+      ],
+      "old_lineages": {
+        "BTC/USDT": 4,
+        "PYTH/USDT": 2
+      },
+      "old_transport_generation": 2,
+      "pre_active": true,
+      "started_monotonic_ns": 33563818542300,
+      "mechanism": {
+        "mechanism": "aiohttp websocket writer transport.abort()",
+        "client_object_id": 1892696924688,
+        "connection_object_id": 1892696927888,
+        "transport_object_id": 1892696357808,
+        "requested_monotonic_ns": 33563818574500
+      },
+      "invalidated_symbols": [
+        "BTC/USDT",
+        "PYTH/USDT"
+      ],
+      "unaffected_active": true,
+      "completed": true,
+      "recovered": true,
+      "new_lineages": {
+        "BTC/USDT": 5,
+        "PYTH/USDT": 3
+      },
+      "post_fault_rest": {
+        "BTC/USDT": 2,
+        "PYTH/USDT": 2
+      },
+      "synthetic": false,
+      "fault_to_invalid_ms": {
+        "BTC/USDT": 0.3397,
+        "PYTH/USDT": 0.3908
+      },
+      "invalidation_channels": {
+        "BTC/USDT": [
+          "ticker",
+          "trades",
+          "depth"
+        ],
+        "PYTH/USDT": [
+          "ticker",
+          "trades",
+          "depth"
+        ]
+      },
+      "new_transport_generation": 3,
+      "recovery_seconds": 46.6181734
+    },
+    {
+      "fault_id": 5,
+      "kind": "explicit_invalidation",
+      "scheduled_seconds": 1500.0,
+      "imposed_hold_seconds": 2.0,
+      "affected_symbols": [
+        "BTC/USDT"
+      ],
+      "old_lineages": {
+        "BTC/USDT": 5,
+        "PYTH/USDT": 3
+      },
+      "old_transport_generation": 3,
+      "pre_active": true,
+      "started_monotonic_ns": 33863811618500,
+      "mechanism": "supervisor injection; no external/native ladder mutation",
+      "invalidated_symbols": [
+        "BTC/USDT"
+      ],
+      "unaffected_active": true,
+      "completed": true,
+      "recovered": true,
+      "new_lineages": {
+        "BTC/USDT": 6,
+        "PYTH/USDT": 3
+      },
+      "post_fault_rest": {
+        "BTC/USDT": 1
+      },
+      "synthetic": true,
+      "fault_to_invalid_ms": {
+        "BTC/USDT": 0.0316
+      },
+      "invalidation_channels": {
+        "BTC/USDT": [
+          "depth"
+        ]
+      },
+      "new_transport_generation": 3,
+      "recovery_seconds": 5.0343291
+    }
+  ],
+  "recoveries": [
+    {
+      "fault_kind": "BOOK_GAP",
+      "affected_symbols": [
+        "BTC/USDT"
+      ],
+      "scope_key": "BTC/USDT",
+      "started_monotonic_ns": 32663821499900,
+      "fault_monotonic_ns": 32663808848000,
+      "old_lineages": {
+        "BTC/USDT": 1
+      },
+      "old_transport_generation": 1,
+      "requested_backoff_seconds": 1,
+      "success": true,
+      "error": null,
+      "new_lineages": {
+        "BTC/USDT": 2
+      },
+      "new_transport_generation": 1,
+      "finished_monotonic_ns": 32668883935300,
+      "recovery_seconds": 5.0750873
+    },
+    {
+      "fault_kind": "TRANSPORT",
+      "affected_symbols": [
+        "BTC/USDT",
+        "PYTH/USDT"
+      ],
+      "scope_key": "TRANSPORT",
+      "started_monotonic_ns": 32963835355600,
+      "fault_monotonic_ns": 32963819506500,
+      "old_lineages": {
+        "BTC/USDT": 2,
+        "PYTH/USDT": 1
+      },
+      "old_transport_generation": 1,
+      "requested_backoff_seconds": 1,
+      "success": true,
+      "error": null,
+      "new_lineages": {
+        "BTC/USDT": 3,
+        "PYTH/USDT": 2
+      },
+      "new_transport_generation": 2,
+      "finished_monotonic_ns": 32980551922100,
+      "recovery_seconds": 16.7324156
+    },
+    {
+      "fault_kind": "BOOK_CROSSED",
+      "affected_symbols": [
+        "BTC/USDT"
+      ],
+      "scope_key": "BTC/USDT",
+      "started_monotonic_ns": 33263840841800,
+      "fault_monotonic_ns": 33263810961000,
+      "old_lineages": {
+        "BTC/USDT": 3
+      },
+      "old_transport_generation": 2,
+      "requested_backoff_seconds": 1,
+      "success": true,
+      "error": null,
+      "new_lineages": {
+        "BTC/USDT": 4
+      },
+      "new_transport_generation": 2,
+      "finished_monotonic_ns": 33281806005500,
+      "recovery_seconds": 17.9950445
+    },
+    {
+      "fault_kind": "TRANSPORT",
+      "affected_symbols": [
+        "BTC/USDT",
+        "PYTH/USDT"
+      ],
+      "scope_key": "TRANSPORT",
+      "started_monotonic_ns": 33563849267400,
+      "fault_monotonic_ns": 33563818882000,
+      "old_lineages": {
+        "BTC/USDT": 4,
+        "PYTH/USDT": 2
+      },
+      "old_transport_generation": 2,
+      "requested_backoff_seconds": 1,
+      "success": true,
+      "error": null,
+      "new_lineages": {
+        "BTC/USDT": 5,
+        "PYTH/USDT": 3
+      },
+      "new_transport_generation": 3,
+      "finished_monotonic_ns": 33610436698800,
+      "recovery_seconds": 46.6178168
+    },
+    {
+      "fault_kind": "EXPLICIT_INVALIDATION",
+      "affected_symbols": [
+        "BTC/USDT"
+      ],
+      "scope_key": "BTC/USDT",
+      "started_monotonic_ns": 33863826676600,
+      "fault_monotonic_ns": 33863811650100,
+      "old_lineages": {
+        "BTC/USDT": 5
+      },
+      "old_transport_generation": 3,
+      "requested_backoff_seconds": 2,
+      "success": true,
+      "error": null,
+      "new_lineages": {
+        "BTC/USDT": 6
+      },
+      "new_transport_generation": 3,
+      "finished_monotonic_ns": 33868845634100,
+      "recovery_seconds": 5.033984
+    }
+  ],
+  "breakers": {
+    "TRANSPORT": {
+      "attempts": 2,
+      "trips": 0
+    },
+    "BTC/USDT": {
+      "attempts": 3,
+      "trips": 0
+    }
+  },
+  "metrics": {
+    "callback_ms": {
+      "count": 21575,
+      "p50": 2.2898,
+      "p95": 3.26512,
+      "p99": 6.391553999999995,
+      "minimum": 0.0049,
+      "maximum": 163.3162
+    },
+    "event_loop_lag_ms": {
+      "count": 30972,
+      "p50": 10.043149999546586,
+      "p95": 12.908530001732284,
+      "p99": 14.525828997720964,
+      "minimum": 0.012099997547920793,
+      "maximum": 204.35970000107773
+    },
+    "receive_to_book_update_ms": {
+      "count": 21005,
+      "p50": 2.2425,
+      "p95": 3.0216,
+      "p99": 3.4273359999999986,
+      "minimum": 0.6016,
+      "maximum": 712.7366
+    },
+    "recovery_seconds": {
+      "count": 5,
+      "p50": 16.7324156,
+      "p95": 40.89326233999999,
+      "p99": 45.472905908,
+      "minimum": 5.033984,
+      "maximum": 46.6178168
+    },
+    "fault_to_invalid_ms": {
+      "count": 7,
+      "p50": 0.3397,
+      "p95": 4.31293,
+      "p99": 4.320826,
+      "minimum": 0.0231,
+      "maximum": 4.3228
+    },
+    "callback_observation_count": 21575,
+    "loop_observation_count": 30972,
+    "callback_samples_complete": true,
+    "loop_samples_complete": true,
+    "receive_update_samples_complete": true
+  },
+  "ladders": {
+    "BTC/USDT": {
+      "initial": {
+        "bids": {
+          "total": 1989,
+          "inside_record_band": 588,
+          "outside_record_band": 1401
+        },
+        "asks": {
+          "total": 1998,
+          "inside_record_band": 723,
+          "outside_record_band": 1275
+        }
+      },
+      "final": {
+        "bids": {
+          "total": 2034,
+          "inside_record_band": 507,
+          "outside_record_band": 1527
+        },
+        "asks": {
+          "total": 1968,
+          "inside_record_band": 803,
+          "outside_record_band": 1165
+        }
+      },
+      "maximum_bids": 2041,
+      "maximum_asks": 2020,
+      "sample_count": 1699
+    },
+    "PYTH/USDT": {
+      "initial": {
+        "bids": {
+          "total": 145,
+          "inside_record_band": 27,
+          "outside_record_band": 118
+        },
+        "asks": {
+          "total": 1193,
+          "inside_record_band": 29,
+          "outside_record_band": 1164
+        }
+      },
+      "final": {
+        "bids": {
+          "total": 145,
+          "inside_record_band": 31,
+          "outside_record_band": 114
+        },
+        "asks": {
+          "total": 1191,
+          "inside_record_band": 29,
+          "outside_record_band": 1162
+        }
+      },
+      "maximum_bids": 149,
+      "maximum_asks": 1195,
+      "sample_count": 1689
+    }
+  },
+  "recorder": {
+    "enabled": true,
+    "health": {
+      "status": "healthy",
+      "accepting": false,
+      "dropped_event_count": 0,
+      "rejected_event_count": 0,
+      "writer_failure": null,
+      "last_rejection": null,
+      "complete": false
+    },
+    "counts": {
+      "SESSION_START": 1,
+      "MARKET_TICKER": 35180,
+      "MARKET_BOOK": 20960,
+      "MARKET_TRADE": 6006,
+      "STREAM_EVENT": 44,
+      "CLOCK_SAMPLE": 0,
+      "SESSION_END": 1
+    },
+    "max_queue_backlog": 28,
+    "queue_capacity": 10000,
+    "blocked_invalid_records": 639,
+    "recorded_levels": {
+      "BTC/USDT": {
+        "bids": 507,
+        "asks": 803
+      },
+      "PYTH/USDT": {
+        "bids": 31,
+        "asks": 29
+      }
+    },
+    "bytes": 516036283,
+    "bytes_per_second": 284250.99443214375,
+    "raw_path": "research\\outputs\\adoption_soak_30m_20261005_211513.raw.jsonl",
+    "explicit_gap_semantics": true,
+    "record_truncated": false,
+    "schema_version": 2,
+    "footer_complete_explanation": "planned DATA_INVALID_GAP intentionally makes complete=false; zero recorder loss still required"
+  },
+  "rest_request_count": 55,
+  "rest_429_count": 0,
+  "rest_throttler_error_count": 0,
+  "book_reference_requests": 44,
+  "bootstrap_request_count": 9,
+  "bootstrap_errors": [],
+  "ack_evidence": [
+    {
+      "raw": {
+        "id": 0,
+        "code": 0,
+        "msg": "spot@public.aggre.depth.v3.api.pb@100ms@BTCUSDT"
+      },
+      "unexpected_keys": [
+        "100ms"
+      ]
+    },
+    {
+      "raw": {
+        "id": 0,
+        "code": 0,
+        "msg": "spot@public.aggre.depth.v3.api.pb@100ms@PYTHUSDT"
+      },
+      "unexpected_keys": [
+        "100ms"
+      ]
+    },
+    {
+      "raw": {
+        "id": 0,
+        "code": 0,
+        "msg": "spot@public.aggre.depth.v3.api.pb@100ms@BTCUSDT"
+      },
+      "unexpected_keys": [
+        "100ms"
+      ]
+    },
+    {
+      "raw": {
+        "id": 0,
+        "code": 0,
+        "msg": "spot@public.aggre.depth.v3.api.pb@100ms@PYTHUSDT"
+      },
+      "unexpected_keys": [
+        "100ms"
+      ]
+    },
+    {
+      "raw": {
+        "id": 0,
+        "code": 0,
+        "msg": "spot@public.aggre.depth.v3.api.pb@100ms@BTCUSDT"
+      },
+      "unexpected_keys": [
+        "100ms"
+      ]
+    },
+    {
+      "raw": {
+        "id": 0,
+        "code": 0,
+        "msg": "spot@public.aggre.depth.v3.api.pb@100ms@PYTHUSDT"
+      },
+      "unexpected_keys": [
+        "100ms"
+      ]
+    }
+  ],
+  "final_states": {
+    "BTC/USDT": {
+      "state": "ACTIVE",
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "recovery_attempts": 5
+    },
+    "PYTH/USDT": {
+      "state": "ACTIVE",
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "recovery_attempts": 2
+    }
+  },
+  "validity_timeline": [
+    {
+      "symbol": "BTC/USDT",
+      "previous": "BOOTSTRAPPING",
+      "state": "VALIDATING",
+      "monotonic_ns": 32361250210500,
+      "fault_kind": null,
+      "reason": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 82995571028,
+      "recovery_attempts": 0,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 32361254841900,
+      "fault_kind": null,
+      "reason": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 82995571357,
+      "recovery_attempts": 0,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "BOOTSTRAPPING",
+      "state": "VALIDATING",
+      "monotonic_ns": 32363233724400,
+      "fault_kind": null,
+      "reason": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 2124914636,
+      "recovery_attempts": 0,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 32363802373500,
+      "fault_kind": null,
+      "reason": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 2124914670,
+      "recovery_attempts": 0,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 32663808848000,
+      "fault_kind": "BOOK_GAP",
+      "reason": "MANUAL_SOAK_SYNTHETIC_BOOK_GAP",
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 82995838277,
+      "recovery_attempts": 0,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 32665809170900,
+      "fault_kind": "BOOK_GAP",
+      "reason": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 82995838277,
+      "recovery_attempts": 1,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 32668862185600,
+      "fault_kind": "BOOK_GAP",
+      "reason": null,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "nonce": 82995842852,
+      "recovery_attempts": 1,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 32668868041400,
+      "fault_kind": "BOOK_GAP",
+      "reason": null,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "nonce": 82995843078,
+      "recovery_attempts": 1,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 32963819506500,
+      "fault_kind": "TRANSPORT",
+      "reason": "CONNECTION_CLOSE: 1006",
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "nonce": 82996056968,
+      "recovery_attempts": 1,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 32963819539400,
+      "fault_kind": "TRANSPORT",
+      "reason": "CONNECTION_CLOSE: 1006",
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 2124928511,
+      "recovery_attempts": 0,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 32965823885600,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "nonce": 82996056968,
+      "recovery_attempts": 2,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 32965823898900,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "nonce": 2124928511,
+      "recovery_attempts": 1,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 32976494412000,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "nonce": 82996065673,
+      "recovery_attempts": 2,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 32976500221900,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "nonce": 82996065800,
+      "recovery_attempts": 2,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 32980542016000,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "nonce": 2124928868,
+      "recovery_attempts": 1,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 32980544287900,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "nonce": 2124928872,
+      "recovery_attempts": 1,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 33263810961000,
+      "fault_kind": "BOOK_CROSSED",
+      "reason": "MANUAL_SOAK_SYNTHETIC_BOOK_CROSSED",
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "nonce": 82996243067,
+      "recovery_attempts": 2,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 33278822324800,
+      "fault_kind": "BOOK_CROSSED",
+      "reason": null,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "nonce": 82996243067,
+      "recovery_attempts": 3,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 33281787503100,
+      "fault_kind": "BOOK_CROSSED",
+      "reason": null,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "nonce": 82996250667,
+      "recovery_attempts": 3,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 33281792972200,
+      "fault_kind": "BOOK_CROSSED",
+      "reason": null,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "nonce": 82996250778,
+      "recovery_attempts": 3,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 33563818882000,
+      "fault_kind": "TRANSPORT",
+      "reason": "CONNECTION_CLOSE: 1006",
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "nonce": 82996393912,
+      "recovery_attempts": 3,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 33563818933100,
+      "fault_kind": "TRANSPORT",
+      "reason": "CONNECTION_CLOSE: 1006",
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "nonce": 2124937429,
+      "recovery_attempts": 1,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 33578822436400,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "nonce": 82996393912,
+      "recovery_attempts": 4,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 33578822448300,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "nonce": 2124937429,
+      "recovery_attempts": 2,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 33590938461600,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "nonce": 82996410969,
+      "recovery_attempts": 4,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 33590944834700,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "nonce": 82996411099,
+      "recovery_attempts": 4,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 33610013089700,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "nonce": 2124937748,
+      "recovery_attempts": 2,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 33610428446100,
+      "fault_kind": "TRANSPORT",
+      "reason": null,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "nonce": 2124937754,
+      "recovery_attempts": 2,
+      "channels": [
+        "ticker",
+        "trades",
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "ACTIVE",
+      "state": "INVALID",
+      "monotonic_ns": 33863811650100,
+      "fault_kind": "EXPLICIT_INVALIDATION",
+      "reason": "MANUAL_SOAK_SYNTHETIC_EXPLICIT_INVALIDATION",
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "nonce": 82996582558,
+      "recovery_attempts": 4,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "INVALID",
+      "state": "RESEEDING",
+      "monotonic_ns": 33865834824900,
+      "fault_kind": "EXPLICIT_INVALIDATION",
+      "reason": null,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "nonce": 82996582558,
+      "recovery_attempts": 5,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "RESEEDING",
+      "state": "VALIDATING",
+      "monotonic_ns": 33868804279000,
+      "fault_kind": "EXPLICIT_INVALIDATION",
+      "reason": null,
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "nonce": 82996585144,
+      "recovery_attempts": 5,
+      "channels": [
+        "depth"
+      ]
+    },
+    {
+      "symbol": "BTC/USDT",
+      "previous": "VALIDATING",
+      "state": "ACTIVE",
+      "monotonic_ns": 33868838170600,
+      "fault_kind": "EXPLICIT_INVALIDATION",
+      "reason": null,
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "nonce": 82996585245,
+      "recovery_attempts": 5,
+      "channels": [
+        "depth"
+      ]
+    }
+  ],
+  "validity_event_count": 32,
+  "timeline_retained": 32,
+  "rest_checks": [
+    {
+      "symbol": "BTC/USDT",
+      "phase": "initial",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995573152,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995573149,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32366485293600
+      },
+      "reference_midpoint": 85674.065,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 65,
+        "asks": 32
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 237,
+          "eligible_shared_positive_quantity_count": 237,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83200.0
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85684.18,
+              "model_quantity": 0.00116707,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.1806373375642543,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85705.78,
+              "model_quantity": null,
+              "rest_quantity": 0.00116678,
+              "material": false,
+              "distance_from_rest_mid_bps": 3.7018203816985342,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 320,
+          "eligible_shared_positive_quantity_count": 320,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.96
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "initial",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124914672,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124914672,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32366901943800
+      },
+      "reference_midpoint": 0.076835,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995670207,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995670202,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32487402488200
+      },
+      "reference_midpoint": 85704.765,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 59,
+        "asks": 31
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 226,
+          "eligible_shared_positive_quantity_count": 226,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83192.0
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 2,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85715.24,
+              "model_quantity": null,
+              "rest_quantity": 0.11973763,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.2222190913195807,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85715.52,
+              "model_quantity": null,
+              "rest_quantity": 0.04789506,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.2548893868391864,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85719.04,
+              "model_quantity": 0.04789506,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.6656016733718573,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 343,
+          "eligible_shared_positive_quantity_count": 343,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87866.19
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124916720,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124916720,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32487811666500
+      },
+      "reference_midpoint": 0.076945,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995759338,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995759338,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32608619900000
+      },
+      "reference_midpoint": 85734.755,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 55,
+        "asks": 67
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 216,
+          "eligible_shared_positive_quantity_count": 216,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.83
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 382,
+          "eligible_shared_positive_quantity_count": 382,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.96
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124918525,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124918525,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32609035750000
+      },
+      "reference_midpoint": 0.07707,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 5,
+        "asks": 5
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 1,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995843676,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995843674,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32671755975900
+      },
+      "reference_midpoint": 85740.435,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 43,
+        "asks": 67
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 203,
+          "eligible_shared_positive_quantity_count": 203,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83195.43
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 378,
+          "eligible_shared_positive_quantity_count": 378,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.92
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 1,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995850108,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995850106,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32682450675300
+      },
+      "reference_midpoint": 85740.435,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 57,
+        "asks": 73
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85717.96,
+              "model_quantity": null,
+              "rest_quantity": 6.29762697,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.6212836452242483,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 216,
+          "eligible_shared_positive_quantity_count": 216,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83198.59
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85755.66,
+              "model_quantity": null,
+              "rest_quantity": 5.88442728,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.7757082757984401,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 384,
+          "eligible_shared_positive_quantity_count": 384,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87858.24
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995904059,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995904030,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32730925541300
+      },
+      "reference_midpoint": 85741.86499999999,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 40,
+        "asks": 64
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 12,
+              "REST_ONLY": 12,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85744.99,
+              "model_quantity": 0.000583,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.3644660633419336,
+              "in_frozen_outer": false,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85738.73,
+              "model_quantity": null,
+              "rest_quantity": 0.11973763,
+              "material": false,
+              "distance_from_rest_mid_bps": -0.36563235474231426,
+              "in_frozen_outer": false,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85733.37,
+              "model_quantity": null,
+              "rest_quantity": 1.506414,
+              "material": false,
+              "distance_from_rest_mid_bps": -0.9907645465835557,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 194,
+          "eligible_shared_positive_quantity_count": 194,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83188.82
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 378,
+          "eligible_shared_positive_quantity_count": 378,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87857.99
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124921210,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124921210,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32731330921100
+      },
+      "reference_midpoint": 0.07716,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 5
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82995998190,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82995998188,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32853826522200
+      },
+      "reference_midpoint": 85708.315,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 64,
+        "asks": 37
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 231,
+          "eligible_shared_positive_quantity_count": 231,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.83
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85728.22,
+              "model_quantity": null,
+              "rest_quantity": 0.00116647,
+              "material": false,
+              "distance_from_rest_mid_bps": 2.3224117753334474,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85738.95,
+              "model_quantity": 0.00116633,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 3.57433231536459,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 351,
+          "eligible_shared_positive_quantity_count": 351,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87857.01
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 1,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124924433,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124924433,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32854234601000
+      },
+      "reference_midpoint": 0.07711,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 19,
+          "eligible_shared_positive_quantity_count": 19,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": false,
+      "near_comparable": false,
+      "near_failures": 0,
+      "reason": "BOOK_NOT_ACTIVE"
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 1,
+      "transport_generation": 2,
+      "aligned": false,
+      "near_comparable": false,
+      "near_failures": 0,
+      "reason": "BOOK_NOT_ACTIVE"
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 2,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996070387,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996070348,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32982978766200
+      },
+      "reference_midpoint": 85693.33499999999,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 56,
+        "asks": 38
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 10,
+              "REST_ONLY": 11,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85675.81,
+              "model_quantity": null,
+              "rest_quantity": 0.04789506,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.0450832027944976,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85675.6,
+              "model_quantity": null,
+              "rest_quantity": 0.11973763,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.069589192670122,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85675.59,
+              "model_quantity": null,
+              "rest_quantity": 0.11973763,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.0707561445700935,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 223,
+          "eligible_shared_positive_quantity_count": 223,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.13
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 3,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85699.07,
+              "model_quantity": 0.010496,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.6692469140120564,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85702.73,
+              "model_quantity": 5.4012617,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.0963513090025117,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 86069.26,
+              "model_quantity": 24.14992533,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 43.86863925881785,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 341,
+          "eligible_shared_positive_quantity_count": 341,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87858.32
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 2,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124928873,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124928873,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32983414285500
+      },
+      "reference_midpoint": 0.07735,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 2,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996083162,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996083160,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 32993882998500
+      },
+      "reference_midpoint": 85666.565,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 69,
+        "asks": 39
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 243,
+          "eligible_shared_positive_quantity_count": 243,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83188.82
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 320,
+          "eligible_shared_positive_quantity_count": 320,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.96
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 2,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124929052,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124929052,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 32994314279900
+      },
+      "reference_midpoint": 0.077335,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 19,
+          "eligible_shared_positive_quantity_count": 19,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996155881,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996155866,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33094966691300
+      },
+      "reference_midpoint": 85672.82500000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 63,
+        "asks": 39
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 4,
+              "REST_ONLY": 3,
+              "QUANTITY_MISMATCH": 1,
+              "MATERIAL_QUANTITY_MISMATCH": 1
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85661.41,
+              "model_quantity": null,
+              "rest_quantity": 6.7821,
+              "material": false,
+              "distance_from_rest_mid_bps": -1.3323944903192053,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85661.4,
+              "model_quantity": 6.7821,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -1.3335617215864495,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85660.96,
+              "model_quantity": null,
+              "rest_quantity": 0.007579,
+              "material": false,
+              "distance_from_rest_mid_bps": -1.3849198972959322,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 236,
+          "eligible_shared_positive_quantity_count": 236,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83192.6
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 325,
+          "eligible_shared_positive_quantity_count": 325,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87851.24
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124931137,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124931137,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33095407818800
+      },
+      "reference_midpoint": 0.07730000000000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 3,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996219486,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996219485,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33216228232600
+      },
+      "reference_midpoint": 85703.795,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 65,
+        "asks": 39
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 231,
+          "eligible_shared_positive_quantity_count": 231,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83200.0
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85745.13,
+              "model_quantity": null,
+              "rest_quantity": 0.00116624,
+              "material": false,
+              "distance_from_rest_mid_bps": 4.823006962527902,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 348,
+          "eligible_shared_positive_quantity_count": 348,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87851.8
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124932458,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124932458,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33216636540100
+      },
+      "reference_midpoint": 0.077245,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 3,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996250951,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996250951,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33284228544100
+      },
+      "reference_midpoint": 85708.39499999999,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 66,
+        "asks": 43
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 235,
+          "eligible_shared_positive_quantity_count": 235,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83201.0
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 356,
+          "eligible_shared_positive_quantity_count": 356,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.96
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 3,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996255506,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996255473,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33294647496600
+      },
+      "reference_midpoint": 85708.39499999999,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 63,
+        "asks": 42
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 2,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85689.91,
+              "model_quantity": null,
+              "rest_quantity": 5.29118038,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.1567315547078008,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85689.11,
+              "model_quantity": 5.92210309,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.2500713028156625,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85316.61,
+              "model_quantity": 23.61123047,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -45.71139151538061,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 230,
+          "eligible_shared_positive_quantity_count": 230,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83201.0
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 2,
+              "REST_ONLY": 2,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85721.98,
+              "model_quantity": null,
+              "rest_quantity": 5.94948678,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.5850255975516054,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85723.27,
+              "model_quantity": 5.93197129,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.7355359413759357,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 86088.77,
+              "model_quantity": null,
+              "rest_quantity": 22.64329876,
+              "material": false,
+              "distance_from_rest_mid_bps": 44.380133358000066,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 354,
+          "eligible_shared_positive_quantity_count": 354,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.92
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996284306,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996284297,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33337331693500
+      },
+      "reference_midpoint": 85688.66500000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 70,
+        "asks": 41
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85672.05,
+              "model_quantity": 6.15457742,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -1.9389962488043473,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85669.84,
+              "model_quantity": null,
+              "rest_quantity": 6.16463485,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.1969066737136864,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 241,
+          "eligible_shared_positive_quantity_count": 241,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83198.59
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 2,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85704.03,
+              "model_quantity": null,
+              "rest_quantity": 5.28176779,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.7931193116371558,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85707.76,
+              "model_quantity": 6.38280302,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 2.228416092138512,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 86076.35,
+              "model_quantity": 22.64659894,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 45.24344030800312,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 338,
+          "eligible_shared_positive_quantity_count": 338,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87857.01
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124934508,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124934508,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33337796944100
+      },
+      "reference_midpoint": 0.07723,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996340461,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996340368,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33458843769100
+      },
+      "reference_midpoint": 85700.305,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 39,
+        "asks": 21
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 8,
+              "REST_ONLY": 5,
+              "QUANTITY_MISMATCH": 2,
+              "MATERIAL_QUANTITY_MISMATCH": 1
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "QUANTITY_MISMATCH",
+              "side": "bids",
+              "price": 85700.3,
+              "model_quantity": 8.918e-05,
+              "rest_quantity": 0.16772187,
+              "material": true,
+              "distance_from_rest_mid_bps": -0.0005834284942281942,
+              "in_frozen_outer": false,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85699.61,
+              "model_quantity": null,
+              "rest_quantity": 0.04789506,
+              "material": false,
+              "distance_from_rest_mid_bps": -0.08109656085733104,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85696.93,
+              "model_quantity": null,
+              "rest_quantity": 0.29067218,
+              "material": false,
+              "distance_from_rest_mid_bps": -0.39381423438341323,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 206,
+          "eligible_shared_positive_quantity_count": 206,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.83
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 17,
+              "REST_ONLY": 5,
+              "QUANTITY_MISMATCH": 2,
+              "MATERIAL_QUANTITY_MISMATCH": 2
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "QUANTITY_MISMATCH",
+              "side": "asks",
+              "price": 85700.31,
+              "model_quantity": 10.90349776,
+              "rest_quantity": 10.78391719,
+              "material": true,
+              "distance_from_rest_mid_bps": 0.0005834284959261946,
+              "in_frozen_outer": false,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85705.83,
+              "model_quantity": 0.04789506,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.6446884873990509,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85706.52,
+              "model_quantity": 0.04789506,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.7252016197621538,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 329,
+          "eligible_shared_positive_quantity_count": 329,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87866.57
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124936145,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124936145,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33459260528800
+      },
+      "reference_midpoint": 0.07719000000000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 6,
+        "asks": 6
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 24,
+          "eligible_shared_positive_quantity_count": 24,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 14,
+          "eligible_shared_positive_quantity_count": 14,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 4,
+      "transport_generation": 2,
+      "aligned": false,
+      "near_comparable": false,
+      "near_failures": 0,
+      "reason": "BOOK_NOT_ACTIVE"
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 2,
+      "transport_generation": 2,
+      "aligned": false,
+      "near_comparable": false,
+      "near_failures": 0,
+      "reason": "BOOK_NOT_ACTIVE"
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 4,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996420093,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996420076,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33612859144500
+      },
+      "reference_midpoint": 85715.85500000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 61,
+        "asks": 52
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85694.84,
+              "model_quantity": null,
+              "rest_quantity": 5.42257507,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.451705113367179,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85692.78,
+              "model_quantity": 5.81508286,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -2.69203404667802,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 227,
+          "eligible_shared_positive_quantity_count": 227,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83200.19
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85726.27,
+              "model_quantity": null,
+              "rest_quantity": 5.79327658,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.2150610875891743,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85727.34,
+              "model_quantity": 6.2229529,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 1.3398921354731899,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 366,
+          "eligible_shared_positive_quantity_count": 366,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.96
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 4,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124937767,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124937767,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33613280626700
+      },
+      "reference_midpoint": 0.077205,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 4,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996427556,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996427555,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33624494122200
+      },
+      "reference_midpoint": 85715.85500000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 59,
+        "asks": 49
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 224,
+          "eligible_shared_positive_quantity_count": 224,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.83
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 1,
+              "MATERIAL_QUANTITY_MISMATCH": 1
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "QUANTITY_MISMATCH",
+              "side": "asks",
+              "price": 85716.64,
+              "model_quantity": 0.0020228,
+              "rest_quantity": 0.001898,
+              "material": true,
+              "distance_from_rest_mid_bps": 0.09158165662454634,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 363,
+          "eligible_shared_positive_quantity_count": 363,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.96
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 4,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124938065,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124938065,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33624926881600
+      },
+      "reference_midpoint": 0.07728499999999999,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 5,
+        "asks": 6
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 19,
+          "eligible_shared_positive_quantity_count": 19,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996472650,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996472630,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33699946716900
+      },
+      "reference_midpoint": 85740.065,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 52,
+        "asks": 64
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 2,
+              "REST_ONLY": 1,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85739.59,
+              "model_quantity": 0.04789506,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -0.05540000465427928,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "bids",
+              "price": 85738.88,
+              "model_quantity": 0.04789506,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": -0.13820843266186836,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "bids",
+              "price": 85724.4,
+              "model_quantity": null,
+              "rest_quantity": 5.52801146,
+              "material": false,
+              "distance_from_rest_mid_bps": -1.8270338376823192,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 210,
+          "eligible_shared_positive_quantity_count": 210,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.13
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 4,
+              "REST_ONLY": 6,
+              "QUANTITY_MISMATCH": 1,
+              "MATERIAL_QUANTITY_MISMATCH": 1
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "REST_ONLY",
+              "side": "asks",
+              "price": 85740.46,
+              "model_quantity": null,
+              "rest_quantity": 9.357855,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.04606947755452186,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "QUANTITY_MISMATCH",
+              "side": "asks",
+              "price": 85740.47,
+              "model_quantity": 9.356919,
+              "rest_quantity": 0.00110429,
+              "material": true,
+              "distance_from_rest_mid_bps": 0.04723579344135508,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            },
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85740.48,
+              "model_quantity": 0.00123548,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.0484021093281883,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 377,
+          "eligible_shared_positive_quantity_count": 377,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87856.92
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124939575,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124939575,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33700343044700
+      },
+      "reference_midpoint": 0.077395,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 19,
+          "eligible_shared_positive_quantity_count": 19,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 5,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996543380,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996543378,
+        "straddles": true,
+        "alignment_kind": "STRADDLE",
+        "deadline_monotonic_ns": 33821225444200
+      },
+      "reference_midpoint": 85764.995,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 48,
+        "asks": 86
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 189,
+          "eligible_shared_positive_quantity_count": 189,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.13
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 1,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [
+            {
+              "label": "EXPLAINED_BY_STRADDLE_PUSH",
+              "kind": "WS_ONLY",
+              "side": "asks",
+              "price": 85772.07,
+              "model_quantity": 0.03817193,
+              "rest_quantity": null,
+              "material": false,
+              "distance_from_rest_mid_bps": 0.8249286320149196,
+              "in_frozen_outer": true,
+              "touched_by_next_push": true
+            }
+          ],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 398,
+          "eligible_shared_positive_quantity_count": 398,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87858.24
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124940887,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124940887,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33821816250100
+      },
+      "reference_midpoint": 0.077445,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "first_after_recovery",
+      "fault_id": 5,
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "aligned": false,
+      "near_comparable": false,
+      "near_failures": 0,
+      "reason": "NO_VALID_ANCHOR_BEFORE_REFERENCE",
+      "reference_nonce": 82996585144
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "stabilized_after_recovery",
+      "fault_id": 5,
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996591599,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996591599,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33881951698200
+      },
+      "reference_midpoint": 85764.995,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 48,
+        "asks": 93
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 189,
+          "eligible_shared_positive_quantity_count": 189,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83196.83
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 405,
+          "eligible_shared_positive_quantity_count": 405,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87857.01
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996651173,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996651173,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33942309620600
+      },
+      "reference_midpoint": 85824.08499999999,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 48,
+        "asks": 116
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 190,
+          "eligible_shared_positive_quantity_count": 190,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83229.25
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 425,
+          "eligible_shared_positive_quantity_count": 425,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87892.79
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124943439,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124943439,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 33942722736100
+      },
+      "reference_midpoint": 0.07735500000000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 6,
+        "asks": 6
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    },
+    {
+      "symbol": "BTC/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 6,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 82996718857,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 82996718857,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 34063421430700
+      },
+      "reference_midpoint": 85808.88500000001,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 50,
+        "asks": 101
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 193,
+          "eligible_shared_positive_quantity_count": 193,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 83229.25
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 414,
+          "eligible_shared_positive_quantity_count": 414,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 87891.44
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "phase": "periodic",
+      "fault_id": null,
+      "book_lineage_id": 3,
+      "transport_generation": 3,
+      "aligned": true,
+      "near_comparable": true,
+      "near_failures": 0,
+      "reason": null,
+      "reference_nonce": 2124945322,
+      "bracket": {
+        "aligned": true,
+        "reason": null,
+        "pre_version": 2124945322,
+        "straddles": false,
+        "alignment_kind": "EXACT_BOUNDARY",
+        "deadline_monotonic_ns": 34063855181900
+      },
+      "reference_midpoint": 0.077335,
+      "comparison_band": "REST_MIDPOINT_50_BPS_FROZEN_PER_CHECK",
+      "near_touch_band_bps": 10,
+      "quantity_relative_tolerance": 0.01,
+      "eligible_near_levels": {
+        "bids": 7,
+        "asks": 7
+      },
+      "sides": {
+        "bids": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 21,
+          "eligible_shared_positive_quantity_count": 21,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 0.0001
+        },
+        "asks": {
+          "counts": {
+            "EXPLAINED_BY_STRADDLE_PUSH": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNEXPLAINED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            },
+            "UNALIGNED": {
+              "WS_ONLY": 0,
+              "REST_ONLY": 0,
+              "QUANTITY_MISMATCH": 0,
+              "MATERIAL_QUANTITY_MISMATCH": 0
+            }
+          },
+          "examples": [],
+          "unexplained_near_touch": {
+            "WS_ONLY": 0,
+            "REST_ONLY": 0,
+            "QUANTITY_MISMATCH": 0,
+            "MATERIAL_QUANTITY_MISMATCH": 0
+          },
+          "eligible_union_count": 20,
+          "eligible_shared_positive_quantity_count": 20,
+          "presence_error_rate": 0.0,
+          "material_quantity_error_rate": 0.0,
+          "reference_frontier": 200000000.0
+        }
+      }
+    }
+  ],
+  "rest_checks_retained": 44,
+  "rest_details_bounded": true,
+  "errors": [],
+  "outputs": {
+    "summary": "research\\outputs\\adoption_soak_30m_20261005_211513.summary.json",
+    "raw": "research\\outputs\\adoption_soak_30m_20261005_211513.raw.jsonl",
+    "analysis": "research\\outputs\\adoption_soak_30m_20261005_211513.analysis.json",
+    "report": "research\\outputs\\adoption_soak_30m_20261005_211513.report.md"
+  },
+  "acceptance_thresholds": {
+    "event_loop_lag_p95_ms": 100,
+    "callback_p95_ms": 20
+  }
+}

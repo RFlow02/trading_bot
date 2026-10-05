@@ -1,0 +1,24 @@
+{
+  "format": "MEXC_BOOK_ADOPTION_ANALYSIS_V1",
+  "status": "PASS_RECORDED_CRITERIA_REVIEW_REQUIRED",
+  "failures": [],
+  "insufficient_evidence": [],
+  "scope_results": {
+    "local": "NOT_EXERCISED",
+    "transport": "CHECKED"
+  },
+  "rest_alignment": {
+    "aligned": 21,
+    "unaligned": 3,
+    "fully_comparable_near": 21,
+    "unexplained_near": 0
+  },
+  "performance": {
+    "callback_p95_ms": 3.77129,
+    "loop_p95_ms": 13.108500000271306
+  },
+  "mixed_30min_coverage": false,
+  "production_defaults": "FAIL_STOP remains unchanged; this analyzer does not change policy",
+  "replay_note": "planned invalid gaps are skipped; missed trades are not reconstructible; complete=false alone is expected after faults",
+  "source_summary_sha256": "20c78c5def49fcd663795ca78475a2d9d278c3a52fd4cc2f7d1d55dd84234ec4"
+}
