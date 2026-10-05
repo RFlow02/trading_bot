@@ -19,3 +19,4 @@ secrets/
 .idea/
 Thumbs.db
 .DS_Store
+research/outputs/mexc_public_session_*.jsonl
