@@ -57,6 +57,9 @@ The separate probe_pyth_2min result is preserved locally and is not part of A/B/
 acceptance. Raw files (257792565/255748380/516036283 bytes) stay local and ignored;
 compact evidence remains trackable. No giant raw JSONL is committed.
 
+Scoped .gitattributes rules disable line-ending normalization only for the A/B/C
+compact artifacts, preserving their original bytes and SHA-256 across checkouts.
+
 ## What was proved
 
 - Local book fault isolation on a healthy shared transport, preserving the other
