@@ -1,0 +1,406 @@
+{
+  "format_id": "PUBLIC_BOOK_COMPLETENESS_PROBE_V1",
+  "symbol": "BTC/USDT",
+  "ccxt_version": "4.5.78",
+  "requested_samples": 3,
+  "completed_samples": 3,
+  "requested_rest_limit": 5000,
+  "interval_seconds": 15,
+  "error": null,
+  "interpretation": "NON_SIMULTANEOUS_PUBLIC_BOOK_DIAGNOSTIC_NOT_TRADING_OR_PROOF_OF_NATIVE_CONTINUITY",
+  "classification_contract": "EXACT_DEPTH_DIRECTION; ANY_BBO_DIFFERENCE_IS_TEMPORAL; NO_PRODUCTION_THRESHOLD",
+  "samples": [
+    {
+      "classification": "MIXED_DEPTH_DIFFERENCE",
+      "requested_rest_limit": 5000,
+      "common_band_reference": "REST_MIDPOINT",
+      "common_reference_price": 86273.875,
+      "depth_band_percent": 0.5,
+      "common_lower_price": 85842.505625,
+      "common_upper_price": 86705.244375,
+      "before_snapshot_monotonic_ns": 259590735874200,
+      "after_snapshot_monotonic_ns": 259591600550300,
+      "request_started_monotonic_ns": 259590735874400,
+      "request_completed_monotonic_ns": 259591599297400,
+      "rest_request_elapsed_ms": 863.423,
+      "before_receive_to_request_ms": 0.1191,
+      "ws_before": {
+        "total_bid_levels": 100,
+        "total_ask_levels": 100,
+        "best_bid": 86273.87,
+        "best_ask": 86273.88,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": false,
+        "received_monotonic_ns": 259590735755300,
+        "exchange_timestamp_ms": 1791186048467,
+        "nonce": 82948782269,
+        "common_band": {
+          "bid_level_count": 100,
+          "ask_level_count": 100,
+          "bid_quote_notional": 1521251.7711195506,
+          "ask_quote_notional": 828521.9261649422
+        },
+        "existing_calculate_depth": [
+          1521251.77111955,
+          828521.9261649421
+        ],
+        "diagnostic_error": null
+      },
+      "rest": {
+        "total_bid_levels": 2000,
+        "total_ask_levels": 2000,
+        "best_bid": 86273.87,
+        "best_ask": 86273.88,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": false,
+        "received_monotonic_ns": 259591599297400,
+        "exchange_timestamp_ms": 1791186048467,
+        "nonce": 82948782269,
+        "common_band": {
+          "bid_level_count": 225,
+          "ask_level_count": 294,
+          "bid_quote_notional": 1537530.9017059978,
+          "ask_quote_notional": 843160.1313056565
+        },
+        "existing_calculate_depth": [
+          1537530.9017059961,
+          843160.1313056564
+        ],
+        "diagnostic_error": null
+      },
+      "ws_after": {
+        "total_bid_levels": 96,
+        "total_ask_levels": 105,
+        "best_bid": 86273.87,
+        "best_ask": 86273.88,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": false,
+        "received_monotonic_ns": 259591587100900,
+        "exchange_timestamp_ms": 1791186049443,
+        "nonce": 82948782627,
+        "common_band": {
+          "bid_level_count": 93,
+          "ask_level_count": 101,
+          "bid_quote_notional": 1569250.2916433048,
+          "ask_quote_notional": 1370306.1336397058
+        },
+        "existing_calculate_depth": [
+          1569250.2916433043,
+          1370306.133639706
+        ],
+        "diagnostic_error": null
+      },
+      "comparisons": [
+        {
+          "ws_observation": "before",
+          "ws_minus_rest_best_bid": 0.0,
+          "ws_minus_rest_best_ask": 0.0,
+          "ws_to_rest_depth_ratio": {
+            "bid": 0.989412160387551,
+            "ask": 0.9826388789066122
+          },
+          "ws_minus_rest_depth": {
+            "bid": -16279.130586447194,
+            "ask": -14638.2051407143
+          },
+          "ws_receive_minus_rest_completion_ms": -863.5421,
+          "exchange_timestamp_difference_ms": 0
+        },
+        {
+          "ws_observation": "after",
+          "ws_minus_rest_best_bid": 0.0,
+          "ws_minus_rest_best_ask": 0.0,
+          "ws_to_rest_depth_ratio": {
+            "bid": 1.02063008288296,
+            "ask": 1.6252027138875142
+          },
+          "ws_minus_rest_depth": {
+            "bid": 31719.389937306987,
+            "ask": 527146.0023340493
+          },
+          "ws_receive_minus_rest_completion_ms": -12.1965,
+          "exchange_timestamp_difference_ms": 976
+        }
+      ]
+    },
+    {
+      "classification": "CROSSED_BOOK",
+      "requested_rest_limit": 5000,
+      "common_band_reference": "REST_MIDPOINT",
+      "common_reference_price": 86246.045,
+      "depth_band_percent": 0.5,
+      "common_lower_price": 85814.81477499999,
+      "common_upper_price": 86677.275225,
+      "before_snapshot_monotonic_ns": 259606615539200,
+      "after_snapshot_monotonic_ns": 259607317874800,
+      "request_started_monotonic_ns": 259606615552300,
+      "request_completed_monotonic_ns": 259607317438400,
+      "rest_request_elapsed_ms": 701.8861,
+      "before_receive_to_request_ms": 28.5909,
+      "ws_before": {
+        "total_bid_levels": 113,
+        "total_ask_levels": 115,
+        "best_bid": 86273.71,
+        "best_ask": 86246.05,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": true,
+        "received_monotonic_ns": 259606586961400,
+        "exchange_timestamp_ms": 1791186064443,
+        "nonce": 82948800007,
+        "common_band": {
+          "bid_level_count": 100,
+          "ask_level_count": 106,
+          "bid_quote_notional": 1592720.6622619838,
+          "ask_quote_notional": 2261746.3459816948
+        },
+        "existing_calculate_depth": [
+          1592720.662261983,
+          2261746.3459816948
+        ],
+        "diagnostic_error": null
+      },
+      "rest": {
+        "total_bid_levels": 2000,
+        "total_ask_levels": 2000,
+        "best_bid": 86246.04,
+        "best_ask": 86246.05,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": false,
+        "received_monotonic_ns": 259607317438400,
+        "exchange_timestamp_ms": 1791186064467,
+        "nonce": 82948800062,
+        "common_band": {
+          "bid_level_count": 241,
+          "ask_level_count": 277,
+          "bid_quote_notional": 1609664.0495968345,
+          "ask_quote_notional": 2270305.942360986
+        },
+        "existing_calculate_depth": [
+          1609664.049596832,
+          2270305.9423609814
+        ],
+        "diagnostic_error": null
+      },
+      "ws_after": {
+        "total_bid_levels": 113,
+        "total_ask_levels": 116,
+        "best_bid": 86273.71,
+        "best_ask": 86246.05,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": true,
+        "received_monotonic_ns": 259607287302600,
+        "exchange_timestamp_ms": 1791186065142,
+        "nonce": 82948800258,
+        "common_band": {
+          "bid_level_count": 98,
+          "ask_level_count": 107,
+          "bid_quote_notional": 1610220.5010987064,
+          "ask_quote_notional": 2223157.7969009387
+        },
+        "existing_calculate_depth": [
+          1610220.5010987055,
+          2223157.796900939
+        ],
+        "diagnostic_error": null
+      },
+      "comparisons": [
+        {
+          "ws_observation": "before",
+          "ws_minus_rest_best_bid": 27.670000000012806,
+          "ws_minus_rest_best_ask": 0.0,
+          "ws_to_rest_depth_ratio": {
+            "bid": 0.9894739605204612,
+            "ask": 0.9962297608354979
+          },
+          "ws_minus_rest_depth": {
+            "bid": -16943.387334850617,
+            "ask": -8559.596379291266
+          },
+          "ws_receive_minus_rest_completion_ms": -730.477,
+          "exchange_timestamp_difference_ms": -24
+        },
+        {
+          "ws_observation": "after",
+          "ws_minus_rest_best_bid": 27.670000000012806,
+          "ws_minus_rest_best_ask": 0.0,
+          "ws_to_rest_depth_ratio": {
+            "bid": 1.0003456941850764,
+            "ask": 0.9792326908103778
+          },
+          "ws_minus_rest_depth": {
+            "bid": 556.4515018719248,
+            "ask": -47148.14546004729
+          },
+          "ws_receive_minus_rest_completion_ms": -30.1358,
+          "exchange_timestamp_difference_ms": 675
+        }
+      ]
+    },
+    {
+      "classification": "CROSSED_BOOK",
+      "requested_rest_limit": 5000,
+      "common_band_reference": "REST_MIDPOINT",
+      "common_reference_price": 86246.2,
+      "depth_band_percent": 0.5,
+      "common_lower_price": 85814.969,
+      "common_upper_price": 86677.431,
+      "before_snapshot_monotonic_ns": 259622334445300,
+      "after_snapshot_monotonic_ns": 259623031762700,
+      "request_started_monotonic_ns": 259622334467600,
+      "request_completed_monotonic_ns": 259623031282300,
+      "rest_request_elapsed_ms": 696.8147,
+      "before_receive_to_request_ms": 45.703,
+      "ws_before": {
+        "total_bid_levels": 125,
+        "total_ask_levels": 127,
+        "best_bid": 86273.71,
+        "best_ask": 86246.4,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": true,
+        "received_monotonic_ns": 259622288764600,
+        "exchange_timestamp_ms": 1791186080142,
+        "nonce": 82948810664,
+        "common_band": {
+          "bid_level_count": 101,
+          "ask_level_count": 110,
+          "bid_quote_notional": 1773399.287911129,
+          "ask_quote_notional": 4120137.1695084055
+        },
+        "existing_calculate_depth": [
+          1773399.2879111285,
+          4120137.1695084064
+        ],
+        "diagnostic_error": null
+      },
+      "rest": {
+        "total_bid_levels": 2000,
+        "total_ask_levels": 2000,
+        "best_bid": 86246.0,
+        "best_ask": 86246.4,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": false,
+        "received_monotonic_ns": 259623031282300,
+        "exchange_timestamp_ms": 1791186080467,
+        "nonce": 82948810981,
+        "common_band": {
+          "bid_level_count": 241,
+          "ask_level_count": 274,
+          "bid_quote_notional": 3686589.542592324,
+          "ask_quote_notional": 1975304.8507844352
+        },
+        "existing_calculate_depth": [
+          3686589.542592322,
+          1975304.850784437
+        ],
+        "diagnostic_error": null
+      },
+      "ws_after": {
+        "total_bid_levels": 130,
+        "total_ask_levels": 125,
+        "best_bid": 86273.71,
+        "best_ask": 86246.4,
+        "invalid_level_count": 0,
+        "sorted_ladders": true,
+        "crossed": true,
+        "received_monotonic_ns": 259622987668500,
+        "exchange_timestamp_ms": 1791186080842,
+        "nonce": 82948811279,
+        "common_band": {
+          "bid_level_count": 102,
+          "ask_level_count": 100,
+          "bid_quote_notional": 1786610.6643108537,
+          "ask_quote_notional": 1915296.0466315877
+        },
+        "existing_calculate_depth": [
+          1786610.6643108528,
+          1915296.0466315881
+        ],
+        "diagnostic_error": null
+      },
+      "comparisons": [
+        {
+          "ws_observation": "before",
+          "ws_minus_rest_best_bid": 27.710000000006403,
+          "ws_minus_rest_best_ask": 0.0,
+          "ws_to_rest_depth_ratio": {
+            "bid": 0.4810406114981045,
+            "ask": 2.0858234453645026
+          },
+          "ws_minus_rest_depth": {
+            "bid": -1913190.254681195,
+            "ask": 2144832.31872397
+          },
+          "ws_receive_minus_rest_completion_ms": -742.5177,
+          "exchange_timestamp_difference_ms": -325
+        },
+        {
+          "ws_observation": "after",
+          "ws_minus_rest_best_bid": 27.710000000006403,
+          "ws_minus_rest_best_ask": 0.0,
+          "ws_to_rest_depth_ratio": {
+            "bid": 0.4846242424521583,
+            "ask": 0.9696204845905093
+          },
+          "ws_minus_rest_depth": {
+            "bid": -1899978.8782814702,
+            "ask": -60008.8041528475
+          },
+          "ws_receive_minus_rest_completion_ms": -43.6138,
+          "exchange_timestamp_difference_ms": 375
+        }
+      ]
+    }
+  ],
+  "public_rest_limit_verification": [
+    {
+      "requested_limit": 500,
+      "bid_levels": 500,
+      "ask_levels": 500,
+      "timestamp": 1791185585967,
+      "nonce": 82948352156,
+      "rtt_ms": 5274.1758
+    },
+    {
+      "requested_limit": 1000,
+      "bid_levels": 1000,
+      "ask_levels": 1000,
+      "timestamp": 1791185585967,
+      "nonce": 82948352156,
+      "rtt_ms": 466.5509
+    },
+    {
+      "requested_limit": 5000,
+      "bid_levels": 2000,
+      "ask_levels": 2000,
+      "timestamp": 1791185586467,
+      "nonce": 82948352405,
+      "rtt_ms": 664.2572
+    }
+  ],
+  "public_rest_limit_confirmation": [
+    {
+      "requested_limit": 2000,
+      "bid_levels": 2000,
+      "ask_levels": 2000,
+      "timestamp": 1791185643967,
+      "nonce": 82948399461,
+      "rtt_ms": 5273.6944
+    },
+    {
+      "requested_limit": 5000,
+      "bid_levels": 2000,
+      "ask_levels": 2000,
+      "timestamp": 1791185644467,
+      "nonce": 82948399760,
+      "rtt_ms": 438.1986
+    }
+  ]
+}

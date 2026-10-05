@@ -133,3 +133,95 @@ separate WS/REST probe. PYTH is a useful infrastructure contrast; 180 public tra
 cannot support strong fill/markout conclusions. Missing public IDs prevent an
 ID-based deduplication claim. Temporal concordance is diagnostic, never proof
 of simultaneous quotes. Exact evidence: `research/outputs/mexc_public_session_003_audit.json`.
+
+## Stage 3: public WS/REST book completeness probe
+
+Installed CCXT inspected first: **4.5.78**. Its MEXC spot `fetch_order_book`
+passes the requested limit to `/api/v3/depth`, parses sorted price/quantity
+ladders, retains exchange timestamp when provided and maps lastUpdateId to nonce.
+The normal `watch_order_book(symbol)` call is unchanged: CCXT bootstraps by REST
+with no explicit limit (default 100) after its normal delta cache threshold.
+No runtime options, bootstrap size, depth formula or recorder size is changed.
+
+MEXC documents default 100 and maximum 5000:
+[official Order Book endpoint](https://www.mexc.com/api-docs/spot-v3/market-data-endpoints/order-book).
+Actual public BTC reads returned 500/500 for limit 500, 1000/1000 for limit 1000,
+and **2000/2000 for requested 5000**. A separate limit-2000 request returned
+2000/2000, and a second limit-5000 request again returned 2000/2000. Largest useful
+ladder verified here: 2000 per side; 5000 requested does not imply 5000 delivered.
+This observation is not a guarantee for every symbol or future server response.
+
+`research/run_mexc_book_completeness_probe.py` owns a public spot exchange and
+maintains its normal WS book in a supervised task. Immutable copies detach the
+ladders before any await. Each REST request retains WS-before and WS-after,
+their last receive times and sampling times, REST start/completion/elapsed times,
+available exchange timestamps and nonce. The after sample is the latest delivered
+WS state at completion; it need not be a new post-completion message. Its age is
+explicit. There is no silent choice of the better-looking comparison.
+
+Every common-band comparison uses the **REST midpoint** and inclusive bounds
+`reference +/- reference * depth_band_percent / 100` (default explicit research
+band 0.5%). For each of the three books: side level counts and summed price*quantity
+quote notional within those SAME bounds. Ratios divide WS by positive REST side
+depth; zero denominator gives None. Absolute WS-minus-REST depth/BBO differences
+and exchange/local timing separations remain alongside ratios. The existing
+touch-based `calculate_depth()` is called unchanged on all three books as secondary
+evidence; its window is different and is not substituted for the common band.
+
+Invalid/nonfinite/negative-quantity/unsorted ladders remain explicit diagnostics;
+their depth is unavailable rather than filtering them into apparently good data.
+Empty and crossed/locked books retain shape evidence. A crossed REST reference
+has no usable common band. Counts describe delivered ladders, never invented depth.
+Unsupported REST limits report the exception and partial sample count, with no
+fallback or claim that a requested limit was honored. Credentials are rejected
+before requests; network/live use is opt-in, with no private/order endpoints.
+
+Classifications are descriptive exact direction: CONSISTENT for equal common-band
+notionals, WS_DEPTH_LOWER/REST_DEPTH_LOWER when both comparisons' sides have the
+same direction, MIXED_DEPTH_DIFFERENCE otherwise. **Any** BBO difference in either
+comparison gives TEMPORAL_MISMATCH, without deciding what is economically material.
+Invalid/empty/crossed observations are explicit. No production threshold exists.
+Top agreement still cannot remove quantity updates or non-simultaneity uncertainty.
+
+```text
+python -B -m research.run_mexc_book_completeness_probe --symbol BTC/USDT --samples 3 --interval-seconds 15 --rest-limit 5000 --depth-band-percent 0.5
+```
+
+Stage-3 gate: 2 files compiled; **17 focused tests** passed; full suite
+**1102/1102** passed before the optional public smoke.
+
+Public smoke: **3/3 samples completed**, BTC, 15 seconds apart, requested REST
+5000, all responses 2000/2000. Exact compact evidence (13,337 bytes) includes the
+earlier independent REST-limit checks in
+`research/outputs/mexc_book_completeness_smoke_v1.json`.
+
+| Sample | REST elapsed ms | REST band levels bid/ask | WS-before band levels bid/ask | WS-before bid/ask ratios | WS-after bid/ask ratios | Diagnostic |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 863.42 | 225/294 | 100/100 | 0.98941/0.98264 | 1.02063/1.62520 | MIXED_DEPTH_DIFFERENCE |
+| 2 | 701.89 | 241/277 | 100/106 | 0.98947/0.99623 | 1.00035/0.97923 | CROSSED_BOOK |
+| 3 | 696.81 | 241/274 | 101/110 | 0.48104/2.08582 | 0.48462/0.96962 | CROSSED_BOOK |
+
+**BOOK COMPLETENESS ISSUE CONFIRMED**, with a deliberately limited claim:
+sample 1's WS-before and REST have identical exchange timestamp, BBO and nonce
+82948782269. In the common band the initial WS ladder lacks 125 bid and 194 ask
+levels. Missing quote notional is 16,279.13 bid / 14,638.21 ask USDT, or 1.06% /
+1.74% of that REST snapshot. Existing unchanged `calculate_depth()` also returns
+the same lower WS values. This is direct evidence of an early-session depth
+underestimate at the observed bootstrap state, not proof of universal economic
+materiality or a reason to patch the formula.
+
+WS-after in sample 1 is 976 ms later in exchange time and has substantially
+changed quantities even though the BBO agrees; both comparisons are preserved.
+Samples 2 and 3 show crossed maintained WS in BOTH before/after observations,
+while REST is uncrossed: bid overstates REST touch by 27.67 and 27.71 USDT.
+Sample 3 has approximately 48% of REST bid depth, but quantity movement, different
+nonces and invalid WS touch prevent attributing that entire gap to bootstrap
+incompleteness. These are observed book-validity/continuity concerns requiring a
+dedicated investigation, not a measured continuous failure rate. REST request
+elapsed times include CCXT/rate-limit/network/server overhead, not pure RTT.
+
+Session 003's zero crossed books remains true; this is a separate short live run.
+Across its REST samples only 225-241 bid / 274-294 ask levels fall in the research
+band, versus 2000 per side delivered. Levels outside this band are not declared
+economically irrelevant for future queue replay. No top-K, band truncation,
+bootstrap option, continuity fix, strategy change or depth patch was applied.
