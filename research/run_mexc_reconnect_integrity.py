@@ -22,12 +22,13 @@ from research.mexc_book_ab_analysis import distribution
 from research.mexc_book_instrumentation import freeze_snapshot
 from research.mexc_reconnect_analysis import campaign_summary,summarize_trial
 from research.mexc_reconnect_lifecycle import (LifecycleEvidence,ReconnectMexc,NATIVE_COLUMNS,STRUCTURE_COLUMNS,
-    abort_public_transport,band_snapshot,compare_actual_state,digest,key_state,stale_provenance)
+    abort_public_transport,band_snapshot,classify_all_provenance,compare_actual_state,digest,key_state,stale_provenance)
 from research.run_mexc_book_bootstrap_ab import _save_owned_report
 
 
-def load_config():
-    return json.loads(Path(__file__).with_name('mexc_reconnect_v1_config.json').read_text(encoding='utf-8'))
+def load_config(mode=None):
+    name='mexc_reconnect_v1_mitigation_config.json' if mode=='mitigation' else 'mexc_reconnect_v1_config.json'
+    return json.loads(Path(__file__).with_name(name).read_text(encoding='utf-8'))
 
 
 def validate_config(config,verify_implementation=True):
@@ -135,14 +136,14 @@ async def run_trial(config,index,arm='NATURAL',*,exchange_factory=factory,fault=
                 anchor_monotonic_ns=anchor['monotonic_ns'],anchor_nonce=anchor['snapshot']['nonce'],book_lineage=anchor['book_lineage'],
                 actual_observed_anchor_sha256=digest(anchor['snapshot']),pre_state_sha256=digest(pre) if bracket['aligned'] else None,
                 unaligned_observed_state_sha256=digest(pre) if not bracket['aligned'] else None,comparison=comparison,stale_provenance_examples=[])
+            row['anchor_last_raw_index']=anchor['last_raw_index']
+            row['next_push']=deepcopy(events[bracket['next_event_index']]) if bracket['next_event_index'] is not None else None
             outage=next((o for o in reversed(evidence.outages) if o.get('first_post_state_monotonic_ns',float('inf'))<=started),None)
             if outage:
                 touched={side:{float(price) for price,stamp in outage.get('post_reconnect_touch_first_ns',{}).get(side,{}).items() if stamp<=completed} for side in ('bids','asks')}
                 row['outage_number']=outage['outage_number']
-                for side in ('bids','asks'):
-                    for example in comparison['sides'][side]['examples']:
-                        if example['label']=='UNEXPLAINED' and len(row['stale_provenance_examples'])<config['stale_example_limit']:
-                            row['stale_provenance_examples'].append(stale_provenance(example,outage['pre_disconnect_state'],[],touched))
+                row['stale_provenance_classification_counts'],row['stale_provenance_examples']=classify_all_provenance(
+                    pre,ref,comparison,events,evidence.bands,config,outage['pre_disconnect_state'],touched)
             checkpoints.append(row)
             evidence.event('REST_CHECKPOINT',label=label,phase=phase,rest_nonce=ref['nonce'],aligned=comparison['aligned'],book_lineage=anchor['book_lineage'])
             if progress: progress(dict(trial_index=index,arm=arm,kind='CHECKPOINT',seconds=row['actual_request_seconds'],label=label,
@@ -221,7 +222,15 @@ async def run_trial(config,index,arm='NATURAL',*,exchange_factory=factory,fault=
             try: await asyncio.wait_for(item.close(),config['request_timeout_seconds'])
             except Exception as exception: error=error or f'{type(exception).__name__}: close failed: {exception}'
     runtime_cpu=(time.process_time()-cpu)/(time.monotonic()-wall)*100
-    outages=[{key:value for key,value in outage.items() if not key.startswith('_')} for outage in evidence.outages]
+    outages=[]
+    for outage in evidence.outages:
+        persisted={key:value for key,value in outage.items() if not key.startswith('_') and key!='post_reconnect_touch_first_ns'}
+        ledger=outage.get('post_reconnect_touch_first_ns',{})
+        persisted['post_reconnect_touch_ledger_summary']={side:dict(unique_price_count=len(ledger.get(side,{})),
+            first_touch_monotonic_ns=min(ledger.get(side,{}).values(),default=None),
+            last_first_touch_monotonic_ns=max(ledger.get(side,{}).values(),default=None)) for side in ('bids','asks')}
+        persisted['touch_ledger_contract']='Full bounded native-cap price ledger used in memory for every classification; aggregate counts and bounded examples persisted'
+        outages.append(persisted)
     result=dict(trial_index=index,arm=arm,started_utc=started_utc,finished_utc=datetime.now(timezone.utc).isoformat(),error=error,
         core_started_monotonic_ns=origin,core_ended_monotonic_ns=ended_core,core_seconds=(ended_core-origin)/1e9 if origin else None,
         exchange_runtime_ids=[item.runtime_id for item in exchanges],comparison_bands=evidence.bands,
@@ -263,7 +272,9 @@ async def run_campaign(config,arm,output,progress=print):
     if arm=='MITIGATION':
         natural_path=Path(output).with_name('mexc_reconnect_v1_natural.json')
         natural=json.loads(natural_path.read_text())
-        if natural['status']!='COMPLETE' or not natural['summary']['conditional_arm_b_required'] or natural['configuration_sha256']!=digest(config):
+        omit={'implementation_commit','implementation_source_sha256','natural_configuration_sha256','measurement_revision'}
+        same_protocol={k:v for k,v in natural['configuration'].items() if k not in omit}=={k:v for k,v in config.items() if k not in omit}
+        if natural['status']!='COMPLETE' or not natural['summary']['conditional_arm_b_required'] or not same_protocol or config.get('natural_configuration_sha256',digest(config))!=natural['configuration_sha256']:
             raise ValueError('finish defective NATURAL campaign with identical frozen config before conditional mitigation')
     report=dict(format_id=config['experiment_id'],arm=arm,configuration=config,configuration_sha256=digest(config),
         status='RUNNING',evidence_included=True,started_utc=datetime.now(timezone.utc).isoformat(),finished_utc=None,
@@ -290,7 +301,7 @@ def main(argv=None):
     parser.add_argument('--output',required=True)
     args=parser.parse_args(argv)
     if Path(args.output).exists(): raise FileExistsError('refuse existing report before public network work')
-    config=load_config()
+    config=load_config(args.mode)
     if args.mode=='smoke':
         validate_config(config,False)
         test_config=deepcopy(config)

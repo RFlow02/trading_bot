@@ -1,5 +1,5 @@
 """Passive lifecycle evidence; transport and maintained-book lineage are separate."""
-from collections import deque
+from collections import Counter,deque
 from copy import deepcopy
 import hashlib
 import json
@@ -61,6 +61,33 @@ def compare_actual_state(state,reference,bracket,events,bands,config):
         sides={side:_comparison_side(state,reference,side,bands,touched[side],aligned,bracket['straddles'],midpoint,config) for side in ('bids','asks')})
 
 
+def classify_all_provenance(state,reference,comparison,events,bands,config,before,touched_prices):
+    """Classify every unexplained difference, persist uncapped counts/bounded examples."""
+    bracket=comparison['bracket']
+    next_event=events[bracket['next_event_index']] if bracket['next_event_index'] is not None else None
+    counts={}; examples=[]
+    for side in ('bids','asks'):
+        local=dict(config,mismatch_example_limit=len(state[side])+len(reference[side]))
+        next_touched=set(delta_prices(next_event['delta'],side)) if next_event else set()
+        full=_comparison_side(state,reference,side,bands,next_touched,comparison['aligned'],bracket['straddles'],
+                              comparison['reference_midpoint'],local)
+        matrix=Counter(); classes=Counter(); classified=Counter()
+        for difference in full['examples']:
+            if difference['label']!='UNEXPLAINED': continue
+            result=stale_provenance(difference,before,[],touched_prices)
+            classified[result['kind']]+=1
+            pattern=f"{result['kind']}|before={result['present_before_disconnect']}|same={result['same_quantity_as_before']}|post_touched={result['post_reconnect_price_touched']}"
+            matrix[pattern]+=1
+            for key in ('stale_survival_candidate','missed_quantity_update_candidate','blackout_appearance_candidate'):
+                classes[key]+=int(result[key])
+            if len(examples)<config['stale_example_limit']: examples.append(result)
+        counts[side]=dict(classified_difference_counts=dict(classified),provenance_patterns=dict(matrix),candidate_counts=dict(classes))
+        for kind in ('WS_ONLY','REST_ONLY','QUANTITY_MISMATCH'):
+            if classified[kind]!=comparison['sides'][side]['counts']['UNEXPLAINED'][kind]:
+                raise ValueError('uncapped provenance classification differs from fidelity counts')
+    return counts,examples
+
+
 class LifecycleEvidence:
     def __init__(self,config):
         self.config=config
@@ -115,7 +142,7 @@ class LifecycleEvidence:
             snapshot=freeze_snapshot(snapshot),snapshot_sha256=digest(freeze_snapshot(snapshot)),
             snapshot_depth={side:len(snapshot[side]) for side in ('bids','asks')},
             old_nonce=book.get('nonce'),selected_index=attempt['selected_index'],buffered_ranges=deepcopy(attempt['buffered_ranges']),
-            selected_delta=deepcopy(attempt['buffered_deltas'][attempt['selected_index']]),
+            selected_delta=deepcopy(attempt['buffered_deltas'][attempt['selected_index']]) if attempt['selected_index']<len(attempt['buffered_deltas']) else None,
             selected_monotonic_ns=attempt['selected_monotonic_ns'],first_applied=None,resulting_state=None)
         self.seeds.append(row)
         self.event('AUTHORITATIVE_DEEP_SEED',book_lineage=self.lineage,transport_generation=self.transport,
