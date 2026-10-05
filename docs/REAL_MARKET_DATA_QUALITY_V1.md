@@ -225,3 +225,32 @@ Across its REST samples only 225-241 bid / 274-294 ask levels fall in the resear
 band, versus 2000 per side delivered. Levels outside this band are not declared
 economically irrelevant for future queue replay. No top-K, band truncation,
 bootstrap option, continuity fix, strategy change or depth patch was applied.
+
+## Stage 4: explicit streaming crash-tail recovery
+
+The original strict iterator is untouched. A separate `CrashTailCaptureReader`
+is a single-pass context-managed iterator with an inspectable immutable status.
+PENDING/READING are never complete; final completion requires exhausting to EOF,
+valid session boundaries/symbols/IDs/counts and a complete SESSION_END. Early
+close gives INCOMPLETE; semantic corruption always gives ERROR and raises.
+
+Only invalid JSON/UTF-8 or an unterminated **last physical line** can be ignored,
+at most one, after a valid session prefix. A one-line lookahead on failure makes
+malformed middle lines and two corrupt trailing lines hard failures. Valid JSON
+without final newline is still considered torn; schema/record/count failures on
+a newline-terminated final record are never treated as crash tails. Missing end
+with entirely valid lines is INCOMPLETE without tail recovery. A recovered tail
+always makes INCOMPLETE, even after a preceding complete footer; status exposes
+tail line number, ignored physical byte count and reason. No later records are
+read after corruption, no strict consumer opts into recovery automatically, and
+Historical Replay is not implemented.
+
+```python
+with CrashTailCaptureReader(path) as reader:
+    for record in reader:
+        consume(record)
+    status = reader.status  # final COMPLETE / INCOMPLETE; ERROR raises
+```
+
+Stage-4 gate: 2 files compiled, **9 focused tests** passed; full suite
+**1111/1111** passed. Strict-reader regression checks still reject torn tails.
