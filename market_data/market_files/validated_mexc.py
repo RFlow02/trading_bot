@@ -108,6 +108,7 @@ class ValidatedMexc(ccxt.pro.mexc):
         return await super().watch_trades(symbol, since, limit, {} if params is None else params)
 
     def handle_order_book_subscription(self, client, message):
+        if self._intentional_close or (self.book_supervisor.current_client is not None and client is not self.book_supervisor.current_client): return
         before = {key: id(book) for key, book in self.orderbooks.items()}
         super().handle_order_book_subscription(client, message)
         self.ack_evidence.append(dict(raw=message.copy(), before=before,
@@ -118,6 +119,7 @@ class ValidatedMexc(ccxt.pro.mexc):
                 self.book_supervisor.invalidate(symbol, FaultKind.BOOK_STRUCTURAL, 'ACK_REPLACED_ACTIVE_BOOK')
 
     def handle_order_book(self, client, message):
+        if self._intentional_close or (self.book_supervisor.current_client is not None and client is not self.book_supervisor.current_client): return
         started = time.monotonic_ns()
         symbol = self.safe_symbol(self.safe_string_2(message, 's', 'symbol'))
         status = self.book_supervisor.register(symbol)
