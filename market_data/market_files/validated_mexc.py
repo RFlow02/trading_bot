@@ -160,6 +160,7 @@ class ValidatedMexc(ccxt.pro.mexc):
             if stored is None: raise BookIntegrityError(symbol, FaultKind.BOOTSTRAP, 'NO_BOOK')
             self.snapshot_request_count += 1
             snapshot = await asyncio.wait_for(self.fetch_order_book(symbol, 2000, {} if params is None else params), self.timeout / 1000)
+            if self._intentional_close or (self.book_supervisor.current_client is not None and client is not self.book_supervisor.current_client): return
             if self.orderbooks.get(symbol) is not stored: return  # retired bootstrap cannot revive a reset book
             status = self.book_supervisor.register(symbol)
             if status.state not in (BookValidity.BOOTSTRAPPING, BookValidity.RESEEDING): return
@@ -178,6 +179,7 @@ class ValidatedMexc(ccxt.pro.mexc):
         except asyncio.CancelledError:
             raise
         except Exception as error:
+            if self._intentional_close or self.orderbooks.get(symbol) is not stored or (self.book_supervisor.current_client is not None and client is not self.book_supervisor.current_client): return
             self.snapshot_errors.append(f'{type(error).__name__}: {error}')
             status = self.book_supervisor.register(symbol)
             if status.state not in (BookValidity.INVALID, BookValidity.FAIL_STOP):
@@ -185,6 +187,28 @@ class ValidatedMexc(ccxt.pro.mexc):
             client.reject(error, messageHash)  # local bootstrap failure never deletes the shared Client
         finally:
             if self.bootstrap_tasks.get(symbol) is task: self.bootstrap_tasks.pop(symbol, None)
+
+    async def reset_symbol_book(self, symbol):
+        status = self.book_supervisor.register(symbol)
+        client = self.clients.get(self.urls['api']['ws']['spot'])
+        if status.fault_kind is FaultKind.TRANSPORT or not self.book_supervisor.transport_healthy or client is None or client.closed():
+            raise BookIntegrityError(symbol, FaultKind.TRANSPORT, 'symbol reset requires the healthy shared transport')
+        if status.state is not BookValidity.RESEEDING:
+            raise BookIntegrityError(symbol, FaultKind.EXPLICIT_INVALIDATION, 'explicit invalidation/reseed transition required')
+        task = self.bootstrap_tasks.get(symbol)
+        if task is not None and task is not asyncio.current_task():
+            task.cancel(); await asyncio.gather(task, return_exceptions=True)
+        message_hash = 'orderbook:' + symbol
+        future = client.futures.pop(message_hash, None)
+        if future is not None and not future.done(): future.cancel()
+        client.rejections.pop(message_hash, None)
+        client.subscriptions.pop(message_hash, None)
+        old = self.orderbooks.pop(symbol, None)
+        if old is not None:
+            self._book_symbols.pop(id(old), None)
+            for delta in old.cache: self._delta_received_ns.pop(id(delta), None)
+        self.orderbooks[symbol] = self.order_book()
+        self._book_symbols[id(self.orderbooks[symbol])] = symbol
 
     async def close(self):
         self._intentional_close = True
