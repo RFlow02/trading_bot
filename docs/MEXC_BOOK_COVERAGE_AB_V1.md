@@ -140,12 +140,13 @@ Final INITIAL COVERAGE HYPOTHESIS SUPPORTED requires >=8 clean trials and >=80%
 of attempts clean/interpretable, >=6 material outer opportunities, >=80% of clean
 trials passing closure/fidelity, exact inner equality and repeated touch-driven
 recovery, without competing repeated correctness failure. RESIDUAL CORRECTNESS
-ISSUE SUPPORTED takes precedence for inner divergence, DEEP structure failure
-or repeated DEEP external error (>1% or repeated near touch) in >=3 otherwise
-contiguous trials; inner/structural failures are individually important and
-reported even below that repetition threshold. PREVIOUS RESIDUAL PRIMARILY
+ISSUE SUPPORTED takes precedence for any inner divergence or DEEP structure
+failure on otherwise clean contiguous input, or repeated DEEP external error
+(>1% or repeated near touch) in >=3 otherwise contiguous trials.
+PREVIOUS RESIDUAL PRIMARILY
 TEMPORAL requires material outer opportunities in <20% of clean trials, both
-arms' <=1% fidelity, and >=95% of external differences explained by straddles.
+arms' <=1% fidelity, and >=95% of external differences explained by straddles
+in >=80% of clean trials.
 Otherwise MIXED / INCONCLUSIVE. Initial construction matches never prove external
 fidelity. Separate coverage and residual-correctness evidence can coexist.
 
@@ -158,3 +159,27 @@ Stage 3: excluded concurrency smoke and final config pins. Stage 4: Round 1,
 frozen stop decision, Round 2 only if needed, compact final report/curves.
 Each code stage compiles, runs focused tests and full `python -B run_tests.py`
 before one focused commit. No manual push; existing synchronization hook handles it.
+
+## Stage 2 implementation decisions frozen before live data
+
+- Per-trial REST references; shared REST is unnecessary for the short campaign.
+- Replay only complete native pushes through the previously validated patch.
+  An unaligned comparison stores an explicitly named observed-state hash;
+  it never labels that state PRE_STATE.
+- Remove every straddle-touched price from fidelity denominators, including
+  touched prices without differences. Exact-boundary NEXT touches do not excuse
+  a difference at PRE_STATE. A gap/overlap/unknown range invalidates a bracket.
+- Count all secondary observations, with bounded examples; report all attempts
+  and clean interpretable subsets separately. Aggregated counts are descriptive;
+  stop/causal decisions use trial summaries and require each side to pass.
+- Normal subscription frequency is 100 ms. Instance-only watch maxRetries=1
+  prevents both REST-safe-fetch and splice retries. Failures stay in the dataset.
+- No live disk writer or local input queue exists. Native processing is inline;
+  a bounded 1500-push capacity fails explicitly rather than silently dropping.
+- HTTP 429/throttler or cancellation interrupts the campaign and preserves the
+  completed prefix with MIXED / INCONCLUSIVE status. Ordinary failed trials
+  remain attempted trials; the planned rounds continue without replacements.
+- Refuse an existing output path before opening any public connection.
+- All 61 focused model/fidelity/runner tests passed before smoke. Tiny fake
+  transport tests use a 0.3 s core to accommodate Windows timer resolution;
+  live evidence remains fixed at 35 s, smoke at 8 s.
