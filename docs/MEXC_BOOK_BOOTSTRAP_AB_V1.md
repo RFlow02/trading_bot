@@ -149,3 +149,54 @@ not venue crossing duration; failed/unknown trials remain in frequency
 denominators and are separately counted. Timing gaps and actual sample offsets
 remain in every comparison. Largest depth distortion combines all bracket/side
 ratios and is descriptive, never attributed from timing-separated quantities.
+
+## Stage 5: completed STOCK campaign
+
+All **20/20 independent BTC/USDT bootstraps succeeded**, with all 80 requested
+samples. Configuration SHA-256 is
+`8f7b9623d56c923617a79c1f18c90af36c9055d5c8d13b60ba216a73ffc57208`.
+The compact bounded report is
+`research/outputs/mexc_book_bootstrap_ab_v1_stock.json` (10,097,480 bytes).
+Its native version/application rows and bootstrap evidence are retained, not
+unbounded live ladders. No retries replaced failed trials and no settings changed.
+
+| STOCK metric | Result |
+| --- | ---: |
+| Successful / failed bootstraps | 20 / 0 |
+| Trials with cached straddle | 12/20 (60%) |
+| Directly attributed post-splice defects, contiguous ranges | 11/20 (55%) |
+| Crossed at any observed maintained state | 10/20 (50%) |
+| Crossed at one of the four REST-bracket samples | 9/20 (45%) |
+| Persistent descriptive WS/REST divergence | 15/20 (75%) |
+| Midstream gap trials / gap events | 0/20 / 0 |
+| Native range continuity | 13,665 contiguous; 20 first observations |
+| Reconstructed crossed-state spans, summed | 348.0964695 s |
+| WS/REST depth ratios, p50 / p95 | 1.027521609 / 2.802825312 |
+| Depth ratio range | 0.269549050 to 6.769915943 |
+| Largest absolute relative depth distortion | 5.769915943 (576.99%) |
+| WS-only / REST-only level observations | 4,619 / 54,991 |
+| Quantity mismatch / material mismatch observations | 327 / 270 |
+| WS-only within 10 bps, summed observations | 4,478 |
+
+Ratios combine both sides and both brackets: 320 observations. Level counts are
+repeated observations, not unique prices or causal phantom counts. All 20 trials
+also carry TEMPORAL_AMBIGUITY; separate same-input evidence attributes only the
+initial state. No observed version gaps/overlaps/missing fields does not establish
+long-duration completeness. Cross spans are local client states, with right
+censoring where applicable, not continuous venue truth.
+
+Strong example: trial 5 snapshot nonce **82953781669**, stock selected buffered
+index 74, patched counterfactual index 73. The omitted straddling update creates
+10 final book differences, and actual stock post-splice exactly matches its own
+replay. It retains snapshot bid **86170.64, quantity 2.340312 BTC**, whereas the
+same-input patched replay deletes it; bid 86155.59/6.23894171 and ask
+86190/5.48073695 are also retained cancellations. Quantity/new-level differences
+are separately retained in the report. Native ranges in this trial are contiguous.
+The stock bid 86170.64 remains above the REST ask at +5, +30 and +60 s; the
+post-splice replay is the direct proof of a missed cancellation, not REST absence
+alone. An uncrossed touch at +15 s does not prove this old level was repaired.
+
+Stage-5 gate: report/configuration, all 20 trial indices, native continuity rows,
+local nonce application semantics and all four sample offsets independently
+validated; full offline suite **1147/1147** passed. No Python code changed in this
+stage. PATCHED has not yet run; no final A/B causal verdict is made here.
