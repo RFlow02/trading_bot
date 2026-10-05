@@ -200,3 +200,44 @@ Stage-5 gate: report/configuration, all 20 trial indices, native continuity rows
 local nonce application semantics and all four sample offsets independently
 validated; full offline suite **1147/1147** passed. No Python code changed in this
 stage. PATCHED has not yet run; no final A/B causal verdict is made here.
+
+## Stage 6: completed PATCHED campaign
+
+STOCK stage was committed as `291677f` before PATCHED started. The patched run
+used the identical frozen configuration/hash, 20 fresh BTC/USDT instances and
+all 80 requested samples. **20/20 succeeded; zero failed**. Report:
+`research/outputs/mexc_book_bootstrap_ab_v1_patched.json` (7,878,082 bytes).
+Only the research subclass changes fromVersion/toVersion selection/maintenance;
+installed CCXT and production behavior remain unchanged.
+
+| PATCHED metric | Result |
+| --- | ---: |
+| Trials with cached straddle | 17/20 (85%) |
+| Contiguous same-input causal opportunities | 10/20 (50%) |
+| Observed attributable post-splice defects | 0/20 (0%) |
+| Crossed at any observed state / REST sample | 0/20 / 0/20 |
+| Persistent descriptive WS/REST divergence | 14/20 (70%) |
+| Midstream gap trials / gap events | 0/20 / 0 |
+| Native range continuity | 13,668 contiguous; 20 first observations |
+| Live range continuity | 12,122/12,122 contiguous |
+| Reconstructed crossed-state spans | 0 s |
+| WS/REST depth ratios, p50 / p95 | 0.987009282 / 2.161356590 |
+| Depth ratio range | 0.108966153 to 6.816861634 |
+| Largest absolute relative depth distortion | 5.816861634 (581.69%) |
+| WS-only / REST-only observations | 2,788 / 53,842 |
+| Quantity mismatch / material mismatch observations | 235 / 182 |
+| WS-only within 10 bps, summed observations | 2,679 |
+
+All 20 actual post-splice states match their own arm replay; the ten analogous
+causal opportunities have book differences in the stock counterfactual and none
+against patched replay. No missing/overlapping/backwards versions were observed.
+All 20 trials still have TEMPORAL_AMBIGUITY, with REST elapsed 401.83-872.61 ms.
+Depth ratios contain 320 bracket/side observations, not independent simultaneous
+venue measurements. Persistent residual depth divergence and the extreme depth
+distortion remain; eliminating the initial splice defect does not establish full
+maintained-book integrity or the cause of all depth differences.
+
+Stage-6 gate: all trial indices, configuration/hash, sample offsets, native range
+classifications and tail-based local application nonces independently checked;
+no Python code changed. Full offline suite **1147/1147** passed before its commit.
+The final comparison and causal verdict follow in their own stage.
