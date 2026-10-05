@@ -351,6 +351,53 @@ Focused stage commits through stage 6 (baseline `9bbf53a`):
 | 4: bounded independent campaign runner | `3000793` | 31 cumulative focused; 1147/1147 |
 | 5: STOCK evidence | `291677f` | report checked; 1147/1147 |
 | 6: PATCHED evidence | `be48632` | report checked; 1147/1147 |
+| 7: evidence-checked A/B comparison | `f34ba07` | 10 focused; 1157/1157 |
 
 Stage 7 comparison and stage 8 provenance have their own subsequent commits.
 No manual push; existing post-commit synchronization hook remains responsible.
+
+## Stage 8: derived raw-data provenance
+
+Research-only helper `research/raw_market_report_provenance.py` hashes binary raw
+bytes in **1 MiB chunks**, reads only a bounded strict SESSION_START header for
+session identity, and rejects source changes during hashing. A group of reports
+shares one hash pass. Caller objects and all analytical fields are preserved;
+wrong session IDs/conflicting existing provenance are rejected. The wrapper
+does not validate every raw record or certify the old analysis solely by hashing.
+Raw schema, recorder and replay APIs/semantics are unchanged.
+
+The existing derived session-003 reports
+`research/outputs/mexc_public_session_003_corrected_timing.json` and
+`research/outputs/mexc_public_session_003_audit.json` now both contain:
+
+```json
+{
+  "source_raw_sha256": "5fa374c3e94e84288f311cf4bbf412ac5884987b4981068f204be5e941109af9",
+  "source_raw_size_bytes": 406054834,
+  "source_session_id": "27beb261c18c43988712f82108292fb9"
+}
+```
+
+Analytical content equals the previous committed reports after removing exactly
+these three fields. Raw capture `mexc_public_session_003.jsonl` stays unchanged,
+ignored/untracked. Historical untracked timing reports 001/002/original 003 and
+the two pre-existing unrelated local code edits are preserved.
+
+For another report, create an enriched NEW copy without overwriting its source:
+
+```text
+python -B -m research.raw_market_report_provenance --raw research/outputs/mexc_public_session_003.jsonl --report research/outputs/mexc_public_session_003_corrected_timing.json --output research/outputs/mexc_public_session_003_corrected_timing_bound_copy.json
+```
+
+Stage-8 gate: two Python files compiled; **8 focused tests passed** (known `abc`
+SHA-256, exact byte size, bounded/chunk-tail reads, strict session header,
+single-pass group binding, preservation, mismatches, changing source and new-copy
+CLI). Final full offline suite **1165/1165 passed; zero failures**. Separate commit
+`feat(research): bind derived market reports to raw capture hash` follows this
+gate; its final hash is reported in the delivery message. Across stages 0-8,
+49 deterministic tests were added to the 1116-test baseline, with no weakening.
+
+Final scope: all nine stages complete on BTC; edits confined to research code,
+research tests/reports and this document. No authenticated calls, orders, package
+update/global monkeypatch, production client/depth, policy, recorder or replay
+semantic change. The next production-facing mitigation remains a separate task.
