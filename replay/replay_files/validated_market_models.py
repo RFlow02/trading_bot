@@ -123,6 +123,8 @@ def validated_record_from_dict(data):
     if set(data)!={'schema_version','record_type','session_id','symbol','stream_generation','timing','payload'} or type(data['schema_version']) is not int or data['schema_version']!=2:
         raise ValueError('invalid schema-2 envelope')
     kind=RawRecordType(data['record_type'])
+    if kind in (RawRecordType.SESSION_START,RawRecordType.MARKET_BOOK) and data['payload'].get('book_contract')!='BAND_LIMITED_VALIDATED_MEXC_STATE':
+        raise ValueError('schema_version 2 cannot relabel a schema-1 book contract')
     classes={RawRecordType.SESSION_START:ValidatedSessionStart,RawRecordType.MARKET_BOOK:ValidatedBookData,
         RawRecordType.STREAM_EVENT:ValidatedStreamEvent,RawRecordType.MARKET_TICKER:TickerData,RawRecordType.MARKET_TRADE:TradeData,
         RawRecordType.CLOCK_SAMPLE:ClockSample,RawRecordType.SESSION_END:SessionEnd}
