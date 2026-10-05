@@ -63,3 +63,73 @@ These observations support the approximate 150 ms ticker/book region, with
 substantial midpoint-probe uncertainty. Exact compact evidence is in
 `research/outputs/mexc_public_session_003_corrected_timing.json`; raw capture and
 the user's previous timing reports are preserved and excluded from this commit.
+
+## Stage 2: streaming raw capture audit
+
+`raw_market_audit.py` reads strict JSONL one physical UTF-8 line at a time, keeping
+only compact per-symbol scalar rows. Actual original line bytes (including LF/CRLF)
+give exact storage attribution, rather than a guessed reserialization. No recorder
+behavior changes. Declared inactive symbols remain visible with zero activity.
+
+Activity/storage rates divide counts/bytes by each symbol's observed first-to-last
+market receive monotonic window, not drifting wall time. Zero duration gives None.
+Missing trade IDs mean null or empty string, without trade deduplication.
+Level/byte/gap quantiles use existing linear percentiles. Ladder growth selects
+the latest book at or before elapsed book-time fractions 0/10/25/50/75/90/100%.
+It is a sampled time-series summary, not fitted or extrapolated growth.
+
+Crossed means `best_bid >= best_ask`, including locked touch. A burst comprises
+consecutive crossed book observations within one stream generation. Reported span
+is last-crossed minus first-crossed monotonic receive time: one crossed observation
+has zero observed span. It is not proven continuous crossed duration between
+observations. Interarrival spacing excludes generation boundaries and never proves
+message loss. Empty-sided books are counted separately.
+
+For every book, concordance finds the latest ticker with receive monotonic time
+<= book receive, for the same symbol **and generation**, with age <= the explicit
+`max_ticker_age_ms` (default research diagnostic 1000 ms, not runtime freshness).
+Missing/stale/future tickers and unavailable BBO are unmatched with reasons. Tied
+ticker times select the last delivered ticker. Exact agreement and bid/ask/both
+mismatches are separate; magnitude statistics include only mismatching sides,
+as absolute price difference and bps relative to the positive ticker-side price.
+No tick size is inferred. Captured exchange/queue ordering is not array-index
+concordance; only compact ticker rows are indexed by monotonic receive time.
+
+```text
+python -B -m replay.replay_files.raw_market_audit PATH --max-ticker-age-ms 1000
+python -B -m replay.replay_files.raw_market_audit PATH --max-ticker-age-ms 1000 --json
+```
+
+The audit validates session boundaries/IDs/symbols and footer counts. Missing
+SESSION_END is explicitly incomplete; malformed data is rejected. Diagnostics
+do not prove real fills, native book continuity or strategy economics.
+
+Stage-2 gate: 2 Python files compiled; 16 focused tests passed; full suite
+**1085/1085** passed. Session 003 streamed read-only: 406,054,834 physical bytes,
+complete footer, compact audit report 10,258 bytes.
+
+| Evidence | BTC/USDT | PYTH/USDT |
+| --- | --- | --- |
+| Ticker/book/trade counts | 17987/17943/9516 | 17985/5193/180 |
+| Trades/minute, observed window | 317.43 | 6.00 |
+| Public trade ID missing | 100% | 100% |
+| Ladder start -> end (bid/ask) | 100/100 -> 701/737 | 100/100 -> 98/100 |
+| Ladder at 10/25/50/75/90% (bid/ask) | 188/222; 307/338; 555/494; 623/636; 668/701 | 98/100; 99/100; 98/99; 100/100; 98/101 |
+| Bid levels p50/p95/max | 545/680/703 | 99/100/104 |
+| Ask levels p50/p95/max | 497/725/738 | 100/101/105 |
+| Book bytes total | 363,556,069 | 19,943,851 |
+| Book record bytes p50/p95/max | 22328/29835.9/30599 | 3845/3887/3937 |
+| All symbol bytes / observed minute | 12,575,864.51 | 964,990.25 |
+| Crossed observations/bursts | 0/0 | 0/0 |
+| Book spacing p50/p95/p99/max ms | 99.98/102.67/105.90/310.23 | 199.33/1101.80/2299.73/7000.21 |
+| Matched/unmatched (1000 ms ticker age) | 17943/0 | 5193/0 |
+| Exact bid+ask agreement | 16603/17943 | 4415/5193 |
+| Bid/ask/both mismatches | 991/984/635 | 525/466/213 |
+| Mismatching bid/ask p50 magnitude bps | 0.07793/0.08488 | 1.28156/1.28230 |
+
+BTC books alone represent 89.53% of the file; PYTH books 4.91%. BTC ladder
+growth is observed, but its relation to economically useful depth requires the
+separate WS/REST probe. PYTH is a useful infrastructure contrast; 180 public trades
+cannot support strong fill/markout conclusions. Missing public IDs prevent an
+ID-based deduplication claim. Temporal concordance is diagnostic, never proof
+of simultaneous quotes. Exact evidence: `research/outputs/mexc_public_session_003_audit.json`.

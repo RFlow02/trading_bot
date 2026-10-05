@@ -1,0 +1,328 @@
+{
+  "format_id": "RAW_CAPTURE_AUDIT_V1",
+  "session_id": "27beb261c18c43988712f82108292fb9",
+  "session_complete": true,
+  "total_encoded_bytes": 406054834,
+  "max_ticker_age_ms": 1000,
+  "timing_contract": "MONOTONIC_RECEIVE; LATEST_PRECEDING_TICKER_WITHIN_SAME_GENERATION",
+  "gap_interpretation": "OBSERVED_SPACING_NOT_PROOF_OF_DATA_LOSS",
+  "growth_contract": "LATEST_BOOK_AT_OR_BEFORE_ELAPSED_TIME_FRACTION",
+  "symbols": [
+    {
+      "symbol": "BTC/USDT",
+      "ticker_record_count": 17987,
+      "book_record_count": 17943,
+      "trade_record_count": 9516,
+      "observed_market_window_monotonic_seconds": 1798.6895315,
+      "trade_rate_per_second": 5.290518365370272,
+      "trade_rate_per_minute": 317.4311019222163,
+      "missing_public_trade_id_count": 9516,
+      "missing_public_trade_id_ratio": 1.0,
+      "starting_bid_level_count": 100,
+      "starting_ask_level_count": 100,
+      "ending_bid_level_count": 701,
+      "ending_ask_level_count": 737,
+      "bid_level_counts": {
+        "count": 17943,
+        "minimum": 100,
+        "p50": 545.0,
+        "p95": 680.0,
+        "p99": 697.0,
+        "maximum": 703
+      },
+      "ask_level_counts": {
+        "count": 17943,
+        "minimum": 92,
+        "p50": 497.0,
+        "p95": 725.0,
+        "p99": 735.0,
+        "maximum": 738
+      },
+      "ladder_growth": [
+        {
+          "elapsed_fraction": 0,
+          "observed_offset_seconds": 0.0,
+          "stream_generation": 1,
+          "bid_levels": 100,
+          "ask_levels": 100
+        },
+        {
+          "elapsed_fraction": 0.1,
+          "observed_offset_seconds": 179.4368356,
+          "stream_generation": 1,
+          "bid_levels": 188,
+          "ask_levels": 222
+        },
+        {
+          "elapsed_fraction": 0.25,
+          "observed_offset_seconds": 448.6410504,
+          "stream_generation": 1,
+          "bid_levels": 307,
+          "ask_levels": 338
+        },
+        {
+          "elapsed_fraction": 0.5,
+          "observed_offset_seconds": 897.2488279,
+          "stream_generation": 1,
+          "bid_levels": 555,
+          "ask_levels": 494
+        },
+        {
+          "elapsed_fraction": 0.75,
+          "observed_offset_seconds": 1345.9556629,
+          "stream_generation": 1,
+          "bid_levels": 623,
+          "ask_levels": 636
+        },
+        {
+          "elapsed_fraction": 0.9,
+          "observed_offset_seconds": 1615.1595224,
+          "stream_generation": 1,
+          "bid_levels": 668,
+          "ask_levels": 701
+        },
+        {
+          "elapsed_fraction": 1,
+          "observed_offset_seconds": 1794.6640766,
+          "stream_generation": 1,
+          "bid_levels": 701,
+          "ask_levels": 737
+        }
+      ],
+      "encoded_book_record_bytes": {
+        "count": 17943,
+        "minimum": 4677,
+        "p50": 22328.0,
+        "p95": 29835.899999999998,
+        "p99": 30402.579999999998,
+        "maximum": 30599
+      },
+      "total_book_record_bytes": 363556069,
+      "total_symbol_record_bytes": 377001264,
+      "book_fraction_of_file_bytes": 0.8953373745576441,
+      "observed_symbol_bytes_per_minute": 12575864.507943293,
+      "observed_book_bytes_per_minute": 12127364.816433303,
+      "crossed_book_count": 0,
+      "crossed_book_ratio": 0.0,
+      "crossed_burst_count": 0,
+      "crossed_burst_observed_span_ms": {
+        "count": 0,
+        "minimum": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "maximum": null
+      },
+      "longest_crossed_burst_observed_span_ms": null,
+      "incomplete_book_count": 0,
+      "book_interarrival_ms": {
+        "count": 17942,
+        "minimum": 11.9562,
+        "p50": 99.98115,
+        "p95": 102.671825,
+        "p99": 105.901522,
+        "maximum": 310.2329
+      },
+      "ticker_book_concordance": {
+        "max_ticker_age_ms": 1000,
+        "matched_count": 17943,
+        "unmatched_count": 0,
+        "unmatched_reasons": {},
+        "exact_agreement_count": 16603,
+        "bid_mismatch_count": 991,
+        "ask_mismatch_count": 984,
+        "both_mismatch_count": 635,
+        "absolute_bid_price_difference": {
+          "count": 991,
+          "minimum": 0.00999999999476131,
+          "p50": 0.6699999999982538,
+          "p95": 8.114999999997963,
+          "p99": 13.402000000009146,
+          "maximum": 25.39999999999418
+        },
+        "absolute_ask_price_difference": {
+          "count": 984,
+          "minimum": 0.00999999999476131,
+          "p50": 0.7299999999959255,
+          "p95": 8.579000000005895,
+          "p99": 13.38879999999871,
+          "maximum": 26.639999999999418
+        },
+        "absolute_bid_difference_bps": {
+          "count": 991,
+          "minimum": 0.0011625684572346066,
+          "p50": 0.07793236819696997,
+          "p95": 0.9448468107733066,
+          "p99": 1.5604159396426391,
+          "maximum": 2.953488715521267
+        },
+        "absolute_ask_difference_bps": {
+          "count": 984,
+          "minimum": 0.0011626144122753143,
+          "p50": 0.08488321189039078,
+          "p95": 0.9987657209676889,
+          "p99": 1.5583916187759748,
+          "maximum": 3.101502971575077
+        }
+      }
+    },
+    {
+      "symbol": "PYTH/USDT",
+      "ticker_record_count": 17985,
+      "book_record_count": 5193,
+      "trade_record_count": 180,
+      "observed_market_window_monotonic_seconds": 1798.5311002,
+      "trade_rate_per_second": 0.10008167219348259,
+      "trade_rate_per_minute": 6.0049003316089555,
+      "missing_public_trade_id_count": 180,
+      "missing_public_trade_id_ratio": 1.0,
+      "starting_bid_level_count": 100,
+      "starting_ask_level_count": 100,
+      "ending_bid_level_count": 98,
+      "ending_ask_level_count": 100,
+      "bid_level_counts": {
+        "count": 5193,
+        "minimum": 85,
+        "p50": 99.0,
+        "p95": 100.0,
+        "p99": 101.0,
+        "maximum": 104
+      },
+      "ask_level_counts": {
+        "count": 5193,
+        "minimum": 87,
+        "p50": 100.0,
+        "p95": 101.0,
+        "p99": 102.0,
+        "maximum": 105
+      },
+      "ladder_growth": [
+        {
+          "elapsed_fraction": 0,
+          "observed_offset_seconds": 0.0,
+          "stream_generation": 1,
+          "bid_levels": 100,
+          "ask_levels": 100
+        },
+        {
+          "elapsed_fraction": 0.1,
+          "observed_offset_seconds": 178.1124107,
+          "stream_generation": 1,
+          "bid_levels": 98,
+          "ask_levels": 100
+        },
+        {
+          "elapsed_fraction": 0.25,
+          "observed_offset_seconds": 445.2119325,
+          "stream_generation": 1,
+          "bid_levels": 99,
+          "ask_levels": 100
+        },
+        {
+          "elapsed_fraction": 0.5,
+          "observed_offset_seconds": 892.2196234,
+          "stream_generation": 1,
+          "bid_levels": 98,
+          "ask_levels": 99
+        },
+        {
+          "elapsed_fraction": 0.75,
+          "observed_offset_seconds": 1338.2268478,
+          "stream_generation": 1,
+          "bid_levels": 100,
+          "ask_levels": 100
+        },
+        {
+          "elapsed_fraction": 0.9,
+          "observed_offset_seconds": 1605.8331365,
+          "stream_generation": 1,
+          "bid_levels": 98,
+          "ask_levels": 101
+        },
+        {
+          "elapsed_fraction": 1,
+          "observed_offset_seconds": 1784.5344149,
+          "stream_generation": 1,
+          "bid_levels": 98,
+          "ask_levels": 100
+        }
+      ],
+      "encoded_book_record_bytes": {
+        "count": 5193,
+        "minimum": 3388,
+        "p50": 3845.0,
+        "p95": 3887.0,
+        "p99": 3901.0,
+        "maximum": 3937
+      },
+      "total_book_record_bytes": 19943851,
+      "total_symbol_record_bytes": 28926083,
+      "book_fraction_of_file_bytes": 0.04911615213033026,
+      "observed_symbol_bytes_per_minute": 964990.2522158232,
+      "observed_book_bytes_per_minute": 665337.98601922,
+      "crossed_book_count": 0,
+      "crossed_book_ratio": 0.0,
+      "crossed_burst_count": 0,
+      "crossed_burst_observed_span_ms": {
+        "count": 0,
+        "minimum": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "maximum": null
+      },
+      "longest_crossed_burst_observed_span_ms": null,
+      "incomplete_book_count": 0,
+      "book_interarrival_ms": {
+        "count": 5192,
+        "minimum": 6.251,
+        "p50": 199.33294999999998,
+        "p95": 1101.79903,
+        "p99": 2299.7336530000002,
+        "maximum": 7000.2074
+      },
+      "ticker_book_concordance": {
+        "max_ticker_age_ms": 1000,
+        "matched_count": 5193,
+        "unmatched_count": 0,
+        "unmatched_reasons": {},
+        "exact_agreement_count": 4415,
+        "bid_mismatch_count": 525,
+        "ask_mismatch_count": 466,
+        "both_mismatch_count": 213,
+        "absolute_bid_price_difference": {
+          "count": 525,
+          "minimum": 9.999999999996123e-06,
+          "p50": 9.999999999996123e-06,
+          "p95": 3.999999999999837e-05,
+          "p99": 7.000000000000062e-05,
+          "maximum": 0.00014000000000000123
+        },
+        "absolute_ask_price_difference": {
+          "count": 466,
+          "minimum": 9.999999999996123e-06,
+          "p50": 1.0000000000003062e-05,
+          "p95": 3.999999999999837e-05,
+          "p99": 5.7000000000006115e-05,
+          "maximum": 0.0001300000000000051
+        },
+        "absolute_bid_difference_bps": {
+          "count": 525,
+          "minimum": 1.277628721094928,
+          "p50": 1.2815583749834836,
+          "p95": 5.123607019341408,
+          "p99": 8.989582898927932,
+          "maximum": 17.939518195797184
+        },
+        "absolute_ask_difference_bps": {
+          "count": 466,
+          "minimum": 1.276976120547823,
+          "p50": 1.2822978830685718,
+          "p95": 5.1129645764270695,
+          "p99": 7.320825465198707,
+          "maximum": 16.670941266992195
+        }
+      }
+    }
+  ]
+}
