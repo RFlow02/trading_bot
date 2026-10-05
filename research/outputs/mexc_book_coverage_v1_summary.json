@@ -1,0 +1,3534 @@
+{
+  "format_id": "POST_PATCH_MEXC_BOOK_COVERAGE_AB_V1_DERIVED_SUMMARY",
+  "final_statement": "POST-PATCH BOOK COVERAGE A/B v1: INITIAL COVERAGE HYPOTHESIS SUPPORTED",
+  "campaign_started_utc": "2026-10-05T11:38:56.043117+00:00",
+  "campaign_finished_utc": "2026-10-05T11:41:27.849270+00:00",
+  "configuration_sha256": "61cd3e3b46302d78df084cab06edb3465018c158a1246746332c4d9ac2215942",
+  "implementation_commit": "b36d63ce0c238d10b98d6c25b013efd89a1e4326",
+  "implementation_source_sha256": {
+    "research/mexc_book_coverage_models.py": "9f79cce88cf810f180acefa8142d4edc6e193aa72de5c2fd88dfe9b355224541",
+    "research/mexc_book_coverage_exchange.py": "443885c1fafb8fefec7a7f5e039149d28788258f91c4dc0bced5985d603969b2",
+    "research/mexc_book_coverage_fidelity.py": "7b7ff7c4af12527af4be2cbce56609cdb3bf8b25d8653f69f2275f97c1c827be",
+    "research/mexc_book_coverage_analysis.py": "3aa5ba39dc816b2697fb1db39935de472002a64077b43d4d85d36664e3b1d834",
+    "research/run_mexc_book_coverage_ab.py": "4ddf64c812fa955e6255680ea9b9f93a8928b94f3ff110c8024f283d2ce20bbb",
+    "research/mexc_book_patch.py": "37046f0c293c0582ceb4192161ceab226b0e8a1c08300126b8b198001c5cf9fc",
+    "research/mexc_book_instrumentation.py": "1d8613f8590bb633f2bfb5fe630dba5d305097b789a27a08965ba4fe2332fc1e",
+    "research/mexc_book_ab_analysis.py": "f2e9c2aff553c8db450ce34afb9948c8585354360ac06a669586cf7e0b02ea7a",
+    "research/mexc_book_ab_models.py": "c7e0e0b2fd4cbacb94fbbca1cb557287feb3e0838b59e48ecbc7e854f8658dc7",
+    "research/run_mexc_book_bootstrap_ab.py": "c60f0dc97db0adc3d50810d557a53fa81cdcd885332e67dc2b8808bb8fa6ffb6",
+    "research/raw_market_report_provenance.py": "eb3f5167843d8df6b48ba07d1f7371f359f5c4fc9c58ee1144ef94cab95d3d45"
+  },
+  "environment": {
+    "ccxt_version": "4.5.78",
+    "python_version": "3.14.7",
+    "os": "Windows-11-10.0.26200-SP0"
+  },
+  "input_output_hashes": {
+    "research/outputs/mexc_book_coverage_v1_campaign.json": {
+      "raw_sha256": "745c0b27807c5a9acdcfb1c207d1c5bd6840abde84b88ab724ee5d4b4883a75e",
+      "raw_size_bytes": 6498753,
+      "canonical_json_sha256": "6a61c0f773f4adda0788794daf4c52d190e86c18c5af3c756100590e6a867c7e"
+    },
+    "research/outputs/mexc_book_coverage_v1_smoke.json": {
+      "canonical_json_sha256": "eeff1eabb6609a84231f770f3af6895af7abd455f86da27be45dd1b46545bd1f"
+    },
+    "research/outputs/mexc_book_coverage_v1_curves.png": {
+      "raw_sha256": "2aef2163153cf0e517f6770792d00a4737619d272ce3c11068801fd6e47e129c",
+      "raw_size_bytes": 163575
+    }
+  },
+  "audit": {
+    "passed": true,
+    "attempted_trial_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "cohorts": {
+      "ROUND_1_COHORT_1": 4,
+      "ROUND_1_COHORT_2": 4,
+      "ROUND_1_COHORT_3": 2
+    },
+    "native_continuity_counts": {
+      "FIRST_OBSERVATION": 10,
+      "CONTIGUOUS": 4304
+    },
+    "secondary_bracket_kinds": {
+      "EXACT_BOUNDARY": 8,
+      "STRADDLE": 22
+    },
+    "coverage_scalar_observation_count": 3558,
+    "checks": "Config/source pins, report/seed/reference hashes, unique fresh IDs, fixed cohort cap, native range reconstruction, PRE/NEXT version/deadline, t0 exclusion, inner scalar consistency"
+  },
+  "smoke_health": {
+    "failed_trials": 0,
+    "http_429_or_throttler_errors": 0,
+    "ws_failures": 0,
+    "native_anomaly_count": 0,
+    "local_input_drop_count": 0,
+    "input_queue_backlog_max": 0,
+    "writer_queue_backlog_max": 0,
+    "event_loop_lag_ms": {
+      "count": 350,
+      "minimum": 0.13939999980720763,
+      "p50": 11.576650000006335,
+      "p95": 13.50543999988076,
+      "maximum": 69.92780000036873
+    },
+    "native_callback_ms": {
+      "p95": 4.4182,
+      "maximum": 5.3583
+    },
+    "process_cpu_one_core_percent": 6.677959910101712,
+    "actual_wall_seconds": 21.05807790000017,
+    "architecture": "Inline native processing; no live writer/input queue; writes after close"
+  },
+  "smoke_concurrency_decision": {
+    "healthy": true,
+    "checks": {
+      "two_instances": true,
+      "network_healthy": true,
+      "native_ranges_clean": true,
+      "no_local_drop_or_backlog": true,
+      "loop_p95": true,
+      "loop_max": true,
+      "callback_p95": true,
+      "callback_max": true,
+      "cpu": true
+    },
+    "selected_concurrency": 4
+  },
+  "round_one_decision": {
+    "stop_after_round_one": true,
+    "checks": {
+      "all_round_one_attempts_complete": true,
+      "enough_clean_interpretable": true,
+      "enough_outer_opportunities": true,
+      "zero_inner_divergence": true,
+      "no_deep_cross_or_structure": true,
+      "no_gaps_in_clean_subset": true,
+      "consistent_quantity_closure": true,
+      "high_deep_fidelity": true
+    },
+    "clean_interpretable_trials": 10,
+    "outer_opportunity_trials": 10,
+    "closure_passing_trials": 10,
+    "action": "STOP_AT_10"
+  },
+  "round_two_required": false,
+  "summary": {
+    "attempted_trials": 10,
+    "successful_trials": 10,
+    "failed_trials": 0,
+    "clean_interpretable_trials": 10,
+    "clean_contiguous_input_trials": 10,
+    "native_continuity_counts": {
+      "FIRST_OBSERVATION": 10,
+      "CONTIGUOUS": 4304
+    },
+    "flags": {
+      "CLEAN_CONTINUITY": 10,
+      "INNER_CONSISTENT": 10,
+      "OUTER_INITIAL_COVERAGE_DEFICIT": 10,
+      "OUTER_COVERAGE_RECOVERING": 10,
+      "OUTER_PERSISTENT_COVERAGE_DEFICIT": 10,
+      "DEEP_FIDELITY_CLEAN": 10,
+      "REST_STRADDLE_EXPLAINED": 9
+    },
+    "external_counts": {
+      "all_attempts": {
+        "independent_checkpoints": 30,
+        "aligned_checkpoints": 30,
+        "unaligned_checkpoints": 0,
+        "arms": {
+          "shallow": {
+            "bids": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 28,
+                  "REST_ONLY": 27,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 4637,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7718,
+              "eligible_shared_positive_quantity_observations": 3081
+            },
+            "asks": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 36,
+                  "REST_ONLY": 40,
+                  "QUANTITY_MISMATCH": 4,
+                  "MATERIAL_QUANTITY_MISMATCH": 4
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 4846,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7716,
+              "eligible_shared_positive_quantity_observations": 2870
+            }
+          },
+          "deep": {
+            "bids": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 28,
+                  "REST_ONLY": 27,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7718,
+              "eligible_shared_positive_quantity_observations": 7718
+            },
+            "asks": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 36,
+                  "REST_ONLY": 40,
+                  "QUANTITY_MISMATCH": 4,
+                  "MATERIAL_QUANTITY_MISMATCH": 4
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7716,
+              "eligible_shared_positive_quantity_observations": 7716
+            }
+          }
+        },
+        "outer_closure": {
+          "bids": {
+            "shallow_rest_only_unexplained_count": 4637,
+            "presence_closed_count": 4637,
+            "quantity_closed_count": 4637
+          },
+          "asks": {
+            "shallow_rest_only_unexplained_count": 4846,
+            "presence_closed_count": 4846,
+            "quantity_closed_count": 4846
+          }
+        }
+      },
+      "clean_interpretable": {
+        "independent_checkpoints": 30,
+        "aligned_checkpoints": 30,
+        "unaligned_checkpoints": 0,
+        "arms": {
+          "shallow": {
+            "bids": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 28,
+                  "REST_ONLY": 27,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 4637,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7718,
+              "eligible_shared_positive_quantity_observations": 3081
+            },
+            "asks": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 36,
+                  "REST_ONLY": 40,
+                  "QUANTITY_MISMATCH": 4,
+                  "MATERIAL_QUANTITY_MISMATCH": 4
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 4846,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7716,
+              "eligible_shared_positive_quantity_observations": 2870
+            }
+          },
+          "deep": {
+            "bids": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 28,
+                  "REST_ONLY": 27,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7718,
+              "eligible_shared_positive_quantity_observations": 7718
+            },
+            "asks": {
+              "counts": {
+                "EXPLAINED_BY_STRADDLE_PUSH": {
+                  "WS_ONLY": 36,
+                  "REST_ONLY": 40,
+                  "QUANTITY_MISMATCH": 4,
+                  "MATERIAL_QUANTITY_MISMATCH": 4
+                },
+                "UNEXPLAINED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "UNALIGNED": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                }
+              },
+              "unexplained_near_touch": {
+                "WS_ONLY": 0,
+                "REST_ONLY": 0,
+                "QUANTITY_MISMATCH": 0,
+                "MATERIAL_QUANTITY_MISMATCH": 0
+              },
+              "near_touch_failure_checkpoints": 0,
+              "eligible_union_observations": 7716,
+              "eligible_shared_positive_quantity_observations": 7716
+            }
+          }
+        },
+        "outer_closure": {
+          "bids": {
+            "shallow_rest_only_unexplained_count": 4637,
+            "presence_closed_count": 4637,
+            "quantity_closed_count": 4637
+          },
+          "asks": {
+            "shallow_rest_only_unexplained_count": 4846,
+            "presence_closed_count": 4846,
+            "quantity_closed_count": 4846
+          }
+        }
+      }
+    },
+    "external_count_contract": "Descriptive counts only; causal decisions use independent trial summaries, never pooled rates",
+    "outer_quantity_closure_trial_distributions": {
+      "bids": {
+        "count": 10,
+        "minimum": 1.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "maximum": 1.0
+      },
+      "asks": {
+        "count": 10,
+        "minimum": 1.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "maximum": 1.0
+      }
+    },
+    "coverage_at_points": {
+      "0": {
+        "bid": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "maximum": 0.0
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "maximum": 0.0
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 132,
+            "p50": 162.0,
+            "p95": 167.0,
+            "maximum": 167
+          }
+        },
+        "ask": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "maximum": 0.0
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.0,
+            "p95": 0.0,
+            "maximum": 0.0
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 152,
+            "p50": 154.5,
+            "p95": 194.0,
+            "maximum": 194
+          }
+        }
+      },
+      "5": {
+        "bid": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.01194040490447676,
+            "p95": 0.024390243902439025,
+            "maximum": 0.024390243902439025
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.004947887502043903,
+            "p95": 0.9884469250285108,
+            "maximum": 0.9886512885351697
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 132,
+            "p50": 160.0,
+            "p95": 166.0,
+            "maximum": 166
+          }
+        },
+        "ask": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.005782447792757071,
+            "p95": 0.016383374689826296,
+            "maximum": 0.019230769230769232
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.0029241951238908343,
+            "p95": 0.994760941390878,
+            "maximum": 0.9949112899278406
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 152,
+            "p50": 154.5,
+            "p95": 193.55,
+            "maximum": 194
+          }
+        }
+      },
+      "15": {
+        "bid": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.007547277284119389,
+            "p95": 0.039796747967479666,
+            "maximum": 0.04242424242424243
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.004256798479965997,
+            "p95": 0.5477123725326695,
+            "maximum": 0.9878179795674907
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 131,
+            "p50": 158.0,
+            "p95": 166.0,
+            "maximum": 166
+          }
+        },
+        "ask": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.012549173878835564,
+            "p95": 0.017535685963521012,
+            "maximum": 0.019230769230769232
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0,
+            "p50": 0.004409044237613467,
+            "p95": 0.9948227578530322,
+            "maximum": 0.9949045565294693
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 152,
+            "p50": 154.5,
+            "p95": 191.55,
+            "maximum": 192
+          }
+        }
+      },
+      "30": {
+        "bid": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.006024096385542169,
+            "p50": 0.02247222533946807,
+            "p95": 0.06410569105691057,
+            "maximum": 0.06666666666666667
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.0063544661045317535,
+            "p50": 0.09042675309037884,
+            "p95": 0.988243400423445,
+            "maximum": 0.988253275852585
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 130,
+            "p50": 154.0,
+            "p95": 165.0,
+            "maximum": 165
+          }
+        },
+        "ask": {
+          "level_coverage_ratio": {
+            "count": 10,
+            "minimum": 0.0064516129032258064,
+            "p50": 0.025806451612903226,
+            "p95": 0.03147435897435897,
+            "maximum": 0.03205128205128205
+          },
+          "notional_ratio": {
+            "count": 10,
+            "minimum": 0.005446878058124277,
+            "p50": 0.5003942410735951,
+            "p95": 0.9947486026218167,
+            "maximum": 0.9948511367391693
+          },
+          "missing_deep_count": {
+            "count": 10,
+            "minimum": 151,
+            "p50": 153.5,
+            "p95": 189.55,
+            "maximum": 190
+          }
+        }
+      }
+    },
+    "time_to_level_coverage": {
+      "bids": {
+        "0.5": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        },
+        "0.9": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        },
+        "0.95": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        },
+        "0.99": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        }
+      },
+      "asks": {
+        "0.5": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        },
+        "0.9": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        },
+        "0.95": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        },
+        "0.99": {
+          "reached": 0,
+          "censored": 10,
+          "reached_seconds": {
+            "count": 0,
+            "minimum": null,
+            "p50": null,
+            "p95": null,
+            "maximum": null
+          }
+        }
+      }
+    },
+    "critical_correctness_trial_ids": [],
+    "repeated_deep_fidelity_error_trial_ids": [],
+    "coverage_hypothesis_criteria_met": true,
+    "temporal_hypothesis_criteria_met": false,
+    "final_statement": "POST-PATCH BOOK COVERAGE A/B v1: INITIAL COVERAGE HYPOTHESIS SUPPORTED"
+  },
+  "clean_coverage_at_points": {
+    "0": {
+      "bid": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.0,
+          "maximum": 0.0
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.0,
+          "maximum": 0.0
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 132,
+          "median": 162.0,
+          "maximum": 167
+        }
+      },
+      "ask": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.0,
+          "maximum": 0.0
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.0,
+          "maximum": 0.0
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 152,
+          "median": 154.5,
+          "maximum": 194
+        }
+      }
+    },
+    "5": {
+      "bid": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.01194040490447676,
+          "maximum": 0.024390243902439025
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.004947887502043903,
+          "maximum": 0.9886512885351697
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 132,
+          "median": 160.0,
+          "maximum": 166
+        }
+      },
+      "ask": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.005782447792757071,
+          "maximum": 0.019230769230769232
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.0029241951238908343,
+          "maximum": 0.9949112899278406
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 152,
+          "median": 154.5,
+          "maximum": 194
+        }
+      }
+    },
+    "15": {
+      "bid": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.007547277284119389,
+          "maximum": 0.04242424242424243
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.004256798479965997,
+          "maximum": 0.9878179795674907
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 131,
+          "median": 158.0,
+          "maximum": 166
+        }
+      },
+      "ask": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.012549173878835564,
+          "maximum": 0.019230769230769232
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0,
+          "median": 0.004409044237613467,
+          "maximum": 0.9949045565294693
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 152,
+          "median": 154.5,
+          "maximum": 192
+        }
+      }
+    },
+    "30": {
+      "bid": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.006024096385542169,
+          "median": 0.02247222533946807,
+          "maximum": 0.06666666666666667
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.0063544661045317535,
+          "median": 0.09042675309037884,
+          "maximum": 0.988253275852585
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 130,
+          "median": 154.0,
+          "maximum": 165
+        }
+      },
+      "ask": {
+        "level_coverage_ratio": {
+          "count": 10,
+          "minimum": 0.0064516129032258064,
+          "median": 0.025806451612903226,
+          "maximum": 0.03205128205128205
+        },
+        "notional_ratio": {
+          "count": 10,
+          "minimum": 0.005446878058124277,
+          "median": 0.5003942410735951,
+          "maximum": 0.9948511367391693
+        },
+        "missing_deep_count": {
+          "count": 10,
+          "minimum": 151,
+          "median": 153.5,
+          "maximum": 190
+        }
+      }
+    }
+  },
+  "failed_attempts": [],
+  "per_trial": [
+    {
+      "trial_index": 1,
+      "core_seconds": 35.0120973,
+      "market_context": {
+        "initial_spread_bps": 0.0011619229702889103,
+        "observed_mid_range_bps": 0.054610379632322736,
+        "net_observed_mid_move_bps": 0.054610379632322736,
+        "successive_observed_mid_move_rms_bps": 0.0028374197611953254,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 427
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 494,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 800,
+                "eligible_shared_positive_quantity_observations": 306,
+                "presence_error_rate": 0.6175,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 455,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 752,
+                "eligible_shared_positive_quantity_observations": 297,
+                "presence_error_rate": 0.6050531914893617,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 800,
+                "eligible_shared_positive_quantity_observations": 800,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 752,
+                "eligible_shared_positive_quantity_observations": 752,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 494,
+              "presence_closed_count": 494,
+              "quantity_closed_count": 494,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 455,
+              "presence_closed_count": 455,
+              "quantity_closed_count": 455,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.0
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0120973
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 2,
+      "core_seconds": 35.0007306,
+      "market_context": {
+        "initial_spread_bps": 0.0011619229702889103,
+        "observed_mid_range_bps": 0.054610379632322736,
+        "net_observed_mid_move_bps": 0.054610379632322736,
+        "successive_observed_mid_move_rms_bps": 0.0028374197611953254,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 430
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 3,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 497,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 794,
+                "eligible_shared_positive_quantity_observations": 297,
+                "presence_error_rate": 0.6259445843828715,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 2,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 464,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 751,
+                "eligible_shared_positive_quantity_observations": 287,
+                "presence_error_rate": 0.6178428761651131,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 3,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 794,
+                "eligible_shared_positive_quantity_observations": 794,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 2,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 751,
+                "eligible_shared_positive_quantity_observations": 751,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 497,
+              "presence_closed_count": 497,
+              "quantity_closed_count": 497,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 464,
+              "presence_closed_count": 464,
+              "quantity_closed_count": 464,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.02634245187436677
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0007306
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 3,
+      "core_seconds": 35.0097607,
+      "market_context": {
+        "initial_spread_bps": 0.0011619229702889103,
+        "observed_mid_range_bps": 0.054610379632322736,
+        "net_observed_mid_move_bps": 0.054610379632322736,
+        "successive_observed_mid_move_rms_bps": 0.0028374197611953254,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 430
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 2,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 494,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 795,
+                "eligible_shared_positive_quantity_observations": 301,
+                "presence_error_rate": 0.6213836477987421,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 2,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 461,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 751,
+                "eligible_shared_positive_quantity_observations": 290,
+                "presence_error_rate": 0.6138482023968043,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 2,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 795,
+                "eligible_shared_positive_quantity_observations": 795,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 2,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 751,
+                "eligible_shared_positive_quantity_observations": 751,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 494,
+              "presence_closed_count": 494,
+              "quantity_closed_count": 494,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 461,
+              "presence_closed_count": 461,
+              "quantity_closed_count": 461,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.012409513960703205
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0097607
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 4,
+      "core_seconds": 35.0012502,
+      "market_context": {
+        "initial_spread_bps": 0.0011619229702889103,
+        "observed_mid_range_bps": 0.054610379632322736,
+        "net_observed_mid_move_bps": 0.054610379632322736,
+        "successive_observed_mid_move_rms_bps": 0.0028374197611953254,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 430
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 3,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 497,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 794,
+                "eligible_shared_positive_quantity_observations": 297,
+                "presence_error_rate": 0.6259445843828715,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 2,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 464,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 751,
+                "eligible_shared_positive_quantity_observations": 287,
+                "presence_error_rate": 0.6178428761651131,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 3,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 794,
+                "eligible_shared_positive_quantity_observations": 794,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 2,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 751,
+                "eligible_shared_positive_quantity_observations": 751,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 497,
+              "presence_closed_count": 497,
+              "quantity_closed_count": 497,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 464,
+              "presence_closed_count": 464,
+              "quantity_closed_count": 464,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.02634245187436677
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0012502
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 5,
+      "core_seconds": 35.0008122,
+      "market_context": {
+        "initial_spread_bps": 0.0011619104165109823,
+        "observed_mid_range_bps": 2.3261446516873785,
+        "net_observed_mid_move_bps": 2.3261446516873785,
+        "successive_observed_mid_move_rms_bps": 0.0791813417257045,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 429
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 6,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 472,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 790,
+                "eligible_shared_positive_quantity_observations": 318,
+                "presence_error_rate": 0.5974683544303797,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 9,
+                    "REST_ONLY": 8,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 457,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 734,
+                "eligible_shared_positive_quantity_observations": 277,
+                "presence_error_rate": 0.6226158038147139,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 6,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 790,
+                "eligible_shared_positive_quantity_observations": 790,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 9,
+                    "REST_ONLY": 8,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 734,
+                "eligible_shared_positive_quantity_observations": 734,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 472,
+              "presence_closed_count": 472,
+              "quantity_closed_count": 472,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 457,
+              "presence_closed_count": 457,
+              "quantity_closed_count": 457,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.05685279187817259
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0008122
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 6,
+      "core_seconds": 35.0015447,
+      "market_context": {
+        "initial_spread_bps": 0.0011619104165109823,
+        "observed_mid_range_bps": 2.3261446516873785,
+        "net_observed_mid_move_bps": 2.3261446516873785,
+        "successive_observed_mid_move_rms_bps": 0.07906974006104274,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 430
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 6,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 472,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 790,
+                "eligible_shared_positive_quantity_observations": 318,
+                "presence_error_rate": 0.5974683544303797,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 9,
+                    "REST_ONLY": 8,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 457,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 734,
+                "eligible_shared_positive_quantity_observations": 277,
+                "presence_error_rate": 0.6226158038147139,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 6,
+                    "REST_ONLY": 4,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 790,
+                "eligible_shared_positive_quantity_observations": 790,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 9,
+                    "REST_ONLY": 8,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 734,
+                "eligible_shared_positive_quantity_observations": 734,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 472,
+              "presence_closed_count": 472,
+              "quantity_closed_count": 472,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 457,
+              "presence_closed_count": 457,
+              "quantity_closed_count": 457,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.05685279187817259
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0015447
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 7,
+      "core_seconds": 35.0143372,
+      "market_context": {
+        "initial_spread_bps": 0.0011619104165109823,
+        "observed_mid_range_bps": 2.3261446516873785,
+        "net_observed_mid_move_bps": 2.3261446516873785,
+        "successive_observed_mid_move_rms_bps": 0.07906974006104274,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 427
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 1,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 472,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 796,
+                "eligible_shared_positive_quantity_observations": 324,
+                "presence_error_rate": 0.592964824120603,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 6,
+                    "REST_ONLY": 6,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 457,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 740,
+                "eligible_shared_positive_quantity_observations": 283,
+                "presence_error_rate": 0.6175675675675676,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 1,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 796,
+                "eligible_shared_positive_quantity_observations": 796,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 6,
+                    "REST_ONLY": 6,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 740,
+                "eligible_shared_positive_quantity_observations": 740,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 472,
+              "presence_closed_count": 472,
+              "quantity_closed_count": 472,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 457,
+              "presence_closed_count": 457,
+              "quantity_closed_count": 457,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.03128258602711158
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0143372
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 8,
+      "core_seconds": 35.0131542,
+      "market_context": {
+        "initial_spread_bps": 0.13127922015550275,
+        "observed_mid_range_bps": 1.898320758700546,
+        "net_observed_mid_move_bps": 1.0572043393000052,
+        "successive_observed_mid_move_rms_bps": 0.06954749228748529,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 435
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 3,
+                    "REST_ONLY": 3,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 450,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 771,
+                "eligible_shared_positive_quantity_observations": 321,
+                "presence_error_rate": 0.5836575875486382,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 7,
+                    "REST_ONLY": 7,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 483,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 767,
+                "eligible_shared_positive_quantity_observations": 284,
+                "presence_error_rate": 0.6297262059973925,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 3,
+                    "REST_ONLY": 3,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 771,
+                "eligible_shared_positive_quantity_observations": 771,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 7,
+                    "REST_ONLY": 7,
+                    "QUANTITY_MISMATCH": 1,
+                    "MATERIAL_QUANTITY_MISMATCH": 1
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 767,
+                "eligible_shared_positive_quantity_observations": 767,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 450,
+              "presence_closed_count": 450,
+              "quantity_closed_count": 450,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 483,
+              "presence_closed_count": 483,
+              "quantity_closed_count": 483,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.043076923076923075
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0131542
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 9,
+      "core_seconds": 35.0118138,
+      "market_context": {
+        "initial_spread_bps": 0.0011613283028439044,
+        "observed_mid_range_bps": 1.8674159092340346,
+        "net_observed_mid_move_bps": -0.44711139617748424,
+        "successive_observed_mid_move_rms_bps": 0.0749285937374373,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 436
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 4,
+                    "REST_ONLY": 3,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 396,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 686,
+                "eligible_shared_positive_quantity_observations": 290,
+                "presence_error_rate": 0.577259475218659,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 1,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 572,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 865,
+                "eligible_shared_positive_quantity_observations": 293,
+                "presence_error_rate": 0.661271676300578,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 4,
+                    "REST_ONLY": 3,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 686,
+                "eligible_shared_positive_quantity_observations": 686,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 1,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 865,
+                "eligible_shared_positive_quantity_observations": 865,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 396,
+              "presence_closed_count": 396,
+              "quantity_closed_count": 396,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 572,
+              "presence_closed_count": 572,
+              "quantity_closed_count": 572,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.016260162601626018
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0118138
+          }
+        }
+      }
+    },
+    {
+      "trial_index": 10,
+      "core_seconds": 35.0064754,
+      "market_context": {
+        "initial_spread_bps": 0.0011613283028439044,
+        "observed_mid_range_bps": 1.8674159092340346,
+        "net_observed_mid_move_bps": -0.44711139617748424,
+        "successive_observed_mid_move_rms_bps": 0.0749285937374373,
+        "volatility_proxy_contract": "RMS successive valid observed DEEP mid moves; not annualized volatility",
+        "public_trade_count": null,
+        "public_trade_rate": null,
+        "trade_metadata_reason": "No extra trade subscription added"
+      },
+      "deep_seed_bid_count": 2000,
+      "deep_seed_ask_count": 2000,
+      "metrics": {
+        "flags": [
+          "CLEAN_CONTINUITY",
+          "INNER_CONSISTENT",
+          "OUTER_INITIAL_COVERAGE_DEFICIT",
+          "OUTER_COVERAGE_RECOVERING",
+          "OUTER_PERSISTENT_COVERAGE_DEFICIT",
+          "DEEP_FIDELITY_CLEAN",
+          "REST_STRADDLE_EXPLAINED"
+        ],
+        "native_continuity_counts": {
+          "FIRST_OBSERVATION": 1,
+          "CONTIGUOUS": 430
+        },
+        "native_gap_count": 0,
+        "native_max_gap_size": 0,
+        "first_gap": null,
+        "clean_contiguous_input": true,
+        "clean_interpretable": true,
+        "actual_deep_matches_model": true,
+        "inner_correctness_divergence": false,
+        "deep_structural_error": false,
+        "initial_material_outer_deficit": true,
+        "outer_opportunity": true,
+        "positive_touch_driven_recovery": true,
+        "quantity_closure_pass": true,
+        "deep_fidelity_pass": true,
+        "deep_fidelity_failure": false,
+        "repeated_near_touch_failure": false,
+        "external": {
+          "independent_checkpoint_count": 3,
+          "aligned_checkpoint_count": 3,
+          "unaligned_checkpoint_count": 0,
+          "arms": {
+            "shallow": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 2,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 393,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 702,
+                "eligible_shared_positive_quantity_observations": 309,
+                "presence_error_rate": 0.5598290598290598,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 576,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 871,
+                "eligible_shared_positive_quantity_observations": 295,
+                "presence_error_rate": 0.661308840413318,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            },
+            "deep": {
+              "bids": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 1,
+                    "REST_ONLY": 2,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 702,
+                "eligible_shared_positive_quantity_observations": 702,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              },
+              "asks": {
+                "counts": {
+                  "EXPLAINED_BY_STRADDLE_PUSH": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNEXPLAINED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  },
+                  "UNALIGNED": {
+                    "WS_ONLY": 0,
+                    "REST_ONLY": 0,
+                    "QUANTITY_MISMATCH": 0,
+                    "MATERIAL_QUANTITY_MISMATCH": 0
+                  }
+                },
+                "eligible_union_observations": 871,
+                "eligible_shared_positive_quantity_observations": 871,
+                "presence_error_rate": 0.0,
+                "material_quantity_error_rate": 0.0,
+                "unexplained_near_touch": {
+                  "WS_ONLY": 0,
+                  "REST_ONLY": 0,
+                  "QUANTITY_MISMATCH": 0,
+                  "MATERIAL_QUANTITY_MISMATCH": 0
+                },
+                "near_touch_failure_checkpoint_count": 0
+              }
+            }
+          },
+          "outer_closure": {
+            "bids": {
+              "shallow_rest_only_unexplained_count": 393,
+              "presence_closed_count": 393,
+              "quantity_closed_count": 393,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            },
+            "asks": {
+              "shallow_rest_only_unexplained_count": 576,
+              "presence_closed_count": 576,
+              "quantity_closed_count": 576,
+              "presence_closure_rate": 1.0,
+              "quantity_aware_closure_rate": 1.0
+            }
+          },
+          "near_touch_band_fully_comparable": true
+        },
+        "explained_difference_fraction": 0.006153846153846154
+      },
+      "time_to_level_coverage": {
+        "bids": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          }
+        },
+        "asks": {
+          "0.5": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          },
+          "0.9": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          },
+          "0.95": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          },
+          "0.99": {
+            "seconds": null,
+            "right_censored": true,
+            "applicable": true,
+            "observation_end_seconds": 35.0064754
+          }
+        }
+      }
+    }
+  ]
+}
