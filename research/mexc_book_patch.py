@@ -7,18 +7,7 @@ reconnect, live discontinuity guard, snapshot delay or installed-code patch.
 from research.mexc_book_instrumentation import StockInstrumentedMexc
 
 
-def patched_cache_index(exchange, orderbook, cache):
-    nonce = exchange.safe_integer(orderbook, 'nonce')
-    first = exchange.safe_value(cache, 0)
-    first_head = exchange.safe_integer_n(first, ['r', 'version', 'fromVersion'])
-    # Original guard is deliberately unchanged, exactly as in upstream PR.
-    if nonce is None or first_head is None or nonce < first_head - 1:
-        return -1
-    for index, delta in enumerate(cache):
-        tail = exchange.safe_integer_n(delta, ['toVersion', 'version', 'r'])
-        if tail is not None and tail > nonce:
-            return index
-    return len(cache)
+from common.mexc_book_protocol import patched_cache_index, apply_tail_delta
 
 
 class PatchedInstrumentedMexc(StockInstrumentedMexc):
@@ -28,11 +17,4 @@ class PatchedInstrumentedMexc(StockInstrumentedMexc):
         return patched_cache_index(self, orderbook, cache)
 
     def _apply_delta_impl(self, orderbook, delta):
-        previous = self.safe_integer(orderbook, 'nonce')
-        tail = self.safe_integer_n(delta, ['toVersion', 'version', 'r'])
-        if tail is not None and previous is not None and tail <= previous:
-            return False
-        orderbook['nonce'] = tail
-        self.handle_bookside_delta(orderbook['asks'], self.safe_list(delta, 'asks', []))
-        self.handle_bookside_delta(orderbook['bids'], self.safe_list(delta, 'bids', []))
-        return True
+        return apply_tail_delta(self, orderbook, delta)

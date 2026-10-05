@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from market_data.market_files.book_integrity import raw_book_consumable
 
 
 @dataclass
@@ -33,6 +34,8 @@ class MarketState:
 
 def build_market_state(symbol: str, raw_state, local_timestamp_ms: int) -> MarketState:
     """Copy a ready raw state without converting exchange or receive timestamps."""
+    if not raw_book_consumable(raw_state):
+        raise ValueError("market depth unavailable: book is not ACTIVE")
     best_bid = raw_state["best_bid"]
     best_ask = raw_state["best_ask"]
 

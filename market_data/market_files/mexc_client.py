@@ -5,6 +5,8 @@ import math
 
 from common.numbers import is_finite_number as _is_finite_number
 
+from market_data.market_files.book_integrity import raw_book_consumable
+
 TRADE_WINDOW_MS = 5000
 ENTRY_MID_MAX_AGE_MS = 250
 ENTRY_MID_TICKER_HISTORY_SIZE = 1000
@@ -75,6 +77,9 @@ async def depth_loop(exchange, symbol, raw_state, recorder=None, stream_generati
             depth_received_monotonic_ns = time.monotonic_ns()
             recorder.record_book(symbol, stream_generation, order_book,
                                  depth_received_ms, depth_received_monotonic_ns)
+
+        if not raw_book_consumable(raw_state):
+            continue
 
         depth = calculate_depth(order_book)
         if depth is None:
@@ -464,6 +469,8 @@ def is_state_fresh(
     max_depth_age_ms,
     max_flow_age_ms,
 ):
+    if not raw_book_consumable(raw_state):
+        return False
     ticker_received_ms = raw_state["ticker_received_ms"]
     depth_received_ms = raw_state["depth_received_ms"]
     flow_updated_ms = raw_state["flow_updated_ms"]
@@ -488,7 +495,13 @@ def is_state_fresh(
 
 def start_market_stream(exchange, symbol: str, recorder=None):
     """Return raw state, independent flow/event deques, and caller-owned tasks."""
+    attributes = getattr(exchange, "__dict__", {})
+    if attributes.get("id", getattr(type(exchange), "id", None)) == "mexc" and "book_supervisor" not in attributes:
+        raise ValueError("MEXC streams require the repository-owned ValidatedMexc adapter")
     raw_state = create_raw_state()
+    supervisor = attributes.get("book_supervisor")
+    if supervisor is not None:
+        supervisor.register(symbol, raw_state)
     trade_window = deque()
     trade_events = deque()
 
@@ -508,6 +521,9 @@ def start_market_stream(exchange, symbol: str, recorder=None):
 
 
 async def start_market_streams(exchange, symbols, recorder=None):
+    attributes = getattr(exchange, "__dict__", {})
+    if attributes.get("id", getattr(type(exchange), "id", None)) == "mexc" and "book_supervisor" not in attributes:
+        raise ValueError("MEXC streams require the repository-owned ValidatedMexc adapter")
     symbol_list = list(symbols)
 
     seen_symbols = set()
@@ -605,6 +621,8 @@ def get_stream_failure(stream) -> str | None:
 
 
 def is_state_ready(raw_state) -> bool:
+    if not raw_book_consumable(raw_state):
+        return False
     required_fields = (
         "best_bid",
         "best_ask",
