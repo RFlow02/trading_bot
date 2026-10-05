@@ -54,8 +54,8 @@
   "arm_b_trial_count": 2,
   "conditional_trigger": "Any surviving-book gap/no-reseed/stale contamination/persistent REST error/lifecycle defect; no automatic Arm B on clean NATURAL",
   "repeated_error_checkpoint_minimum": 2,
-  "selected_concurrency": null,
-  "arm_b_concurrency": null,
+  "selected_concurrency": 3,
+  "arm_b_concurrency": 2,
   "start_stagger_seconds": 1,
   "smoke": {
     "trial_count": 1,
@@ -90,6 +90,17 @@
   "aiohttp_version": "3.14.3",
   "python_version": "3.14.7",
   "os": "Windows-11-10.0.26200-SP0",
-  "implementation_commit": null,
-  "implementation_source_sha256": {}
+  "implementation_commit": "47c165c2a229876d2d46566bd633c779c0cf1f2f",
+  "implementation_source_sha256": {
+    "research/mexc_reconnect_lifecycle.py": "4b10276ae6a6f6d1fa5c130d483bd4f03ac57d1e1069671aa09807725f816fb6",
+    "research/mexc_reconnect_analysis.py": "d8673b9dfa055af69fad04d24b644cd600ff735c88a64ee4291e7fad0349161d",
+    "research/run_mexc_reconnect_integrity.py": "f44d092ecc3df40b8a8c810422896d083f01313cf99a2da94616e9b77514c3e3",
+    "research/mexc_book_patch.py": "37046f0c293c0582ceb4192161ceab226b0e8a1c08300126b8b198001c5cf9fc",
+    "research/mexc_book_instrumentation.py": "1d8613f8590bb633f2bfb5fe630dba5d305097b789a27a08965ba4fe2332fc1e",
+    "research/mexc_book_ab_models.py": "c7e0e0b2fd4cbacb94fbbca1cb557287feb3e0838b59e48ecbc7e854f8658dc7",
+    "research/mexc_book_ab_analysis.py": "f2e9c2aff553c8db450ce34afb9948c8585354360ac06a669586cf7e0b02ea7a",
+    "research/mexc_book_coverage_models.py": "9f79cce88cf810f180acefa8142d4edc6e193aa72de5c2fd88dfe9b355224541",
+    "research/mexc_book_coverage_fidelity.py": "7b7ff7c4af12527af4be2cbce56609cdb3bf8b25d8653f69f2275f97c1c827be",
+    "research/run_mexc_book_bootstrap_ab.py": "c60f0dc97db0adc3d50810d557a53fa81cdcd885332e67dc2b8808bb8fa6ffb6"
+  }
 }

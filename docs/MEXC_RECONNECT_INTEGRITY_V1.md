@@ -107,3 +107,33 @@ gap/structure/near-touch/repeated fidelity errors and valid pre/post comparisons
 
 Code stage gates: compile + focused tests + full offline suite + one focused
 commit before continuing. No manual push; repository sync hook only.
+
+## Stage 1 and excluded Stage 2 smoke
+
+Stage 1 implementation commit `47c165c2a229876d2d46566bd633c779c0cf1f2f`.
+Compiled 5 Python files; **37/37** dedicated lifecycle/consumer tests and full
+**1263/1263** offline tests. Tests use an explicitly simulated transport; only
+the separate smoke uses actual aiohttp TCP/TLS transport abort.
+
+Smoke UTC: 2026-10-05T16:09:48.606078+00:00 → 2026-10-05T16:12:00.789119+00:00.
+Core 120.001827 s; evidence included **false**.
+Harness ready: **True**.
+Actual watcher errors: [{"exception_type": "NetworkError", "exception_text": "Connection closed by remote server, closing code 1006", "monotonic_ns": 18900635144700, "exchange_runtime_id": "fe40735b607e4baf89a158a2157bb894", "injected": true}].
+Transport generations / book lineages: 2 /
+1; within-lineage gaps: 1;
+maximum gap 4789; reseeds after reconnect:
+0; NO_RESEED_OBSERVED: 1.
+Unexpected ACK keys: ['100ms']. Exact payload/key/object
+maps and stale-state evidence remain in the excluded smoke report.
+
+Timing health: loop p95/max 13.4408/
+77.9292 ms; callback p95/max
+3.5862/62.6689 ms;
+single-instance CPU 3.4985% of one core.
+All harness/timing decisions are in the report. Causal book defects do not mean
+the measurement harness is broken; do not repair NATURAL while observing them.
+
+Freeze main concurrency **3**, conditional Arm B concurrency
+**2**, stagger 1 s. No evidence trial started before freeze.
+Ten relevant research source files are pinned by actual file-byte SHA-256.
+Configuration SHA-256: `290ebef1b7ba5537f80c53a8ff3c6b0c8eeabb5e8ee510e287787094a0399df2`.
