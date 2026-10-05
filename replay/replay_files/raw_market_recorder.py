@@ -35,6 +35,8 @@ class RawMarketRecorder:
     are inspectable and never raised in the market receive path.
     """
 
+    record_class = RawMarketRecord
+
     def __init__(self, path, symbols: tuple[str, ...], queue_capacity=10000, *,
                  session_id=None, ccxt_version=None, book_subscription_limit=None,
                  ccxt_new_updates=None):
@@ -43,7 +45,7 @@ class RawMarketRecorder:
         self._metadata = SessionStart(symbols, 0, queue_capacity, platform.python_version(),
                                       ccxt_version, book_subscription_limit, ccxt_new_updates)
         # Validate the session envelope before creating any task/file.
-        RawMarketRecord(RawRecordType.SESSION_START, self.session_id, self._metadata)
+        self.record_class(RawRecordType.SESSION_START, self.session_id, self._metadata)
         self._queue = asyncio.Queue(maxsize=queue_capacity)
         self._ready = asyncio.Event()
         self._writer_task = None
@@ -115,7 +117,7 @@ class RawMarketRecorder:
                 raise ValueError("CCXT result symbol differs from subscription")
             payload = payload_factory()
             timing = ReceiveTiming(upstream.get("timestamp"), wall_ms, mono_ns, time.monotonic_ns())
-            record = RawMarketRecord(kind, self.session_id, payload, symbol, generation, timing)
+            record = self.record_class(kind, self.session_id, payload, symbol, generation, timing)
             self._queue.put_nowait(record)
             self.accepted_market_record_count += 1
             return True
@@ -150,6 +152,9 @@ class RawMarketRecorder:
         self.record_stream_event(symbol, generation, StreamEventType.STREAM_START)
         return generation
 
+    def _stream_event_payload(self, event, symbol, generation, reason):
+        return StreamEvent(event, time.time_ns() // 1_000_000, time.monotonic_ns(), reason)
+
     def record_stream_event(self, symbol, generation, event, reason=None):
         segment = (symbol, generation)
         if event is StreamEventType.STREAM_FAILURE:
@@ -166,8 +171,8 @@ class RawMarketRecorder:
         try:
             if symbol not in self._metadata.symbols or generation != self._generations.get(symbol):
                 raise ValueError("lifecycle record must belong to a declared current generation")
-            payload = StreamEvent(event, time.time_ns() // 1_000_000, time.monotonic_ns(), reason)
-            self._queue.put_nowait(RawMarketRecord(RawRecordType.STREAM_EVENT, self.session_id,
+            payload = self._stream_event_payload(event, symbol, generation, reason)
+            self._queue.put_nowait(self.record_class(RawRecordType.STREAM_EVENT, self.session_id,
                                                  payload, symbol, generation))
             return True
         except Exception as exception:
@@ -188,7 +193,7 @@ class RawMarketRecorder:
         try:
             timing = ReceiveTiming(sample.server_timestamp_ms, sample.response_received_wall_clock_ms,
                                    sample.response_received_monotonic_ns, time.monotonic_ns())
-            self._queue.put_nowait(RawMarketRecord(RawRecordType.CLOCK_SAMPLE, self.session_id, sample, timing=timing))
+            self._queue.put_nowait(self.record_class(RawRecordType.CLOCK_SAMPLE, self.session_id, sample, timing=timing))
             return True
         except Exception as exception:
             self._dropped += 1
@@ -220,7 +225,7 @@ class RawMarketRecorder:
                              len(self._failed_segments), self.clock_probe_failure_count, health.writer_failure,
                              not self._incomplete_reasons and health.writer_failure is None,
                              self._close_reason, tuple(self._incomplete_reasons))
-        return RawMarketRecord(RawRecordType.SESSION_END, self.session_id, payload)
+        return self.record_class(RawRecordType.SESSION_END, self.session_id, payload)
 
     def _writer_failed(self, exception, inflight):
         self.writer_exception = exception
@@ -237,7 +242,7 @@ class RawMarketRecorder:
         inflight = None
         try:
             output = await asyncio.to_thread(self._open_output)
-            start = RawMarketRecord(RawRecordType.SESSION_START, self.session_id,
+            start = self.record_class(RawRecordType.SESSION_START, self.session_id,
                                     replace(self._metadata, started_wall_clock_ms=time.time_ns() // 1_000_000))
             await asyncio.to_thread(self._write_record, output, start)
             self._counts[RawRecordType.SESSION_START] += 1

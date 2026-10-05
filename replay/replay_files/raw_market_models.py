@@ -23,6 +23,9 @@ class StreamEventType(str, Enum):
     STREAM_START = "STREAM_START"
     STREAM_FAILURE = "STREAM_FAILURE"
     STREAM_STOP = "STREAM_STOP"
+    DATA_INVALID_GAP = "DATA_INVALID_GAP"
+    DATA_VALID = "DATA_VALID"
+    BOOK_STATE = "BOOK_STATE"
 
 
 def _integer(value, name, minimum=0):
@@ -281,7 +284,7 @@ def raw_market_record_to_dict(record: RawMarketRecord) -> dict:
             approximate_uncertainty_ms=record.payload.approximate_uncertainty_ms,
         )
     # JSON-shaped lists, including the complete ladder and every extra level field.
-    for name in ("symbols", "incomplete_reasons"):
+    for name in ("symbols", "incomplete_reasons", "channels"):
         if name in result["payload"]:
             result["payload"][name] = list(result["payload"][name])
     for name in ("bids", "asks"):
@@ -292,6 +295,9 @@ def raw_market_record_to_dict(record: RawMarketRecord) -> dict:
 
 def raw_market_record_from_dict(data: dict) -> RawMarketRecord:
     try:
+        if type(data) is dict and data.get("schema_version") == 2:
+            from replay.replay_files.validated_market_models import validated_record_from_dict
+            return validated_record_from_dict(data)
         if type(data) is not dict or set(data) != {"schema_version", "record_type", "session_id", "symbol", "stream_generation", "timing", "payload"}:
             raise ValueError("invalid record envelope")
         if type(data["schema_version"]) is not int or data["schema_version"] != SCHEMA_VERSION:
