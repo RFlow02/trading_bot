@@ -254,3 +254,92 @@ with CrashTailCaptureReader(path) as reader:
 
 Stage-4 gate: 2 files compiled, **9 focused tests** passed; full suite
 **1111/1111** passed. Strict-reader regression checks still reject torn tails.
+
+## Stage 5: last clock failure in research capture summary
+
+Implemented without any Raw Market schema migration. The research runner keeps
+the last non-null existing `ClockProbeOutcome.error` in session-local diagnostic
+state and exposes it as a defaulted trailing field `last_clock_probe_error` in
+`MarketCaptureSummary` (and its existing CLI JSON). Later success preserves it;
+no probe/no failure gives None. Cancellation is not a clock-probe failure.
+Previous positional summary construction remains compatible.
+
+The recorder, clock-probe API, failure-count semantics, raw schema/version and
+SESSION_END fields are untouched. Probe failure still does not invalidate an
+otherwise complete market capture. Persisting this research summary is separate
+from raw JSONL, via the existing CLI output. The actual error from session 003's
+one historical probe failure cannot be reconstructed from its old raw file;
+no error is invented or written back into it.
+
+Stage-5 gate: 2 files compiled; **20 focused tests** passed (5 new diagnostic
+tests plus 15 existing capture/timing regression tests); full suite **1116/1116**
+passed. The final repository suite is also rerun after the stage-5 commit.
+
+## Separate stage delivery record
+
+All six stages are IMPLEMENTED, each with its own commit and gate. No stage is
+deferred. Documentation is updated within its stage commit, never bundled across
+unverified stages. Each full-suite count below is the actual passing stage gate.
+
+| Stage | Focused gate | Full suite | Commit |
+| --- | --- | --- | --- |
+| 0 raw Git safety | 2 ignore checks | 1059/1059 | `720cbdbef5967a59543a126eed70d8e8294fb816` |
+| 1 corrected timing | 17 tests | 1069/1069 | `782e5628eb59f0b559987adde9af91d251d42976` |
+| 2 streaming audit | 16 tests | 1085/1085 | `7141ea3db973838668dc196745f8e4df41edded6` |
+| 3 WS/REST probe | 17 tests; 3 public samples | 1102/1102 | `10ab552946122abfac31cb1ce117cb486c9beb0f` |
+| 4 explicit tail recovery | 9 tests | 1111/1111 | `510d40c9eaae2b02807da676aa83b33e21e56510` |
+| 5 clock error summary | 20 tests | 1116/1116 | see the focused `feat(research): surface last public clock probe error in capture summary` commit |
+
+Files by stage (paths relative to repository):
+
+- 0: `.gitignore` only.
+- 1: `replay/replay_files/raw_market_timing.py`,
+  `replay/replay_tests/test_clock_corrected_timing.py`, this document,
+  `research/outputs/mexc_public_session_003_corrected_timing.json`.
+- 2: `replay/replay_files/raw_market_audit.py`,
+  `replay/replay_tests/test_raw_market_audit.py`, this document,
+  `research/outputs/mexc_public_session_003_audit.json`.
+- 3: `research/run_mexc_book_completeness_probe.py`,
+  `research/research_tests/test_mexc_book_completeness_probe.py`, this document,
+  `research/outputs/mexc_book_completeness_smoke_v1.json`.
+- 4: `replay/replay_files/raw_market_recovery.py`,
+  `replay/replay_tests/test_raw_market_recovery.py`, this document.
+- 5: `research/run_mexc_market_capture.py`,
+  `research/research_tests/test_clock_probe_failure_summary.py`, this document.
+
+The contracts, numerical evidence and limitations are recorded in each stage's
+section above. Existing user's two tracked local edits and three original timing
+JSON reports remain outside these commits. Raw JSONL stays ignored and unchanged.
+No manual push: the existing post-commit hook handles synchronization.
+
+## Remaining research gates
+
+Before Historical Paper Replay, investigate the confirmed initial book depth
+omission and later crossed maintained states using native sequence/snapshot
+evidence, without conflating capture completeness with native book correctness.
+The raw schema's continuity claim remains UNKNOWN. Decide how public trade
+duplicates can be identified when IDs are missing in 100% of session-003 trades;
+`newUpdates=True` avoids cached-batch replay but does not establish native unique
+IDs or exactly-once semantics. Define replay event timing and trade/book alignment
+with the measured clock uncertainty and unmatched/unavailable estimates explicit.
+Raw public observations are not evidence of our own fills, queue priority or
+private execution latency. No historical execution adapter is added here.
+
+Before multi-hour captures, set an explicit storage/headroom plan informed by
+the observed 406 MB/30-minute file and BTC ladder growth, and verify loss counters
+under the planned duration/load. The audit streams but exact quantiles retain
+O(events) scalar samples, so its memory is not duration-independent. Clock
+bracketing/uncertainty and book validity need monitoring over longer sessions.
+Do not extrapolate a fixed GB/day or silently truncate: future queue/fill replay
+requirements and useful-band measurements must precede any top-K/price-band/
+format choice. This run measured only three BTC comparisons and did not determine
+the complete ladder history required for future queue replay.
+
+Recommended next dedicated task: **CCXT/MEXC spot maintained-book bootstrap and
+continuity validation**, reproducing crossed states with native sequence evidence
+and measuring initial-band omissions before selecting any runtime fix. This has
+priority over storage optimization or trading-policy changes.
+
+**REAL MARKET DATA QUALITY HARDENING v1: PASS** for the measurement/analysis
+implementation. The observed book-quality issue is a next-task research gate;
+the passing software suite does not clear real-data quality for economic replay.

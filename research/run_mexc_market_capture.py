@@ -24,6 +24,7 @@ class MarketCaptureSummary:
     stream_failures: tuple[tuple[str, str], ...]
     error: str | None
     close_reason: str
+    last_clock_probe_error: str | None = None
 
     @property
     def complete(self):
@@ -42,9 +43,13 @@ def create_public_exchange():
                          "options": {"defaultType": "spot"}})
 
 
-async def _clock_probes(exchange, recorder, interval):
+async def _clock_probes(exchange, recorder, interval, diagnostic=None):
     while True:
-        await probe_public_server_clock(exchange, recorder)
+        outcome = await probe_public_server_clock(exchange, recorder)
+        if diagnostic is not None and outcome.error is not None:
+            # Summary-only evidence; never change the schema-1 raw envelope/footer.
+            # Later successes do not erase the last failure in this session.
+            diagnostic['last_clock_probe_error'] = outcome.error
         await asyncio.sleep(interval)
 
 
@@ -60,6 +65,7 @@ async def capture_public_market(exchange, *, symbols, duration_seconds, output,
     started = time.monotonic()
     recorder, streams, probe_task = None, {}, None
     failures = {}
+    clock_diagnostic = {'last_clock_probe_error': None}
     reason, error = "DURATION_REACHED", None
     try:
         _positive_seconds(duration_seconds, "duration_seconds")
@@ -81,7 +87,7 @@ async def capture_public_market(exchange, *, symbols, duration_seconds, output,
         streams = await start_market_streams(exchange, recorder.symbols, recorder=recorder)
         active = list(streams)
         if clock_probe_interval:
-            probe_task = asyncio.create_task(_clock_probes(exchange, recorder, clock_probe_interval), name="public-clock-probe")
+            probe_task = asyncio.create_task(_clock_probes(exchange, recorder, clock_probe_interval, clock_diagnostic), name="public-clock-probe")
         deadline = time.monotonic() + duration_seconds
         while active and time.monotonic() < deadline:
             await asyncio.sleep(min(0.1, max(0, deadline - time.monotonic())))
@@ -121,7 +127,8 @@ async def capture_public_market(exchange, *, symbols, duration_seconds, output,
     return MarketCaptureSummary(recorder.session_id if recorder is not None else None, str(output),
                                 time.monotonic() - started, recorder.health if recorder is not None else None,
                                 tuple(recorder.record_counts.items()) if recorder is not None else (),
-                                tuple(failures.items()), error, reason)
+                                tuple(failures.items()), error, reason,
+                                last_clock_probe_error=clock_diagnostic['last_clock_probe_error'])
 
 
 def main():
