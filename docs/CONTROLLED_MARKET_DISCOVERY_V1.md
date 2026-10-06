@@ -129,8 +129,8 @@ refresh; `plan` never calls the exchange.
 `refresh-universe` imports a saved object with `generated_at_utc`, `source_id`,
 optional `source_version`, CCXT-shaped `markets` (including id/base/quote/spot/
 active/info.orderTypes) and `api_symbols`. It reuses the existing `filter_gate0`.
-Obtain this snapshot separately with the existing public metadata acquisition;
-this v1 implements explicit offline import, not a new exchange client.
+Obtain this snapshot separately with `research.export_discovery_inputs universe`;
+the manager still imports it offline and creates no exchange client.
 
 `refresh-history` imports `generated_at_utc`, `source_id`, optional
 `source_version`, and `records`: each has `symbol`, `market_id`,
@@ -142,6 +142,140 @@ expiry, identity changes or explicit refresh invalidate reuse. Optional campaign
 `--min-market-history-days` enables this requirement; no new history threshold
 is silently imposed. `--refresh-universe` and `--refresh-history` on their
 respective refresh commands bypass hits. Hit/miss counts are reported.
+
+## Public acquisition -> offline discovery workflow
+
+`research.export_discovery_inputs` is a public, read-only evidence producer.
+It uses repository-owned `ValidatedMexc`, with its installed CCXT version and
+source pins verified by the constructor, `defaultType=spot`,
+`enableRateLimit=True`, and no automatic transport retries. The existing runner's
+ValidatedMexc/credential/spot/FAIL_STOP checks are reused, with an additional
+rate-limit check. No credentials or client configuration are accepted by the CLI;
+apiKey, secret, password and uid on an injected client are rejected. The exchange
+is closed in `finally`, including acquisition, validation and output failures.
+
+The two commands export evidence only. They do not initialize campaigns, import
+cache entries, append registry events, plan batches, rerun the selector, start
+captures, invoke R1/R2, place orders or promote candidates. The Discovery Manager
+remains offline and owns all TTL/cache decisions. Acquisition is an explicit step
+when evidence is missing/expired; no continuous scan or scheduler is added.
+
+`universe` calls `load_markets()` and the existing `fetch_mexc_api_symbols`.
+The installed adapter's metadata acquisition is unchanged; any nonspot metadata
+remains subject to frozen Gate 0. There are no ticker requests. The artifact has:
+
+```text
+artifact_schema_version = 1
+generated_at_utc, source_id = validated_mexc_public_universe_v1
+source_version = {exporter_version: DISCOVERY_INPUT_EXPORTER_V1, git_head: ...}
+git_head, ccxt_version, validated_mexc_adapter, source_pins
+markets = {original_symbol: {symbol, id, base, quote, spot, active,
+                             info: {orderTypes: [...]}}}
+api_symbols = sorted public API-enabled market IDs
+```
+
+Symbols and market IDs are never rewritten or inferred from symbol spelling.
+Missing spot/active capability stays null; missing/null orderTypes becomes an
+empty list, preserving Gate 0 rejection and the current manager input contract.
+Arbitrary raw `info`, ticker values, spread, volume and depth are not exported.
+API IDs are serialized as a sorted list from the existing acquisition helper's
+set; this changes no membership or identity. Missing/malformed identity fails
+closed. The terminal summary includes market/API counts, available structural
+field counts, output path, SHA-256, generation time and source revision.
+
+`history` requires a saved universe and a positive integer
+`--min-market-history-days`; 30 is a campaign choice, never a software default.
+Use exactly one of `--prescreen` or `--symbols`. Prescreen mode validates and
+uses **every** `prescreen_candidates` row, ordered by rank/symbol, irrespective
+of top-N/live-observation cutoffs. Explicit mode preserves the supplied order.
+Duplicate symbols, missing universe identities, nonspot history symbols and
+malformed artifacts fail closed before requests. The snapshot seeds CCXT's normal
+market indexes via `set_markets`, so history requires no new universe acquisition.
+
+One UTC boundary is frozen for the whole history snapshot, to millisecond
+precision. Every request uses `market_history_configuration` from that boundary:
+1d timeframe, its exact since/endTime/limit=2, exclusive-end handling and
+`paginate=False`. Requests are sequential, one per symbol, with no pagination,
+retry-until-success, secondary provider or listing-date inference. The existing
+selector history helper is unchanged; the exporter's raw primitive mirrors the
+same call and returns canonical candles without evaluating a history PASS/FAIL.
+
+The history artifact includes schema/version/source/pin metadata as above,
+`reference_time_ms`, the full `request_configuration`, universe path/hash and
+prescreen provenance (path/hash, source/format, git head, start/end timestamps),
+or explicit symbol provenance. Its `records` contain:
+
+```text
+symbol, market_id, requested_history_days
+acquisition_status = SUCCESS | UNAVAILABLE
+failure_reason = null | diagnostic
+candles = [[timestamp_ms, open, high, low, close, volume], ...]
+```
+
+Canonical candle order, values and timestamp units are preserved. Transport/rate
+limit errors, empty responses or malformed/nonfinite candle rows remain visible
+as UNAVAILABLE records with diagnostics and `candles=[]`; no symbol disappears.
+Programming errors abort the export. SUCCESS means acquisition succeeded, not
+that the history lower bound passed. The current offline `refresh-history`
+accepts these additive fields unchanged: it reevaluates candles and never caches
+an unavailable row as PASS. The summary reports requested symbols, successes,
+unavailable rows, public OHLCV requests, days, path/hash and reference time.
+
+Outputs require an explicit new `.json` path. There is deliberately no `--force`:
+existing artifacts, inputs, reports, captures and registry/cache files cannot be
+overwritten. Outputs inside the repository's `research/state/` are refused.
+JSON uses the existing deterministic UTF-8 strict serializer (no NaN/Infinity).
+Publication writes a same-directory temporary file, flushes/fsyncs, then creates
+an exclusive atomic hard link to the finished file and removes the temporary
+name. This also refuses a file created by another writer after preflight. A
+filesystem without hard-link support fails closed; no unsafe overwrite fallback
+is used. Write/publish failures clean up the temporary file without publishing a
+partial snapshot. Artifacts are evidence, distinct from the manager's cache.
+
+Run these stages explicitly, from the repository root. The following PowerShell
+example assumes an already initialized campaign with 30-day history enabled.
+Keep the selector configuration and research settings chosen for that campaign;
+the exporter does not choose thresholds.
+
+```powershell
+# A. Run the normal selector separately and save its complete prescreen.
+python -B -m research.run_pair_selection `
+  --selector-config research/pair_selector_EXPLORATORY_UNVALIDATED_v1.json `
+  --output research/outputs/pair_selection_v1/discovery_source_20261006.json
+
+# B. Export broad structural evidence once when an explicit refresh is needed.
+python -B -m research.export_discovery_inputs universe `
+  --output research/outputs/discovery_inputs/universe_20261006.json
+
+# C. Import evidence; TTL decisions belong to the manager.
+python -B -m research.discovery_manager refresh-universe `
+  --campaign-id mexc_spot_discovery_2026_10_v1 `
+  --input research/outputs/discovery_inputs/universe_20261006.json
+
+# D. Query daily history only for the full cheap-prescreen cohort.
+python -B -m research.export_discovery_inputs history `
+  --prescreen research/outputs/pair_selection_v1/discovery_source_20261006.json `
+  --universe-snapshot research/outputs/discovery_inputs/universe_20261006.json `
+  --min-market-history-days 30 `
+  --output research/outputs/discovery_inputs/history_20261006.json
+
+# E. Reevaluate the saved candle evidence offline.
+python -B -m research.discovery_manager refresh-history `
+  --campaign-id mexc_spot_discovery_2026_10_v1 `
+  --input research/outputs/discovery_inputs/history_20261006.json
+
+# F. Plan the next unseen batch offline; no capture is launched.
+python -B -m research.discovery_manager plan `
+  --campaign-id mexc_spot_discovery_2026_10_v1 `
+  --prescreen research/outputs/pair_selection_v1/discovery_source_20261006.json `
+  --batch-size 5 --output research/outputs/discovery_inputs/batch_20261006.json
+```
+
+Exporter commands optionally accept `--now ISO_8601_UTC` for a reproducible
+reference boundary. A small explicit history acquisition can instead use
+`--symbols DOT/USDT NMR/USDT` together with the same universe, days and output
+arguments. Never combine that option with `--prescreen`. No cache/reuse logic
+is duplicated in the exporter; choose new output filenames for new evidence.
 
 ## Frozen DISCOVERY_GATE_V1
 
