@@ -1,17 +1,21 @@
-"""Fixed-latency causal requote sensitivity, separate from frozen v1 and R0.
+"""Decision-holdoff sensitivity, separate from frozen v1 and R0.
 
 Pending deadlines use local monotonic receive time. Each symbol's valid book or
 trade is an eligible checkpoint: activate BEFORE if strictly overdue, AFTER the
 first event exactly at deadline. INVALID_BOOK never activates a replacement.
-The old quote stays fillable until that transition. No Paper or QuoteEngine.
+The old quote stays fillable until that transition. Execution latency is zero;
+the compatible requote_latency_ms field denotes DECISION_HOLDOFF, not a submitted
+exchange request. No Paper or QuoteEngine.
 """
 
-from collections import defaultdict
-from dataclasses import dataclass, field
+from array import array
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field, replace
 from decimal import Context, Decimal, localcontext
 from itertools import combinations
 import json
 from pathlib import Path
+from tempfile import TemporaryFile
 
 from pair_selection.selector_files.pair_metrics_updated import entry_edge_bps, negative_ratio
 from research.research_files import quote_distance_fill_proxy as v1
@@ -27,11 +31,85 @@ JOURNAL_EVENTS = (
     "PLACE", "REQUOTE_REQUEST", "REQUOTE_TARGET_UPDATE", "REQUOTE_CANCELLED",
     "REPLACE_EFFECTIVE", "FILL",
 )
+JOURNAL_MODES = ("full", "fills", "none")
+
+
+def _encoded_signature(value):
+    # Exact, unambiguous comparison bytes, not a probabilistic history hash.
+    return (json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+
+
+class _Journal:
+    """Retain fills for frozen post-run diagnostics; stream other rows to disk.
+
+    FULL uses a private disk spool with ordinal placeholders for fills. The final
+    sequential pass substitutes the completed fill rows without changing JSONL
+    schema/order. FILLS/NONE need no spool. Small-test materialization is opt-in.
+    """
+
+    def __init__(self, mode="full", *, materialize=False):
+        if mode not in JOURNAL_MODES:
+            raise ValueError(f"journal_mode must be one of {JOURNAL_MODES}")
+        self.mode = mode
+        self.rows = [] if materialize else None
+        self.fills = []
+        self.counts = Counter()
+        self.spool = (TemporaryFile(mode="w+t", encoding="utf-8", newline="\n")
+                      if mode == "full" and not materialize else None)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        if self.spool is not None:
+            self.spool.close()
+
+    def append(self, row):
+        kind = row["event_type"]
+        self.counts[kind] += 1
+        if kind == "FILL":
+            ordinal = len(self.fills)
+            self.fills.append(row)
+        if self.rows is not None:
+            self.rows.append(row)
+        elif self.spool is not None:
+            value = ordinal if kind == "FILL" else row
+            self.spool.write(json.dumps(value, sort_keys=True, allow_nan=False) + "\n")
+
+    def persist(self, path):
+        if self.mode == "none":
+            return _journal_metadata(self.counts, self.mode)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8", newline="\n") as output:
+            if self.spool is not None:
+                self.spool.seek(0)
+                for line in self.spool:
+                    if not line.startswith("{"):
+                        line = json.dumps(self.fills[int(line)], sort_keys=True, allow_nan=False) + "\n"
+                    output.write(line)
+            else:
+                rows = self.rows if self.mode == "full" else self.fills
+                for row in rows:
+                    output.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
+        return _journal_metadata(self.counts, self.mode, path)
+
+
+def _journal_metadata(counts, mode, path=None):
+    total = sum(counts.values())
+    persisted = (total if mode == "full" else counts["FILL"]) if path is not None else 0
+    return {
+        "mode": mode, "content": {"full": "FULL_LIFECYCLE", "fills": "FILLS_ONLY", "none": "NONE"}[mode],
+        "path": str(path.resolve()) if path is not None else None,
+        "sha256": v1.sha256_file(path) if path is not None else None,
+        "persisted_row_count": persisted, "full_lifecycle_event_count": total,
+        "fill_event_count": counts["FILL"],
+        "event_counts": {kind: counts[kind] for kind in JOURNAL_EVENTS},
+    }
 
 
 @dataclass(frozen=True)
 class AnalyzerConfig(r0.AnalyzerConfig):
-    """Frozen R0 configuration plus the independent fixed requote-latency axis."""
+    """Frozen R0 axes plus DECISION_HOLDOFF; retain the serialized latency name."""
 
     requote_latencies_ms: tuple[int, ...] = REQUOTE_LATENCIES_MS
 
@@ -65,13 +143,37 @@ class _PendingRequote:
 
 
 @dataclass
-class _LogicalOrder(r0._LogicalOrder):
-    pending_episodes: list[_PendingRequote] = field(default_factory=list)
+class _LogicalOrder:
+    order_id: str
+    side: str
+    quote: Decimal
+    initial_quote: Decimal
+    target: Decimal
+    remaining: Decimal
+    placed: CaptureEvent
+    relation: str
+    revisions: list[_Revision]
+    fills: list[dict] = field(default_factory=list)
+    completed: bool = False
+    completion_time: int | None = None
+    # One current revision/pending; histories retain only exact metric samples
+    # and compact comparison bytes. No lifecycle dictionaries or event history.
+    pending_episode: _PendingRequote | None = None
+    requote_requests: int = 0
+    target_updates: int = 0
+    pending_reasons: Counter = field(default_factory=Counter)
+    closed_revision_lifetimes: array = field(default_factory=lambda: array("d"))
+    closed_pending_lifetimes: array = field(default_factory=lambda: array("d"))
+    transferred_quantities: list[Decimal] = field(default_factory=list)
+    revision_signature: bytearray = field(default_factory=bytearray)
+    pending_signature: bytearray = field(default_factory=bytearray)
     stale_book_count: int = 0
 
 
 @dataclass
 class _SideState(r0._SideState):
+    current: _LogicalOrder | None = None
+    orders: list[_LogicalOrder] = field(default_factory=list)
     pending: _PendingRequote | None = None
 
 
@@ -102,6 +204,7 @@ def _cancel_pending(scenario, state, event, ledger, reason, desired=None):
         "reason": reason,
         "pending_lifetime_ms": (event.monotonic_ns - pending.started.monotonic_ns) / 1_000_000,
     })
+    _close_pending(state.current, pending)
     state.pending = None
     state.state = "ACTIVE"
 
@@ -112,11 +215,13 @@ def _activate_pending(scenario, state, event, phase, ledger):
     previous = order.revisions[-1]
     previous.ended = event
     order.quote = pending.target
-    order.revisions.append(_Revision(
+    order.closed_revision_lifetimes.append((event.monotonic_ns - previous.started.monotonic_ns) / 1_000_000)
+    order.revisions[:] = [_Revision(
         previous.number + 1, pending.target, event,
         v1.placement_relation(pending.target, pending.target_book, order.side),
         started_phase=phase,
-    ))
+    )]
+    order.revision_signature.extend(_encoded_signature((event.file_index, phase, str(pending.target))))
     pending.ended, pending.ended_phase, pending.reason = event, phase, "EFFECTIVE"
     replacement = {
         **_context(scenario, order, event, "REPLACE_EFFECTIVE", pending, pending.target),
@@ -138,9 +243,23 @@ def _activate_pending(scenario, state, event, phase, ledger):
         "previous_revision_lifetime_ms": (event.monotonic_ns - previous.started.monotonic_ns) / 1_000_000,
         "pending_lifetime_ms": (event.monotonic_ns - pending.started.monotonic_ns) / 1_000_000,
     }
-    order.replacements.append(replacement)
+    order.transferred_quantities.append(order.remaining)
     ledger.append(replacement)
+    _close_pending(order, pending)
     state.pending, state.state = None, "ACTIVE"
+
+
+def _pending_signature(pending):
+    return _encoded_signature((pending.started.file_index, pending.deadline_ns, str(pending.target),
+                               pending.ended.file_index if pending.ended else None,
+                               pending.ended_phase, pending.reason))
+
+
+def _close_pending(order, pending):
+    order.closed_pending_lifetimes.append((pending.ended.monotonic_ns - pending.started.monotonic_ns) / 1_000_000)
+    order.pending_reasons[pending.reason] += 1
+    order.pending_signature.extend(_pending_signature(pending))
+    order.pending_episode = None
 
 
 def _on_book(scenario, side, state, event, ledger):
@@ -162,7 +281,8 @@ def _on_book(scenario, side, state, event, ledger):
                 event, event.monotonic_ns + scenario["requote_latency_ms"] * 1_000_000,
                 desired, event,
             )
-            order.pending_episodes.append(pending)
+            order.pending_episode = pending
+            order.requote_requests += 1
             state.pending, state.state = pending, "REQUOTE_PENDING"
             ledger.append({
                 **_context(scenario, order, event, "REQUOTE_REQUEST", pending, desired),
@@ -172,6 +292,7 @@ def _on_book(scenario, side, state, event, ledger):
             previous_target = state.pending.target
             state.pending.target, state.pending.target_book = desired, event
             state.pending.updates += 1
+            order.target_updates += 1
             ledger.append({
                 **_context(scenario, order, event, "REQUOTE_TARGET_UPDATE", state.pending, desired),
                 "previous_pending_target_price_decimal": str(previous_target),
@@ -186,6 +307,7 @@ def _on_book(scenario, side, state, event, ledger):
         side, desired, desired, target, target, event, relation,
         [_Revision(0, desired, event, relation)],
     )
+    order.revision_signature.extend(_encoded_signature((event.file_index, "AFTER", str(desired))))
     state.orders.append(order)
     state.current, state.state = order, "ACTIVE"
     ledger.append({
@@ -270,32 +392,57 @@ def _on_trade(scenario, side, state, event, book, ledger):
 
 
 def _fill_metrics(orders, ignored, end_event, unassigned_ignored=0):
-    metrics = r0._fill_metrics(orders, ignored, end_event, unassigned_ignored)
-    episodes = [episode for order in orders for episode in order.pending_episodes]
-    closed = [episode for episode in episodes if episode.ended is not None]
-    observed_ages = [(episode.ended or end_event).monotonic_ns - episode.started.monotonic_ns
-                     for episode in episodes]
-    closed_ages = [episode.ended.monotonic_ns - episode.started.monotonic_ns for episode in closed]
+    metrics = v1._fill_metrics([replace(order, quote=order.initial_quote) for order in orders],
+                               ignored, unassigned_ignored)
     fills = [fill for order in orders for fill in order.fills]
+    lifetimes, closed_lifetimes, pending_ages, closed_ages = [], [], [], []
+    for order in orders:
+        lifetimes.extend(order.closed_revision_lifetimes)
+        closed_lifetimes.extend(order.closed_revision_lifetimes)
+        revision = order.revisions[-1]
+        age = ((revision.ended or end_event).monotonic_ns - revision.started.monotonic_ns) / 1_000_000
+        lifetimes.append(age)
+        if revision.ended is not None:
+            closed_lifetimes.append(age)
+        pending_ages.extend(order.closed_pending_lifetimes)
+        closed_ages.extend(order.closed_pending_lifetimes)
+        if order.pending_episode is not None:
+            pending_ages.append((end_event.monotonic_ns - order.pending_episode.started.monotonic_ns) / 1_000_000)
+    quantities = [quantity for order in orders for quantity in order.transferred_quantities]
+    # Preserve the old order-by-order Decimal summation order, including rounding.
+    transferred = sum(quantities, Decimal(0))
+    reasons = Counter()
+    for order in orders:
+        reasons.update(order.pending_reasons)
+    requests = sum(order.requote_requests for order in orders)
+    open_count = sum(order.pending_episode is not None for order in orders)
     metrics.update({
+        "logical_orders_placed": len(orders),
+        "complete_logical_orders": sum(order.completed for order in orders),
+        "incomplete_logical_orders_at_end": sum(not order.completed for order in orders),
+        "quote_replacement_count": len(quantities),
+        "replacements_per_logical_order": v1.distribution([len(order.transferred_quantities) for order in orders]),
+        "quote_revision_lifetime_ms": v1.distribution(lifetimes),
+        "closed_quote_revision_lifetime_ms": v1.distribution(closed_lifetimes),
+        "right_censored_revision_count": len(lifetimes) - len(closed_lifetimes),
+        "logical_order_age_at_fill_ms": v1.distribution([fill["order_age_ms"] for fill in fills]),
+        "current_revision_age_at_fill_ms": v1.distribution([fill["revision_age_ms"] for fill in fills]),
+        "residual_base_transferred_during_replacement": v1.distribution([float(quantity) for quantity in quantities]),
+        "total_base_transferred_through_replacements": float(transferred),
+        "total_base_transferred_through_replacements_decimal": str(transferred),
+        "effective_quote_distance_bps_at_fill": v1.distribution([fill["effective_quote_distance_bps_at_fill"] for fill in fills]),
         "fill_event_count": len(fills),
-        "requote_request_count": len(episodes),
-        "effective_replacement_count": sum(episode.reason == "EFFECTIVE" for episode in episodes),
-        "cancelled_pending_requote_count": sum(episode.reason in (
-            "DESIRED_RETURNED_TO_ACTIVE_PRICE", "LOGICAL_ORDER_COMPLETED"
-        ) for episode in episodes),
-        "pending_target_update_count": sum(episode.updates for episode in episodes),
-        "pending_requotes_completed_by_fill_before_activation_count": sum(
-            episode.reason == "LOGICAL_ORDER_COMPLETED" for episode in episodes
-        ),
-        "pending_return_to_active_cancellation_count": sum(
-            episode.reason == "DESIRED_RETURNED_TO_ACTIVE_PRICE" for episode in episodes
-        ),
-        "pending_requotes_at_end": len(episodes) - len(closed),
-        "pending_requote_lifetime_ms": v1.distribution([age / 1_000_000 for age in observed_ages]),
-        "closed_pending_requote_lifetime_ms": v1.distribution([age / 1_000_000 for age in closed_ages]),
-        "actual_stale_duration_ms": v1.distribution([age / 1_000_000 for age in closed_ages]),
-        "right_censored_pending_requote_count": len(episodes) - len(closed),
+        "requote_request_count": requests,
+        "effective_replacement_count": reasons["EFFECTIVE"],
+        "cancelled_pending_requote_count": reasons["DESIRED_RETURNED_TO_ACTIVE_PRICE"] + reasons["LOGICAL_ORDER_COMPLETED"],
+        "pending_target_update_count": sum(order.target_updates for order in orders),
+        "pending_requotes_completed_by_fill_before_activation_count": reasons["LOGICAL_ORDER_COMPLETED"],
+        "pending_return_to_active_cancellation_count": reasons["DESIRED_RETURNED_TO_ACTIVE_PRICE"],
+        "pending_requotes_at_end": open_count,
+        "pending_requote_lifetime_ms": v1.distribution(pending_ages),
+        "closed_pending_requote_lifetime_ms": v1.distribution(closed_ages),
+        "actual_stale_duration_ms": v1.distribution(closed_ages),
+        "right_censored_pending_requote_count": open_count,
         "active_quote_stale_book_count": sum(order.stale_book_count for order in orders),
         "active_quote_age_at_fill_ms": v1.distribution([fill["active_quote_age_at_fill_ms"] for fill in fills]),
         "pending_age_at_fill_ms": v1.distribution([fill["pending_age_at_fill_ms"] for fill in fills]),
@@ -315,12 +462,17 @@ def _comparison_key(scenario, side):
 
 
 def analyze_events(events: list[CaptureEvent], config: AnalyzerConfig, validation: dict, metadata: dict):
-    """Return a deterministic report/journal; future markouts never affect execution."""
-    with localcontext(Context(prec=50)):
-        return _analyze_events(events, config, validation, metadata)
+    """Small-input compatibility path returning the complete in-memory journal.
+
+    CLI/large captures use analyze_events_to_outputs instead. Both paths execute
+    the same transitions and exact metrics; only journal persistence differs.
+    """
+    with _Journal(materialize=True) as journal, localcontext(Context(prec=50)):
+        report = _analyze_events(events, config, validation, metadata, journal)
+        return report, journal.rows
 
 
-def _analyze_events(events, config, validation, metadata):
+def _analyze_events(events, config, validation, metadata, journal):
     if any(b.file_index <= a.file_index for a, b in zip(events, events[1:])):
         raise ValueError("events must retain strictly increasing recorder file order")
     last_times = {}
@@ -349,7 +501,8 @@ def _analyze_events(events, config, validation, metadata):
     by_symbol = defaultdict(list)
     for scenario in scenarios:
         by_symbol[scenario["symbol"]].append(scenario)
-    ledger, latest, last_event, books_by_symbol = [], {}, {}, defaultdict(list)
+    ledger = journal
+    latest, last_event, books_by_symbol = {}, {}, defaultdict(list)
     for event in events:
         last_event[event.symbol] = event
         if event.kind in ("MARKET_BOOK", "INVALID_BOOK"):
@@ -370,7 +523,7 @@ def _analyze_events(events, config, validation, metadata):
             for state in scenario["states"].values():
                 if state.pending is not None and event.monotonic_ns == state.pending.deadline_ns:
                     _activate_pending(scenario, state, event, "AFTER", ledger)
-    v1._add_markouts([row for row in ledger if row["event_type"] == "FILL"], events, config.symbols)
+    v1._add_markouts(journal.fills, events, config.symbols)
     zero_fill_indices = {}
     for scenario in scenarios:
         if scenario["requote_latency_ms"] == 0:
@@ -424,13 +577,13 @@ def _analyze_events(events, config, validation, metadata):
             "signed_filled_notional": bid["total_simulated_filled_notional"] - ask["total_simulated_filled_notional"],
         }
         results.append(result)
+        for order in orders:
+            if order.pending_episode is not None:
+                order.pending_signature.extend(_pending_signature(order.pending_episode))
         signatures[(symbol, scenario["tick_mode"], scenario["distance_bps"], scenario["requote_latency_ms"], scenario["rearm_delay_ms"])] = [
             result["combined"],
             [[(order.placed.file_index, str(order.initial_quote), str(order.target), str(order.remaining),
-               [(revision.started.file_index, revision.started_phase, str(revision.quote)) for revision in order.revisions],
-               [(episode.started.file_index, episode.deadline_ns, str(episode.target),
-                 episode.ended.file_index if episode.ended else None, episode.ended_phase, episode.reason)
-                for episode in order.pending_episodes],
+               order.revision_signature, order.pending_signature,
                [(fill["trade_file_index"], fill["revision_number"], fill["filled_base_quantity_decimal"]) for fill in order.fills])
               for order in state.orders] for state in scenario["states"].values()],
         ]
@@ -445,7 +598,8 @@ def _analyze_events(events, config, validation, metadata):
                             identical.append({"symbol": symbol, "tick_mode": mode, "distance_bps": distance,
                                               "requote_latency_ms": latency, "delays_ms": [first, second]})
     report = {
-        "metadata": {**metadata, "analyzer": "QUOTE_DISTANCE_FILL_PROXY_V2_R1"},
+        "metadata": {**metadata, "analyzer": "QUOTE_DISTANCE_FILL_PROXY_V2_R1", "journal_mode": journal.mode},
+        "journal": _journal_metadata(journal.counts, journal.mode),
         "capture_validation": validation,
         "configuration": {
             "symbols": list(config.symbols), "order_notional": config.order_notional,
@@ -456,6 +610,9 @@ def _analyze_events(events, config, validation, metadata):
             "tick_policy": "CONTINUOUS separate; USER_SUPPLIED only for mapped symbols; same outward rounding as v1/R0",
             "completion_relative_tolerance": str(v1.COMPLETION_RELATIVE_TOLERANCE),
             "replacement_model": "FIXED_LATENCY_CAUSAL_REQUOTE_SENSITIVITY",
+            "timing_semantics": "DECISION_HOLDOFF",
+            "decision_holdoff_grid_ms": list(config.requote_latencies_ms),
+            "execution_latency_ms": 0,
             "baseline": "not calibrated, optimized, realistic execution or economic-edge evidence",
             "deadline": "request monotonic_ns + latency_ms * 1000000; latest target wins without resetting deadline",
             "activation": "same-symbol valid MARKET_BOOK/MARKET_TRADE; BEFORE if overdue; AFTER first exact-deadline event",
@@ -476,7 +633,8 @@ def _analyze_events(events, config, validation, metadata):
         "trade_arrival_cadence": cadence, "crossing_opportunity_upper_bound": upper,
         "stateful_queue_free_proxy": {"scenarios": results, "identical_rearm_scenario_pairs": identical},
         "limitations": [line for line in v1.LIMITATIONS if not line.startswith("Quotes stay fixed")] + [
-            "Fixed requote latency is a sensitivity experiment; no calibrated latency, queue ahead, ACK or cancel-race model.",
+            "requote_latency_ms is DECISION_HOLDOFF; execution latency is zero. No request is submitted during holdoff.",
+            "Latest target can change before submission; this is optimistic relative to real in-flight cancel/replace.",
             "Historical inside-spread fills are counterfactual upper bounds; our improved touch could change the public trades.",
             "Gross markout is not economic edge. Post-fill movement is the primary adverse-selection diagnostic.",
         ],
@@ -495,7 +653,7 @@ def _analyze_events(events, config, validation, metadata):
             if difference:
                 report["warnings"].append(f"{symbol}: receive wall vs monotonic window difference {difference:.6f} ms. "
                                           "Latency uses monotonic; cooldown/markouts retain wall receive time.")
-    return report, ledger
+    return report
 
 
 def markdown_report(report):
@@ -507,12 +665,13 @@ def markdown_report(report):
     _, legacy = v1.markdown_report(zero).split("\n", 1)
     lines = [
         "# Quote-distance / fill-proxy analyzer v2-R1", "",
-        "Fixed requote-latency sensitivity. No latency ranking, calibrated execution, profitability or edge claim.",
+        "DECISION_HOLDOFF sensitivity; requote_latency_ms is the compatible field name. Execution latency = 0.",
+        "Latest target wins before any exchange request is considered submitted; no calibrated execution or edge claim.",
         "Primary adverse-selection diagnostics: post_fill_move_1s_bps and post_fill_move_5s_bps.",
         "Gross markout remains a compatibility diagnostic; inside-spread fills are counterfactual upper bounds.", "",
         "## Compatibility tables: L=0 only", "", legacy.rstrip(), "",
-        "## Fixed-latency paired scenarios: full grid, BID/ASK separate", "",
-        "| Symbol | Mode | d bps | Rearm ms | L ms | Side | Fills | Requests/effective/cancelled/updates | Post-fill 1s p50/p99 (n) | Post-fill 5s p50/p99 (n) | Stale bps p50/p99 | Pending age p50 ms | Shared/R0-only/R1-only fill events |",
+        "## Decision-holdoff paired scenarios: full grid, BID/ASK separate", "",
+        "| Symbol | Mode | d bps | Rearm ms | H ms | Side | Fills | Requests/effective/cancelled/updates | Post-fill 1s p50/p99 (n) | Post-fill 5s p50/p99 (n) | Stale bps p50/p99 | Pending age p50 ms | Shared/R0-only/R1-only fill events |",
         "|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     def fmt(value):
@@ -536,16 +695,50 @@ def markdown_report(report):
     return "\n".join(lines) + "\n"
 
 
-def write_outputs(report, ledger, output_json: Path, output_md: Path, output_ledger: Path):
-    for path in (output_json, output_md, output_ledger):
-        path.parent.mkdir(parents=True, exist_ok=True)
-    with output_ledger.open("w", encoding="utf-8", newline="\n") as stream:
-        for row in ledger:
-            stream.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
+def _write_reports(report, journal, output_json, output_md):
+    report["metadata"]["journal_mode"] = journal["mode"]
+    report["journal"] = journal
+    # Retain the legacy ledger fields; their counts describe persisted rows only.
     report["ledger"] = {
-        "path": str(output_ledger.resolve()), "row_count": len(ledger),
-        "sha256": v1.sha256_file(output_ledger), "event_types": list(JOURNAL_EVENTS),
-        "fill_row_count": sum(row["event_type"] == "FILL" for row in ledger),
+        "path": journal["path"], "row_count": journal["persisted_row_count"],
+        "sha256": journal["sha256"],
+        "event_types": list(JOURNAL_EVENTS) if journal["mode"] == "full" else (["FILL"] if journal["mode"] == "fills" else []),
+        "fill_row_count": journal["fill_event_count"] if journal["mode"] != "none" else 0,
     }
-    output_json.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
+    for path in (output_json, output_md):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    with output_json.open("w", encoding="utf-8", newline="\n") as stream:
+        json.dump(report, stream, indent=2, sort_keys=True, allow_nan=False)
+        stream.write("\n")
     output_md.write_text(markdown_report(report), encoding="utf-8", newline="\n")
+
+
+def write_outputs(report, ledger, output_json: Path, output_md: Path, output_ledger: Path, *, journal_mode="full"):
+    """Compatibility writer for materialized small-test journals; FULL by default."""
+    if journal_mode not in JOURNAL_MODES:
+        raise ValueError(f"journal_mode must be one of {JOURNAL_MODES}")
+    counts = Counter(row["event_type"] for row in ledger)
+    if journal_mode != "none":
+        output_ledger.parent.mkdir(parents=True, exist_ok=True)
+        with output_ledger.open("w", encoding="utf-8", newline="\n") as stream:
+            for row in ledger:
+                if journal_mode == "full" or row["event_type"] == "FILL":
+                    stream.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
+    journal = _journal_metadata(counts, journal_mode, output_ledger if journal_mode != "none" else None)
+    _write_reports(report, journal, output_json, output_md)
+
+
+def analyze_events_to_outputs(events: list[CaptureEvent], config: AnalyzerConfig, validation: dict, metadata: dict,
+                              output_json: Path, output_md: Path, output_ledger: Path, *, journal_mode="full"):
+    """Large-input path: exact report plus disk-streamed FULL/FILLS or report-only NONE.
+
+    Returns the report only. It never materializes the full lifecycle list.
+    Captured events, fill rows and exact compact distribution/comparison samples
+    remain in memory; memory is not constant in input size. NONE creates no journal
+    file and leaves an existing file at output_ledger untouched.
+    """
+    with _Journal(journal_mode) as journal, localcontext(Context(prec=50)):
+        report = _analyze_events(events, config, validation, metadata, journal)
+        journal_metadata = journal.persist(output_ledger)
+        _write_reports(report, journal_metadata, output_json, output_md)
+        return report

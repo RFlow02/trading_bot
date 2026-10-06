@@ -1,11 +1,11 @@
-# Quote-distance fill-proxy analyzer v2-R1: fixed latency
+# Quote-distance fill-proxy analyzer v2-R1: decision holdoff
 
 v1: fixed resting quote baseline.
-v2-R0: atomic zero-latency causal requote upper baseline.
-v2-R1: fixed-latency causal requote sensitivity experiment.
+v2-R0: decision holdoff H = 0, execution latency = 0.
+v2-R1: decision holdoff H in {0,100,250,500,1000} ms, execution latency = 0.
 
 The single additional execution-policy variable relative to R0 is replacement
-delay. This remains queue-free, optimistic research. It is not realistic exchange
+decision holdoff. This remains queue-free, optimistic research. It is not realistic exchange
 execution, profitability evidence or an economic-edge claim. Inventory, capital,
 balances, QuoteEngine, PaperExchange, queue ahead, order/ACK latency, cancel races,
 fees and P&L are excluded. No parameter is calibrated, optimized or ranked.
@@ -21,15 +21,65 @@ All cases run independently for exactly these axes:
 - 10 USDT target per new logical order;
 - distance: 1/3/5/10 bps;
 - rearm delay: 0/250/500/1000/2000 ms;
-- requote latency: 0/100/250/500/1000 ms;
+- decision holdoff: 0/100/250/500/1000 ms;
 - CONTINUOUS, plus separate USER_SUPPLIED cases for explicitly mapped ticks.
 
-Rearm delay starts only after completion. Requote latency starts on stale-price
-detection. These are distinct axes. No winner or optimal latency is selected.
+Rearm delay starts only after completion. Decision holdoff starts on stale-price
+detection. These are distinct axes. No winner or optimal holdoff is selected.
 The corresponding CLI grid arguments accept only their full frozen grids.
 Repeat `--tick-size SYMBOL=VALUE` with authoritative user-supplied ticks only.
 Default journal: the JSON output's sibling `.ledger.jsonl`;
 `--output-ledger-jsonl` overrides it. Outputs cannot overwrite input evidence.
+
+## Timing interpretation: DECISION_HOLDOFF
+
+For compatibility, serialized `requote_latency_ms`, its fixed grid and the CLI
+argument `--requote-latencies-ms` retain their names. Their formal semantics are
+**DECISION_HOLDOFF**, H: stale detection -> wait H -> activate the latest desired
+target. This is a strategy decision holdoff/debounce with zero execution latency.
+
+Latest desired target wins because no exchange request is considered submitted
+until the decision holdoff expires at its eligible activation checkpoint. It is
+not a previously submitted replacement whose price changes while in flight.
+This is optimistic relative to a real cancel + replace lifecycle: an already
+submitted order generally cannot change its replacement price in flight.
+The model is exchange-agnostic and makes no claim about MEXC amend behavior.
+
+Conceptually, future realistic timing would be:
+
+```text
+total requote timing = decision_holdoff + execution_latency
+```
+
+Current R1 models only decision_holdoff. It adds no cancel request/effective
+stages, order arrival, ACK, execution delay or cancel race. Report configuration
+explicitly records `timing_semantics = DECISION_HOLDOFF` and
+`execution_latency_ms = 0`. The economic experiment and timing rules are unchanged.
+
+## Journal policies and report separation
+
+`--journal-mode full` remains the compatibility default. It persists all six
+lifecycle event types in the same event/scenario/side order and existing schema.
+FULL is forensic/debug mode: it bounds lifecycle RAM, not journal disk size.
+
+`--journal-mode fills` persists only the finished FILL rows in their original
+order, including markouts and the paired H=0 flags. FILLS is the recommended
+large measurement mode; aggregate lifecycle statistics remain complete.
+
+`--journal-mode none` writes only JSON/Markdown reports. It creates no JSONL
+artifact and does not modify an existing file at the configured journal path.
+NONE is intended for report-only/profiling runs. No fake journal list is built.
+
+Report metadata includes `journal_mode`. The separate `journal` section records
+`mode`, `content` (FULL_LIFECYCLE/FILLS_ONLY/NONE), `persisted_row_count`,
+`full_lifecycle_event_count`, `fill_event_count`, and counts for all six event
+types in every mode. Path/SHA are null for NONE. Legacy `ledger.row_count` and
+`ledger.fill_row_count` describe persisted rows only; FULL retains its previous
+contract. Counts and economic distributions are identical across modes.
+
+The CLI uses `analyze_events_to_outputs`, returning the report only. The existing
+`analyze_events -> (report, ledger)` API remains for small synthetic/unit tests.
+Both execute the same state machine and exact metric calculations.
 
 ## Preserved baseline contracts
 
@@ -45,7 +95,7 @@ finite residual, partial fills, taker direction, active-quote fill price, discar
 excess trade volume and 1e-9 relative completion tolerance remain unchanged.
 Unfilled tolerance residual is reported without fabricating filled quantity.
 
-The new latency uses **local monotonic receive nanoseconds**:
+The decision holdoff uses **local monotonic receive nanoseconds**:
 
 ```text
 deadline_ns = first_request.monotonic_ns + requote_latency_ms * 1_000_000
@@ -185,9 +235,78 @@ do not prove the same public trade would occur unchanged if our order improved
 the recorded touch. AT_OR_BEHIND_TOUCH still omits queue ahead. ASK assumes base
 we may not own. No executability, profit or edge is inferred.
 
-The latency grid multiplies counterfactual state/journal volume; request/update/
-cancellation rows add further growth beyond R0. Journal objects are not copied
-per report. Real capture analysis is outside this implementation task. Verify
-capture health/provenance and authoritative ticks before running it. Deterministic
-byte comparisons assume identical evidence/configuration and output paths, since
-provenance and journal references intentionally contain paths.
+## Memory accounting and reproducible synthetic profiling
+
+Inspection/profiling of the old path separates these contributors:
+
+- A: all lifecycle dictionaries in `ledger` dominate; repeated context strings
+  and dictionary storage are much larger than numeric samples.
+- B/C: per-order fill/replacement lists share dictionaries with the ledger.
+  Removing only the ledger list would leave replacements alive through orders.
+- D/E: pending episode and revision objects retain full histories; the rearm
+  comparison additionally materializes their descriptors a second time.
+- F: all independent scenarios coexist, multiplying history costs. Their fixed
+  live states are small; no scenario chunking or journal reordering is required.
+- G: the unchanged canonical loader retains capture events. This input cost
+  remains separate from lifecycle materialization.
+- H: report objects and exact distributions/sorting require memory. They remain
+  exact; no quantile sketches or discarded diagnostics are introduced. JSON
+  report encoding is also streamed, avoiding a second large serialized string.
+
+The large-input path emits non-fill FULL rows into a private temporary disk
+spool, with ordinal placeholders for fills. After the unchanged post-run
+markout/paired comparison pass, a sequential output pass replaces placeholders
+with finished fill dictionaries. The final JSONL schema, row order and bytes
+are unchanged. The spool is closed on success or failure. Temporary disk demand
+can approach another FULL journal during finalization. FILLS/NONE use no spool.
+
+Only the current revision and pending episode remain as lifecycle objects.
+Closed ages use compact numeric arrays; counters hold request/update/outcome
+totals. Decimal residual-transfer samples preserve the original summation order
+and strings. Exact compact comparison bytes preserve rearm equivalence without
+probabilistic fingerprints or a second object history. Fills are stored once,
+with shared references for reporting and output, because markouts and H=0
+comparison require them and they were not the dominant source in the profile.
+
+Memory is not constant in capture size: loaded events, fills, final logical-order
+reconciliation, exact samples/comparison bytes, and report/sort temporaries still
+grow. No full lifecycle dictionary history is required by the streaming CLI.
+Fill-dense captures and very large exact sample sets remain scalability limits.
+
+Reproducible benchmark (synthetic drifting books, sparse partial fills, full
+frozen grids, fresh subprocess per mode; no real capture is read):
+
+```text
+python -B -m research.profile_quote_distance_fill_proxy_v2_r1 --books-per-symbol 150 --symbols 3 --output-json PROFILE.json
+```
+
+It compares current in-memory compatibility FULL, streamed FULL, FILLS and NONE,
+measuring peak traced Python allocations, analysis/write time, lifecycle/fill/
+persisted counts and output bytes. It verifies identical economic digests and
+byte-identical FULL journals. `--baseline-source PATH_TO_UNCHANGED_R1.py` instead
+loads a saved original R1 source for the in-memory baseline; its SHA is recorded.
+The original source is available at commit
+`bf57568707867b2e15cb1e1c53f58c4839ba35ce` under the existing R1 module path.
+Normal tests impose no fragile RAM threshold. Profiling overhead affects timing;
+traced Python allocation peaks are not total process RSS or a real-capture RAM
+guarantee. No holdoff is calibrated, ranked or selected by the benchmark.
+
+Measured original-source comparison on this synthetic workload (450 books + 9
+trades, 3 symbols, 300 scenarios, 115,020 lifecycle events, 900 fills):
+
+| Path | Peak traced Python MiB | Analysis/write seconds with tracemalloc | Persisted rows | Journal bytes |
+|---|---:|---:|---:|---:|
+| Original bf57568 in-memory FULL | 281.76 | 19.146 | 115,020 | 192,914,175 |
+| Streamed FULL | 50.74 | 19.373 | 115,020 | 192,914,175 |
+| FILLS | 50.61 | 9.772 | 900 | 2,486,685 |
+| NONE | 50.61 | 9.596 | 0 | 0; no JSONL file |
+
+Economic digests match in all four modes; original and streamed FULL journal
+hashes match exactly. FULL's disk size is unchanged. FILLS/NONE share almost the
+same memory floor as FULL because exact samples, fills and the report are common;
+their main additional benefit is reduced persistence cost. These measured values
+are a synthetic implementation check, not a large-capture resource guarantee.
+
+Real capture analysis is outside this task. Deterministic byte comparisons assume
+identical evidence/configuration and output paths, since provenance and journal
+references intentionally contain paths.
