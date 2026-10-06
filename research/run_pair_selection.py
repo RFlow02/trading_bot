@@ -29,6 +29,40 @@ SCORE_MEANING = (
 SCORE_EXCLUSIONS = ["expected P&L", "expected edge", "probability of profitability", "absolute quality score"]
 
 
+class _EncodingSafeStream:
+    """Display-only fallback for capture streams that cannot be reconfigured."""
+    def __init__(self, stream):
+        self._stream = stream
+
+    def write(self, text):
+        try:
+            return self._stream.write(text)
+        except UnicodeEncodeError as error:
+            encoding = getattr(self._stream, "encoding", None)
+            if not isinstance(encoding, str):
+                encoding = error.encoding
+            printable = text.encode(encoding, errors="backslashreplace").decode(encoding)
+            self._stream.write(printable)
+            return len(text)
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+
+def configure_console_output():
+    """Protect all workflow prints, including observer/helper and argparse output."""
+    for name in ("stdout", "stderr"):
+        stream = getattr(sys, name)
+        if stream is None or isinstance(stream, _EncodingSafeStream):
+            continue
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            # Mocks/capture streams may lack or deny reconfigure. Only encoding
+            # failures get escaped in the fallback; other write errors propagate.
+            setattr(sys, name, _EncodingSafeStream(stream))
+
+
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--duration-seconds", type=float, default=900.0)
@@ -265,6 +299,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
 
 
 def print_summary(report):
+    configure_console_output()
     print(SCORE_MEANING)
     print("Scores do not measure " + ", ".join(SCORE_EXCLUSIONS) + ".")
     print("Prescreen (full list): SYMBOL | SPREAD BPS | QUOTE VOLUME | LIVE | STATUS / REASON")
@@ -317,6 +352,7 @@ def strict_report(report):
 
 
 def main(argv=None):
+    configure_console_output()
     cli_args = list(sys.argv[1:] if argv is None else argv)
     argument_parser = parser()
     args = argument_parser.parse_args(cli_args)
