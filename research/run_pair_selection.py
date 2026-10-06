@@ -21,6 +21,10 @@ from pair_selection.selector_files.market_universe_updated import (
     filter_gate0, filter_budget_compatible, prescreen_market_making_candidates,
 )
 from pair_selection.selector_files.pair_selector import SelectorConfig, select_pairs
+from pair_selection.selector_files.market_history import (
+    history_evidence_fields, market_history_configuration, validate_min_market_history_days,
+)
+from research.research_files.market_history_gate import fetch_market_history_evidence
 
 FORMAT = "pair_selector_live_runner_v1"
 SCORE_MEANING = (
@@ -71,6 +75,8 @@ def parser():
     result.add_argument("--live-candidate-count", type=int, default=5)
     result.add_argument("--budget", type=float, default=10.0)
     result.add_argument("--max-depth-participation-ratio", type=float, default=0.01)
+    result.add_argument("--min-market-history-days", type=int, default=None,
+                        help="optional daily-history lower-bound proof; not an exact listing age")
     result.add_argument("--min-quote-volume", type=float, default=20000.0)
     result.add_argument("--min-spread-bps", type=float, default=3.0)
     result.add_argument("--max-spread-bps", type=float, default=100.0)
@@ -80,6 +86,7 @@ def parser():
 
 
 def validate_arguments(args):
+    validate_min_market_history_days(getattr(args, "min_market_history_days", None))
     for name in ("duration_seconds", "sample_interval_seconds", "budget",
                  "min_quote_volume", "min_spread_bps", "max_spread_bps",
                  "max_depth_participation_ratio"):
@@ -138,6 +145,11 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def utc_now_ms():
+    """One reference clock read at prescreen start, only when history gating is enabled."""
+    return int(datetime.now(timezone.utc).timestamp() * 1000)
+
+
 def git_head():
     root = Path(__file__).resolve().parents[1]
     try:
@@ -181,6 +193,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     started, clock_start = utc_now(), monotonic()
     observation = observation_parameters(args, attempts)
     derived_required_depth = args.budget / args.max_depth_participation_ratio
+    min_history_days = getattr(args, "min_market_history_days", None)
     counts = {name: None for name in (
         "total_markets", "spot_usdt_markets", "active_spot_usdt_markets",
         "api_enabled_spot_usdt", "limit_maker_supported", "eligible_markets",
@@ -189,6 +202,8 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         "selector_eligible_count", "selector_rankable_count",
     )}
     counts.update(profiles_produced=0, selector_eligible_count=0, selector_rankable_count=0)
+    counts.update(history_candidates_checked=0, history_pass_count=0,
+                  history_unavailable_count=0, history_not_checked_after_target_count=0)
     report = {
         "metadata": {"format": FORMAT, "git_head": git_head(), "utc_start": started,
                      "utc_end": None, "elapsed_wall_seconds": None,
@@ -204,6 +219,8 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                      "unavailable_metrics": "null; see lifecycle, gate status and missing-feature reasons",
                      "scaling": "scaling beyond the tested symbol count remains unvalidated; no authoritative per-connection limit verified"},
         "configuration": {
+            "market_history": {"status": "DISABLED" if min_history_days is None else "NOT_STARTED",
+                               "min_market_history_days": min_history_days},
             "selector_config": config_evidence,
             "requested_duration_seconds": args.duration_seconds,
             "sample_interval_seconds": args.sample_interval_seconds,
@@ -240,6 +257,8 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         require_validated_public_exchange(exchange)
         report["metadata"]["validated_mexc"]["source_verification"] = "VERIFIED_BY_ADAPTER_CONSTRUCTOR"
         stage = "PRESCREEN"
+        if min_history_days is not None:
+            report["configuration"]["market_history"] = market_history_configuration(utc_now_ms(), min_history_days)
         markets = await exchange.load_markets()
         counts["total_markets"] = len(markets)
         api_symbols = await fetch_mexc_api_symbols(exchange)
@@ -251,9 +270,9 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         candidates = prescreen_market_making_candidates(
             compatible, tickers, args.min_quote_volume, args.min_spread_bps, args.max_spread_bps,
         )
-        live = [row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
+        live = ([row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
+                if min_history_days is None else [])
         counts["prescreen_candidate_count"] = len(candidates)
-        counts["live_observation_candidate_count"] = len(live)
         report["live_observation_symbols"] = live
         report["prescreen_candidates"] = [
             dict(row, prescreen_rank=rank, selected_for_live_observation=row["symbol"] in live,
@@ -263,9 +282,38 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                      "prescreen_count cutoff" if rank > args.prescreen_count else "live_candidate_count cutoff"))
             for rank, row in enumerate(candidates, 1)
         ]
+        if min_history_days is not None:
+            stage = "MARKET_HISTORY"
+            history = report["configuration"]["market_history"]
+            for row in report["prescreen_candidates"]:
+                row.update(history_evidence_fields(history), request_attempted=False, request_succeeded=None,
+                           history_gate_status="PRESCREEN_COUNT_CUTOFF" if not row["within_prescreen_count"]
+                           else "HISTORY_NOT_CHECKED")
+            for row in report["prescreen_candidates"]:
+                if not row["within_prescreen_count"]:
+                    continue
+                if len(live) == args.live_candidate_count:
+                    row.update(history_gate_status="HISTORY_NOT_CHECKED_TARGET_REACHED",
+                               exclusion_reason="live_candidate_count target reached")
+                    counts["history_not_checked_after_target_count"] += 1
+                    continue
+                counts["history_candidates_checked"] += 1
+                row.update(await fetch_market_history_evidence(exchange, row["symbol"], history))
+                if row["history_gate_status"] == "PASS_HISTORY_PROVEN":
+                    live.append(row["symbol"])
+                    row.update(selected_for_live_observation=True, status="SELECTED_FOR_OBSERVATION",
+                               exclusion_reason=None)
+                    counts["history_pass_count"] += 1
+                else:
+                    row.update(status="MARKET_HISTORY_EXCLUDED",
+                               exclusion_reason=f"AGE_UNAVAILABLE: {row['failure_reason']}")
+                    counts["history_unavailable_count"] += 1
+        counts["live_observation_candidate_count"] = len(live)
         report["configuration"]["live_count_availability"] = (
             "requested count available" if len(live) == args.live_candidate_count
-            else f"only {len(live)} prescreen candidates available for requested {args.live_candidate_count}"
+            else (f"only {len(live)} history-proven candidates available for requested {args.live_candidate_count}"
+                  if min_history_days is not None else
+                  f"only {len(live)} prescreen candidates available for requested {args.live_candidate_count}")
         )
         if not live:
             report["metadata"]["status"] = "NO_CANDIDATES"
@@ -332,10 +380,21 @@ def print_summary(report):
     configure_console_output()
     print(SCORE_MEANING)
     print("Scores do not measure " + ", ".join(SCORE_EXCLUSIONS) + ".")
-    print("Prescreen (full list): SYMBOL | SPREAD BPS | QUOTE VOLUME | LIVE | STATUS / REASON")
+    history = report.get("configuration", {}).get("market_history", {})
+    enabled = history.get("status") == "ENABLED"
+    if enabled:
+        print(f"Market history lower-bound proof: {history['min_market_history_days']} days; "
+              f"reference={history['reference_time_utc']} cutoff={history['cutoff_time_utc']}")
+        print(history["source_semantics"])
+        print("Prescreen (full list): RANK | SYMBOL | SPREAD BPS | QUOTE VOLUME | HISTORY STATUS | HISTORY EVIDENCE | LIVE | STATUS / REASON")
+    else:
+        print("Prescreen (full list): SYMBOL | SPREAD BPS | QUOTE VOLUME | LIVE | STATUS / REASON")
     for row in report["prescreen_candidates"]:
+        history_text = (f"{row['history_gate_status']} "
+                        f"{row['proof_candle_open_utc'] or row['failure_reason'] or 'not checked'} "
+                        if enabled else "")
         print(f"{row['prescreen_rank']:>3} {row['symbol']:<18} {row['spread_bps']:>10.3f} "
-              f"{row['quote_volume']:>14.2f} {str(row['selected_for_live_observation']):<5} "
+              f"{row['quote_volume']:>14.2f} {history_text}{str(row['selected_for_live_observation']):<5} "
               f"{row['status']} {row['exclusion_reason'] or ''}")
     print("Observed:", ", ".join(report["live_observation_symbols"]) or "none")
     print("Profiled:", ", ".join(row["symbol"] for row in report["profiles"]) or "none")
