@@ -24,3 +24,4 @@ research/outputs/mexc_public_session_*.jsonl
 # Adoption raw captures stay local; compact evidence remains trackable
 /research/outputs/adoption_v1/**/*.raw.jsonl
 research/state/
+research/outputs/
