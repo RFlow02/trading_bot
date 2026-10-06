@@ -73,6 +73,8 @@ def parser():
     result.add_argument("--sample-interval-seconds", type=float, default=0.5)
     result.add_argument("--prescreen-count", type=int, default=10)
     result.add_argument("--live-candidate-count", type=int, default=5)
+    result.add_argument("--prescreen-only", action="store_true",
+                        help="save the complete cheap prescreen and stop; live counts and history acquisition are not applicable")
     result.add_argument("--budget", type=float, default=10.0)
     result.add_argument("--max-depth-participation-ratio", type=float, default=0.01)
     result.add_argument("--min-market-history-days", type=int, default=None,
@@ -99,6 +101,8 @@ def validate_arguments(args):
         raise ValueError("max_depth_participation_ratio must be > 0 and <= 1")
     if args.max_spread_bps < args.min_spread_bps:
         raise ValueError("max spread must be >= min spread")
+    if getattr(args, "prescreen_only", False):
+        return 0
     if args.prescreen_count < 1 or args.live_candidate_count < 1:
         raise ValueError("candidate counts must be positive")
     if args.live_candidate_count > args.prescreen_count:
@@ -194,6 +198,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     observation = observation_parameters(args, attempts)
     derived_required_depth = args.budget / args.max_depth_participation_ratio
     min_history_days = getattr(args, "min_market_history_days", None)
+    prescreen_only = getattr(args, "prescreen_only", False)
     counts = {name: None for name in (
         "total_markets", "spot_usdt_markets", "active_spot_usdt_markets",
         "api_enabled_spot_usdt", "limit_maker_supported", "eligible_markets",
@@ -251,13 +256,18 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         "profiles": [], "selector_results": [],
     }
     stage = "ADAPTER_SETUP"
+    if prescreen_only:
+        report["metadata"]["execution_mode"] = "PRESCREEN_ONLY"
+        counts["live_observation_candidate_count"] = 0
+        report["configuration"]["market_history"]["status"] = "NOT_APPLICABLE_PRESCREEN_ONLY"
+        report["configuration"]["duration_policy"] = "stop after cheap public prescreen; no warmup or sampling"
     try:
         if exchange is None:
             exchange = ValidatedMexc({"newUpdates": True, "enableRateLimit": True})
         require_validated_public_exchange(exchange)
         report["metadata"]["validated_mexc"]["source_verification"] = "VERIFIED_BY_ADAPTER_CONSTRUCTOR"
         stage = "PRESCREEN"
-        if min_history_days is not None:
+        if min_history_days is not None and not prescreen_only:
             report["configuration"]["market_history"] = market_history_configuration(utc_now_ms(), min_history_days)
         markets = await exchange.load_markets()
         counts["total_markets"] = len(markets)
@@ -271,7 +281,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             compatible, tickers, args.min_quote_volume, args.min_spread_bps, args.max_spread_bps,
         )
         live = ([row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
-                if min_history_days is None else [])
+                if min_history_days is None and not prescreen_only else [])
         counts["prescreen_candidate_count"] = len(candidates)
         report["live_observation_symbols"] = live
         report["prescreen_candidates"] = [
@@ -282,6 +292,13 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                      "prescreen_count cutoff" if rank > args.prescreen_count else "live_candidate_count cutoff"))
             for rank, row in enumerate(candidates, 1)
         ]
+        if prescreen_only:
+            for row in report["prescreen_candidates"]:
+                row.update(within_prescreen_count=None,
+                           exclusion_reason="PRESCREEN_ONLY: Discovery Manager selects live membership")
+            report["configuration"]["live_count_availability"] = "not applicable; no raw top-N live selection"
+            report["metadata"]["status"] = "PRESCREEN_COMPLETE"
+            return report
         if min_history_days is not None:
             stage = "MARKET_HISTORY"
             history = report["configuration"]["market_history"]
@@ -455,7 +472,7 @@ def main(argv=None):
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print_summary(report)
     print("JSON:", args.output.resolve())
-    return 0 if report["metadata"]["status"] in ("COMPLETE", "PARTIAL") else 1
+    return 0 if report["metadata"]["status"] in ("COMPLETE", "PARTIAL", "PRESCREEN_COMPLETE") else 1
 
 
 if __name__ == "__main__":

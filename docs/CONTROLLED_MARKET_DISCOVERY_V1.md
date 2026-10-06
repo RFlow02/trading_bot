@@ -8,17 +8,47 @@ does not establish edge, profitability or approval for capital.
 
 ## Workflow and explicit inputs
 
-1. Create a named campaign before collecting its evidence.
-2. Explicitly import a saved structural universe, and history proof if required.
-3. Plan a DISCOVERY batch from a saved full selector prescreen artifact.
-4. Manually run the profile; register it. If it does not proceed to a capture,
-   explicitly register its drop and reason. Status lists unresolved profiles.
-5. Manually collect a validated capture and run the frozen R2 analyzer.
-6. Register the R2 report and matching summary. The manager hashes the artifacts
+1. Create a named campaign before collecting its evidence; reuse existing campaigns.
+2. Export/import a fresh public structural universe.
+3. Run `research.run_pair_selection --prescreen-only` with the campaign's frozen
+   economic parameters. Export/import history for the **full** prescreen cohort.
+4. Save the registry-aware deterministic DISCOVERY plan.
+5. Read exactly `plan.selected_symbols`; collect the existing validated public
+   capture for those symbols, then run the frozen R2 analyzer offline.
+6. Register each planned symbol's R2 report and matching summary. The manager hashes the artifacts
    and streams the raw capture to verify its existing SHA-256 and session boundary
    identity; it does not reconstruct R2 fills/economics.
 7. A passing discovery creates a hypothesis: `DISCOVERY_CANDIDATE`. Explicitly
-   select it in CONFIRMATION and repeat the manual evidence workflow.
+   select it in CONFIRMATION and repeat the direct capture evidence workflow.
+
+Protocol revision: the accidental ordering was
+`prescreen -> raw-top-N live profile -> manager plan`. The controlled ordering is
+`public universe -> prescreen-only -> history/cache -> registry-aware plan ->
+validated capture -> R2 -> DISCOVERY_GATE_V1`. Live profiling was removed because
+it adds a redundant decision layer, would need another frozen promotion rule,
+and adds selection/leakage risk. R2 and the gate already evaluate the expensive
+evidence. There is no profile-to-capture gate, live ranking threshold or planned
+profile runner. Batch size remains an explicit CLI argument. The next clean run
+uses three symbols because validated capture has been exercised on three.
+
+`--prescreen-only` uses only the validated public adapter, markets/API IDs,
+tickers, Gate 0, budget compatibility and the existing economic prescreen, then
+closes the exchange. It never warms streams, observes profiles, calculates
+markouts, calls `select_pairs` or selects raw top-N live membership. The format
+remains `pair_selector_live_runner_v1`, with `execution_mode=PRESCREEN_ONLY` and
+successful `status=PRESCREEN_COMPLETE`, including an empty cohort. Full candidate
+count reconciles with all ordered rows. Live symbols/profiles/results are empty;
+live/profile/selector counts and sampling attempts are zero. Legacy duration,
+sample interval, selector config and live-count options remain accepted; duration
+and live cutoffs do not govern this mode. Optional selector history acquisition
+is not applicable; use the full-cohort exporter instead. Existing CLI defaults
+and invocations without the flag retain their behavior. Operational parameters
+remain budget=10, volume>=500000, spread 8..25 bps and depth participation
+0.06666666666666667 (required depth=150), explicitly supplied below.
+
+The saved plan is immutable. Low/no activity or acquisition failure never
+substitutes an unplanned symbol; insufficient evidence can be NOT_EVALUABLE.
+Capture scheduling remains manual and explicit.
 
 The existing `pair_selection.json` already exports **all** ordered prescreen
 rows, including rows outside `prescreen_count` and `live_candidate_count`; no
@@ -67,7 +97,7 @@ from the event and registry position unless explicitly supplied.
 Event types: `CAMPAIGN_CREATED`, `BATCH_PLANNED`, `SYMBOL_PROFILED`,
 `SYMBOL_DROPPED_AFTER_PROFILE`, `CAPTURE_REGISTERED`, `R2_RESULT_REGISTERED`,
 `GATE_EVALUATED`, `STATUS_TRANSITION`, `PRE_CAMPAIGN_CALIBRATION`,
-`REGISTRATION_REJECTED`, `STRUCTURAL_ELIGIBILITY_REFRESHED`.
+`REGISTRATION_REJECTED`, `STRUCTURAL_ELIGIBILITY_REFRESHED`, `RUN_VOIDED`.
 
 V1 is **single-writer**, with no file locking. Each append writes one complete
 JSON line plus newline, flushes and fsyncs. A malformed line anywhere, duplicate
@@ -232,44 +262,10 @@ filesystem without hard-link support fails closed; no unsafe overwrite fallback
 is used. Write/publish failures clean up the temporary file without publishing a
 partial snapshot. Artifacts are evidence, distinct from the manager's cache.
 
-Run these stages explicitly, from the repository root. The following PowerShell
-example assumes an already initialized campaign with 30-day history enabled.
-Keep the selector configuration and research settings chosen for that campaign;
-the exporter does not choose thresholds.
-
-```powershell
-# A. Run the normal selector separately and save its complete prescreen.
-python -B -m research.run_pair_selection `
-  --selector-config research/pair_selector_EXPLORATORY_UNVALIDATED_v1.json `
-  --output research/outputs/pair_selection_v1/discovery_source_20261006.json
-
-# B. Export broad structural evidence once when an explicit refresh is needed.
-python -B -m research.export_discovery_inputs universe `
-  --output research/outputs/discovery_inputs/universe_20261006.json
-
-# C. Import evidence; TTL decisions belong to the manager.
-python -B -m research.discovery_manager refresh-universe `
-  --campaign-id mexc_spot_discovery_2026_10_v1 `
-  --input research/outputs/discovery_inputs/universe_20261006.json
-
-# D. Query daily history only for the full cheap-prescreen cohort.
-python -B -m research.export_discovery_inputs history `
-  --prescreen research/outputs/pair_selection_v1/discovery_source_20261006.json `
-  --universe-snapshot research/outputs/discovery_inputs/universe_20261006.json `
-  --min-market-history-days 30 `
-  --output research/outputs/discovery_inputs/history_20261006.json
-
-# E. Reevaluate the saved candle evidence offline.
-python -B -m research.discovery_manager refresh-history `
-  --campaign-id mexc_spot_discovery_2026_10_v1 `
-  --input research/outputs/discovery_inputs/history_20261006.json
-
-# F. Plan the next unseen batch offline; no capture is launched.
-python -B -m research.discovery_manager plan `
-  --campaign-id mexc_spot_discovery_2026_10_v1 `
-  --prescreen research/outputs/pair_selection_v1/discovery_source_20261006.json `
-  --batch-size 5 --output research/outputs/discovery_inputs/batch_20261006.json
-```
+Run the explicit PowerShell workflow below: fresh universe export/import,
+prescreen-only, full-cohort history export/import, then the saved plan. Keep the
+selector configuration and research settings chosen for the campaign; the
+exporter does not choose thresholds.
 
 Exporter commands optionally accept `--now ISO_8601_UTC` for a reproducible
 reference boundary. A small explicit history acquisition can instead use
@@ -352,6 +348,160 @@ records historical session/interval/source evidence; no automatic import or
 candidate promotion occurs. Calibration has its own count and recent TTL;
 attempting to reuse its session for promotion is rejected.
 
+## Plan-first guard and voided-run audit
+
+Both DISCOVERY and CONFIRMATION require the unique matching BATCH_PLANNED event.
+The symbol/mode must belong to its saved selection. Ambiguous batch events fail
+closed. The raw SHA-verified SESSION_START wall clock must satisfy
+`capture_start >= BATCH_PLANNED.recorded_at_utc`; equality is allowed, one
+millisecond earlier is rejected as OBSERVED_BEFORE_PLAN. The rejection appends
+only REGISTRATION_REJECTED, preserves status and test/capture/candidate counts,
+and exits 2. No filename, mtime or report-generation time authorizes capture.
+Confirmation still requires a candidate, independent session, no overlap and the
+unchanged minimum gap. A prior SYMBOL_PROFILED event is no longer required for
+R2 registration in either mode; legacy explicit dropped profiles remain blocked
+within their named batch. No replacement profile performance threshold exists.
+
+`register-void --artifact ... --reason OBSERVED_BEFORE_PLAN` records one
+RUN_VOIDED event for a known Pair Selector artifact. It derives exact byte
+SHA-256 (`details.void_run_id`), resolved source path, source format/git revision,
+aware `metadata.utc_start/utc_end` and **only** `live_observation_symbols`.
+Missing/unknown format, interval or authoritative symbols fail closed. There is
+no invented validated-capture session/window ID and no fabricated gate outcome
+or candidate/failure status. The common capture_start/capture_end fields store
+the source run's observation interval, explicitly documented in event details;
+the event is not a CAPTURE_REGISTERED. Result is EXCLUDED_FROM_CAMPAIGN_TESTS.
+
+Replay expands the one event's exposed-symbol list lazily and applies the normal
+global recent-observation TTL from **observation end**, never registration time.
+Non-exposed prescreen rows are unaffected. Newer observations cannot be replaced
+by an older void registered later. After the TTL expires, normal deterministic
+eligibility/order resumes; the audit does not create a permanent blacklist.
+`voided_runs_registered` counts each artifact once; `distinct_voided_symbols`
+counts its distinct exposed symbols, separately for campaign/global scopes.
+Existing discovery/confirmation completed/evaluable/candidate, validated-capture,
+profile and calibration counters are unaffected. Duplicate artifact hashes
+(including renamed copies or another campaign in the same registry) fail before
+append. Registry validation also detects duplicated/malformed void state.
+Existing registries without these additive events remain readable unchanged.
+
+The diagnostic `selector_batch1/pair_selection.json` remains valid measurement
+and audit evidence but cannot count as a clean campaign test. It is RUN_VOIDED,
+not PRE_CAMPAIGN_CALIBRATION. The campaign creation, nine calibration records
+and previously accepted batch remain intact. An optional VOID_NOTICE.txt may
+explain the timestamp/reason/hash/exposed symbols beside the artifact, but the
+append-only registry is authoritative; correctness does not depend on a sidecar.
+
+## Exact PowerShell operations for the existing campaign
+
+These are explicit operations to run after installing the change. Installation
+does not execute them, alter campaign state or launch network acquisition.
+Run A/B once to audit the diagnostic, then C–H for the first **clean** batch.
+The already accepted discovery_batch_001.json is preserved; use a fresh
+discovery_batch_002 filename for the clean plan. No campaign reinitialization.
+The helper stops on every failed command, so a failed stage cannot launch capture.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\flavi\Documents\Python\Progetti\trading_bot'
+$campaign = 'mexc_spot_discovery_20261006_v1'
+$state = 'research/outputs/mexc_spot_discovery_20261006_v1/state'
+$diagnostic = 'research/outputs/mexc_spot_discovery_20261006_v1/selector_batch1/pair_selection.json'
+function Invoke-Research {
+    & python -B @args
+    if ($LASTEXITCODE -ne 0) { throw "Research command failed with exit code $LASTEXITCODE" }
+}
+
+# A. Append the audit once; derives all five live-exposed symbols from the file.
+Invoke-Research -m research.discovery_manager register-void `
+    --state-dir $state --campaign-id $campaign `
+    --artifact $diagnostic --reason OBSERVED_BEFORE_PLAN
+
+# B. Review separate void counts and existing campaign/calibration history.
+Invoke-Research -m research.discovery_manager status `
+    --state-dir $state --campaign-id $campaign
+
+# New evidence paths; preserve the diagnostic and the previously accepted batch.
+$runTag = [DateTime]::UtcNow.ToString('yyyyMMdd_HHmmss_fff') + '_' + [Guid]::NewGuid().ToString('N').Substring(0,8)
+$cleanDir = "research/outputs/mexc_spot_discovery_20261006_v1/clean_$runTag"
+$universe = "$cleanDir/universe.json"
+$prescreen = "$cleanDir/prescreen_only.json"
+$history = "$cleanDir/history.json"
+$batchPath = "$cleanDir/discovery_batch_002.json"
+$raw = "$cleanDir/capture.raw.jsonl"
+$captureSummary = "$cleanDir/capture.summary.json"
+$r2 = "$cleanDir/r2.json"
+$selectorConfig = 'research/outputs/pair_selection_v1/20261006_001138/selector_config.json'
+if ((Get-FileHash -LiteralPath $selectorConfig -Algorithm SHA256).Hash -ne `
+    '33404EECBB6A734F4C4F74865F5E2FCCAB8AA89AF25781BE899DFB97F14F6305') {
+    throw 'The selected diagnostic configuration has changed; review before acquisition'
+}
+if (Test-Path -LiteralPath $cleanDir) { throw 'Choose a new clean evidence directory' }
+
+# C. Fresh public structural universe, then explicit offline cache import.
+Invoke-Research -m research.export_discovery_inputs universe --output $universe
+Invoke-Research -m research.discovery_manager refresh-universe `
+    --state-dir $state --campaign-id $campaign --input $universe --refresh-universe
+
+# D. Full cheap economic prescreen; the legacy live-count options do not truncate it.
+Invoke-Research -m research.run_pair_selection --prescreen-only `
+    --selector-config $selectorConfig --budget 10 `
+    --min-quote-volume 500000 --min-spread-bps 8 --max-spread-bps 25 `
+    --max-depth-participation-ratio 0.06666666666666667 `
+    --prescreen-count 20 --live-candidate-count 5 --output $prescreen
+
+# E. History for every prescreen row, then offline proof/cache import.
+Invoke-Research -m research.export_discovery_inputs history `
+    --universe-snapshot $universe --prescreen $prescreen `
+    --min-market-history-days 30 --output $history
+Invoke-Research -m research.discovery_manager refresh-history `
+    --state-dir $state --campaign-id $campaign --input $history --refresh-history
+
+# F. Explicit immutable plan; three is an operational choice, not a software constant.
+Invoke-Research -m research.discovery_manager plan `
+    --state-dir $state --campaign-id $campaign --prescreen $prescreen `
+    --batch-size 3 --output $batchPath --output-md "$cleanDir/discovery_batch_002.md"
+
+# G. Read exactly the saved symbols; never retype or substitute names.
+$cleanPlan = Get-Content -LiteralPath $batchPath -Raw | ConvertFrom-Json
+$symbols = @($cleanPlan.selected_symbols)
+if ($cleanPlan.campaign_id -ne $campaign -or $cleanPlan.mode -ne 'DISCOVERY' -or `
+    $symbols.Count -ne 3 -or @($symbols | Select-Object -Unique).Count -ne 3 -or `
+    @($symbols | Where-Object { $_ -isnot [string] -or [string]::IsNullOrWhiteSpace($_) }).Count -ne 0) {
+    throw 'Review the saved plan: this operational run requires exactly three planned symbols'
+}
+$symbols
+
+# H. Existing validated public capture, started after the plan, for exactly those symbols.
+$captureArgs = @('-m', 'research.run_mexc_validated_capture', '--symbols') + $symbols + @(
+    '--duration-seconds', '1800', '--recovery-policy', 'FAIL_STOP',
+    '--transport-recovery-policy', 'FAIL_STOP', '--output', $raw)
+Invoke-Research @captureArgs
+
+# I. Frozen offline R2, same campaign capital and reference cell.
+$r2Args = @('-m', 'research.analyze_quote_distance_fill_proxy_v2_r2',
+    '--input', $raw, '--summary', $captureSummary, '--symbols') + $symbols + @(
+    '--capital-budget-usdt', '30', '--distances-bps', '3', '--rearm-delays-ms', '500',
+    '--requote-latencies-ms', '250', '--journal-mode', 'fills',
+    '--output-json', $r2, '--output-md', "$cleanDir/r2.md",
+    '--output-ledger-jsonl', "$cleanDir/r2.ledger.jsonl")
+Invoke-Research @r2Args
+
+# J. Explicitly register each planned symbol; the unchanged gate evaluates each.
+foreach ($symbol in $symbols) {
+    Invoke-Research -m research.discovery_manager register-r2 `
+        --state-dir $state --campaign-id $campaign --batch-id $cleanPlan.batch_id `
+        --symbol $symbol --report $r2 --summary $captureSummary --raw-capture $raw
+}
+Invoke-Research -m research.discovery_manager status `
+    --state-dir $state --campaign-id $campaign
+```
+
+A duplicate void audit intentionally exits with a clear error and appends
+nothing. If A was already completed, resume at B rather than repeating A.
+If fewer than three eligible symbols are planned, inspect the saved skips; the
+operational count check stops before capture and never fills gaps by hand.
+Do not use `--now` in real acquisition/registration; it is for fixed-clock tests.
+
 ## Multiple-testing and funnel counters
 
 Both campaign-local and global counts are reported. Definitions:
@@ -372,8 +522,8 @@ Both campaign-local and global counts are reported. Definitions:
   confirmation failures. Observed durations are retained for each evaluation.
 - calibration windows: separate, excluded from campaign tested/candidate counters.
 
-Unresolved profiles explicitly expose the profile-to-capture/drop selection
-filter. Keep the entire funnel when describing "one candidate among N tested";
+Legacy unresolved profiles expose historical profile-to-capture/drop selection.
+The direct workflow has zero profile attempts. Keep the entire funnel when describing "one candidate among N tested";
 never report only the successful market. No p-value correction is claimed.
 
 ## CLI examples
@@ -396,6 +546,13 @@ python -B -m research.benchmark_discovery_manager
 ```
 
 For confirmation profile/result registrations also supply `--mode CONFIRMATION`.
+`register-profile` is retained only for legacy workflows and is not part of
+controlled direct discovery. It remains compatible with artifacts lacking an
+observation boundary; when `metadata.utc_start` is supplied, that explicit aware
+timestamp must be at/after the unique batch event's `recorded_at_utc`. Earlier
+evidence records REGISTRATION_REJECTED/OBSERVED_BEFORE_PLAN and exits 2 without
+profile/drop state. Malformed supplied boundaries fail closed; no time is
+invented from a filename, mtime or registration clock.
 `--raw-capture` can relocate the original raw artifact while retaining its hash;
 otherwise use the existing R2 metadata input path. Registration errors fail
 closed; rejected windows exit 2 while preserving their rejection event.
@@ -410,3 +567,13 @@ memory region. It measures no exchange latency; results depend on the host.
 One Windows/Python 3.14.7 measurement: registry load 21.1 ms, replay 10.9 ms,
 batch plan 41.2 ms, peak measured allocations 3.36 MiB. All 500 recently profiled
 markets were skipped, with S0500–S0504 selected and 995 batch-limit skips.
+
+Direct-flow verification on the same Python version: synthetic 3000-market public
+snapshot to 20 full prescreen candidates took 8.97 ms with 0.385 MiB measured peak,
+zero observer/selector calls, zero sampling attempts and no profile diagnostics.
+Fixture/adapter construction is excluded and public I/O is fake, so this is not
+exchange latency. The manager benchmark remained bounded: 501 events/1500 markets,
+load 20.49 ms, replay 10.69 ms, plan 39.47 ms, peak 3.36 MiB. Prescreen allocation
+scales with the finite public snapshot and returned cohort; there is no
+duration-dependent live sample buffer. Void replay yields one exposed symbol at
+a time rather than materializing extra per-symbol registry history.

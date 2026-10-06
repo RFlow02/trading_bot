@@ -17,7 +17,7 @@ EVENT_TYPES = {
     "CAMPAIGN_CREATED", "BATCH_PLANNED", "SYMBOL_PROFILED", "SYMBOL_DROPPED_AFTER_PROFILE",
     "CAPTURE_REGISTERED", "R2_RESULT_REGISTERED", "GATE_EVALUATED", "STATUS_TRANSITION",
     "PRE_CAMPAIGN_CALIBRATION", "REGISTRATION_REJECTED",
-    "STRUCTURAL_ELIGIBILITY_REFRESHED",
+    "STRUCTURAL_ELIGIBILITY_REFRESHED", "RUN_VOIDED",
 }
 STRUCTURAL_REASONS = {"NOT_SPOT", "NOT_USDT", "INACTIVE_OR_DELISTED",
                       "API_TRADING_UNAVAILABLE", "LIMIT_MAKER_UNSUPPORTED"}
@@ -113,6 +113,24 @@ def validate_event(event):
     if event["capture_start"] is not None and event["capture_end"] is not None and utc(event["capture_end"]) <= utc(event["capture_start"]):
         raise ValueError("invalid capture interval")
     kind, details = event["event_type"], event["details"]
+    if kind == "RUN_VOIDED":
+        exposed = details.get("exposed_symbols")
+        identity = details.get("void_run_id")
+        if (type(identity) is not str or len(identity) != 64 or
+                any(c not in "0123456789abcdef" for c in identity) or
+                type(exposed) is not list or not exposed or
+                any(type(s) is not str or not s for s in exposed) or len(set(exposed)) != len(exposed)):
+            raise ValueError("invalid void identity/exposed symbols")
+        if (event["result"] != "EXCLUDED_FROM_CAMPAIGN_TESTS" or
+                event["reason_codes"] != ["OBSERVED_BEFORE_PLAN"] or
+                any(event[k] is not None for k in ("symbol", "session_id", "window_id", "previous_status", "new_status")) or
+                event["capture_start"] is None or event["capture_end"] is None or
+                utc(event["capture_end"]) > utc(event["recorded_at_utc"]) or
+                details.get("source_format") != "pair_selector_live_runner_v1" or
+                len(event["source_artifacts"]) != 1 or
+                event["source_artifacts"][0].get("sha256") != identity or
+                not event["source_artifacts"][0].get("path")):
+            raise ValueError("invalid void provenance/semantics")
     if kind == "BATCH_PLANNED":
         if not isinstance(details.get("batch_id"), str) or not details["batch_id"]:
             raise ValueError("batch ID missing")
@@ -140,7 +158,7 @@ class Registry:
         self.path = Path(directory) / "exploration_registry.jsonl"
 
     def load(self):
-        events, ids, campaigns = [], set(), set()
+        events, ids, campaigns, voids = [], set(), set(), set()
         if not self.path.exists():
             return events
         with self.path.open("rb") as stream:
@@ -152,6 +170,11 @@ class Registry:
                     validate_event(event)
                     if event["event_id"] in ids:
                         raise ValueError("duplicate event_id")
+                    if event["event_type"] == "RUN_VOIDED":
+                        identity = event["details"]["void_run_id"]
+                        if identity in voids:
+                            raise ValueError("duplicate void artifact SHA-256")
+                        voids.add(identity)
                     if event["event_type"] == "CAMPAIGN_CREATED":
                         if event["campaign_id"] in campaigns:
                             raise ValueError("duplicate campaign")
@@ -180,6 +203,9 @@ class Registry:
         if any(old["event_id"] == event["event_id"] for old in events):
             raise ValueError("duplicate event_id")
         validate_event(event)
+        if event_type == "RUN_VOIDED" and any(old["event_type"] == "RUN_VOIDED" and
+                old["details"]["void_run_id"] == event["details"]["void_run_id"] for old in events):
+            raise ValueError("void artifact SHA-256 already registered")
         created = any(old["event_type"] == "CAMPAIGN_CREATED" and old["campaign_id"] == campaign_id for old in events)
         if event_type == "CAMPAIGN_CREATED":
             if created:
@@ -210,7 +236,15 @@ def replay(events, now, config, campaign_id):
     verify_campaign(config)
     now = utc(now)
     symbols = {}
-    for event in events:
+    def observations():
+        for event in events:
+            if event["event_type"] == "RUN_VOIDED":
+                for symbol in event["details"]["exposed_symbols"]:
+                    yield {**event, "symbol": symbol}
+            else:
+                yield event
+
+    for event in observations():
         symbol = event["symbol"]
         if symbol is None:
             continue
@@ -219,7 +253,7 @@ def replay(events, now, config, campaign_id):
             "dynamic_failure": None, "warmup_failure": None, "calibration": None,
             "discovery_window": None, "structural_reason": None})
         time = event["capture_end"] or event["recorded_at_utc"]
-        if event["event_type"] in ("SYMBOL_PROFILED", "CAPTURE_REGISTERED"):
+        if event["event_type"] in ("SYMBOL_PROFILED", "CAPTURE_REGISTERED", "RUN_VOIDED"):
             if state["latest_observation"] is None or utc(time) >= utc(state["latest_observation"]):
                 state["latest_observation"] = time
                 state["latest_observation_kind"] = event["event_type"]
@@ -290,6 +324,9 @@ def counters(events, campaign_id=None):
             counts["validated_capture_windows_registered"] += 1
         if kind == "PRE_CAMPAIGN_CALIBRATION":
             counts["calibration_windows_registered"] += 1
+        if kind == "RUN_VOIDED":
+            counts["voided_runs_registered"] += 1
+            sets["distinct_voided_symbols"].update(event["details"]["exposed_symbols"])
         if kind == "GATE_EVALUATED":
             prefix = event["mode"].lower()
             counts[f"{prefix}_windows_completed"] += 1
@@ -303,11 +340,12 @@ def counters(events, campaign_id=None):
             if event["new_status"] == "CONFIRMED_CANDIDATE":
                 sets["confirmed_candidates_found"].add((event["campaign_id"], symbol))
     names = ("distinct_symbols_considered", "distinct_symbols_planned", "distinct_symbols_profiled",
-             "distinct_symbols_observed", "distinct_symbols_dropped_after_profile", "discovery_candidates_found", "confirmed_candidates_found")
+             "distinct_symbols_observed", "distinct_symbols_dropped_after_profile", "discovery_candidates_found", "confirmed_candidates_found",
+             "distinct_voided_symbols")
     result = {name: len(sets[name]) for name in names}
     result.update({name: counts[name] for name in ("symbols_dropped_after_profile", "discovery_windows_completed",
         "discovery_windows_evaluable", "confirmation_windows_completed", "confirmation_windows_evaluable", "calibration_windows_registered",
-        "profile_attempts_registered", "validated_capture_windows_registered")})
+        "profile_attempts_registered", "validated_capture_windows_registered", "voided_runs_registered")})
     result["observed_window_durations"] = durations
     result["prescreen_universe_sizes"] = [e["details"]["universe_sizes"] for e in selected if e["event_type"] == "BATCH_PLANNED"]
     return result

@@ -269,16 +269,57 @@ def plan_batch(registry, campaign_id, input_path, now, batch_size, *, mode="DISC
 
 def require_batch(events, campaign_id, batch_id, symbol, mode):
     matches = [e for e in events if e["event_type"] == "BATCH_PLANNED" and e["campaign_id"] == campaign_id
-               and e["mode"] == mode and e["details"]["batch_id"] == batch_id
-               and symbol in e["details"]["selected_symbols"]]
-    if len(matches) != 1:
+               and e["mode"] == mode and e["details"]["batch_id"] == batch_id]
+    if len(matches) > 1:
+        raise ValueError("ambiguous batch event; cannot establish plan time")
+    if len(matches) != 1 or symbol not in matches[0]["details"]["selected_symbols"]:
         raise ValueError("symbol/mode is not selected in the named batch")
+    return matches[0]
+
+
+def observation_timestamp(value):
+    """Older selector artifacts have aware local offsets despite the UTC field name."""
+    if type(value) is not str:
+        raise ValueError("observation timestamp missing")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("observation timestamp requires an explicit timezone")
+    return stamp(parsed.astimezone(timezone.utc))
+
+
+def register_void(registry, campaign_id, artifact_path, now, *, reason="OBSERVED_BEFORE_PLAN"):
+    events = registry.load()
+    campaign(events, campaign_id)
+    data, identity = read_artifact(artifact_path)
+    metadata = data.get("metadata", {})
+    if type(metadata) is not dict or metadata.get("format") != "pair_selector_live_runner_v1":
+        raise ValueError("unknown void artifact format")
+    if reason != "OBSERVED_BEFORE_PLAN":
+        raise ValueError("unsupported void reason")
+    start = observation_timestamp(metadata.get("utc_start"))
+    end = observation_timestamp(metadata.get("utc_end"))
+    if utc(end) <= utc(start) or utc(end) > utc(now):
+        raise ValueError("invalid void observation interval")
+    exposed = data.get("live_observation_symbols")
+    if (type(exposed) is not list or not exposed or
+            any(type(s) is not str or not s for s in exposed) or len(set(exposed)) != len(exposed)):
+        raise ValueError("authoritative live-exposed symbols missing/invalid")
+    if metadata.get("execution_mode") == "PRESCREEN_ONLY":
+        raise ValueError("prescreen-only artifact contains no live exposure")
+    if any(e["event_type"] == "RUN_VOIDED" and e["details"]["void_run_id"] == identity["sha256"] for e in events):
+        raise ValueError("void artifact SHA-256 already registered")
+    return registry.append("RUN_VOIDED", campaign_id, now,
+        capture_start=start, capture_end=end, source_artifacts=[identity],
+        git_commit=metadata.get("git_head"), result="EXCLUDED_FROM_CAMPAIGN_TESTS",
+        reason_codes=[reason], details={"void_run_id": identity["sha256"],
+            "source_format": metadata["format"], "source_entrypoint": metadata.get("entrypoint"),
+            "exposed_symbols": exposed, "observation_interval_source": "artifact metadata.utc_start/utc_end"})
 
 
 def register_profile(registry, campaign_id, batch_id, symbol, now, *, mode="DISCOVERY", drop_reason=None,
                      note=None, artifact_path=None):
     events = registry.load()
-    require_batch(events, campaign_id, batch_id, symbol, mode)
+    batch = require_batch(events, campaign_id, batch_id, symbol, mode)
     existing = any(e["event_type"] == "SYMBOL_PROFILED" and e["campaign_id"] == campaign_id and e["symbol"] == symbol
                    and e["details"].get("batch_id") == batch_id for e in events)
     if existing and not drop_reason:
@@ -287,7 +328,22 @@ def register_profile(registry, campaign_id, batch_id, symbol, now, *, mode="DISC
         and e["campaign_id"] == campaign_id and e["symbol"] == symbol
         and e["details"].get("batch_id") == batch_id for e in events):
         raise ValueError("profile already dropped/captured; cannot overwrite its outcome")
-    sources = [read_artifact(artifact_path)[1]] if artifact_path else []
+    sources = []
+    if artifact_path:
+        artifact, source = read_artifact(artifact_path)
+        sources = [source]
+        metadata = artifact.get("metadata", {})
+        if type(metadata) is not dict:
+            raise ValueError("invalid profile metadata")
+        # utc_start is the explicit observation-boundary contract; never use mtime.
+        if metadata.get("utc_start") is not None:
+            start = observation_timestamp(metadata["utc_start"])
+            if utc(start) < utc(batch["recorded_at_utc"]):
+                registry.append("REGISTRATION_REJECTED", campaign_id, now, mode=mode, symbol=symbol,
+                    source_artifacts=sources, result="REJECTED", reason_codes=["OBSERVED_BEFORE_PLAN"],
+                    details={"batch_id": batch_id, "profile_observation_start": start,
+                             "batch_planned_at_utc": batch["recorded_at_utc"]})
+                return {"result": "REJECTED", "reason_codes": ["OBSERVED_BEFORE_PLAN"]}
     previous = replay(events, now, campaign(events, campaign_id), campaign_id).get(symbol, {}).get("status", "NEVER_OBSERVED")
     if not existing:
         registry.append("SYMBOL_PROFILED", campaign_id, now, mode=mode, symbol=symbol,
@@ -299,6 +355,7 @@ def register_profile(registry, campaign_id, batch_id, symbol, now, *, mode="DISC
             new_status=new, details={"batch_id": batch_id, "note": note})
         registry.append("STATUS_TRANSITION", campaign_id, now, mode=mode, symbol=symbol,
             previous_status=previous, new_status=new, reason_codes=[drop_reason])
+    return {"result": "PROFILE_REGISTERED"}
 
 
 def capture_identity(report, summary, report_identity, summary_identity, raw_path=None):
@@ -360,11 +417,7 @@ def register_r2(registry, campaign_id, batch_id, symbol, report_path, summary_pa
                 *, mode="DISCOVERY", raw_path=None):
     events = registry.load()
     config = campaign(events, campaign_id)
-    require_batch(events, campaign_id, batch_id, symbol, mode)
-    profiles = [e for e in events if e["event_type"] == "SYMBOL_PROFILED" and e["campaign_id"] == campaign_id
-                and e["symbol"] == symbol and e["details"].get("batch_id") == batch_id and e["mode"] == mode]
-    if not profiles:
-        raise ValueError("register the manual profile before registering capture/R2")
+    batch = require_batch(events, campaign_id, batch_id, symbol, mode)
     if any(e["event_type"] == "SYMBOL_DROPPED_AFTER_PROFILE" and e["campaign_id"] == campaign_id
            and e["symbol"] == symbol and e["details"].get("batch_id") == batch_id for e in events):
         raise ValueError("dropped profile cannot proceed to capture; explicit new batch/research decision required")
@@ -374,6 +427,8 @@ def register_r2(registry, campaign_id, batch_id, symbol, report_path, summary_pa
     identity, rejection = {"source_artifacts": [report_id, summary_id]}, None
     try:
         identity = capture_identity(report, summary, report_id, summary_id, raw_path)
+        if utc(identity["capture_start"]) < utc(batch["recorded_at_utc"]):
+            raise ValueError("OBSERVED_BEFORE_PLAN")
         if utc(identity["capture_end"]) > utc(now):
             raise ValueError("CAPTURE_END_IN_FUTURE")
     except (ValueError, KeyError, TypeError, OSError, OverflowError) as error:
@@ -400,13 +455,13 @@ def register_r2(registry, campaign_id, batch_id, symbol, report_path, summary_pa
     except (ValueError, KeyError, TypeError):
         capture_valid = False
     outcome = evaluate_gate(report, symbol, config, capture_valid=capture_valid)
-    if outcome["result"] == "REJECTED":
+    if rejection is None and outcome["result"] == "REJECTED":
         rejection = outcome["reason_codes"][0]
     if rejection:
         registry.append("REGISTRATION_REJECTED", campaign_id, now, mode=mode, symbol=symbol,
             **identity, result="REJECTED", reason_codes=[rejection], metrics=outcome["metrics"],
             previous_status=previous["status"], new_status=previous["status"],
-            details={"batch_id": batch_id})
+            details={"batch_id": batch_id, "batch_planned_at_utc": batch["recorded_at_utc"]})
         return {"result": "REJECTED", "reason_codes": [rejection], "metrics": outcome["metrics"]}
     common = {"mode": mode, "symbol": symbol, **identity, "git_commit": git_head(),
               "details": {"batch_id": batch_id, "capture_interval_source": "raw SESSION_START/SESSION_END wall clocks"}}
@@ -468,7 +523,7 @@ def summary_text(data):
 def parser():
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
-    for name in ("init-campaign", "refresh-universe", "refresh-history", "plan", "register-profile", "register-r2", "register-calibration", "status"):
+    for name in ("init-campaign", "refresh-universe", "refresh-history", "plan", "register-profile", "register-r2", "register-calibration", "register-void", "status"):
         p = commands.add_parser(name)
         p.add_argument("--state-dir", type=Path, default=Path("research/state"))
         p.add_argument("--campaign-id", required=True)
@@ -507,6 +562,9 @@ def parser():
             p.add_argument("--capture-start", required=True)
             p.add_argument("--capture-end", required=True)
             p.add_argument("--artifact", type=Path)
+        if name == "register-void":
+            p.add_argument("--artifact", type=Path, required=True)
+            p.add_argument("--reason", choices=("OBSERVED_BEFORE_PLAN",), required=True)
         if name == "status":
             p.add_argument("--output", type=Path)
             p.add_argument("--output-md", type=Path)
@@ -533,15 +591,16 @@ def main(argv=None):
             result = plan_batch(registry, args.campaign_id, args.prescreen, now, args.batch_size, mode=args.mode, symbols=args.symbols)
             atomic_write(args.output, result)
         elif args.command == "register-profile":
-            register_profile(registry, args.campaign_id, args.batch_id, args.symbol, now,
+            result = register_profile(registry, args.campaign_id, args.batch_id, args.symbol, now,
                 mode=args.mode, drop_reason=args.drop_reason, note=args.note, artifact_path=args.profile_artifact)
-            result = {"result": "PROFILE_REGISTERED"}
         elif args.command == "register-r2":
             result = register_r2(registry, args.campaign_id, args.batch_id, args.symbol,
                 args.report, args.summary, now, mode=args.mode, raw_path=args.raw_capture)
         elif args.command == "register-calibration":
             result = register_calibration(registry, args.campaign_id, args.symbol, args.session_id,
                 args.capture_start, args.capture_end, now, artifact_path=args.artifact)
+        elif args.command == "register-void":
+            result = register_void(registry, args.campaign_id, args.artifact, now, reason=args.reason)
         else:
             result = status(registry, args.campaign_id, now)
             protected = {registry.path.resolve(), cache_path(args.state_dir).resolve()}

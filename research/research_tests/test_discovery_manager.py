@@ -90,7 +90,8 @@ class DiscoveryTestCase(unittest.TestCase):
         return plan
 
     def artifacts(self, report=None, session="discovery", start=None, symbol=SYMBOL):
-        start = start or NOW - timedelta(hours=1)
+        # Valid evidence now begins at/after its plan, rather than before it.
+        start = start or NOW
         end = start + timedelta(minutes=30)
         raw = self.root / f"{session}.raw.jsonl"
         records = [{"record_type": "SESSION_START", "session_id": session,
@@ -113,6 +114,7 @@ class DiscoveryTestCase(unittest.TestCase):
     def result(self, report=None, now=NOW, session="discovery", start=None, mode="DISCOVERY", plan=None, symbol=SYMBOL):
         plan = plan or self.profile(now=now, symbol=symbol)
         report_path, summary_path = self.artifacts(report, session, start, symbol)
+        now = max(now, (start or NOW) + timedelta(minutes=31))
         return manager.register_r2(self.registry, "campaign", plan["batch_id"], symbol,
                                   report_path, summary_path, now, mode=mode)
 
@@ -122,9 +124,11 @@ class DiscoveryTestCase(unittest.TestCase):
 
     def confirm(self, report=None, gap=6, session="confirmation"):
         self.discover()
-        start = NOW - timedelta(minutes=30) + timedelta(hours=gap)
+        start = NOW + timedelta(minutes=30) + timedelta(hours=gap)
         now = max(start + timedelta(minutes=31), NOW)
-        plan = self.profile(self.plan(now, "CONFIRMATION", (SYMBOL,)), now)
+        # Plan before capture; overlap/gap fixtures still exercise those independent rules.
+        planned = min(start, NOW + timedelta(minutes=30))
+        plan = self.profile(self.plan(planned, "CONFIRMATION", (SYMBOL,)), planned)
         return self.result(report, now, session, start, "CONFIRMATION", plan)
 
 
@@ -325,8 +329,9 @@ class PlanAndTTLTests(DiscoveryTestCase):
             self.assertEqual(values[key], 0)
 
     def test_calibration_cannot_be_reclassified_as_discovery(self):
-        start = NOW - timedelta(hours=1)
-        manager.register_calibration(self.registry, "campaign", SYMBOL, "old", start, start + timedelta(minutes=30), NOW)
+        start = NOW
+        manager.register_calibration(self.registry, "campaign", SYMBOL, "old", start, start + timedelta(minutes=30),
+                                     NOW + timedelta(minutes=30))
         # Manually registered profile from an earlier planned batch is still not permission to reuse calibration.
         self.registry.append("BATCH_PLANNED", "campaign", NOW, details={"batch_id": "older", "selected_symbols": [SYMBOL],
             "considered_symbols": [SYMBOL], "universe_sizes": {"structural_universe_size_at_prescreen": 1500, "prescreen_eligible_size": 1}})
