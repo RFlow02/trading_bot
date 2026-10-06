@@ -803,6 +803,7 @@ class InventoryReleaseMetricR2Tests(unittest.TestCase):
             config = r2.AnalyzerConfig((SYMBOL,), capital_budget_usdt=D(20),
                                        tick_sizes=((SYMBOL, D(".01")),))
             report, ledger = r2.analyze_events(events, config, {}, {"session_id": "test"})
+            del report["window_spread_p50_bps"]
             del report["configuration"]["inventory_reporting_definitions"]
             for case in report["stateful_queue_free_proxy"]["scenarios"]:
                 for key in added:

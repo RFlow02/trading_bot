@@ -11,7 +11,7 @@ import json
 import math
 from pathlib import Path
 
-from pair_selection.selector_files.pair_metrics_updated import negative_ratio
+from pair_selection.selector_files.pair_metrics_updated import negative_ratio, spread_bps, time_weighted_percentile
 from research.research_files import quote_distance_fill_proxy as v1
 from research.research_files import quote_distance_fill_proxy_v2_r1 as r1
 
@@ -605,6 +605,18 @@ def _analyze_events(events, config, validation, metadata, journal):
                      "capital_budget_usdt_decimal": str(config.capital_budget_usdt)},
         "configuration": configuration, "capture_validation": validation, "journal": journal_metadata,
         **reference, "stateful_queue_free_proxy": {"scenarios": results},
+        "window_spread_p50_bps": {
+            "definition": {
+                "source": "pair_selector.build_spread_fields / pair_metrics_updated.time_weighted_percentile",
+                "quantity": "(ask - bid) * 10000 / ((bid + ask) / 2)",
+                "weighting": "hold valid book spread to next book/validity event; invalid values have no weight; final sample has no weight",
+                "clock": "local_received_wall_clock_ms / 1000", "max_gap_seconds": 1.0, "quantile": 0.5,
+            },
+            "values": {symbol: time_weighted_percentile([
+                (event.wall_ms / 1000, spread_bps(event.bid, event.ask) if event.kind == "MARKET_BOOK" else None)
+                for event in events if event.symbol == symbol and event.kind in ("MARKET_BOOK", "INVALID_BOOK")
+            ], .5, 1.0) for symbol in config.symbols},
+        },
         "limitations": [line for line in v1.LIMITATIONS
                         if not line.startswith(("Quotes stay fixed", "ASK fills assume"))] + [
             "R1 is unconstrained synthetic two-sided availability; R2 starts with zero base even with a large budget.",
