@@ -620,24 +620,25 @@ def get_stream_failure(stream) -> str | None:
     return None
 
 
+REQUIRED_READY_FIELDS = (
+    "best_bid",
+    "best_ask",
+    "bid_quantity",
+    "ask_quantity",
+    "bid_depth",
+    "ask_depth",
+    "buy_volume_5s",
+    "sell_volume_5s",
+    "ticker_timestamp_ms",
+    "ticker_received_ms",
+    "depth_timestamp_ms",
+    "depth_received_ms",
+    "trade_timestamp_ms",
+    "trade_received_ms",
+)
+
+
 def is_state_ready(raw_state) -> bool:
     if not raw_book_consumable(raw_state):
         return False
-    required_fields = (
-        "best_bid",
-        "best_ask",
-        "bid_quantity",
-        "ask_quantity",
-        "bid_depth",
-        "ask_depth",
-        "buy_volume_5s",
-        "sell_volume_5s",
-        "ticker_timestamp_ms",
-        "ticker_received_ms",
-        "depth_timestamp_ms",
-        "depth_received_ms",
-        "trade_timestamp_ms",
-        "trade_received_ms",
-    )
-
-    return all(raw_state[field] is not None for field in required_fields)
+    return all(raw_state[field] is not None for field in REQUIRED_READY_FIELDS)

@@ -70,6 +70,7 @@ def parser():
     result.add_argument("--prescreen-count", type=int, default=10)
     result.add_argument("--live-candidate-count", type=int, default=5)
     result.add_argument("--budget", type=float, default=10.0)
+    result.add_argument("--max-depth-participation-ratio", type=float, default=0.01)
     result.add_argument("--min-quote-volume", type=float, default=20000.0)
     result.add_argument("--min-spread-bps", type=float, default=3.0)
     result.add_argument("--max-spread-bps", type=float, default=100.0)
@@ -80,12 +81,15 @@ def parser():
 
 def validate_arguments(args):
     for name in ("duration_seconds", "sample_interval_seconds", "budget",
-                 "min_quote_volume", "min_spread_bps", "max_spread_bps"):
+                 "min_quote_volume", "min_spread_bps", "max_spread_bps",
+                 "max_depth_participation_ratio"):
         value = getattr(args, name)
         if not math.isfinite(value) or value < 0:
             raise ValueError(f"{name} must be finite and nonnegative")
     if min(args.duration_seconds, args.sample_interval_seconds, args.budget) <= 0:
         raise ValueError("duration, sample interval and budget must be positive")
+    if not 0 < args.max_depth_participation_ratio <= 1:
+        raise ValueError("max_depth_participation_ratio must be > 0 and <= 1")
     if args.max_spread_bps < args.min_spread_bps:
         raise ValueError("max spread must be >= min spread")
     if args.prescreen_count < 1 or args.live_candidate_count < 1:
@@ -166,7 +170,7 @@ def observation_parameters(args, attempts):
         max_warmup_attempts=60, max_ticker_age_ms=2000, max_depth_age_ms=2000,
         max_flow_age_ms=2000, volatility_horizon_seconds=1.0, volatility_window_size=5,
         max_return_lag_seconds=0.25, spread_threshold_bps=1.0, order_notional=args.budget,
-        max_depth_participation_ratio=0.01, volatility_thresholds_bps=[0.5, 1.0, 2.0],
+        max_depth_participation_ratio=args.max_depth_participation_ratio, volatility_thresholds_bps=[0.5, 1.0, 2.0],
         max_gap_seconds=1.0, markout_horizons=[1.0, 5.0], markout_max_lag_seconds=0.25,
     )
 
@@ -208,6 +212,18 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 "prescreen_count", "live_candidate_count", "budget", "min_quote_volume",
                 "min_spread_bps", "max_spread_bps")},
             "observation": observation,
+            "max_depth_participation_ratio": args.max_depth_participation_ratio,
+            "order_notional": args.budget,
+            "derived_required_depth": args.budget / args.max_depth_participation_ratio,
+            "profile_required_depth_consistency": {
+                "relative_tolerance": 1e-9, "all_consistent": True, "per_symbol": {},
+            },
+            "run2_research_interpretation": {
+                "status": "DOCUMENTED_ONLY_NOT_EXECUTED_BY_CODE",
+                "max_inventory_per_pair_usdt": 30, "max_unwind_participation": 0.20,
+                "depth_band_bps": 50,
+                "limits": "Inventory assumption is not enforced; reconcile with Quote Engine / InventoryState before quoting or paper. The band does not bound slippage or expected unwind cost; depth is a liquidity sanity filter, not an edge filter.",
+            },
             "freshness": {key: observation[key] for key in (
                 "max_ticker_age_ms", "max_depth_age_ms", "max_flow_age_ms")},
             "sampling_counters": "per-symbol observation attempts; readiness/freshness skips may overlap; warm-up counted separately",
@@ -257,6 +273,16 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         diagnostics = report["observation_diagnostics"]
         profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, **observation)
         report["profiles"] = [asdict(profile) for profile in profiles]
+        consistency = report["configuration"]["profile_required_depth_consistency"]
+        consistency["per_symbol"] = {
+            profile.symbol: {
+                "observed_required_depth": profile.required_depth,
+                "matches": math.isclose(profile.required_depth, report["configuration"]["derived_required_depth"],
+                                        rel_tol=consistency["relative_tolerance"], abs_tol=0.0),
+            }
+            for profile in profiles
+        }
+        consistency["all_consistent"] = all(row["matches"] for row in consistency["per_symbol"].values())
         counts["profiles_produced"] = len(profiles)
         for symbol in live:
             row = diagnostics.setdefault(symbol, {})

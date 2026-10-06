@@ -4,6 +4,7 @@ import time
 import ccxt
 
 from market_data.market_files.market_state import MarketState, build_market_state
+from market_data.market_files.book_integrity import raw_book_consumable
 
 from market_data.market_files.mexc_client import (
     start_market_streams,
@@ -11,6 +12,7 @@ from market_data.market_files.mexc_client import (
     get_stream_failure,
     is_state_ready,
     is_state_fresh,
+    REQUIRED_READY_FIELDS,
 )
 
 from pair_selection.selector_files.pair_metrics_updated import (
@@ -334,6 +336,8 @@ async def observe_pair_profiles(
         # =========================
 
         warmed_symbols = set()
+        warmup_started = time.monotonic() if diagnostics is not None else None
+        now_ms = None
 
         for _ in range(max_warmup_attempts):
             await asyncio.sleep(
@@ -386,16 +390,26 @@ async def observe_pair_profiles(
         ]
 
         if diagnostics is not None:
+            warmup_duration = time.monotonic() - warmup_started
             for symbol in active_symbols:
                 diagnostics[symbol]["status"] = "OBSERVING"
             for symbol in skipped_symbols:
+                raw_state = streams[symbol]["raw_state"]
                 reason = get_stream_failure(streams[symbol])
                 diagnostics[symbol].update(
                     status="WARMUP_FAILED", warmup_status="FAILED",
                     warmup_failure_reason=reason or "not ready and fresh within warm-up attempts",
                     profile_construction_status="NOT_ATTEMPTED",
                     profile_construction_failure_reason="warm-up failed",
+                    book_consumable=raw_book_consumable(raw_state),
+                    missing_ready_fields=[field for field in REQUIRED_READY_FIELDS if raw_state.get(field) is None],
+                    warmup_duration_seconds=warmup_duration,
                 )
+                for channel, clock in (("ticker", "ticker_received_ms"), ("depth", "depth_received_ms"), ("flow", "flow_updated_ms")):
+                    received = raw_state.get(clock)
+                    diagnostics[symbol][f"{channel}_age_ms"] = (
+                        None if received is None or now_ms is None else now_ms - received
+                    )
 
         if not active_symbols:
             raise TimeoutError(

@@ -1,0 +1,90 @@
+SELECTION CRITERIA
+Written BEFORE viewing results.
+Run 1 = exploratory calibration / screening.
+
+A pair is a FINALIST only if ALL criteria below hold.
+Use ABSOLUTE observed metrics, not the relative selector score.
+
+1. SPREAD FLOOR
+   spread_p25_bps >= 5
+
+2. POST-FILL MOVE MEDIAN
+   Evaluate BOTH 1s and 5s horizons.
+
+   At each horizon:
+   weaker(BID median post-fill move, ASK median post-fill move)
+   >= -(spread_p50_bps / 4)
+
+3. NEGATIVE POST-FILL MOVE RATIO
+   Evaluate BOTH 1s and 5s horizons.
+
+   At each horizon:
+   worst(BID negative ratio, ASK negative ratio) <= 0.5
+
+4. SAMPLE SUFFICIENCY
+   At BOTH required horizons:
+   fewer than 10 valid post-fill / markout samples on either side
+   => NOT EVALUABLE
+   => never treat as PASS.
+
+5. RELATIVE SELECTOR SCORE
+   Relative score may order eligible/rankable pairs.
+   It is NOT an estimate of:
+   - expected P&L
+   - economic edge
+   - probability of profitability
+   - absolute pair quality
+
+6. VOLATILITY
+   max_volatility_to_spread_ratio is intentionally NON-BINDING as a hard gate
+   in Run 1.
+
+   IMPORTANT:
+   the volatility category STILL contributes to the relative selector score.
+   Therefore volatility has NOT been removed from ranking.
+
+7. SCREENING PRIORS
+   The 5 bps spread floor and all other thresholds in this file are
+   EXPLORATORY / UNVALIDATED research priors.
+
+   They were frozen before viewing Run 1 results.
+
+8. FEES
+   Do NOT treat any current maker/taker fee assumption as verified here.
+
+   Actual maker/taker fees must be verified for the relevant account and pair
+   before economic evaluation.
+
+DECISION RULE AFTER RUN 1:
+- Only pairs satisfying ALL finalist criteria can advance.
+- Rank #1 alone is NOT sufficient.
+- If evidence is insufficient, classification = NOT EVALUABLE.
+- Do not change these Run 1 criteria after seeing the results.
+RUN 2 ADDENDUM — EXPLORATORY / UNVALIDATED — INFORMED BY RUN 1
+Written BEFORE viewing Run 2 results.
+
+A. LIQUIDITY CONTRACT
+   max_inventory_per_pair: 30 USDT (research assumption, not enforced in code).
+   max_unwind_participation: 20%; depth band: existing 50 bps.
+   required depth: 150 USDT.
+   implementation-equivalent max_depth_participation_ratio: 0.06666666666666667.
+   This numerical adapter expresses inventory/unwind footprint, not quote share.
+   The band does not bound unwind slippage or expected cost, which may reach its
+   edge beyond the quoted spread. Reconcile the inventory assumption with actual
+   Quote Engine / InventoryState limits before quoting or paper.
+   Depth is a liquidity sanity filter, not an edge filter.
+
+B. NON-DEGENERACY
+   A pair is DEGENERATE and cannot be a finalist if profile.sigma_q95_bps <= 0
+   (read from the profiles section): the mid moved in fewer than 5% of 1 s
+   windows. This new finalist criterion follows Run 1's frozen-book result;
+   it is a judgment prior, not validated and not an executable selector gate.
+
+C. WARM-UP
+   WARMUP_FAILED means NOT OBSERVABLE: not rejected and not evaluated.
+   Record the per-field warm-up diagnostics.
+
+D. UNCHANGED CRITERIA
+   All other Run 1 manual criteria are unchanged; ALL must hold.
+   Fees remain unverified. Run 1 is not reinterpreted.
+   Do not change these Run 2 criteria after seeing results.
