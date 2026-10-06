@@ -1,0 +1,62 @@
+﻿SELECTION CRITERIA
+Written BEFORE viewing results.
+Run 1 = exploratory calibration / screening.
+
+A pair is a FINALIST only if ALL criteria below hold.
+Use ABSOLUTE observed metrics, not the relative selector score.
+
+1. SPREAD FLOOR
+   spread_p25_bps >= 5
+
+2. POST-FILL MOVE MEDIAN
+   Evaluate BOTH 1s and 5s horizons.
+
+   At each horizon:
+   weaker(BID median post-fill move, ASK median post-fill move)
+   >= -(spread_p50_bps / 4)
+
+3. NEGATIVE POST-FILL MOVE RATIO
+   Evaluate BOTH 1s and 5s horizons.
+
+   At each horizon:
+   worst(BID negative ratio, ASK negative ratio) <= 0.5
+
+4. SAMPLE SUFFICIENCY
+   At BOTH required horizons:
+   fewer than 10 valid post-fill / markout samples on either side
+   => NOT EVALUABLE
+   => never treat as PASS.
+
+5. RELATIVE SELECTOR SCORE
+   Relative score may order eligible/rankable pairs.
+   It is NOT an estimate of:
+   - expected P&L
+   - economic edge
+   - probability of profitability
+   - absolute pair quality
+
+6. VOLATILITY
+   max_volatility_to_spread_ratio is intentionally NON-BINDING as a hard gate
+   in Run 1.
+
+   IMPORTANT:
+   the volatility category STILL contributes to the relative selector score.
+   Therefore volatility has NOT been removed from ranking.
+
+7. SCREENING PRIORS
+   The 5 bps spread floor and all other thresholds in this file are
+   EXPLORATORY / UNVALIDATED research priors.
+
+   They were frozen before viewing Run 1 results.
+
+8. FEES
+   Do NOT treat any current maker/taker fee assumption as verified here.
+
+   Actual maker/taker fees must be verified for the relevant account and pair
+   before economic evaluation.
+
+DECISION RULE AFTER RUN 1:
+- Only pairs satisfying ALL finalist criteria can advance.
+- Rank #1 alone is NOT sufficient.
+- If evidence is insufficient, classification = NOT EVALUABLE.
+- Do not change these Run 1 criteria after seeing the results.

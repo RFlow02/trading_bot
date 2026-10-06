@@ -1,0 +1,5706 @@
+{
+  "format": "pair_selector_run1_exclusion_audit_v1",
+  "evidence": {
+    "pair_selection.json": {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\pair_selection_v1\\run1_utf8_20261006_083823\\pair_selection.json",
+      "sha256": "85b6029f62ca0bd29de44de5be8fcdf03679f7234e8da4e007238996e4164649"
+    },
+    "selector_config.json": {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\pair_selection_v1\\run1_utf8_20261006_083823\\selector_config.json",
+      "sha256": "33404eecbb6a734f4c4f74865f5e2fccab8aa89af25781be899dfb97f14f6305"
+    },
+    "selection_criteria.txt": {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\pair_selection_v1\\run1_utf8_20261006_083823\\selection_criteria.txt",
+      "sha256": "1fac69b57cba59ca65b57b2868449566cfdee2ec5d63202f26e0005bd0fa7772"
+    },
+    "exit_code.txt": {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\pair_selection_v1\\run1_utf8_20261006_083823\\exit_code.txt",
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    "terminal.log": {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\pair_selection_v1\\run1_utf8_20261006_083823\\terminal.log",
+      "sha256": "53952c123aea362cdd93a43fc6551e6927eab6cfc0b885682dcadbde38a8d920"
+    }
+  },
+  "provenance": {
+    "run_git_head": "768f9cc8d19cfc6510d934d295111833a8d69f02",
+    "source_hashes": {
+      "research/audit_pair_selection_run1.py": "f782d9658dbc0534d432f9dc5af6b1c62cdb1d11aadf055893a3faebf33ee684",
+      "research/run_pair_selection.py": "49fbbb3a1d514167c6a9be1b772a185a7187acafec72f8d35e0551ee73a898e0",
+      "market_data/market_files/market_observer.py": "94b359ac5a53ab311a3aed4d1405138fe318fc5ae7d4fb68e8d34ec1567f9839",
+      "market_data/market_files/mexc_client.py": "791a0832b6f0856a0a4d9f0073d2d34f0a20bc74ecbbb69fa6ca8e34597b4d99",
+      "pair_selection/selector_files/pair_selector.py": "7fb3aa0fbb3c5df0607e1305568b25e0d61ba6eec8cf339b37bdbacaceaff73a",
+      "pair_selection/selector_files/pair_metrics_updated.py": "561baca2b1cdbeed6a85a67775a914b87667ec7815497ded90651263c9d231cc"
+    },
+    "frozen_protocol_normalized_sha256": "4f67357bbd763873c3e351ab4dee3050f0a272647664854619b418a1d5f2bc1a",
+    "pre_result_freeze": "user-attested protocol; identical pre-completion copies independently checked in task audit; hashes alone do not attest creation time"
+  },
+  "verdict": {
+    "gate_application_correctness": "PASS",
+    "unintended_exclusion_found": false,
+    "hidden_inherited_assumptions_found": true,
+    "economic_assumptions": "NOT_FULLY_VALIDATED",
+    "evidence_preserved": true,
+    "interpretation": "mechanical exclusions checked under recorded contract; no rejected pair promoted"
+  },
+  "pipeline_counts": {
+    "total_markets": 3089,
+    "spot_usdt_markets": 1502,
+    "active_spot_usdt_markets": 1424,
+    "api_enabled_spot_usdt": 1424,
+    "limit_maker_supported": 1424,
+    "eligible_markets": 1424,
+    "budget_compatible_markets": 1424,
+    "prescreen_candidate_count": 37,
+    "live_observation_candidate_count": 5,
+    "profiles_produced": 4,
+    "selector_eligible_count": 0,
+    "selector_rankable_count": 0
+  },
+  "checks": [
+    {
+      "path": "evidence_presence.pair_selection.json",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "evidence_presence.selector_config.json",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "evidence_presence.selection_criteria.txt",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "evidence_presence.exit_code.txt",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "evidence_presence.terminal.log",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "exit_code",
+      "expected": "0",
+      "actual": "0",
+      "result": "MATCH"
+    },
+    {
+      "path": "metadata.format",
+      "expected": "pair_selector_live_runner_v1",
+      "actual": "pair_selector_live_runner_v1",
+      "result": "MATCH"
+    },
+    {
+      "path": "metadata.status",
+      "expected": "PARTIAL",
+      "actual": "PARTIAL",
+      "result": "MATCH"
+    },
+    {
+      "path": "selector_config.sha256",
+      "expected": "33404eecbb6a734f4c4f74865f5e2fccab8aa89af25781be899dfb97f14f6305",
+      "actual": "33404eecbb6a734f4c4f74865f5e2fccab8aa89af25781be899dfb97f14f6305",
+      "result": "MATCH"
+    },
+    {
+      "path": "selector_config.contents",
+      "expected": {
+        "min_window_duration": 600.0,
+        "min_coverage_ratio": 0.6,
+        "min_spread_mean_bps": 5.0,
+        "min_spread_persistence_ratio": 0.8,
+        "min_two_sided_depth_persistence": 0.8,
+        "max_volatility_to_spread_ratio": 1000000.0,
+        "markout_horizon_seconds": 1.0,
+        "min_markout_samples_per_side": 5
+      },
+      "actual": {
+        "min_window_duration": 600.0,
+        "min_coverage_ratio": 0.6,
+        "min_spread_mean_bps": 5.0,
+        "min_spread_persistence_ratio": 0.8,
+        "min_two_sided_depth_persistence": 0.8,
+        "max_volatility_to_spread_ratio": 1000000.0,
+        "markout_horizon_seconds": 1.0,
+        "min_markout_samples_per_side": 5
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "frozen_criteria.normalized_text_sha256",
+      "expected": "4f67357bbd763873c3e351ab4dee3050f0a272647664854619b418a1d5f2bc1a",
+      "actual": "4f67357bbd763873c3e351ab4dee3050f0a272647664854619b418a1d5f2bc1a",
+      "result": "MATCH"
+    },
+    {
+      "path": "result_symbol_set",
+      "expected": [
+        "AIN/USDT",
+        "FOXSY/USDT",
+        "RUNE/USDT",
+        "ZANO/USDT"
+      ],
+      "actual": [
+        "AIN/USDT",
+        "FOXSY/USDT",
+        "RUNE/USDT",
+        "ZANO/USDT"
+      ],
+      "result": "MATCH"
+    },
+    {
+      "path": "selector_results.full_reconstruction",
+      "expected": [
+        {
+          "symbol": "AIN/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.4
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 40.37248414261999,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 35.37248414261999
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.19999999999999996
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.7177127160543157,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.0822872839456843
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.1573987371897865,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 999999.8426012628
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "FAIL",
+              "observed": 4,
+              "threshold": 5,
+              "rule": "min",
+              "margin": -1
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 29.62446632395286,
+            "spread_p50_bps": 41.350792556858046,
+            "spread_p75_bps": 51.71522151353243,
+            "spread_p90_bps": 55.48812207386871,
+            "bid_depth_p25": 986.5097150999999,
+            "bid_depth_p50": 2999.8891666,
+            "ask_depth_p25": 915.7779598000001,
+            "ask_depth_p50": 1284.3351198,
+            "two_sided_replenishment_ratio": 0.9549908166609976,
+            "volatility_to_spread_ratio": 0.1573987371897865,
+            "post_fill_move_weaker_median_bps": 0.0,
+            "post_fill_move_worst_negative_ratio": 0.475
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        },
+        {
+          "symbol": "FOXSY/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.4
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 20.65244463809073,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 15.652444638090731
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 0.9866799667056912,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.1866799667056912
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.8
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.575948813119126,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 999999.4240511869
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "PASS",
+              "observed": 328,
+              "threshold": 5,
+              "rule": "min",
+              "margin": 323
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 14.844136566055617,
+            "spread_p50_bps": 19.465925781733397,
+            "spread_p75_bps": 25.44529262086576,
+            "spread_p90_bps": 31.481579738595425,
+            "bid_depth_p25": 287.08360125700005,
+            "bid_depth_p50": 437.313765338,
+            "ask_depth_p25": 40.167119232999994,
+            "ask_depth_p50": 684.2490339320001,
+            "two_sided_replenishment_ratio": 0.9906696020993929,
+            "volatility_to_spread_ratio": 0.575948813119126,
+            "post_fill_move_weaker_median_bps": -1.2376018815404974,
+            "post_fill_move_worst_negative_ratio": 0.6036585365853658
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        },
+        {
+          "symbol": "RUNE/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 0.868197608780849,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.268197608780849
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 23.449426152318303,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 18.449426152318303
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.19999999999999996
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.02749305444578037,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.7725069455542197
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.062347588232013564,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 999999.9376524118
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "FAIL",
+              "observed": 2,
+              "threshold": 5,
+              "rule": "min",
+              "margin": -3
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 20.857776039630373,
+            "spread_p50_bps": 23.458881793301497,
+            "spread_p75_bps": 26.05184316790415,
+            "spread_p90_bps": 27.36334614632863,
+            "bid_depth_p25": 530.978627,
+            "bid_depth_p50": 618.7044209999999,
+            "ask_depth_p25": 1245.716002,
+            "ask_depth_p50": 1417.8432329999998,
+            "two_sided_replenishment_ratio": 0.9681856002778367,
+            "volatility_to_spread_ratio": 0.062347588232013564,
+            "post_fill_move_weaker_median_bps": -1.3029315960910617,
+            "post_fill_move_worst_negative_ratio": 1.0
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        },
+        {
+          "symbol": "ZANO/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.4
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 28.416579470619027,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 23.416579470619027
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.19999999999999996
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.8
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.0,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 1000000.0
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "PASS",
+              "observed": 23,
+              "threshold": 5,
+              "rule": "min",
+              "margin": 18
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 26.37528259231393,
+            "spread_p50_bps": 30.14885999623142,
+            "spread_p75_bps": 30.14885999623142,
+            "spread_p90_bps": 30.14885999623142,
+            "bid_depth_p25": 239.21316000000002,
+            "bid_depth_p50": 247.0707,
+            "ask_depth_p25": 429.38327000000004,
+            "ask_depth_p50": 429.39419,
+            "two_sided_replenishment_ratio": 0.9896926458825612,
+            "volatility_to_spread_ratio": 0.0,
+            "post_fill_move_weaker_median_bps": 0.0,
+            "post_fill_move_worst_negative_ratio": 0.043478260869565216
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        }
+      ],
+      "actual": [
+        {
+          "symbol": "AIN/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.4
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 40.37248414261999,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 35.37248414261999
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.19999999999999996
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.7177127160543157,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.0822872839456843
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.1573987371897865,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 999999.8426012628
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "FAIL",
+              "observed": 4,
+              "threshold": 5,
+              "rule": "min",
+              "margin": -1
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 29.62446632395286,
+            "spread_p50_bps": 41.350792556858046,
+            "spread_p75_bps": 51.71522151353243,
+            "spread_p90_bps": 55.48812207386871,
+            "bid_depth_p25": 986.5097150999999,
+            "bid_depth_p50": 2999.8891666,
+            "ask_depth_p25": 915.7779598000001,
+            "ask_depth_p50": 1284.3351198,
+            "two_sided_replenishment_ratio": 0.9549908166609976,
+            "volatility_to_spread_ratio": 0.1573987371897865,
+            "post_fill_move_weaker_median_bps": 0.0,
+            "post_fill_move_worst_negative_ratio": 0.475
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        },
+        {
+          "symbol": "FOXSY/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.4
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 20.65244463809073,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 15.652444638090731
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 0.9866799667056912,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.1866799667056912
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.8
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.575948813119126,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 999999.4240511869
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "PASS",
+              "observed": 328,
+              "threshold": 5,
+              "rule": "min",
+              "margin": 323
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 14.844136566055617,
+            "spread_p50_bps": 19.465925781733397,
+            "spread_p75_bps": 25.44529262086576,
+            "spread_p90_bps": 31.481579738595425,
+            "bid_depth_p25": 287.08360125700005,
+            "bid_depth_p50": 437.313765338,
+            "ask_depth_p25": 40.167119232999994,
+            "ask_depth_p50": 684.2490339320001,
+            "two_sided_replenishment_ratio": 0.9906696020993929,
+            "volatility_to_spread_ratio": 0.575948813119126,
+            "post_fill_move_weaker_median_bps": -1.2376018815404974,
+            "post_fill_move_worst_negative_ratio": 0.6036585365853658
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        },
+        {
+          "symbol": "RUNE/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 0.868197608780849,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.268197608780849
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 23.449426152318303,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 18.449426152318303
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.19999999999999996
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.02749305444578037,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.7725069455542197
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.062347588232013564,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 999999.9376524118
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "FAIL",
+              "observed": 2,
+              "threshold": 5,
+              "rule": "min",
+              "margin": -3
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 20.857776039630373,
+            "spread_p50_bps": 23.458881793301497,
+            "spread_p75_bps": 26.05184316790415,
+            "spread_p90_bps": 27.36334614632863,
+            "bid_depth_p25": 530.978627,
+            "bid_depth_p50": 618.7044209999999,
+            "ask_depth_p25": 1245.716002,
+            "ask_depth_p50": 1417.8432329999998,
+            "two_sided_replenishment_ratio": 0.9681856002778367,
+            "volatility_to_spread_ratio": 0.062347588232013564,
+            "post_fill_move_weaker_median_bps": -1.3029315960910617,
+            "post_fill_move_worst_negative_ratio": 1.0
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        },
+        {
+          "symbol": "ZANO/USDT",
+          "window_start": 1791268810.541,
+          "window_end": 1791269721.875,
+          "eligible": false,
+          "rankable": false,
+          "missing_ranking_features": [],
+          "gate_results": {
+            "window_duration": {
+              "name": "window_duration",
+              "status": "PASS",
+              "observed": 911.3340001106262,
+              "threshold": 600.0,
+              "rule": "min",
+              "margin": 311.3340001106262
+            },
+            "coverage_ratio": {
+              "name": "coverage_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.6,
+              "rule": "min",
+              "margin": 0.4
+            },
+            "spread_mean_bps": {
+              "name": "spread_mean_bps",
+              "status": "PASS",
+              "observed": 28.416579470619027,
+              "threshold": 5.0,
+              "rule": "min",
+              "margin": 23.416579470619027
+            },
+            "spread_persistence_ratio": {
+              "name": "spread_persistence_ratio",
+              "status": "PASS",
+              "observed": 1.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": 0.19999999999999996
+            },
+            "two_sided_depth_persistence": {
+              "name": "two_sided_depth_persistence",
+              "status": "FAIL",
+              "observed": 0.0,
+              "threshold": 0.8,
+              "rule": "min",
+              "margin": -0.8
+            },
+            "volatility_to_spread_ratio": {
+              "name": "volatility_to_spread_ratio",
+              "status": "PASS",
+              "observed": 0.0,
+              "threshold": 1000000.0,
+              "rule": "max",
+              "margin": 1000000.0
+            },
+            "post_fill_move_sample_count": {
+              "name": "post_fill_move_sample_count",
+              "status": "PASS",
+              "observed": 23,
+              "threshold": 5,
+              "rule": "min",
+              "margin": 18
+            }
+          },
+          "ranking_features": {
+            "spread_p25_bps": 26.37528259231393,
+            "spread_p50_bps": 30.14885999623142,
+            "spread_p75_bps": 30.14885999623142,
+            "spread_p90_bps": 30.14885999623142,
+            "bid_depth_p25": 239.21316000000002,
+            "bid_depth_p50": 247.0707,
+            "ask_depth_p25": 429.38327000000004,
+            "ask_depth_p50": 429.39419,
+            "two_sided_replenishment_ratio": 0.9896926458825612,
+            "volatility_to_spread_ratio": 0.0,
+            "post_fill_move_weaker_median_bps": 0.0,
+            "post_fill_move_worst_negative_ratio": 0.043478260869565216
+          },
+          "category_scores": {},
+          "score": null,
+          "rank": null
+        }
+      ],
+      "result": "MATCH"
+    },
+    {
+      "path": "partial_profile_count",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "diagnostic_symbol_set",
+      "expected": [
+        "AIN/USDT",
+        "FOXSY/USDT",
+        "RUNE/USDT",
+        "UPC/USDT",
+        "ZANO/USDT"
+      ],
+      "actual": [
+        "AIN/USDT",
+        "FOXSY/USDT",
+        "RUNE/USDT",
+        "UPC/USDT",
+        "ZANO/USDT"
+      ],
+      "result": "MATCH"
+    },
+    {
+      "path": "profile_symbols_are_live",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.order",
+      "expected": [
+        "AIN/USDT",
+        "ZANO/USDT",
+        "RUNE/USDT",
+        "FOXSY/USDT",
+        "UPC/USDT",
+        "BTW/USDT",
+        "LYN/USDT",
+        "CT/USDT",
+        "MBG/USDT",
+        "RLC/USDT",
+        "BONK/USDT",
+        "ORCA/USDT",
+        "US/USDT",
+        "NES/USDT",
+        "NIGHT/USDT",
+        "GTC/USDT",
+        "STONK/USDT",
+        "CRV/USDT",
+        "ZRO/USDT",
+        "MOVR/USDT",
+        "ADI/USDT",
+        "XMR/USDT",
+        "LTC/USDT",
+        "PEPE/USDT",
+        "ARB/USDT",
+        "SHIB/USDT",
+        "FIL/USDT",
+        "LIT/USDT",
+        "GRAM/USDT",
+        "APE/USDT",
+        "SHX/USDT",
+        "KAITO/USDT",
+        "KAS/USDT",
+        "SPCXON/USDT",
+        "ATOM/USDT",
+        "TAO/USDT",
+        "BRL/USDT"
+      ],
+      "actual": [
+        "AIN/USDT",
+        "ZANO/USDT",
+        "RUNE/USDT",
+        "FOXSY/USDT",
+        "UPC/USDT",
+        "BTW/USDT",
+        "LYN/USDT",
+        "CT/USDT",
+        "MBG/USDT",
+        "RLC/USDT",
+        "BONK/USDT",
+        "ORCA/USDT",
+        "US/USDT",
+        "NES/USDT",
+        "NIGHT/USDT",
+        "GTC/USDT",
+        "STONK/USDT",
+        "CRV/USDT",
+        "ZRO/USDT",
+        "MOVR/USDT",
+        "ADI/USDT",
+        "XMR/USDT",
+        "LTC/USDT",
+        "PEPE/USDT",
+        "ARB/USDT",
+        "SHIB/USDT",
+        "FIL/USDT",
+        "LIT/USDT",
+        "GRAM/USDT",
+        "APE/USDT",
+        "SHX/USDT",
+        "KAITO/USDT",
+        "KAS/USDT",
+        "SPCXON/USDT",
+        "ATOM/USDT",
+        "TAO/USDT",
+        "BRL/USDT"
+      ],
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.live_cutoff",
+      "expected": [
+        "AIN/USDT",
+        "ZANO/USDT",
+        "RUNE/USDT",
+        "FOXSY/USDT",
+        "UPC/USDT"
+      ],
+      "actual": [
+        "AIN/USDT",
+        "ZANO/USDT",
+        "RUNE/USDT",
+        "FOXSY/USDT",
+        "UPC/USDT"
+      ],
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.AIN/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.AIN/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.AIN/USDT.rank",
+      "expected": 1,
+      "actual": 1,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.AIN/USDT.selected",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.AIN/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZANO/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZANO/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZANO/USDT.rank",
+      "expected": 2,
+      "actual": 2,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZANO/USDT.selected",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZANO/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RUNE/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RUNE/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RUNE/USDT.rank",
+      "expected": 3,
+      "actual": 3,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RUNE/USDT.selected",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RUNE/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FOXSY/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FOXSY/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FOXSY/USDT.rank",
+      "expected": 4,
+      "actual": 4,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FOXSY/USDT.selected",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FOXSY/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.UPC/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.UPC/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.UPC/USDT.rank",
+      "expected": 5,
+      "actual": 5,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.UPC/USDT.selected",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.UPC/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.rank",
+      "expected": 6,
+      "actual": 6,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BTW/USDT.cutoff_reason",
+      "expected": "live_candidate_count cutoff",
+      "actual": "live_candidate_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.rank",
+      "expected": 7,
+      "actual": 7,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LYN/USDT.cutoff_reason",
+      "expected": "live_candidate_count cutoff",
+      "actual": "live_candidate_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.rank",
+      "expected": 8,
+      "actual": 8,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CT/USDT.cutoff_reason",
+      "expected": "live_candidate_count cutoff",
+      "actual": "live_candidate_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.rank",
+      "expected": 9,
+      "actual": 9,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MBG/USDT.cutoff_reason",
+      "expected": "live_candidate_count cutoff",
+      "actual": "live_candidate_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.rank",
+      "expected": 10,
+      "actual": 10,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.pool",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.RLC/USDT.cutoff_reason",
+      "expected": "live_candidate_count cutoff",
+      "actual": "live_candidate_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.rank",
+      "expected": 11,
+      "actual": 11,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BONK/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.rank",
+      "expected": 12,
+      "actual": 12,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ORCA/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.rank",
+      "expected": 13,
+      "actual": 13,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.US/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.rank",
+      "expected": 14,
+      "actual": 14,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NES/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.rank",
+      "expected": 15,
+      "actual": 15,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.NIGHT/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.rank",
+      "expected": 16,
+      "actual": 16,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GTC/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.rank",
+      "expected": 17,
+      "actual": 17,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.STONK/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.rank",
+      "expected": 18,
+      "actual": 18,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.CRV/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.rank",
+      "expected": 19,
+      "actual": 19,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ZRO/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.rank",
+      "expected": 20,
+      "actual": 20,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.MOVR/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.rank",
+      "expected": 21,
+      "actual": 21,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ADI/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.rank",
+      "expected": 22,
+      "actual": 22,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.XMR/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.rank",
+      "expected": 23,
+      "actual": 23,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LTC/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.rank",
+      "expected": 24,
+      "actual": 24,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.PEPE/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.rank",
+      "expected": 25,
+      "actual": 25,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ARB/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.rank",
+      "expected": 26,
+      "actual": 26,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHIB/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.rank",
+      "expected": 27,
+      "actual": 27,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.FIL/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.rank",
+      "expected": 28,
+      "actual": 28,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.LIT/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.rank",
+      "expected": 29,
+      "actual": 29,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.GRAM/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.rank",
+      "expected": 30,
+      "actual": 30,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.APE/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.rank",
+      "expected": 31,
+      "actual": 31,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SHX/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.rank",
+      "expected": 32,
+      "actual": 32,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAITO/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.rank",
+      "expected": 33,
+      "actual": 33,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.KAS/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.rank",
+      "expected": 34,
+      "actual": 34,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.SPCXON/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.rank",
+      "expected": 35,
+      "actual": 35,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.ATOM/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.rank",
+      "expected": 36,
+      "actual": 36,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.TAO/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.spread_range",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.volume_floor",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.rank",
+      "expected": 37,
+      "actual": 37,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.selected",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.pool",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.visible_cutoff",
+      "expected": "PRESCREENED_NOT_OBSERVED",
+      "actual": "PRESCREENED_NOT_OBSERVED",
+      "result": "MATCH"
+    },
+    {
+      "path": "prescreen.BRL/USDT.cutoff_reason",
+      "expected": "prescreen_count cutoff",
+      "actual": "prescreen_count cutoff",
+      "result": "MATCH"
+    },
+    {
+      "path": "pipeline_counts.prescreen_candidate_count",
+      "expected": 37,
+      "actual": 37,
+      "result": "MATCH"
+    },
+    {
+      "path": "pipeline_counts.live_observation_candidate_count",
+      "expected": 5,
+      "actual": 5,
+      "result": "MATCH"
+    },
+    {
+      "path": "pipeline_counts.profiles_produced",
+      "expected": 4,
+      "actual": 4,
+      "result": "MATCH"
+    },
+    {
+      "path": "pipeline_counts.selector_eligible_count",
+      "expected": 0,
+      "actual": 0,
+      "result": "MATCH"
+    },
+    {
+      "path": "pipeline_counts.selector_rankable_count",
+      "expected": 0,
+      "actual": 0,
+      "result": "MATCH"
+    },
+    {
+      "path": "derived_attempts",
+      "expected": 1800,
+      "actual": 1800,
+      "result": "MATCH"
+    },
+    {
+      "path": "observation.attempts",
+      "expected": 1800,
+      "actual": 1800,
+      "result": "MATCH"
+    },
+    {
+      "path": "budget_to_observer_notional",
+      "expected": 10.0,
+      "actual": 10.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.window_duration",
+      "expected": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "actual": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.coverage_ratio",
+      "expected": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.4
+      },
+      "actual": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.4
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.spread_mean_bps",
+      "expected": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 40.37248414261999,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 35.37248414261999
+      },
+      "actual": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 40.37248414261999,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 35.37248414261999
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.spread_persistence_ratio",
+      "expected": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.19999999999999996
+      },
+      "actual": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.19999999999999996
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.two_sided_depth_persistence",
+      "expected": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.7177127160543157,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.0822872839456843
+      },
+      "actual": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.7177127160543157,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.0822872839456843
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.volatility_to_spread_ratio",
+      "expected": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.1573987371897865,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 999999.8426012628
+      },
+      "actual": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.1573987371897865,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 999999.8426012628
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.gate.post_fill_move_sample_count",
+      "expected": {
+        "name": "post_fill_move_sample_count",
+        "status": "FAIL",
+        "observed": 4,
+        "threshold": 5,
+        "rule": "min",
+        "margin": -1
+      },
+      "actual": {
+        "name": "post_fill_move_sample_count",
+        "status": "FAIL",
+        "observed": 4,
+        "threshold": 5,
+        "rule": "min",
+        "margin": -1
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.required_depth",
+      "expected": 1000.0,
+      "actual": 1000.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.order_notional",
+      "expected": 10.0,
+      "actual": 10.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.participation_ratio",
+      "expected": 0.01,
+      "actual": 0.01,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.weaker_depth",
+      "expected": 0.7177127160543157,
+      "actual": 0.7177127160543157,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.window_duration",
+      "expected": 911.3340001106262,
+      "actual": 911.3340001106262,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.coverage_ratio",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.volatility_ratio",
+      "expected": 0.1573987371897865,
+      "actual": 0.1573987371897865,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.spread_persistence_threshold",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.post_fill_min_count",
+      "expected": 4,
+      "actual": 4,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.counter_bounds",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.sample_count",
+      "expected": 1800,
+      "actual": 1800,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.diagnostic_coverage",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "AIN/USDT.lifecycle",
+      "expected": "SELECTOR_REJECTED",
+      "actual": "SELECTOR_REJECTED",
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.window_duration",
+      "expected": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "actual": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.coverage_ratio",
+      "expected": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.4
+      },
+      "actual": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.4
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.spread_mean_bps",
+      "expected": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 28.416579470619027,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 23.416579470619027
+      },
+      "actual": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 28.416579470619027,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 23.416579470619027
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.spread_persistence_ratio",
+      "expected": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.19999999999999996
+      },
+      "actual": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.19999999999999996
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.two_sided_depth_persistence",
+      "expected": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.8
+      },
+      "actual": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.8
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.volatility_to_spread_ratio",
+      "expected": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.0,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 1000000.0
+      },
+      "actual": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.0,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 1000000.0
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.gate.post_fill_move_sample_count",
+      "expected": {
+        "name": "post_fill_move_sample_count",
+        "status": "PASS",
+        "observed": 23,
+        "threshold": 5,
+        "rule": "min",
+        "margin": 18
+      },
+      "actual": {
+        "name": "post_fill_move_sample_count",
+        "status": "PASS",
+        "observed": 23,
+        "threshold": 5,
+        "rule": "min",
+        "margin": 18
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.required_depth",
+      "expected": 1000.0,
+      "actual": 1000.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.order_notional",
+      "expected": 10.0,
+      "actual": 10.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.participation_ratio",
+      "expected": 0.01,
+      "actual": 0.01,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.weaker_depth",
+      "expected": 0.0,
+      "actual": 0.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.window_duration",
+      "expected": 911.3340001106262,
+      "actual": 911.3340001106262,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.coverage_ratio",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.volatility_ratio",
+      "expected": 0.0,
+      "actual": 0.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.spread_persistence_threshold",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.post_fill_min_count",
+      "expected": 23,
+      "actual": 23,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.counter_bounds",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.sample_count",
+      "expected": 1800,
+      "actual": 1800,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.diagnostic_coverage",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "ZANO/USDT.lifecycle",
+      "expected": "SELECTOR_REJECTED",
+      "actual": "SELECTOR_REJECTED",
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.window_duration",
+      "expected": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "actual": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.coverage_ratio",
+      "expected": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 0.868197608780849,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.268197608780849
+      },
+      "actual": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 0.868197608780849,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.268197608780849
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.spread_mean_bps",
+      "expected": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 23.449426152318303,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 18.449426152318303
+      },
+      "actual": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 23.449426152318303,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 18.449426152318303
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.spread_persistence_ratio",
+      "expected": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.19999999999999996
+      },
+      "actual": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.19999999999999996
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.two_sided_depth_persistence",
+      "expected": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.02749305444578037,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.7725069455542197
+      },
+      "actual": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.02749305444578037,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.7725069455542197
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.volatility_to_spread_ratio",
+      "expected": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.062347588232013564,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 999999.9376524118
+      },
+      "actual": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.062347588232013564,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 999999.9376524118
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.gate.post_fill_move_sample_count",
+      "expected": {
+        "name": "post_fill_move_sample_count",
+        "status": "FAIL",
+        "observed": 2,
+        "threshold": 5,
+        "rule": "min",
+        "margin": -3
+      },
+      "actual": {
+        "name": "post_fill_move_sample_count",
+        "status": "FAIL",
+        "observed": 2,
+        "threshold": 5,
+        "rule": "min",
+        "margin": -3
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.required_depth",
+      "expected": 1000.0,
+      "actual": 1000.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.order_notional",
+      "expected": 10.0,
+      "actual": 10.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.participation_ratio",
+      "expected": 0.01,
+      "actual": 0.01,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.weaker_depth",
+      "expected": 0.02749305444578037,
+      "actual": 0.02749305444578037,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.window_duration",
+      "expected": 911.3340001106262,
+      "actual": 911.3340001106262,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.coverage_ratio",
+      "expected": 0.868197608780849,
+      "actual": 0.868197608780849,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.volatility_ratio",
+      "expected": 0.062347588232013564,
+      "actual": 0.062347588232013564,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.spread_persistence_threshold",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.post_fill_min_count",
+      "expected": 2,
+      "actual": 2,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.counter_bounds",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.sample_count",
+      "expected": 1608,
+      "actual": 1608,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.diagnostic_coverage",
+      "expected": 0.868197608780849,
+      "actual": 0.868197608780849,
+      "result": "MATCH"
+    },
+    {
+      "path": "RUNE/USDT.lifecycle",
+      "expected": "SELECTOR_REJECTED",
+      "actual": "SELECTOR_REJECTED",
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.window_duration",
+      "expected": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "actual": {
+        "name": "window_duration",
+        "status": "PASS",
+        "observed": 911.3340001106262,
+        "threshold": 600.0,
+        "rule": "min",
+        "margin": 311.3340001106262
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.coverage_ratio",
+      "expected": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.4
+      },
+      "actual": {
+        "name": "coverage_ratio",
+        "status": "PASS",
+        "observed": 1.0,
+        "threshold": 0.6,
+        "rule": "min",
+        "margin": 0.4
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.spread_mean_bps",
+      "expected": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 20.65244463809073,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 15.652444638090731
+      },
+      "actual": {
+        "name": "spread_mean_bps",
+        "status": "PASS",
+        "observed": 20.65244463809073,
+        "threshold": 5.0,
+        "rule": "min",
+        "margin": 15.652444638090731
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.spread_persistence_ratio",
+      "expected": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 0.9866799667056912,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.1866799667056912
+      },
+      "actual": {
+        "name": "spread_persistence_ratio",
+        "status": "PASS",
+        "observed": 0.9866799667056912,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": 0.1866799667056912
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.two_sided_depth_persistence",
+      "expected": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.8
+      },
+      "actual": {
+        "name": "two_sided_depth_persistence",
+        "status": "FAIL",
+        "observed": 0.0,
+        "threshold": 0.8,
+        "rule": "min",
+        "margin": -0.8
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.volatility_to_spread_ratio",
+      "expected": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.575948813119126,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 999999.4240511869
+      },
+      "actual": {
+        "name": "volatility_to_spread_ratio",
+        "status": "PASS",
+        "observed": 0.575948813119126,
+        "threshold": 1000000.0,
+        "rule": "max",
+        "margin": 999999.4240511869
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.gate.post_fill_move_sample_count",
+      "expected": {
+        "name": "post_fill_move_sample_count",
+        "status": "PASS",
+        "observed": 328,
+        "threshold": 5,
+        "rule": "min",
+        "margin": 323
+      },
+      "actual": {
+        "name": "post_fill_move_sample_count",
+        "status": "PASS",
+        "observed": 328,
+        "threshold": 5,
+        "rule": "min",
+        "margin": 323
+      },
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.required_depth",
+      "expected": 1000.0,
+      "actual": 1000.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.order_notional",
+      "expected": 10.0,
+      "actual": 10.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.participation_ratio",
+      "expected": 0.01,
+      "actual": 0.01,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.weaker_depth",
+      "expected": 0.0,
+      "actual": 0.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.window_duration",
+      "expected": 911.3340001106262,
+      "actual": 911.3340001106262,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.coverage_ratio",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.volatility_ratio",
+      "expected": 0.575948813119126,
+      "actual": 0.575948813119126,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.spread_persistence_threshold",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.post_fill_min_count",
+      "expected": 328,
+      "actual": 328,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.counter_bounds",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.sample_count",
+      "expected": 1800,
+      "actual": 1800,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.diagnostic_coverage",
+      "expected": 1.0,
+      "actual": 1.0,
+      "result": "MATCH"
+    },
+    {
+      "path": "FOXSY/USDT.lifecycle",
+      "expected": "SELECTOR_REJECTED",
+      "actual": "SELECTOR_REJECTED",
+      "result": "MATCH"
+    },
+    {
+      "path": "UPC/USDT.no_fabricated_result",
+      "expected": false,
+      "actual": false,
+      "result": "MATCH"
+    },
+    {
+      "path": "evidence_bytes_unchanged",
+      "expected": true,
+      "actual": true,
+      "result": "MATCH"
+    }
+  ],
+  "mismatches": [],
+  "symbols": [
+    {
+      "symbol": "AIN/USDT",
+      "classification": "SELECTOR_REJECTED",
+      "gates": [
+        {
+          "gate": "window_duration",
+          "observed": 911.3340001106262,
+          "threshold": 600.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "actual_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "coverage_ratio",
+          "observed": 1.0,
+          "threshold": 0.6,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.4
+          },
+          "actual_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.4
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_mean_bps",
+          "observed": 40.37248414261999,
+          "threshold": 5.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 40.37248414261999,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 35.37248414261999
+          },
+          "actual_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 40.37248414261999,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 35.37248414261999
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_persistence_ratio",
+          "observed": 1.0,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.19999999999999996
+          },
+          "actual_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.19999999999999996
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "two_sided_depth_persistence",
+          "observed": 0.7177127160543157,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "FAIL",
+          "actual_status": "FAIL",
+          "expected_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.7177127160543157,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.0822872839456843
+          },
+          "actual_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.7177127160543157,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.0822872839456843
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "volatility_to_spread_ratio",
+          "observed": 0.1573987371897865,
+          "threshold": 1000000.0,
+          "rule": "max",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.1573987371897865,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 999999.8426012628
+          },
+          "actual_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.1573987371897865,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 999999.8426012628
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "post_fill_move_sample_count",
+          "observed": 4,
+          "threshold": 5,
+          "rule": "min",
+          "expected_status": "FAIL",
+          "actual_status": "FAIL",
+          "expected_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "FAIL",
+            "observed": 4,
+            "threshold": 5,
+            "rule": "min",
+            "margin": -1
+          },
+          "actual_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "FAIL",
+            "observed": 4,
+            "threshold": 5,
+            "rule": "min",
+            "margin": -1
+          },
+          "result": "MATCH"
+        }
+      ],
+      "depth": {
+        "order_notional": 10.0,
+        "max_depth_participation_ratio": 0.01,
+        "required_depth": 1000.0,
+        "bid_depth_p25": 986.5097150999999,
+        "bid_depth_p50": 2999.8891666,
+        "ask_depth_p25": 915.7779598000001,
+        "ask_depth_p50": 1284.3351198,
+        "bid_depth_persistence_ratio": 0.7486442945673566,
+        "ask_depth_persistence_ratio": 0.7177127160543157,
+        "two_sided_depth_persistence": 0.7177127160543157
+      },
+      "depth_derivation": {
+        "formula": "order_notional / max_depth_participation_ratio",
+        "expected_required_depth": 1000.0,
+        "required_depth_match": "MATCH",
+        "weaker_side_expected": 0.7177127160543157,
+        "weaker_side_match": "MATCH",
+        "gate_threshold": 0.8
+      },
+      "post_fill_count": {
+        "horizon_seconds": 1.0,
+        "bid_count": 40,
+        "ask_count": 4,
+        "min_count": 4,
+        "configured_minimum": 5
+      },
+      "observation": {
+        "status": "SELECTOR_REJECTED",
+        "sample_attempts": 1800,
+        "recorded_samples": 1800,
+        "skipped_not_ready": 0,
+        "skipped_not_fresh": 0,
+        "skipped_record_rejected": 0,
+        "coverage_ratio": 1.0,
+        "warmup_attempts": 15,
+        "warmup_status": "READY",
+        "warmup_failure_reason": null,
+        "runtime_stream_failure_reason": null,
+        "profile_construction_status": "BUILT",
+        "profile_construction_failure_reason": null,
+        "warmup_last_ready": true,
+        "warmup_last_fresh": true,
+        "profile_returned": true,
+        "sample_count_fraction": 1.0,
+        "freshness_interpretation": "not-fresh skips can reflect quiet ticker/book silence; per-channel ages were not saved"
+      },
+      "manual_protocol": {
+        "classification": "NOT_EVALUABLE",
+        "checks": [
+          {
+            "name": "spread_p25_floor",
+            "observed": 29.62446632395286,
+            "threshold": 5.0,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "post_fill_median_1s",
+            "observed": 0.0,
+            "threshold": -10.337698139214512,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_1s",
+            "observed": 0.475,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "PASS"
+          },
+          {
+            "name": "sample_sufficiency_1s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 40,
+                "ASK": 4
+              },
+              "markout_profile": {
+                "BID": 40,
+                "ASK": 4
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "NOT_EVALUABLE"
+          },
+          {
+            "name": "post_fill_median_5s",
+            "observed": -44.80441151128663,
+            "threshold": -10.337698139214512,
+            "rule": "min",
+            "status": "FAIL"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 0.8,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_5s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 46,
+                "ASK": 10
+              },
+              "markout_profile": {
+                "BID": 46,
+                "ASK": 10
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "PASS"
+          }
+        ],
+        "horizons": [
+          {
+            "horizon_seconds": 1.0,
+            "bid_post_fill": {
+              "count": 40,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.475
+            },
+            "ask_post_fill": {
+              "count": 4,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.25
+            },
+            "weaker_median_bps": 0.0,
+            "median_floor_bps": -10.337698139214512,
+            "worst_negative_ratio": 0.475,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 40,
+                "ASK": 4
+              },
+              "markout_profile": {
+                "BID": 40,
+                "ASK": 4
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_1s",
+                "observed": 0.0,
+                "threshold": -10.337698139214512,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_1s",
+                "observed": 0.475,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "PASS"
+              },
+              {
+                "name": "sample_sufficiency_1s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 40,
+                    "ASK": 4
+                  },
+                  "markout_profile": {
+                    "BID": 40,
+                    "ASK": 4
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "NOT_EVALUABLE"
+              }
+            ]
+          },
+          {
+            "horizon_seconds": 5.0,
+            "bid_post_fill": {
+              "count": 46,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.45652173913043476
+            },
+            "ask_post_fill": {
+              "count": 10,
+              "median_markout_bps": -44.80441151128663,
+              "negative_ratio": 0.8
+            },
+            "weaker_median_bps": -44.80441151128663,
+            "median_floor_bps": -10.337698139214512,
+            "worst_negative_ratio": 0.8,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 46,
+                "ASK": 10
+              },
+              "markout_profile": {
+                "BID": 46,
+                "ASK": 10
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_5s",
+                "observed": -44.80441151128663,
+                "threshold": -10.337698139214512,
+                "rule": "min",
+                "status": "FAIL"
+              },
+              {
+                "name": "negative_ratio_5s",
+                "observed": 0.8,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "FAIL"
+              },
+              {
+                "name": "sample_sufficiency_5s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 46,
+                    "ASK": 10
+                  },
+                  "markout_profile": {
+                    "BID": 46,
+                    "ASK": 10
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "reasons": [
+          {
+            "name": "sample_sufficiency_1s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 40,
+                "ASK": 4
+              },
+              "markout_profile": {
+                "BID": 40,
+                "ASK": 4
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "NOT_EVALUABLE"
+          },
+          {
+            "name": "post_fill_median_5s",
+            "observed": -44.80441151128663,
+            "threshold": -10.337698139214512,
+            "rule": "min",
+            "status": "FAIL"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 0.8,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          }
+        ],
+        "interpretation": "manual protocol only; never promotes a selector-rejected pair"
+      }
+    },
+    {
+      "symbol": "ZANO/USDT",
+      "classification": "SELECTOR_REJECTED",
+      "gates": [
+        {
+          "gate": "window_duration",
+          "observed": 911.3340001106262,
+          "threshold": 600.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "actual_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "coverage_ratio",
+          "observed": 1.0,
+          "threshold": 0.6,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.4
+          },
+          "actual_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.4
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_mean_bps",
+          "observed": 28.416579470619027,
+          "threshold": 5.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 28.416579470619027,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 23.416579470619027
+          },
+          "actual_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 28.416579470619027,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 23.416579470619027
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_persistence_ratio",
+          "observed": 1.0,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.19999999999999996
+          },
+          "actual_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.19999999999999996
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "two_sided_depth_persistence",
+          "observed": 0.0,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "FAIL",
+          "actual_status": "FAIL",
+          "expected_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.8
+          },
+          "actual_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.8
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "volatility_to_spread_ratio",
+          "observed": 0.0,
+          "threshold": 1000000.0,
+          "rule": "max",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.0,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 1000000.0
+          },
+          "actual_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.0,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 1000000.0
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "post_fill_move_sample_count",
+          "observed": 23,
+          "threshold": 5,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "PASS",
+            "observed": 23,
+            "threshold": 5,
+            "rule": "min",
+            "margin": 18
+          },
+          "actual_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "PASS",
+            "observed": 23,
+            "threshold": 5,
+            "rule": "min",
+            "margin": 18
+          },
+          "result": "MATCH"
+        }
+      ],
+      "depth": {
+        "order_notional": 10.0,
+        "max_depth_participation_ratio": 0.01,
+        "required_depth": 1000.0,
+        "bid_depth_p25": 239.21316000000002,
+        "bid_depth_p50": 247.0707,
+        "ask_depth_p25": 429.38327000000004,
+        "ask_depth_p50": 429.39419,
+        "bid_depth_persistence_ratio": 0.0,
+        "ask_depth_persistence_ratio": 0.0,
+        "two_sided_depth_persistence": 0.0
+      },
+      "depth_derivation": {
+        "formula": "order_notional / max_depth_participation_ratio",
+        "expected_required_depth": 1000.0,
+        "required_depth_match": "MATCH",
+        "weaker_side_expected": 0.0,
+        "weaker_side_match": "MATCH",
+        "gate_threshold": 0.8
+      },
+      "post_fill_count": {
+        "horizon_seconds": 1.0,
+        "bid_count": 23,
+        "ask_count": 25,
+        "min_count": 23,
+        "configured_minimum": 5
+      },
+      "observation": {
+        "status": "SELECTOR_REJECTED",
+        "sample_attempts": 1800,
+        "recorded_samples": 1800,
+        "skipped_not_ready": 0,
+        "skipped_not_fresh": 0,
+        "skipped_record_rejected": 0,
+        "coverage_ratio": 1.0,
+        "warmup_attempts": 14,
+        "warmup_status": "READY",
+        "warmup_failure_reason": null,
+        "runtime_stream_failure_reason": null,
+        "profile_construction_status": "BUILT",
+        "profile_construction_failure_reason": null,
+        "warmup_last_ready": true,
+        "warmup_last_fresh": true,
+        "profile_returned": true,
+        "sample_count_fraction": 1.0,
+        "freshness_interpretation": "not-fresh skips can reflect quiet ticker/book silence; per-channel ages were not saved"
+      },
+      "manual_protocol": {
+        "classification": "PASS",
+        "checks": [
+          {
+            "name": "spread_p25_floor",
+            "observed": 26.37528259231393,
+            "threshold": 5.0,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "post_fill_median_1s",
+            "observed": 0.0,
+            "threshold": -7.537214999057855,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_1s",
+            "observed": 0.043478260869565216,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "PASS"
+          },
+          {
+            "name": "sample_sufficiency_1s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 23,
+                "ASK": 25
+              },
+              "markout_profile": {
+                "BID": 23,
+                "ASK": 25
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "PASS"
+          },
+          {
+            "name": "post_fill_median_5s",
+            "observed": 0.0,
+            "threshold": -7.537214999057855,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 0.09090909090909091,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "PASS"
+          },
+          {
+            "name": "sample_sufficiency_5s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 19,
+                "ASK": 22
+              },
+              "markout_profile": {
+                "BID": 19,
+                "ASK": 22
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "PASS"
+          }
+        ],
+        "horizons": [
+          {
+            "horizon_seconds": 1.0,
+            "bid_post_fill": {
+              "count": 23,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.043478260869565216
+            },
+            "ask_post_fill": {
+              "count": 25,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.04
+            },
+            "weaker_median_bps": 0.0,
+            "median_floor_bps": -7.537214999057855,
+            "worst_negative_ratio": 0.043478260869565216,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 23,
+                "ASK": 25
+              },
+              "markout_profile": {
+                "BID": 23,
+                "ASK": 25
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_1s",
+                "observed": 0.0,
+                "threshold": -7.537214999057855,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_1s",
+                "observed": 0.043478260869565216,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "PASS"
+              },
+              {
+                "name": "sample_sufficiency_1s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 23,
+                    "ASK": 25
+                  },
+                  "markout_profile": {
+                    "BID": 23,
+                    "ASK": 25
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "horizon_seconds": 5.0,
+            "bid_post_fill": {
+              "count": 19,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.05263157894736842
+            },
+            "ask_post_fill": {
+              "count": 22,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.09090909090909091
+            },
+            "weaker_median_bps": 0.0,
+            "median_floor_bps": -7.537214999057855,
+            "worst_negative_ratio": 0.09090909090909091,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 19,
+                "ASK": 22
+              },
+              "markout_profile": {
+                "BID": 19,
+                "ASK": 22
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_5s",
+                "observed": 0.0,
+                "threshold": -7.537214999057855,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_5s",
+                "observed": 0.09090909090909091,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "PASS"
+              },
+              {
+                "name": "sample_sufficiency_5s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 19,
+                    "ASK": 22
+                  },
+                  "markout_profile": {
+                    "BID": 19,
+                    "ASK": 22
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "reasons": [],
+        "interpretation": "manual protocol only; never promotes a selector-rejected pair"
+      }
+    },
+    {
+      "symbol": "RUNE/USDT",
+      "classification": "SELECTOR_REJECTED",
+      "gates": [
+        {
+          "gate": "window_duration",
+          "observed": 911.3340001106262,
+          "threshold": 600.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "actual_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "coverage_ratio",
+          "observed": 0.868197608780849,
+          "threshold": 0.6,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 0.868197608780849,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.268197608780849
+          },
+          "actual_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 0.868197608780849,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.268197608780849
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_mean_bps",
+          "observed": 23.449426152318303,
+          "threshold": 5.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 23.449426152318303,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 18.449426152318303
+          },
+          "actual_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 23.449426152318303,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 18.449426152318303
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_persistence_ratio",
+          "observed": 1.0,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.19999999999999996
+          },
+          "actual_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.19999999999999996
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "two_sided_depth_persistence",
+          "observed": 0.02749305444578037,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "FAIL",
+          "actual_status": "FAIL",
+          "expected_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.02749305444578037,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.7725069455542197
+          },
+          "actual_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.02749305444578037,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.7725069455542197
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "volatility_to_spread_ratio",
+          "observed": 0.062347588232013564,
+          "threshold": 1000000.0,
+          "rule": "max",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.062347588232013564,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 999999.9376524118
+          },
+          "actual_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.062347588232013564,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 999999.9376524118
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "post_fill_move_sample_count",
+          "observed": 2,
+          "threshold": 5,
+          "rule": "min",
+          "expected_status": "FAIL",
+          "actual_status": "FAIL",
+          "expected_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "FAIL",
+            "observed": 2,
+            "threshold": 5,
+            "rule": "min",
+            "margin": -3
+          },
+          "actual_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "FAIL",
+            "observed": 2,
+            "threshold": 5,
+            "rule": "min",
+            "margin": -3
+          },
+          "result": "MATCH"
+        }
+      ],
+      "depth": {
+        "order_notional": 10.0,
+        "max_depth_participation_ratio": 0.01,
+        "required_depth": 1000.0,
+        "bid_depth_p25": 530.978627,
+        "bid_depth_p50": 618.7044209999999,
+        "ask_depth_p25": 1245.716002,
+        "ask_depth_p50": 1417.8432329999998,
+        "bid_depth_persistence_ratio": 0.02749305444578037,
+        "ask_depth_persistence_ratio": 0.9750346936114529,
+        "two_sided_depth_persistence": 0.02749305444578037
+      },
+      "depth_derivation": {
+        "formula": "order_notional / max_depth_participation_ratio",
+        "expected_required_depth": 1000.0,
+        "required_depth_match": "MATCH",
+        "weaker_side_expected": 0.02749305444578037,
+        "weaker_side_match": "MATCH",
+        "gate_threshold": 0.8
+      },
+      "post_fill_count": {
+        "horizon_seconds": 1.0,
+        "bid_count": 18,
+        "ask_count": 2,
+        "min_count": 2,
+        "configured_minimum": 5
+      },
+      "observation": {
+        "status": "SELECTOR_REJECTED",
+        "sample_attempts": 1800,
+        "recorded_samples": 1608,
+        "skipped_not_ready": 0,
+        "skipped_not_fresh": 192,
+        "skipped_record_rejected": 0,
+        "coverage_ratio": 0.868197608780849,
+        "warmup_attempts": 35,
+        "warmup_status": "READY",
+        "warmup_failure_reason": null,
+        "runtime_stream_failure_reason": null,
+        "profile_construction_status": "BUILT",
+        "profile_construction_failure_reason": null,
+        "warmup_last_ready": true,
+        "warmup_last_fresh": true,
+        "profile_returned": true,
+        "sample_count_fraction": 0.8933333333333333,
+        "freshness_interpretation": "not-fresh skips can reflect quiet ticker/book silence; per-channel ages were not saved"
+      },
+      "manual_protocol": {
+        "classification": "NOT_EVALUABLE",
+        "checks": [
+          {
+            "name": "spread_p25_floor",
+            "observed": 20.857776039630373,
+            "threshold": 5.0,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "post_fill_median_1s",
+            "observed": -1.3029315960910617,
+            "threshold": -5.864720448325374,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_1s",
+            "observed": 1.0,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_1s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 18,
+                "ASK": 2
+              },
+              "markout_profile": {
+                "BID": 18,
+                "ASK": 2
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "NOT_EVALUABLE"
+          },
+          {
+            "name": "post_fill_median_5s",
+            "observed": -1.9541427826991078,
+            "threshold": -5.864720448325374,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 1.0,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_5s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 17,
+                "ASK": 5
+              },
+              "markout_profile": {
+                "BID": 17,
+                "ASK": 5
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "NOT_EVALUABLE"
+          }
+        ],
+        "horizons": [
+          {
+            "horizon_seconds": 1.0,
+            "bid_post_fill": {
+              "count": 18,
+              "median_markout_bps": 0.0,
+              "negative_ratio": 0.4444444444444444
+            },
+            "ask_post_fill": {
+              "count": 2,
+              "median_markout_bps": -1.3029315960910617,
+              "negative_ratio": 1.0
+            },
+            "weaker_median_bps": -1.3029315960910617,
+            "median_floor_bps": -5.864720448325374,
+            "worst_negative_ratio": 1.0,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 18,
+                "ASK": 2
+              },
+              "markout_profile": {
+                "BID": 18,
+                "ASK": 2
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_1s",
+                "observed": -1.3029315960910617,
+                "threshold": -5.864720448325374,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_1s",
+                "observed": 1.0,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "FAIL"
+              },
+              {
+                "name": "sample_sufficiency_1s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 18,
+                    "ASK": 2
+                  },
+                  "markout_profile": {
+                    "BID": 18,
+                    "ASK": 2
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "NOT_EVALUABLE"
+              }
+            ]
+          },
+          {
+            "horizon_seconds": 5.0,
+            "bid_post_fill": {
+              "count": 17,
+              "median_markout_bps": 1.3027618551327385,
+              "negative_ratio": 0.23529411764705882
+            },
+            "ask_post_fill": {
+              "count": 5,
+              "median_markout_bps": -1.9541427826991078,
+              "negative_ratio": 1.0
+            },
+            "weaker_median_bps": -1.9541427826991078,
+            "median_floor_bps": -5.864720448325374,
+            "worst_negative_ratio": 1.0,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 17,
+                "ASK": 5
+              },
+              "markout_profile": {
+                "BID": 17,
+                "ASK": 5
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_5s",
+                "observed": -1.9541427826991078,
+                "threshold": -5.864720448325374,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_5s",
+                "observed": 1.0,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "FAIL"
+              },
+              {
+                "name": "sample_sufficiency_5s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 17,
+                    "ASK": 5
+                  },
+                  "markout_profile": {
+                    "BID": 17,
+                    "ASK": 5
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "NOT_EVALUABLE"
+              }
+            ]
+          }
+        ],
+        "reasons": [
+          {
+            "name": "negative_ratio_1s",
+            "observed": 1.0,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_1s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 18,
+                "ASK": 2
+              },
+              "markout_profile": {
+                "BID": 18,
+                "ASK": 2
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "NOT_EVALUABLE"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 1.0,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_5s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 17,
+                "ASK": 5
+              },
+              "markout_profile": {
+                "BID": 17,
+                "ASK": 5
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "NOT_EVALUABLE"
+          }
+        ],
+        "interpretation": "manual protocol only; never promotes a selector-rejected pair"
+      }
+    },
+    {
+      "symbol": "FOXSY/USDT",
+      "classification": "SELECTOR_REJECTED",
+      "gates": [
+        {
+          "gate": "window_duration",
+          "observed": 911.3340001106262,
+          "threshold": 600.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "actual_selector_gate": {
+            "name": "window_duration",
+            "status": "PASS",
+            "observed": 911.3340001106262,
+            "threshold": 600.0,
+            "rule": "min",
+            "margin": 311.3340001106262
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "coverage_ratio",
+          "observed": 1.0,
+          "threshold": 0.6,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.4
+          },
+          "actual_selector_gate": {
+            "name": "coverage_ratio",
+            "status": "PASS",
+            "observed": 1.0,
+            "threshold": 0.6,
+            "rule": "min",
+            "margin": 0.4
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_mean_bps",
+          "observed": 20.65244463809073,
+          "threshold": 5.0,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 20.65244463809073,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 15.652444638090731
+          },
+          "actual_selector_gate": {
+            "name": "spread_mean_bps",
+            "status": "PASS",
+            "observed": 20.65244463809073,
+            "threshold": 5.0,
+            "rule": "min",
+            "margin": 15.652444638090731
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "spread_persistence_ratio",
+          "observed": 0.9866799667056912,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 0.9866799667056912,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.1866799667056912
+          },
+          "actual_selector_gate": {
+            "name": "spread_persistence_ratio",
+            "status": "PASS",
+            "observed": 0.9866799667056912,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": 0.1866799667056912
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "two_sided_depth_persistence",
+          "observed": 0.0,
+          "threshold": 0.8,
+          "rule": "min",
+          "expected_status": "FAIL",
+          "actual_status": "FAIL",
+          "expected_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.8
+          },
+          "actual_selector_gate": {
+            "name": "two_sided_depth_persistence",
+            "status": "FAIL",
+            "observed": 0.0,
+            "threshold": 0.8,
+            "rule": "min",
+            "margin": -0.8
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "volatility_to_spread_ratio",
+          "observed": 0.575948813119126,
+          "threshold": 1000000.0,
+          "rule": "max",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.575948813119126,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 999999.4240511869
+          },
+          "actual_selector_gate": {
+            "name": "volatility_to_spread_ratio",
+            "status": "PASS",
+            "observed": 0.575948813119126,
+            "threshold": 1000000.0,
+            "rule": "max",
+            "margin": 999999.4240511869
+          },
+          "result": "MATCH"
+        },
+        {
+          "gate": "post_fill_move_sample_count",
+          "observed": 328,
+          "threshold": 5,
+          "rule": "min",
+          "expected_status": "PASS",
+          "actual_status": "PASS",
+          "expected_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "PASS",
+            "observed": 328,
+            "threshold": 5,
+            "rule": "min",
+            "margin": 323
+          },
+          "actual_selector_gate": {
+            "name": "post_fill_move_sample_count",
+            "status": "PASS",
+            "observed": 328,
+            "threshold": 5,
+            "rule": "min",
+            "margin": 323
+          },
+          "result": "MATCH"
+        }
+      ],
+      "depth": {
+        "order_notional": 10.0,
+        "max_depth_participation_ratio": 0.01,
+        "required_depth": 1000.0,
+        "bid_depth_p25": 287.08360125700005,
+        "bid_depth_p50": 437.313765338,
+        "ask_depth_p25": 40.167119232999994,
+        "ask_depth_p50": 684.2490339320001,
+        "bid_depth_persistence_ratio": 0.0,
+        "ask_depth_persistence_ratio": 0.34460472378371204,
+        "two_sided_depth_persistence": 0.0
+      },
+      "depth_derivation": {
+        "formula": "order_notional / max_depth_participation_ratio",
+        "expected_required_depth": 1000.0,
+        "required_depth_match": "MATCH",
+        "weaker_side_expected": 0.0,
+        "weaker_side_match": "MATCH",
+        "gate_threshold": 0.8
+      },
+      "post_fill_count": {
+        "horizon_seconds": 1.0,
+        "bid_count": 328,
+        "ask_count": 371,
+        "min_count": 328,
+        "configured_minimum": 5
+      },
+      "observation": {
+        "status": "SELECTOR_REJECTED",
+        "sample_attempts": 1800,
+        "recorded_samples": 1800,
+        "skipped_not_ready": 0,
+        "skipped_not_fresh": 0,
+        "skipped_record_rejected": 0,
+        "coverage_ratio": 1.0,
+        "warmup_attempts": 12,
+        "warmup_status": "READY",
+        "warmup_failure_reason": null,
+        "runtime_stream_failure_reason": null,
+        "profile_construction_status": "BUILT",
+        "profile_construction_failure_reason": null,
+        "warmup_last_ready": true,
+        "warmup_last_fresh": true,
+        "profile_returned": true,
+        "sample_count_fraction": 1.0,
+        "freshness_interpretation": "not-fresh skips can reflect quiet ticker/book silence; per-channel ages were not saved"
+      },
+      "manual_protocol": {
+        "classification": "FAIL",
+        "checks": [
+          {
+            "name": "spread_p25_floor",
+            "observed": 14.844136566055617,
+            "threshold": 5.0,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "post_fill_median_1s",
+            "observed": -1.2376018815404974,
+            "threshold": -4.866481445433349,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_1s",
+            "observed": 0.6036585365853658,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_1s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 328,
+                "ASK": 371
+              },
+              "markout_profile": {
+                "BID": 328,
+                "ASK": 371
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "PASS"
+          },
+          {
+            "name": "post_fill_median_5s",
+            "observed": -2.121490700798763,
+            "threshold": -4.866481445433349,
+            "rule": "min",
+            "status": "PASS"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 0.6595744680851063,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "sample_sufficiency_5s",
+            "observed": {
+              "post_fill_move_profile": {
+                "BID": 329,
+                "ASK": 355
+              },
+              "markout_profile": {
+                "BID": 329,
+                "ASK": 355
+              }
+            },
+            "threshold": 10,
+            "rule": "min_both_sides",
+            "status": "PASS"
+          }
+        ],
+        "horizons": [
+          {
+            "horizon_seconds": 1.0,
+            "bid_post_fill": {
+              "count": 328,
+              "median_markout_bps": -1.2376018815404974,
+              "negative_ratio": 0.6036585365853658
+            },
+            "ask_post_fill": {
+              "count": 371,
+              "median_markout_bps": -0.8844861135689013,
+              "negative_ratio": 0.5956873315363881
+            },
+            "weaker_median_bps": -1.2376018815404974,
+            "median_floor_bps": -4.866481445433349,
+            "worst_negative_ratio": 0.6036585365853658,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 328,
+                "ASK": 371
+              },
+              "markout_profile": {
+                "BID": 328,
+                "ASK": 371
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_1s",
+                "observed": -1.2376018815404974,
+                "threshold": -4.866481445433349,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_1s",
+                "observed": 0.6036585365853658,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "FAIL"
+              },
+              {
+                "name": "sample_sufficiency_1s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 328,
+                    "ASK": 371
+                  },
+                  "markout_profile": {
+                    "BID": 328,
+                    "ASK": 371
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "PASS"
+              }
+            ]
+          },
+          {
+            "horizon_seconds": 5.0,
+            "bid_post_fill": {
+              "count": 329,
+              "median_markout_bps": -2.121490700798763,
+              "negative_ratio": 0.6595744680851063
+            },
+            "ask_post_fill": {
+              "count": 355,
+              "median_markout_bps": -1.4140271493220675,
+              "negative_ratio": 0.5887323943661972
+            },
+            "weaker_median_bps": -2.121490700798763,
+            "median_floor_bps": -4.866481445433349,
+            "worst_negative_ratio": 0.6595744680851063,
+            "counts": {
+              "post_fill_move_profile": {
+                "BID": 329,
+                "ASK": 355
+              },
+              "markout_profile": {
+                "BID": 329,
+                "ASK": 355
+              }
+            },
+            "checks": [
+              {
+                "name": "post_fill_median_5s",
+                "observed": -2.121490700798763,
+                "threshold": -4.866481445433349,
+                "rule": "min",
+                "status": "PASS"
+              },
+              {
+                "name": "negative_ratio_5s",
+                "observed": 0.6595744680851063,
+                "threshold": 0.5,
+                "rule": "max",
+                "status": "FAIL"
+              },
+              {
+                "name": "sample_sufficiency_5s",
+                "observed": {
+                  "post_fill_move_profile": {
+                    "BID": 329,
+                    "ASK": 355
+                  },
+                  "markout_profile": {
+                    "BID": 329,
+                    "ASK": 355
+                  }
+                },
+                "threshold": 10,
+                "rule": "min_both_sides",
+                "status": "PASS"
+              }
+            ]
+          }
+        ],
+        "reasons": [
+          {
+            "name": "negative_ratio_1s",
+            "observed": 0.6036585365853658,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          },
+          {
+            "name": "negative_ratio_5s",
+            "observed": 0.6595744680851063,
+            "threshold": 0.5,
+            "rule": "max",
+            "status": "FAIL"
+          }
+        ],
+        "interpretation": "manual protocol only; never promotes a selector-rejected pair"
+      }
+    }
+  ],
+  "not_profiled": [
+    {
+      "symbol": "UPC/USDT",
+      "classification": "NOT_OBSERVABLE_UNDER_CURRENT_OBSERVER_CONTRACT",
+      "selector_rejected": false,
+      "lifecycle": {
+        "status": "WARMUP_FAILED",
+        "sample_attempts": 0,
+        "recorded_samples": 0,
+        "skipped_not_ready": 0,
+        "skipped_not_fresh": 0,
+        "skipped_record_rejected": 0,
+        "coverage_ratio": null,
+        "warmup_attempts": 60,
+        "warmup_status": "FAILED",
+        "warmup_failure_reason": "not ready and fresh within warm-up attempts",
+        "runtime_stream_failure_reason": null,
+        "profile_construction_status": "NOT_ATTEMPTED",
+        "profile_construction_failure_reason": "warm-up failed",
+        "warmup_last_ready": false,
+        "warmup_last_fresh": false,
+        "profile_returned": false
+      },
+      "manual_classification": "NOT_EVALUABLE"
+    }
+  ],
+  "parameter_provenance": [
+    {
+      "parameter": "min_window_duration",
+      "value": 600.0,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "min_coverage_ratio",
+      "value": 0.6,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "min_spread_mean_bps",
+      "value": 5.0,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "min_spread_persistence_ratio",
+      "value": 0.8,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "min_two_sided_depth_persistence",
+      "value": 0.8,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "max_volatility_to_spread_ratio",
+      "value": 1000000.0,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "markout_horizon_seconds",
+      "value": 1.0,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "min_markout_samples_per_side",
+      "value": 5,
+      "source": "selector_config.json; recorded configuration.selector_config.contents",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "explicit user-frozen hard-gate threshold/horizon; not economic validation"
+    },
+    {
+      "parameter": "prescreen_count",
+      "value": 10,
+      "source": "CLI --prescreen-count; configuration.prescreen",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen screening input/cohort/budget"
+    },
+    {
+      "parameter": "live_candidate_count",
+      "value": 5,
+      "source": "CLI --live-candidate-count; configuration.prescreen",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen screening input/cohort/budget"
+    },
+    {
+      "parameter": "budget",
+      "value": 10.0,
+      "source": "CLI --budget; configuration.prescreen",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen screening input/cohort/budget"
+    },
+    {
+      "parameter": "min_quote_volume",
+      "value": 500000.0,
+      "source": "CLI --min-quote-volume; configuration.prescreen",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen screening input/cohort/budget"
+    },
+    {
+      "parameter": "min_spread_bps",
+      "value": 5.0,
+      "source": "CLI --min-spread-bps; configuration.prescreen",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen screening input/cohort/budget"
+    },
+    {
+      "parameter": "max_spread_bps",
+      "value": 50.0,
+      "source": "CLI --max-spread-bps; configuration.prescreen",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen screening input/cohort/budget"
+    },
+    {
+      "parameter": "requested_duration_seconds",
+      "value": 900.0,
+      "source": "Run 1 CLI; configuration",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen observation sampling/window input"
+    },
+    {
+      "parameter": "sample_interval_seconds",
+      "value": 0.5,
+      "source": "Run 1 CLI; configuration",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "frozen observation sampling/window input"
+    },
+    {
+      "parameter": "max_warmup_attempts",
+      "value": 60,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "max_ticker_age_ms",
+      "value": 2000,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "max_depth_age_ms",
+      "value": 2000,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "max_flow_age_ms",
+      "value": 2000,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "volatility_horizon_seconds",
+      "value": 1.0,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "volatility_window_size",
+      "value": 5,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "max_return_lag_seconds",
+      "value": 0.25,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "spread_threshold_bps",
+      "value": 1.0,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "spread persistence measures time >=1 bps, independently of mean >=5 and manual p25 >=5"
+    },
+    {
+      "parameter": "max_depth_participation_ratio",
+      "value": 0.01,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "volatility_thresholds_bps",
+      "value": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "max_gap_seconds",
+      "value": 1.0,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "markout_horizons",
+      "value": [
+        1.0,
+        5.0
+      ],
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "markout_max_lag_seconds",
+      "value": 0.25,
+      "source": "research/run_pair_selection.py: observation_parameters; earlier test_live_multi_profile.py",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "inherited profile availability/metric construction; no economic validation established"
+    },
+    {
+      "parameter": "depth_distance_percentage",
+      "value": 0.5,
+      "source": "mexc_client.py: calculate_depth default",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "depth is within 0.5% (50 bps) of each side's best price, not whole deep snapshot"
+    },
+    {
+      "parameter": "entry_mid_max_age_ms",
+      "value": 250,
+      "source": "mexc_client.py: ENTRY_MID_MAX_AGE_MS, find_pre_trade_mid",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "unavailable pre-trade entry mid removes post-fill samples"
+    },
+    {
+      "parameter": "entry_mid_ticker_history_size",
+      "value": 1000,
+      "source": "mexc_client.py: ENTRY_MID_TICKER_HISTORY_SIZE",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "bounded history can affect anchor availability"
+    },
+    {
+      "parameter": "trade_window_ms",
+      "value": 5000,
+      "source": "mexc_client.py: TRADE_WINDOW_MS",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "flow readiness/diagnostic construction"
+    },
+    {
+      "parameter": "flow_update_interval_seconds",
+      "value": 0.1,
+      "source": "mexc_client.py: flow_loop",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "local flow freshness is refreshed even without new trades"
+    },
+    {
+      "parameter": "prescreen_order",
+      "value": "spread DESC, volume DESC, symbol ASC",
+      "source": "market_universe_updated.py: prescreen_market_making_candidates",
+      "classification": "USER_FROZEN_RUN1",
+      "changing_alters_selection_semantics": true,
+      "effect": "cohort selection mechanism kept unchanged; explicitly frozen in user task"
+    },
+    {
+      "parameter": "ranking_categories_and_directions",
+      "value": {
+        "spread": {
+          "spread_p25_bps": "higher",
+          "spread_p50_bps": "higher",
+          "spread_p75_bps": "higher",
+          "spread_p90_bps": "higher"
+        },
+        "depth": {
+          "bid_depth_p25": "higher",
+          "bid_depth_p50": "higher",
+          "ask_depth_p25": "higher",
+          "ask_depth_p50": "higher"
+        },
+        "replenishment": {
+          "two_sided_replenishment_ratio": "higher"
+        },
+        "volatility": {
+          "volatility_to_spread_ratio": "lower"
+        },
+        "post_fill_move": {
+          "post_fill_move_weaker_median_bps": "higher",
+          "post_fill_move_worst_negative_ratio": "lower"
+        }
+      },
+      "source": "pair_selector.py: RANKING_CATEGORIES",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "feature membership determines rankability; directions affect relative ranking"
+    },
+    {
+      "parameter": "ranking_category_weights",
+      "value": "equal category means; equal feature means within each category",
+      "source": "pair_selector.py: category_scores, build_final_scores",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "relative score construction; no economic calibration established"
+    },
+    {
+      "parameter": "fill_proxy_source",
+      "value": "observed taker trades, opposite maker side; local receive-time anchor",
+      "source": "market_observer.py: consume_trade_events",
+      "classification": "INHERITED_EXPLORATORY",
+      "changing_alters_selection_semantics": true,
+      "effect": "research proxies, not executed maker fills or queue/fill probabilities; supplies post-fill sample counts and metrics"
+    },
+    {
+      "parameter": "adapter",
+      "value": "ValidatedMexc",
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "book_policy",
+      "value": "FAIL_STOP",
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "transport_policy",
+      "value": "FAIL_STOP",
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "public_spot_scope",
+      "value": "PUBLIC MEXC SPOT ONLY",
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "source_pins",
+      "value": {
+        "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+        "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+        "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c"
+      },
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "bootstrap_depth",
+      "value": 2000,
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "book_consumability",
+      "value": "ACTIVE validated book required",
+      "source": "validated_mexc.py/book_integrity.py; docs/MEXC_BOOK_DATA_ADOPTION_V1_ACCEPTANCE.md",
+      "classification": "VALIDATED_INFRASTRUCTURE",
+      "changing_alters_selection_semantics": false,
+      "effect": "market-data correctness mechanism; changing it may affect availability, not validate economic thresholds; adoption scope remains bounded"
+    },
+    {
+      "parameter": "derived_sample_attempts",
+      "value": 1800,
+      "source": "ceil(duration / interval)",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "derived nominal attempts, not measured wall-time deadline"
+    },
+    {
+      "parameter": "order_notional",
+      "value": 10.0,
+      "source": "observation_parameters: CLI budget",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "research notional equals frozen budget; no executed order"
+    },
+    {
+      "parameter": "required_depth",
+      "value": {
+        "AIN/USDT": 1000.0,
+        "ZANO/USDT": 1000.0,
+        "RUNE/USDT": 1000.0,
+        "FOXSY/USDT": 1000.0
+      },
+      "source": "pair_selector.py: order_notional / max_depth_participation_ratio",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "computed data; recomputation checked where aggregates suffice"
+    },
+    {
+      "parameter": "window_duration",
+      "value": {
+        "AIN/USDT": 911.3340001106262,
+        "ZANO/USDT": 911.3340001106262,
+        "RUNE/USDT": 911.3340001106262,
+        "FOXSY/USDT": 911.3340001106262
+      },
+      "source": "pair_selector.py: window_end - window_start",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "computed data; recomputation checked where aggregates suffice"
+    },
+    {
+      "parameter": "coverage_ratio",
+      "value": {
+        "AIN/USDT": 1.0,
+        "ZANO/USDT": 1.0,
+        "RUNE/USDT": 0.868197608780849,
+        "FOXSY/USDT": 1.0
+      },
+      "source": "pair_selector.py: valid_observation_time / window_duration; duration-weighted, not sample-count fraction",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "computed data; recomputation checked where aggregates suffice"
+    },
+    {
+      "parameter": "two_sided_depth_persistence",
+      "value": {
+        "AIN/USDT": 0.7177127160543157,
+        "ZANO/USDT": 0.0,
+        "RUNE/USDT": 0.02749305444578037,
+        "FOXSY/USDT": 0.0
+      },
+      "source": "pair_selector.py: min(BID persistence, ASK persistence); both finite",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "computed data; recomputation checked where aggregates suffice"
+    },
+    {
+      "parameter": "volatility_to_spread_ratio",
+      "value": {
+        "AIN/USDT": 0.1573987371897865,
+        "ZANO/USDT": 0.0,
+        "RUNE/USDT": 0.062347588232013564,
+        "FOXSY/USDT": 0.575948813119126
+      },
+      "source": "pair_selector.py: sigma_q90_bps / spread_p50_bps; safe_ratio",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "computed data; recomputation checked where aggregates suffice"
+    },
+    {
+      "parameter": "post_fill_move_min_sample_count",
+      "value": {
+        "AIN/USDT": 4,
+        "ZANO/USDT": 23,
+        "RUNE/USDT": 2,
+        "FOXSY/USDT": 328
+      },
+      "source": "pair_selector.py: min(BID count, ASK count) at configured post-fill horizon",
+      "classification": "DERIVED",
+      "changing_alters_selection_semantics": true,
+      "effect": "uses post_fill_move_profile, not gross markout medians/counts from another horizon"
+    }
+  ],
+  "code_findings": [
+    "All hard gates evaluated before ranking; ineligible pairs remain visible and unranked.",
+    "Two-sided depth and post-fill count use the weaker/minimum side; worst negative ratio uses maximum.",
+    "Mean spread selector gate and percentile manual floor are separate intentional recorded contracts.",
+    "Persistence threshold is observer 1 bps, not frozen mean/p25 5 bps.",
+    "Missing/nonfinite metrics remain unavailable, never implicitly zero; actual Run 1 nonfinite export list is empty.",
+    "Depth is quote-notional within 50 bps per side; required 1000 USDT is derived from budget10 / participation0.01.",
+    "Post-fill uses maker BID for taker sell and maker ASK for taker buy; unavailable pre-trade entry mid skips post-fill samples.",
+    "Trade proxies are drained before market-sample freshness filtering; they are separate from recorded market states. Post-fill statistics require entry-mid availability and a valid future-mid horizon match.",
+    "Each horizon is matched independently; 5s count exceeding 1s count is not evidence of an error.",
+    "Existing observer can skip no-sample/return/volatility profiles or propagate build exceptions; lifecycle diagnostics keep requested symbols visible."
+  ],
+  "freshness_contract": {
+    "formula": "consumable validated book AND 0<=now-ticker_received<=max_ticker_age AND 0<=now-depth_received<=max_depth_age AND 0<=now-flow_updated<=max_flow_age; all clocks present",
+    "readiness": "consumable book plus non-None quote, depth, flow volumes and ticker/depth/trade timestamps/receive clocks; a trade is needed for initial readiness",
+    "flow": "flow_updated refreshed every 0.1s even without trades; last trade receive time is a readiness requirement, not the flow freshness clock",
+    "quiet_market": "ticker/book silence can exceed 2000ms without proving corrupt data; exact failing channel in RUNE/UPC unavailable"
+  },
+  "limitations": [
+    "No raw market/ticker snapshots, time-series depth/spread samples, trades or per-channel age traces were saved in this artifact. Cannot independently recalculate upstream universe gates, raw percentiles/persistences/fill-side assignment or individual freshness decisions.",
+    "Coverage/depth aggregation/volatility ratio and gate application can be recomputed from saved aggregates; full raw-data correctness is not established by this audit.",
+    "UPC last ready=false/fresh=false proves failure under the contract, not its underlying cause; RUNE's 192 skips cannot be assigned to a specific clock.",
+    "Infrastructure adoption validation is bounded and separate from economic threshold validation; no live session or strategy tuning."
+  ]
+}
