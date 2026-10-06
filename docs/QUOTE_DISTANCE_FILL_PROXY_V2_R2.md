@@ -154,6 +154,48 @@ notional; BID/ASK fill counts and ratio, acquired/released base, spent/received
 quote; effectively-flat returns and funding block counts, durations, fractions
 and censoring. Flat-return counting uses the selling order's R1 relative
 completion tolerance without zeroing any tiny remaining owned base.
+
+`inventory_effectively_flat_returns` keeps its exact existing semantics: count
+an ASK fill when total owned base before the fill is greater than the selling
+order's target base times `1e-9`, and total owned base after the fill is at or
+below that same bound. It is an exact/near-exact flatness diagnostic
+(`EXACT_INVENTORY_FLATNESS_DIAGNOSTIC`), not a recycling measure. It can remain
+zero because fixed-notional BID and ASK quantities (`10 / p_bid` and
+`10 / p_ask`) differ when prices differ, leaving residual base dust. This rule
+is preserved, including its existing order-completion tolerance; no numerical
+reconciliation tolerance is repurposed as an economic flatness threshold.
+
+Each scenario's JSON inventory aggregate and the Markdown inventory-release
+table additionally expose:
+
+- `completed_ask_logical_orders`: count an ASK logical order on its existing
+  `COMPLETE` fill, using frozen R2 completion semantics (remaining base <=
+  target base times `1e-9`). This is an inventory release completion
+  (`INVENTORY_RELEASE_COMPLETIONS`); total owned base need not be zero.
+- `completed_ask_released_base`: sum the actual base sold by **all** fills of
+  completed ASK logical orders, including earlier partial fills.
+- `completed_ask_released_cost_basis_usdt`: sum the existing average-cost
+  `released_cost_basis` calculated on each of those fills, using total owned
+  base before that fill. These are accounting releases before separately
+  audited numerical reconciliations, not proceeds or a new accounting rule.
+
+The two release quantities include authoritative `_decimal` strings alongside
+numeric presentation. An ASK still partial at observation end contributes to
+none of these three completed-order metrics, even though its actual fills still
+contribute to the existing `ask_released_base` and balance accounting. The
+unfilled completion-tolerance residual is never counted as sold base or released
+cost basis. Two Decimal scalars track the current ASK's releases and reset upon
+completion; per-scenario counters accumulate completed totals in every journal
+mode. No extra order dictionaries or lifecycle histories are retained.
+
+These metrics are **not P&L**, **not a matched round trip**, and **not evidence
+of profitability**. Owned base is fungible and can accumulate through several
+BID fills; one completed ASK does not identify one preceding BID. Residual base
+dust may remain after a completed ASK. No sizing behavior was changed to create
+these metrics, and no arbitrary quasi-flat threshold was added. Fill eligibility,
+reservations, balances, cost basis, blocking, rearm, holdoff and evidence classes
+are unchanged.
+
 Numeric fields are float presentation. A finite Decimal outside float range
 keeps its authoritative string and has null numeric presentation, never Infinity
 in JSON. Economic arithmetic retains R1's 50-digit precision, not unlimited digits.
@@ -196,6 +238,8 @@ the private spool temporarily requires additional disk space.
 
 Synthetic stress profile: 150 drifting books per symbol, 3 symbols, 450 books +
 9 partial SELL trades = 459 events, 300 scenarios, budget 30 per R2 scenario.
+The following measurements and report hash predate the added inventory-release
+reporting fields; they describe the original R2 measurement workload.
 Each analyzer/mode ran in a fresh process; tracemalloc included loaded events,
 execution and output. No real capture was measured or economic parameter tuned.
 

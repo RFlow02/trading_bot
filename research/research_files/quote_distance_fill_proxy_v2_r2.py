@@ -73,6 +73,9 @@ class _Spot:
     spent_quote: Decimal = ZERO
     received_quote: Decimal = ZERO
     flat_returns: int = 0
+    completed_ask_logical_orders: int = 0
+    completed_ask_released_base: Decimal = ZERO
+    completed_ask_released_cost_basis_usdt: Decimal = ZERO
     rounding_adjustments: dict[str, Decimal] = field(default_factory=dict)
     rounding_counts: Counter = field(default_factory=Counter)
 
@@ -101,6 +104,9 @@ class _SideState(r1._SideState):
     disabled_file_index: int | None = None
     disabled_count: int = 0
     resumed_count: int = 0
+    # Reporting only: two scalars for the current ASK, including partial fills.
+    ask_order_released_base: Decimal = ZERO
+    ask_order_released_cost_basis_usdt: Decimal = ZERO
 
 
 def _presentation(value):
@@ -213,6 +219,15 @@ def _apply_spot_fill(scenario, row):
         spot.released_base += quantity
         spot.received_quote += notional
         spot.ask_fills += 1
+        state = scenario["states"][side]
+        state.ask_order_released_base += quantity
+        state.ask_order_released_cost_basis_usdt += released_basis
+        if complete:
+            spot.completed_ask_logical_orders += 1
+            spot.completed_ask_released_base += state.ask_order_released_base
+            spot.completed_ask_released_cost_basis_usdt += state.ask_order_released_cost_basis_usdt
+            state.ask_order_released_base = ZERO
+            state.ask_order_released_cost_basis_usdt = ZERO
         tolerance = order.target * v1.COMPLETION_RELATIVE_TOLERANCE
         if before_base > tolerance and spot.total_base <= tolerance:
             spot.flat_returns += 1
@@ -427,6 +442,7 @@ def _inventory_metrics(scenario, first_event, end_event, suppressed):
         "bid_fill_count": spot.bid_fills, "ask_fill_count": spot.ask_fills,
         "bid_ask_fill_count_ratio": spot.bid_fills / spot.ask_fills if spot.ask_fills else None,
         "inventory_effectively_flat_returns": spot.flat_returns,
+        "completed_ask_logical_orders": spot.completed_ask_logical_orders,
         "r1_fill_events_suppressed_by_spot_constraints": suppressed,
         "suppressed_comparison": "R1-only public trade indices, including subsequent path divergence; not matched economic cycles",
         "numerical_reconciliation_decimal": {
@@ -435,7 +451,9 @@ def _inventory_metrics(scenario, first_event, end_event, suppressed):
         "numerical_reconciliation_counts": dict(sorted(spot.rounding_counts.items())),
     })
     for key, value in (("bid_acquired_base", spot.acquired_base), ("ask_released_base", spot.released_base),
-                       ("bid_spent_quote_usdt", spot.spent_quote), ("ask_received_quote_usdt", spot.received_quote)):
+                       ("bid_spent_quote_usdt", spot.spent_quote), ("ask_received_quote_usdt", spot.received_quote),
+                       ("completed_ask_released_base", spot.completed_ask_released_base),
+                       ("completed_ask_released_cost_basis_usdt", spot.completed_ask_released_cost_basis_usdt)):
         metrics[key], metrics[f"{key}_decimal"] = _presentation(value), str(value)
     duration_ns = end_event.monotonic_ns - first_event.monotonic_ns if first_event else 0
     metrics["observation_monotonic_ms"] = duration_ns / 1_000_000
@@ -573,6 +591,12 @@ def _analyze_events(events, config, validation, metadata, journal):
                      "numerical_relative_tolerance": str(NUMERICAL_RELATIVE_TOLERANCE),
                      "numerical_quote_tolerance_max_usdt": str(NUMERICAL_QUOTE_TOLERANCE_MAX),
                      "numerical_reconciliation": "audited precision tails only; frozen R1 fill values unchanged; no significant deficits",
+                     "inventory_reporting_definitions": {
+                         "inventory_effectively_flat_returns": "EXACT_INVENTORY_FLATNESS_DIAGNOSTIC: ASK fill crosses from owned base > selling order target * 1e-9 to <= that tolerance; fixed-notional price differences can leave dust and keep this zero",
+                         "completed_ask_logical_orders": "INVENTORY_RELEASE_COMPLETIONS: ASK logical orders reaching frozen R2 COMPLETE (remaining <= target * 1e-9), regardless of residual owned base",
+                         "completed_ask_released_base": "Actual base sold by all fills of completed ASK logical orders; excludes unfilled tolerance residual and still-partial orders",
+                         "completed_ask_released_cost_basis_usdt": "Sum of existing average-cost basis releases for all fills of completed ASK logical orders; not P&L, matched round trips or evidence of profitability",
+                     },
                      "evidence_classes": list(EVIDENCE_CLASSES), "forced_unwind": False}
     journal_metadata = r1._journal_metadata(journal.counts, journal.mode)
     journal_metadata["event_counts"] = {kind: journal.counts[kind] for kind in JOURNAL_EVENTS}
@@ -627,6 +651,25 @@ def markdown_report(report):
             f"{fmt(sides['BID']['touch_supported_fill_ratio'])}/{fmt(sides['ASK']['touch_supported_fill_ratio'])} | "
             f"{sides['BID']['fill_event_comparison_vs_r1']['r1_only_fill_event_count']}/"
             f"{sides['ASK']['fill_event_comparison_vs_r1']['r1_only_fill_event_count']} |"
+        )
+    lines.extend(["", "## Inventory release completions", "",
+                  "`inventory_effectively_flat_returns` retains its strict flatness diagnostic: an ASK fill crosses "
+                  "from owned base > selling order target * 1e-9 to <= that tolerance. Fixed-notional BID/ASK "
+                  "quantities differ with price, so residual base dust can keep this zero.", "",
+                  "`completed_ask_logical_orders` counts frozen R2 COMPLETE ASK orders (remaining <= target * 1e-9). "
+                  "Residual owned base may remain. Released base and cost basis include all actual fills of those "
+                  "completed orders, excluding unfilled tolerance residual and still-partial orders. No sizing changed; "
+                  "no new flatness threshold. These metrics are not P&L, matched round trips or evidence of profitability.", "",
+                  "| Symbol | Mode | d bps | Rearm ms | H ms | inventory_effectively_flat_returns | completed_ask_logical_orders | completed_ask_released_base | completed_ask_released_cost_basis_usdt |",
+                  "|---|---|---:|---:|---:|---:|---:|---:|---:|"])
+    for scenario in report["stateful_queue_free_proxy"]["scenarios"]:
+        inventory = scenario["inventory"]
+        lines.append(
+            f"| {scenario['symbol']} | {scenario['tick_mode']} | {scenario['distance_bps']} | "
+            f"{scenario['rearm_delay_ms']} | {scenario['requote_latency_ms']} | "
+            f"{inventory['inventory_effectively_flat_returns']} | {inventory['completed_ask_logical_orders']} | "
+            f"{fmt(inventory['completed_ask_released_base'])} | "
+            f"{fmt(inventory['completed_ask_released_cost_basis_usdt'])} |"
         )
     lines.extend(["", "Paired public trade events only; not profitability or matched economic cycles.", "",
                   "## Limitations", "", *[f"- {line}" for line in report["limitations"]]])

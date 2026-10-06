@@ -6,6 +6,7 @@ from dataclasses import replace
 from decimal import Context, Decimal, localcontext
 from functools import lru_cache
 from io import StringIO
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -635,6 +636,181 @@ class SpotInventoryR2Tests(unittest.TestCase):
         for events in ([book(2), trade(1)], [book(1, 100), trade(2, 10)]):
             with self.subTest(events=events), self.assertRaises(ValueError):
                 run(events)
+
+
+class InventoryReleaseMetricR2Tests(unittest.TestCase):
+    @staticmethod
+    def release_events():
+        return [book(1), trade(2, 10, price=95), book(3, 20),
+                trade(4, 30, "BUY", 105, .02), trade(5, 40, "BUY", 105),
+                book(6, 50), trade(7, 60, price=95), book(8, 70),
+                trade(9, 80, "BUY", 105, .03), trade(10, 90, "BUY", 105)]
+
+    def assert_releases(self, report, ledger, count):
+        inventory = scenario(report)["inventory"]
+        fills = rows(ledger, "FILL", "ASK")
+        completed = {fill["logical_order_id"] for fill in fills
+                     if fill["partial_or_complete"] == "COMPLETE"}
+        self.assertEqual(len(completed), count)
+        self.assertEqual(inventory["completed_ask_logical_orders"], count)
+        with localcontext(Context(prec=50)):
+            base, basis = D(0), D(0)
+            for order_id in sorted(completed):
+                order_base, order_basis = D(0), D(0)
+                for fill in fills:
+                    if fill["logical_order_id"] != order_id:
+                        continue
+                    quantity = D(fill["filled_base_quantity_decimal"])
+                    before = fill["spot_before_fill"]
+                    released = D(before["inventory_cost_basis_usdt_decimal"]) * (
+                        quantity / D(before["total_base_decimal"]))
+                    order_base += quantity
+                    order_basis += released
+                base += order_base
+                basis += order_basis
+        self.assertEqual(D(inventory["completed_ask_released_base_decimal"]), base)
+        self.assertEqual(D(inventory["completed_ask_released_cost_basis_usdt_decimal"]), basis)
+        self.assertEqual(inventory["completed_ask_released_base"], float(base))
+        self.assertEqual(inventory["completed_ask_released_cost_basis_usdt"], float(basis))
+
+    def test_full_ask_counts_despite_residual_owned_base_dust(self):
+        report, ledger = run([book(1), trade(2, 10, price=95), book(3, 20),
+                              trade(4, 30, "BUY", 105)])
+        self.assert_releases(report, ledger, 1)
+        inventory = scenario(report)["inventory"]
+        self.assertGreater(D(inventory["total_base_decimal"]), 0)
+        self.assertEqual(inventory["inventory_effectively_flat_returns"], 0)
+
+    def test_partial_ask_excludes_all_completed_release_metrics(self):
+        report, ledger = run([book(1), trade(2, 10, price=95), book(3, 20),
+                              trade(4, 30, "BUY", 105, .02)])
+        self.assert_releases(report, ledger, 0)
+        self.assertGreater(scenario(report)["inventory"]["ask_released_base"], 0)
+
+    def test_no_ask_fill_has_zero_completed_release_metrics(self):
+        report, ledger = run([book(1), trade(2, 10, price=95), book(3, 20)])
+        self.assertTrue(rows(ledger, "FILL", "BID"))
+        self.assertEqual(rows(ledger, "FILL", "ASK"), [])
+        self.assert_releases(report, ledger, 0)
+
+    def test_two_completions_include_prior_partials_and_reset_current_totals(self):
+        report, ledger = run(self.release_events())
+        self.assert_releases(report, ledger, 2)
+        self.assertEqual(len(rows(ledger, "FILL", "ASK")), 4)
+
+    def test_later_partial_order_does_not_leak_into_completed_totals(self):
+        events = self.release_events() + [book(11, 100), trade(12, 110, price=95),
+                                         book(13, 120), trade(14, 130, "BUY", 105, .01)]
+        report, ledger = run(events)
+        self.assert_releases(report, ledger, 2)
+        inventory = scenario(report)["inventory"]
+        self.assertGreater(inventory["ask_released_base"], inventory["completed_ask_released_base"])
+
+    def test_partial_then_repriced_completion_uses_all_actual_fills(self):
+        events = [book(1), trade(2, 10, price=95), book(3, 20),
+                  trade(4, 30, "BUY", 105, .02), book(5, 40, 109, 111),
+                  trade(6, 50, "BUY", 150)]
+        report, ledger = run(events)
+        self.assert_releases(report, ledger, 1)
+        fills = rows(ledger, "FILL", "ASK")
+        self.assertNotEqual(fills[0]["quote_price_decimal"], fills[1]["quote_price_decimal"])
+
+    def test_fungible_inventory_from_multiple_bids_uses_existing_average_cost(self):
+        report, ledger = run(blocked_events())
+        self.assertEqual(len(rows(ledger, "FILL", "BID")), 2)
+        self.assert_releases(report, ledger, 1)
+        fill, = rows(ledger, "FILL", "ASK")
+        with localcontext(Context(prec=50)):
+            before = D(fill["spot_before_fill"]["inventory_cost_basis_usdt_decimal"])
+            after = D(fill["spot"]["inventory_cost_basis_usdt_decimal"])
+            released = D(scenario(report)["inventory"]["completed_ask_released_cost_basis_usdt_decimal"])
+            self.assertLessEqual(abs((before - after) - released), D("1e-48"))
+
+    def test_frozen_completion_tolerance_excludes_unfilled_residual(self):
+        report, ledger = run([book(1), trade(2, 10, price=95), book(3, 20),
+                              trade(4, 30, "BUY", 105, .09999000095)])
+        self.assert_releases(report, ledger, 1)
+        fill, = rows(ledger, "FILL", "ASK")
+        self.assertGreater(D(fill["remaining_base_quantity_after_fill_decimal"]), 0)
+        self.assertEqual(D(scenario(report)["inventory"]["completed_ask_released_base_decimal"]),
+                         D(".09999000095"))
+        self.assertLess(D(fill["filled_base_quantity_decimal"]), D(fill["target_base_quantity_decimal"]))
+
+    def test_above_frozen_completion_tolerance_still_partial(self):
+        report, ledger = run([book(1), trade(2, 10, price=95), book(3, 20),
+                              trade(4, 30, "BUY", 105, .0999900008)])
+        self.assert_releases(report, ledger, 0)
+        self.assertEqual(rows(ledger, "FILL", "ASK")[0]["partial_or_complete"], "PARTIAL")
+
+    def test_empty_capture_exposes_zero_metrics_in_every_scenario(self):
+        report, ledger = run([])
+        self.assert_releases(report, ledger, 0)
+        for case in report["stateful_queue_free_proxy"]["scenarios"]:
+            self.assertEqual(case["inventory"]["completed_ask_logical_orders"], 0)
+
+    def test_json_markdown_and_all_journal_modes_expose_identical_metrics(self):
+        with TemporaryDirectory() as folder:
+            reports = []
+            for mode in r2.JOURNAL_MODES:
+                report, paths = stream(Path(folder) / mode, mode, self.release_events())
+                parsed = json.loads(paths[0].read_text())
+                self.assertEqual(scenario(parsed)["inventory"], scenario(report)["inventory"])
+                markdown = paths[1].read_text()
+                for key in ("inventory_effectively_flat_returns", "completed_ask_logical_orders",
+                            "completed_ask_released_base", "completed_ask_released_cost_basis_usdt"):
+                    self.assertIn(key, markdown)
+                self.assertIn("not P&L, matched round trips or evidence of profitability", markdown)
+                self.assertEqual(scenario(report)["inventory"]["completed_ask_logical_orders"], 2)
+                reports.append(report)
+            for report in reports[1:]:
+                self.assertEqual(reports[0]["stateful_queue_free_proxy"], report["stateful_queue_free_proxy"])
+
+    def test_reporting_state_uses_only_scalars_without_new_order_history(self):
+        original = r2._apply_spot_fill
+        observed = []
+        def inspect(case, row):
+            original(case, row)
+            state = case["states"][row["side"]]
+            self.assertIsInstance(state.ask_order_released_base, D)
+            self.assertIsInstance(state.ask_order_released_cost_basis_usdt, D)
+            self.assertEqual(set(vars(state)) - set(vars(r1._SideState())), {
+                "blocked_reasons", "block_counts", "blocked_since_ns", "closed_blocked_ns",
+                "desired", "disabled", "disabled_file_index", "disabled_count", "resumed_count",
+                "ask_order_released_base", "ask_order_released_cost_basis_usdt"})
+            if row["side"] == "ASK" and row["partial_or_complete"] == "COMPLETE":
+                self.assertEqual(state.ask_order_released_base, 0)
+                self.assertEqual(state.ask_order_released_cost_basis_usdt, 0)
+                observed.append(row["logical_order_id"])
+        with TemporaryDirectory() as folder, patch.object(r2, "_apply_spot_fill", inspect):
+            stream(folder, "none", self.release_events())
+        self.assertTrue(observed)
+
+    def test_all_legacy_report_and_journal_bytes_match_starting_commit(self):
+        # Golden SHA-256 captured from 958c146 before this reporting change.
+        # Covers every grid/tick case: fills, counts, balances, basis, blocks,
+        # disable/resume, holdoff, cooldown, evidence and old flatness metric.
+        cases = [cycling_events(), blocked_events(),
+                 [book(1), book(2, 10, 299, 301), trade(3, 200, price=95),
+                  book(4, 210), book(5, 220, 109, 111), trade(6, 250, price=95, quantity=.01)],
+                 [book(1), trade(2, 10, price=95), book(3, 20), trade(4, 30, "BUY", 105, .02),
+                  book(5, 40, 109, 111), trade(6, 50, "BUY", 150)],
+                 [book(1), trade(2, 10, price=95), book(3, 20), trade(4, 30, "BUY", 105, .09999000095)]]
+        outputs = []
+        added = {"completed_ask_logical_orders", "completed_ask_released_base",
+                 "completed_ask_released_base_decimal", "completed_ask_released_cost_basis_usdt",
+                 "completed_ask_released_cost_basis_usdt_decimal"}
+        for events in cases:
+            config = r2.AnalyzerConfig((SYMBOL,), capital_budget_usdt=D(20),
+                                       tick_sizes=((SYMBOL, D(".01")),))
+            report, ledger = r2.analyze_events(events, config, {}, {"session_id": "test"})
+            del report["configuration"]["inventory_reporting_definitions"]
+            for case in report["stateful_queue_free_proxy"]["scenarios"]:
+                for key in added:
+                    del case["inventory"][key]
+            outputs.append((report, ledger))
+        encoded = json.dumps(outputs, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        self.assertEqual(hashlib.sha256(encoded).hexdigest(),
+                         "f4e6d901431a413d70d9a24d4b79f6eaba05fa781bdc81154bd53b7bfc93d065")
 
 
 class SpotInventoryR2JournalTests(unittest.TestCase):
