@@ -180,6 +180,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     attempts = validate_arguments(args)
     started, clock_start = utc_now(), monotonic()
     observation = observation_parameters(args, attempts)
+    derived_required_depth = args.budget / args.max_depth_participation_ratio
     counts = {name: None for name in (
         "total_markets", "spot_usdt_markets", "active_spot_usdt_markets",
         "api_enabled_spot_usdt", "limit_maker_supported", "eligible_markets",
@@ -214,16 +215,16 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             "observation": observation,
             "max_depth_participation_ratio": args.max_depth_participation_ratio,
             "order_notional": args.budget,
-            "derived_required_depth": args.budget / args.max_depth_participation_ratio,
+            "derived_required_depth": derived_required_depth,
             "profile_required_depth_consistency": {
-                "relative_tolerance": 1e-9, "all_consistent": True, "per_symbol": {},
+                "relative_tolerance": 1e-9, "all_consistent": None, "per_symbol": {},
             },
             "run2_research_interpretation": {
                 "status": "DOCUMENTED_ONLY_NOT_EXECUTED_BY_CODE",
                 "max_inventory_per_pair_usdt": 30, "max_unwind_participation": 0.20,
                 "depth_band_bps": 50,
                 "limits": "Inventory assumption is not enforced; reconcile with Quote Engine / InventoryState before quoting or paper. The band does not bound slippage or expected unwind cost; depth is a liquidity sanity filter, not an edge filter.",
-            },
+            } if math.isclose(derived_required_depth, 150.0, rel_tol=1e-9, abs_tol=0.0) else None,
             "freshness": {key: observation[key] for key in (
                 "max_ticker_age_ms", "max_depth_age_ms", "max_flow_age_ms")},
             "sampling_counters": "per-symbol observation attempts; readiness/freshness skips may overlap; warm-up counted separately",
@@ -282,7 +283,10 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             }
             for profile in profiles
         }
-        consistency["all_consistent"] = all(row["matches"] for row in consistency["per_symbol"].values())
+        consistency["all_consistent"] = (
+            all(row["matches"] for row in consistency["per_symbol"].values())
+            if consistency["per_symbol"] else None
+        )
         counts["profiles_produced"] = len(profiles)
         for symbol in live:
             row = diagnostics.setdefault(symbol, {})

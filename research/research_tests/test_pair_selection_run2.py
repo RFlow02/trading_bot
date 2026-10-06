@@ -125,7 +125,7 @@ class Run2CliTests(unittest.TestCase):
     def test_criteria_preserve_run1_verbatim_before_addendum(self):
         original = (ROOT / "research/research_tests/fixtures/pair_selector_run1_criteria.txt").read_text(encoding="utf-8-sig")
         template = TEMPLATE.read_text(encoding="utf-8-sig")
-        prefix, addendum = template.split("RUN 2 ADDENDUM — EXPLORATORY / UNVALIDATED — INFORMED BY RUN 1", 1)
+        prefix, addendum = template.split("\nRUN 2 ADDENDUM — EXPLORATORY / UNVALIDATED — INFORMED BY RUN 1", 1)
         self.assertEqual(prefix, original)
         self.assertIn("Written BEFORE viewing Run 2 results.", addendum)
         self.assertIn("profile.sigma_q95_bps <= 0", addendum)
@@ -144,7 +144,50 @@ class Run2ReportTests(unittest.IsolatedAsyncioTestCase):
     async def test_default_ratio_derives_1000(self):
         report, _ = await offline_report(arguments("--live-candidate-count", "2"))
         self.assertEqual(report["configuration"]["derived_required_depth"], 1000)
+        self.assertIsNone(report["configuration"]["run2_research_interpretation"])
         self.assertTrue(report["configuration"]["profile_required_depth_consistency"]["all_consistent"])
+
+    async def test_run2_interpretation_uses_required_depth_relative_tolerance(self):
+        for ratio, expected in ((RATIO, True), (RATIO * (1 + 0.5e-9), True),
+                                (RATIO * (1 + 2e-9), False)):
+            with self.subTest(ratio=ratio):
+                report, _ = await offline_report(arguments(
+                    "--live-candidate-count", "2", "--max-depth-participation-ratio", str(ratio),
+                ))
+                configuration = report["configuration"]
+                interpretation = configuration["run2_research_interpretation"]
+                self.assertEqual(interpretation is not None, expected)
+                if expected:
+                    self.assertEqual(interpretation["status"], "DOCUMENTED_ONLY_NOT_EXECUTED_BY_CODE")
+                self.assertTrue(configuration["profile_required_depth_consistency"]["all_consistent"])
+
+    async def test_no_profiles_leaves_consistency_unevaluated(self):
+        for mode, expected_status in (("no_candidates", "NO_CANDIDATES"),
+                                      ("empty_profiles", "PARTIAL"),
+                                      ("observer_failure", "OBSERVATION_FAILED")):
+            with self.subTest(mode=mode):
+                args = arguments("--live-candidate-count", "2",
+                                 "--max-depth-participation-ratio", str(RATIO))
+                if mode == "no_candidates":
+                    args.min_quote_volume = 1e9
+                config, evidence = runner.load_selector_config(fixtures.EXAMPLE)
+                observe = AsyncMock(return_value=[])
+                if mode == "observer_failure":
+                    observe.side_effect = RuntimeError("offline warm-up failure")
+                with patch.object(runner, "observe_pair_profiles", observe):
+                    report = await runner.run_selection(
+                        args, config, evidence, [], exchange=fixtures.OfflineValidatedMexc(),
+                    )
+                exported = json.loads(json.dumps(runner.strict_report(report), allow_nan=False))
+                self.assertEqual(exported["metadata"]["status"], expected_status)
+                self.assertEqual(exported["profiles"], [])
+                consistency = exported["configuration"]["profile_required_depth_consistency"]
+                self.assertEqual(consistency["per_symbol"], {})
+                self.assertIsNone(consistency["all_consistent"])
+                if mode == "no_candidates":
+                    observe.assert_not_awaited()
+                else:
+                    observe.assert_awaited_once()
 
     async def test_mismatch_is_reported_per_symbol_without_aborting(self):
         args = arguments("--max-depth-participation-ratio", str(RATIO), "--live-candidate-count", "2")

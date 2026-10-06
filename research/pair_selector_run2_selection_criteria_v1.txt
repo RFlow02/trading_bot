@@ -60,6 +60,7 @@ DECISION RULE AFTER RUN 1:
 - Rank #1 alone is NOT sufficient.
 - If evidence is insufficient, classification = NOT EVALUABLE.
 - Do not change these Run 1 criteria after seeing the results.
+
 RUN 2 ADDENDUM — EXPLORATORY / UNVALIDATED — INFORMED BY RUN 1
 Written BEFORE viewing Run 2 results.
 
