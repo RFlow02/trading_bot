@@ -48,7 +48,8 @@ remain budget=10, volume>=500000, spread 8..25 bps and depth participation
 
 The saved plan is immutable. Low/no activity or acquisition failure never
 substitutes an unplanned symbol; insufficient evidence can be NOT_EVALUABLE.
-Capture scheduling remains manual and explicit.
+Capture scheduling remains explicit: use the manual component flow or the
+one-batch runner below. Neither path schedules another batch.
 
 The existing `pair_selection.json` already exports **all** ordered prescreen
 rows, including rows outside `prescreen_count` and `live_candidate_count`; no
@@ -588,6 +589,162 @@ If fewer than three eligible symbols are planned, inspect the saved skips; the
 operational count check stops before capture and never fills gaps by hand.
 Do not use `--now` in real acquisition/registration; it is for fixed-clock tests.
 
+## Resumable one-batch orchestration
+
+`python -B -m research.run_discovery_batch` orchestrates exactly one DISCOVERY
+batch. It calls the existing CLIs using argv lists and no shell. The manager
+remains offline; the runner adds no filter, live profile, scoring, substitution,
+scheduler, daemon, next batch, confirmation, overlap or capacity test. Tests
+inject the executor and clock; its CLI has no `--now` option.
+
+The campaign must already exist uniquely and pass the current persisted
+gate/config verification. History days and intended capture duration must match
+that campaign. Defaults mirror the established operational settings (batch 3,
+prescreen budget 10, quote volume 500000, spread 8..25 bps, depth participation
+0.06666666666666667, history 30 days, capture 1800 seconds). Every supplied value
+and accepted nonbinding prescreen default is saved; batch size is operational
+and configurable. Sizes above the only exercised capture size (3) issue a
+nonblocking warning, without a capacity claim.
+
+The stages are public universe export, offline universe import, PRESCREEN_ONLY,
+full-cohort history export including unavailable rows, offline history import,
+one immutable DISCOVERY plan, exact planned-symbol FAIL_STOP validated capture
+(100 bps, 5000 levels/side, unchanged startup timeout), capture classification,
+full frozen-grid R2 with campaign capital and fills journal, per-symbol R2
+registration, final status, and `batch_run_summary.json`. The runner does not
+pass narrowed axes or tick sizes. The manual component flow remains available.
+The PC must stay awake during capture; this is an explicit foreground operation.
+
+### Manifest and resume contract
+
+`batch_run_manifest.json` is operational state, schema 1 / format
+ONE_BATCH_DISCOVERY_RUN_V1. It contains a run ID, campaign/state/output identity,
+runner Git HEAD, selector config path/hash, complete parameters/configuration,
+capture settings and producer hashes, warnings, the twelve stage states with
+UTC start/completion times, argv and diagnostics, artifact paths/SHA-256,
+immutable batch ID/selected symbols, capture session/outcome, acquisition audit,
+per-symbol NONE/COMPLETE registration states and authoritative gate results,
+final statuses, research outcome, failure diagnostics, registry prefix/cache
+checkpoints and a manifest checksum. Stage states are PENDING, STARTED, COMPLETE,
+SKIPPED or FAILED; these are operational checkpoints, not research statuses.
+
+Invoke the same command with the **same output directory and parameters** to
+resume. A new run needs a new/unused directory; a used directory without a valid
+matching manifest is refused. The runner verifies manifest checksum, every saved
+artifact's bytes, campaign/config, registry prefix/cache and the five current
+capture producer hashes before reuse. It never overwrites evidence or repairs
+disagreements. Valid completed producer output can be reconciled after an
+interruption before its checkpoint, including the saved plan, COMPLETE capture,
+atomically published R2 and a fully appended registration. No second plan or
+second COMPLETE capture is created. An interrupted plan append without its
+saved artifact, interrupted cache import with an unmatched checkpoint, malformed
+state or manual changes fail closed for operator review. These uncertain
+mutation boundaries are deliberately not replayed blindly.
+
+Before **any** subsequent registry mutation, all selected symbols are reconciled
+against their exact campaign/batch: NONE means no events, COMPLETE requires
+exactly CAPTURE_REGISTERED, R2_RESULT_REGISTERED, GATE_EVALUATED,
+STATUS_TRANSITION in order with matching sources/session/outcome; anything
+partial or inconsistent stops the whole run before another append. COMPLETE
+symbols are skipped, including a four-event append that finished before its
+manifest checkpoint. Any REJECTED registration stops with a nonzero exit.
+Candidates are reported as awaiting_confirmation; no confirmation is planned.
+
+An O_EXCL `.discovery_batch.lock` in the state directory is held throughout the
+run and released by its owner on normal exit/exception. Another runner fails
+immediately. A killed owner leaves a stale lock; it is never auto-removed.
+The operator must verify that its process has stopped before manually removing
+only that lock. Existing direct manager commands do not honor the runner lock:
+do not run them concurrently against this state. Their manual mutations are
+detected by checkpoints and require review. Do not edit the five capture source
+files during a run; register failures before touching them. The guard covers
+validated_mexc.py, book_integrity.py, mexc_stream_supervisor.py,
+validated_market_recorder.py and run_mexc_validated_capture.py.
+
+### R2 publication and capture outcomes
+
+R2 writes only into the fixed runner-owned `r2.partial/` child of the output
+directory. After success the runner verifies the full grid, metadata/capital,
+capture identities, fills ledger/count/hash, UTF-8 Markdown and profile identity
+and sizes, then atomically renames the **whole directory** to `r2/`. Thus all
+four final files become visible together. Published files are never overwritten.
+An owned leftover `r2.partial/` on explicit resume is scratch, discarded and
+recomputed; symlinks or paths resolving outside that child are refused. No
+capture/prescreen/history/registry evidence is deleted. A completed atomic rename
+before its checkpoint is verified and reused.
+
+R2 embeds its absolute producer ledger path. To keep its output bytes intact,
+that historical `r2.partial/...` string is retained and recorded as
+`r2_producer_ledger_path`; the manifest's `artifacts.r2_ledger` is the authoritative
+published path/hash in `r2/`. No report or economic field is rewritten to relocate
+it. Profiling remains aggregate, low overhead and without tracemalloc.
+
+Normal exit 0 outcomes are BATCH_REGISTERED, ACQUISITION_FAILURE_REGISTERED,
+NO_ELIGIBLE_SYMBOLS. A pre-window authoritative seed/two-push startup timeout is
+submitted to the existing `register-acquisition-failure` with the exact batch,
+summary and raw. Only the manager determines failing symbols and their TTL;
+the runner then stops normally, with no R2, rerun, replacement or second plan.
+Other non-COMPLETE failures, an unattributable/rejected startup failure, missing
+summary or a killed/interrupted capture record CAPTURE_FAILED_UNSUPPORTED or
+CAPTURE_INTERRUPTED and exit nonzero. Resuming that directory cannot restart
+capture. Review the preserved evidence, then manually start a fresh directory
+and new plan; never overwrite the failed run. Other contract, provenance, lock,
+registry, publication or unexpected failures also exit nonzero.
+
+An empty saved selection stops before capture/R2/registration, with no further
+registry mutation. The final summary records prescreen/history cohort counts,
+capture elapsed/receive window and recorder loss/backlog/bootstrap fields,
+R2/profile identities, per-symbol gate outcomes/statuses/reasons, campaign
+counters, awaiting confirmation and research outcome. Unavailable capture fields
+are null. Its interpretation remains exploratory/unvalidated: candidate != edge;
+confirmed candidate != permission to trade.
+
+### PowerShell: one new run, same-run resume and inspection
+
+```powershell
+# A. Explicitly start one batch. Run once; save this directory and argument list.
+Set-Location -LiteralPath 'C:\Users\flavi\Documents\Python\Progetti\trading_bot'
+$campaign = 'mexc_spot_discovery_20261006_v1'
+$state = "research/outputs/$campaign/state"
+$selectorConfig = 'research/pair_selector_EXPLORATORY_UNVALIDATED_v1.json'
+$runDir = "research/outputs/$campaign/one_batch_$(Get-Date -Format 'yyyyMMdd_HHmmss')_$([guid]::NewGuid().ToString('N').Substring(0,8))"
+$batchArgs = @('--state-dir', $state, '--campaign-id', $campaign,
+    '--selector-config', $selectorConfig, '--output-dir', $runDir,
+    '--batch-size', '3', '--budget', '10', '--min-quote-volume', '500000',
+    '--min-spread-bps', '8', '--max-spread-bps', '25',
+    '--max-depth-participation-ratio', '0.06666666666666667',
+    '--min-market-history-days', '30', '--capture-duration-seconds', '1800')
+$runDir
+python -B -m research.run_discovery_batch @batchArgs
+if ($LASTEXITCODE -ne 0) { throw "Batch stopped; review $runDir/batch_run_manifest.json" }
+
+# B. Explicit resume: reuse the SAME saved $batchArgs/$runDir; do not rerun A's
+# directory-generation line. In another console reconstruct these same arguments.
+python -B -m research.run_discovery_batch @batchArgs
+if ($LASTEXITCODE -ne 0) { throw "Resume stopped; review $runDir/batch_run_manifest.json" }
+
+# C. Inspect the normal final summary and, when needed, failure diagnostics.
+Get-Content -LiteralPath "$runDir/batch_run_summary.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+Get-Content -LiteralPath "$runDir/batch_run_manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+```
+
+```powershell
+# D. Optional offline profile of the existing valid capture; no network capture
+# and no overwrite of its registered R2 outputs. Full grid via canonical defaults.
+Set-Location -LiteralPath 'C:\Users\flavi\Documents\Python\Progetti\trading_bot'
+$captureDir = 'research/outputs/mexc_spot_discovery_20261006_v1/clean_20261007_065116_063_f4fc560d'
+$validSummary = Get-Content -LiteralPath "$captureDir/capture.summary.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$validSymbols = @($validSummary.symbols)
+$profileDir = "research/outputs/mexc_spot_discovery_20261006_v1/r2_profile_$([guid]::NewGuid().ToString('N'))"
+$profileArgs = @('--input', "$captureDir/capture.raw.jsonl", '--summary', "$captureDir/capture.summary.json",
+    '--symbols') + $validSymbols + @('--capital-budget-usdt', '30', '--journal-mode', 'fills',
+    '--output-json', "$profileDir/r2.json", '--output-md', "$profileDir/r2.md",
+    '--output-ledger-jsonl', "$profileDir/r2.ledger.jsonl", '--profile-json', "$profileDir/r2.profile.json")
+python -B -m research.analyze_quote_distance_fill_proxy_v2_r2 @profileArgs
+if ($LASTEXITCODE -ne 0) { throw 'Offline profile failed; preserve and inspect its scratch directory' }
+Get-Content -LiteralPath "$profileDir/r2.profile.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+```
+
 ## Optional aggregate R2 profiling
 
 Add `--profile-json NEW_PATH` to the existing R2 CLI to measure its unchanged
@@ -618,6 +775,7 @@ timing stops after the economic outputs and excludes profile publication.
 The profile requires a fresh path and cannot replace input/economic evidence.
 
 ```powershell
+$newScratch = "research/outputs/mexc_spot_discovery_20261006_v1/r2_profile_$([guid]::NewGuid().ToString('N'))"
 python -B -m research.analyze_quote_distance_fill_proxy_v2_r2 `
     --input $raw --summary $captureSummary --symbols @symbols `
     --capital-budget-usdt 30 --journal-mode fills `
