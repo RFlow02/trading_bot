@@ -1,8 +1,8 @@
 # OMS / Paper boundary v1 — acceptance audit
 
-Audit: 7 ottobre 2026. Verdetto: **NOT FROZEN**.
+Audit e chiusura F03: 7 ottobre 2026. Verdetto: **FROZEN WITH DOCUMENTED GAPS**.
 
-La correttezza tecnica del percorso offline canonico e' ampiamente verificata, ma il gate richiesto non e' soddisfatto universalmente dal decision cycle pubblico: accetta constraint divergenti senza rifiuto esplicito (F03). Due altri difetti riproducibili sono stati corretti; F03 rimane aperto e impedisce il freeze. Nessuna certificazione di persistenza, esecuzione live, calibrazione o redditivita'.
+F01, F02 e F03 sono chiusi. Il decision cycle pubblico verifica ora la coerenza esatta dei constraint QuoteEngine/OMS e del grid Paper prima dello snapshot capitale e delle mutazioni di esecuzione. Il freeze riguarda il substrate tecnico offline, seriale e in memoria, con i limiti futuri documentati. Nessuna certificazione di persistenza, esecuzione live, calibrazione o redditivita'.
 
 ## 1. Scope
 
@@ -18,14 +18,18 @@ Repository `RFlow02/trading_bot`, checkout locale `C:/Users/flavi/Documents/Pyth
 
 La fotografia iniziale contiene gli hash di 321 file tracked, zero file untracked non ignorati e 135 file runtime sotto `research/outputs/` e `research/state/`. La verifica finale controlla gli altri 317 file tracked, tutti gli untracked preesistenti e l'intero insieme/hash dei 135 file runtime. Nessun output storico e' stato cancellato, spostato, riscritto o staged. I nuovi log di audit e il checkout isolato sono esterni al repository.
 
+La successiva baseline di chiusura F03, sul commit di acceptance `a04c4318be2c654ad4cbed654268be7253d79b68`, contiene 327 tracked, zero untracked non ignorati e gli stessi 135 file runtime. Anche in questa fase indice iniziale vuoto, le due modifiche utente intatte e nessun artifact runtime modificato. Restano protetti byte per byte i 324 tracked fuori dai due sorgenti del fix e dal documento.
+
 ## 3. HEAD / Python version
 
 | Elemento | Valore |
 | --- | --- |
-| HEAD iniziale | `bd6fc343f944d38eb2edfb8e1bbb9a22b4c2ebb2` |
+| HEAD iniziale audit | `bd6fc343f944d38eb2edfb8e1bbb9a22b4c2ebb2` |
 | Fix F01 | `5a2a0a6f80282a9ed1bae54ddd5619adcc41642b` — `fix(paper): invalidate interrupted exchange and feedback batches` |
-| Fix F02 / HEAD sorgenti verificati | `2ec6fcd81a8920ede32037fde369ebdf0bd2f0d1` — `fix(oms): preserve exact execution accounting and reservations` |
-| Commit acceptance | `test(execution): certify OMS and Paper v1 boundary`; contiene questo documento e due moduli di test. Il suo SHA e' riportato nel report finale, senza introdurre un riferimento Git autoreferenziale nel documento. |
+| Fix F02 | `2ec6fcd81a8920ede32037fde369ebdf0bd2f0d1` — `fix(oms): preserve exact execution accounting and reservations` |
+| Acceptance audit / HEAD iniziale chiusura F03 | `a04c4318be2c654ad4cbed654268be7253d79b68` — `test(execution): certify OMS and Paper v1 boundary` |
+| Fix F03 / HEAD sorgenti verificati per freeze | `df8985612df62ce4660076dfdfccca7eeb4f96e1` — `fix(integration): enforce execution constraint provenance` |
+| Documento freeze | `docs(execution): freeze OMS and Paper v1 boundary`; SHA/HEAD finale nel report di consegna, evitando un riferimento autoreferenziale in questo documento. |
 | Python / pytest | Python 3.14.7 / pytest 9.1.1 |
 
 Nessuna riscrittura di storia e nessun push. I fix sono separati dall'acceptance.
@@ -38,6 +42,8 @@ Le quattro suite iniziali totalizzavano **536 test pytest**, piu' **5 subtest** 
 
 Dopo il solo fix F01: **2047/2047**, `OK`, 155.194 s. Dopo F02: **2050/2050**, `OK`, 156.172 s. Il delta finale di 13 test e' spiegato nella sezione 27.
 
+Acceptance audit precedente: **2057/2057**, `OK`. Baseline reale prima di ogni modifica F03: **2057/2057**, `OK`, 159.315 s. Dopo F03: **2069/2069**, `OK`, 159.387 s. I 12 nuovi test di provenance completano il delta senza modificare alcun test esistente.
+
 ## 5. PYTHONHASHSEED results
 
 Sono stati eseguiti gli stessi quattro percorsi con `python -B -m pytest -p no:cacheprovider ... -q`, impostando in PowerShell `$env:PYTHONHASHSEED` prima di avviare un nuovo processo Python.
@@ -45,9 +51,10 @@ Sono stati eseguiti gli stessi quattro percorsi con `python -B -m pytest -p no:c
 | Stato | Seed 0 | Seed 12345 |
 | --- | --- | --- |
 | Baseline | 536 passed, 5 subtests passed | 536 passed, 5 subtests passed |
-| Acceptance finale | 549 passed, 5 subtests passed | 549 passed, 5 subtests passed |
+| Acceptance audit prima di F03 | 549 passed, 5 subtests passed | 549 passed, 5 subtests passed |
+| Freeze dopo F03 | 561 passed, 5 subtests passed | 561 passed, 5 subtests passed |
 
-Il test `test_recorded_replay_matches_complete_logical_reference` confronta in entrambi i processi tutti i payload di 17 AuditEntry con un'unica referenza tipizzata indipendente. `test_full_runtime_replay_compares_events_responses_audit_and_final_store` confronta due runtime nuovi, inclusi eventi, risposte, audit e store. Inoltre il probe task-local `oms_paper_cross_seed.py` avvia due interpreti nuovi con seed 0/12345 e confronta semanticamente gli interi risultati tipizzati del replay a dodici step: **uguaglianza completa, 126 AuditEntry**. Il trasporto IPC e' solo un mezzo per riportare oggetti al processo verificatore, non una nuova API/formato di serializzazione del prodotto o un replay file persistito. Non si deduce l'uguaglianza completa dell'esecuzione dal solo fatto che i conteggi pytest coincidono. Non esiste una serializzazione canonica dell'intero runtime e non ne e' stata aggiunta una.
+Il test `test_recorded_replay_matches_complete_logical_reference` confronta in entrambi i processi tutti i payload di 17 AuditEntry con un'unica referenza tipizzata indipendente. `test_full_runtime_replay_compares_events_responses_audit_and_final_store` confronta due runtime nuovi, inclusi eventi, risposte, audit e store. Inoltre il probe task-local `oms_paper_cross_seed.py`, rieseguito dopo F03, avvia due interpreti nuovi con seed 0/12345 e confronta semanticamente gli interi risultati tipizzati del replay a dodici step: **uguaglianza completa, 126 AuditEntry**. Il trasporto IPC e' solo un mezzo per riportare oggetti al processo verificatore, non una nuova API/formato di serializzazione del prodotto o un replay file persistito. Non si deduce l'uguaglianza completa dell'esecuzione dal solo fatto che i conteggi pytest coincidono. Non esiste una serializzazione canonica dell'intero runtime e non ne e' stata aggiunta una.
 
 ## 6. Current architecture
 
@@ -192,7 +199,7 @@ Determinismo e conservazione non misurano probabilita' reale di fill. L'esistenz
 | P3 Retry | Pass: test adapter PLACE e CANCEL nominati sopra | Idempotenza solo sul PreparedCommand originale, nel medesimo runtime. Reprepare non equivale a retry. |
 | P4 Clock domains | Pass: `test_local_time_guard_allows_equal_times_and_rejects_earlier_without_state_change`, `test_store_rejects_exchange_clock_regression_without_comparing_local_clock` | Nessun wall clock reale o conversione implicita fra domini. |
 | P5 Capital | Pass: `test_active_orders_and_available_balance_are_read_exactly_once`, `test_existing_funded_bid_is_kept_despite_lower_available_balance`, F02 | Snapshot seriale coerente; non atomicita' multi-processo. |
-| P6 Constraint source | PARTIAL: factory/campagna passano i test nominati; due probe del gate universale falliscono | F03: decision cycle accetta amount-step e quote constraints divergenti. Blocco al freeze, sezione 15. |
+| P6 Constraint source | COVERED: `test_quote_execution_tick_mismatch_rejects_without_mutation_and_recovers`, `test_quote_execution_notional_mismatch_rejects_without_mutation_and_recovers`, `test_paper_oms_amount_step_mismatch_rejects_without_mutation_and_recovers` | F03 chiuso: confronto esatto e rifiuto recoverable prima delle mutazioni del decision cycle, sezione 15. |
 | P7 Replay | Pass: golden OMS e `test_full_runtime_replay_compares_events_responses_audit_and_final_store`, entrambi i seed | Nessuna nuova canonical serialization; non L3. |
 | P8 Pessimism | Pass: queue, pre-arrival, same-ms e cancel tests della sezione 9 | Trade-through puo' riempire ordini a prezzi migliori; non equivale a inventare fill da touch. |
 | P9 Numerics | F02 riprodotto con 3 test rossi, corretto, poi verdi | Divisione average cost e analytics hanno ancora precisione Decimal finita; nessuna conversione arbitraria globale. |
@@ -249,11 +256,13 @@ Fonte canonica: un `ExecutionConstraints` immutabile contiene `quote_constraints
 
 **COVERED per il percorso costruito dal factory con l'oggetto condiviso:** `test_factory_copies_each_symbol_amount_step_from_oms_constraints`, `test_paper_uses_the_oms_execution_constraint_amount_step`, `test_g01_off_grid_order_quantity_is_rejected`, `test_runtime_rejects_mismatched_constraints_and_invalid_config_types`. Non c'e' un amount step default indipendente o una modalita' venue unconstrained.
 
-**PARTIAL come enforcement universale delle API pubbliche, difetto F03 aperto:** `run_paper_decision_cycle` riceve separatamente instrument/execution constraints ed exchange. Non respinge ogni assemblaggio divergente, anche quando entrambi gli exchange vengono costruiti dal factory. Due probe deterministici chiamano la stessa API con DTO validi: Paper amount_step 0.01 contro OMS 0.1; oppure QuoteEngine tick 0.02 contro execution quote tick 0.01. In entrambi i casi il ciclo prepara e routa ordini e Paper resta non failed. Gli expected `pytest.raises(ValueError)` falliscono con DID NOT RAISE. Un valore sul grid comune non rileva una fonte divergente.
+**COVERED per il boundary pubblico, F03 CLOSED:** `run_paper_decision_cycle` controlla, all'inizio e prima di `build_capital_cycle_snapshot`, `instrument_constraints == execution_constraints.quote_constraints`, senza tolleranze. Un ValueError identifica tick_size e/o minimum_order_notional divergenti. Per `market_state.symbol` invoca la primitiva pubblica read-only `PaperExchange.validate_amount_step(symbol, amount_step)`: symbol deve essere configurato e `_d(amount_step)` deve essere esattamente uguale al Decimal interno costruito con la stessa `_d()`. Nessun confronto raw float/Decimal, accesso privato da Integration o seconda fonte di constraint.
 
-La precondizione documentata dell'adapter e la validazione nella campagna sono utili, ma non soddisfano da sole il requisito dell'audit "discrepanza impossibile per costruzione oppure rilevata esplicitamente" per il boundary pubblico. Non si restringe artificialmente il gate ai soli caller corretti per dichiarare il freeze. Il comportamento e' classificato come boundary defect aperto, non come futuro Risk/recovery gap. La correzione proposta richiede un contratto di configurazione/preflight trasversale, descritto in F03; non viene introdotto implicitamente in questo acceptance audit.
+Preflight e controlli di symbol QuoteDecision/DesiredOrderSet stanno fuori dai try/except fail-stop OMS/routing. Errori di configurazione diretti non appendono audit, non consumano ID, non cambiano store, clock, queue o ordini Paper e non invalidano Paper. `test_provenance_preflight_runs_before_capital_snapshot_and_quote_generation`, `test_missing_current_symbol_grid_rejects_without_mutation_and_recovers` e i tre test P6 dimostrano l'ordine e gli snapshot invariati; i test di symbol discordante coprono entrambi gli output puri. Gli stessi runtime eseguono poi il ciclo corretto. `test_canonical_fractional_grids_and_explicit_zero_minima_pass_unchanged` copre 0.1/0.01/0.001 e minimi zero; `test_public_amount_step_validation_is_read_only_exact_and_rejects_missing_values` copre anche uno step float adiacente, senza tolleranza.
 
-Tick/min notional sono applicati QuoteEngine/normalizer; minimum_amount e amount_step dal normalizer; Paper verifica quantity grid e limiti di rappresentazione, non tutte le regole di un exchange reale. Non si dichiara venue rule enforcement completo. Nessun vincolo di mercato e' stato cambiato.
+Entry-point audit AST e test: gli unici tre entry point pubblici con tutti gli input sono `run_paper_decision_cycle`, `run_paper_closed_loop_step` (chiama il primo) e `run_paper_simulation` (chiama closed loop per ogni step). `test_closed_loop_and_simulation_public_entry_points_use_provenance_validation` verifica i passaggi reali, nessun bypass di preparazione ordini. Non sono state cambiate le semantiche di orchestrazione esterne: il closed loop accetta prima il clock locale; il runner pianifica prima gli eventi dello step e mantiene il suo fail-stop durante l'esecuzione. La garanzia di rifiuto puro/recoverable descritta sopra e' quella della chiamata diretta al decision cycle e della primitiva, non un rollback del runner dopo scheduling. Un piano vuoto non prepara alcuna decisione/ordine.
+
+Limite esplicito: Paper non conosce minimum_amount o minimum_order_notional. Il confronto QuoteEngine/OMS verifica tick_size e minimum_order_notional, i due campi di InstrumentConstraints; minimum_amount rimane esclusivamente un vincolo OMS di normalizzazione. Paper verifica soltanto la provenienza dell'amount_step per il simbolo, quantity grid e limiti di rappresentazione. Non si dichiara confronto di tutti i minimi con Paper o venue rule enforcement completo. Nessun vincolo di mercato, strategia o matching e' stato cambiato.
 
 ## 16. Risk hooks: AVAILABLE / DERIVABLE / MISSING
 
@@ -348,7 +357,7 @@ Gli immutable DTO non rendono persistenti gli oggetti che li contengono. EventQu
 | Stale MarketState | Caller contract / quality limit | Quote decision non certifica freshness; report puo' classificare quality failure. `test_stale_snapshot_uses_start_exchange_time_and_threshold_boundary` |
 | OMS preparation dopo prima mutazione / ID consumato | Runtime-invalidating nel decision cycle | `test_later_oms_preparation_failure_invalidates_paper_with_partial_state`, `test_oms_preparation_interrupt_preserves_partial_state_and_invalidates_paper` |
 | Routing parziale | Runtime-invalidating | `test_second_routing_failure_invalidates_paper_run`, `test_routing_interrupt_preserves_prepared_and_routed_state_and_invalidates_paper` |
-| Constraint source divergente nel decision cycle pubblico | **Failure non rilevata, F03 aperto** | Ordini preparati/routati su valori compatibili con entrambi i grid; manca gate trasversale prima delle mutazioni |
+| Constraint source divergente nel decision cycle pubblico | Recoverable validation failure, F03 CLOSED | ValueError prima del capital snapshot; runtime invariato e Paper non failed. Tre regressioni P6 e test snapshot/recovery passano. |
 | Advance/trade interrotto dopo match | Runtime-invalidating, F01 corretto | `test_advance_interrupt_after_fill_invalidates_partial_batch`, `test_direct_trade_interrupt_after_fill_invalidates_run` |
 | OMS fill applicato poi accounting interrotto | Runtime-invalidating, F01 corretto | `test_standalone_feedback_interrupt_after_oms_fill_invalidates_runtime` |
 | Accounting failure dopo altri report applicati | Runtime-invalidating | `test_later_accounting_failure_preserves_partial_feedback_and_invalidates_context` |
@@ -411,28 +420,17 @@ Ogni duplicate fill e' accounting no-op; full liquidation azzera base e cost bas
 - **RISCHI:** risultati corretti possono essere diversi sui soli casi di rounding dimostrati; conversioni float successive continuano a rifiutare valori non rappresentabili. Nessuna garanzia di precisione illimitata delle analytics.
 - **TEST NECESSARI / ESEGUITI:** i tre test `test_accounting_boundary_precision.py`; 3 rossi -> verdi; full suite 2050/2050. **CLOSED**.
 
-### F03 — constraint provenance non verificata dal boundary pubblico
+### F03 — constraint provenance del boundary pubblico — CLOSED
 
-- **FILE / COMPONENTE:** `integration/integration_files/paper_decision_cycle.py`, `paper_execution/paper_files/oms_paper_adapter.py`, `paper_exchange.py`; enforcement piu' forte presente solo in `research/research_files/simulation_campaign.py`.
-- **PROBLEMA:** factory comune garantisce il grid solo se il caller riutilizza la stessa configurazione. Il decision cycle riceve tre fonti separatamente e non prova l'allineamento; differenze che producono ordini sul grid comune passano silenziosamente.
-- **EVIDENZA:** due probe esterni alla suite del repository, `oms_paper_constraint_probe.py::test_provenance_rejects_divergent_paper_and_oms_grids` e `oms_paper_constraint_probe.py::test_provenance_rejects_divergent_quote_and_execution_constraints`, entrambi rossi: DID NOT RAISE ValueError. Oggetti e API reali, nessun bypass EventQueue/matching, nessuna modifica al runtime storico. Log task-local `oms_paper_constraint_red.log`: **2 failed**. Non vengono confusi con i 2057 test passanti del runner.
+- **FILE / COMPONENTE:** fix in `integration/integration_files/paper_decision_cycle.py` e `paper_execution/paper_files/paper_exchange.py`; regressioni in `integration/integration_tests/test_execution_constraint_provenance.py`. Adapter/factory e campagna esistenti invariati.
+- **PROBLEMA / ROOT CAUSE:** il decision cycle riceveva tre fonti separatamente senza provarne l'allineamento; ordini sul grid comune potevano mascherare configurazioni divergenti. Il factory della campagna non garantiva i caller pubblici separati.
+- **EVIDENZA RED -> GREEN:** portati i due modi di failure originali e aggiunto minimo notional. Prima del fix **3 failed, 9 deselected**, tutti DID NOT RAISE ValueError (`f03_red.log`). Dopo il fix **12/12** regressioni passano, con snapshot completi e recovery. I due vecchi probe esterni rieseguiti sono anch'essi **2/2** verdi; non sostituiscono le regressioni del repository. Full suite **2069/2069**, entrambi i seed **561 + 5 subtest**.
 - **SEVERITA':** MEDIUM, boundary acceptance defect; non claim di impatto live. Invariant richiesto: una fonte di execution constraints canonica oppure rifiuto esplicito della discrepanza prima di preparazione/routing.
-- **MODIFICA PROPOSTA:** un task esplicito che stabilisca e testi il contratto comune di configurazione del runtime. Preflight instrument vs execution quote constraints e binding/verifica Paper vs OMS amount grid, prima di mutare OMS/Paper. Non utilizzare accesso ad attributi privati come garanzia pubblica e non spostare policy nel QuoteEngine. Nessuna nuova API, metadata o policy trasversale viene aggiunta qui.
-- **RISCHI:** nuovi vincoli di costruzione/API e nuova semantica di rifiuto devono essere definiti; non sono una correzione di arithmetic/fail-stop gia' previsto. Cambiare tale contratto implicitamente contrasterebbe la bug policy di questo audit. Il solo percorso canonico verde non chiude il difetto generale.
-- **TEST NECESSARI:** portare entrambi i probe a regressioni del repository quando viene definita la correzione; provare anche min amount/min notional, wrong symbol, zero/default espliciti, stessa fonte valida e assenza di mutazioni prima del rifiuto. **OPEN — blocca il freeze**.
+- **MODIFICA APPLICATA:** uguaglianza esatta InstrumentConstraints/ExecutionConstraints.quote_constraints; primitiva pubblica `validate_amount_step` con `_d()` Paper; preflight in cima al decision cycle prima del capital snapshot, fuori da catch che invalidano Paper. QuoteDecision e DesiredOrderSet devono mantenere market_state.symbol prima di OMS. Nessuna esposizione di dizionari interni, mega-config, nuova fonte o policy strategica.
+- **RISCHI / LIMITI:** configurazioni divergenti prima silenziosamente accettate ora vengono rifiutate, come richiesto dal task di chiusura. Configurazioni coerenti, minimi zero, quantita'/quote economiche e matching restano invariati. Nessuna garanzia nuova di atomicita' o recovery dei wrapper dopo scheduling; limiti di provenance dei minimi descritti nella sezione 15.
+- **TEST ESEGUITI:** tick, minimo notional, amount step, symbol missing; prima di snapshot/quote; stato non vuoto con eventi pendenti; canonical fractional grids/zero; input None; pubblico exact/read-only; due simboli output discordanti; closed-loop/runner entry-point. **CLOSED**.
 
-I probe restano come evidenza esterna, senza test skipped/xfail e senza introdurre deliberatamente una suite repository rossa. Reproduzione task-local: `python -B -m pytest -p no:cacheprovider oms_paper_constraint_probe.py -q`. Il file e il log sono nella directory del task di audit esterna al checkout; il report finale ne fornisce un collegamento. Configurazioni essenziali per riprodurli con le fixture `integration/integration_tests/test_paper_decision_cycle.py`:
-
-```python
-instrument = InstrumentConstraints(0.01, 0.0)
-execution = ExecutionConstraints(instrument, 0.1, 0.1)
-# Probe 1: factory Paper da replace(execution, amount_step=0.01),
-#          decision cycle con execution originale.
-# Probe 2: factory Paper da execution originale,
-#          decision cycle con replace(instrument, tick_size=0.02).
-# Entrambi: run_paper_decision_cycle prepara e routa PLACE;
-#          pytest.raises(ValueError) non vede alcuna eccezione.
-```
+Reproduzione nel repository: `python -B -m pytest -p no:cacheprovider integration/integration_tests/test_execution_constraint_provenance.py -q`. I test usano oggetti e factory reali; accesso white-box ai campi esiste solo negli snapshot dei test, non nel codice Integration. Nessun test skipped/xfail, nessun test precedente modificato.
 
 ## 25. Scientific limitations
 
@@ -459,7 +457,7 @@ Ogni riga usa il formato finding: componente, problema, evidenza, severita', mod
 | G09 / research metrics e Paper | Entry edge autonomo parziale; L2/L3 non dimostrati | INFO, limite scientifico | Future evidence/captured replay/calibration fuori audit | Report sintetico non prova edge; test data provenance e calibrazione futura. |
 | G10 / market caller e analytics | Freshness/veto del caller; float geometry e finite Decimal division/valuation | LOW, limiti espliciti | Future Risk data usability e precision policy documentata | Missing mark non zero; stale snapshot non autorizza live; test futurepolicy senza cambiare QuoteEngine. |
 
-Non si garantisce correctness a fronte di mutazione diretta degli interni o di violazione delle precondizioni di identita'. Nessuno di questi limiti viene reinterpretato come un sistema live o restart-safe gia' disponibile. F01/F02 sono correctness defect chiusi con red evidence e fix separati. F03 e' un boundary defect **aperto**, separato da questa lista di futuri gap; non viene nascosto nella categoria FROZEN WITH DOCUMENTED GAPS.
+Non si garantisce correctness a fronte di mutazione diretta degli interni o di violazione delle precondizioni di identita'. Nessuno di questi limiti viene reinterpretato come un sistema live o restart-safe gia' disponibile. F01/F02/F03 sono **CLOSED** con red evidence, fix separati e regressioni verdi. Nessun correctness defect dimostrato rimane aperto; i gap di questa lista restano esplicitamente futuri/scientifici.
 
 ## 27. Test evidence
 
@@ -470,7 +468,7 @@ I nomi univoci delle matrici indicano queste suite/moduli. Ogni test dichiarato 
 | `oms/oms_tests/` | `test_oms_boundary_acceptance.py`, `test_order_state_machine.py`, `test_oms_hardening.py`, `test_execution_handler.py`, `test_command_preparer.py`, `test_oms_replay.py`, `test_audit_trail.py` |
 | `paper_execution/paper_tests/` | `test_oms_paper_adapter.py`, `test_paper_exchange.py`, `test_paper_exchange_fixes.py`, `test_paper_freeze_regressions.py`, `test_paper_boundary_interrupts.py` |
 | `accounting/accounting_tests/` | `test_accounting_boundary_precision.py`, `test_accouting_engine.py`, `test_accounting_execution_bridge.py`, `test_accounting_pnl.py`, `test_balance_engine.py` |
-| `integration/integration_tests/` | `test_execution_boundary_acceptance.py`, `test_paper_feedback_interrupts.py`, `test_capital_cycle_snapshot.py`, `test_paper_decision_cycle.py`, `test_paper_feedback_cycle.py`, `test_paper_closed_loop.py`, `test_paper_simulation_runner.py`, `test_quote_inventory_bridge.py` |
+| `integration/integration_tests/` | `test_execution_boundary_acceptance.py`, `test_execution_constraint_provenance.py`, `test_paper_feedback_interrupts.py`, `test_capital_cycle_snapshot.py`, `test_paper_decision_cycle.py`, `test_paper_feedback_cycle.py`, `test_paper_closed_loop.py`, `test_paper_simulation_runner.py`, `test_quote_inventory_bridge.py` |
 | `research/research_tests/` (nessuna modifica) | `test_simulation_campaign.py`, `test_simulation_report.py`, `test_simulation_metrics.py` |
 
 Indice puntuale dei test nominati nelle matrici e nei risultati; i percorsi seguenti disambiguano i nomi e sono stati controllati sulla raccolta e sul log della suite completa.
@@ -480,6 +478,7 @@ Indice puntuale dei test nominati nelle matrici e nei risultati; i percorsi segu
 | `accounting/accounting_tests/test_accounting_boundary_precision.py` | `test_ask_preserves_exact_cash_realized_pnl_and_fee_at_wide_scales`<br>`test_bid_preserves_exact_cash_base_fee_and_notional_at_wide_scales`<br>`test_reservations_and_available_balance_preserve_small_residual_terms` |
 | `integration/integration_tests/test_capital_cycle_snapshot.py` | `test_active_orders_and_available_balance_are_read_exactly_once`<br>`test_cancel_pending_orders_keep_bid_and_ask_reservations`<br>`test_later_order_store_changes_do_not_mutate_captured_views`<br>`test_over_reserved_capital_fails_closed_on_either_side`<br>`test_snapshot_rejects_incoherent_available_budget_or_physical_capacity` |
 | `integration/integration_tests/test_execution_boundary_acceptance.py` | `test_each_fill_conserves_accounting_and_duplicate_response_is_noop`<br>`test_full_runtime_replay_compares_events_responses_audit_and_final_store` |
+| `integration/integration_tests/test_execution_constraint_provenance.py` | `test_quote_execution_tick_mismatch_rejects_without_mutation_and_recovers`<br>`test_quote_execution_notional_mismatch_rejects_without_mutation_and_recovers`<br>`test_paper_oms_amount_step_mismatch_rejects_without_mutation_and_recovers`<br>`test_missing_current_symbol_grid_rejects_without_mutation_and_recovers`<br>`test_provenance_preflight_runs_before_capital_snapshot_and_quote_generation`<br>`test_provenance_rejection_preserves_nonempty_runtime_and_existing_events`<br>`test_canonical_fractional_grids_and_explicit_zero_minima_pass_unchanged`<br>`test_missing_constraint_inputs_are_not_converted_to_valid_zeros`<br>`test_public_amount_step_validation_is_read_only_exact_and_rejects_missing_values`<br>`test_foreign_quote_decision_symbol_rejects_before_oms_mutation`<br>`test_foreign_desired_order_set_symbol_rejects_before_oms_mutation`<br>`test_closed_loop_and_simulation_public_entry_points_use_provenance_validation` |
 | `integration/integration_tests/test_paper_closed_loop.py` | `test_closed_loop_step_feeds_execution_state_into_next_decision`<br>`test_delayed_ack_in_next_step_correlates_to_originating_decision` |
 | `integration/integration_tests/test_paper_decision_cycle.py` | `test_existing_funded_bid_is_kept_despite_lower_available_balance`<br>`test_later_oms_preparation_failure_invalidates_paper_with_partial_state`<br>`test_oms_preparation_interrupt_preserves_partial_state_and_invalidates_paper`<br>`test_quote_engine_receives_total_inventory_and_executable_capacity`<br>`test_routing_interrupt_preserves_prepared_and_routed_state_and_invalidates_paper`<br>`test_second_routing_failure_invalidates_paper_run` |
 | `integration/integration_tests/test_paper_feedback_cycle.py` | `test_later_accounting_failure_preserves_partial_feedback_and_invalidates_context`<br>`test_local_time_failure_happens_before_paper_advance`<br>`test_unmatched_response_invalidates_paper_run` |
@@ -500,7 +499,7 @@ Indice puntuale dei test nominati nelle matrici e nei risultati; i percorsi segu
 | `research/research_tests/test_simulation_metrics.py` | `test_markout_samples_by_horizon_for_bid_and_ask`<br>`test_post_fill_move_separates_entry_edge_from_adverse_selection` |
 | `research/research_tests/test_simulation_report.py` | `test_report_matches_existing_analytics_and_accounting_without_double_fees`<br>`test_stale_snapshot_uses_start_exchange_time_and_threshold_boundary` |
 
-Nuovi test: **13 funzioni in 5 moduli**, nessun test esistente modificato:
+Nuovi test dell'audit originale: **13 funzioni in 5 moduli**. Chiusura F03: **12 funzioni in un nuovo modulo**, elencate nell'indice sopra. Totale audit + chiusura: **25 nuove funzioni in 6 moduli**, nessun test esistente modificato.
 
 | Modulo | Test aggiunti |
 | --- | --- |
@@ -510,31 +509,30 @@ Nuovi test: **13 funzioni in 5 moduli**, nessun test esistente modificato:
 | `test_oms_boundary_acceptance.py` | `test_complete_lifecycle_transition_matrix`; `test_no_response_contract_and_cancel_age_survive_a_fill`; `test_cancel_all_uses_oms_primitives_without_a_quote_decision`; `test_recorded_replay_matches_complete_logical_reference`; `test_unknown_order_events_fail_closed_without_store_mutation` |
 | `test_execution_boundary_acceptance.py` | `test_full_runtime_replay_compares_events_responses_audit_and_final_store`; `test_each_fill_conserves_accounting_and_duplicate_response_is_noop` |
 
-Validazione finale, ciascun comando in un processo separato, senza cache pytest:
+Validazione dopo F03, senza cache pytest. Le suite Integration e OMS/Paper precedono la suite completa; i due seed vengono rieseguiti dopo la suite completa:
 
 | Comando | Esito |
 | --- | --- |
-| `python -B -m pytest -p no:cacheprovider oms/oms_tests -q` | 202 passed |
-| `python -B -m pytest -p no:cacheprovider paper_execution/paper_tests -q` | 210 passed |
-| `python -B -m pytest -p no:cacheprovider accounting/accounting_tests -q` | 55 passed, 5 subtests passed |
-| `python -B -m pytest -p no:cacheprovider integration/integration_tests -q` | 82 passed |
-| Quattro suite combinate, seed 0 | 549 passed, 5 subtests passed |
-| Quattro suite combinate, seed 12345 | 549 passed, 5 subtests passed |
+| `python -B -m pytest -p no:cacheprovider integration/integration_tests/test_execution_constraint_provenance.py -q` | 12 passed |
+| `python -B -m pytest -p no:cacheprovider integration/integration_tests -q` | 94 passed |
+| `python -B -m pytest -p no:cacheprovider paper_execution/paper_tests oms/oms_tests -q` | 412 passed (Paper 210 + OMS 202) |
+| Quattro suite combinate, seed 0 | 561 passed, 5 subtests passed (Accounting 55 + 5 subtest) |
+| Quattro suite combinate, seed 12345 | 561 passed, 5 subtests passed |
 | Cross-seed replay tipizzato, interpreti separati 0/12345 | PASS: dodici step, 126 AuditEntry e intero stato/queue/response semanticamente uguali |
-| `python -B run_tests.py` | 2057/2057, OK, 154.426 s |
+| `python -B run_tests.py` | 2069/2069, OK, 159.387 s |
 
-Evidenza task-local esterna al repository: `oms_paper_before.json`, `oms_paper_inventory.json`, baseline full/hashseed log, `oms_paper_interrupts_red.log`, `oms_paper_fix_focused.log`, `oms_paper_fix_full.log`, `oms_paper_accounting_red.log`, `oms_paper_arithmetic_focused.log`, `oms_paper_arithmetic_full.log`, log finali individuali/hashseed/full, `oms_paper_cross_seed.py`/log, `oms_paper_constraint_probe.py` e `oms_paper_constraint_red.log`. Gli expected delle regressioni non derivano dal valore restituito dalla funzione sotto test. Non sono stati committed log o output di ricerca. I due probe F03 restano rossi e sono riportati esplicitamente; la suite completa verde non significa gate universale superato.
+Evidenza task-local esterna al repository: `oms_paper_before.json`, `oms_paper_inventory.json`, baseline full/hashseed log, `oms_paper_interrupts_red.log`, `oms_paper_fix_focused.log`, `oms_paper_fix_full.log`, `oms_paper_accounting_red.log`, `oms_paper_arithmetic_focused.log`, `oms_paper_arithmetic_full.log`, log finali individuali/hashseed/full, `oms_paper_cross_seed.py`/log, `oms_paper_constraint_probe.py` e `oms_paper_constraint_red.log`. Chiusura F03: `f03_before.json`, `f03_baseline_full.log`, `f03_red.log`, `f03_regressions_green.log`, `f03_integration_green.log`, `f03_oms_paper_green.log`, `f03_final_full.log`, `f03_seed0.log`, `f03_seed12345.log`, `f03_original_probes_green.log`, `f03_cross_seed_replay.log`. Gli expected delle regressioni non derivano dal valore restituito dalla funzione sotto test. Nessun log/output di ricerca committed. I vecchi log rossi documentano la baseline storica; le regressioni F03 del repository e i probe originali ora sono verdi.
 
-Files modificati: quattro file produzione (due fail-stop, due accounting aritmetico), cinque nuovi file test, questo documento: **10 file**. Nessun altro source o test esistente modificato. Ogni correzione e' stata seguita dalla suite completa prima del suo commit; acceptance e' separata.
+Files dell'audit originale: **10**. Chiusura F03: **4 file** — `integration/integration_files/paper_decision_cycle.py`, `paper_execution/paper_files/paper_exchange.py`, nuovo `integration/integration_tests/test_execution_constraint_provenance.py`, questo documento. Il fix e i test sono nel commit F03; aggiornamento acceptance in un commit docs separato, solo dopo tutti i test verdi. Nessun altro source o test esistente modificato.
 
 ## 28. Final freeze verdict
 
-**NOT FROZEN**.
+**FROZEN WITH DOCUMENTED GAPS**.
 
-F01/F02 sono chiusi. **F03 rimane aperto**: il public decision cycle non soddisfa il gate di provenance/fail-closed richiesto. Anche se il percorso canonico e le suite esistenti sono verdi, non si certifica l'intero boundary come substrate congelato prima di chiudere questa discrepanza con un contratto esplicito e regressioni verdi. Nessun redesign o nuovo hook trasversale e' stato introdotto per forzare un verdetto positivo.
+F01, F02 e F03 sono **CLOSED**. Il gate di provenance e' ora un contratto pubblico minimo: confronto esatto, symbol corrente, rifiuto prima delle mutazioni del decision cycle, primitiva Paper read-only nella rappresentazione canonica. Red -> green del repository, suite completa e hashseed passano; non e' emerso alcun nuovo correctness/boundary defect. Il substrate OMS/Paper tecnico seriale puo' essere congelato con i gap futuri/scientifici mantenuti, non eliminati o reinterpretati come feature gia' presenti.
 
 Restano mancanti persistence/restart recovery, reconciliation/ownership, in-flight timeout/sync-state, Risk veto/kill switch e durable dedup. Il Fill Model e' L1 con decision latency e taker path assenti; entry edge autonomo parziale; niente calibration/captured-live acceptance. Il documento non autorizza uso live/production.
 
 Nessun test indebolito o cancellato; nessun comportamento valido cambiato senza regressione dimostrata; nessuna formula/default/reason string cambiata; nessun refactor speculativo. Modifiche utente e file preesistenti preservati, nessun segreto o research output committed.
 
-`python -B run_tests.py: 2044 -> 2057`
+`python -B run_tests.py: 2057 -> 2069` (audit originale: 2044 -> 2057)
