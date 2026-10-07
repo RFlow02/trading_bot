@@ -13,6 +13,22 @@ from risk.risk_tests.helpers import A, D, U, changed, config, inputs, latched, r
 
 
 class AggregationTests(unittest.TestCase):
+    def test_zero_reject_window_only_counts_current_timestamp(self):
+        cfg = config()
+        cfg = replace(cfg, reject_burst=replace(cfg.reject_burst, reject_burst_count=1, reject_window_ms=0))
+        for timestamps, status in (((), RuleStatus.PASS), ((999,), RuleStatus.PASS), ((1000,), RuleStatus.FAIL)):
+            with self.subTest(timestamps=timestamps):
+                decision = evaluate_risk(changed('orders', recent_reject_timestamps_ms=A(timestamps)), cfg)
+                self.assertEqual(result(decision, 'REJECT_BURST').status, status)
+
+    def test_manual_hard_stop_and_observability_pull_can_coexist(self):
+        value = changed('control', manual_kill_switch=True)
+        value = replace(value, market=replace(value.market, book_valid=A(False)))
+        decision = evaluate_risk(value, config())
+        self.assertEqual(decision.action, RiskAction.HARD_STOP)
+        self.assertTrue(decision.cancel_all)
+        self.assertTrue(decision.cancel_resting)
+
     def test_allow_has_no_reasons_no_sides_or_cancel(self):
         decision = evaluate_risk(inputs(), config())
         self.assertEqual(decision.action, RiskAction.ALLOW)
@@ -128,9 +144,9 @@ class AggregationTests(unittest.TestCase):
 
     def test_zero_thresholds_are_not_disabled_or_replaced_by_defaults(self):
         cfg = config()
-        cfg = replace(cfg, reject_burst=replace(cfg.reject_burst, reject_burst_count=0, reject_window_ms=0),
+        cfg = replace(cfg, reject_burst=replace(cfg.reject_burst, reject_burst_count=1, reject_window_ms=0),
                       pending_new_timeout=replace(cfg.pending_new_timeout, limit=0))
-        value = changed('orders', recent_reject_timestamps_ms=A(()), oldest_pending_new_age_ms=AgeReading.available(1))
+        value = changed('orders', recent_reject_timestamps_ms=A((1000,)), oldest_pending_new_age_ms=AgeReading.available(1))
         decision = evaluate_risk(value, cfg)
         self.assertEqual(result(decision, 'REJECT_BURST').status, RuleStatus.FAIL)
         self.assertEqual(result(decision, 'PENDING_NEW_TIMEOUT').status, RuleStatus.FAIL)
@@ -231,9 +247,9 @@ class LatchTests(unittest.TestCase):
 
     def test_manual_control_always_triggers_protocol(self):
         cfg = config()
-        cfg = replace(cfg, manual_kill_switch=replace(cfg.manual_kill_switch, enabled=False))
+        cfg = replace(cfg, manual_kill_switch=replace(cfg.manual_kill_switch, enabled=True))
         decision = evaluate_risk(changed('control', manual_kill_switch=True), cfg)
-        self.assertEqual(result(decision, 'MANUAL_KILL_SWITCH').status, RuleStatus.DISABLED)
+        self.assertEqual(result(decision, 'MANUAL_KILL_SWITCH').status, RuleStatus.FAIL)
         self.assertEqual(decision.action, RiskAction.HARD_STOP)
         self.assertEqual(decision.next_latch.phase, LatchPhase.HARD_STOP_CANCELLING)
 

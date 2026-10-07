@@ -10,6 +10,33 @@ from risk.risk_tests.helpers import D, POLICY, VETO, config
 
 
 class ConfigTests(unittest.TestCase):
+    def test_manual_kill_switch_cannot_be_disabled(self):
+        cfg = config()
+        with self.assertRaisesRegex(ValueError, 'manual_kill_switch'):
+            replace(cfg, manual_kill_switch=replace(cfg.manual_kill_switch, enabled=False))
+
+    def test_manual_kill_switch_enabled_is_accepted(self):
+        cfg = config()
+        self.assertTrue(replace(cfg, manual_kill_switch=replace(cfg.manual_kill_switch, enabled=True)).manual_kill_switch.enabled)
+
+    def test_enabled_reject_burst_count_zero_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'reject_burst_count'):
+            RejectBurstConfig(True, POLICY, VETO, 100, 0)
+
+    def test_enabled_reject_burst_count_one_is_accepted(self):
+        self.assertEqual(RejectBurstConfig(True, POLICY, VETO, 100, 1).reject_burst_count, 1)
+
+    def test_enabled_reject_burst_window_zero_remains_valid(self):
+        self.assertEqual(RejectBurstConfig(True, POLICY, VETO, 0, 1).reject_window_ms, 0)
+
+    def test_disabled_reject_burst_accepts_absent_or_none_thresholds(self):
+        for rule in (RejectBurstConfig(False), RejectBurstConfig(False, None, None, None, None)):
+            self.assertFalse(replace(config(), reject_burst=rule).reject_burst.enabled)
+
+    def test_disabled_reject_burst_zero_thresholds_remain_valid(self):
+        rule = RejectBurstConfig(False, POLICY, VETO, 0, 0)
+        self.assertEqual(replace(config(), reject_burst=rule).reject_burst.reject_burst_count, 0)
+
     def test_enabled_is_mandatory(self):
         with self.assertRaises(ValueError):
             RuleConfig()
@@ -61,7 +88,7 @@ class ConfigTests(unittest.TestCase):
         for window, count in ((None, 1), (100, None), (-1, 1), (100, True)):
             with self.assertRaises(ValueError):
                 RejectBurstConfig(True, POLICY, VETO, window, count)
-        self.assertEqual(RejectBurstConfig(True, POLICY, VETO, 0, 0).reject_burst_count, 0)
+        self.assertEqual(RejectBurstConfig(True, POLICY, VETO, 0, 1).reject_burst_count, 1)
 
     def test_stale_requires_explicit_pull_and_veto(self):
         with self.assertRaises(ValueError):

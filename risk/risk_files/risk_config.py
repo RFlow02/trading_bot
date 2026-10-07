@@ -68,6 +68,8 @@ class RejectBurstConfig(RuleConfig):
         super().__post_init__()
         self.threshold("reject_window_ms", int)
         self.threshold("reject_burst_count", int)
+        if self.enabled and self.reject_burst_count < 1:
+            raise ValueError("reject_burst_count must be >= 1 when enabled")
 
 
 @dataclass(frozen=True)
@@ -141,6 +143,8 @@ class RiskConfig:
             rule = getattr(self, name)
             if type(rule) is not kind:
                 raise ValueError(f"{name} must be {kind.__name__}")
+            if name == "manual_kill_switch" and not rule.enabled:
+                raise ValueError("manual_kill_switch must be enabled in Risk Engine v1")
             if rule.enabled:
                 if rule.fail_action is not action:
                     raise ValueError(f"{name} fail_action differs from frozen v1 policy")

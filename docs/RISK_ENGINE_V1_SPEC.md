@@ -596,6 +596,11 @@ Principi:
   disabilitato**; se `int`, `>= veto_after_ms`.
 - `hard_stop_unresolved_after_ms: int | None` (esplicito; `None` = nessun
   `IN_FLIGHT_UNRESOLVED`).
+- Eccezione obbligatoria v1: `manual_kill_switch.enabled` deve essere `True`;
+  il kill switch manuale non e' disabilitabile (`False` => `ValueError`).
+- Con `reject_burst.enabled=True`, `reject_burst_count >= 1`; zero => `ValueError`.
+  `reject_window_ms` resta un intero non negativo: `0` e' valido. Per la regola
+  disabilitata restano valide le precedenti semantiche di soglie assenti/`None`.
 - Il config e' frozen, validato alla costruzione, nessuna lettura di environment.
 
 ---
@@ -765,3 +770,60 @@ R3; ogni task chiuso e con suite verde prima del successivo.
 - **Test da eseguire**: `python -B run_tests.py` dopo ogni task; nuovi test
   deterministici per I-1...I-12 (§12).
 - **Domande ancora aperte**: nessuna bloccante. Verifiche non bloccanti in §16.2.
+
+---
+
+## Appendix A — Stable reason code catalogue (I-6)
+
+Catalogo derivato dalle costanti attuali in `risk/risk_files/risk_rules.py`.
+`RULE_CATALOGUE` e `UNAVAILABLE_CATALOGUE` sono accoppiati per indice, nello
+stesso ordine del codice; `None` indica che non esiste una variante unavailable.
+
+| Indice | RULE_CATALOGUE | UNAVAILABLE_CATALOGUE |
+|---|---|---|
+| 0 | `MAX_INVENTORY_EXCEEDED` | `MAX_INVENTORY_UNAVAILABLE` |
+| 1 | `MIN_INVENTORY_BREACHED` | `MIN_INVENTORY_UNAVAILABLE` |
+| 2 | `MAX_ORDER_NOTIONAL_EXCEEDED` | `PROPOSED_ORDER_NOTIONAL_UNAVAILABLE` |
+| 3 | `MAX_ACTIVE_ORDERS_EXCEEDED` | `ACTIVE_ORDER_COUNT_UNAVAILABLE` |
+| 4 | `CAPITAL_LIMIT` | `ACTIVE_NOTIONAL_UNAVAILABLE` |
+| 5 | `REJECT_BURST` | `REJECT_HISTORY_UNAVAILABLE` |
+| 6 | `PENDING_NEW_TIMEOUT` | `PENDING_NEW_AGE_UNAVAILABLE` |
+| 7 | `CANCEL_PENDING_TIMEOUT` | `CANCEL_PENDING_AGE_UNAVAILABLE` |
+| 8 | `SESSION_REALIZED_LOSS_LIMIT` | `REALIZED_PNL_UNAVAILABLE` |
+| 9 | `SESSION_DRAWDOWN_LIMIT` | `SESSION_EQUITY_UNAVAILABLE` |
+| 10 | `MANUAL_KILL_SWITCH` | `None` |
+| 11 | `INVALID_BOOK` | `BOOK_UNAVAILABLE` |
+| 12 | `STALE_TICKER` | `TICKER_AGE_UNAVAILABLE` |
+| 13 | `STALE_DEPTH` | `DEPTH_AGE_UNAVAILABLE` |
+| 14 | `STALE_VOLATILITY` | `VOLATILITY_AGE_UNAVAILABLE` |
+| 15 | `STALE_TRADES` | `TRADE_AGE_UNAVAILABLE` |
+| 16 | `CLOCK_REGRESSION` | `None` |
+| 17 | `STREAM_FAILURE` | `STREAM_HEALTH_UNAVAILABLE` |
+| 18 | `RECONCILIATION_MISMATCH` | `RECONCILIATION_UNAVAILABLE` |
+| 19 | `EXCHANGE_CLOCK_ANOMALY` | `EXCHANGE_CLOCK_UNAVAILABLE` |
+| 20 | `ABNORMAL_SPREAD` | `SPREAD_UNAVAILABLE` |
+| 21 | `ABNORMAL_VOLATILITY` | `VOLATILITY_UNAVAILABLE` |
+
+`PHASE_CATALOGUE`, nell'ordine del codice:
+
+1. `RISK_EVALUATION_ERROR`
+2. `HARD_STOP_LATCHED`
+3. `IN_FLIGHT_UNRESOLVED`
+
+I codici `*_UNAVAILABLE` rappresentano segnali non disponibili e compaiono in
+`unavailable_signals` secondo la semantica dell'evaluator; la policy decide
+anche se contribuiscono a `reason_codes`. Il protocollo puo' aggiungere
+`RECONCILIATION_UNAVAILABLE` ai reason di fase. I codici sono append-only:
+non si rinominano e non si riusano.
+
+### R1 implementation notes
+
+1. **NO_VALID_EQUITY**: equity totale zero => regole di inventory-ratio
+   `NOT_EVALUABLE` con causa `NO_VALID_EQUITY`; nessun rapporto inventato da
+   `0/0`. Coerente con `calculate_base_ratio` del QuoteEngine, che restituisce
+   `None` quando non esiste una equity totale significativa.
+2. **cancel_all vs cancel_resting**: durante HARD_STOP `cancel_all=True` e
+   `cancel_resting=True` possono coesistere senza contraddizione. In R3
+   `cancel_all` e' un superset stretto / istruzione piu' forte di `cancel_resting`.
+3. **Manual kill switch**: il motore lo onora in ogni fase rilevante; la
+   configurazione v1 non permette di disabilitarlo.

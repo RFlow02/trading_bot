@@ -53,6 +53,11 @@ def matrix_test(index, outcome):
     def check(self):
         cfg = config()
         enabled = outcome is not RuleStatus.DISABLED
+        if name == 'manual_kill_switch' and not enabled:
+            # This previously reachable disabled fixture is now forbidden by the v1 config contract.
+            with self.assertRaisesRegex(ValueError, 'manual_kill_switch'):
+                replace(cfg, manual_kill_switch=replace(cfg.manual_kill_switch, enabled=False))
+            return
         cfg = replace(cfg, **{name: replace(getattr(cfg, name), enabled=enabled)})
         value = inputs() if outcome is RuleStatus.PASS else missing if outcome is RuleStatus.NOT_EVALUABLE else failed
         decision = evaluate_risk(value, cfg)
