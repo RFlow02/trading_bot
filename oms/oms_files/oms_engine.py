@@ -17,6 +17,7 @@ from oms.oms_files.order_normalizer import DesiredOrderSet
 
 from oms.oms_files.order_store import OrderStore
 from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget, consume_place_budget
+from oms.oms_files.place_gate import PlaceGate
 
 from oms.oms_files.audit_trail import (
     AuditEntry,
@@ -55,6 +56,7 @@ def build_oms_plan(
     now_ms: int | None = None,
     reject_cooldown_ms: int = REJECT_COOLDOWN_MS,
     capital_budget: PreTradeCapitalBudget | None = None,
+    place_gate: PlaceGate | None = None,
 ) -> tuple[PlannedAction, ...]:
     """Return diff order; fund READY PLACE actions nearest to touch on each side.
 
@@ -78,6 +80,8 @@ def build_oms_plan(
             raise ValueError("capital_budget must be a PreTradeCapitalBudget or None")
         if capital_budget.symbol != desired.symbol:
             raise ValueError("capital_budget symbol must match desired symbol")
+    if place_gate is not None and not isinstance(place_gate, PlaceGate):
+        raise ValueError("place_gate must be a PlaceGate or None")
 
     cooling_sides = frozenset()
 
@@ -102,6 +106,18 @@ def build_oms_plan(
         plan = plan_action(action)
 
         if (
+            place_gate is not None
+            and action.action_type is ActionType.PLACE
+            and plan.status is PlanStatus.READY
+            and action.desired_order.side in place_gate.blocked_sides
+        ):
+            # Gate precedence preserves the veto reason before cooldown/funding.
+            plan = PlanResult(
+                status=PlanStatus.WAIT,
+                commands=(),
+                reason=f"risk_veto:{place_gate.reason}",
+            )
+        elif (
             action.action_type is ActionType.PLACE
             and action.desired_order.side in cooling_sides
         ):
@@ -159,6 +175,7 @@ def run_oms_cycle(
     decision_id: str,
     processed_at_ms: int,
     capital_budget: PreTradeCapitalBudget | None = None,
+    place_gate: PlaceGate | None = None,
 ) -> OmsCycleResult:
     """processed_at_ms must come from a monotonic local clock (the adapter's
     job): the state machine and the audit trail reject local time going
@@ -178,6 +195,7 @@ def run_oms_cycle(
         store,
         now_ms=processed_at_ms,
         capital_budget=capital_budget,
+        place_gate=place_gate,
     )
 
     prepared_commands = []

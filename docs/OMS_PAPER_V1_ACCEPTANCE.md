@@ -536,3 +536,14 @@ Restano mancanti persistence/restart recovery, reconciliation/ownership, in-flig
 Nessun test indebolito o cancellato; nessun comportamento valido cambiato senza regressione dimostrata; nessuna formula/default/reason string cambiata; nessun refactor speculativo. Modifiche utente e file preesistenti preservati, nessun segreto o research output committed.
 
 `python -B run_tests.py: 2057 -> 2069` (audit originale: 2044 -> 2057)
+
+## Addendum post-freeze R2 (additive)
+
+- `PlaceGate` e' un parametro OMS opzionale e additivo.
+- Il default `None` preserva il comportamento frozen; un gate vuoto e' un no-op.
+- Blocca per lato solo nuovi PLACE READY, prima di cooldown e allocazione capitale.
+- Non cambia le semantiche CANCEL, KEEP/WAIT e della fase CANCEL di REPLACE.
+- I-10 e' coperto da regressioni su piani, comandi, store, audit e client-order-id.
+- Non chiude i gap Recovery, persistence o in-flight: G03 e tutti i gap documentati restano aperti.
+- Il kill switch resta **NOT production-grade**; nessuna readiness live/production.
+- Il verdetto resta **FROZEN WITH DOCUMENTED GAPS**.
