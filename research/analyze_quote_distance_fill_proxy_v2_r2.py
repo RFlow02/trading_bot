@@ -1,8 +1,10 @@
 """Offline spot inventory feasibility v2-R2; frozen R1 timing and fill mechanics."""
 
 import argparse
+import os
 from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
+import time
 
 from research.research_files.quote_distance_fill_proxy_v2_r2 import (
     AnalyzerConfig, DISTANCES_BPS, JOURNAL_MODES, REARM_DELAYS_MS, REQUOTE_LATENCIES_MS,
@@ -28,7 +30,11 @@ def main(argv=None):
     parser.add_argument("--output-ledger-jsonl", type=Path)
     parser.add_argument("--journal-mode", choices=JOURNAL_MODES, default="full",
                         help="full: streaming forensic lifecycle; fills: recommended; none: report only")
+    parser.add_argument("--profile-json", type=Path,
+                        help="new separate aggregate timing/process-memory JSON; no tracing or economic changes")
     args = parser.parse_args(argv)
+    if args.profile_json:
+        started_wall, started_cpu = time.perf_counter(), time.process_time()
     try:
         # Invalid Decimal input must not leak flags into unrelated research.
         with localcontext():
@@ -45,10 +51,24 @@ def main(argv=None):
         outputs = [path.resolve() for path in (args.output_json, args.output_md, output_ledger)]
         if len(set(outputs)) != 3 or set(outputs) & {args.input.resolve(), args.summary.resolve()}:
             raise ValueError("output paths must be distinct and must not overwrite input evidence")
+        if args.profile_json:
+            if args.profile_json.resolve() in set(outputs) | {args.input.resolve(), args.summary.resolve()} or os.path.lexists(args.profile_json):
+                raise ValueError("profile path must be new and separate from capture/economic outputs")
+            load_started = time.perf_counter()
         events, validation, metadata = load_capture(args.input, args.summary, config)
+        if args.profile_json:
+            analysis_started = time.perf_counter()
         report = analyze_events_to_outputs(events, config, validation, metadata,
                                           args.output_json, args.output_md, output_ledger,
                                           journal_mode=args.journal_mode)
+        if args.profile_json:
+            finished_wall, finished_cpu = time.perf_counter(), time.process_time()
+            from research.research_files.r2_profiling import profile_report, write_profile
+            profile = profile_report(config, events, validation, report, args.input,
+                (args.output_json, args.output_md, output_ledger), wall=finished_wall-started_wall,
+                cpu=finished_cpu-started_cpu, load_wall=analysis_started-load_started,
+                analysis_wall=finished_wall-analysis_started)
+            write_profile(args.profile_json, profile)
     except (ValueError, InvalidOperation, OSError) as error:
         parser.error(str(error))
     journal = report["journal"]

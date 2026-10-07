@@ -564,11 +564,10 @@ $captureArgs = @('-m', 'research.run_mexc_validated_capture', '--symbols') + $sy
     '--transport-recovery-policy', 'FAIL_STOP', '--output', $raw)
 Invoke-Research @captureArgs
 
-# I. Frozen offline R2, same campaign capital and reference cell.
+# I. Frozen offline R2 full grid, same campaign capital; the gate reads its reference cell.
 $r2Args = @('-m', 'research.analyze_quote_distance_fill_proxy_v2_r2',
     '--input', $raw, '--summary', $captureSummary, '--symbols') + $symbols + @(
-    '--capital-budget-usdt', '30', '--distances-bps', '3', '--rearm-delays-ms', '500',
-    '--requote-latencies-ms', '250', '--journal-mode', 'fills',
+    '--capital-budget-usdt', '30', '--journal-mode', 'fills',
     '--output-json', $r2, '--output-md', "$cleanDir/r2.md",
     '--output-ledger-jsonl', "$cleanDir/r2.ledger.jsonl")
 Invoke-Research @r2Args
@@ -588,6 +587,44 @@ nothing. If A was already completed, resume at B rather than repeating A.
 If fewer than three eligible symbols are planned, inspect the saved skips; the
 operational count check stops before capture and never fills gaps by hand.
 Do not use `--now` in real acquisition/registration; it is for fixed-clock tests.
+
+## Optional aggregate R2 profiling
+
+Add `--profile-json NEW_PATH` to the existing R2 CLI to measure its unchanged
+full-grid analysis. The profile is separate; JSON, Markdown and ledger bytes
+are identical with/without profiling at the same output paths. No tracing,
+optimization, per-symbol runtime estimates, alternate economics or grid reduction
+is performed. The corrected manual step I uses the canonical CLI axis defaults;
+the earlier single-cell arguments were invalid because AnalyzerConfig requires
+the full distances/rearm/decision-holdoff axes. The gate still reads only its
+frozen reference cell (3 bps, 500 ms rearm, 250 ms decision holdoff).
+
+Profile schema `R2_AGGREGATE_PROFILE_V1` measures elapsed wall and process CPU
+time, capture load/validation and analysis/output wall phases, raw byte size,
+all raw records and loaded analysis events, symbols, grid sizes, scenario count,
+fills, persisted journal rows, output byte sizes, journal mode, Python/platform.
+Scenarios = sum over symbols of (one CONTINUOUS mode plus one if a tick was
+explicitly supplied) times distances times rearm delays times decision holdoffs;
+the two sides share each scenario. Aggregate times include the existing R1
+reference computation; they are never divided into inferred per-symbol timings.
+
+Memory is the OS whole-process lifetime peak: Windows ctypes
+GetProcessMemoryInfo/PeakWorkingSetSize (`process_peak_working_set`), or supported
+Unix resource peak RSS (`process_peak_rss`). Missing measurements are null with
+a reason, never zero; this is not incremental analysis memory. No tracemalloc
+flag is offered. Timers, stats, one OS query and separate profile publication
+have overhead; no claim of zero overhead or baseline runtime is made. Total
+timing stops after the economic outputs and excludes profile publication.
+The profile requires a fresh path and cannot replace input/economic evidence.
+
+```powershell
+python -B -m research.analyze_quote_distance_fill_proxy_v2_r2 `
+    --input $raw --summary $captureSummary --symbols @symbols `
+    --capital-budget-usdt 30 --journal-mode fills `
+    --output-json "$newScratch/r2.json" --output-md "$newScratch/r2.md" `
+    --output-ledger-jsonl "$newScratch/r2.ledger.jsonl" `
+    --profile-json "$newScratch/r2.profile.json"
+```
 
 ## Multiple-testing and funnel counters
 
