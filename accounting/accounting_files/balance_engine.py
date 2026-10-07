@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from common.quantities import add_quantities
+from accounting.accounting_files.accounting_engine import _exact_product
+
 from accounting.accounting_files.accounting_models import (
     AccountingState,
     FeeSchedule,
@@ -38,13 +41,13 @@ def calculate_order_reservation(order: OrderState, fee_schedule: FeeSchedule,) -
         if order.status not in (OrderStatus.PENDING_NEW, OrderStatus.OPEN, OrderStatus.PARTIAL,):
              raise ValueError("only active orders can reserve balance")
         
-        remaining_quantity = Decimal(str(order.original_quantity)) - Decimal(str(order.filled_quantity))
+        remaining_quantity = add_quantities(Decimal(str(order.original_quantity)), Decimal(str(order.filled_quantity)).copy_negate())
 
         if order.side == "BID":
             price = Decimal(str(order.price))
-            notional = remaining_quantity * price
-            fee = notional * fee_schedule.maker_rate
-            reserved_quote = notional + fee
+            notional = _exact_product(remaining_quantity, price)
+            fee = _exact_product(notional, fee_schedule.maker_rate)
+            reserved_quote = add_quantities(notional, fee)
 
             return Decimal("0"), reserved_quote
         elif order.side == "ASK":
@@ -66,8 +69,8 @@ def calculate_total_reservations(orders: tuple[OrderState, ...], fee_schedule: F
 
     for order in orders:
         order_reserved_base, order_reserved_quote = calculate_order_reservation(order, fee_schedule)
-        reserved_base += order_reserved_base
-        reserved_quote += order_reserved_quote
+        reserved_base = add_quantities(reserved_base, order_reserved_base)
+        reserved_quote = add_quantities(reserved_quote, order_reserved_quote)
 
     return reserved_base, reserved_quote
 
@@ -89,8 +92,8 @@ def calculate_available_balance(state: AccountingState, orders:tuple[OrderState,
     
     reserved_base, reserved_quote = calculate_total_reservations(orders, fee_schedule)
 
-    available_base = state.base_quantity - reserved_base
-    available_quote = state.quote_quantity - reserved_quote
+    available_base = add_quantities(state.base_quantity, reserved_base.copy_negate())
+    available_quote = add_quantities(state.quote_quantity, reserved_quote.copy_negate())
 
     if available_base < 0:
         raise ValueError("reserved base exceeds accounting base balance")
