@@ -62,12 +62,32 @@ def run_paper_decision_cycle(
     """Route one decision; the caller owns MarketState freshness/health validation.
 
     This function does not advance Paper time or consume execution responses.
-    Failures in the capital snapshot, quote generation or normalization are
+    Constraint provenance preflight is pure and precedes the capital snapshot.
+    Failures in preflight, the capital snapshot, quote generation or normalization are
     recoverable and do not invalidate Paper. Once OMS preparation begins, any
     failure (including interrupts/exits) is fail-stop: partial OrderStore/AuditTrail
     mutations may exist. Routing failures are also fail-stop. No rollback is
     attempted; discard the whole runtime.
     """
+    if not isinstance(market_state, MarketState):
+        raise ValueError("market_state must be a MarketState")
+    if not isinstance(instrument_constraints, InstrumentConstraints):
+        raise ValueError("instrument_constraints must be an InstrumentConstraints")
+    if not isinstance(execution_constraints, ExecutionConstraints):
+        raise ValueError("execution_constraints must be an ExecutionConstraints")
+    if not isinstance(paper_exchange, PaperExchange):
+        raise ValueError("paper_exchange must be a PaperExchange")
+    if instrument_constraints != execution_constraints.quote_constraints:
+        fields = ", ".join(
+            name for name in ("tick_size", "minimum_order_notional")
+            if getattr(instrument_constraints, name) != getattr(execution_constraints.quote_constraints, name)
+        )
+        raise ValueError(f"instrument_constraints differ from execution_constraints.quote_constraints: {fields or 'type'}")
+    # Preserve the existing inventory-symbol error before checking the venue grid.
+    if isinstance(accounting_state, AccountingState) and accounting_state.symbol != market_state.symbol:
+        raise ValueError("inventory symbol must match market_state symbol")
+    paper_exchange.validate_amount_step(market_state.symbol, execution_constraints.amount_step)
+
     capital_snapshot = build_capital_cycle_snapshot(
         accounting_state,
         order_store,
@@ -83,7 +103,11 @@ def run_paper_decision_cycle(
         sizing_config=sizing_config,
         executable_capacity=capital_snapshot.executable_capacity,
     )
+    if quote_decision.symbol != market_state.symbol:
+        raise ValueError("quote_decision.symbol must match market_state.symbol")
     desired_orders = normalize_quote_decision(quote_decision, execution_constraints)
+    if desired_orders.symbol != market_state.symbol:
+        raise ValueError("desired_orders.symbol must match market_state.symbol")
     try:
         oms_result = run_oms_cycle(
             desired=desired_orders,

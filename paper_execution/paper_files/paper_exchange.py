@@ -134,6 +134,18 @@ class PaperExchange:
         """Return the current Paper exchange time in milliseconds."""
         return self._clock.now_ms()
 
+    def validate_amount_step(self, symbol: str, amount_step: float) -> None:
+        """Read-only exact provenance check using the construction-time grid representation."""
+        if type(symbol) is not str or not symbol or symbol != symbol.strip():
+            raise ValueError("symbol must be a non-empty string without surrounding whitespace")
+        step = self._amount_steps.get(symbol)
+        if step is None:
+            raise ValueError(f"amount_step is not configured for {symbol}")
+        if not is_finite_number(amount_step) or amount_step <= 0:
+            raise ValueError("amount_step must be finite and positive")
+        if _d(amount_step) != step:
+            raise ValueError(f"amount_step for {symbol} must match Paper configured amount_step {step}")
+
     def invalidate_run(self) -> None:
         """Fail-stop this run after partial routing; preserve all existing state."""
         self._failed = True
