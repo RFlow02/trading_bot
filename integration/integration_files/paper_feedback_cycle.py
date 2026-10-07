@@ -86,7 +86,7 @@ def run_paper_feedback_cycle(
             remapped_responses.append(remapped_response)
             apply_results.append(apply_result)
 
-    except Exception:
+    except BaseException:
         paper_exchange.invalidate_run()
         raise
 

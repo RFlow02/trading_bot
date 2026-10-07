@@ -440,7 +440,7 @@ class PaperExchange:
 
         try:
             return self._advance_to(target_ms)
-        except Exception:
+        except BaseException:
             self._failed = True
             raise
 
@@ -669,7 +669,7 @@ class PaperExchange:
 
         try:
             return self._process_aggressive_trade(trade)
-        except Exception:
+        except BaseException:
             self._failed = True
             raise
 
