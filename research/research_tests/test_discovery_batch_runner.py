@@ -6,20 +6,22 @@ from datetime import timedelta
 from io import StringIO
 import hashlib
 import json
+import math
 from pathlib import Path
 import socket
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
-from research import discovery_manager as manager, run_discovery_batch as runner
+from research import discovery_manager as manager, run_discovery_batch as runner, run_pair_selection as selector
 from research.research_files import discovery_input_export as exporter
 from research.research_files import discovery_state as state
 from research.research_files.quote_distance_fill_proxy_v2_r2 import DISTANCES_BPS, REARM_DELAYS_MS, REQUOTE_LATENCIES_MS
 from research.research_tests import test_quote_distance_fill_proxy as capture_fixtures
 from research.research_tests import test_discovery_manager as gate_fixtures
+from research.research_tests import test_pair_selection_runner as selector_fixtures
 
 NOW = state.utc("2026-10-07T10:00:00Z")
 SYMBOLS = ["龙虾/USDT", "MOVR/USDT", "LYN/USDT"]
@@ -93,12 +95,14 @@ class OfflineExecutor:
                     exporter.write_snapshot(target, {**exporter.metadata(exporter.HISTORY_SOURCE, self.test.now), **provenance, "records": records})
             elif module == "research.run_pair_selection":
                 parsed = dict(zip(args[1::2], args[2::2]))
+                selector_args = selector.parser().parse_args(args)
                 rows = [] if self.empty_prescreen else [{"symbol": s, "prescreen_rank": i, "spread_bps": 12, "quote_volume": 500000}
                                                          for i, s in enumerate(COHORT, 1)]
                 state.atomic_write(Path(parsed["--output"]), {"metadata": {"format": "pair_selector_live_runner_v1",
                     "execution_mode": "PRESCREEN_ONLY", "status": "PRESCREEN_COMPLETE", "utc_start": state.stamp(self.test.now),
                     "entrypoint": "python -B -m research.run_pair_selection"}, "configuration": {"prescreen": {
-                    key: float(parsed["--" + key.replace("_", "-")]) for key in ("budget", "min_quote_volume", "min_spread_bps", "max_spread_bps", "max_depth_participation_ratio")}},
+                    key: getattr(selector_args, key) for key in ("prescreen_count", "live_candidate_count", "budget", "min_quote_volume", "min_spread_bps", "max_spread_bps")},
+                    "max_depth_participation_ratio": selector_args.max_depth_participation_ratio},
                     "pipeline_counts": {"eligible_markets": len(COHORT), "prescreen_candidate_count": len(rows)},
                     "prescreen_candidates": rows, "live_observation_symbols": []})
             elif module == "research.run_mexc_validated_capture":
@@ -218,6 +222,77 @@ class DiscoveryBatchRunnerTests(unittest.TestCase):
 
     def summary(self):
         return json.loads((self.output / "batch_run_summary.json").read_text(encoding="utf-8"))
+
+    def real_prescreen(self, *extra):
+        """Use the real Pair Selector CLI and JSON writer with public REST fixtures."""
+        batch = runner.BatchRunner(runner.parser().parse_args([*self.args, *extra]),
+                                   executor=self.executor, clock=lambda: self.now)
+
+        class OfflinePrescreenExchange(selector_fixtures.OfflineValidatedMexc):
+            def __init__(self, options=None):
+                super().__init__()
+                for symbol, market in self.fixture_markets.items():
+                    market["base"] = symbol.split("/")[0]
+                    self.fixture_tickers[symbol].update(bid=99.94, ask=100.06, quoteVolume=1000000)
+
+        cli_args = ["--prescreen-only", "--selector-config", str(self.config_path),
+                    "--output", str(batch.paths["prescreen"])]
+        for key in ("budget", "min_quote_volume", "min_spread_bps", "max_spread_bps", "max_depth_participation_ratio"):
+            cli_args += ["--" + key.replace("_", "-"), str(getattr(batch.args, key))]
+        with patch.object(selector, "ValidatedMexc", OfflinePrescreenExchange), \
+                patch.object(selector, "observe_pair_profiles", AsyncMock(side_effect=AssertionError("live observation forbidden"))) as observe, \
+                patch.object(selector, "select_pairs", side_effect=AssertionError("live selection forbidden")) as select, \
+                patch.object(selector, "fetch_market_history_evidence", AsyncMock(side_effect=AssertionError("history acquisition forbidden"))) as history, \
+                patch.object(selector, "utc_now", side_effect=[state.stamp(NOW), state.stamp(NOW + timedelta(seconds=1))]), \
+                redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(selector.main(cli_args), 0)
+            observe.assert_not_called()
+            select.assert_not_called()
+            history.assert_not_called()
+        data = json.loads(batch.paths["prescreen"].read_text(encoding="utf-8"))
+        self.assertEqual(data["metadata"]["execution_mode"], "PRESCREEN_ONLY")
+        self.assertEqual(data["metadata"]["status"], "PRESCREEN_COMPLETE")
+        self.assertGreater(len(data["prescreen_candidates"]), 0)
+        self.assertEqual(data["live_observation_symbols"], [])
+        self.assertEqual(set(data["configuration"]["prescreen"]), {
+            "prescreen_count", "live_candidate_count", "budget", "min_quote_volume", "min_spread_bps", "max_spread_bps"})
+        self.assertEqual(data["configuration"]["max_depth_participation_ratio"], batch.args.max_depth_participation_ratio)
+        return batch, data
+
+    def test_real_pair_selector_prescreen_serialization_validates(self):
+        for extra in ((), ("--budget", "12", "--min-quote-volume", "800000", "--min-spread-bps", "10",
+                           "--max-spread-bps", "20", "--max-depth-participation-ratio", "0.125")):
+            with self.subTest(extra=extra):
+                batch, _ = self.real_prescreen(*extra)
+                batch.validate_prescreen()
+
+    def test_real_prescreen_canonical_depth_mismatch_fails_exactly(self):
+        batch, data = self.real_prescreen()
+        # A one-ULP difference must still fail: this contract uses exact comparison.
+        data["configuration"]["max_depth_participation_ratio"] = math.nextafter(batch.args.max_depth_participation_ratio, math.inf)
+        for nested_shadow in (False, True):
+            if nested_shadow:
+                data["configuration"]["prescreen"]["max_depth_participation_ratio"] = batch.args.max_depth_participation_ratio
+            state.atomic_write(batch.paths["prescreen"], data)
+            with self.subTest(nested_shadow=nested_shadow), self.assertRaisesRegex(
+                    runner.RunError, "^PRESCREEN_PARAMETER_MISMATCH: max_depth_participation_ratio$"):
+                batch.validate_prescreen()
+
+    def test_real_prescreen_missing_canonical_depth_rejects_nested_fallback(self):
+        batch, data = self.real_prescreen()
+        data["configuration"]["prescreen"]["max_depth_participation_ratio"] = data["configuration"].pop("max_depth_participation_ratio")
+        state.atomic_write(batch.paths["prescreen"], data)
+        with self.assertRaisesRegex(runner.RunError, "^PRESCREEN_PARAMETER_MISMATCH: max_depth_participation_ratio$"):
+            batch.validate_prescreen()
+
+    def test_real_prescreen_nested_parameter_mismatches_still_fail(self):
+        batch, data = self.real_prescreen()
+        for key in ("budget", "min_quote_volume", "min_spread_bps", "max_spread_bps"):
+            changed = deepcopy(data)
+            changed["configuration"]["prescreen"][key] = math.nextafter(getattr(batch.args, key), math.inf)
+            state.atomic_write(batch.paths["prescreen"], changed)
+            with self.subTest(key=key), self.assertRaisesRegex(runner.RunError, f"^PRESCREEN_PARAMETER_MISMATCH: {key}$"):
+                batch.validate_prescreen()
 
     def test_happy_path_exact_cohort_plan_symbols_full_grid_and_gate(self):
         self.assertEqual(self.invoke(), 0, self.errors)

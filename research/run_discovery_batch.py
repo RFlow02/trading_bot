@@ -305,9 +305,11 @@ class BatchRunner:
         if data["metadata"].get("execution_mode") != "PRESCREEN_ONLY" or data["metadata"].get("status") != "PRESCREEN_COMPLETE" or data.get("live_observation_symbols") != []:
             raise RunError("PRESCREEN_ONLY_REQUIRED: no pre-plan live profile")
         supplied = data["configuration"]["prescreen"]
-        for key in ("budget", "min_quote_volume", "min_spread_bps", "max_spread_bps", "max_depth_participation_ratio"):
+        for key in ("budget", "min_quote_volume", "min_spread_bps", "max_spread_bps"):
             if supplied.get(key) != getattr(self.args, key):
                 raise RunError(f"PRESCREEN_PARAMETER_MISMATCH: {key}")
+        if data["configuration"].get("max_depth_participation_ratio") != self.args.max_depth_participation_ratio:
+            raise RunError("PRESCREEN_PARAMETER_MISMATCH: max_depth_participation_ratio")
 
     def validate_history(self):
         from research.research_files.discovery_input_export import HISTORY_SOURCE
