@@ -97,7 +97,8 @@ from the event and registry position unless explicitly supplied.
 Event types: `CAMPAIGN_CREATED`, `BATCH_PLANNED`, `SYMBOL_PROFILED`,
 `SYMBOL_DROPPED_AFTER_PROFILE`, `CAPTURE_REGISTERED`, `R2_RESULT_REGISTERED`,
 `GATE_EVALUATED`, `STATUS_TRANSITION`, `PRE_CAMPAIGN_CALIBRATION`,
-`REGISTRATION_REJECTED`, `STRUCTURAL_ELIGIBILITY_REFRESHED`, `RUN_VOIDED`.
+`REGISTRATION_REJECTED`, `STRUCTURAL_ELIGIBILITY_REFRESHED`, `RUN_VOIDED`,
+`ACQUISITION_FAILED`.
 
 V1 is **single-writer**, with no file locking. Each append writes one complete
 JSON line plus newline, flushes and fsyncs. A malformed line anywhere, duplicate
@@ -392,6 +393,92 @@ and previously accepted batch remain intact. An optional VOID_NOTICE.txt may
 explain the timestamp/reason/hash/exposed symbols beside the artifact, but the
 append-only registry is authoritative; correctness does not depend on a sidecar.
 
+## Pre-window acquisition failure accounting
+
+`register-acquisition-failure` records one ACQUISITION_FAILED audit event for a
+planned validated-capture attempt that never obtained an evaluable receive
+window. V1 supports only zero `receive_window_seconds`, a non-COMPLETE summary,
+CAPTURE_ERROR with the authoritative seed/two-push integrity timeout, FAIL_STOP
+policies, and at least one non-ACTIVE final state. A positive receive window,
+another error or all-ACTIVE/unattributable final states returns an explicit
+`unsupported acquisition failure shape` rejection. It never retries, increases
+startup timeouts, changes capture/recorder/supervisor semantics, substitutes a
+planned symbol, runs R2 or applies a gate to the failed raw.
+
+Both `--summary` and `--raw-capture` are required. The named campaign and unique
+BATCH_PLANNED must exist; the complete canonical summary symbol set must equal
+that batch's selected set, including exact non-ASCII strings. Attribution remains
+bound to that supplied batch ID even after another plan. The command verifies
+MEXC_VALIDATED_CAPTURE_V1/schema 2, summary output paths against supplied files,
+pinned CCXT/adapter provenance and the five unchanged capture producer source
+hashes. Relative summary paths resolve from the repository working directory.
+It hashes the exact summary and streams raw bytes, parsing only SESSION_START
+and SESSION_END, to verify session, schema, raw symbol/adapter/policy provenance
+and authoritative wall-clock boundaries. No middle receive record is analyzed.
+The raw start must be at/after that batch's recorded time; equality is accepted.
+Future ends and ambiguous/mismatched identities fail closed.
+
+The event stores summary/raw paths and SHA-256, actual session/window identity,
+capture start/end, batch ID and planning time, STARTUP_INTEGRITY_TIMEOUT,
+final_states, bootstrap_requests, elapsed/requested/receive duration, original
+producer provenance and the mechanically derived failing/healthy symbol lists.
+Only state != ACTIVE is failing; ACTIVE co-batch symbols receive no failure
+status, observation timestamp or TTL from this event. `recorded_levels` is kept
+as a count: zero means no book recorded, not an empty/zero-depth book.
+`depth_evidence=null` and empty metrics preserve unavailable depth semantics.
+
+Replay creates a dedicated `acquisition_failure` timestamp only for failing
+symbols. Its TTL reads the existing `warmup_failure_ttl_hours` (default 6h), from
+raw capture end, rather than registration time. This is the same short category
+of "did not reach an evaluable state": activity depends on the time of day and
+does not prove the pair is bad. Neither `dynamic_failure` (normally 72h),
+`warmup_failure`, nor the profile warmup exception is reused. While active, a
+DISCOVERY plan skips that symbol with ACQUISITION_FAILURE_TTL_ACTIVE. After
+expiry, ordinary deterministic eligibility resumes. Healthy symbols remain
+eligible for the next explicit plan, subject to their pre-existing state.
+Acquisition memory is shared across campaigns, like existing observation memory;
+campaign-specific candidate statuses remain unchanged. Legacy registries with no
+acquisition events retain their exact replay shape and state semantics.
+
+Separate campaign/global counters are `acquisition_attempts_failed` (one per
+accepted event) and `distinct_acquisition_failed_symbols` (only distinct failing
+symbols). Discovery/confirmation completed/evaluable counts, validated capture
+windows, candidates and all other existing counters remain unchanged. There is
+no GATE_EVALUATED or candidate promotion, including no confirmed candidate.
+Duplicate summary SHA-256 is rejected globally within the registry, including an
+identical copied summary; append/load validation also protects duplicate audit
+history. For **this command**, verification failures return REJECTED with
+REGISTRATION_REJECTED and an explicit message, exit 2, and append **nothing**.
+This differs deliberately from register-r2's existing rejection audit behavior.
+`register-r2` additionally rejects a summary whose status is not COMPLETE or
+whose receive window is explicitly zero, before any capture/gate registration.
+Older COMPLETE summaries without that additive receive-duration field remain
+compatible; existing other reason strings and economics are unchanged.
+
+### Register the real failed startup attempt explicitly
+
+The existing failed attempt had 龙虾/USDT and CASHCAT/USDT ACTIVE and ZANO/USDT
+BOOTSTRAPPING with lineage 0. The summary's receive window is zero, elapsed time
+about 93.5 seconds and requested duration 1800 seconds. Only ZANO receives the
+short acquisition TTL. The failure is bound to batch
+96a9de56f8145c8df27cb8930a436119d81a72de1ca011d43436f117e6035562.
+Installation does not execute this operation or change actual state/artifacts.
+Run from the repository root and do not use `--now` for real registrations:
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\flavi\Documents\Python\Progetti\trading_bot'
+python -B -m research.discovery_manager register-acquisition-failure `
+    --state-dir research/outputs/mexc_spot_discovery_20261006_v1/state `
+    --campaign-id mexc_spot_discovery_20261006_v1 `
+    --batch-id 96a9de56f8145c8df27cb8930a436119d81a72de1ca011d43436f117e6035562 `
+    --summary research/outputs/mexc_spot_discovery_20261006_v1/clean_20261007_055628_923_84a53ad9/capture.summary.json `
+    --raw-capture research/outputs/mexc_spot_discovery_20261006_v1/clean_20261007_055628_923_84a53ad9/capture.raw.jsonl
+if ($LASTEXITCODE -ne 0) { throw 'Acquisition-failure registration rejected; read its explicit message' }
+python -B -m research.discovery_manager status `
+    --state-dir research/outputs/mexc_spot_discovery_20261006_v1/state `
+    --campaign-id mexc_spot_discovery_20261006_v1
+```
+
 ## Exact PowerShell operations for the existing campaign
 
 These are explicit operations to run after installing the change. Installation
@@ -521,6 +608,8 @@ Both campaign-local and global counts are reported. Definitions:
   denominator. These are historical findings, while current statuses show later
   confirmation failures. Observed durations are retained for each evaluation.
 - calibration windows: separate, excluded from campaign tested/candidate counters.
+- acquisition attempts failed: separate pre-window audit events, with distinct
+  failing symbols only; healthy co-batch symbols never enter that failure count.
 
 Legacy unresolved profiles expose historical profile-to-capture/drop selection.
 The direct workflow has zero profile attempts. Keep the entire funnel when describing "one candidate among N tested";

@@ -225,7 +225,8 @@ def build_plan(events, campaign_id, rows, identity, universe_size, cache, now, b
                 reason = "NEW_RESEARCH_DECISION_REQUIRED"
             else:
                 for key, code in (("calibration", "CALIBRATION_TTL_ACTIVE"), ("warmup_failure", "WARMUP_TTL_ACTIVE"),
-                                  ("dynamic_failure", "DYNAMIC_FAILURE_TTL_ACTIVE"), ("latest_observation", "RECENTLY_OBSERVED")):
+                                  ("dynamic_failure", "DYNAMIC_FAILURE_TTL_ACTIVE"), ("latest_observation", "RECENTLY_OBSERVED"),
+                                  ("acquisition_failure", "ACQUISITION_FAILURE_TTL_ACTIVE")):
                     if active.get(key):
                         reason = code
                         break
@@ -366,6 +367,14 @@ def capture_identity(report, summary, report_identity, summary_identity, raw_pat
     if metadata.get("summary_sha256") != summary_identity["sha256"]:
         raise ValueError("SUMMARY_SHA256_MISMATCH_OR_MISSING")
     path = Path(raw_path or metadata.get("input", ""))
+    identity = raw_capture_identity(summary, path, report_metadata=metadata)
+    identity["source_artifacts"] = [report_identity, summary_identity, *identity["source_artifacts"]]
+    return identity
+
+
+def raw_capture_identity(summary, path, *, report_metadata=None, boundary_records=None):
+    """Stream only bytes and session boundaries; never analyze the receive records."""
+    path = Path(path)
     if not path.is_file():
         raise ValueError("RAW_CAPTURE_MISSING")
     digest, first, last = hashlib.sha256(), None, None
@@ -375,13 +384,14 @@ def capture_identity(report, summary, report_identity, summary_identity, raw_pat
             if first is None:
                 first = strict_json(line.decode("utf-8-sig"))
             last = line
-    if first is None or last is None or digest.hexdigest() != metadata.get("raw_sha256"):
+    if first is None or last is None or report_metadata is not None and digest.hexdigest() != report_metadata.get("raw_sha256"):
         raise ValueError("RAW_SHA256_MISMATCH_OR_EMPTY")
     last = strict_json(last.decode("utf-8"))
     if type(first) is not dict or type(last) is not dict or type(first.get("payload")) is not dict or type(last.get("payload")) is not dict:
         raise ValueError("CAPTURE_BOUNDARIES_MISSING_OR_INVALID")
     session = summary.get("session_id")
-    if not isinstance(session, str) or not session or any(r.get("session_id") != session for r in (first, last, metadata)):
+    records = (first, last) if report_metadata is None else (first, last, report_metadata)
+    if not isinstance(session, str) or not session or any(r.get("session_id") != session for r in records):
         raise ValueError("SESSION_ID_MISMATCH_OR_MISSING")
     if first.get("record_type") != "SESSION_START" or last.get("record_type") != "SESSION_END":
         raise ValueError("CAPTURE_BOUNDARIES_MISSING")
@@ -390,8 +400,104 @@ def capture_identity(report, summary, report_identity, summary_identity, raw_pat
         raise ValueError("INVALID_CAPTURE_INTERVAL")
     start = datetime.fromtimestamp(start_ms / 1000, timezone.utc)
     end = datetime.fromtimestamp(end_ms / 1000, timezone.utc)
+    if boundary_records is not None:
+        boundary_records.extend((first, last))
     return {"session_id": session, "window_id": session, "capture_start": stamp(start), "capture_end": stamp(end),
-            "source_artifacts": [report_identity, summary_identity, {"path": str(path.resolve()), "sha256": digest.hexdigest()}]}
+            "source_artifacts": [{"path": str(path.resolve()), "sha256": digest.hexdigest()}]}
+
+
+def acquisition_provenance(summary, raw_path, summary_path):
+    """This v1 accepts the existing pinned FAIL_STOP capture producer only."""
+    from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
+    if summary.get("format") != "MEXC_VALIDATED_CAPTURE_V1" or summary.get("schema_version") != 2:
+        raise ValueError("unsupported acquisition summary format/schema")
+    for field, supplied in (("output", raw_path), ("summary_output", summary_path)):
+        saved = summary.get(field)
+        if type(saved) is not str or not saved or Path(saved).resolve() != Path(supplied).resolve():
+            raise ValueError(f"acquisition summary {field} path mismatch")
+    provenance = summary.get("provenance")
+    if (type(provenance) is not dict or provenance.get("ccxt_version") != CCXT_VERSION or
+            provenance.get("installed_source_sha256") != SOURCE_PINS):
+        raise ValueError("acquisition summary pinned adapter provenance mismatch")
+    sources = provenance.get("repository_source_sha256")
+    root = Path(__file__).resolve().parents[1]
+    for name in ("market_data/market_files/validated_mexc.py", "market_data/market_files/book_integrity.py",
+                 "market_data/market_files/mexc_stream_supervisor.py", "replay/replay_files/validated_market_recorder.py",
+                 "research/run_mexc_validated_capture.py"):
+        if type(sources) is not dict or sources.get(name) != hashlib.sha256((root / name).read_bytes()).hexdigest():
+            raise ValueError(f"acquisition capture source provenance mismatch: {name}")
+    if summary.get("book_policy") != "FAIL_STOP" or summary.get("transport_policy") != "FAIL_STOP":
+        raise ValueError("unsupported acquisition failure shape: FAIL_STOP policies required")
+
+
+def register_acquisition_failure(registry, campaign_id, batch_id, summary_path, raw_path, now):
+    """Validate without writes; one audit append on success, no rows on rejection."""
+    try:
+        events = registry.load()
+        campaign(events, campaign_id)
+        batches = [e for e in events if e["event_type"] == "BATCH_PLANNED" and
+                   e["campaign_id"] == campaign_id and e["details"]["batch_id"] == batch_id]
+        if len(batches) != 1 or batches[0]["mode"] not in ("DISCOVERY", "CONFIRMATION"):
+            raise ValueError("named batch missing or ambiguous")
+        batch = batches[0]
+        summary, summary_id = read_artifact(summary_path)
+        if any(e["event_type"] == "ACQUISITION_FAILED" and
+               e["details"]["summary_sha256"] == summary_id["sha256"] for e in events):
+            raise ValueError("acquisition summary SHA-256 already registered")
+        acquisition_provenance(summary, raw_path, summary_path)
+        symbols = summary.get("symbols")
+        if (type(symbols) is not list or any(type(s) is not str or not s for s in symbols) or
+                len(set(symbols)) != len(symbols) or set(symbols) != set(batch["details"]["selected_symbols"])):
+            raise ValueError("acquisition symbol set does not exactly match the named batch")
+        boundaries = []
+        identity = raw_capture_identity(summary, raw_path, boundary_records=boundaries)
+        first, last = boundaries
+        if (first.get("schema_version") != 2 or last.get("schema_version") != 2 or
+                type(first["payload"].get("symbols")) is not list or
+                set(first["payload"]["symbols"]) != set(symbols) or
+                first["payload"].get("ccxt_version") != summary["provenance"]["ccxt_version"] or
+                first["payload"].get("ccxt_source_sha256") != summary["provenance"]["installed_source_sha256"]["mexc"] or
+                first["payload"].get("book_recovery_policy") != summary["book_policy"] or
+                first["payload"].get("transport_recovery_policy") != summary["transport_policy"]):
+            raise ValueError("raw acquisition boundary provenance/symbol mismatch")
+        if utc(identity["capture_start"]) < utc(batch["recorded_at_utc"]):
+            raise ValueError("OBSERVED_BEFORE_PLAN")
+        if utc(identity["capture_end"]) > utc(now):
+            raise ValueError("CAPTURE_END_IN_FUTURE")
+        if type(summary.get("status")) is not str or not summary["status"] or summary["status"] == "COMPLETE":
+            raise ValueError("unsupported acquisition failure shape: summary status missing or COMPLETE")
+        receive = number(summary.get("receive_window_seconds"), minimum=0)
+        error = summary.get("error")
+        if (receive != 0 or summary.get("close_reason") != "CAPTURE_ERROR" or type(error) is not str or
+                not error.startswith("TimeoutError: authoritative seed/two-push integrity gate timed out")):
+            raise ValueError("unsupported acquisition failure shape: requires zero receive window and authoritative seed/two-push timeout")
+        final = summary.get("final_states")
+        if (type(final) is not dict or set(final) != set(symbols) or
+                any(type(row) is not dict or type(row.get("state")) is not str or not row["state"] for row in final.values())):
+            raise ValueError("unsupported acquisition failure shape: final states missing/invalid")
+        failing = [s for s in symbols if final[s]["state"] != "ACTIVE"]
+        healthy = [s for s in symbols if final[s]["state"] == "ACTIVE"]
+        if not failing:
+            raise ValueError("unsupported acquisition failure shape: no non-ACTIVE symbol; unattributable")
+        elapsed = number(summary.get("elapsed_seconds"), minimum=0)
+        duration = number(summary.get("requested_duration_seconds"), minimum=0)
+        bootstrap = summary.get("bootstrap_requests")
+        if elapsed is None or duration is None or duration <= 0 or type(bootstrap) is not int or bootstrap < 0:
+            raise ValueError("acquisition timing/bootstrap accounting missing/invalid")
+        raw_id = identity["source_artifacts"][0]
+        details = {"batch_id": batch_id, "summary_sha256": summary_id["sha256"], "raw_sha256": raw_id["sha256"],
+            "reason_code": "STARTUP_INTEGRITY_TIMEOUT", "final_states": deepcopy(final),
+            "bootstrap_requests": bootstrap, "elapsed_seconds": elapsed, "requested_duration_seconds": duration,
+            "receive_window_seconds": receive, "failing_symbols": failing, "healthy_symbols": healthy,
+            "capture_start": identity["capture_start"], "capture_end": identity["capture_end"],
+            "batch_planned_at_utc": batch["recorded_at_utc"], "error": error,
+            "provenance": deepcopy(summary["provenance"]), "recorded_levels": deepcopy(summary.get("recorded_levels")),
+            "depth_evidence": None}
+    except (ValueError, KeyError, TypeError, OSError, OverflowError, UnicodeError) as error:
+        return {"result": "REJECTED", "reason_codes": ["REGISTRATION_REJECTED"], "message": str(error)}
+    identity["source_artifacts"] = [summary_id, raw_id]
+    return registry.append("ACQUISITION_FAILED", campaign_id, now, mode=batch["mode"], **identity,
+        git_commit=git_head(), result="ACQUISITION_FAILED", reason_codes=["STARTUP_INTEGRITY_TIMEOUT"], details=details)
 
 
 def confirmation_rejection(events, campaign_id, symbol, identity, state, config):
@@ -431,6 +537,10 @@ def register_r2(registry, campaign_id, batch_id, symbol, report_path, summary_pa
             raise ValueError("OBSERVED_BEFORE_PLAN")
         if utc(identity["capture_end"]) > utc(now):
             raise ValueError("CAPTURE_END_IN_FUTURE")
+        if summary.get("status") != "COMPLETE":
+            raise ValueError("CAPTURE_SUMMARY_NOT_COMPLETE")
+        if summary.get("receive_window_seconds") == 0:
+            raise ValueError("NO_EVALUABLE_RECEIVE_WINDOW")
     except (ValueError, KeyError, TypeError, OSError, OverflowError) as error:
         rejection = str(error)
     if rejection is None:
@@ -523,7 +633,7 @@ def summary_text(data):
 def parser():
     root = argparse.ArgumentParser(description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
-    for name in ("init-campaign", "refresh-universe", "refresh-history", "plan", "register-profile", "register-r2", "register-calibration", "register-void", "status"):
+    for name in ("init-campaign", "refresh-universe", "refresh-history", "plan", "register-profile", "register-r2", "register-calibration", "register-void", "register-acquisition-failure", "status"):
         p = commands.add_parser(name)
         p.add_argument("--state-dir", type=Path, default=Path("research/state"))
         p.add_argument("--campaign-id", required=True)
@@ -565,6 +675,10 @@ def parser():
         if name == "register-void":
             p.add_argument("--artifact", type=Path, required=True)
             p.add_argument("--reason", choices=("OBSERVED_BEFORE_PLAN",), required=True)
+        if name == "register-acquisition-failure":
+            p.add_argument("--batch-id", required=True)
+            p.add_argument("--summary", type=Path, required=True)
+            p.add_argument("--raw-capture", type=Path, required=True)
         if name == "status":
             p.add_argument("--output", type=Path)
             p.add_argument("--output-md", type=Path)
@@ -601,6 +715,8 @@ def main(argv=None):
                 args.capture_start, args.capture_end, now, artifact_path=args.artifact)
         elif args.command == "register-void":
             result = register_void(registry, args.campaign_id, args.artifact, now, reason=args.reason)
+        elif args.command == "register-acquisition-failure":
+            result = register_acquisition_failure(registry, args.campaign_id, args.batch_id, args.summary, args.raw_capture, now)
         else:
             result = status(registry, args.campaign_id, now)
             protected = {registry.path.resolve(), cache_path(args.state_dir).resolve()}
