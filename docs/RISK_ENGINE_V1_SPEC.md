@@ -231,9 +231,17 @@ HealthInputs
   exchange_clock_skew: HealthSignal          # v1: UNAVAILABLE
 ```
 
-Le **eta'** sono calcolate dall'adapter come `evaluated_at_ms - received_ms` con
-**soli timestamp locali** (mai exchange timestamp, mai misti). Eta' negativa =>
+Le **eta' di mercato** sono proprieta' dello snapshot `MarketState`: l'adapter
+usa `MarketState.local_timestamp_ms - *_received_ms`, e per la volatilita'
+`MarketState.local_timestamp_ms - volatility_updated_ms`, interamente nel
+dominio temporale di MarketState (mai exchange timestamp). Eta' negativa =>
 `UNAVAILABLE(CLOCK_REGRESSION)`.
+`RiskInputs.evaluated_at_ms` resta il clock locale del ciclo Risk/OMS per latch,
+reject window e clock regression del Risk; non e' intercambiabile con il clock
+MarketState senza un bridge esplicito di provenienza. G10 resta aperto: la
+freshness di uno snapshot gia' costruito rispetto al ciclo corrente resta
+responsabilita' dell'orchestratore/caller. Questa e' una chiarificazione di
+provenienza dei clock, non una nuova policy Risk.
 
 ### 4.4 Ordini
 
