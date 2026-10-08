@@ -1,9 +1,9 @@
 # Risk Engine v1 — Decomposizione R3
 
-Stato: **DECOMPOSIZIONE CONGELATA**, 2026-10-07. R1 e R2 sono completati;
-questo run implementa solo R3.1. Ogni run richiede test verdi e commit separato
+Stato: **DECOMPOSIZIONE CONGELATA**, 2026-10-07. R1, R2 e R3.1–R3.4 sono completati;
+questo run implementa solo R3.4. Ogni run richiede test verdi e commit separato
 prima del successivo. Riferimento normativo: `RISK_ENGINE_V1_SPEC.md`.
-Le interfacce R3.2+ sotto sono proposte per i rispettivi run; responsabilita',
+Le interfacce R3.5–R3.6 sotto sono proposte per i rispettivi run; responsabilita',
 provenienza e invarianti sono congelati. Nessun default numerico di policy.
 
 ## 1. Sequenza dei sei run
@@ -93,21 +93,48 @@ trap Inexact/Rounded; to_decimal e' riusato, gli helper che ereditano il contest
 ambientale no. Snapshot attivo con stati finali, client ID duplicati o symbol
 diverso => ValueError. L'handoff dello snapshot comune Risk/Capital resta R3.6.
 
-### R3.4 — DesiredOrderSet + composizione RiskInputs
+### R3.4 — DesiredOrderSet + composizione RiskInputs — COMPLETATO
 
-Modulo proposto: `integration/integration_files/risk_inputs_builder.py`.
-Funzioni proposte: `build_proposed_order_notionals(symbol, desired_orders)
--> Reading[SideNotionals]`, `build_health_inputs() -> HealthInputs`,
-`build_risk_inputs(...) -> RiskInputs`.
+Modulo: `integration/integration_files/risk_inputs_builder.py`.
+
+```python
+build_proposed_order_notionals(symbol: str,
+                              desired_orders: DesiredOrderSet | None) -> Reading[SideNotionals]
+build_health_inputs() -> HealthInputs
+build_risk_inputs(*, symbol: str, evaluated_at_ms: int,
+                  market_state: MarketState, accounting_state: AccountingState,
+                  active_orders: tuple[OrderState, ...],
+                  reject_timestamps_ms: tuple[int, ...],
+                  audit_entries: tuple[AuditEntry, ...],
+                  desired_orders: DesiredOrderSet | None,
+                  latch: RiskLatch, control: ControlInputs,
+                  baseline_realized_pnl: Decimal,
+                  baseline_equity_quote: Reading[Decimal]) -> RiskInputs
+```
+
 Il builder riceve esplicitamente MarketState, AccountingState, snapshot ordini,
 reject history/audit, DesiredOrderSet opzionale, evaluated_at_ms, RiskLatch,
 ControlInputs e baseline sessione; compone R3.1/R3.2/R3.3 senza policy.
-Verifica coerenza symbol tra tutte le fonti. Proposte = massimo prezzo*quantita'
-per lato; lato senza proposte => zero noto; DesiredOrderSet assente =>
-UNAVAILABLE(QUOTE_UNAVAILABLE) su tutto il reading, non zero.
+Nessun parametro ha default: anche desired_orders=None va passato esplicitamente.
+Verifica coerenza symbol di mercato, accounting, proposte e ogni ordine attivo;
+audit storico di altri simboli resta ammesso e filtrato da R3.3 per provenance.
+Proposte = massimo notional di un singolo ordine per lato, non somma:
+`max(to_decimal(price) * to_decimal(quantity))`, usando gli ordini gia' normalizzati.
+Prodotti Decimal esatti con Context locale completo, precisione derivata dalle
+cifre e trap Inexact/Rounded; nessun contesto ambientale o round-trip float.
+Lato senza ordini => Decimal zero noto; set presente e vuoto => entrambi zero.
+DesiredOrderSet assente => UNAVAILABLE(QUOTE_UNAVAILABLE) sull'intero reading.
+Il mark R3.1 e' costruito una sola volta e passato identico a posizione e sessione;
+output/reading R3.1–R3.3 e snapshot OMS ricevuti sono conservati invariati.
 Health v1: stream_health, reconciliation, exchange_clock_skew sono sempre
 UNAVAILABLE(NOT_WIRED), finche' esistano fonti autorevoli. Nessun OK sintetico
-nel wiring ordinario. ControlInputs/manual kill e latch sono input del caller.
+nel wiring ordinario. ControlInputs/manual kill e latch arrivano dal caller e
+sono passati invariati; manual kill + desired_orders=None compone RiskInputs
+con QUOTE_UNAVAILABLE senza valutare Risk o eseguire ordini. Baseline obbligatori
+ed espliciti, mai ricavati dallo stato corrente. Nessun clock, store, IO o mutazione.
+Eta' mercato nel dominio MarketState, eta' ordini nel clock evaluated_at_ms Risk/OMS:
+nessun bridge implicito; G10 resta aperto. Carry del latch/baseline e handoff dello
+snapshot comune Risk/Capital restano R3.6, senza claim di coerenza end-to-end.
 
 ### R3.5 — RiskDecision -> RiskGate -> OMS
 
@@ -177,8 +204,8 @@ Evidenza nel repository:
 
 ## 4. Tabella delle fonti RiskInputs
 
-Disponibilita' oggi indica le fonti/semantiche gia' esistenti; R3.2+ non sono
-implementati da questo run. Le cause sono reading/health, non default di policy.
+Disponibilita' oggi indica le fonti/semantiche gia' esistenti e composte da R3.4.
+Le cause sono reading/health, non default di policy.
 
 | Risk input | Fonte | Disponibilita' oggi | Run produttore |
 |---|---|---|---|
