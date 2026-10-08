@@ -32,6 +32,7 @@ def run_paper_feedback_cycle(
     audit_trail: AuditTrail,
     accounting_state: AccountingState,
     fee_schedule: FeeSchedule,
+    before_apply_feedback=None,
 ) -> PaperFeedbackCycleResult:
     """Advance Paper, then process responses sequentially in returned order.
 
@@ -41,6 +42,9 @@ def run_paper_feedback_cycle(
     error invalidates PaperExchange and re-raises the original exception.
     Partial mutations are not rolled back; discard the whole runtime context
     after such a failure.
+    A synchronous before_apply_feedback(advance_result, local_processed_at_ms)
+    runs once, including empty batches, before any response processing. Its
+    failure uses the same post-advance fail-stop boundary.
     """
     local_time_guard.accept(local_processed_at_ms)
 
@@ -55,6 +59,8 @@ def run_paper_feedback_cycle(
     apply_results = []
 
     try:
+        if before_apply_feedback is not None:
+            before_apply_feedback(advance_result, local_processed_at_ms)
         for response in advance_result.execution_responses:
             remapped_response = local_time_guard.remap(
                 response,

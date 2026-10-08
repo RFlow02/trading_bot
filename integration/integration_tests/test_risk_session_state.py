@@ -74,7 +74,11 @@ def test_session_is_frozen_and_replace_changes_only_explicit_latch():
 def test_paper_public_signatures_add_only_trailing_optional_risk_parameters():
     for function in (run_paper_decision_cycle, run_paper_closed_loop_step):
         parameters = inspect.signature(function).parameters
-        assert tuple(parameters)[-3:] == ("risk_session", "risk_control", "before_route")
+        trailing = ("risk_session", "risk_control", "before_route")
+        if function is run_paper_closed_loop_step:
+            trailing += ("before_apply_feedback",)
+            assert parameters["before_apply_feedback"].default is None
+        assert tuple(parameters)[-len(trailing):] == trailing
         assert parameters["risk_session"].default is None
         assert parameters["risk_control"].default is None
         assert parameters["before_route"].default is None

@@ -61,6 +61,7 @@ def run_paper_closed_loop_step(
     risk_session: RiskSessionState | None = None,
     risk_control: ControlInputs | None = None,
     before_route=None,
+    before_apply_feedback=None,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
@@ -72,6 +73,8 @@ def run_paper_closed_loop_step(
     never reevaluates Risk. Market book/trade events remain caller-supplied.
     before_route is forwarded only when supplied; its failure invalidates Paper
     after OMS preparation and prevents routing/feedback without rolling back OMS.
+    before_apply_feedback is forwarded only when supplied; it runs after Paper
+    advance and before OMS/Accounting feedback application.
     """
     if feedback_processed_at_ms < decision_processed_at_ms:
         raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
@@ -115,6 +118,7 @@ def run_paper_closed_loop_step(
             audit_trail=audit_trail,
             accounting_state=accounting_state,
             fee_schedule=fee_schedule,
+            **({"before_apply_feedback": before_apply_feedback} if before_apply_feedback is not None else {}),
         )
         return PaperClosedLoopStepResult(
             decision_result=decision_result, feedback_result=feedback_result,

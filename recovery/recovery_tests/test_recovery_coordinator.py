@@ -164,9 +164,11 @@ class RecoveryCoordinatorTests(unittest.TestCase):
         parameters.pop("self")
         # Integration retains its optional legacy hook. Supervision must not
         # accept caller-supplied write-ahead callbacks, including None.
-        self.assertNotIn("before_route", parameters)
-        self.assertIs(delegated.parameters["before_route"].default, None)
-        self.assertEqual(set(parameters), set(delegated.parameters) - {"before_route"})
+        hooks = {"before_route", "before_apply_feedback"}
+        for name in hooks:
+            self.assertNotIn(name, parameters)
+            self.assertIs(delegated.parameters[name].default, None)
+        self.assertEqual(set(parameters), set(delegated.parameters) - hooks)
         self.assertEqual(supervised.return_annotation, delegated.return_annotation)
         for name, parameter in parameters.items():
             frozen = delegated.parameters[name]
