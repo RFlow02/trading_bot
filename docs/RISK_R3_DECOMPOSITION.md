@@ -31,13 +31,15 @@ localcontext esplicito e deterministico; nessun round-trip float. Precisione
 aritmetica documentata nell'adapter, non soglia Risk; divisione non sempre esatta.
 Input diverso da MarketState => ValueError; dati di mercato sporchi => reading.
 
-### R3.2 — Accounting -> posizione/sessione
+### R3.2 — Accounting -> posizione/sessione — COMPLETATO
 
-Modulo proposto: `integration/integration_files/risk_accounting_inputs.py`.
+Modulo: `integration/integration_files/risk_accounting_inputs.py`.
 
 ```python
 build_position_inputs(accounting_state: AccountingState,
                       mark_price: Reading[Decimal]) -> PositionInputs
+compute_equity_quote(accounting_state: AccountingState,
+                     mark_price: Reading[Decimal]) -> Reading[Decimal]
 build_session_inputs(accounting_state: AccountingState,
                      mark_price: Reading[Decimal],
                      baseline_realized_pnl: Decimal,
@@ -49,6 +51,12 @@ include gia' le fee: non sottrarle di nuovo. Equity = quote + base*mark;
 mark mancante => equity UNAVAILABLE(NO_VALID_MARK), senza stimare prezzi.
 Baseline espliciti fissati dall'orchestratore a inizio sessione; baseline equity
 non misurato con mark valido resta UNAVAILABLE. Nessun baseline inventato.
+`compute_equity_quote()` e' pubblico e canonico sia per baseline equity a inizio
+sessione sia per equity corrente. Anche base zero + mark mancante => equity
+UNAVAILABLE(NO_VALID_MARK), senza fallback quote-only. Moltiplicazione e somma
+sono esatte in un Context locale completo, con precisione da cifre/esponenti e
+trap Inexact/Rounded. `common.quantities.add_quantities` non viene riusato:
+isola solo la precisione, ereditando rounding, trap, Emax/Emin e flag del caller.
 
 ### R3.3 — OMS/Audit -> OrderInputs
 
