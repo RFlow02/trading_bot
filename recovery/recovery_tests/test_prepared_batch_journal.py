@@ -430,15 +430,17 @@ class PreparedBatchJournalTests(unittest.TestCase):
             decision(values, before_route=truncated_batch)
         self.assertEqual(self.journal.read_records(), ())
 
-    def test_closed_coordinator_never_calls_real_journal_hook_or_mutates_owners(self):
+    def test_coordinator_rejects_caller_journal_hooks_without_mutating_owners(self):
         for phase in CLOSED_PHASES:
             with self.subTest(phase=phase):
                 owner = move_to(RecoveryCoordinator(), phase)
                 values = real_runtime("cancel_pending")
                 before = owner_snapshot(values)
                 hook = self.hook("closed_loop", batch_id=phase.value)
-                with self.assertRaises(RecoveryGateClosedError):
-                    owner.run_paper_step(**arguments(values), before_route=hook)
+                for supplied in (None, hook, lambda *args: None, True):
+                    with self.subTest(callback=supplied):
+                        with self.assertRaisesRegex(TypeError, "before_route"):
+                            owner.run_paper_step(**arguments(values), before_route=supplied)
                 self.assertEqual(owner_snapshot(values), before)
                 self.assertIs(owner.state, phase)
                 self.assertFalse(owner.is_open)

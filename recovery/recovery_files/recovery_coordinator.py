@@ -72,12 +72,13 @@ class RecoveryCoordinator:
         target_exchange_ms: int,
         volatility_config: VolatilityConfig | None = None,
         sizing_config: SizingConfig | None = None,
-        before_route=None,
     ) -> _paper_closed_loop.PaperClosedLoopStepResult:
         """Check the gate first, then require explicit Risk-enabled delegation.
 
         Every call is refused while authoritative Recovery sources are missing.
         No safety CANCEL, scheduling, retry or legacy alternative is provided.
+        Journal callbacks are intentionally absent from this public API. Future
+        authorized operation must use an owned journal and internal callbacks.
         """
         self.__gate.require_running()
         if risk_session is None or risk_control is None:
@@ -105,5 +106,4 @@ class RecoveryCoordinator:
             sizing_config=sizing_config,
             risk_session=risk_session,
             risk_control=risk_control,
-            before_route=before_route,
         )

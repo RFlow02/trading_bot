@@ -157,12 +157,16 @@ class RecoveryCoordinatorTests(unittest.TestCase):
         assert owner.state is RecoveryState.BOOT_SAFE
         assert owner.is_open is False
 
-    def test_supervised_signature_matches_frozen_delegate(self):
+    def test_supervised_signature_intentionally_omits_delegate_journal_hook(self):
         supervised = inspect.signature(RecoveryCoordinator.run_paper_step)
         delegated = inspect.signature(coordinator_module._paper_closed_loop.run_paper_closed_loop_step)
         parameters = dict(supervised.parameters)
         parameters.pop("self")
-        self.assertEqual(set(parameters), set(delegated.parameters))
+        # Integration retains its optional legacy hook. Supervision must not
+        # accept caller-supplied write-ahead callbacks, including None.
+        self.assertNotIn("before_route", parameters)
+        self.assertIs(delegated.parameters["before_route"].default, None)
+        self.assertEqual(set(parameters), set(delegated.parameters) - {"before_route"})
         self.assertEqual(supervised.return_annotation, delegated.return_annotation)
         for name, parameter in parameters.items():
             frozen = delegated.parameters[name]
