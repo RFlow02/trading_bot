@@ -2,10 +2,7 @@
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files import paper_closed_loop as _paper_closed_loop
-from integration.integration_files.risk_session_state import (
-    RiskSessionState,
-    validate_risk_mode as _validate_risk_mode,
-)
+from integration.integration_files.risk_session_state import RiskSessionState
 from market_data.market_files.market_state import MarketState
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
@@ -17,7 +14,7 @@ from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
-from recovery.recovery_files.recovery_gate import RecoveryGate, RecoveryState
+from recovery.recovery_files.recovery_gate import RecoveryGate, RecoveryState, RecoveryTransitionError
 from risk.risk_files.risk_models import ControlInputs
 
 
@@ -28,12 +25,14 @@ class RecoveryCoordinator:
     same coherent runtime owners, and retain returned Accounting/dedup/Risk
     snapshots when operation becomes available. Direct frozen/legacy calls
     bypass this contract. No cross-process ownership or locking is enforced.
-    R1-A cannot open the gate and does not recreate a Risk session or latch.
+    Recovery authorization is unavailable; no Risk session or latch is recreated.
     """
 
     __slots__ = ("__gate",)
 
     def __init__(self) -> None:
+        if hasattr(self, "_RecoveryCoordinator__gate"):
+            raise RecoveryTransitionError("RecoveryCoordinator is already initialized")
         self.__gate = RecoveryGate()
 
     @property
@@ -76,11 +75,11 @@ class RecoveryCoordinator:
     ) -> _paper_closed_loop.PaperClosedLoopStepResult:
         """Check the gate first, then require explicit Risk-enabled delegation.
 
-        In R1-A every call is refused before validation or access to owners.
+        Every call is refused while authoritative Recovery sources are missing.
         No safety CANCEL, scheduling, retry or legacy alternative is provided.
         """
         self.__gate.require_running()
-        if not _validate_risk_mode(risk_session, risk_control):
+        if risk_session is None or risk_control is None:
             raise ValueError("Recovery requires explicit Risk-enabled mode")
         return _paper_closed_loop.run_paper_closed_loop_step(
             market_state=market_state,

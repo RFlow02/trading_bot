@@ -1,4 +1,4 @@
-"""Deterministic Restart Gate skeleton; R1-A has no operational authorization."""
+"""Deterministic Restart Gate; authoritative Recovery authorization is unavailable."""
 
 from enum import Enum
 
@@ -21,7 +21,7 @@ class RecoveryTransitionError(RecoveryGateError):
 
 
 class RecoveryAuthorizationUnavailableError(RecoveryTransitionError):
-    """R1-A cannot establish authoritative permission to enter RUNNING."""
+    """Authoritative restore, reconciliation and ownership sources are missing."""
 
 
 class RecoveryGateClosedError(RecoveryGateError):
@@ -29,17 +29,21 @@ class RecoveryGateClosedError(RecoveryGateError):
 
 
 class RecoveryGate:
-    """Own an in-memory phase marker, initially BOOT_SAFE and always closed in R1-A.
+    """Own an in-memory phase marker, initially BOOT_SAFE and currently closed.
 
     Closed phase transitions record supervision progress only. They do not
     assert that restoration or reconciliation has actually been performed.
     There is no public constructor, flag, reset or transition that opens this
-    gate in R1-A. HALTED is terminal for this instance.
+    gate without authoritative Recovery sources. HALTED is terminal for this
+    instance. Risk ALLOW, RECORD_ONLY policies and caller-built DTOs do not
+    establish Recovery authorization.
     """
 
     __slots__ = ("__state",)
 
     def __init__(self) -> None:
+        if hasattr(self, "_RecoveryGate__state"):
+            raise RecoveryTransitionError("RecoveryGate is already initialized")
         self.__state = RecoveryState.BOOT_SAFE
 
     @property
@@ -59,7 +63,7 @@ class RecoveryGate:
             raise RecoveryTransitionError("HALTED is terminal")
         if target is RecoveryState.RUNNING:
             raise RecoveryAuthorizationUnavailableError(
-                "RUNNING authorization is unavailable in R1-A"
+                "authoritative Recovery authorization is unavailable"
             )
         next_phase = {
             RecoveryState.BOOT_SAFE: RecoveryState.RESTORING,
