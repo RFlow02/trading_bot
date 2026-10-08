@@ -1,0 +1,377 @@
+"""Coherent logical checkpoints and isolated restoration; Paper is never restored."""
+
+from dataclasses import dataclass, replace
+from decimal import Decimal, localcontext
+import json
+from pathlib import Path
+
+from accounting.accounting_files.accounting_engine import apply_execution_result
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.paper_closed_loop import PaperClosedLoopStepResult
+from integration.integration_files.risk_session_state import RiskSessionState
+from oms.oms_files.audit_trail import AuditEventType, AuditTrail
+from oms.oms_files.command_preparer import ClientOrderIdGenerator, prepare_cancel_command, prepare_place_command
+from oms.oms_files.execution_response import ExecutionResponse, ExecutionResponseType
+from oms.oms_files.execution_response_handler import apply_execution_response
+from oms.oms_files.order_store import OrderStore
+from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard
+from recovery.recovery_files.durable_journal import DurableJournal, JournalRecord, _validate_text
+from recovery.recovery_files import state_codec as codec
+from recovery.recovery_files.feedback_batch_journal import _response
+from recovery.recovery_files.prepared_batch_journal import _order
+from risk.risk_files.risk_config import RiskConfig
+from risk.risk_files.risk_models import LatchPhase
+
+
+class RecoveryStateError(ValueError):
+    """Persistent state or live capture cannot establish a coherent candidate."""
+
+
+class RecoveryIncompleteError(RecoveryStateError):
+    """Missing checkpoint or unresolved tail; no restored owners are returned."""
+
+
+@dataclass(frozen=True)
+class RestoredOwners:
+    """Isolated historical candidate; no Paper state or RUNNING authorization."""
+
+    session_id: str
+    checkpoint_id: str
+    covered_sequence: int
+    order_store: OrderStore
+    audit_trail: AuditTrail
+    accounting_state: AccountingState
+    processed_fill_ids: frozenset[str]
+    fill_responses: tuple[ExecutionResponse, ...]
+    risk_session: RiskSessionState
+    id_generator: ClientOrderIdGenerator
+    local_time_guard: LocalTimeGuard
+
+
+def _require(condition, message):
+    if not condition:
+        raise RecoveryStateError(message)
+
+
+def _prefix_digest(records):
+    return codec.digest({"records": [dict(sequence=item.sequence, session_id=item.session_id,
+        record_id=item.record_id, event_type=item.event_type, correlation_id=item.correlation_id,
+        payload_json=item.payload_json, schema_version=item.schema_version) for item in records]})
+
+
+def _state(store, audit, accounting, fills, risk_session, generator, guard):
+    _require(type(fills) is frozenset, "processed_fill_ids must be frozenset")
+    _require(all(key == order.client_order_id and order.symbol == accounting.symbol
+                 for key, order in store.orders_by_client_id.items()), "invalid client index or order symbol")
+    indexed = [order for order in store.orders_by_client_id.values() if order.exchange_order_id is not None]
+    expected_index = {order.exchange_order_id: order.client_order_id for order in indexed}
+    _require(len(expected_index) == len(indexed) and store.client_id_by_exchange_id == expected_index,
+             "inconsistent or duplicate exchange index")
+    return dict(
+        orders=[_order(store.orders_by_client_id[key]) for key in sorted(store.orders_by_client_id)],
+        exchange_index=dict(sorted(store.client_id_by_exchange_id.items())),
+        audit=[codec.audit_payload(entry) for entry in audit.entries()],
+        accounting=codec.accounting_payload(accounting), processed_fill_ids=sorted(fills),
+        risk_session=codec.session_payload(risk_session),
+        id_generator=dict(prefix=generator.prefix, next_sequence=generator.next_sequence),
+        last_local_ms=guard.last_local_ms,
+    )
+
+
+def record_session_genesis(
+    journal, *, session_id, genesis_id, order_store, audit_trail, accounting_state,
+    processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard,
+):
+    """Record a new, initially empty OMS/audit/dedup session once.
+
+    Preserve the returned immutable JournalRecord outside the journal as the
+    caller's verified initial reference. A self-described DB alone is not an
+    attestation. Initial Accounting, Risk latch/baselines and ID/time are explicit.
+    """
+    _require(not journal.read_records(), "genesis requires an empty journal")
+    _require(not order_store.orders_by_client_id and not order_store.client_id_by_exchange_id
+             and not audit_trail.entries() and processed_fill_ids == frozenset(), "genesis requires empty OMS/audit/dedup")
+    risk_session.__post_init__()
+    accounting_state.__post_init__()
+    fee_schedule.__post_init__()
+    configuration = dict(risk_config=codec.config_payload(risk_session.risk_config),
+                         fee_schedule=dict(maker_rate=str(fee_schedule.maker_rate), taker_rate=str(fee_schedule.taker_rate)),
+                         decimal_context=codec.context_payload())
+    return journal.append(session_id=session_id, record_id=genesis_id, event_type="SESSION_GENESIS",
+        correlation_id=session_id, payload=dict(version=1, session_id=session_id,
+            configuration=configuration, configuration_fingerprint=codec.digest(configuration),
+            initial_state=_state(order_store, audit_trail, accounting_state, processed_fill_ids,
+                                 risk_session, id_generator, local_time_guard)))
+
+
+def _genesis(records, reference, config):
+    _require(type(reference) is JournalRecord, "verified_genesis must be the externally retained JournalRecord")
+    _require(bool(records) and records[0] == reference, "missing or incompatible verified SESSION_GENESIS")
+    _require(reference.sequence == 1 and reference.event_type == "SESSION_GENESIS"
+             and reference.correlation_id == reference.session_id, "invalid SESSION_GENESIS identity")
+    payload = json.loads(reference.payload_json)
+    _require(set(payload) == {"version", "session_id", "configuration", "configuration_fingerprint", "initial_state"}
+             and type(payload["version"]) is int and payload["version"] == 1
+             and payload["session_id"] == reference.session_id, "invalid genesis schema")
+    configuration = payload["configuration"]
+    _require(configuration["risk_config"] == codec.config_payload(config), "verified RiskConfig differs from genesis")
+    _require(codec.digest(configuration) == payload["configuration_fingerprint"], "configuration fingerprint mismatch")
+    _require(set(configuration) == {"risk_config", "fee_schedule", "decimal_context"}, "unknown restoration configuration")
+    state = payload["initial_state"]
+    _require(not state["orders"] and not state["exchange_index"] and not state["audit"]
+             and state["processed_fill_ids"] == [], "unsupported nonempty initial OMS/audit/dedup")
+    codec.accounting(state["accounting"])
+    codec.session(state["risk_session"], config)
+    ClientOrderIdGenerator(**state["id_generator"])
+    codec.arithmetic_context(configuration["decimal_context"])
+    return payload
+
+
+def _history(records, reference, config, *, allow_pending=False):
+    genesis = _genesis(records, reference, config)
+    completed, checkpoints, cycle_ids = [], [], set()
+    previous_latch = codec.latch(genesis["initial_state"]["risk_session"]["latch"])
+    previous_time = genesis["initial_state"]["last_local_ms"]
+    stage, start, prepared, feedback = "START", None, None, None
+    for index, record in enumerate(records):
+        _require(record.sequence == index + 1 and record.session_id == reference.session_id,
+                 "journal sequence gap or foreign session")
+        if index == 0:
+            continue
+        payload = json.loads(record.payload_json)
+        if stage == "START":
+            _require(record.event_type == "RECOVERY_CYCLE_STARTED", "expected cycle start; unknown or duplicate checkpoint")
+            _require(set(payload) == {"version", "session_id", "cycle_id", "intent_record_id", "feedback_record_id",
+                                      "decision_processed_at_ms", "feedback_processed_at_ms"}, "invalid cycle start schema")
+            _require(type(payload["version"]) is int and payload["version"] == 1
+                     and payload["cycle_id"] == record.correlation_id and payload["cycle_id"] not in cycle_ids
+                     and payload["session_id"] == record.session_id, "invalid or repeated cycle identity")
+            for name in ("cycle_id", "intent_record_id", "feedback_record_id"):
+                _validate_text(payload[name], name)
+            for name in ("decision_processed_at_ms", "feedback_processed_at_ms"):
+                _require(type(payload[name]) is int and payload[name] >= 0, "invalid cycle timestamp")
+            _require(payload["feedback_processed_at_ms"] >= payload["decision_processed_at_ms"], "cycle time regression")
+            _require(previous_time is None or payload["decision_processed_at_ms"] >= previous_time, "local clock regressed")
+            previous_time = payload["feedback_processed_at_ms"]
+            cycle_ids.add(payload["cycle_id"])
+            start, stage = payload, "PREPARED"
+        elif stage == "PREPARED":
+            _require(record.event_type == "OMS_PREPARED_BATCH" and record.record_id == start["intent_record_id"]
+                     and record.correlation_id == start["cycle_id"], "missing or unbound prepared batch")
+            _require(payload["payload_version"] == 1 and payload["session_id"] == record.session_id
+                     and payload["batch_id"] == record.record_id and payload["decision_id"] == start["cycle_id"]
+                     and payload["decision_processed_at_ms"] == start["decision_processed_at_ms"], "prepared metadata mismatch")
+            _require(payload["risk"] is not None, "restoration requires explicit Risk-enabled history")
+            decision = payload["risk"]["decision"]
+            _require(decision["evaluated_at_ms"] == start["decision_processed_at_ms"], "Risk evaluation time mismatch")
+            next_latch = codec.risk_decision(decision).next_latch
+            phases = tuple(LatchPhase)
+            _require(phases.index(next_latch.phase) >= phases.index(previous_latch.phase)
+                     and next_latch.last_evaluated_at_ms == start["decision_processed_at_ms"], "incompatible RiskLatch progression")
+            if previous_latch.phase is not LatchPhase.NORMAL:
+                _require(next_latch.triggered_at_ms == previous_latch.triggered_at_ms
+                         and set(previous_latch.trigger_codes) <= set(next_latch.trigger_codes), "lost Risk hard-stop provenance")
+            previous_latch = next_latch
+            prepared, stage = payload, "FEEDBACK"
+        elif stage == "FEEDBACK":
+            _require(record.event_type == "PAPER_FEEDBACK_OBSERVED" and record.record_id == start["feedback_record_id"]
+                     and record.correlation_id == start["cycle_id"], "missing or unbound feedback batch")
+            _require(payload["version"] == 1 and payload["session_id"] == record.session_id
+                     and payload["feedback_batch_id"] == record.record_id and payload["observing_cycle_id"] == start["cycle_id"]
+                     and payload["feedback_processed_at_ms"] == start["feedback_processed_at_ms"], "feedback metadata mismatch")
+            feedback, stage = payload, "CHECKPOINT"
+            completed.append((start, prepared, feedback))
+        else:
+            _require(record.event_type == "RECOVERY_STATE_CHECKPOINT", "expected checkpoint; unresolved cycle")
+            _require(set(payload) == {"version", "session_id", "checkpoint_id", "covered_sequence",
+                "last_completed_cycle_id", "configuration_fingerprint", "covered_prefix_sha256", "state", "state_sha256"}, "invalid checkpoint schema")
+            _require(type(payload["version"]) is int and payload["version"] == 1
+                     and payload["checkpoint_id"] == record.record_id and payload["session_id"] == record.session_id
+                     and payload["last_completed_cycle_id"] == record.correlation_id == start["cycle_id"]
+                     and type(payload["covered_sequence"]) is int and payload["covered_sequence"] == record.sequence - 1,
+                     "checkpoint identity or coverage mismatch")
+            _require(payload["configuration_fingerprint"] == genesis["configuration_fingerprint"]
+                     and payload["covered_prefix_sha256"] == _prefix_digest(records[:index])
+                     and payload["state_sha256"] == codec.digest(payload["state"]), "checkpoint digest/configuration mismatch")
+            checkpoints.append((record, payload))
+            stage = "START"
+    if stage != "START" and not (allow_pending and stage == "CHECKPOINT"):
+        raise RecoveryIncompleteError(f"unresolved journal tail: waiting for {stage}")
+    return genesis, completed, checkpoints, stage
+
+
+def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_record_id, cycle_id,
+                         intent_record_id, feedback_record_id, decision_processed_at_ms, feedback_processed_at_ms):
+    """Commit a marker BEFORE all cycle mutations; never calls OMS or Paper.
+
+    The serial caller must install real R1-D/E callbacks using these exact IDs
+    and times, then checkpoint only after carrying the completed result. Every
+    mutation on the covered owners must obey this discipline. No process lock
+    or interlock on legacy APIs is supplied.
+    """
+    records = journal.read_records()
+    genesis, history, _, _ = _history(records, verified_genesis, verified_config)
+    for value, name in ((cycle_id, "cycle_id"), (intent_record_id, "intent_record_id"), (feedback_record_id, "feedback_record_id")):
+        _validate_text(value, name)
+    _require(type(decision_processed_at_ms) is int and type(feedback_processed_at_ms) is int
+             and 0 <= decision_processed_at_ms <= feedback_processed_at_ms, "invalid cycle time")
+    _require(cycle_id not in {item[0]["cycle_id"] for item in history}, "cycle identity already completed")
+    previous_time = history[-1][0]["feedback_processed_at_ms"] if history else genesis["initial_state"]["last_local_ms"]
+    _require(previous_time is None or decision_processed_at_ms >= previous_time, "cycle time regression")
+    identifiers = (start_record_id, intent_record_id, feedback_record_id)
+    _require(len(set(identifiers)) == 3 and not set(identifiers) & {item.record_id for item in records}, "cycle record IDs must be distinct and unused")
+    return journal.append(session_id=verified_genesis.session_id, record_id=start_record_id,
+        event_type="RECOVERY_CYCLE_STARTED", correlation_id=cycle_id, payload=dict(version=1,
+            session_id=verified_genesis.session_id, cycle_id=cycle_id, intent_record_id=intent_record_id,
+            feedback_record_id=feedback_record_id, decision_processed_at_ms=decision_processed_at_ms,
+            feedback_processed_at_ms=feedback_processed_at_ms))
+
+
+def _fill_registry(history, session_id):
+    registry = {}
+    for _, _, feedback in history:
+        for encoded in feedback["execution_responses"]:
+            observed = codec.response(encoded)
+            _require(_response(observed) == encoded, "invalid response schema or numeric representation")
+            if observed.response_type is not ExecutionResponseType.FILL_RECEIVED:
+                continue
+            identity = dict(encoded, session_id=session_id)
+            identity.pop("processed_at_ms")  # observation time is not execution identity
+            if observed.fill_id in registry:
+                _require(registry[observed.fill_id][0] == identity, "incompatible global fill identity/ownership/payload")
+            else:
+                registry[observed.fill_id] = (identity, observed)
+    return tuple(registry[key][1] for key in sorted(registry))
+
+
+def _restore_state(state, genesis, history, config, session_id, checkpoint_id, covered_sequence):
+    """Verify the acquired evidence with frozen transitions on NEW local owners."""
+    _require(set(state) == {"orders", "exchange_index", "audit", "accounting", "processed_fill_ids",
+                            "risk_session", "id_generator", "last_local_ms"}, "invalid owner state schema")
+    initial = genesis["initial_state"]
+    configuration = genesis["configuration"]
+    accounting = codec.accounting(initial["accounting"])
+    fees = FeeSchedule(**{name: Decimal(value) for name, value in configuration["fee_schedule"].items()})
+    generator = ClientOrderIdGenerator(**initial["id_generator"])
+    store, audit, guard, fills = OrderStore(), AuditTrail(), LocalTimeGuard(), frozenset()
+    if initial["last_local_ms"] is not None:
+        guard.accept(initial["last_local_ms"])
+    commands, responses, action_times = [], [], set()
+    for start, batch, feedback in history:
+        guard.accept(start["decision_processed_at_ms"])
+        guard.accept(start["feedback_processed_at_ms"])
+        action_times.add((start["cycle_id"], start["decision_processed_at_ms"]))
+        _require(batch["risk"]["decision"]["symbol"] == accounting.symbol, "Risk symbol mismatch")
+        commands += [(start["cycle_id"], start["decision_processed_at_ms"], value) for value in batch["commands"]]
+        responses += [replace(codec.response(value), processed_at_ms=start["feedback_processed_at_ms"])
+                      for value in feedback["execution_responses"]]
+    registry = _fill_registry(history, session_id)
+    command_index, response_index, pending_update, planned = 0, 0, None, []
+    with localcontext(codec.arithmetic_context(configuration["decimal_context"])):
+        for encoded in state["audit"]:
+            entry = codec.audit_entry(encoded)
+            _require(codec.audit_payload(entry) == encoded, "audit is not a complete canonical DTO")
+            if pending_update is not None:
+                _require(entry.event_type is AuditEventType.ORDER_STATE_UPDATED
+                         and (entry.decision_id, entry.recorded_at_ms, entry.order_state) == pending_update,
+                         "missing or inconsistent audit state update")
+                pending_update = None
+            elif entry.event_type is AuditEventType.ACTION_PLANNED:
+                _require(not planned and (entry.decision_id, entry.recorded_at_ms) in action_times, "unbound action or unfinished plan")
+                planned = list(entry.plan.commands)
+            elif entry.event_type is AuditEventType.COMMAND_PREPARED:
+                _require(command_index < len(commands) and bool(planned), "extra or unplanned prepared command")
+                cycle, timestamp, command = commands[command_index]
+                expected = codec.prepared(command)
+                _require((entry.decision_id, entry.recorded_at_ms) == (cycle, timestamp)
+                         and codec.prepared_payload(entry.prepared_command) == command
+                         and entry.prepared_command.command == planned.pop(0), "prepared command/provenance mismatch")
+                if expected.command.command_type.value == "PLACE":
+                    applied = prepare_place_command(expected.command, store, generator, timestamp)
+                else:
+                    applied = prepare_cancel_command(expected.command, store, timestamp)
+                _require(codec.prepared_payload(applied) == command, "prepared state differs from frozen projection")
+                pending_update = (cycle, timestamp, applied.order)
+                command_index += 1
+            elif entry.event_type is AuditEventType.EXECUTION_RESPONSE_RECEIVED:
+                _require(not planned and response_index < len(responses)
+                         and entry.execution_response == responses[response_index]
+                         and entry.recorded_at_ms == entry.execution_response.processed_at_ms, "response omitted/reordered or remap mismatch")
+                _require(entry.decision_id == audit.resolve_response_decision_id(entry.execution_response), "wrong response origin")
+                applied = apply_execution_response(entry.execution_response, store, fills)
+                fills = applied.processed_fill_ids
+                accounting = apply_execution_result(accounting, applied, fees)
+                pending_update = (entry.decision_id, entry.recorded_at_ms, applied.order)
+                response_index += 1
+            else:
+                raise RecoveryStateError("unpaired audit state update")
+            audit.append(entry)
+    _require(pending_update is None and not planned and command_index == len(commands)
+             and response_index == len(responses), "incomplete audit application")
+    risk_session = codec.session(state["risk_session"], config)
+    expected_session = dict(initial["risk_session"], latch=history[-1][1]["risk"]["decision"]["next_latch"])
+    _require(codec.session_payload(risk_session) == expected_session, "Risk latch or original baseline mismatch")
+    _require({value.fill_id for value in registry} == set(fills), "fill registry and OMS dedup disagree")
+    actual = _state(store, audit, accounting, fills, risk_session, generator, guard)
+    _require(actual == state, "snapshot owners/indices/accounting/IDs/clock disagree with frozen projection")
+    return RestoredOwners(session_id, checkpoint_id, covered_sequence, store, audit, accounting,
+                          fills, registry, risk_session, generator, guard)
+
+
+def record_state_checkpoint(
+    journal, verified_config, *, verified_genesis, checkpoint_id, completed_step,
+    order_store, audit_trail, accounting_state, processed_fill_ids, risk_session, id_generator, local_time_guard,
+):
+    """Acquire under serial ownership AFTER all completed-result snapshots are carried.
+
+    Validate every covered batch against the full live audit using frozen local
+    transitions. Never snapshot an unfinished/partially applied cycle. Does not
+    maintain a shadow state during execution or call any Paper API.
+    """
+    records = journal.read_records()
+    genesis, history, _, stage = _history(records, verified_genesis, verified_config, allow_pending=True)
+    _require(stage == "CHECKPOINT" and type(completed_step) is PaperClosedLoopStepResult, "no completed pending cycle")
+    start, prepared, feedback = history[-1]
+    _require(completed_step.decision_result.risk_result is not None
+             and completed_step.decision_result.risk_result.decision_id == start["cycle_id"]
+             and [codec.prepared_payload(value) for value in completed_step.decision_result.oms_result.prepared_commands] == prepared["commands"]
+             and [_response(value) for value in completed_step.feedback_result.advance_result.execution_responses] == feedback["execution_responses"]
+             and completed_step.feedback_result.advance_result.final_time_ms == feedback["final_time_ms"], "completed result is not bound to pending journal cycle")
+    _require(accounting_state is completed_step.feedback_result.accounting_state
+             and processed_fill_ids is completed_step.feedback_result.processed_fill_ids
+             and risk_session is completed_step.next_risk_session, "completed Accounting/dedup/Risk snapshots were not carried")
+    _require(codec.config_payload(risk_session.risk_config) == genesis["configuration"]["risk_config"]
+             and codec.context_payload() == genesis["configuration"]["decimal_context"], "live configuration/context drift")
+    state = _state(order_store, audit_trail, accounting_state, processed_fill_ids, risk_session, id_generator, local_time_guard)
+    _restore_state(state, genesis, history, verified_config, verified_genesis.session_id, checkpoint_id, records[-1].sequence)
+    return journal.append(session_id=verified_genesis.session_id, record_id=checkpoint_id,
+        event_type="RECOVERY_STATE_CHECKPOINT", correlation_id=start["cycle_id"], payload=dict(version=1,
+            session_id=verified_genesis.session_id, checkpoint_id=checkpoint_id, covered_sequence=records[-1].sequence,
+            last_completed_cycle_id=start["cycle_id"], configuration_fingerprint=genesis["configuration_fingerprint"],
+            covered_prefix_sha256=_prefix_digest(records), state=state, state_sha256=codec.digest(state)))
+
+
+def restore_owners(journal_path, verified_config: RiskConfig, *, verified_genesis: JournalRecord) -> RestoredOwners:
+    """Open/validate all records and restore a historical checkpoint candidate.
+
+    Missing genesis/checkpoint, any tail, unknown record, inconsistent fill or
+    projection rejects restoration. The verified genesis must come from the
+    trusted initial producer, not be obtained from this unverified journal.
+    No Paper, reconciliation, global context mutation or Gate authorization.
+    """
+    path = Path(journal_path)
+    if not path.is_file():
+        raise RecoveryIncompleteError("journal is absent")
+    try:
+        with DurableJournal(path) as journal:
+            records = journal.read_records()
+        genesis, history, checkpoints, _ = _history(records, verified_genesis, verified_config)
+        if not checkpoints:
+            raise RecoveryIncompleteError("no completed checkpoint; not an empty restored session")
+        record, payload = checkpoints[-1]
+        return _restore_state(payload["state"], genesis, history, verified_config, record.session_id,
+                              record.record_id, payload["covered_sequence"])
+    except RecoveryStateError:
+        raise
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError) as error:
+        raise RecoveryStateError("invalid restoration evidence") from error
