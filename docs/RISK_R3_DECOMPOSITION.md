@@ -58,12 +58,19 @@ sono esatte in un Context locale completo, con precisione da cifre/esponenti e
 trap Inexact/Rounded. `common.quantities.add_quantities` non viene riusato:
 isola solo la precisione, ereditando rounding, trap, Emax/Emin e flag del caller.
 
-### R3.3 — OMS/Audit -> OrderInputs
+### R3.3 — OMS/Audit -> OrderInputs — COMPLETATO
 
-Modulo proposto: `integration/integration_files/risk_order_inputs.py`.
-Funzione proposta `build_order_inputs(symbol, evaluated_at_ms, active_orders,
-reject_timestamps_ms, audit_entries, max_proposed_order_notional_by_side)
--> OrderInputs`, con snapshot immutabili e reading di proposta da R3.4.
+Modulo: `integration/integration_files/risk_order_inputs.py`.
+
+```python
+build_order_inputs(symbol: str, evaluated_at_ms: int,
+                   active_orders: tuple[OrderState, ...],
+                   reject_timestamps_ms: tuple[int, ...],
+                   audit_entries: tuple[AuditEntry, ...],
+                   max_proposed_order_notional_by_side: Reading[SideNotionals]) -> OrderInputs
+```
+
+Snapshot immutabili e reading di proposta validato, passato invariato da R3.4.
 `active_orders: tuple[OrderState, ...]` e' la stessa acquisizione logica usata
 dal capitale: PENDING_NEW/OPEN/PARTIAL, compresi i cancel_pending.
 Count e residuo*prezzo per lato derivano da questa tupla; notional in Decimal.
@@ -75,6 +82,16 @@ CANCEL corrispondente nell'AuditTrail. Mai updated_at_ms come inizio cancel:
 fill e retry possono aggiornarlo. Provenienza assente per anche un solo cancel
 => UNAVAILABLE(NO_CANCEL_PROVENANCE). Nessun ordine di quel tipo =>
 AgeReading.available(None), distinto da zero e UNAVAILABLE. Clock Risk/OMS.
+Per client ID/symbol si usa il massimo recorded_at_ms tra i COMMAND_PREPARED
+CANCEL compatibili, quindi il retry piu' recente dopo CANCEL_REJECTED; PLACE e
+altri eventi/ordini non danno provenance. Futuro => CLOCK_REGRESSION; se manca
+provenance per un altro cancel, prevale NO_CANCEL_PROVENANCE sull'intero reading.
+Reject acquisibili dal caller con rejected_since(symbol, 0), poi updated_at_ms:
+la tupla passa invariata, con ordine e duplicati, senza finestre o retention.
+Residuo, prodotto e somme sono Decimal esatti con Context locale completo e
+trap Inexact/Rounded; to_decimal e' riusato, gli helper che ereditano il contesto
+ambientale no. Snapshot attivo con stati finali, client ID duplicati o symbol
+diverso => ValueError. L'handoff dello snapshot comune Risk/Capital resta R3.6.
 
 ### R3.4 — DesiredOrderSet + composizione RiskInputs
 
