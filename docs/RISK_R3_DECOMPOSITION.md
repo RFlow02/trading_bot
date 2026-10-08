@@ -1,9 +1,9 @@
 # Risk Engine v1 — Decomposizione R3
 
-Stato: **DECOMPOSIZIONE CONGELATA**, 2026-10-07. R1, R2 e R3.1–R3.4 sono completati;
-questo run implementa solo R3.4. Ogni run richiede test verdi e commit separato
+Stato: **DECOMPOSIZIONE CONGELATA**, 2026-10-07. R1, R2 e R3.1–R3.5 sono completati;
+questo run implementa solo R3.5. Ogni run richiede test verdi e commit separato
 prima del successivo. Riferimento normativo: `RISK_ENGINE_V1_SPEC.md`.
-Le interfacce R3.5–R3.6 sotto sono proposte per i rispettivi run; responsabilita',
+Le interfacce R3.6 sotto sono proposte per quel run; responsabilita',
 provenienza e invarianti sono congelati. Nessun default numerico di policy.
 
 ## 1. Sequenza dei sei run
@@ -136,22 +136,76 @@ Eta' mercato nel dominio MarketState, eta' ordini nel clock evaluated_at_ms Risk
 nessun bridge implicito; G10 resta aperto. Carry del latch/baseline e handoff dello
 snapshot comune Risk/Capital restano R3.6, senza claim di coerenza end-to-end.
 
-### R3.5 — RiskDecision -> RiskGate -> OMS
+### R3.5 — RiskDecision -> RiskGate -> OMS — COMPLETATO
 
-Modulo proposto: `integration/integration_files/risk_gate.py`.
-Funzioni proposte: `apply_risk_decision(decision, desired_orders)` per book
-effettivo/PlaceGate e `run_risk_oms_cycle(...)` per costruzione, unica valutazione
-Risk dopo la proposta QuoteEngine e passaggio OMS. Il risultato Integration
-espone esplicitamente RiskDecision completo, insieme al risultato OMS.
-cancel_all o cancel_resting => desired book vuoto; altrimenti conserva il book
-e usa il PlaceGate generico, senza filtrare resting o PreparedCommand.
-cancel_all e' piu' forte/superset di cancel_resting. La via manual kill/cancel_all
-non dipende dalla disponibilita' di QuoteDecision/DesiredOrderSet: il builder
-supporta QUOTE_UNAVAILABLE. Nessun desired vuoto inventato per un ALLOW senza
-proposta; resta la propagazione esistente dell'errore QuoteEngine fuori hard stop.
-Exception durante costruzione/evaluation/Gate => synthesize_error_decision,
-HARD_STOP fail-closed. Non catturare BaseException: interrupt/exit si propagano.
-Audit OMS resta OMS-specifico; nessun nuovo AuditEventType, nessun import risk in OMS.
+Modulo: `integration/integration_files/risk_gate.py`.
+
+```python
+apply_risk_decision(decision: RiskDecision,
+                    desired_orders: DesiredOrderSet | None) -> tuple[DesiredOrderSet | None, PlaceGate | None]
+run_risk_oms_cycle(*, symbol: str, evaluated_at_ms: int, decision_id: str,
+                   market_state: MarketState, accounting_state: AccountingState,
+                   active_orders: tuple[OrderState, ...],
+                   reject_timestamps_ms: tuple[int, ...],
+                   audit_entries: tuple[AuditEntry, ...],
+                   desired_orders: DesiredOrderSet | None,
+                   latch: RiskLatch, control: ControlInputs,
+                   baseline_realized_pnl: Decimal,
+                   baseline_equity_quote: Reading[Decimal],
+                   risk_config: RiskConfig, order_store: OrderStore,
+                   id_generator: ClientOrderIdGenerator, audit_trail: AuditTrail,
+                   capital_budget: PreTradeCapitalBudget) -> RiskOmsCycleResult
+```
+
+Tutti i parametri sono espliciti e senza default. Sequenza unica:
+`build_risk_inputs -> evaluate_risk -> apply_risk_decision -> run_oms_cycle`.
+Il runner riceve proposte gia' normalizzate; non richiama QuoteEngine/normalizer.
+Passa snapshot e baseline invariati a R3.4, budget invariato all'OMS e
+`evaluated_at_ms` come `processed_at_ms`: nessun secondo clock o bridge MarketState.
+
+| Decisione | Book effettivo | PlaceGate |
+|---|---|---|
+| ALLOW | originale invariato | None |
+| DEGRADE | originale invariato | lato bloccato dalla decisione |
+| VETO senza pull | originale invariato | BID e ASK bloccati |
+| VETO + cancel_resting | set vuoto su entrambi i lati | BID e ASK bloccati |
+| HARD_STOP / cancel_all | set vuoto su entrambi i lati | BID e ASK bloccati |
+
+`cancel_all` prevale anche quando coesiste `cancel_resting`. Il reason del Gate
+e' un codice gia' nella RiskDecision, preferendo primary_reason e validando ASCII
+`[A-Z0-9_]+`; una decisione bloccante senza reason utilizzabile e' un errore di
+contratto. Nessun fallback inventato. Il planner OMS conserva `risk_veto:<REASON>`
+e blocca PLACE prima di allocare capitale; CANCEL/KEEP/REPLACE mantengono le
+semantiche OMS. VETO senza pull ammette i CANCEL del normale diff strategico.
+Nessuna mutazione diretta di store/audit/ID dal Gate o filtro di PreparedCommand.
+
+Set vuoto presente = quoting riuscito senza ordini, percorso OMS normale.
+None = book assente: apply_risk_decision conserva None se Risk non richiede
+cancellazioni. Il runner solleva `DesiredOrdersUnavailableError` con codice
+`DESIRED_ORDERS_UNAVAILABLE`, fuori dal catch Risk, senza chiamare OMS o sintetizzare
+un falso errore Risk. L'errore originale QuoteEngine resta da propagare in R3.6.
+Manual kill, hard stop latched o altre cancellazioni Risk funzionano anche con
+None: R3.4 mantiene QUOTE_UNAVAILABLE, Risk valuta una volta, Gate costruisce
+il set vuoto e OMS percorre CANCEL/WAIT senza nuovi PLACE. G03 non viene aggirato.
+
+Exception inattesa durante costruzione/evaluation/Gate => synthesize_error_decision,
+HARD_STOP + RISK_EVALUATION_ERROR e percorso vuoto di emergenza. Il traduttore
+apply_risk_decision guasto non viene rieseguito; una mappatura interna minima usa
+la decisione sintetica. Errori della sintesi o di tale mappatura si propagano.
+Il catch e' soltanto Exception: KeyboardInterrupt/SystemExit si propagano.
+Il catch termina prima di OMS. Qualunque errore OMS, anche interrupt/exit dopo
+mutazioni parziali, si propaga senza retry, rollback fittizio o nuova decisione
+sintetica. Il caller R3.6 dovra' invalidare il runtime Paper secondo il fail-stop
+gia' esistente; nessuna modifica Paper in R3.5.
+
+RiskOmsCycleResult e' frozen ed espone decision_id, risk_inputs, risk_decision,
+original_desired_orders, effective_desired_orders, place_gate e oms_result.
+RiskInputs e' None solo se la costruzione fallisce; dopo errori di evaluation/Gate
+resta visibile. RiskDecision e' completa, con evaluation (vuota per errore sintetico),
+reason codes, blocked sides e next_latch. Questa e' l'evidence Risk in Integration;
+AuditTrail resta OMS-specifico, collegato tramite decision_id, senza nuovi eventi.
+RiskLatch resta posseduto dal caller, senza carry implicito fra cicli.
+G10 e Recovery restano aperti; l'handoff dello snapshot comune Risk/Capital resta R3.6.
 
 ### R3.6 — Closed loop + latch
 
