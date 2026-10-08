@@ -1,6 +1,7 @@
 """R3.5 RiskDecision translation and a single Risk -> OMS preparation cycle."""
 
 from dataclasses import dataclass
+from contextlib import contextmanager
 from decimal import Decimal
 
 from accounting.accounting_files.accounting_models import AccountingState
@@ -25,6 +26,26 @@ from risk.risk_files.risk_models import (
 class DesiredOrdersUnavailableError(ValueError):
     """Normal quoting is unavailable and Risk has not requested a cancellation."""
 
+    def __init__(self, *args, risk_decision=None, risk_inputs=None):
+        super().__init__(*args)
+        self.risk_decision = risk_decision
+        self.risk_inputs = risk_inputs
+
+
+@contextmanager
+def oms_preparation_boundary():
+    """Attach explicit failure-phase context without wrapping the original error.
+
+    This ephemeral exception attribute is not session state. It lets the Paper
+    caller distinguish OMS entry from pure Risk failures while preserving the
+    existing runner signature, exception type, args and identity. No retries.
+    """
+    try:
+        yield
+    except BaseException as error:
+        BaseException.__setattr__(error, "oms_preparation_started", True)
+        raise
+
 
 @dataclass(frozen=True)
 class RiskOmsCycleResult:
@@ -35,6 +56,7 @@ class RiskOmsCycleResult:
     effective_desired_orders: DesiredOrderSet
     place_gate: PlaceGate | None
     oms_result: OmsCycleResult
+    risk_error: str | None = None
 
 
 def _place_gate(decision):
@@ -116,10 +138,12 @@ def run_risk_oms_cycle(
     propagate. Missing quotes without a Risk cancellation are a controlled error.
 
     OMS runs outside the Risk catch: any OMS failure may follow partial store,
-    ID or audit mutation and propagates without retry or rollback. The future
-    R3.6 caller must invalidate the Paper runtime according to its fail-stop contract.
+    ID or audit mutation and propagates without retry or rollback. Its explicit
+    oms_preparation_started context lets Paper invalidate this phase only.
     """
     risk_inputs = None
+    risk_error = None
+    phase = "construction"
     try:
         built_inputs = build_risk_inputs(
             symbol=symbol, evaluated_at_ms=evaluated_at_ms, market_state=market_state,
@@ -131,26 +155,36 @@ def run_risk_oms_cycle(
         if not isinstance(built_inputs, RiskInputs):
             raise ValueError("construction must return RiskInputs")
         risk_inputs = built_inputs
+        phase = "evaluation"
         decision = evaluate_risk(risk_inputs, risk_config)
         _validate_cycle_decision(decision, symbol, evaluated_at_ms)
+        phase = "translation"
         effective, place_gate = apply_risk_decision(decision, desired_orders)
-    except Exception:
+    except Exception as error:
+        # Only the bounded exception type, never its possibly sensitive message.
+        kind = type(error).__name__
+        kind = "".join(c for c in kind if c.isascii() and (c.isalnum() or c == "_"))[:80]
+        risk_error = f"{phase}: {kind or 'Exception'}"
         decision = synthesize_error_decision(symbol, evaluated_at_ms, latch)
         effective, place_gate = _emergency_mapping(decision, symbol, evaluated_at_ms)
 
     if effective is None:
-        raise DesiredOrdersUnavailableError(f"DESIRED_ORDERS_UNAVAILABLE: {symbol}; Risk did not request cancellation")
+        raise DesiredOrdersUnavailableError(
+            f"DESIRED_ORDERS_UNAVAILABLE: {symbol}; Risk did not request cancellation",
+            risk_decision=decision, risk_inputs=risk_inputs,
+        )
     # None would enable OMS legacy funding behavior; this runner requires an
     # explicit, typed budget. Structural OMS dependency errors propagate here.
     if not isinstance(capital_budget, PreTradeCapitalBudget):
         raise ValueError("capital_budget must be PreTradeCapitalBudget")
-    oms_result = run_oms_cycle(
-        desired=effective, store=order_store, id_generator=id_generator, audit_trail=audit_trail,
-        decision_id=decision_id, processed_at_ms=evaluated_at_ms,
-        capital_budget=capital_budget, place_gate=place_gate,
-    )
-    return RiskOmsCycleResult(
-        decision_id=decision_id, risk_inputs=risk_inputs, risk_decision=decision,
-        original_desired_orders=desired_orders, effective_desired_orders=effective,
-        place_gate=place_gate, oms_result=oms_result,
-    )
+    with oms_preparation_boundary():
+        oms_result = run_oms_cycle(
+            desired=effective, store=order_store, id_generator=id_generator, audit_trail=audit_trail,
+            decision_id=decision_id, processed_at_ms=evaluated_at_ms,
+            capital_budget=capital_budget, place_gate=place_gate,
+        )
+        return RiskOmsCycleResult(
+            decision_id=decision_id, risk_inputs=risk_inputs, risk_decision=decision,
+            original_desired_orders=desired_orders, effective_desired_orders=effective,
+            place_gate=place_gate, oms_result=oms_result, risk_error=risk_error,
+        )

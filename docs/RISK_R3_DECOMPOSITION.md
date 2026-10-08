@@ -1,9 +1,9 @@
 # Risk Engine v1 — Decomposizione R3
 
-Stato: **DECOMPOSIZIONE CONGELATA**, 2026-10-07. R1, R2 e R3.1–R3.5 sono completati;
-questo run implementa solo R3.5. Ogni run richiede test verdi e commit separato
+Stato: **R3.6 COMPLETATO**, 2026-10-08. R1, R2 e R3.1–R3.6 sono completati;
+questo run implementa solo R3.6. Ogni run richiede test verdi e commit separato
 prima del successivo. Riferimento normativo: `RISK_ENGINE_V1_SPEC.md`.
-Le interfacce R3.6 sotto sono proposte per quel run; responsabilita',
+Le interfacce R3.6 sotto sono implementate; responsabilita',
 provenienza e invarianti sono congelati. Nessun default numerico di policy.
 
 ## 1. Sequenza dei sei run
@@ -91,7 +91,7 @@ la tupla passa invariata, con ordine e duplicati, senza finestre o retention.
 Residuo, prodotto e somme sono Decimal esatti con Context locale completo e
 trap Inexact/Rounded; to_decimal e' riusato, gli helper che ereditano il contesto
 ambientale no. Snapshot attivo con stati finali, client ID duplicati o symbol
-diverso => ValueError. L'handoff dello snapshot comune Risk/Capital resta R3.6.
+diverso => ValueError. L'handoff dello snapshot comune Risk/Capital e' implementato in R3.6.
 
 ### R3.4 — DesiredOrderSet + composizione RiskInputs — COMPLETATO
 
@@ -134,7 +134,7 @@ con QUOTE_UNAVAILABLE senza valutare Risk o eseguire ordini. Baseline obbligator
 ed espliciti, mai ricavati dallo stato corrente. Nessun clock, store, IO o mutazione.
 Eta' mercato nel dominio MarketState, eta' ordini nel clock evaluated_at_ms Risk/OMS:
 nessun bridge implicito; G10 resta aperto. Carry del latch/baseline e handoff dello
-snapshot comune Risk/Capital restano R3.6, senza claim di coerenza end-to-end.
+snapshot comune Risk/Capital sono implementati da R3.6 nel percorso Paper seriale.
 
 ### R3.5 — RiskDecision -> RiskGate -> OMS — COMPLETATO
 
@@ -195,27 +195,127 @@ la decisione sintetica. Errori della sintesi o di tale mappatura si propagano.
 Il catch e' soltanto Exception: KeyboardInterrupt/SystemExit si propagano.
 Il catch termina prima di OMS. Qualunque errore OMS, anche interrupt/exit dopo
 mutazioni parziali, si propaga senza retry, rollback fittizio o nuova decisione
-sintetica. Il caller R3.6 dovra' invalidare il runtime Paper secondo il fail-stop
-gia' esistente; nessuna modifica Paper in R3.5.
+sintetica. Il boundary OMS aggiunto in R3.6 annota sull'eccezione originale il
+contesto `oms_preparation_started=True`, poi la rilancia senza cambiare
+tipo/args/identita'. Paper invalida questa fase, distinguendola dagli errori puri
+prima dell'OMS. Nessun secondo evaluation, retry, rollback, callback o stato Risk nascosto.
 
 RiskOmsCycleResult e' frozen ed espone decision_id, risk_inputs, risk_decision,
-original_desired_orders, effective_desired_orders, place_gate e oms_result.
+original_desired_orders, effective_desired_orders, place_gate, oms_result e
+`risk_error: str | None = None` (aggiunto in R3.6 per compatibilita').
+La diagnostica contiene fase construction/evaluation/translation e tipo ASCII
+limitato dell'eccezione, mai messaggio o traceback. Sintesi/mapping d'emergenza
+guasti continuano a propagare. DesiredOrdersUnavailableError resta ValueError
+e rende disponibili risk_decision e risk_inputs; nessun errore Risk fittizio
+quando il quoting e' assente.
 RiskInputs e' None solo se la costruzione fallisce; dopo errori di evaluation/Gate
 resta visibile. RiskDecision e' completa, con evaluation (vuota per errore sintetico),
 reason codes, blocked sides e next_latch. Questa e' l'evidence Risk in Integration;
 AuditTrail resta OMS-specifico, collegato tramite decision_id, senza nuovi eventi.
-RiskLatch resta posseduto dal caller, senza carry implicito fra cicli.
-G10 e Recovery restano aperti; l'handoff dello snapshot comune Risk/Capital resta R3.6.
+RiskLatch resta posseduto dal caller; R3.6 lo porta avanti esplicitamente.
+G10 e Recovery restano aperti; R3.6 implementa l'handoff dello snapshot comune Risk/Capital.
 
-### R3.6 — Closed loop + latch
+### R3.6 — Closed loop + latch — COMPLETATO
 
-Orchestrazione proposta nelle funzioni esistenti run_paper_decision_cycle,
-run_paper_closed_loop_step e run_paper_simulation, con parametri/output additivi
-per configurazione Risk, baseline e latch espliciti. Paper decision -> feedback
--> AccountingState successivo; il caller porta avanti anche RiskLatch.
-Test multi-ciclo: hard stop latched, drain, reconciliation UNAVAILABLE,
-in-flight G03, manual kill senza quote, fail-closed/interrupt e coerenza snapshot.
-Nessuna persistence/recovery in R3; nessuna dichiarazione di readiness live.
+Nuovo modulo `integration/integration_files/risk_session_state.py`:
+
+```python
+@dataclass(frozen=True)
+class RiskSessionState:
+    risk_config: RiskConfig
+    latch: RiskLatch
+    baseline_realized_pnl: Decimal
+    baseline_equity_quote: Reading[Decimal]
+
+start_risk_session(accounting_state: AccountingState, market_state: MarketState,
+                   risk_config: RiskConfig, initial_latch: RiskLatch) -> RiskSessionState
+validate_risk_mode(risk_session: RiskSessionState | None,
+                   risk_control: ControlInputs | None) -> bool
+```
+
+Avvio esplicito: P&L iniziale cumulativo, equity canonica R3.2 con mark R3.1.
+Mark iniziale assente => baseline UNAVAILABLE(NO_VALID_MARK), anche con base zero.
+La sessione valida config/latch e baseline; config non introduce default.
+Solo `replace(session, latch=decision.next_latch)` crea il prossimo stato.
+Baseline e config mantengono identita', anche dopo fill e con mark successivo valido.
+Nessun nuovo NORMAL durante elaborazione, singleton o stato Risk globale.
+
+Estensioni in fondo alle firme esistenti, senza cambiare i vecchi argomenti:
+
+| API | Aggiunta |
+| --- | --- |
+| build_capital_cycle_snapshot | active_orders: tuple[OrderState, ...] \| None = None |
+| run_paper_decision_cycle | risk_session: RiskSessionState \| None = None; risk_control: ControlInputs \| None = None |
+| run_paper_closed_loop_step | stessi due parametri opzionali |
+| run_paper_simulation | initial_risk_session: RiskSessionState \| None = None |
+
+Campi frozen additivi con default None: PaperSimulationStep.risk_control,
+PaperDecisionCycleResult.risk_result, PaperClosedLoopStepResult.next_risk_session,
+PaperSimulationResult.final_risk_session. QuoteDecision e desired originali
+possono essere None solo nel percorso Risk che salta/fallisce il quoting.
+RiskOmsCycleResult conserva l'intera RiskDecision e il book originale/effettivo.
+La firma R3.5 resta esattamente quella congelata, tutta keyword-only senza default.
+
+Sequenza Risk-enabled: constraint provenance/Paper preflight -> acquisizione unica
+active_orders -> Capital con la medesima tupla -> rejected_since(symbol, 0)
+/ updated_at_ms -> audit.entries completo -> QuoteEngine/normalizer -> R3.5 una
+volta -> route di ogni PreparedCommand una volta -> feedback esistente.
+Nessuna mutazione OMS fino alla costruzione RiskInputs. Le letture successive
+del diff OMS appartengono alla preparazione e non ricostruiscono lo snapshot.
+None per capitale mantiene la lettura legacy; tupla vuota non legge lo store.
+Validazione e aritmetica delle reservation restano nel balance engine esistente.
+
+Manual kill o latch non NORMAL saltano interamente il quoting: proposte
+QUOTE_UNAVAILABLE, decisione HARD_STOP, book effettivo vuoto, CANCEL/WAIT OMS.
+PENDING_NEW resta WAIT fino all'ACK; cancel_pending resta attivo, riserva fondi
+e non genera un altro cancel. La sua eta' viene dal COMMAND_PREPARED originario,
+anche dopo un fill che aggiorna updated_at_ms.
+
+Exception di quoting/normalizzazione: Risk viene valutato con None; procede solo
+se richiede cancel_all/cancel_resting, altrimenti si propaga la stessa eccezione
+originale senza OMS. BaseException del quoting non viene catturata come errore
+ordinario. Un no-quote legittimo resta book presente e vuoto, con proposte zero.
+DEGRADE/VETO conservano le semantiche R3.5: nessun filtro downstream dei comandi.
+
+Decision -> next_latch -> feedback -> nuovo Accounting/dedup/sessione. Il feedback
+non valuta Risk e non misura nuove baseline. Paper invalida qualunque BaseException
+dalla fase OMS, route, carry/result o feedback e rifiuta prosecuzione del runtime
+Risk-enabled failed prima di una nuova preparazione. Nessun retry o rollback.
+Errori puri pre-OMS nella chiamata diretta restano recuperabili. Simulation
+preserva il fail-stop frozen dopo scheduling e valida l'intero piano prima:
+sessione, baseline/config, control esplicito per ogni step, symbol, provenance,
+clock locali e Paper separati. Piano parziale/misto => ValueError senza mutazioni.
+Un prossimo stato Risk assente dopo uno step non puo' abilitare il percorso legacy.
+
+Test R3.6: **63 nuove funzioni in 5 moduli**, nessun precedente modificato salvo
+l'asserzione esatta/additiva del campo risk_error in test_risk_gate. Copertura:
+startup/baseline, identita'/ordine snapshot, ALLOW/DEGRADE/VETO, fill Accounting,
+kill e latch persistente, drain, health NOT_WIRED, G03, provenance cancel, loss e
+drawdown reali, quoting assente/vuoto, diagnostica sicura nelle tre fasi, fallimenti
+OMS/route/feedback/carry/result con interrupt/exit, piano parziale e determinismo.
+REQUIRES_SAFE_RESTART e' testato solo su RiskInputs isolato con replace(HealthOK).
+
+| Verifica | Risultato |
+| --- | --- |
+| Baseline prima del codice | 2584/2584, OK |
+| Nuovi R3.6 | 63 passed |
+| Risk puro | 217 passed, 76 subtests |
+| R3.5 | 65 passed, 57 subtests |
+| R3.4 builder | 55 passed, 128 subtests |
+| Capital/decision/closed-loop/simulation/feedback legacy + provenance | 70 passed |
+| Seed 0, processo fresco | 415 passed, 133 subtests |
+| Seed 12345, processo fresco | 415 passed, 133 subtests |
+| Suite completa nel checkout originale | 2647/2647, OK, 151.918 s |
+
+Gap mantenuti: G10 resta aperto. Uno snapshot MarketState riutilizzato puo'
+conservare eta' interne fresche senza essere mercato corrente; nessuna sottrazione
+decision_processed_at_ms - MarketState.local_timestamp_ms. Audit/reject in memoria,
+senza pruning: profiling e retention autorevole sono lavori successivi, non blocchi
+R3.6 Paper. Reconciliation resta UNAVAILABLE(NOT_WIRED), quindi DRAINED non riparte.
+Restano assenti latch persistente, restart bootstrap, exchange reconciliation,
+durable outbox, orphan recovery e cancel garantito dopo disconnessione.
+Nessun live trading, Recovery o persistenza; nessuna readiness production o
+calibrazione economica. STOP dopo R3.6.
 
 ## 2. Invarianti congelati
 
@@ -297,10 +397,8 @@ Le cause sono reading/health, non default di policy.
 
 ## 5. Domande aperte non bloccanti
 
-L'attuale CapitalCycleSnapshot usa una sola tupla di attivi ma non la espone
-(`capital_cycle_snapshot.py:65`). In R3.6 va definito il passaggio di quella
-stessa acquisizione logica al builder Risk, senza mutazioni intermedie; la
-coerenza e' gia' obbligatoria, resta da scegliere il minimo handoff concreto.
+Handoff Risk/Capital chiuso in R3.6 tramite parametro active_orders esplicito,
+con identita' e ordine verificati prima delle mutazioni OMS.
 Nessun'altra domanda di policy bloccante identificata. G10 e i gap Recovery/
 persistence/in-flight gia' documentati restano aperti; il kill switch resta
 NOT production-grade e OMS/Paper FROZEN WITH DOCUMENTED GAPS.

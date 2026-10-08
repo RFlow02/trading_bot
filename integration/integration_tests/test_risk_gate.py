@@ -465,7 +465,8 @@ class RealRiskOmsTests(unittest.TestCase):
         self.assertEqual(result.risk_decision.next_latch.last_evaluated_at_ms, 1000)
         self.assertEqual(tuple(field.name for field in fields(result)),
                          ("decision_id", "risk_inputs", "risk_decision", "original_desired_orders",
-                          "effective_desired_orders", "place_gate", "oms_result"))
+                          "effective_desired_orders", "place_gate", "oms_result", "risk_error"))
+        self.assertIsNone(result.risk_error)
         with self.assertRaises(FrozenInstanceError):
             result.risk_decision = decision_for(RiskAction.HARD_STOP)
 

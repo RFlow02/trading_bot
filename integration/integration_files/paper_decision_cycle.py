@@ -5,6 +5,11 @@ from integration.integration_files.capital_cycle_snapshot import (
     CapitalCycleSnapshot,
     build_capital_cycle_snapshot,
 )
+from integration.integration_files.risk_gate import (
+    DesiredOrdersUnavailableError, RiskOmsCycleResult, run_risk_oms_cycle,
+)
+from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
+from risk.risk_files.risk_models import ControlInputs, LatchPhase
 from market_data.market_files.market_state import MarketState
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
@@ -35,10 +40,11 @@ from quote_engine.quote_files.volatility import VolatilityConfig
 @dataclass(frozen=True)
 class PaperDecisionCycleResult:
     capital_snapshot: CapitalCycleSnapshot
-    quote_decision: QuoteDecision
-    desired_orders: DesiredOrderSet
+    quote_decision: QuoteDecision | None
+    desired_orders: DesiredOrderSet | None
     oms_result: OmsCycleResult
     routed_orders: tuple[PaperOrder, ...]
+    risk_result: RiskOmsCycleResult | None = None
 
 
 def run_paper_decision_cycle(
@@ -58,6 +64,8 @@ def run_paper_decision_cycle(
     processed_at_ms: int,
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
+    risk_session: RiskSessionState | None = None,
+    risk_control: ControlInputs | None = None,
 ) -> PaperDecisionCycleResult:
     """Route one decision; the caller owns MarketState freshness/health validation.
 
@@ -68,6 +76,12 @@ def run_paper_decision_cycle(
     failure (including interrupts/exits) is fail-stop: partial OrderStore/AuditTrail
     mutations may exist. Routing failures are also fail-stop. No rollback is
     attempted; discard the whole runtime.
+
+    Explicit session/control enables one RiskGate pass using the same active
+    tuple as capital. Kill/latched hard stop skips quoting. Ordinary quote errors
+    still permit Risk-requested cancellation; otherwise the original error is
+    propagated without OMS. Risk interrupts and emergency failures before OMS
+    remain recoverable here. Snapshot freshness remains caller-owned (G10).
     """
     if not isinstance(market_state, MarketState):
         raise ValueError("market_state must be a MarketState")
@@ -87,56 +101,88 @@ def run_paper_decision_cycle(
     if isinstance(accounting_state, AccountingState) and accounting_state.symbol != market_state.symbol:
         raise ValueError("inventory symbol must match market_state symbol")
     paper_exchange.validate_amount_step(market_state.symbol, execution_constraints.amount_step)
-
-    capital_snapshot = build_capital_cycle_snapshot(
-        accounting_state,
-        order_store,
-        fee_schedule,
-    )
-    quote_decision = generate_quotes(
-        market_state=market_state,
-        config=quote_config,
-        constraints=instrument_constraints,
-        inventory=capital_snapshot.total_inventory,
-        inventory_config=inventory_config,
-        volatility_config=volatility_config,
-        sizing_config=sizing_config,
-        executable_capacity=capital_snapshot.executable_capacity,
-    )
-    if quote_decision.symbol != market_state.symbol:
-        raise ValueError("quote_decision.symbol must match market_state.symbol")
-    desired_orders = normalize_quote_decision(quote_decision, execution_constraints)
-    if desired_orders.symbol != market_state.symbol:
-        raise ValueError("desired_orders.symbol must match market_state.symbol")
-    try:
-        oms_result = run_oms_cycle(
-            desired=desired_orders,
-            store=order_store,
-            id_generator=id_generator,
-            audit_trail=audit_trail,
-            decision_id=decision_id,
-            processed_at_ms=processed_at_ms,
-            capital_budget=capital_snapshot.pre_trade_capital_budget,
+    risk_enabled = validate_risk_mode(risk_session, risk_control)
+    if risk_enabled:
+        if paper_exchange.failed:
+            raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
+        if not isinstance(order_store, OrderStore):
+            raise ValueError("order_store must be an OrderStore")
+        active_orders = order_store.active_orders(market_state.symbol)
+        capital_snapshot = build_capital_cycle_snapshot(
+            accounting_state, order_store, fee_schedule, active_orders=active_orders,
         )
-    except BaseException:
-        paper_exchange.invalidate_run()
-        raise
-    routed_orders: list[PaperOrder] = []
-    for prepared_command in oms_result.prepared_commands:
+        reject_timestamps = tuple(order.updated_at_ms for order in order_store.rejected_since(market_state.symbol, 0))
+        audit_entries = audit_trail.entries()
+    else:
+        capital_snapshot = build_capital_cycle_snapshot(accounting_state, order_store, fee_schedule)
+
+    quote_decision = desired_orders = quote_error = None
+    skip_quotes = risk_enabled and (
+        risk_control.manual_kill_switch or risk_session.latch.phase is not LatchPhase.NORMAL
+    )
+    if not skip_quotes:
         try:
-            routed_order = route_prepared_command(
-                prepared_command=prepared_command,
-                exchange=paper_exchange,
-                latency_config=latency_config,
+            quote_decision = generate_quotes(
+                market_state=market_state, config=quote_config, constraints=instrument_constraints,
+                inventory=capital_snapshot.total_inventory, inventory_config=inventory_config,
+                volatility_config=volatility_config, sizing_config=sizing_config,
+                executable_capacity=capital_snapshot.executable_capacity,
+            )
+            if quote_decision.symbol != market_state.symbol:
+                raise ValueError("quote_decision.symbol must match market_state.symbol")
+            desired_orders = normalize_quote_decision(quote_decision, execution_constraints)
+            if desired_orders.symbol != market_state.symbol:
+                raise ValueError("desired_orders.symbol must match market_state.symbol")
+        except Exception as error:
+            if not risk_enabled:
+                raise
+            quote_error = error
+            desired_orders = None
+
+    risk_result = None
+    if risk_enabled:
+        try:
+            risk_result = run_risk_oms_cycle(
+                symbol=market_state.symbol, evaluated_at_ms=processed_at_ms, decision_id=decision_id,
+                market_state=market_state, accounting_state=accounting_state,
+                active_orders=active_orders, reject_timestamps_ms=reject_timestamps,
+                audit_entries=audit_entries, desired_orders=desired_orders,
+                latch=risk_session.latch, control=risk_control,
+                baseline_realized_pnl=risk_session.baseline_realized_pnl,
+                baseline_equity_quote=risk_session.baseline_equity_quote,
+                risk_config=risk_session.risk_config, order_store=order_store,
+                id_generator=id_generator, audit_trail=audit_trail,
+                capital_budget=capital_snapshot.pre_trade_capital_budget,
+            )
+        except BaseException as error:
+            if getattr(error, "oms_preparation_started", False):
+                paper_exchange.invalidate_run()
+            elif isinstance(error, DesiredOrdersUnavailableError) and quote_error is not None:
+                raise quote_error from None
+            raise
+        oms_result = risk_result.oms_result
+    else:
+        try:
+            oms_result = run_oms_cycle(
+                desired=desired_orders, store=order_store, id_generator=id_generator,
+                audit_trail=audit_trail, decision_id=decision_id, processed_at_ms=processed_at_ms,
+                capital_budget=capital_snapshot.pre_trade_capital_budget,
             )
         except BaseException:
             paper_exchange.invalidate_run()
             raise
-        routed_orders.append(routed_order)
-    return PaperDecisionCycleResult(
-        capital_snapshot=capital_snapshot,
-        quote_decision=quote_decision,
-        desired_orders=desired_orders,
-        oms_result=oms_result,
-        routed_orders=tuple(routed_orders),
-    )
+
+    try:
+        routed_orders: list[PaperOrder] = []
+        for prepared_command in oms_result.prepared_commands:
+            routed_orders.append(route_prepared_command(
+                prepared_command=prepared_command, exchange=paper_exchange, latency_config=latency_config,
+            ))
+        return PaperDecisionCycleResult(
+            capital_snapshot=capital_snapshot, quote_decision=quote_decision,
+            desired_orders=desired_orders, oms_result=oms_result,
+            routed_orders=tuple(routed_orders), risk_result=risk_result,
+        )
+    except BaseException:
+        paper_exchange.invalidate_run()
+        raise

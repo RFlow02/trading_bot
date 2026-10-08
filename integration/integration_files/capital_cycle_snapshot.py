@@ -7,6 +7,7 @@ from accounting.accounting_files.balance_engine import calculate_available_balan
 from common.quantities import quantity_to_float, to_decimal
 from integration.integration_files.quote_inventory_bridge import build_quote_executable_capacity
 from oms.oms_files.order_store import OrderStore
+from oms.oms_files.order_models import OrderState
 from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget
 from quote_engine.quote_files.inventory import (
     ExecutableCapacity,
@@ -49,11 +50,13 @@ def build_capital_cycle_snapshot(
     state: AccountingState,
     order_store: OrderStore,
     fee_schedule: FeeSchedule,
+    active_orders: tuple[OrderState, ...] | None = None,
 ) -> CapitalCycleSnapshot:
-    """Read active orders once; derive both funding views from one Decimal balance.
+    """Use caller active snapshot, or read once in the legacy path.
 
     Executable capacity uses total accounting capital. Pending cancellations
     continue to reserve funds through the existing accounting calculation.
+    An explicit tuple is passed unchanged to the existing balance calculation.
     """
     if not isinstance(state, AccountingState):
         raise ValueError("state must be an AccountingState")
@@ -62,7 +65,10 @@ def build_capital_cycle_snapshot(
     if not isinstance(fee_schedule, FeeSchedule):
         raise ValueError("fee_schedule must be a FeeSchedule")
 
-    active_orders = order_store.active_orders(state.symbol)
+    if active_orders is None:
+        active_orders = order_store.active_orders(state.symbol)
+    # The balance engine validates tuple, element types, symbols and active
+    # statuses. An explicit empty tuple is a captured snapshot, not a reread.
     available = calculate_available_balance(state, active_orders, fee_schedule)
 
     return CapitalCycleSnapshot(

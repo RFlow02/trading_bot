@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.paper_decision_cycle import (
@@ -9,6 +9,8 @@ from integration.integration_files.paper_feedback_cycle import (
     PaperFeedbackCycleResult,
     run_paper_feedback_cycle,
 )
+from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
+from risk.risk_files.risk_models import ControlInputs
 from market_data.market_files.market_state import MarketState
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
@@ -32,6 +34,7 @@ from quote_engine.quote_files.volatility import VolatilityConfig
 class PaperClosedLoopStepResult:
     decision_result: PaperDecisionCycleResult
     feedback_result: PaperFeedbackCycleResult
+    next_risk_session: RiskSessionState | None = None
 
 
 def run_paper_closed_loop_step(
@@ -55,18 +58,22 @@ def run_paper_closed_loop_step(
     target_exchange_ms: int,
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
+    risk_session: RiskSessionState | None = None,
+    risk_control: ControlInputs | None = None,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
     Decision and feedback timestamps share the local clock domain; Paper time
     is separate. Feed returned accounting state and fill IDs into the next step.
     Any feedback failure invalidates Paper without rollback: discard the runtime.
-    Market book/trade events remain caller-supplied; a simulation/event runner
-    belongs to a future orchestration layer.
+    With an explicit Risk session/control, return a new session changing only
+    the RiskDecision.next_latch. Baselines/config remain identical; feedback
+    never reevaluates Risk. Market book/trade events remain caller-supplied.
     """
     if feedback_processed_at_ms < decision_processed_at_ms:
         raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
-
+    risk_enabled = validate_risk_mode(risk_session, risk_control)
+    risk_kwargs = dict(risk_session=risk_session, risk_control=risk_control) if risk_enabled else {}
     local_time_guard.accept(decision_processed_at_ms)
     decision_result = run_paper_decision_cycle(
         market_state=market_state,
@@ -85,9 +92,14 @@ def run_paper_closed_loop_step(
         processed_at_ms=decision_processed_at_ms,
         volatility_config=volatility_config,
         sizing_config=sizing_config,
+        **risk_kwargs,
     )
 
     try:
+        next_risk_session = (
+            replace(risk_session, latch=decision_result.risk_result.risk_decision.next_latch)
+            if risk_enabled else None
+        )
         feedback_result = run_paper_feedback_cycle(
             paper_exchange=paper_exchange,
             target_exchange_ms=target_exchange_ms,
@@ -99,12 +111,11 @@ def run_paper_closed_loop_step(
             accounting_state=accounting_state,
             fee_schedule=fee_schedule,
         )
+        return PaperClosedLoopStepResult(
+            decision_result=decision_result, feedback_result=feedback_result,
+            next_risk_session=next_risk_session,
+        )
     except BaseException:
         # Interrupts and exits must also invalidate a runtime with decision effects.
         paper_exchange.invalidate_run()
         raise
-
-    return PaperClosedLoopStepResult(
-        decision_result=decision_result,
-        feedback_result=feedback_result,
-    )
