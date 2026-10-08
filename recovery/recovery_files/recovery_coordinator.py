@@ -72,6 +72,7 @@ class RecoveryCoordinator:
         target_exchange_ms: int,
         volatility_config: VolatilityConfig | None = None,
         sizing_config: SizingConfig | None = None,
+        before_route=None,
     ) -> _paper_closed_loop.PaperClosedLoopStepResult:
         """Check the gate first, then require explicit Risk-enabled delegation.
 
@@ -104,4 +105,5 @@ class RecoveryCoordinator:
             sizing_config=sizing_config,
             risk_session=risk_session,
             risk_control=risk_control,
+            before_route=before_route,
         )

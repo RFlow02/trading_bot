@@ -60,6 +60,7 @@ def run_paper_closed_loop_step(
     sizing_config: SizingConfig | None = None,
     risk_session: RiskSessionState | None = None,
     risk_control: ControlInputs | None = None,
+    before_route=None,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
@@ -69,11 +70,14 @@ def run_paper_closed_loop_step(
     With an explicit Risk session/control, return a new session changing only
     the RiskDecision.next_latch. Baselines/config remain identical; feedback
     never reevaluates Risk. Market book/trade events remain caller-supplied.
+    before_route is forwarded only when supplied; its failure invalidates Paper
+    after OMS preparation and prevents routing/feedback without rolling back OMS.
     """
     if feedback_processed_at_ms < decision_processed_at_ms:
         raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
     risk_enabled = validate_risk_mode(risk_session, risk_control)
     risk_kwargs = dict(risk_session=risk_session, risk_control=risk_control) if risk_enabled else {}
+    hook_kwargs = {"before_route": before_route} if before_route is not None else {}
     local_time_guard.accept(decision_processed_at_ms)
     decision_result = run_paper_decision_cycle(
         market_state=market_state,
@@ -93,6 +97,7 @@ def run_paper_closed_loop_step(
         volatility_config=volatility_config,
         sizing_config=sizing_config,
         **risk_kwargs,
+        **hook_kwargs,
     )
 
     try:

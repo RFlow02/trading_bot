@@ -66,6 +66,7 @@ def run_paper_decision_cycle(
     sizing_config: SizingConfig | None = None,
     risk_session: RiskSessionState | None = None,
     risk_control: ControlInputs | None = None,
+    before_route=None,
 ) -> PaperDecisionCycleResult:
     """Route one decision; the caller owns MarketState freshness/health validation.
 
@@ -82,6 +83,8 @@ def run_paper_decision_cycle(
     still permit Risk-requested cancellation; otherwise the original error is
     propagated without OMS. Risk interrupts and emergency failures before OMS
     remain recoverable here. Snapshot freshness remains caller-owned (G10).
+    An optional synchronous before_route(prepared_commands, risk_result) runs
+    once, even for an empty batch, inside the post-preparation fail-stop boundary.
     """
     if not isinstance(market_state, MarketState):
         raise ValueError("market_state must be a MarketState")
@@ -173,6 +176,8 @@ def run_paper_decision_cycle(
             raise
 
     try:
+        if before_route is not None:
+            before_route(oms_result.prepared_commands, risk_result)
         routed_orders: list[PaperOrder] = []
         for prepared_command in oms_result.prepared_commands:
             routed_orders.append(route_prepared_command(
