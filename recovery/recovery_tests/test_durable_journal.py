@@ -13,7 +13,9 @@ import sys
 import tempfile
 from threading import Thread
 import unittest
+from unittest.mock import patch
 
+from recovery.recovery_files import durable_journal as journal_module
 from recovery.recovery_files.durable_journal import (
     DurableJournal, JournalCompatibilityError, JournalConflictError,
     JournalIntegrityError, JournalStorageError, JournalValidationError, SCHEMA_VERSION,
@@ -258,7 +260,7 @@ class DurableJournalTests(unittest.TestCase):
                     DurableJournal(path)
                 self.assertEqual(fingerprint(path), before)
 
-    def test_read_and_append_fail_closed_if_stored_data_becomes_invalid(self):
+    def test_existing_data_validation_is_full_on_read_not_append(self):
         for operation in ("read", "append"):
             with self.subTest(operation=operation):
                 path = self.directory / f"later-{operation}.sqlite3"
@@ -266,11 +268,71 @@ class DurableJournalTests(unittest.TestCase):
                 append_record(journal)
                 with sql_connection(path) as connection:
                     connection.execute("UPDATE journal_records SET payload_json = 'invalid'")
+                if operation == "append":
+                    self.assertEqual(append_record(journal, "next").sequence, 2)
                 with self.assertRaises(JournalIntegrityError):
-                    journal.read_records() if operation == "read" else append_record(journal, "next")
+                    journal.read_records()
                 self.assertIsNone(journal._connection)
                 with sql_connection(path) as connection:
-                    self.assertEqual(connection.execute("SELECT count(*) FROM journal_records").fetchone(), (1,))
+                    self.assertEqual(connection.execute("SELECT count(*) FROM journal_records").fetchone(),
+                                     (2 if operation == "append" else 1,))
+                with self.assertRaises(JournalIntegrityError):
+                    DurableJournal(path)
+
+    def test_other_sqlite_constraints_are_integrity_errors_with_rollback(self):
+        # Inject one invalid value after input validation; SQLite constraints
+        # and transaction/rollback are real, including an existing record ID.
+        for name, target, injected, overrides, code in (
+            ("not_null", "_canonical_payload", None, {}, sqlite3.SQLITE_CONSTRAINT_NOTNULL),
+            ("not_null_existing_id", "_canonical_payload", None, {"record_id": "confirmed"}, sqlite3.SQLITE_CONSTRAINT_NOTNULL),
+            ("check", "_validate_text", None, {"session_id": ""}, sqlite3.SQLITE_CONSTRAINT_CHECK),
+        ):
+            with self.subTest(constraint=name):
+                path = self.directory / f"constraint-{name}.sqlite3"
+                journal = self.open_journal(path)
+                confirmed = append_record(journal, "confirmed")
+                statements = []
+                journal._connection.set_trace_callback(statements.append)
+                with patch.object(journal_module, target, return_value=injected):
+                    with self.assertRaises(JournalIntegrityError) as caught:
+                        append_record(journal, **dict({"record_id": "invalid"}, **overrides))
+                self.assertEqual(caught.exception.__cause__.sqlite_errorcode, code)
+                self.assertIn("ROLLBACK", statements)
+                self.assertIsNone(journal._connection)
+                reopened = self.open_journal(path)
+                self.assertEqual(reopened.read_records(), (confirmed,))
+                self.assertEqual(append_record(reopened, "next").sequence, 2)
+
+    def test_append_rejects_changed_schema_without_scanning_records(self):
+        journal = self.open_journal()
+        confirmed = append_record(journal)
+        with sql_connection(self.path) as connection:
+            connection.execute("PRAGMA user_version = 2")
+        with self.assertRaises(JournalCompatibilityError):
+            append_record(journal, "next")
+        self.assertIsNone(journal._connection)
+        with sql_connection(self.path) as connection:
+            self.assertEqual(connection.execute("SELECT record_id FROM journal_records").fetchall(), [(confirmed.record_id,)])
+
+    def test_append_sql_work_does_not_scan_growing_journal(self):
+        counts = []
+        for size in (0, 10, 100, 1000):
+            with self.subTest(size=size):
+                journal = self.open_journal(self.directory / f"scaling-{size}.sqlite3")
+                for index in range(size):
+                    append_record(journal, f"seed-{index}")
+                statements = []
+                journal._connection.set_trace_callback(statements.append)
+                with patch.object(DurableJournal, "_read_checked", side_effect=AssertionError("full scan during append")):
+                    record = append_record(journal, "measured")
+                journal._connection.set_trace_callback(None)
+                counts.append(len(statements))
+                self.assertEqual(record.sequence, size + 1)
+                self.assertFalse(any("integrity_check" in sql.lower() or "from journal_records" in sql.lower()
+                                     for sql in statements))
+                self.assertEqual(len(journal.read_records()), size + 1)
+                self.assertEqual(journal.read_records()[-1], record)
+        self.assertEqual(counts, [5, 5, 5, 5])
 
     def test_corrupt_file_and_unavailable_path_raise_explicit_storage_error(self):
         corrupt = self.directory / "corrupt.sqlite3"

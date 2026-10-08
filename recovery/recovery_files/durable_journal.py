@@ -147,7 +147,7 @@ class DurableJournal:
         return self._connection
 
     @staticmethod
-    def _read_checked(connection: sqlite3.Connection) -> tuple[JournalRecord, ...]:
+    def _check_schema(connection: sqlite3.Connection) -> None:
         if connection.execute("PRAGMA user_version").fetchone() != (SCHEMA_VERSION,):
             raise JournalCompatibilityError("unsupported journal schema version")
         objects = connection.execute(
@@ -156,6 +156,10 @@ class DurableJournal:
         ).fetchall()
         if objects != [("table", "journal_records", "journal_records", _SCHEMA)]:
             raise JournalCompatibilityError("unrecognized journal schema")
+
+    @staticmethod
+    def _read_checked(connection: sqlite3.Connection) -> tuple[JournalRecord, ...]:
+        DurableJournal._check_schema(connection)
         if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
             raise JournalIntegrityError("SQLite integrity check failed")
         rows = connection.execute(
@@ -185,8 +189,10 @@ class DurableJournal:
 
     def append(self, *, session_id: str, record_id: str, event_type: str,
                correlation_id: str, payload: dict) -> JournalRecord:
-        """Commit one record before returning; reject every duplicate ID.
+        """Commit one record before returning; let UNIQUE reject duplicate IDs.
 
+        Check schema and new input here, not all previously stored payloads.
+        Full data validation remains at open and read_records.
         A failed COMMIT may have an ambiguous durable outcome. The caller must
         inspect a reopened journal; this method never retries or routes orders.
         """
@@ -200,9 +206,7 @@ class DurableJournal:
             raise JournalValidationError("identifiers must be valid Unicode") from error
         try:
             connection.execute("BEGIN IMMEDIATE")
-            records = self._read_checked(connection)
-            if any(record.record_id == record_id for record in records):
-                raise JournalConflictError(f"record ID already exists: {record_id}")
+            self._check_schema(connection)
             cursor = connection.execute(
                 "INSERT INTO journal_records "
                 "(session_id, record_id, event_type, correlation_id, payload_json, schema_version) "
@@ -220,8 +224,16 @@ class DurableJournal:
             except sqlite3.Error as rollback_error:
                 self.close()
                 raise JournalStorageError("rollback failed; reopen to inspect the outcome") from rollback_error
-            if isinstance(error, JournalConflictError):
-                raise
+            if isinstance(error, sqlite3.IntegrityError) and error.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE:
+                try:
+                    exists = connection.execute(
+                        "SELECT 1 FROM journal_records WHERE record_id = ?", (record_id,)
+                    ).fetchone()
+                except sqlite3.Error as lookup_error:
+                    self.close()
+                    raise JournalStorageError("cannot verify the conflicting record identity") from lookup_error
+                if exists is not None:
+                    raise JournalConflictError(f"record ID already exists: {record_id}") from error
             self.close()
             if isinstance(error, sqlite3.IntegrityError):
                 raise JournalIntegrityError("append violated journal integrity") from error
