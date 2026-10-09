@@ -1,0 +1,87 @@
+{
+  "commit": "0c9c4f35dd0fadc3a46a350e909a93379d81e811",
+  "compiler": "1.84.0",
+  "descriptor_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+  "files": {
+    "PrivateAccountV3Api.proto": {
+      "git_blob_sha": "48d8817285c11f1ee103b3aee88f2a607aa615c3",
+      "sha256": "134ba23b1f259340d9dcf191d6f2f487e2e5c525c80aa74a16fb06c80a9868a3",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PrivateAccountV3Api.proto"
+    },
+    "PrivateDealsV3Api.proto": {
+      "git_blob_sha": "44b6d66d4af45918c60cac3b10be24b0b28041ec",
+      "sha256": "10ff16b1ae6e3d8603f7fbc506f5d919f735ac9ba7afe5298513dea2863ea757",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PrivateDealsV3Api.proto"
+    },
+    "PrivateOrdersV3Api.proto": {
+      "git_blob_sha": "0c59b5c7457e551c236256290e8aa02961fafa5c",
+      "sha256": "15e07e62bf59591f628a346d544c255bd4f755aa6a8cc507af79bba8dda9ffc7",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PrivateOrdersV3Api.proto"
+    },
+    "PublicAggreBookTickerV3Api.proto": {
+      "git_blob_sha": "52871b322e200a23a112580f5b4c772d6e6695de",
+      "sha256": "2fb244c34e3fd9d4760795166bd1e43f0c9939bb3982f96d71c66da5388d0108",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicAggreBookTickerV3Api.proto"
+    },
+    "PublicAggreDealsV3Api.proto": {
+      "git_blob_sha": "ab095d423c3dc858a8a2ba50523bda54a029003b",
+      "sha256": "f86214c10eacaafa9ba3cfba6b8dec83ca99ba58cb45542d2aa25b3c86ec3243",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicAggreDealsV3Api.proto"
+    },
+    "PublicAggreDepthsV3Api.proto": {
+      "git_blob_sha": "4ed6385a37a85596819fb0a39045891c9e51a38d",
+      "sha256": "77e5d4a690dab83901691c906abf910e904ebbbbcb3d3e345333785992f66994",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicAggreDepthsV3Api.proto"
+    },
+    "PublicBookTickerBatchV3Api.proto": {
+      "git_blob_sha": "8f6ad154ddf7a6ce7ce3e467a6a828a747f77933",
+      "sha256": "79cad0597e4ddb6e160ba4ba8d94d28960648a99dd2bbb5ebbc36b579ab0c0bb",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicBookTickerBatchV3Api.proto"
+    },
+    "PublicBookTickerV3Api.proto": {
+      "git_blob_sha": "4e7476cccde3156e7d3ae5404a691d9ef477f752",
+      "sha256": "eb18e35b7f49c0c1735841dc5414ba9dee46082d1af2cf57b97447b71be464fe",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicBookTickerV3Api.proto"
+    },
+    "PublicDealsV3Api.proto": {
+      "git_blob_sha": "772f6791112b77e9a177f3066cdbf4fbe0f5cda6",
+      "sha256": "a02197bbddd037eba8ff9a82080f56cb056f6281b9dceb26fc0c3440bc6f0295",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicDealsV3Api.proto"
+    },
+    "PublicIncreaseDepthsBatchV3Api.proto": {
+      "git_blob_sha": "6544123b16fe40f19361065730d775ba42465677",
+      "sha256": "51574fe64c0bade701f8f760dd7e7d7211cd9f91ef448a94404f3b597f4dd81a",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicIncreaseDepthsBatchV3Api.proto"
+    },
+    "PublicIncreaseDepthsV3Api.proto": {
+      "git_blob_sha": "f671d50382d09396ca09ac5ac65925c1f41bd68b",
+      "sha256": "51ce78a16d9c4be1b347a8c23eced16b27d8a5881e7cd91746c53e1ba4720cb2",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicIncreaseDepthsV3Api.proto"
+    },
+    "PublicLimitDepthsV3Api.proto": {
+      "git_blob_sha": "5a31293f1d5ad998e98f2f68271538015d80ef29",
+      "sha256": "16a5a787aaf40d71bfcc42224fe14cf1f64fe463c9f91e0677898682ae5f410c",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicLimitDepthsV3Api.proto"
+    },
+    "PublicMiniTickerV3Api.proto": {
+      "git_blob_sha": "84c65fd29ff525998c5ca079025498f0da24dadd",
+      "sha256": "490c8ebe62fbc205dd5c73d8d423f54fb08dea6bbe2dd8395b336aa5dbf30ec2",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicMiniTickerV3Api.proto"
+    },
+    "PublicMiniTickersV3Api.proto": {
+      "git_blob_sha": "6ede6184c3cea9a87513533991a13a528b8f8a01",
+      "sha256": "120a8c264dfa8ada720f8acd94ce455d2b2cacaf0561d0937a1ad1d04ae87eba",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicMiniTickersV3Api.proto"
+    },
+    "PublicSpotKlineV3Api.proto": {
+      "git_blob_sha": "cc5ea6cc195f2b62ad1d125997fad53b47695fce",
+      "sha256": "b9329445c6c96ead8ad6faf0a0303b7e08ca3ec5a02d1abafd8fbc8f2fbf8c13",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PublicSpotKlineV3Api.proto"
+    },
+    "PushDataV3ApiWrapper.proto": {
+      "git_blob_sha": "bd77f48b6ed95efa15f755613323f64f06970e55",
+      "sha256": "1869bbb700319ea4a0844ec11860dade0868c6a3a444dd3db6455db3c578c4fd",
+      "source_url": "https://github.com/mexcdevelop/websocket-proto/blob/0c9c4f35dd0fadc3a46a350e909a93379d81e811/PushDataV3ApiWrapper.proto"
+    }
+  }
+}
