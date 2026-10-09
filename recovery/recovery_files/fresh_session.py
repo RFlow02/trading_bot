@@ -1,0 +1,336 @@
+"""Owned, journalled fresh Paper sessions; no restoration or same-session resume."""
+
+from contextlib import closing
+from dataclasses import asdict, dataclass, replace
+import json
+import os
+import sqlite3
+from uuid import uuid4
+
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
+from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
+from integration.integration_files.risk_inputs_builder import build_risk_inputs
+from integration.integration_files.risk_market_inputs import build_market_inputs
+from integration.integration_files.risk_session_state import RiskSessionState, start_risk_session, validate_risk_mode
+from oms.oms_files.audit_trail import AuditTrail
+from oms.oms_files.command_preparer import ClientOrderIdGenerator
+from oms.oms_files.order_normalizer import DesiredOrderSet, ExecutionConstraints
+from oms.oms_files.order_store import OrderStore
+from paper_execution.paper_files.clock import SimulatedClock
+from paper_execution.paper_files.event_queue import EventQueue
+from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard, PaperLatencyConfig, create_paper_exchange
+from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, PaperEventType
+from quote_engine.quote_files.inventory import InventoryConfig
+from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
+from quote_engine.quote_files.sizing import SizingConfig
+from quote_engine.quote_files.volatility import VolatilityConfig
+from recovery.recovery_files.durable_journal import DurableJournal, JournalRecord, _canonical_payload
+from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
+from recovery.recovery_files.history_inspection import inspect_recovery_history
+from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state
+from recovery.recovery_files.prepared_batch_journal import make_journal_before_route
+from recovery.recovery_files.session_ownership import SessionLease
+from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
+from recovery.recovery_files import state_codec as codec
+from risk.risk_files.risk_engine import evaluate_risk
+from risk.risk_files.risk_models import LatchPhase, RiskAction, SignalStatus, UnavailablePolicy
+
+
+class FreshSessionError(RuntimeError):
+    """Fresh-session preconditions or coherent supervision cannot be established."""
+
+
+@dataclass(frozen=True)
+class SessionSnapshot:
+    """Read-only observations; uncertain snapshots are not coherent restore state."""
+    session_id: str
+    journal_path: str
+    completed_cycles: int
+    state_json: str
+    paper_orders: tuple
+    execution_responses: tuple
+    paper_time_ms: int
+    paper_failed: bool
+    execution_evidence_complete: bool
+    last_checkpoint: JournalRecord | None
+    quarantine_reason: str | None
+
+
+def _require(condition, message):
+    if not condition:
+        raise FreshSessionError(message)
+
+
+def _save_new(path, payload):
+    """Exclusive, synced control file; uncertainty never replaces old evidence."""
+    with path.open("x", encoding="utf-8", newline="\n") as output:
+        output.write(_canonical_payload(payload))
+        output.flush()
+        os.fsync(output.fileno())
+
+
+def _health_config(config):
+    # PAPER_V1 explicitly records unwired sources. A critical policy cannot
+    # operate on these inputs; a RECORD_ONLY setting is never a health OK.
+    for name in ("stream_failure", "reconciliation_mismatch", "exchange_clock_anomaly"):
+        rule = getattr(config, name)
+        _require(not rule.enabled or rule.unavailable_policy is UnavailablePolicy.RECORD_ONLY,
+                 f"critical health source {name} is NOT_WIRED")
+
+
+def _market_preflight(market, now, config):
+    _require(type(market.local_timestamp_ms) is int and market.local_timestamp_ms == now,
+             "fresh offline snapshot must use the owned current simulation time")
+    _require(type(market.ticker_timestamp_ms) is int and 0 <= market.ticker_timestamp_ms <= now,
+             "ticker exchange time is outside the offline clock contract")
+    readings = build_market_inputs(market)
+    _require(readings.book_valid.status is SignalStatus.AVAILABLE and readings.book_valid.value,
+             "market book is not usable")
+    for name in ("ticker", "depth", "volatility", "trades"):
+        reading = getattr(readings, "trade_age_ms" if name == "trades" else name + "_age_ms")
+        rule = getattr(config, "stale_" + name)
+        _require(not rule.enabled or rule.unavailable_policy is UnavailablePolicy.RECORD_ONLY
+                 or reading.status is SignalStatus.AVAILABLE, f"critical {name} observation is unavailable")
+
+
+def _verify_previous(root, config, initial_accounting, fee_schedule):
+    """Only explicitly clean, flat, NORMAL prior sessions may precede a fresh one.
+
+    No clean certificate after crash => deny, even if the journal ends in a CP.
+    Certificates are control files produced here under the domain lease, not
+    caller DTOs; trusted persistent domain/filesystem provenance is required.
+    """
+    for directory in sorted(root.iterdir()):
+        if directory.name == ".ownership.lock":
+            continue
+        _require(directory.is_dir() and not directory.is_symlink() and directory.name.startswith("session-"),
+                 "unrecognized entry in Paper session domain")
+        certificate = directory / "clean_halt.json"
+        _require(certificate.is_file() and not (directory / "quarantine.json").exists(),
+                 "previous session is quarantined or unresolved; new session refused")
+        data = json.loads(certificate.read_text(encoding="utf-8"))
+        _require(set(data) == {"version", "session_id", "genesis", "last_record"}
+                 and type(data["version"]) is int and data["version"] == 1,
+                 "invalid clean-halt certificate")
+        genesis, last = JournalRecord(**data["genesis"]), JournalRecord(**data["last_record"])
+        _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
+                 "previous session identity differs")
+        path = directory / "journal.sqlite3"
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+            rows = DurableJournal._read_checked(connection)
+        _require(bool(rows) and rows[0] == genesis and rows[-1] == last,
+                 "previous journal changed after clean halt")
+        inspection = inspect_recovery_history(path, config, verified_genesis=genesis)
+        _require(not inspection.tail_records, "previous session has an unresolved tail")
+        payload = json.loads(genesis.payload_json)
+        owners = (payload["initial_state"] if len(rows) == 1 else inspection.candidate.read_snapshot()["owners"])
+        _require(not any(value["status"] not in ("FILLED", "CANCELLED", "REJECTED") for value in owners["orders"])
+                 and owners["risk_session"]["latch"]["phase"] == "NORMAL"
+                 and codec.accounting(owners["accounting"]).base_quantity == 0, "prior exposure or HARD_STOP is unresolved")
+        _require(owners["accounting"] == codec.accounting_payload(initial_accounting),
+                 "new accounting must explicitly preserve prior clean balances")
+        _require(payload["configuration"]["fee_schedule"] == dict(
+            maker_rate=str(fee_schedule.maker_rate), taker_rate=str(fee_schedule.taker_rate)),
+            "prior clean fee configuration differs")
+
+
+class _FreshPaperSession:
+    """Private owner graph. Journal, Paper, store, audit, IDs and guard are never exported."""
+
+    def __init__(self, *, session_root, market_state, initial_exchange_ms, accounting_state,
+                 risk_session, risk_control, fee_schedule, quote_config, instrument_constraints,
+                 execution_constraints, inventory_config, latency_config,
+                 volatility_config=None, sizing_config=None):
+        self.lease = self.journal = self.directory = None
+        self.quarantine_reason = None
+        self.completed_cycles = 0
+        self.last_checkpoint = None
+        self.stage = "INITIALIZATION"
+        self.paper = None
+        try:
+            _require(type(initial_exchange_ms) is int and initial_exchange_ms >= 0, "invalid initial exchange time")
+            market = replace(market_state)
+            validate_risk_mode(risk_session, risk_control)
+            risk_control.__post_init__()
+            for value, kind in ((accounting_state, AccountingState), (risk_session, RiskSessionState),
+                    (fee_schedule, FeeSchedule), (quote_config, QuoteConfig), (instrument_constraints, InstrumentConstraints),
+                    (execution_constraints, ExecutionConstraints), (inventory_config, InventoryConfig),
+                    (latency_config, PaperLatencyConfig), (volatility_config, VolatilityConfig), (sizing_config, SizingConfig)):
+                _require(isinstance(value, kind) or (value is None and kind in (VolatilityConfig, SizingConfig)),
+                         f"explicit {kind.__name__} is required")
+                if value is not None:
+                    value.__post_init__()
+            risk_session.risk_config.__post_init__()
+            risk_session.latch.__post_init__()
+            _require(risk_session.latch.phase is LatchPhase.NORMAL
+                     and risk_session.latch.last_evaluated_at_ms is None, "initial RiskLatch must be explicit fresh NORMAL")
+            _require(risk_session == start_risk_session(accounting_state, market, risk_session.risk_config,
+                                                       risk_session.latch), "initial Risk baseline is inconsistent")
+            _require(risk_session.baseline_equity_quote.status is SignalStatus.AVAILABLE, "initial equity is unavailable")
+            _require(instrument_constraints == execution_constraints.quote_constraints, "constraint provenance differs")
+            _health_config(risk_session.risk_config)
+            _market_preflight(market, initial_exchange_ms, risk_session.risk_config)
+            initial_inputs = build_risk_inputs(symbol=accounting_state.symbol, evaluated_at_ms=initial_exchange_ms,
+                market_state=market, accounting_state=accounting_state, active_orders=(), reject_timestamps_ms=(),
+                audit_entries=(), desired_orders=DesiredOrderSet(accounting_state.symbol, ()), latch=risk_session.latch,
+                control=risk_control, baseline_realized_pnl=risk_session.baseline_realized_pnl,
+                baseline_equity_quote=risk_session.baseline_equity_quote)
+            self.initial_risk_decision = evaluate_risk(initial_inputs, risk_session.risk_config)
+            _require(self.initial_risk_decision.action < RiskAction.VETO_NEW_ORDERS
+                     and self.initial_risk_decision.next_latch.phase is LatchPhase.NORMAL,
+                     "initial Risk evaluation does not authorize fresh operation")
+            self.fixed = dict(fee_schedule=fee_schedule, quote_config=quote_config,
+                instrument_constraints=instrument_constraints, execution_constraints=execution_constraints,
+                inventory_config=inventory_config, latency_config=latency_config,
+                volatility_config=volatility_config, sizing_config=sizing_config)
+            self.accounting, self.risk, self.fills = accounting_state, risk_session, frozenset()
+            self.lease = SessionLease(session_root)
+            _verify_previous(self.lease.root, risk_session.risk_config, accounting_state, fee_schedule)
+            self.session_id = uuid4().hex
+            directory = self.lease.root / ("session-" + self.session_id)
+            directory.mkdir()  # exclusive registration; no identity retry/reuse
+            self.directory = directory  # never quarantine somebody else's collision
+            self.path = self.directory / "journal.sqlite3"
+            _require(not self.path.exists(), "fresh journal path already exists")
+            self.store, self.audit, self.ids, self.guard = OrderStore(), AuditTrail(), ClientOrderIdGenerator(self.session_id), LocalTimeGuard()
+            self.paper = create_paper_exchange(SimulatedClock(initial_exchange_ms), EventQueue(),
+                {accounting_state.symbol: execution_constraints}, self.session_id)
+            _require(self.paper.execution_session_id == self.session_id and not self.paper.failed
+                     and self.paper.orders_snapshot() == () and self.paper.execution_responses_snapshot() == ()
+                     and self.paper.execution_evidence_complete and self.paper.current_time_ms == initial_exchange_ms
+                     and self.paper.event_queue.peek_next() is None, "Paper is not a coherent fresh instance")
+            self.initial_time = initial_exchange_ms
+            self.journal = DurableJournal(self.path)
+            self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
+                fee_schedule=fee_schedule, **self.owners())
+            with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+                _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
+            self.require_operational()
+        except BaseException:
+            self.quarantine("INITIALIZATION_FAILED")
+            raise
+
+    def owners(self):
+        return dict(order_store=self.store, audit_trail=self.audit, accounting_state=self.accounting,
+            processed_fill_ids=self.fills, risk_session=self.risk, id_generator=self.ids, local_time_guard=self.guard)
+
+    def require_operational(self):
+        self.lease.require_owned()
+        _require(self.journal is not None and self.quarantine_reason is None, "session is not operative")
+        _require(not self.paper.failed and self.paper.execution_evidence_complete, "Paper is failed or evidence is incomplete")
+        _require(self.paper.execution_session_id == self.session_id and self.ids.prefix == self.session_id
+                 and self.genesis.session_id == self.session_id, "runtime session binding differs")
+        _require(self.risk.latch.phase is LatchPhase.NORMAL, "HARD_STOP cannot authorize another cycle")
+        _health_config(self.risk.risk_config)
+
+    def execute(self, *, market_state, risk_control, decision_processed_at_ms,
+                feedback_processed_at_ms, target_exchange_ms, market_events=()):
+        self.stage = "PREFLIGHT"
+        self.require_operational()
+        validate_risk_mode(self.risk, risk_control)
+        risk_control.__post_init__()
+        now = self.paper.current_time_ms
+        market = replace(market_state)
+        _require(market.symbol == self.accounting.symbol, "market symbol differs from owned accounting")
+        _market_preflight(market, now, self.risk.risk_config)
+        _require(decision_processed_at_ms == now and feedback_processed_at_ms == target_exchange_ms,
+                 "fresh offline cycle must use the declared shared simulation clock")
+        index = self.completed_cycles
+        cycle_id = f"{self.session_id}:cycle:{index}"
+        intent_id, feedback_id = cycle_id + ":intent", cycle_id + ":feedback"
+        step = PaperSimulationStep(market, market_events, cycle_id, decision_processed_at_ms,
+                                  feedback_processed_at_ms, target_exchange_ms, risk_control)
+        validate_simulation_plan((step,), now, self.guard.last_local_ms)
+        # No scheduling, guard.accept, OMS or ID mutation before this COMMIT.
+        self.stage = "START"
+        begin_recovery_cycle(self.journal, self.risk.risk_config, verified_genesis=self.genesis,
+            start_record_id=cycle_id + ":start", cycle_id=cycle_id, intent_record_id=intent_id,
+            feedback_record_id=feedback_id, decision_processed_at_ms=decision_processed_at_ms,
+            feedback_processed_at_ms=feedback_processed_at_ms)
+        self.require_operational()
+        self.stage = "EXECUTION"
+        before_route = make_journal_before_route(self.journal, session_id=self.session_id,
+            batch_id=intent_id, decision_id=cycle_id, decision_processed_at_ms=decision_processed_at_ms)
+        before_feedback = make_journal_before_apply_feedback(self.journal, session_id=self.session_id,
+            feedback_batch_id=feedback_id, observing_cycle_id=cycle_id, feedback_processed_at_ms=feedback_processed_at_ms)
+        for event in market_events:
+            kind, field = ((PaperEventType.MARKET_TRADE, "trade") if isinstance(event, AggressiveTradeEvent)
+                           else (PaperEventType.BOOK_UPDATE, "book_update") if isinstance(event, BookLevelUpdate)
+                           else (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
+            self.paper.event_queue.schedule(event.exchange_timestamp_ms, kind, None, now, **{field:event})
+        result = run_paper_closed_loop_step(market_state=market, risk_control=risk_control,
+            paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_processed_at_ms,
+            feedback_processed_at_ms=feedback_processed_at_ms, target_exchange_ms=target_exchange_ms,
+            before_route=before_route, before_apply_feedback=before_feedback, **self.owners(), **self.fixed)
+        # All three frozen result snapshots are carried BEFORE the checkpoint.
+        self.accounting, self.fills, self.risk = (result.feedback_result.accounting_state,
+            result.feedback_result.processed_fill_ids, result.next_risk_session)
+        self.stage = "CHECKPOINT"
+        self.lease.require_owned()
+        self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
+            verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
+            completed_step=result, **self.owners())
+        self.completed_cycles += 1
+        self.stage = "IDLE"
+        return result
+
+    def snapshot(self):
+        state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
+        return SessionSnapshot(self.session_id, str(self.path), self.completed_cycles, _canonical_payload(state),
+            self.paper.orders_snapshot(), self.paper.execution_responses_snapshot(), self.paper.current_time_ms,
+            self.paper.failed, self.paper.execution_evidence_complete, self.last_checkpoint, self.quarantine_reason)
+
+    def halt(self):
+        """Certify only a clean, flat, NORMAL session; otherwise quarantine it."""
+        try:
+            self.require_operational()
+            rows = self.journal.read_records()
+            _require(not self.store.active_orders(self.accounting.symbol) and self.accounting.base_quantity == 0
+                     and self.paper.event_queue.peek_next() is None, "active exposure cannot be silently abandoned")
+            if self.completed_cycles == 0:
+                _require(rows == (self.genesis,) and self.paper.orders_snapshot() == ()
+                         and self.paper.execution_responses_snapshot() == () and self.paper.current_time_ms == self.initial_time
+                         and json.loads(self.genesis.payload_json)["initial_state"] == json.loads(self.snapshot().state_json),
+                         "initial session changed before clean halt")
+            else:
+                inspection = inspect_recovery_history(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+                _require(not inspection.tail_records and rows[-1] == self.last_checkpoint
+                         and inspection.candidate.read_snapshot()["owners"] == json.loads(self.snapshot().state_json)
+                         and reconcile_paper_state(inspection, self.paper).global_status is ComparisonStatus.MATCH,
+                         "final evidence is not coherently covered")
+            _save_new(self.directory / "clean_halt.json", dict(version=1, session_id=self.session_id,
+                genesis=asdict(self.genesis), last_record=asdict(rows[-1])))
+        except BaseException:
+            self.quarantine("HALT_NOT_CLEAN")
+            raise
+        finally:
+            self._close()
+
+    def quarantine(self, reason):
+        """Best effort explicit outcome; a missing/partial marker also denies a new start.
+
+        Preserve the original failure identity. Never delete evidence or invent
+        accounting/response outcomes. Cleanup errors cannot turn uncertainty clean.
+        """
+        self.quarantine_reason = reason
+        if self.paper is not None:
+            self.paper.invalidate_run()
+        try:
+            if self.directory is not None and not (self.directory / "quarantine.json").exists():
+                _save_new(self.directory / "quarantine.json", dict(version=1, session_id=self.session_id,
+                    stage=self.stage, reason=reason))
+        except BaseException:
+            pass  # An unfinished session directory remains default-deny.
+        finally:
+            self._close()
+
+    def _close(self):
+        # Cleanup must preserve the original error/interrupt. An uncertain or
+        # missing clean certificate denies subsequent initialization.
+        for owner in (self.journal, self.lease):
+            if owner is not None:
+                try:
+                    owner.close()
+                except BaseException:
+                    pass

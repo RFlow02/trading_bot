@@ -15,25 +15,28 @@ from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteCo
 from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.recovery_gate import RecoveryGate, RecoveryState, RecoveryTransitionError
-from risk.risk_files.risk_models import ControlInputs
+from recovery.recovery_files.fresh_session import _FreshPaperSession, FreshSessionError, SessionSnapshot
+from risk.risk_files.risk_models import ControlInputs, LatchPhase
 
 
 class RecoveryCoordinator:
-    """Own one gate for a runtime used exclusively by one serial caller.
+    """Own one fresh offline Paper graph, durable path and lifetime domain lease.
 
-    The caller must route operational calls through this instance, supply the
-    same coherent runtime owners, and retain returned Accounting/dedup/Risk
-    snapshots when operation becomes available. Direct frozen/legacy calls
-    bypass this contract. No cross-process ownership or locking is enforced.
-    Recovery authorization is unavailable; no Risk session or latch is recreated.
+    One serial caller must retain the same persistent session_root for its Paper
+    domain. No mutable execution owners are accepted or exposed. Direct legacy
+    calls/private-state tampering bypass this scope. No same-session resume or
+    historical-owner adoption exists; HALTED is terminal for this instance.
     """
 
-    __slots__ = ("__gate",)
+    __slots__ = ("__gate", "__fresh_key", "__session")
 
     def __init__(self) -> None:
         if hasattr(self, "_RecoveryCoordinator__gate"):
             raise RecoveryTransitionError("RecoveryCoordinator is already initialized")
         self.__gate = RecoveryGate()
+        self.__fresh_key = object()
+        self.__gate._bind_fresh_owner(self.__fresh_key)
+        self.__session = None
 
     @property
     def state(self) -> RecoveryState:
@@ -44,8 +47,78 @@ class RecoveryCoordinator:
         return self.__gate.is_open
 
     def transition_to(self, target: RecoveryState) -> None:
-        """Record a closed supervision phase using the owned gate's rules."""
+        """Historical closed markers only; public RUNNING authorization is refused."""
+        if target is RecoveryState.HALTED and self.__session is not None:
+            self.halt()
+            return
         self.__gate.transition_to(target)
+
+    @property
+    def session_snapshot(self) -> SessionSnapshot | None:
+        """Immutable observations, never a mutable runtime or adoption authority."""
+        return None if self.__session is None else self.__session.snapshot()
+
+    def initialize_fresh_session(self, *, session_root, market_state: MarketState, initial_exchange_ms: int,
+            accounting_state: AccountingState, risk_session: RiskSessionState, risk_control: ControlInputs,
+            fee_schedule: FeeSchedule, quote_config: QuoteConfig, instrument_constraints: InstrumentConstraints,
+            execution_constraints: ExecutionConstraints, inventory_config: InventoryConfig,
+            latency_config: PaperLatencyConfig, volatility_config: VolatilityConfig | None = None,
+            sizing_config: SizingConfig | None = None) -> SessionSnapshot:
+        """Verify and create a new owned session; no caller flags, IDs or callbacks.
+
+        Acquiring the domain lease, checking all prior evidence and confirming
+        genesis precede private authorization. Any failure terminates this gate.
+        """
+        self.__gate._fresh_transition(self.__fresh_key, RecoveryState.INITIALIZING)
+        try:
+            self.__session = _FreshPaperSession(session_root=session_root, market_state=market_state,
+                initial_exchange_ms=initial_exchange_ms, accounting_state=accounting_state, risk_session=risk_session,
+                risk_control=risk_control, fee_schedule=fee_schedule, quote_config=quote_config,
+                instrument_constraints=instrument_constraints, execution_constraints=execution_constraints,
+                inventory_config=inventory_config, latency_config=latency_config,
+                volatility_config=volatility_config, sizing_config=sizing_config)
+            self.__session.require_operational()
+            self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
+            self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
+            return self.__session.snapshot()
+        except BaseException:
+            self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("INITIALIZATION_FAILED")
+            raise
+
+    def run_cycle(self, *, market_state: MarketState, risk_control: ControlInputs,
+            decision_processed_at_ms: int, feedback_processed_at_ms: int, target_exchange_ms: int,
+            market_events: tuple = ()) -> _paper_closed_loop.PaperClosedLoopStepResult:
+        """START → real intent/feedback COMMIT hooks → frozen cycle → carry → CP.
+
+        Any uncertainty halts/quarantines without retry. HARD_STOP's existing
+        frozen cycle may cancel normally; its carried latch then terminates
+        supervision. No emergency CANCEL or post-HALTED draining is introduced.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            result = self.__session.execute(market_state=market_state, risk_control=risk_control,
+                decision_processed_at_ms=decision_processed_at_ms, feedback_processed_at_ms=feedback_processed_at_ms,
+                target_exchange_ms=target_exchange_ms, market_events=market_events)
+            if result.next_risk_session.latch.phase is not LatchPhase.NORMAL:
+                self.__gate.transition_to(RecoveryState.HALTED)
+                self.__session.quarantine("HARD_STOP")
+            return result
+        except BaseException:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("CYCLE_FAILED")
+            raise
+
+    def halt(self) -> None:
+        """Terminal stop; clean succession requires verified flat, NORMAL evidence."""
+        self.__gate.transition_to(RecoveryState.HALTED)
+        if self.__session is not None:
+            self.__session.halt()
 
     def run_paper_step(
         self,
@@ -73,37 +146,11 @@ class RecoveryCoordinator:
         volatility_config: VolatilityConfig | None = None,
         sizing_config: SizingConfig | None = None,
     ) -> _paper_closed_loop.PaperClosedLoopStepResult:
-        """Check the gate first, then require explicit Risk-enabled delegation.
+        """Compatibility refusal boundary for caller-owned runtimes.
 
-        Every call is refused while authoritative Recovery sources are missing.
-        No safety CANCEL, scheduling, retry or legacy alternative is provided.
-        Journal callbacks are intentionally absent from this public API. Future
-        authorized operation must use an owned journal and internal callbacks.
+        The signature is retained. A.3 operates only through run_cycle, which
+        owns the journal and callbacks. Supplying external owners can never
+        create an unjournalled alternative, even when the fresh gate is open.
         """
         self.__gate.require_running()
-        if risk_session is None or risk_control is None:
-            raise ValueError("Recovery requires explicit Risk-enabled mode")
-        return _paper_closed_loop.run_paper_closed_loop_step(
-            market_state=market_state,
-            accounting_state=accounting_state,
-            processed_fill_ids=processed_fill_ids,
-            order_store=order_store,
-            fee_schedule=fee_schedule,
-            quote_config=quote_config,
-            instrument_constraints=instrument_constraints,
-            execution_constraints=execution_constraints,
-            inventory_config=inventory_config,
-            id_generator=id_generator,
-            audit_trail=audit_trail,
-            paper_exchange=paper_exchange,
-            latency_config=latency_config,
-            local_time_guard=local_time_guard,
-            decision_id=decision_id,
-            decision_processed_at_ms=decision_processed_at_ms,
-            feedback_processed_at_ms=feedback_processed_at_ms,
-            target_exchange_ms=target_exchange_ms,
-            volatility_config=volatility_config,
-            sizing_config=sizing_config,
-            risk_session=risk_session,
-            risk_control=risk_control,
-        )
+        raise FreshSessionError("caller-owned runtimes are not authorized; use the owned run_cycle API")
