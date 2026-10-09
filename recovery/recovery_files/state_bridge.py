@@ -152,7 +152,8 @@ def _genesis(records, reference, config):
     return payload
 
 
-def _history(records, reference, config, *, allow_pending=False):
+def _history(records, reference, config, *, allow_pending=False, allow_incomplete=False):
+    """Inspection may expose an unfinished tail, never skip structural checks."""
     genesis = _genesis(records, reference, config)
     completed, checkpoints, cycle_ids = [], [], set()
     previous_latch = codec.latch(genesis["initial_state"]["risk_session"]["latch"])
@@ -237,7 +238,7 @@ def _history(records, reference, config, *, allow_pending=False):
             checkpoints.append((record, payload))
             stage = "START"
         prefix.add(record)
-    if stage != "START" and not (allow_pending and stage == "CHECKPOINT"):
+    if stage != "START" and not allow_incomplete and not (allow_pending and stage == "CHECKPOINT"):
         raise RecoveryIncompleteError(f"unresolved journal tail: waiting for {stage}")
     if checkpoints and checkpoint_version == 2:
         # Expand only the latest candidate, after validating each stored delta.
