@@ -37,11 +37,14 @@ class DecodeLimits:
     max_frame_bytes: int = 1_048_576
     max_items: int = 4096
     max_numeric_characters: int = 128
-    max_unknown_fields: int = 64
+    # One observed opaque field per deal fits even at the default item cap.
+    # This remains a GLOBAL cap; explicit smaller caps retain their semantics.
+    max_unknown_fields: int = 4096 + 64
+    max_unknown_fields_per_message: int = 64
 
     def __post_init__(self):
         for value in (self.max_frame_bytes, self.max_items, self.max_numeric_characters,
-                      self.max_unknown_fields):
+                      self.max_unknown_fields, self.max_unknown_fields_per_message):
             if type(value) is not int or value <= 0:
                 raise MexcDecodeError("decoder limits must be positive native integers")
 
@@ -197,7 +200,9 @@ class MexcD1Decoder:
         result = []
 
         def visit(value, location):
-            for unknown in UnknownFieldSet(value):
+            for index, unknown in enumerate(UnknownFieldSet(value)):
+                if index >= self.limits.max_unknown_fields_per_message:
+                    raise MexcDecodeError("per-message opaque wire field limit exceeded")
                 if unknown.field_number in value.DESCRIPTOR.fields_by_number:
                     raise MexcDecodeError("wrong wire type for a pinned field")
                 if unknown.wire_type not in (0, 1, 2, 5) or type(unknown.data) not in (int, bytes):
@@ -233,6 +238,11 @@ class MexcD1Decoder:
             raise MexcDecodeError("D1 public channel, symbol and body differ")
         if not message.HasField("sendTime"):
             raise MexcDecodeError("wrapper publication time is absent")
+        # Reject oversized batches before walking every nested opaque field.
+        if body == "publicAggreDeals" and not 0 < len(message.publicAggreDeals.deals) <= self.limits.max_items:
+            raise MexcDecodeError("empty or oversized deal batch")
+        if body == "publicAggreDepths" and len(message.publicAggreDepths.asks) + len(message.publicAggreDepths.bids) > self.limits.max_items:
+            raise MexcDecodeError("oversized depth batch")
         # The real phase-0 frame has an official-schema-unknown deal tag 6.
         # Preserve its bytes/type/location without assigning trading semantics.
         opaque = self._opaque_fields(message)
