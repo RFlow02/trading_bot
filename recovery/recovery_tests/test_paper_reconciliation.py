@@ -81,8 +81,10 @@ class PaperReconciliationTests(unittest.TestCase):
         self.assertEqual((report.checkpoint_id, report.covered_sequence), ("checkpoint-0", 4))
         self.assertEqual(report.tail_status, TailStatus.COMPLETE_HISTORY)
         self.assertEqual(report.orders[0].paper_order, self.values["paper_exchange"].get_order("r36-00000001"))
-        self.assertTrue({"PAPER_SESSION_NOT_PUBLIC", "PAPER_ORDER_ENUMERATION_NOT_PUBLIC",
-                         "PAPER_FILL_HISTORY_NOT_PUBLIC"} <= codes(report.checks, Status.UNRESOLVED))
+        # A.2 supplies inventory/ledger/cutoff; legacy journal/Paper labels still lack a binding.
+        self.assertIn("SESSION_BINDING_NOT_ATTESTED", codes(report.checks, Status.UNRESOLVED))
+        self.assertTrue({"PAPER_ORDER_INVENTORY_COMPLETE", "PAPER_RESPONSE_RECORDING_COMPLETE"}
+                        <= codes(report.checks, Status.MATCH))
 
     def test_prepared_place_not_observable_is_unresolved_not_proven_unrouted(self):
         self.genesis()
@@ -147,7 +149,8 @@ class PaperReconciliationTests(unittest.TestCase):
         self.assertEqual(order.confirmed_fill_responses, ())
         self.assertEqual(order.tail_responses, ())
         self.assertEqual(Decimal(order.unexplained_paper_fill_quantity), Decimal(".4"))
-        self.assertTrue({"POST_CHECKPOINT_EXECUTION", "FILL_PAYLOAD_MISSING"} <= codes(order.checks, Status.UNRESOLVED))
+        self.assertTrue({"POST_CHECKPOINT_EXECUTION", "PAPER_FILL_NOT_OBSERVED_DURABLY"} <= codes(order.checks, Status.UNRESOLVED))
+        self.assertEqual(report.paper_responses[0].response.fill_quantity, .4)
         self.assertEqual(self.values["accounting_state"].base_quantity, Decimal("0"))
 
     def test_compatible_fill_duplicate_is_counted_once_with_all_observations_retained(self):
@@ -270,7 +273,8 @@ class PaperReconciliationTests(unittest.TestCase):
                            original_order.price, original_order.original_quantity, 40, 70)
         paper.advance_to(1070)
         report = self.reconcile(paper=paper)
-        self.assertIn("EXCHANGE_ORDER_ID", codes(report.orders[0].checks, Status.MISMATCH))
+        known = next(o for o in report.orders if o.client_order_id == original_order.client_order_id)
+        self.assertIn("EXCHANGE_ORDER_ID", codes(known.checks, Status.MISMATCH))
         self.cycle(1, 1140, kill=True)
         cancelled = self.reconcile(paper=self.alternate_paper(original_order, target=1140))
         self.assertEqual(cancelled.orders[0].historical_order.status, OrderStatus.CANCELLED)
@@ -333,7 +337,7 @@ class PaperReconciliationTests(unittest.TestCase):
         self.cycle(0, 1070, events=fill_events())
         historical = self.reconcile().orders[0].historical_order
         report = self.reconcile(paper=self.alternate_paper(historical, target=1040))
-        self.assertEqual(report.known_exchange_lower_bound_ms, 1050)
+        self.assertEqual(report.known_exchange_lower_bound_ms, 1070)
         self.assertEqual(report.global_status, Status.MISMATCH)
         self.assertIn("EXCHANGE_CLOCK_LOWER_BOUND", codes(report.checks, Status.MISMATCH))
         self.assertTrue({"PAPER_CUMULATIVE_REGRESSED", "DURABLE_FILLS_EXCEED_PAPER"} <= codes(report.orders[0].checks, Status.MISMATCH))
@@ -368,9 +372,9 @@ class PaperReconciliationTests(unittest.TestCase):
         report = self.reconcile()
         self.assertEqual(report.historical_local_time_ms, 5001)
         self.assertEqual(report.paper_time_ms, 1070)
-        self.assertIsNone(report.known_exchange_lower_bound_ms)
+        self.assertEqual(report.known_exchange_lower_bound_ms, 1070)
         self.assertNotIn("EXCHANGE_CLOCK_LOWER_BOUND", codes(report.checks, Status.MISMATCH))
-        self.assertIn("CONFIRMED_FEEDBACK_FINAL_TIME_NOT_IN_CANDIDATE", codes(report.checks, Status.UNRESOLVED))
+        self.assertIn("CONFIRMED_FEEDBACK_CUTOFF", codes(report.checks, Status.MATCH))
 
     def test_all_tail_stages_and_both_checkpoint_versions_preserve_history(self):
         for version in (1, 2):
@@ -445,9 +449,11 @@ class PaperReconciliationTests(unittest.TestCase):
                                   (bridge, ("apply_execution_response", "apply_execution_result", "restore_owners"))):
                 for name in names:
                     stack.enter_context(patch.object(target, name, side_effect=AssertionError(f"forbidden {name}")))
-            observed = stack.enter_context(patch.object(paper, "get_order", wraps=paper.get_order))
+            observed = stack.enter_context(patch.object(paper, "orders_snapshot", wraps=paper.orders_snapshot))
+            queried = stack.enter_context(patch.object(paper, "get_order", wraps=paper.get_order))
             report = self.reconcile(inspection)
-        self.assertEqual(observed.call_count, len(report.orders))
+        observed.assert_called_once()
+        queried.assert_not_called()
         self.assertEqual(owner_snapshot(self.values), before)
         self.assertEqual(hashlib.sha256(self.path.read_bytes()).hexdigest(), journal_hash)
 
@@ -472,10 +478,11 @@ class PaperReconciliationTests(unittest.TestCase):
         paper = self.values["paper_exchange"]
         paper.submit_place("orphan", "BTC/USDT", "BID", 90.0, 1.0, 40, 70)  # setup only
         report = self.reconcile()
-        self.assertEqual([o.client_order_id for o in report.orders], ["r36-00000001"])
-        self.assertEqual(report.orders[0].status, Status.MATCH)
+        self.assertEqual([o.client_order_id for o in report.orders], ["orphan", "r36-00000001"])
+        self.assertEqual(report.orders[1].status, Status.MATCH)
+        self.assertEqual(report.orphan_order_ids, ("orphan",))
         self.assertEqual(report.global_status, Status.UNRESOLVED)
-        self.assertIn("PAPER_ORDER_ENUMERATION_NOT_PUBLIC", codes(report.checks, Status.UNRESOLVED))
+        self.assertIn("PAPER_ORPHAN", codes(report.checks, Status.UNRESOLVED))
         metadata = json.loads(report.next_event_metadata_json)
         self.assertEqual(metadata["client_order_id"], "orphan")
         self.assertIsNotNone(paper.get_order("orphan"))

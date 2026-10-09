@@ -117,8 +117,47 @@ class PaperExchange:
         self._seen_trade_ids: set[tuple[str, str]] = set()  # trade ids are unique per symbol
         self._last_processed_key: tuple[int, int] | None = None
         self._failed = False
+        self._execution_responses: list[ExecutionResponse] = []
+        self._response_recording_incomplete = False
         # client_order_id -> exchange ms of the top of book that emptied its queue
         self._empty_from_top_ms: dict[str, int] = {}
+
+    @property
+    def execution_session_id(self) -> str | None:
+        """Return the original execution identity; None remains unknown."""
+        return self._execution_session_id
+
+    def orders_snapshot(self) -> tuple[PaperOrder, ...]:
+        """All retained frozen orders, in deterministic client-ID order."""
+        return tuple(self._orders_by_client_id[key] for key in sorted(self._orders_by_client_id))
+
+    def execution_responses_snapshot(self) -> tuple[ExecutionResponse, ...]:
+        """Original responses in generation order, including undelivered ones.
+
+        Memory only; consult execution_evidence_complete separately. A partial
+        response mutation/recording cannot attest missing responses' absence.
+        Read under caller-owned serial access, including after fail-stop.
+        """
+        return tuple(self._execution_responses)
+
+    @property
+    def execution_evidence_complete(self) -> bool:
+        """Whether no response-producing mutation is left without confirmation.
+
+        This describes the in-memory response ledger, not full Paper state,
+        successful advancement, persistence, delivery or restart permission.
+        """
+        return not self._response_recording_incomplete
+
+    def _begin_execution_response(self) -> None:
+        if self._response_recording_incomplete:
+            raise RuntimeError("Paper execution response recording is incomplete")
+        self._response_recording_incomplete = True
+
+    def _record_execution_response(self, response: ExecutionResponse) -> ExecutionResponse:
+        self._execution_responses.append(response)
+        self._response_recording_incomplete = False
+        return response
 
     @property
     def failed(self) -> bool:
@@ -414,10 +453,11 @@ class PaperExchange:
         
 
         updated_order = replace(order, acknowledged_at_ms=self._clock.now_ms())
+        self._begin_execution_response()
         self._orders_by_client_id[event.client_order_id] = updated_order
         response = ExecutionResponse(response_type=ExecutionResponseType.ORDER_ACCEPTED, client_order_id=event.client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(),)
 
-        return response
+        return self._record_execution_response(response)
 
     def _process_event(self, event: ScheduledEvent) -> tuple[ExecutionResponse, ...]:
         if event.event_type is PaperEventType.PLACE_ARRIVAL:
@@ -563,14 +603,18 @@ class PaperExchange:
         if order.cancel_arrival_at_ms is None:
             raise ValueError("cancel must have arrived before becoming effective")
         if order.status is PaperOrderStatus.FILLED:
-            return ExecutionResponse(response_type=ExecutionResponseType.CANCEL_REJECTED, client_order_id=event.client_order_id, exchange_order_id=order.exchange_order_id, processed_at_ms=self._clock.now_ms(), reason="order_already_filled")
+            self._begin_execution_response()
+            response = ExecutionResponse(response_type=ExecutionResponseType.CANCEL_REJECTED, client_order_id=event.client_order_id, exchange_order_id=order.exchange_order_id, processed_at_ms=self._clock.now_ms(), reason="order_already_filled")
+            return self._record_execution_response(response)
         if order.status is not PaperOrderStatus.CANCEL_PENDING:
             raise ValueError("order status must be CANCEL_PENDING")
         
         updated_order = replace(order, status=PaperOrderStatus.REMOVED, cancel_effective_at_ms=self._clock.now_ms())
+        self._begin_execution_response()
         self._orders_by_client_id[event.client_order_id] = updated_order
 
-        return ExecutionResponse(response_type=ExecutionResponseType.CANCEL_CONFIRMED, client_order_id=event.client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms())
+        response = ExecutionResponse(response_type=ExecutionResponseType.CANCEL_CONFIRMED, client_order_id=event.client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms())
+        return self._record_execution_response(response)
 
     def _apply_fill(self, client_order_id: str, fill_quantity: float, exchange_timestamp_ms: int) -> ExecutionResponse:
         order = self._orders_by_client_id.get(client_order_id)
@@ -599,10 +643,12 @@ class PaperExchange:
         new_status = PaperOrderStatus.FILLED if fill_completes(new_filled, order.quantity) else order.status
 
         updated_order = replace(order, filled_quantity=new_filled_quantity, status=new_status)
+        self._begin_execution_response()
         self._orders_by_client_id[client_order_id] = updated_order
         fill_id = self._next_fill_id_value()
 
-        return ExecutionResponse(response_type=ExecutionResponseType.FILL_RECEIVED, client_order_id=client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(), exchange_timestamp_ms=exchange_timestamp_ms, fill_id=fill_id, fill_quantity=fill_quantity, fill_price=fill_price)
+        response = ExecutionResponse(response_type=ExecutionResponseType.FILL_RECEIVED, client_order_id=client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(), exchange_timestamp_ms=exchange_timestamp_ms, fill_id=fill_id, fill_quantity=fill_quantity, fill_price=fill_price)
+        return self._record_execution_response(response)
 
     def _initialize_queue_ahead(self, client_order_id: str, queue_ahead_quantity: float) -> PaperOrder:
         order = self._orders_by_client_id.get(client_order_id)

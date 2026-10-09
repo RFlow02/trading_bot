@@ -79,12 +79,17 @@ class HistoricalCandidate:
         _require(type(self.snapshot_json) is str and type(self.snapshot_sha256) is str,
                  "historical snapshot and digest must be immutable text")
         payload = json.loads(self.snapshot_json)
-        _require(type(payload) is dict and set(payload) == {"owners", "fill_responses", "risk_config"}
+        _require(type(payload) is dict and set(payload) in (
+                 {"owners", "fill_responses", "risk_config"},
+                 {"owners", "fill_responses", "risk_config", "last_confirmed_final_time_ms"})
                  and type(payload["owners"]) is dict
                  and set(payload["owners"]) == {"orders", "exchange_index", "audit", "accounting",
                      "processed_fill_ids", "risk_session", "id_generator", "last_local_ms"}
                  and type(payload["fill_responses"]) is list and type(payload["risk_config"]) is dict,
                  "invalid historical snapshot schema")
+        if "last_confirmed_final_time_ms" in payload:
+            _require(type(payload["last_confirmed_final_time_ms"]) is int
+                     and payload["last_confirmed_final_time_ms"] >= 0, "invalid confirmed exchange cutoff")
         _require(_canonical_payload(payload) == self.snapshot_json
                  and codec.digest(payload) == self.snapshot_sha256,
                  "historical snapshot is not canonical or its digest differs")
@@ -92,6 +97,11 @@ class HistoricalCandidate:
     def read_snapshot(self) -> dict:
         """Return independent JSON data for consultation, never runtime owners."""
         return json.loads(self.snapshot_json)
+
+    @property
+    def last_confirmed_final_time_ms(self) -> int | None:
+        """Verified covered feedback time; legacy in-memory snapshots lack it."""
+        return json.loads(self.snapshot_json).get("last_confirmed_final_time_ms")
 
 
 @dataclass(frozen=True)
@@ -241,7 +251,8 @@ def inspect_recovery_history(
         snapshot = dict(owners=_state(candidate.order_store, candidate.audit_trail, candidate.accounting_state,
             candidate.processed_fill_ids, candidate.risk_session, candidate.id_generator, candidate.local_time_guard),
             fill_responses=[_response(response) for response in candidate.fill_responses],
-            risk_config=codec.config_payload(candidate.risk_session.risk_config))
+            risk_config=codec.config_payload(candidate.risk_session.risk_config),
+            last_confirmed_final_time_ms=history[len(checkpoints) - 1][2]["final_time_ms"])
         historical = HistoricalCandidate(record.session_id, record.record_id, payload["covered_sequence"],
                                          _canonical_payload(snapshot), codec.digest(snapshot))
         return RecoveryInspection(historical, record.record_id, payload["covered_sequence"], tail, status, evidence)

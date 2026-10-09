@@ -47,10 +47,20 @@ class OrderComparison:
 
 
 @dataclass(frozen=True, slots=True)
-class ReconciliationReport:
-    """Immutable evidence with local results and explicitly incomplete coverage."""
+class PaperResponseComparison:
+    """Generation is authoritative; absence of a durable observation is not a delivery receipt."""
 
-    session_id: str | None  # historical journal session; Paper cannot expose its own
+    response: ExecutionResponse
+    durable_observations: tuple[ExecutionResponse, ...]
+    checks: tuple[EvidenceCheck, ...]
+    status: ComparisonStatus
+
+
+@dataclass(frozen=True, slots=True)
+class ReconciliationReport:
+    """Immutable comparison results, never permission to adopt or resume."""
+
+    session_id: str | None  # historical journal identity, compared separately with Paper
     checkpoint_id: str | None
     covered_sequence: int | None
     candidate_snapshot_sha256: str | None
@@ -64,6 +74,11 @@ class ReconciliationReport:
     orders: tuple[OrderComparison, ...]
     checks: tuple[EvidenceCheck, ...]
     global_status: ComparisonStatus
+    paper_execution_session_id: str | None
+    paper_execution_evidence_complete: bool
+    last_confirmed_final_time_ms: int | None
+    orphan_order_ids: tuple[str, ...]
+    paper_responses: tuple[PaperResponseComparison, ...]
 
 
 def _status(checks):
@@ -98,12 +113,16 @@ def _lifecycle(order, paper):
     return _check("lifecycle", "TERMINAL_LIFECYCLE", expected, paper.status)
 
 
-def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefix_responses, paper, now, ledger):
+def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefix_responses, paper, now,
+                   ledger, paper_fills, evidence_complete):
     checks = []
     terms = ([historical] if historical is not None else []) + [value.order for value in prepared]
     known = to_decimal(0)
     for response in ledger:
         known = add_quantities(known, to_decimal(response.fill_quantity))
+    generated = to_decimal(0)
+    for response in paper_fills:
+        generated = add_quantities(generated, to_decimal(response.fill_quantity))
     unexplained = None
     if paper is None:
         accepted = historical is not None and historical.status in (
@@ -148,10 +167,13 @@ def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefi
             checks.append(_check("quantity", "DURABLE_FILLS_EXCEED_PAPER", known, actual))
         elif actual > known:
             unexplained = str(add_quantities(actual, known.copy_negate()))
-            checks.append(_check("quantity", "FILL_PAYLOAD_MISSING", known, actual, unresolved=True))
+            checks.append(_check("quantity", "PAPER_FILL_NOT_OBSERVED_DURABLY" if generated == actual
+                                 else "FILL_PAYLOAD_MISSING", known, actual, unresolved=True))
         else:
             unexplained = "0"
             checks.append(_check("quantity", "DURABLE_CUMULATIVE", known, actual))
+        checks.append(_check("quantity", "PAPER_GENERATED_CUMULATIVE", generated, actual,
+                             unresolved=actual > generated and not evidence_complete))
         if known > to_decimal(paper.quantity):
             checks.append(_check("quantity", "DURABLE_FILLS_EXCEED_ORDER", paper.quantity, known))
         for timestamp in (paper.submitted_at_ms, paper.arrival_at_ms, paper.acknowledged_at_ms,
@@ -163,6 +185,7 @@ def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefi
         observations = [(value, False) for value in prefix_responses
                         if value.response_type is not ResponseType.FILL_RECEIVED]
         observations += [(value, True) for value in confirmed_fills] + [(value, True) for value in tail]
+        observations += [(value, True) for value in paper_fills]
         for response, raw_time in observations:
             if response.exchange_order_id is not None:
                 checks.append(_check("identity", "RESPONSE_EXCHANGE_ORDER_ID", response.exchange_order_id, paper.exchange_order_id))
@@ -191,12 +214,54 @@ def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefi
                            str(known), unexplained, tuple(checks), _status(checks))
 
 
+def _response_key(response):
+    # Reuse canonical DTO encoding. Audit times are LOCAL and fill observation
+    # times are excluded from identity by the existing R1-F registry contract.
+    payload = _response(response)
+    payload.pop("processed_at_ms")
+    return _canonical_payload(payload)
+
+
+def _compare_responses(paper_responses, observations, complete, checks):
+    observed = {}
+    for response, raw_time in observations:
+        observed.setdefault(_response_key(response), []).append((response, raw_time))
+    generated_keys, comparisons, consumed = set(), [], {}
+    for response in paper_responses:
+        key = _response_key(response)
+        generated_keys.add(key)
+        matching = observed.get(key, ())
+        if response.response_type is not ResponseType.FILL_RECEIVED:
+            # A prior ACK/CANCEL observation cannot cover two generated
+            # responses. Compatible fill redeliveries retain the existing
+            # global fill-ID semantics instead of consuming another fill.
+            offset = consumed.get(key, 0)
+            matching = matching[offset:offset + 1]
+            consumed[key] = offset + 1
+        local = [_check("response", "RESPONSE_DURABLY_OBSERVED" if matching
+                        else "PAPER_GENERATED_NOT_DURABLY_OBSERVED", True, bool(matching), unresolved=not matching)]
+        for value, raw_time in matching:
+            if raw_time and value.processed_at_ms != response.processed_at_ms:
+                local.append(_check("clock", "RESPONSE_OBSERVATION_TIME_DIFFERS", response.processed_at_ms,
+                                    value.processed_at_ms, unresolved=response.response_type is ResponseType.FILL_RECEIVED))
+        comparisons.append(PaperResponseComparison(response, tuple(value for value, _ in matching),
+                                                   tuple(local), _status(local)))
+    for key, values in observed.items():
+        if key not in generated_keys:
+            response = values[0][0]
+            checks.append(_check("response", "DURABLE_RESPONSE_NOT_IN_PAPER", response.client_order_id,
+                                 None, unresolved=not complete))
+    return tuple(comparisons)
+
+
 def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperExchange) -> ReconciliationReport:
     """Compare only publicly observable Paper evidence under caller-owned serial access.
 
     Input must be the verified inspection from A.0.1. There is no process lock,
     journal scan, ownership flag, Paper advancement, tail application or adoption.
-    MATCH describes one comparison, never global fill/order/session completeness.
+    Global MATCH requires consistent session IDs, complete retained order and
+    generated-response evidence, and confirmed feedback coverage. It describes
+    these comparisons, never full simulator restoration or restart authority.
     PaperOrder/OrderState/response DTOs are frozen; no mutable owner is exported.
     """
     _require(isinstance(inspection, RecoveryInspection) and isinstance(paper_exchange, PaperExchange),
@@ -206,6 +271,7 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
     _require(candidate is None or (candidate.checkpoint_id == inspection.checkpoint_id
              and candidate.covered_sequence == inspection.covered_sequence), "inspection coverage differs from candidate")
     snapshot = None if candidate is None else candidate.read_snapshot()
+    cutoff = None if snapshot is None else snapshot.get("last_confirmed_final_time_ms")
     historical = {} if snapshot is None else {value["client_order_id"]: codec.order(value)
                                              for value in snapshot["owners"]["orders"]}
     prefix_fills = [] if snapshot is None else snapshot["fill_responses"]
@@ -249,32 +315,70 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
     for value in prefix_fills:
         response = codec.response(value)
         confirmed_by_order.setdefault(response.client_order_id, []).append(response)
+    paper_orders = paper_exchange.orders_snapshot()
+    inventory = {order.client_order_id: order for order in paper_orders}
+    _require(len(inventory) == len(paper_orders), "repeated Paper inventory identity")
+    paper_responses = paper_exchange.execution_responses_snapshot()
+    complete = paper_exchange.execution_evidence_complete
+    paper_session = paper_exchange.execution_session_id
+    generated_fills = _fill_registry(((None, None,
+        {"execution_responses": [_response(value) for value in paper_responses]}),), session_id)
+    # Same R1-F checker validates ownership/payload across both authoritative
+    # Paper evidence and durable observations, without another OMS dedup.
+    _fill_registry(((None, None, {"execution_responses": [_response(value) for value in ledger]}),
+        (None, None, {"execution_responses": [_response(value) for value in generated_fills]})), session_id)
+    generated_by_order = {}
+    for response in generated_fills:
+        generated_by_order.setdefault(response.client_order_id, []).append(response)
     now, failed = paper_exchange.current_time_ms, paper_exchange.failed
     next_event = paper_exchange.event_queue.peek_next()
-    checks = [EvidenceCheck("coverage", ComparisonStatus.UNRESOLVED, code) for code in (
-        "PAPER_SESSION_NOT_PUBLIC", "PAPER_ORDER_ENUMERATION_NOT_PUBLIC", "PAPER_FILL_HISTORY_NOT_PUBLIC",
-        "CONFIRMED_FEEDBACK_FINAL_TIME_NOT_IN_CANDIDATE")]
+    checks = [_check("session", "SESSION_ID_MATCH" if session_id is not None and session_id == paper_session
+                     else "SESSION_BINDING_NOT_ATTESTED", session_id, paper_session,
+                     unresolved=session_id is None or session_id != paper_session),
+              _check("coverage", "PAPER_ORDER_INVENTORY_COMPLETE", True, True),
+              _check("coverage", "PAPER_RESPONSE_RECORDING_COMPLETE", True, complete, unresolved=not complete)]
+    if cutoff is not None:
+        exchange_times.append(cutoff)
+        checks.append(_check("clock", "CONFIRMED_FEEDBACK_CUTOFF", cutoff, cutoff))
+    else:
+        checks.append(EvidenceCheck("clock", ComparisonStatus.UNRESOLVED,
+                                    "CONFIRMED_FEEDBACK_FINAL_TIME_NOT_IN_CANDIDATE"))
     checks.append(_check("failure", "PAPER_INVALIDATED" if failed else "PAPER_NOT_FAILED", False, failed, unresolved=failed))
     lower_bound = max(exchange_times) if exchange_times else None
     if lower_bound is not None:
         checks.append(_check("clock", "EXCHANGE_CLOCK_LOWER_BOUND", True, now >= lower_bound))
     else:
         checks.append(EvidenceCheck("clock", ComparisonStatus.UNRESOLVED, "EXCHANGE_CLOCK_BOUND_MISSING"))
-    if tail_final is not None and now > tail_final:
-        checks.append(_check("clock", "EXCHANGE_ADVANCED_AFTER_FEEDBACK", tail_final, now, unresolved=True))
+    final_feedback = tail_final if tail_final is not None else cutoff
+    if final_feedback is not None and now > final_feedback:
+        checks.append(_check("clock", "EXCHANGE_ADVANCED_AFTER_FEEDBACK", final_feedback, now, unresolved=True))
     if next_event is not None and next_event.scheduled_at_ms < now:
         checks.append(_check("clock", "PENDING_EVENT_BEFORE_CLOCK", now, next_event.scheduled_at_ms))
     if candidate is None:
         checks.append(EvidenceCheck("history", ComparisonStatus.UNRESOLVED, "NO_HISTORICAL_CHECKPOINT"))
     if inspection.tail_records:
         checks.append(EvidenceCheck("tail", ComparisonStatus.UNRESOLVED, "TAIL_APPLICATION_NOT_ATTESTED"))
+    observations = [(value, False) for group in prefix_responses.values() for value in group
+                    if value.response_type is not ResponseType.FILL_RECEIVED]
+    observations += [(codec.response(value), True) for value in prefix_fills]
+    observations += [(value, True) for group in tail_responses.values() for value in group]
+    response_comparisons = _compare_responses(paper_responses, observations, complete, checks)
+    known_ids = set(historical) | set(prepared) | set(tail_responses) | event_order_ids
+    orphan_ids = tuple(sorted(set(inventory) - known_ids))
+    for client_id in orphan_ids:
+        checks.append(_check("ownership", "PAPER_ORPHAN", None, client_id, unresolved=True))
+    for response in paper_responses:
+        checks.append(_check("ownership", "GENERATED_RESPONSE_OWNER_PRESENT", True,
+                             response.client_order_id in inventory))
+        checks.append(_check("clock", "GENERATED_RESPONSE_NOT_AFTER_CLOCK", True, response.processed_at_ms <= now))
     comparisons = tuple(_compare_order(client_id, historical.get(client_id), prepared.get(client_id, ()),
         confirmed_by_order.get(client_id, ()), tail_responses.get(client_id, ()), prefix_responses.get(client_id, ()),
-        paper_exchange.get_order(client_id), now, fills_by_order.get(client_id, ()))
-        for client_id in sorted(set(historical) | set(prepared) | set(tail_responses) | event_order_ids))
-    aggregate = tuple(checks) + tuple(check for order in comparisons for check in order.checks)
+        inventory.get(client_id), now, fills_by_order.get(client_id, ()), generated_by_order.get(client_id, ()), complete)
+        for client_id in sorted(known_ids | set(inventory)))
+    aggregate = (tuple(checks) + tuple(check for order in comparisons for check in order.checks)
+                 + tuple(check for value in response_comparisons for check in value.checks))
     return ReconciliationReport(session_id, inspection.checkpoint_id, inspection.covered_sequence,
         None if candidate is None else candidate.snapshot_sha256, inspection.tail_status, inspection.tail_records,
         None if snapshot is None else snapshot["owners"]["last_local_ms"], now, failed, lower_bound,
         None if next_event is None else _canonical_payload(_event_metadata(next_event)), comparisons,
-        tuple(checks), _status(aggregate))
+        tuple(checks), _status(aggregate), paper_session, complete, cutoff, orphan_ids, response_comparisons)
