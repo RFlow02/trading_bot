@@ -13,12 +13,12 @@ from paper_execution.paper_files.event_queue import EVENT_PRIORITY
 from paper_execution.paper_files.paper_models import PaperEventType
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import (
-    DurableJournal, JournalCompatibilityError, JournalRecord, JournalStorageError,
+    DurableJournal, JournalCompatibilityError, JournalRecord, JournalStorageError, _canonical_payload,
 )
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.state_bridge import (
-    RecoveryIncompleteError, RecoveryStateError, RestoredOwners,
-    _fill_registry, _history, _require, _restore_state,
+    RecoveryIncompleteError, RecoveryStateError,
+    _fill_registry, _history, _require, _restore_state, _state,
 )
 from risk.risk_files.risk_config import RiskConfig
 
@@ -55,16 +55,55 @@ class UnresolvedCycleEvidence:
     final_time_ms: int | None
 
 
+@dataclass(frozen=True, slots=True)
+class HistoricalCandidate:
+    """Canonical historical data, with no mutable owner or execution methods.
+
+    The snapshot reuses the full bridge state, plus its observed fill registry
+    and verified RiskConfig. Its SHA-256 checks content integrity, not trusted
+    provenance, reconciliation or operational authority. Direct construction
+    does not establish those guarantees. read_snapshot returns a fresh copy.
+    """
+
+    session_id: str
+    checkpoint_id: str
+    covered_sequence: int
+    snapshot_json: str
+    snapshot_sha256: str
+
+    def __post_init__(self):
+        _require(all(type(value) is str and value.strip() and "\x00" not in value
+                     for value in (self.session_id, self.checkpoint_id)), "invalid historical candidate identity")
+        _require(type(self.covered_sequence) is int and self.covered_sequence > 0,
+                 "invalid historical candidate coverage")
+        _require(type(self.snapshot_json) is str and type(self.snapshot_sha256) is str,
+                 "historical snapshot and digest must be immutable text")
+        payload = json.loads(self.snapshot_json)
+        _require(type(payload) is dict and set(payload) == {"owners", "fill_responses", "risk_config"}
+                 and type(payload["owners"]) is dict
+                 and set(payload["owners"]) == {"orders", "exchange_index", "audit", "accounting",
+                     "processed_fill_ids", "risk_session", "id_generator", "last_local_ms"}
+                 and type(payload["fill_responses"]) is list and type(payload["risk_config"]) is dict,
+                 "invalid historical snapshot schema")
+        _require(_canonical_payload(payload) == self.snapshot_json
+                 and codec.digest(payload) == self.snapshot_sha256,
+                 "historical snapshot is not canonical or its digest differs")
+
+    def read_snapshot(self) -> dict:
+        """Return independent JSON data for consultation, never runtime owners."""
+        return json.loads(self.snapshot_json)
+
+
 @dataclass(frozen=True)
 class RecoveryInspection:
-    """Frozen envelope containing isolated mutable historical owners, if any.
+    """Frozen envelope containing an immutable historical snapshot, if any.
 
     No checkpoint means candidate/IDs/coverage are None, including genesis-only.
     T05 takes precedence then; evidence.stage still describes a pending cycle.
     T00 has no tail, but the candidate is still unreconciled with Paper.
     """
 
-    candidate: RestoredOwners | None
+    candidate: HistoricalCandidate | None
     checkpoint_id: str | None
     covered_sequence: int | None
     tail_records: tuple[JournalRecord, ...]
@@ -199,7 +238,13 @@ def inspect_recovery_history(
         record, payload = checkpoint
         candidate = _restore_state(payload["state"], genesis, history[:len(checkpoints)], verified_config,
             record.session_id, record.record_id, payload["covered_sequence"], compact=payload["version"] == 2)
-        return RecoveryInspection(candidate, record.record_id, payload["covered_sequence"], tail, status, evidence)
+        snapshot = dict(owners=_state(candidate.order_store, candidate.audit_trail, candidate.accounting_state,
+            candidate.processed_fill_ids, candidate.risk_session, candidate.id_generator, candidate.local_time_guard),
+            fill_responses=[_response(response) for response in candidate.fill_responses],
+            risk_config=codec.config_payload(candidate.risk_session.risk_config))
+        historical = HistoricalCandidate(record.session_id, record.record_id, payload["covered_sequence"],
+                                         _canonical_payload(snapshot), codec.digest(snapshot))
+        return RecoveryInspection(historical, record.record_id, payload["covered_sequence"], tail, status, evidence)
     except (sqlite3.Error, OSError) as error:
         raise JournalStorageError("cannot inspect the journal") from error
     except RecoveryStateError:

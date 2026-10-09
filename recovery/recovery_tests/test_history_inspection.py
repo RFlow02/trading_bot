@@ -33,6 +33,10 @@ from recovery.recovery_tests.test_recovery_coordinator import owner_snapshot, ar
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def candidate_state(candidate):
+    return candidate.read_snapshot()["owners"]
+
+
 def checkpoint(journal, reference, values, result, index, version=2):
     return bridge.record_state_checkpoint(journal, session_config(), verified_genesis=reference,
         checkpoint_id=f"checkpoint-{index}", completed_step=result, payload_version=version,
@@ -95,8 +99,8 @@ class HistoryInspectionTests(unittest.TestCase):
                 self.assertEqual(result.unresolved_evidence, ())
                 self.assertEqual(result.checkpoint_id, "checkpoint-3")
                 self.assertEqual(result.covered_sequence, 16)
-                self.assertEqual(fixture.restored_state(result.candidate), fixture.state(values))
-                self.assertEqual(fixture.restored_state(result.candidate), fixture.restored_state(
+                self.assertEqual(candidate_state(result.candidate), fixture.state(values))
+                self.assertEqual(candidate_state(result.candidate), fixture.restored_state(
                     bridge.restore_owners(path, session_config(), verified_genesis=reference)))
 
     def test_genesis_only_and_all_first_cycle_tails_never_create_a_candidate(self):
@@ -165,7 +169,7 @@ class HistoryInspectionTests(unittest.TestCase):
                     self.assertEqual(result.tail_status, {"started": TailStatus.CYCLE_STARTED,
                         "prepared": TailStatus.INTENT_PREPARED, "observed": TailStatus.FEEDBACK_OBSERVED}[boundary])
                     self.assertEqual(result.tail_records, tail)
-                    self.assertEqual(fixture.restored_state(result.candidate), expected)
+                    self.assertEqual(candidate_state(result.candidate), expected)
                     self.assertEqual(result.checkpoint_id, "checkpoint-0")
                     self.assertEqual(result.covered_sequence, 4)
                     self.assertEqual(owner_snapshot(values), before)
@@ -189,17 +193,20 @@ class HistoryInspectionTests(unittest.TestCase):
         with patch.object(bridge, "apply_execution_response", side_effect=AssertionError("tail response applied")), \
              patch.object(bridge, "apply_execution_result", side_effect=AssertionError("tail accounted")):
             result = self.inspect(reference)
-        self.assertEqual(fixture.restored_state(result.candidate), historical)
+        self.assertEqual(candidate_state(result.candidate), historical)
         self.assertEqual(result.tail_status, TailStatus.FEEDBACK_OBSERVED)
         self.assertEqual(result.tail_records, self.journal.read_records()[5:])
         evidence = result.unresolved_evidence[0]
         self.assertEqual(evidence.observed_responses, pending.feedback_result.advance_result.execution_responses)
         self.assertEqual(len(evidence.observed_responses), 2)
         self.assertEqual(evidence.observed_responses[0].response_type, ExecutionResponseType.FILL_RECEIVED)
-        self.assertEqual(result.candidate.accounting_state.base_quantity, Decimal("0"))
-        self.assertEqual(result.candidate.processed_fill_ids, frozenset())
+        self.assertEqual(candidate_state(result.candidate)["accounting"]["base_quantity"], "0")
+        self.assertEqual(candidate_state(result.candidate)["processed_fill_ids"], [])
         self.assertEqual(values["accounting_state"].base_quantity, Decimal("0.4"))
-        self.assertEqual(result.candidate.audit_trail.resolve_response_decision_id(evidence.observed_responses[0]), "decision-0")
+        origin = [entry["decision_id"] for entry in candidate_state(result.candidate)["audit"]
+                  if entry["prepared_command"] is not None
+                  and entry["prepared_command"]["order"]["client_order_id"] == evidence.observed_responses[0].client_order_id]
+        self.assertEqual(origin, ["decision-0"])
         self.assertEqual(evidence.feedback_processed_at_ms, 5003)
         self.assertNotEqual(evidence.observed_responses[0].processed_at_ms, 5003)
         self.assertEqual(owner.state, RecoveryState.BOOT_SAFE)
@@ -265,7 +272,7 @@ class HistoryInspectionTests(unittest.TestCase):
         result = self.inspect(reference)
         self.assertEqual(result.tail_status, TailStatus.INTENT_PREPARED)
         self.assertEqual(result.unresolved_evidence[0].observed_responses, ())
-        self.assertEqual(fixture.restored_state(result.candidate), expected)
+        self.assertEqual(candidate_state(result.candidate), expected)
         with self.assertRaises(bridge.RecoveryIncompleteError):
             bridge.restore_owners(self.path, session_config(), verified_genesis=reference)
 
@@ -298,7 +305,7 @@ class HistoryInspectionTests(unittest.TestCase):
                 self.assertEqual(result.tail_status, TailStatus.COMPLETE_HISTORY if committed else TailStatus.FEEDBACK_OBSERVED)
                 self.assertNotEqual(result.tail_status, TailStatus.COMMIT_AMBIGUOUS)
                 self.assertEqual(result.checkpoint_id, "checkpoint-1" if committed else "checkpoint-0")
-                self.assertEqual(fixture.restored_state(result.candidate), fixture.state(values) if committed else prefix)
+                self.assertEqual(candidate_state(result.candidate), fixture.state(values) if committed else prefix)
                 with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as connection:
                     count = connection.execute("SELECT count(*) FROM journal_records WHERE record_id='checkpoint-1'").fetchone()[0]
                     self.assertEqual(count, 1 if committed else 0)
@@ -404,8 +411,8 @@ class HistoryInspectionTests(unittest.TestCase):
                           replace(original(target),execution_responses=(replace(old_fill,processed_at_ms=target),))):
             values, _ = cycle(self.journal,reference,values,1,1140,commit=False)
         result = self.inspect(reference)
-        self.assertEqual(fixture.restored_state(result.candidate),expected)
-        self.assertEqual(len(result.candidate.fill_responses),1)
+        self.assertEqual(candidate_state(result.candidate),expected)
+        self.assertEqual(len(result.candidate.read_snapshot()["fill_responses"]),1)
         self.assertEqual(len(result.unresolved_evidence[0].observed_responses),1)
         self.assertEqual(result.unresolved_evidence[0].observed_responses[0].fill_id,old_fill.fill_id)
 
@@ -423,8 +430,8 @@ class HistoryInspectionTests(unittest.TestCase):
                 cycle(self.journal,reference,values,1,1140,commit=False)
         result = self.inspect(reference)
         self.assertEqual(result.unresolved_evidence[0].observed_responses,(orphan,))
-        self.assertEqual(fixture.restored_state(result.candidate),expected)
-        self.assertNotIn("unknown-client",result.candidate.order_store.orders_by_client_id)
+        self.assertEqual(candidate_state(result.candidate),expected)
+        self.assertNotIn("unknown-client",[order["client_order_id"] for order in candidate_state(result.candidate)["orders"]])
 
     def test_candidate_equivalence_with_tail_cross_process_after_owner_destruction(self):
         reference, values, _ = history(self.journal)
@@ -450,7 +457,7 @@ with patch.object(PaperExchange,'submit_place',side_effect=AssertionError('PLACE
      patch.object(PaperExchange,'advance_to',side_effect=AssertionError('advance')), \\
      patch.object(oms_paper_adapter,'route_prepared_command',side_effect=AssertionError('route')):
     result = inspect_recovery_history(sys.argv[1],session_config(),verified_genesis=reference)
-    print(json.dumps(dict(state=restored_state(result.candidate),tail=[record_payload(r) for r in result.tail_records],
+    print(json.dumps(dict(state=result.candidate.read_snapshot()["owners"],tail=[record_payload(r) for r in result.tail_records],
                          status=result.tail_status.value,checkpoint=result.checkpoint_id),sort_keys=True))
 """
         process = subprocess.run([sys.executable,"-B","-c",script,str(self.path)],cwd=ROOT,
@@ -476,9 +483,9 @@ with patch.object(PaperExchange,'submit_place',side_effect=AssertionError('PLACE
             second = self.inspect(reference)
         self.assertEqual(self.path.read_bytes(),data)
         self.assertEqual(owner_snapshot(values),before)
-        self.assertIsNot(first.candidate.order_store,second.candidate.order_store)
-        self.assertIsNot(first.candidate.order_store,values["order_store"])
-        self.assertEqual(fixture.restored_state(first.candidate),fixture.restored_state(second.candidate))
+        self.assertIsNot(first.candidate,second.candidate)
+        self.assertFalse(hasattr(first.candidate,"order_store"))
+        self.assertEqual(candidate_state(first.candidate),candidate_state(second.candidate))
         with self.assertRaises(FrozenInstanceError):
             first.tail_status = TailStatus.COMPLETE_HISTORY
         with self.assertRaises(FrozenInstanceError):
@@ -538,8 +545,8 @@ with patch.object(PaperExchange,'submit_place',side_effect=AssertionError('PLACE
                 else:
                     candidate = self.inspect(reference,prefix if label=="inspect_complete" else self.path).candidate
                 elapsed[label].append((perf_counter_ns()-start)/1e6)
-                self.assertEqual(fixture.restored_state(candidate),fixture.restored_state(
-                    self.inspect(reference,prefix).candidate))
+                actual = fixture.restored_state(candidate) if label=="restore" else candidate_state(candidate)
+                self.assertEqual(actual,candidate_state(self.inspect(reference,prefix).candidate))
         print("A0_INSPECTION_MEASUREMENTS "+json.dumps(dict(cycles=40,repetitions=3,
             raw_ms=elapsed,median_ms={key:statistics.median(value) for key,value in elapsed.items()}),sort_keys=True),flush=True)
 
@@ -564,10 +571,10 @@ with patch.object(PaperExchange,'submit_place',side_effect=AssertionError('PLACE
         expected = fixture.state(values)
         fixture.begin(self.journal, reference, 1)
         result = self.inspect(reference)
-        self.assertEqual(fixture.restored_state(result.candidate), expected)
-        self.assertEqual(result.candidate.id_generator.next_sequence, 2**53 + 1)
-        self.assertEqual(result.candidate.accounting_state.quote_quantity.as_tuple(), Decimal("1000.00").as_tuple())
-        self.assertEqual(result.candidate.risk_session.baseline_equity_quote, values["risk_session"].baseline_equity_quote)
+        self.assertEqual(candidate_state(result.candidate), expected)
+        self.assertEqual(candidate_state(result.candidate)["id_generator"]["next_sequence"], 2**53 + 1)
+        self.assertEqual(Decimal(candidate_state(result.candidate)["accounting"]["quote_quantity"]).as_tuple(), Decimal("1000.00").as_tuple())
+        self.assertEqual(candidate_state(result.candidate)["risk_session"]["baseline_equity_quote"], codec.session_payload(values["risk_session"])["baseline_equity_quote"])
 
     def test_unsealed_semantically_valid_change_is_not_claimed_authentic_or_applied(self):
         # Deliberate observability limit: R1-E's unsealed record has no own hash.
@@ -581,7 +588,7 @@ with patch.object(PaperExchange,'submit_place',side_effect=AssertionError('PLACE
                    payload["execution_responses"][0].update(reason="SEMANTICALLY_VALID_CHANGED_REASON"))
         result = self.inspect(reference, path)
         self.assertEqual(result.tail_status, TailStatus.FEEDBACK_OBSERVED)
-        self.assertEqual(fixture.restored_state(result.candidate), expected)
+        self.assertEqual(candidate_state(result.candidate), expected)
         self.assertEqual(result.unresolved_evidence[0].observed_responses[0].reason, "SEMANTICALLY_VALID_CHANGED_REASON")
 
     def test_empty_feedback_cannot_regress_the_previously_observed_paper_clock(self):

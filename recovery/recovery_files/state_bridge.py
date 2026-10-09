@@ -36,7 +36,11 @@ class RecoveryIncompleteError(RecoveryStateError):
 
 @dataclass(frozen=True)
 class RestoredOwners:
-    """Isolated historical candidate; no Paper state or RUNNING authorization."""
+    """Mutable owners for isolated reconstruction/verification, never authority.
+
+    No Paper state, reconciliation, operational adoption or RUNNING permission.
+    History inspection exports a HistoricalCandidate instead of these owners.
+    """
 
     session_id: str
     checkpoint_id: str
@@ -421,6 +425,8 @@ def restore_owners(journal_path, verified_config: RiskConfig, *, verified_genesi
     Missing genesis/checkpoint, any tail, unknown record, inconsistent fill or
     projection rejects restoration. The verified genesis must come from the
     trusted initial producer, not be obtained from this unverified journal.
+    The result contains mutable owners for isolated verification/reconstruction;
+    it does not authorize their operational use.
     No Paper, reconciliation, global context mutation or Gate authorization.
     """
     path = Path(journal_path)
