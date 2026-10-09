@@ -31,6 +31,7 @@ from recovery.recovery_files.history_inspection import inspect_recovery_history
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state
 from recovery.recovery_files.prepared_batch_journal import make_journal_before_route
 from recovery.recovery_files.session_ownership import SessionLease
+from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
 from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
 from recovery.recovery_files import state_codec as codec
 from risk.risk_files.risk_engine import evaluate_risk
@@ -101,8 +102,9 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
     Certificates are control files produced here under the domain lease, not
     caller DTOs; trusted persistent domain/filesystem provenance is required.
     """
-    for directory in sorted(root.iterdir()):
-        if directory.name == ".ownership.lock":
+    verified = {}
+    for directory in root.iterdir():
+        if directory.name in (".ownership.lock", LINEAGE_FILE):
             continue
         _require(directory.is_dir() and not directory.is_symlink() and directory.name.startswith("session-"),
                  "unrecognized entry in Paper session domain")
@@ -110,8 +112,9 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(certificate.is_file() and not (directory / "quarantine.json").exists(),
                  "previous session is quarantined or unresolved; new session refused")
         data = json.loads(certificate.read_text(encoding="utf-8"))
-        _require(set(data) == {"version", "session_id", "genesis", "last_record"}
-                 and type(data["version"]) is int and data["version"] == 1,
+        _require(type(data) is dict and type(data.get("version")) is int and data["version"] in (1, 2)
+                 and set(data) == ({"version", "session_id", "genesis", "last_record"}
+                     | ({"lineage_sha256"} if data["version"] == 2 else set())),
                  "invalid clean-halt certificate")
         genesis, last = JournalRecord(**data["genesis"]), JournalRecord(**data["last_record"])
         _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
@@ -128,11 +131,26 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(not any(value["status"] not in ("FILLED", "CANCELLED", "REJECTED") for value in owners["orders"])
                  and owners["risk_session"]["latch"]["phase"] == "NORMAL"
                  and codec.accounting(owners["accounting"]).base_quantity == 0, "prior exposure or HARD_STOP is unresolved")
-        _require(owners["accounting"] == codec.accounting_payload(initial_accounting),
-                 "new accounting must explicitly preserve prior clean balances")
         _require(payload["configuration"]["fee_schedule"] == dict(
             maker_rate=str(fee_schedule.maker_rate), taker_rate=str(fee_schedule.taker_rate)),
             "prior clean fee configuration differs")
+        initial = payload["initial_state"]["accounting"]
+        codec.accounting(initial)  # validate complete native Accounting, not only quote balance
+        verified[genesis.session_id] = dict(genesis=genesis, version=data["version"],
+            lineage_sha256=data.get("lineage_sha256"), initial_accounting=initial, final_accounting=owners["accounting"])
+    try:
+        links, expected_bytes = verify_lineage(root, verified)
+    except SessionLineageError as error:
+        raise FreshSessionError(str(error)) from error
+    previous = None
+    for link in links:
+        current = verified[link["session_id"]]
+        _require(previous is None or current["initial_accounting"] == previous["final_accounting"],
+                 "historical accounting succession differs")
+        previous = current
+    _require(previous is None or previous["final_accounting"] == codec.accounting_payload(initial_accounting),
+             "new accounting must explicitly preserve immediate predecessor balances")
+    return links, expected_bytes
 
 
 class _FreshPaperSession:
@@ -186,7 +204,7 @@ class _FreshPaperSession:
                 volatility_config=volatility_config, sizing_config=sizing_config)
             self.accounting, self.risk, self.fills = accounting_state, risk_session, frozenset()
             self.lease = SessionLease(session_root)
-            _verify_previous(self.lease.root, risk_session.risk_config, accounting_state, fee_schedule)
+            links, lineage_bytes = _verify_previous(self.lease.root, risk_session.risk_config, accounting_state, fee_schedule)
             self.session_id = uuid4().hex
             directory = self.lease.root / ("session-" + self.session_id)
             directory.mkdir()  # exclusive registration; no identity retry/reuse
@@ -206,6 +224,8 @@ class _FreshPaperSession:
                 fee_schedule=fee_schedule, **self.owners())
             with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
                 _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
+            self.lease.require_owned()
+            self.lineage_link = register_session(self.lease.root, links, lineage_bytes, self.genesis)
             self.require_operational()
         except BaseException:
             self.quarantine("INITIALIZATION_FAILED")
@@ -270,7 +290,7 @@ class _FreshPaperSession:
         self.lease.require_owned()
         self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
             verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
-            completed_step=result, **self.owners())
+            completed_step=result, payload_version=2, **self.owners())
         self.completed_cycles += 1
         self.stage = "IDLE"
         return result
@@ -299,8 +319,8 @@ class _FreshPaperSession:
                          and inspection.candidate.read_snapshot()["owners"] == json.loads(self.snapshot().state_json)
                          and reconcile_paper_state(inspection, self.paper).global_status is ComparisonStatus.MATCH,
                          "final evidence is not coherently covered")
-            _save_new(self.directory / "clean_halt.json", dict(version=1, session_id=self.session_id,
-                genesis=asdict(self.genesis), last_record=asdict(rows[-1])))
+            _save_new(self.directory / "clean_halt.json", dict(version=2, session_id=self.session_id,
+                genesis=asdict(self.genesis), last_record=asdict(rows[-1]), lineage_sha256=codec.digest(self.lineage_link)))
         except BaseException:
             self.quarantine("HALT_NOT_CLEAN")
             raise
