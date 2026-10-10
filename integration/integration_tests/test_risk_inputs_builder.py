@@ -536,9 +536,12 @@ class ValidationAndPurityTests(unittest.TestCase):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     build_risk_inputs(**inputs_kwargs(**changes))
 
-    def test_keyword_only_signature_requires_every_argument_with_no_defaults(self):
-        parameters = inspect.signature(build_risk_inputs).parameters
-        self.assertEqual(tuple(parameters), tuple(inputs_kwargs()))
+    def test_keyword_only_signature_requires_every_argument_with_no_defaults_except_optional_health(self):
+        parameters = dict(inspect.signature(build_risk_inputs).parameters)
+        self.assertEqual(tuple(parameters), tuple(inputs_kwargs()) + ("health_inputs",))
+        health = parameters.pop("health_inputs")
+        self.assertIs(health.kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIs(health.default, None)
         for parameter in parameters.values():
             self.assertIs(parameter.kind, inspect.Parameter.KEYWORD_ONLY)
             self.assertIs(parameter.default, inspect.Parameter.empty)

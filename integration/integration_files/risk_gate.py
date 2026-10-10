@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from decimal import Decimal
 
 from accounting.accounting_files.accounting_models import AccountingState
-from integration.integration_files.risk_inputs_builder import build_risk_inputs
+from integration.integration_files.risk_inputs_builder import build_health_inputs, build_risk_inputs
 from market_data.market_files.market_state import MarketState
 from oms.oms_files.audit_trail import AuditEntry, AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
@@ -18,7 +18,7 @@ from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget
 from risk.risk_files.risk_config import RiskConfig
 from risk.risk_files.risk_engine import evaluate_risk, synthesize_error_decision
 from risk.risk_files.risk_models import (
-    ControlInputs, Reading, RiskAction, RiskDecision, RiskInputs, RiskLatch, SIDES,
+    ControlInputs, HealthInputs, Reading, RiskAction, RiskDecision, RiskInputs, RiskLatch, SIDES,
     validate_codes,
 )
 
@@ -130,6 +130,7 @@ def run_risk_oms_cycle(
     id_generator: ClientOrderIdGenerator,
     audit_trail: AuditTrail,
     capital_budget: PreTradeCapitalBudget,
+    health_inputs: HealthInputs | None = None,
 ) -> RiskOmsCycleResult:
     """Evaluate Risk once, translate it, then call OMS once with the same cycle clock.
 
@@ -141,6 +142,8 @@ def run_risk_oms_cycle(
     ID or audit mutation and propagates without retry or rollback. Its explicit
     oms_preparation_started context lets Paper invalidate this phase only.
     """
+    if health_inputs is not None:
+        build_health_inputs(health_inputs)  # structural refusal before the Risk/OMS error boundary
     risk_inputs = None
     risk_error = None
     phase = "construction"
@@ -151,6 +154,7 @@ def run_risk_oms_cycle(
             reject_timestamps_ms=reject_timestamps_ms, audit_entries=audit_entries,
             desired_orders=desired_orders, latch=latch, control=control,
             baseline_realized_pnl=baseline_realized_pnl, baseline_equity_quote=baseline_equity_quote,
+            **({"health_inputs": health_inputs} if health_inputs is not None else {}),
         )
         if not isinstance(built_inputs, RiskInputs):
             raise ValueError("construction must return RiskInputs")

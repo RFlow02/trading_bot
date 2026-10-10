@@ -766,9 +766,12 @@ class FailureBoundaryTests(unittest.TestCase):
 
 
 class ContractTests(unittest.TestCase):
-    def test_runner_signature_is_keyword_only_and_has_no_defaults(self):
-        parameters = inspect.signature(run_risk_oms_cycle).parameters
-        self.assertEqual(tuple(parameters), tuple(cycle_kwargs()))
+    def test_runner_signature_is_keyword_only_and_has_no_defaults_except_optional_health(self):
+        parameters = dict(inspect.signature(run_risk_oms_cycle).parameters)
+        self.assertEqual(tuple(parameters), tuple(cycle_kwargs()) + ("health_inputs",))
+        health = parameters.pop("health_inputs")
+        self.assertIs(health.kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIs(health.default, None)
         for parameter in parameters.values():
             self.assertIs(parameter.kind, inspect.Parameter.KEYWORD_ONLY)
             self.assertIs(parameter.default, inspect.Parameter.empty)

@@ -548,7 +548,12 @@ class FeedbackBatchJournalTests(unittest.TestCase):
             with self.subTest(function=function.__name__):
                 parameters = inspect.signature(function).parameters
                 names = tuple(parameters)
-                # D1.3.3B: legacy prefix preserved; one optional keyword-only Clock context follows.
+                # Preserve all legacy and Clock parameters; only the closed loop adds Health.
+                if function is run_paper_closed_loop_step:
+                    self.assertEqual(names[-1], "health_inputs")
+                    self.assertIs(parameters["health_inputs"].kind, inspect.Parameter.KEYWORD_ONLY)
+                    self.assertIs(parameters["health_inputs"].default, None)
+                    names = names[:-1]
                 self.assertEqual(names[-1], "feedback_clock")
                 self.assertIs(parameters["feedback_clock"].kind, inspect.Parameter.KEYWORD_ONLY)
                 self.assertIs(parameters["feedback_clock"].default, None)

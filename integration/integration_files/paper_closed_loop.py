@@ -10,8 +10,9 @@ from integration.integration_files.paper_feedback_cycle import (
     PaperFeedbackCycleResult,
     run_paper_feedback_cycle,
 )
+from integration.integration_files.risk_inputs_builder import build_health_inputs, require_timed_health_config
 from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
-from risk.risk_files.risk_models import ControlInputs
+from risk.risk_files.risk_models import ControlInputs, HealthInputs
 from market_data.market_files.market_state import MarketState
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
@@ -65,6 +66,7 @@ def run_paper_closed_loop_step(
     before_apply_feedback=None,
     *,
     feedback_clock: CycleClock | None = None,
+    health_inputs: HealthInputs | None = None,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
@@ -82,6 +84,14 @@ def run_paper_closed_loop_step(
     same existing route/feedback paths enforce its timing gates. This option
     is not live authorization and supplies neither Health nor Recovery.
     """
+    if feedback_clock is not None:
+        if health_inputs is None or not validate_risk_mode(risk_session, risk_control):
+            raise ValueError("timed execution requires explicit Health and Risk")
+        require_timed_health_config(risk_session.risk_config)
+    if health_inputs is not None:
+        build_health_inputs(health_inputs)
+        if not validate_risk_mode(risk_session, risk_control):
+            raise ValueError("health_inputs requires an explicit Risk session/control")
     if feedback_clock is None:
         if feedback_processed_at_ms is None:
             raise ValueError("None feedback time requires the owned Clock context")
@@ -122,6 +132,7 @@ def run_paper_closed_loop_step(
         sizing_config=sizing_config,
         **risk_kwargs,
         **hook_kwargs,
+        **({"health_inputs": health_inputs} if health_inputs is not None else {}),
     )
 
     try:

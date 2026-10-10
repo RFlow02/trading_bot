@@ -11,7 +11,7 @@ from accounting.accounting_files.accounting_models import AccountingState, FeeSc
 from integration.integration_files.causal_clock import CycleClock, TimedMarketEvent, TimedProfile
 from integration.integration_files.paper_closed_loop import PaperClosedLoopStepResult, run_paper_closed_loop_step
 from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
-from integration.integration_files.risk_inputs_builder import build_risk_inputs
+from integration.integration_files.risk_inputs_builder import build_risk_inputs, require_timed_health_config
 from integration.integration_files.risk_market_inputs import build_market_inputs
 from integration.integration_files.risk_session_state import RiskSessionState, start_risk_session, validate_risk_mode
 from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
@@ -37,7 +37,9 @@ from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineage
 from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
 from recovery.recovery_files import state_codec as codec
 from risk.risk_files.risk_engine import evaluate_risk
-from risk.risk_files.risk_models import LatchPhase, RiskAction, SignalStatus, UnavailablePolicy
+from risk.risk_files.risk_models import HealthState, LatchPhase, RiskAction, SignalStatus, UnavailablePolicy
+from recovery.recovery_files.health_evidence import TimedHealthPolicy, clock_health, stream_health, signal, compose_health
+from market_data.market_files.mexc_causal_driver import MexcCausalDriver
 
 
 class FreshSessionError(RuntimeError):
@@ -96,7 +98,13 @@ def _save_new(path, payload):
         os.fsync(output.fileno())
 
 
-def _health_config(config):
+def _health_config(config, *, timed=False):
+    if timed:
+        try:
+            require_timed_health_config(config)
+        except ValueError as error:
+            raise FreshSessionError(str(error)) from error
+        return
     # PAPER_V1 explicitly records unwired sources. A critical policy cannot
     # operate on these inputs; a RECORD_ONLY setting is never a health OK.
     for name in ("stream_failure", "reconciliation_mismatch", "exchange_clock_anomaly"):
@@ -197,9 +205,10 @@ class _FreshPaperSession:
     def __init__(self, *, session_root, market_state, initial_exchange_ms, accounting_state,
                  risk_session, risk_control, fee_schedule, quote_config, instrument_constraints,
                  execution_constraints, inventory_config, latency_config,
-                 volatility_config=None, sizing_config=None, timed_profile=None):
+                 volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None):
         self.lease = self.journal = self.directory = None
         self.timed_profile = None
+        self.market_data_source, self.health_policy = market_data_source, health_policy
         self.quarantine_reason = None
         self.completed_cycles = 0
         self.last_checkpoint = None
@@ -226,7 +235,11 @@ class _FreshPaperSession:
                                                        risk_session.latch), "initial Risk baseline is inconsistent")
             _require(risk_session.baseline_equity_quote.status is SignalStatus.AVAILABLE, "initial equity is unavailable")
             _require(instrument_constraints == execution_constraints.quote_constraints, "constraint provenance differs")
-            _health_config(risk_session.risk_config)
+            _health_config(risk_session.risk_config, timed=timed_profile is not None)
+            _require(market_data_source is None or type(market_data_source) is MexcCausalDriver,
+                     "explicit native MEXC causal source required")
+            _require(health_policy is None or type(health_policy) is TimedHealthPolicy,
+                     "explicit TimedHealthPolicy required")
             _require(timed_profile is None or type(timed_profile) is TimedProfile, "explicit TimedProfile is required")
             if timed_profile is None:
                 _market_preflight(market, initial_exchange_ms, risk_session.risk_config)
@@ -249,15 +262,19 @@ class _FreshPaperSession:
                     local_now=qualification.local_ms(observed),
                     exchange_upper=qualification.exchange_interval(observed.monotonic_after_ns)[1])
             self.timed_profile = timed_profile
-            initial_inputs = build_risk_inputs(symbol=accounting_state.symbol, evaluated_at_ms=initial_exchange_ms,
-                market_state=market, accounting_state=accounting_state, active_orders=(), reject_timestamps_ms=(),
-                audit_entries=(), desired_orders=DesiredOrderSet(accounting_state.symbol, ()), latch=risk_session.latch,
-                control=risk_control, baseline_realized_pnl=risk_session.baseline_realized_pnl,
-                baseline_equity_quote=risk_session.baseline_equity_quote)
-            self.initial_risk_decision = evaluate_risk(initial_inputs, risk_session.risk_config)
-            _require(self.initial_risk_decision.action < RiskAction.VETO_NEW_ORDERS
-                     and self.initial_risk_decision.next_latch.phase is LatchPhase.NORMAL,
-                     "initial Risk evaluation does not authorize fresh operation")
+            # Timed initialization only bootstraps owners: no Health decision exists
+            # before a current, genesis-bound reconciliation and its availability.
+            self.initial_risk_decision = None
+            if timed_profile is None:
+                initial_inputs = build_risk_inputs(symbol=accounting_state.symbol, evaluated_at_ms=initial_exchange_ms,
+                    market_state=market, accounting_state=accounting_state, active_orders=(), reject_timestamps_ms=(),
+                    audit_entries=(), desired_orders=DesiredOrderSet(accounting_state.symbol, ()), latch=risk_session.latch,
+                    control=risk_control, baseline_realized_pnl=risk_session.baseline_realized_pnl,
+                    baseline_equity_quote=risk_session.baseline_equity_quote)
+                self.initial_risk_decision = evaluate_risk(initial_inputs, risk_session.risk_config)
+                _require(self.initial_risk_decision.action < RiskAction.VETO_NEW_ORDERS
+                         and self.initial_risk_decision.next_latch.phase is LatchPhase.NORMAL,
+                         "initial Risk evaluation does not authorize fresh operation")
             self.fixed = dict(fee_schedule=fee_schedule, quote_config=quote_config,
                 instrument_constraints=instrument_constraints, execution_constraints=execution_constraints,
                 inventory_config=inventory_config, latency_config=latency_config,
@@ -302,7 +319,7 @@ class _FreshPaperSession:
         _require(self.paper.execution_session_id == self.session_id and self.ids.prefix == self.session_id
                  and self.genesis.session_id == self.session_id, "runtime session binding differs")
         _require(self.risk.latch.phase is LatchPhase.NORMAL, "HARD_STOP cannot authorize another cycle")
-        _health_config(self.risk.risk_config)
+        _health_config(self.risk.risk_config, timed=self.timed_profile is not None)
 
     def execute(self, *, market_state, risk_control, decision_processed_at_ms,
                 feedback_processed_at_ms, target_exchange_ms, market_events=()):
@@ -342,6 +359,10 @@ class _FreshPaperSession:
         _require(market.symbol == self.accounting.symbol, "market symbol differs from owned accounting")
         _require(all(item.event.symbol == market.symbol for item in market_events), "market event symbol differs")
         qualification = profile.qualification
+        # Complete the actual owned comparison first. Its observation is acquired
+        # afterwards, before D; never stamp a previous MATCH with a new cycle time.
+        reconciliation = self._reconciliation_health()
+        reconciled_at = profile.clock_sampler()
         decision = profile.clock_sampler()
         _require(type(decision) is ReceiveClock, "original Clock observation required")
         decision.__post_init__()
@@ -361,6 +382,10 @@ class _FreshPaperSession:
         decision_ms = clock.decision_local_ms
         _market_preflight(market, previous, self.risk.risk_config, live=True, local_now=decision_ms,
                           exchange_upper=qualification.exchange_interval(decision.monotonic_after_ns)[1])
+        # Refresh only the *evaluation cutoff*, not any source timestamp.
+        # Native Risk ages must include time since the supplied snapshot, rather
+        # than appearing fresh forever when an old MarketState is offered again.
+        market = replace(market, local_timestamp_ms=decision_ms)
         admitted, deferred = [], []
         for item in market_events:
             outcome = clock.require_paper_event(item.event.exchange_timestamp_ms, item.received, item.available)
@@ -372,13 +397,61 @@ class _FreshPaperSession:
                 deferred.append(item)
             else:
                 admitted.append(item.event)
+        health = compose_health(
+            stream_health(self.market_data_source, market, qualification, decision, self.health_policy),
+            reconciliation, reconciled_at, clock_health(qualification, decision, self.health_policy),
+            qualification, decision)
+        if any(value.state is not HealthState.OK for value in
+               (health.stream_health, health.reconciliation, health.exchange_clock_skew)):
+            # Pure native Risk evaluation, only on a failed Health preflight.
+            # No START, scheduling, OMS, IDs, routing or Paper advance follows.
+            inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=decision_ms,
+                market_state=market, accounting_state=self.accounting,
+                active_orders=tuple(self.store.active_orders(self.accounting.symbol)), reject_timestamps_ms=(),
+                audit_entries=tuple(self.audit.entries()), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
+                latch=self.risk.latch, control=risk_control, baseline_realized_pnl=self.risk.baseline_realized_pnl,
+                baseline_equity_quote=self.risk.baseline_equity_quote, health_inputs=health)
+            denied = evaluate_risk(inputs, self.risk.risk_config)
+            _require(denied.action >= RiskAction.VETO_NEW_ORDERS, "timed Health gate did not fail closed")
+            self.risk = replace(self.risk, latch=denied.next_latch)
+            error = FreshSessionError("timed Health denied: " + ",".join(denied.reason_codes))
+            error.risk_inputs, error.risk_decision = inputs, denied
+            raise error
         cycle_id, intent_id, feedback_id = self._cycle_ids()
         step = self._cycle(market, risk_control, tuple(admitted), previous, (cycle_id, intent_id, feedback_id),
             decision_ms, start=dict(clock_evidence=clock.start_evidence()),
             feedback_binding=dict(feedback_clock=clock),
-            loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock),
+            loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock, health_inputs=health),
             clock=clock)
         return TimedCycleResult(step, tuple(deferred))
+
+    def _reconciliation_health(self):
+        """Fresh attestation or a new native comparison, never a cached MATCH.
+
+        Genesis-only histories remain UNRESOLVED to the historical reconciler;
+        the fresh case proves the *current empty owner graph* independently.
+        """
+        rows = self.journal.read_records()
+        state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
+        if self.completed_cycles == 0:
+            coherent = (rows == (self.genesis,) and self.paper.orders_snapshot() == ()
+                and self.paper.execution_responses_snapshot() == () and self.paper.execution_evidence_complete
+                and not self.paper.failed and self.paper.current_time_ms == self.initial_time
+                and self.paper.event_queue.peek_next() is None
+                and json.loads(self.genesis.payload_json)["initial_state"] == state)
+            return signal(HealthState.OK if coherent else HealthState.BAD, "FRESH_OWNERS_VERIFIED" if coherent else "FRESH_OWNERS_DIFFER")
+        inspection = inspect_recovery_history(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        if (inspection.candidate is None or inspection.tail_records or not rows or rows[-1] != self.last_checkpoint):
+            return signal(HealthState.UNAVAILABLE, "RECONCILIATION_UNRESOLVED")
+        if inspection.candidate.read_snapshot()["owners"] != state:
+            return signal(HealthState.BAD, "CURRENT_OWNERS_DIFFER")
+        report = reconcile_paper_state(inspection, self.paper)
+        if report.session_id != self.session_id or report.paper_execution_session_id != self.session_id:
+            return signal(HealthState.BAD, "RECONCILIATION_SESSION_DIFFERS")
+        if report.global_status is ComparisonStatus.MATCH:
+            return signal(HealthState.OK, "CURRENT_RECONCILIATION_MATCH")
+        return signal(HealthState.BAD if report.global_status is ComparisonStatus.MISMATCH else HealthState.UNAVAILABLE,
+                      "RECONCILIATION_" + report.global_status.value)
 
     def _skipped(self, reason, market_events):
         # Nothing was journaled, scheduled, routed or mutated: the verified-operational session is idle,

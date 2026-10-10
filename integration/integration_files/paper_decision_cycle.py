@@ -8,8 +8,9 @@ from integration.integration_files.capital_cycle_snapshot import (
 from integration.integration_files.risk_gate import (
     DesiredOrdersUnavailableError, RiskOmsCycleResult, run_risk_oms_cycle,
 )
+from integration.integration_files.risk_inputs_builder import build_health_inputs
 from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
-from risk.risk_files.risk_models import ControlInputs, LatchPhase
+from risk.risk_files.risk_models import ControlInputs, HealthInputs, LatchPhase
 from market_data.market_files.market_state import MarketState
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
@@ -67,6 +68,8 @@ def run_paper_decision_cycle(
     risk_session: RiskSessionState | None = None,
     risk_control: ControlInputs | None = None,
     before_route=None,
+    *,
+    health_inputs: HealthInputs | None = None,
 ) -> PaperDecisionCycleResult:
     """Route one decision; the caller owns MarketState freshness/health validation.
 
@@ -86,6 +89,10 @@ def run_paper_decision_cycle(
     An optional synchronous before_route(prepared_commands, risk_result) runs
     once, even for an empty batch, inside the post-preparation fail-stop boundary.
     """
+    if health_inputs is not None:
+        build_health_inputs(health_inputs)
+        if not validate_risk_mode(risk_session, risk_control):
+            raise ValueError("health_inputs requires an explicit Risk session/control")
     if not isinstance(market_state, MarketState):
         raise ValueError("market_state must be a MarketState")
     if not isinstance(instrument_constraints, InstrumentConstraints):
@@ -156,6 +163,7 @@ def run_paper_decision_cycle(
                 risk_config=risk_session.risk_config, order_store=order_store,
                 id_generator=id_generator, audit_trail=audit_trail,
                 capital_budget=capital_snapshot.pre_trade_capital_budget,
+                **({"health_inputs": health_inputs} if health_inputs is not None else {}),
             )
         except BaseException as error:
             if getattr(error, "oms_preparation_started", False):

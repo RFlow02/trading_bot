@@ -13,7 +13,7 @@ from dataclasses import replace
 from integration.integration_files.causal_clock import TimedMarketEvent, TimedProfile
 from integration.integration_tests.test_causal_clock import MS, observation, qualification
 from market_data.market_files.mexc_feed_evidence import ReceiveClock
-from integration.integration_tests.test_risk_paper_closed_loop import fill_events, runtime
+from recovery.recovery_tests.health_fixture import fill_events, runtime, initialize, FeedFixture, POLICY
 from recovery.recovery_files import fresh_session as fresh
 from recovery.recovery_files import state_bridge
 from recovery.recovery_files.durable_journal import DurableJournal
@@ -23,7 +23,7 @@ from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.state_bridge import RecoveryStateError, restore_owners
 from recovery.recovery_tests.test_supervised_session import (
-    NAMES, TYPES, cycle as legacy_cycle, initialize, private_session, records,
+    NAMES, TYPES, cycle as legacy_cycle, private_session, records,
 )
 from risk.risk_files.risk_models import ControlInputs
 
@@ -39,7 +39,7 @@ class Samples:
 
 
 def cycle_samples(decision, offsets=(10, 15, 20, 30)):
-    return tuple(observation(decision + offset) for offset in (0,) + tuple(offsets))
+    return tuple(observation(decision + offset) for offset in (-1, 0) + tuple(offsets))
 
 
 def profile(*samples, **changes):
@@ -70,11 +70,14 @@ class TimedSessionTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="stark-d133c-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name) / "domain"
+        self.feed = FeedFixture()
+        self.addCleanup(self.feed.close)
         self.owner = RecoveryCoordinator()
         self.addCleanup(lambda: private_session(self.owner) is not None and private_session(self.owner)._close())
 
     def boot(self, *samples, **changes):
         return initialize(self.owner, self.root, timed_profile=profile(*samples, **changes.pop("profile", {})),
+                          market_data_source=self.feed.driver, health_policy=POLICY,
                           **changes)
 
     def run_cycle(self, decision=100, **changes):
@@ -228,7 +231,8 @@ class TimedSessionTests(unittest.TestCase):
         # At 90 ms: floor(L)=1053, P=50 -> cutoff 1003. A frontier exactly on it cannot advance (boundary inclusive).
         values = {name: runtime()[name] for name in NAMES}
         snapshot = self.owner.initialize_fresh_session(session_root=self.root, initial_exchange_ms=1003,
-            timed_profile=profile(observation(90)), **values)
+            timed_profile=profile(observation(89), observation(90)),
+            market_data_source=self.feed.driver, health_policy=POLICY, **values)
         events = (timed_event(fill_events("BID", 0.4, at=1005)[1]),)
         before = self.skip_fingerprint(snapshot)
         skipped = self.run_cycle(90, market_events=events)
@@ -241,7 +245,7 @@ class TimedSessionTests(unittest.TestCase):
         self.assertTrue((Path(snapshot.journal_path).parent / "clean_halt.json").is_file())
 
     def test_expiring_qualification_skips_and_clean_halt_is_possible(self):
-        snapshot = self.boot(observation(100), profile={"qualification": qualification(expires_monotonic_ns=205 * MS)})
+        snapshot = self.boot(observation(99), observation(100), profile={"qualification": qualification(expires_monotonic_ns=205 * MS)})
         before = self.skip_fingerprint(snapshot)
         skipped = self.run_cycle()
         self.assertEqual((type(skipped), skipped.reason), (TimedCycleSkipped, "QUALIFICATION_EXPIRING"))
@@ -251,7 +255,7 @@ class TimedSessionTests(unittest.TestCase):
         self.assertTrue((Path(snapshot.journal_path).parent / "clean_halt.json").is_file())
 
     def test_routing_budget_breach_stops_before_routing_and_quarantines(self):
-        snapshot = self.boot(observation(100), observation(125))  # pre_route after the 20 ms budget
+        snapshot = self.boot(observation(99), observation(100), observation(125))  # pre_route after the 20 ms budget
         with self.assertRaisesRegex(ValueError, "budget exceeded"):
             self.run_cycle()
         self.assert_quarantined(snapshot)
@@ -272,7 +276,7 @@ class TimedSessionTests(unittest.TestCase):
                 owner = RecoveryCoordinator()
                 self.addCleanup(lambda owner=owner: private_session(owner) is not None and private_session(owner)._close())
                 initialize(owner, Path(tempfile.mkdtemp(prefix="stark-d133c-")) / "domain",
-                           timed_profile=profile(*cycle_samples(100)))
+                           timed_profile=profile(*cycle_samples(100)), market_data_source=self.feed.driver, health_policy=POLICY)
                 with self.assertRaises(FreshSessionError):
                     owner.run_timed_cycle(market_state=market, risk_control=ControlInputs(False))
                 self.assertIs(owner.state, RecoveryState.HALTED)
@@ -328,7 +332,7 @@ class TimedSessionTests(unittest.TestCase):
                                                   clock_evidence=evidence, **kwargs)
 
     def test_regressed_local_decision_is_refused_before_start(self):
-        snapshot = self.boot(*cycle_samples(100), observation(110))  # earlier than the previous feedback (120)
+        snapshot = self.boot(*cycle_samples(100), observation(109), observation(110))  # earlier than the previous feedback (120)
         self.run_cycle()
         with self.assertRaisesRegex(RecoveryStateError, "cycle time regression"):
             self.run_cycle(110)
@@ -348,7 +352,7 @@ class TimedSessionTests(unittest.TestCase):
         self.assertTrue((Path(snapshot.journal_path).parent / "clean_halt.json").is_file())
         successor = RecoveryCoordinator()
         self.addCleanup(lambda: private_session(successor) is not None and private_session(successor)._close())
-        again = initialize(successor, self.root, empty=True, timed_profile=profile(*cycle_samples(300)))
+        again = initialize(successor, self.root, empty=True, timed_profile=profile(*cycle_samples(300)), market_data_source=self.feed.driver, health_policy=POLICY)
         self.assertIsNot(again.session_id, snapshot.session_id)
         self.assertIs(successor.state, RecoveryState.RUNNING)
 

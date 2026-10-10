@@ -59,8 +59,31 @@ def build_proposed_order_notionals(
     return Reading.available(SideNotionals(BID=maxima["BID"], ASK=maxima["ASK"]))
 
 
-def build_health_inputs() -> HealthInputs:
-    """Expose the three unwired health sources without inferring health or policy."""
+def require_timed_health_config(config):
+    """Timed decisions need all three native gates and fail-closed missing-data policy."""
+    from risk.risk_files.risk_models import UnavailablePolicy
+    for name in ("stream_failure", "reconciliation_mismatch", "exchange_clock_anomaly"):
+        rule = getattr(config, name)
+        if not rule.enabled or rule.unavailable_policy not in (UnavailablePolicy.VETO_NEW_ORDERS, UnavailablePolicy.HARD_STOP):
+            raise ValueError("timed Health requires an enabled fail-closed policy: " + name)
+
+
+def build_health_inputs(health_inputs: HealthInputs | None = None) -> HealthInputs:
+    """Preserve explicit Health values; omission retains the legacy NOT_WIRED contract.
+
+    This validates values, not source ownership, cutoff evidence or live authority.
+    Those checks belong to the supervised owner before supplying this snapshot.
+    """
+    if health_inputs is not None:
+        if type(health_inputs) is not HealthInputs:
+            raise ValueError("health_inputs must be HealthInputs or None")
+        health_inputs.__post_init__()
+        for signal in (health_inputs.stream_health, health_inputs.reconciliation,
+                       health_inputs.exchange_clock_skew):
+            if type(signal) is not HealthSignal:
+                raise ValueError("health inputs must be original HealthSignal values")
+            signal.__post_init__()
+        return health_inputs
     return HealthInputs(
         stream_health=HealthSignal(HealthState.UNAVAILABLE, "NOT_WIRED"),
         reconciliation=HealthSignal(HealthState.UNAVAILABLE, "NOT_WIRED"),
@@ -87,6 +110,7 @@ def build_risk_inputs(
     control: ControlInputs,
     baseline_realized_pnl: Decimal,
     baseline_equity_quote: Reading[Decimal],
+    health_inputs: HealthInputs | None = None,
 ) -> RiskInputs:
     """Compose R3.1–R3.3 using explicit snapshots, controls and session baselines.
 
@@ -116,6 +140,7 @@ def build_risk_inputs(
     validate_decimal(baseline_realized_pnl, "baseline_realized_pnl")
     validate_reading(baseline_equity_quote, "baseline_equity_quote", Decimal, nonnegative=True)
 
+    health = build_health_inputs() if health_inputs is None else build_health_inputs(health_inputs)
     market = build_market_inputs(market_state)
     mark = build_mark_price(market_state)
     position = build_position_inputs(accounting_state, mark)
@@ -124,5 +149,5 @@ def build_risk_inputs(
     orders = build_order_inputs(symbol, evaluated_at_ms, active_orders, reject_timestamps_ms, audit_entries, proposed)
     return RiskInputs(
         symbol=symbol, evaluated_at_ms=evaluated_at_ms, latch=latch, control=control,
-        position=position, orders=orders, market=market, health=build_health_inputs(), session=session,
+        position=position, orders=orders, market=market, health=health, session=session,
     )

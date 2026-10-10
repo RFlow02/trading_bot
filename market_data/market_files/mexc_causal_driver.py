@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import hashlib
 import inspect
 import json
+from threading import get_ident
 
 from ccxt.async_support.base.exchange import BaseExchange as CCXTAsyncBaseExchange
 from ccxt.base.exchange import BaseExchange as CCXTSyncBaseExchange
@@ -46,6 +47,20 @@ class CausalFrame:
     prefix_sha256: str
 
 
+@dataclass(frozen=True)
+class BookHealthEvidence:
+    """One immutable top-of-book observation, published by the feed owner.
+
+    Retention is one frame plus four scalars, independent of consumer draining.
+    It is not a historical deep-book snapshot or a second book reducer.
+    """
+    frame: CausalFrame
+    top: tuple[float, float, float, float]
+    client: object
+    connection: object
+    transport_open: bool
+
+
 class MexcCausalDriver(FrameTapMexc):
     """Drain every binary receipt before parent dispatch; fail closed on loss.
 
@@ -61,6 +76,8 @@ class MexcCausalDriver(FrameTapMexc):
     def __init__(self, config=None, *, max_trade_ids=10000, max_trade_id_bytes=8 * 1024 * 1024,
                  max_book_levels=8192, **kwargs):
         self._verify_upstream_methods()
+        self._health_thread = get_ident()
+        self._health_book = None
         # CCXT inspects subclass properties during its constructor.
         self._pending, self._output = deque(), deque()
         self._held_bytes = 0
@@ -157,6 +174,32 @@ class MexcCausalDriver(FrameTapMexc):
     @property
     def prefix_sha256(self):
         return self._digest
+
+    def health_book(self):
+        """Read one immutable published observation; never transfer a mutable book.
+
+        A worker only reads the slot and monotone terminal fault flags. Native
+        mutable-state inspection remains on the publisher's thread. The proof
+        describes the last published prefix, not instantaneous network truth.
+        No request, queue, source mutation or Clock sampling occurs in a worker.
+        """
+        evidence = self._health_book
+        if (self.failure or self.frame_buffer.failure or self._intentional_close
+                or not self._context_transport_healthy):
+            raise FeedEvidenceError("HEALTH_SOURCE_TERMINAL_OR_CLOSED")
+        if get_ident() == self._health_thread:
+            self._check()
+            if not self.book_supervisor.transport_healthy or getattr(self._capture_connection, "closed", None) is not False:
+                raise FeedEvidenceError("HEALTH_CONNECTION_NOT_CONFIRMED_OPEN")
+            status = self.book_supervisor.books.get("ETH/USDT")
+            if status is None or status.state is not BookValidity.ACTIVE:
+                raise FeedEvidenceError("HEALTH_BOOK_NOT_ACTIVE")
+            if evidence is not None and (status.nonce != evidence.frame.book_nonce
+                    or self.orderbooks.get("ETH/USDT", {}).get("nonce") != evidence.frame.book_nonce):
+                raise FeedEvidenceError("HEALTH_OBSERVATION_SUPERSEDED")
+        if evidence is not None and not evidence.transport_open:
+            raise FeedEvidenceError("HEALTH_TRANSPORT_NOT_OBSERVED_OPEN")
+        return evidence
 
     def pop_event(self):
         """Finalized observations remain drainable after a terminal fault."""
@@ -339,6 +382,8 @@ class MexcCausalDriver(FrameTapMexc):
 
     def _publish(self):
         self._check()
+        if get_ident() != self._health_thread:
+            self._fail("HEALTH_PUBLISHER_THREAD_DIFFERS")
         while self._pending and self._pending[0]["ready"]:
             entry = self._pending[0]
             receipt = entry["receipt"]
@@ -349,11 +394,21 @@ class MexcCausalDriver(FrameTapMexc):
                         entry["accepted"], entry["nonce"], entry["state"]]
             digest = hashlib.sha256(bytes.fromhex(self._digest) + json.dumps(
                 semantic, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+            # Copy the top before taking availability: the original observation
+            # must cover this copy as well as native application, never backdate it.
+            health_top = None
+            if entry["disposition"] == "APPLIED" and entry["state"] == "ACTIVE":
+                book = self.orderbooks.get("ETH/USDT")
+                if book is not None and book.get("nonce") == entry["nonce"] and book["bids"] and book["asks"]:
+                    health_top = (book["bids"][0][0], book["asks"][0][0], book["bids"][0][1], book["asks"][0][1])
+            transport_open = getattr(self._capture_connection, "closed", None) is False
             event = CausalFrame(receipt, entry["envelope"], entry["decoded_at"], entry["applied_at"],
                                 self._sample(), entry["disposition"], entry["accepted"], entry["nonce"],
                                 entry["state"], digest)
             self._pending.popleft()
             self._output.append(event)
+            if health_top is not None:
+                self._health_book = BookHealthEvidence(event, health_top, self._capture_client, self._capture_connection, transport_open)
             self._digest = digest
             self.metrics["finalized"] += 1
 

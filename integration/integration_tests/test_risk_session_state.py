@@ -76,6 +76,10 @@ def test_paper_public_signatures_add_only_trailing_optional_risk_parameters():
         parameters = inspect.signature(function).parameters
         trailing = ("risk_session", "risk_control", "before_route")
         names = tuple(parameters)
+        assert names[-1] == "health_inputs"
+        assert parameters["health_inputs"].kind is inspect.Parameter.KEYWORD_ONLY
+        assert parameters["health_inputs"].default is None
+        names = names[:-1]  # retain every legacy and Clock-prefix assertion below
         if function is run_paper_closed_loop_step:
             trailing += ("before_apply_feedback",)
             assert parameters["before_apply_feedback"].default is None

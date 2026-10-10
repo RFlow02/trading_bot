@@ -172,7 +172,11 @@ class RecoveryCoordinatorTests(unittest.TestCase):
         self.assertNotIn("feedback_clock", parameters)
         self.assertIs(delegated.parameters["feedback_clock"].kind, inspect.Parameter.KEYWORD_ONLY)
         self.assertIs(delegated.parameters["feedback_clock"].default, None)
-        self.assertEqual(set(parameters), set(delegated.parameters) - hooks - {"feedback_clock"})
+        # Raw caller Health cannot bypass the active session's owned evidence.
+        self.assertNotIn("health_inputs", parameters)
+        self.assertIs(delegated.parameters["health_inputs"].kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIs(delegated.parameters["health_inputs"].default, None)
+        self.assertEqual(set(parameters), set(delegated.parameters) - hooks - {"feedback_clock", "health_inputs"})
         self.assertEqual(supervised.return_annotation, delegated.return_annotation)
         for name, parameter in parameters.items():
             frozen = delegated.parameters[name]

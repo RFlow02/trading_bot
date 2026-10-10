@@ -19,6 +19,8 @@ from recovery.recovery_files.fresh_session import (
     _FreshPaperSession, FreshSessionError, SessionSnapshot, TimedCycleResult, TimedCycleSkipped,
 )
 from integration.integration_files.causal_clock import TimedProfile
+from market_data.market_files.mexc_causal_driver import MexcCausalDriver
+from recovery.recovery_files.health_evidence import TimedHealthPolicy
 from risk.risk_files.risk_models import ControlInputs, LatchPhase
 
 
@@ -66,7 +68,8 @@ class RecoveryCoordinator:
             fee_schedule: FeeSchedule, quote_config: QuoteConfig, instrument_constraints: InstrumentConstraints,
             execution_constraints: ExecutionConstraints, inventory_config: InventoryConfig,
             latency_config: PaperLatencyConfig, volatility_config: VolatilityConfig | None = None,
-            sizing_config: SizingConfig | None = None, timed_profile: TimedProfile | None = None) -> SessionSnapshot:
+            sizing_config: SizingConfig | None = None, timed_profile: TimedProfile | None = None,
+            market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -79,7 +82,8 @@ class RecoveryCoordinator:
                 risk_control=risk_control, fee_schedule=fee_schedule, quote_config=quote_config,
                 instrument_constraints=instrument_constraints, execution_constraints=execution_constraints,
                 inventory_config=inventory_config, latency_config=latency_config,
-                volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile)
+                volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile,
+                market_data_source=market_data_source, health_policy=health_policy)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
