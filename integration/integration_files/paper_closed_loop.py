@@ -1,6 +1,7 @@
 from dataclasses import dataclass, replace
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.causal_clock import CycleClock
 from integration.integration_files.paper_decision_cycle import (
     PaperDecisionCycleResult,
     run_paper_decision_cycle,
@@ -54,7 +55,7 @@ def run_paper_closed_loop_step(
     local_time_guard: LocalTimeGuard,
     decision_id: str,
     decision_processed_at_ms: int,
-    feedback_processed_at_ms: int,
+    feedback_processed_at_ms: int | None,
     target_exchange_ms: int,
     volatility_config: VolatilityConfig | None = None,
     sizing_config: SizingConfig | None = None,
@@ -62,6 +63,8 @@ def run_paper_closed_loop_step(
     risk_control: ControlInputs | None = None,
     before_route=None,
     before_apply_feedback=None,
+    *,
+    feedback_clock: CycleClock | None = None,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
@@ -75,12 +78,30 @@ def run_paper_closed_loop_step(
     after OMS preparation and prevents routing/feedback without rolling back OMS.
     before_apply_feedback is forwarded only when supplied; it runs after Paper
     advance and before OMS/Accounting feedback application.
+    With a private CycleClock, None means feedback is not observed yet; the
+    same existing route/feedback paths enforce its timing gates. This option
+    is not live authorization and supplies neither Health nor Recovery.
     """
-    if feedback_processed_at_ms < decision_processed_at_ms:
-        raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
+    if feedback_clock is None:
+        if feedback_processed_at_ms is None:
+            raise ValueError("None feedback time requires the owned Clock context")
+        if feedback_processed_at_ms < decision_processed_at_ms:
+            raise ValueError("feedback_processed_at_ms must be >= decision_processed_at_ms")
+    else:
+        if type(feedback_clock) is not CycleClock or feedback_processed_at_ms is not None:
+            raise ValueError("Clock observation requires CycleClock and None feedback time")
+        feedback_clock.bind_cycle(decision_processed_at_ms, paper_exchange.current_time_ms,
+                                  target_exchange_ms, latency_config)
     risk_enabled = validate_risk_mode(risk_session, risk_control)
     risk_kwargs = dict(risk_session=risk_session, risk_control=risk_control) if risk_enabled else {}
     hook_kwargs = {"before_route": before_route} if before_route is not None else {}
+    if feedback_clock is not None:
+        def before_timed_route(prepared_commands, risk_result):
+            if before_route is not None:
+                before_route(prepared_commands, risk_result)
+            # Check after the existing PREPARED callback/COMMIT, before routing.
+            feedback_clock.pre_route()
+        hook_kwargs = {"before_route": before_timed_route}
     local_time_guard.accept(decision_processed_at_ms)
     decision_result = run_paper_decision_cycle(
         market_state=market_state,
@@ -119,6 +140,7 @@ def run_paper_closed_loop_step(
             accounting_state=accounting_state,
             fee_schedule=fee_schedule,
             **({"before_apply_feedback": before_apply_feedback} if before_apply_feedback is not None else {}),
+            **({"feedback_clock": feedback_clock} if feedback_clock is not None else {}),
         )
         return PaperClosedLoopStepResult(
             decision_result=decision_result, feedback_result=feedback_result,

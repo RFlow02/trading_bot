@@ -75,10 +75,16 @@ def test_paper_public_signatures_add_only_trailing_optional_risk_parameters():
     for function in (run_paper_decision_cycle, run_paper_closed_loop_step):
         parameters = inspect.signature(function).parameters
         trailing = ("risk_session", "risk_control", "before_route")
+        names = tuple(parameters)
         if function is run_paper_closed_loop_step:
             trailing += ("before_apply_feedback",)
             assert parameters["before_apply_feedback"].default is None
-        assert tuple(parameters)[-len(trailing):] == trailing
+            # D1.3.3B: one optional keyword-only Clock context after the legacy prefix.
+            assert names[-1] == "feedback_clock"
+            assert parameters["feedback_clock"].kind is inspect.Parameter.KEYWORD_ONLY
+            assert parameters["feedback_clock"].default is None
+            names = names[:-1]
+        assert names[-len(trailing):] == trailing
         assert parameters["risk_session"].default is None
         assert parameters["risk_control"].default is None
         assert parameters["before_route"].default is None

@@ -168,7 +168,11 @@ class RecoveryCoordinatorTests(unittest.TestCase):
         for name in hooks:
             self.assertNotIn(name, parameters)
             self.assertIs(delegated.parameters[name].default, None)
-        self.assertEqual(set(parameters), set(delegated.parameters) - hooks)
+        # D1.3.3B: the supervised refusal boundary does not accept the optional Clock context either.
+        self.assertNotIn("feedback_clock", parameters)
+        self.assertIs(delegated.parameters["feedback_clock"].kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIs(delegated.parameters["feedback_clock"].default, None)
+        self.assertEqual(set(parameters), set(delegated.parameters) - hooks - {"feedback_clock"})
         self.assertEqual(supervised.return_annotation, delegated.return_annotation)
         for name, parameter in parameters.items():
             frozen = delegated.parameters[name]
@@ -178,6 +182,11 @@ class RecoveryCoordinatorTests(unittest.TestCase):
                 self.assertIs(parameter.default, inspect.Parameter.empty, name)
                 self.assertIs(frozen.default, None, name)
                 self.assertIn(parameter.annotation, frozen.annotation.__args__, name)
+            elif name == "feedback_processed_at_ms":
+                # D1.3.3B: only the Clock-owned Integration path accepts None; supervision stays integer-only.
+                self.assertEqual(parameter.default, frozen.default, name)
+                self.assertIs(parameter.annotation, int)
+                self.assertEqual(frozen.annotation, int | None)
             else:
                 self.assertEqual(parameter.default, frozen.default, name)
                 self.assertEqual(parameter.annotation, frozen.annotation, name)

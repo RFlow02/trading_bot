@@ -547,7 +547,12 @@ class FeedbackBatchJournalTests(unittest.TestCase):
         for function in (feedback_module.run_paper_feedback_cycle, run_paper_closed_loop_step):
             with self.subTest(function=function.__name__):
                 parameters = inspect.signature(function).parameters
-                self.assertEqual(tuple(parameters)[-1], "before_apply_feedback")
+                names = tuple(parameters)
+                # D1.3.3B: legacy prefix preserved; one optional keyword-only Clock context follows.
+                self.assertEqual(names[-1], "feedback_clock")
+                self.assertIs(parameters["feedback_clock"].kind, inspect.Parameter.KEYWORD_ONLY)
+                self.assertIs(parameters["feedback_clock"].default, None)
+                self.assertEqual(names[-2], "before_apply_feedback")
                 self.assertIs(parameters["before_apply_feedback"].default, None)
 
     def test_payload_size_and_mean_commit_cost_are_informative_only(self):
