@@ -112,13 +112,15 @@ class RecoveryCoordinator:
                 target_exchange_ms=target_exchange_ms, market_events=market_events)
             if result.next_risk_session.latch.phase is not LatchPhase.NORMAL:
                 self.__gate.transition_to(RecoveryState.HALTED)
-                self.__session.quarantine("HARD_STOP")
+                self.__session.quarantine("HARD_STOP",
+                    risk_decision=result.decision_result.risk_result.risk_decision)
             return result
-        except BaseException:
+        except BaseException as error:
             if self.state is not RecoveryState.HALTED:
                 self.__gate.transition_to(RecoveryState.HALTED)
             if self.__session is not None:
-                self.__session.quarantine("CYCLE_FAILED")
+                self.__session.quarantine("CYCLE_FAILED",
+                    risk_decision=getattr(error, "risk_decision", None))
             raise
 
     def run_timed_cycle(self, *, market_state: MarketState, risk_control: ControlInputs,
@@ -137,13 +139,15 @@ class RecoveryCoordinator:
                 market_events=market_events)
             if type(result) is TimedCycleResult and result.step.next_risk_session.latch.phase is not LatchPhase.NORMAL:
                 self.__gate.transition_to(RecoveryState.HALTED)
-                self.__session.quarantine("HARD_STOP")
+                self.__session.quarantine("HARD_STOP",
+                    risk_decision=result.step.decision_result.risk_result.risk_decision)
             return result
-        except BaseException:
+        except BaseException as error:
             if self.state is not RecoveryState.HALTED:
                 self.__gate.transition_to(RecoveryState.HALTED)
             if self.__session is not None:
-                self.__session.quarantine("CYCLE_FAILED")
+                self.__session.quarantine("CYCLE_FAILED",
+                    risk_decision=getattr(error, "risk_decision", None))
             raise
 
     def halt(self) -> None:

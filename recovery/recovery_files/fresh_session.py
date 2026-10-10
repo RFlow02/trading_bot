@@ -31,13 +31,13 @@ from recovery.recovery_files.durable_journal import DurableJournal, JournalRecor
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state
-from recovery.recovery_files.prepared_batch_journal import make_journal_before_route
+from recovery.recovery_files.prepared_batch_journal import make_journal_before_route, _risk
 from recovery.recovery_files.session_ownership import SessionLease
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
 from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
 from recovery.recovery_files import state_codec as codec
 from risk.risk_files.risk_engine import evaluate_risk
-from risk.risk_files.risk_models import HealthState, LatchPhase, RiskAction, SignalStatus, UnavailablePolicy
+from risk.risk_files.risk_models import HealthState, LatchPhase, RiskAction, RiskDecision, SignalStatus, UnavailablePolicy
 from recovery.recovery_files.health_evidence import TimedHealthPolicy, clock_health, stream_health, signal, compose_health
 from market_data.market_files.mexc_causal_driver import MexcCausalDriver
 
@@ -76,7 +76,9 @@ class TimedCycleSkipped:
 
     NO_ADVANCE: the conditional completeness cutoff cannot move the frontier yet.
     QUALIFICATION_EXPIRING: the Clock qualification cannot cover another cycle;
-    the caller should halt cleanly. All offered events are returned unchanged.
+    the caller should halt cleanly. HEALTH_VETO: native Risk vetoed a flat,
+    coherently reconciled session without execution effects. Its latch is
+    unchanged. All offered events are returned unchanged for every skip.
     """
     reason: str
     deferred_events: tuple
@@ -413,6 +415,8 @@ class _FreshPaperSession:
                 baseline_equity_quote=self.risk.baseline_equity_quote, health_inputs=health)
             denied = evaluate_risk(inputs, self.risk.risk_config)
             _require(denied.action >= RiskAction.VETO_NEW_ORDERS, "timed Health gate did not fail closed")
+            if self._can_skip_health_veto(health, denied):
+                return self._skipped("HEALTH_VETO", market_events)
             self.risk = replace(self.risk, latch=denied.next_latch)
             error = FreshSessionError("timed Health denied: " + ",".join(denied.reason_codes))
             error.risk_inputs, error.risk_decision = inputs, denied
@@ -424,6 +428,26 @@ class _FreshPaperSession:
             loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock, health_inputs=health),
             clock=clock)
         return TimedCycleResult(step, tuple(deferred))
+
+    def _can_skip_health_veto(self, health, denied):
+        """Only the exclusive owner can attest an effect-free, NORMAL skip.
+
+        A source's terminal fault or broken temporal/provenance evidence cannot
+        become a retryable Health veto. Reconciliation must already be OK at D.
+        Retained orders/responses also deny this conservative empty-state path.
+        """
+        source = self.market_data_source
+        return (denied.action is RiskAction.VETO_NEW_ORDERS
+            and self.risk.latch.phase is LatchPhase.NORMAL and denied.next_latch.phase is LatchPhase.NORMAL
+            and health.reconciliation.state is HealthState.OK
+            and health.exchange_clock_skew.cause != "CLOCK_OBSERVATION_INCOHERENT"
+            and health.stream_health.cause not in ("FEED_BINDING_DIFFERS", "FEED_CLOCK_INCOHERENT")
+            and (source is None or not (source.failure or source.frame_buffer.failure or source._intentional_close))
+            and not self.store.orders_by_client_id and not self.store.client_id_by_exchange_id
+            and self.accounting.base_quantity == 0 and not self.fills
+            and self.paper.orders_snapshot() == () and self.paper.execution_responses_snapshot() == ()
+            and self.paper.event_queue.peek_next() is None
+            and self.paper.execution_evidence_complete and not self.paper.failed)
 
     def _reconciliation_health(self):
         """Fresh attestation or a new native comparison, never a cached MATCH.
@@ -532,19 +556,24 @@ class _FreshPaperSession:
         finally:
             self._close()
 
-    def quarantine(self, reason):
+    def quarantine(self, reason, *, risk_decision: RiskDecision | None = None):
         """Best effort explicit outcome; a missing/partial marker also denies a new start.
 
         Preserve the original failure identity. Never delete evidence or invent
         accounting/response outcomes. Cleanup errors cannot turn uncertainty clean.
+        Optional native Risk diagnostics extend only this control marker;
+        the journal records, schema and recovery authority stay unchanged.
         """
         self.quarantine_reason = reason
         if self.paper is not None:
             self.paper.invalidate_run()
         try:
             if self.directory is not None and not (self.directory / "quarantine.json").exists():
-                _save_new(self.directory / "quarantine.json", dict(version=1, session_id=self.session_id,
-                    stage=self.stage, reason=reason))
+                marker = dict(version=1, session_id=self.session_id, stage=self.stage, reason=reason)
+                if type(risk_decision) is RiskDecision:
+                    risk_decision.__post_init__()
+                    marker["risk_decision"] = _risk(risk_decision)
+                _save_new(self.directory / "quarantine.json", marker)
         except BaseException:
             pass  # An unfinished session directory remains default-deny.
         finally:

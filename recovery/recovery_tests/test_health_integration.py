@@ -1,6 +1,7 @@
 """D1.3.4: native evidence -> native Health -> actual Risk, no network or orders."""
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
+import json
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -13,7 +14,8 @@ from market_data.market_files.book_integrity import BookValidity
 from market_data.market_files.mexc_feed_evidence import ReceiveClock
 from recovery.recovery_files import fresh_session as fresh
 from recovery.recovery_files.health_evidence import TimedHealthPolicy, clock_health, stream_health, compose_health
-from recovery.recovery_files.fresh_session import FreshSessionError
+from recovery.recovery_files.fresh_session import FreshSessionError, TimedCycleSkipped
+from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.history_inspection import inspect_recovery_history
 from recovery.recovery_files.paper_reconciliation import reconcile_paper_state, ComparisonStatus
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
@@ -22,6 +24,11 @@ from recovery.recovery_tests.test_timed_session import cycle_samples, profile, t
 from recovery.recovery_tests.test_supervised_session import private_session, records, TYPES
 from risk.risk_files.risk_engine import evaluate_risk
 from risk.risk_files.risk_models import HealthInputs, HealthSignal, HealthState, RiskAction, ControlInputs, UnavailablePolicy
+
+
+def private_session_cleanup(owner):
+    if private_session(owner) is not None:
+        private_session(owner)._close()
 
 
 class HealthIntegrationTests(unittest.TestCase):
@@ -55,7 +62,34 @@ class HealthIntegrationTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertTrue(session.paper.failed)  # quarantine is intentional; no routing/advance followed denial
         self.assertGreaterEqual(caught.exception.risk_decision.action, RiskAction.VETO_NEW_ORDERS)
+        marker = json.loads((Path(snapshot.journal_path).parent / 'quarantine.json').read_text())
+        self.assertEqual(marker['risk_decision'], fresh._risk(caught.exception.risk_decision))
+        self.assertIs(self.owner.state, RecoveryState.HALTED)
         return caught.exception
+
+    def skipped_without_cycle_effects(self, snapshot):
+        session = private_session(self.owner)
+        before = (records(snapshot.journal_path), session.snapshot(), session.risk,
+                  session.paper.event_queue.peek_next())
+        with patch.object(fresh, 'evaluate_risk', wraps=evaluate_risk) as risk, \
+             patch.object(fresh, 'run_paper_closed_loop_step') as loop:
+            result = self.cycle()
+            loop.assert_not_called()
+            risk.assert_called_once()
+        self.assertIs(type(result), TimedCycleSkipped)
+        self.assertEqual(result.reason, 'HEALTH_VETO')
+        self.assertEqual(result.deferred_events, ())
+        self.assertEqual(before, (records(snapshot.journal_path), session.snapshot(), session.risk,
+                                session.paper.event_queue.peek_next()))
+        inputs = risk.call_args.args[0]
+        self.assertIs(evaluate_risk(inputs, session.risk.risk_config).action, RiskAction.VETO_NEW_ORDERS)
+        self.assertIs(self.owner.state, RecoveryState.RUNNING)
+        self.assertEqual(session.stage, 'IDLE')
+        session.require_operational()
+        self.assertFalse((Path(snapshot.journal_path).parent / 'quarantine.json').exists())
+        self.owner.halt()  # no carried latch/evaluation time can spoil a clean flat stop
+        self.assertTrue((Path(snapshot.journal_path).parent / 'clean_halt.json').exists())
+        return inputs
 
     def test_native_driver_evidence_reaches_risk_and_healthy_cycle_routes(self):
         self.boot(*cycle_samples(100))
@@ -73,14 +107,13 @@ class HealthIntegrationTests(unittest.TestCase):
     def test_feed_interruption_denies_via_risk_before_start_or_oms(self):
         snapshot = self.boot(*cycle_samples(100))
         self.feed.driver._context_transport_healthy = False
-        error = self.denied_without_cycle_effects(snapshot)
-        self.assertIs(error.risk_inputs.health.stream_health.state, HealthState.BAD)
-        self.assertIs(error.risk_decision.action, RiskAction.VETO_NEW_ORDERS)
+        inputs = self.skipped_without_cycle_effects(snapshot)
+        self.assertIs(inputs.health.stream_health.state, HealthState.BAD)
 
     def test_missing_source_stays_unavailable_and_cannot_use_offline_defaults(self):
         snapshot = self.boot(*cycle_samples(100), market_data_source=None)
-        error = self.denied_without_cycle_effects(snapshot)
-        self.assertEqual(error.risk_inputs.health.stream_health, HealthSignal(HealthState.UNAVAILABLE, 'FEED_SOURCE_MISSING'))
+        inputs = self.skipped_without_cycle_effects(snapshot)
+        self.assertEqual(inputs.health.stream_health, HealthSignal(HealthState.UNAVAILABLE, 'FEED_SOURCE_MISSING'))
 
     def test_current_feed_checks_freshness_future_binding_book_and_thread(self):
         source = self.feed.driver
@@ -115,9 +148,9 @@ class HealthIntegrationTests(unittest.TestCase):
 
     def test_stale_feed_and_excess_clock_skew_deny_the_actual_owner(self):
         snapshot = self.boot(*cycle_samples(100), health_policy=TimedHealthPolicy(0, 0))
-        error = self.denied_without_cycle_effects(snapshot)
-        self.assertIs(error.risk_inputs.health.stream_health.state, HealthState.BAD)
-        self.assertIs(error.risk_inputs.health.exchange_clock_skew.state, HealthState.BAD)
+        inputs = self.skipped_without_cycle_effects(snapshot)
+        self.assertIs(inputs.health.stream_health.state, HealthState.BAD)
+        self.assertIs(inputs.health.exchange_clock_skew.state, HealthState.BAD)
 
     def test_clock_uses_real_wall_bounds_and_rejects_expiry_anomaly_missing_limits(self):
         q, d = qualification(), observation(100)
@@ -257,6 +290,183 @@ class HealthIntegrationTests(unittest.TestCase):
         self.assertIs(gated.risk_decision.action, RiskAction.VETO_NEW_ORDERS)
         self.assertEqual(gated.effective_desired_orders.orders, ())
         self.assertEqual(values['paper_exchange'].orders_snapshot(), ())
+
+
+    def test_health_veto_with_owned_orders_and_pending_effects_remains_terminal(self):
+        snapshot = self.boot(*cycle_samples(100), *cycle_samples(300))
+        self.cycle()
+        session = private_session(self.owner)
+        self.assertTrue(session.store.active_orders('ETH/USDT'))
+        self.assertTrue(session.paper.orders_snapshot())
+        self.assertIsNotNone(session.paper.event_queue.peek_next())
+        self.feed.driver._context_transport_healthy = False
+        error = self.denied_without_cycle_effects(snapshot, 300)
+        self.assertIs(error.risk_decision.action, RiskAction.VETO_NEW_ORDERS)
+        self.assertTrue(error.risk_decision.cancel_resting)
+
+    def test_health_veto_with_coherent_initial_inventory_remains_terminal(self):
+        from decimal import Decimal
+        from recovery.recovery_tests.health_fixture import runtime
+        from integration.integration_files.risk_session_state import start_risk_session
+        values = runtime()
+        accounting = replace(values['accounting_state'], base_quantity=Decimal('1'), average_cost=Decimal('100'))
+        risk = start_risk_session(accounting, values['market_state'],
+            values['risk_session'].risk_config, values['risk_session'].latch)
+        snapshot = self.boot(*cycle_samples(100), accounting_state=accounting,
+                             risk_session=risk, market_data_source=None, empty=True)
+        self.assertIs(private_session(self.owner)._reconciliation_health().state, HealthState.OK)
+        error = self.denied_without_cycle_effects(snapshot)
+        self.assertIs(error.risk_decision.action, RiskAction.VETO_NEW_ORDERS)
+        self.assertEqual(private_session(self.owner).accounting.base_quantity, Decimal('1'))
+
+    def test_hard_stop_preserves_native_codes_persistently_even_when_flat(self):
+        snapshot = self.boot(*cycle_samples(100), market_data_source=None)
+        with self.assertRaisesRegex(FreshSessionError, 'timed Health denied') as caught:
+            self.owner.run_timed_cycle(market_state=timed_market(), risk_control=ControlInputs(True))
+        error = caught.exception
+        self.assertIs(error.risk_decision.action, RiskAction.HARD_STOP)
+        self.assertIn('MANUAL_KILL_SWITCH', error.risk_decision.reason_codes)
+        marker = json.loads((Path(snapshot.journal_path).parent / 'quarantine.json').read_text())
+        self.assertEqual(marker['risk_decision'], fresh._risk(error.risk_decision))
+        self.assertEqual([record.event_type for record in records(snapshot.journal_path)], [TYPES[0]])
+        self.assertIs(self.owner.state, RecoveryState.HALTED)
+
+    def test_causal_feed_faults_cannot_become_flat_veto_skips(self):
+        source, original = self.feed.driver, self.feed.driver._health_book
+        for name in ('binding', 'receive-availability', 'availability-decision', 'source-terminal', 'source-closed'):
+            with self.subTest(name):
+                self.owner = RecoveryCoordinator()
+                self.addCleanup(private_session_cleanup, self.owner)
+                self.root = self.root.parent / name
+                source._health_book, source.failure, source._intentional_close = original, None, False
+                if name == 'binding':
+                    source._health_book = replace(original, frame=replace(original.frame,
+                        receipt=replace(original.frame.receipt, source_id='wrong-source')))
+                elif name == 'receive-availability':
+                    source._health_book = replace(original, frame=replace(original.frame,
+                        available_at=replace(original.frame.available_at, wall_ns=original.frame.available_at.wall_ns + MS)))
+                elif name == 'availability-decision':
+                    clock = original.frame.receipt.clock
+                    source._health_book = replace(original, frame=replace(original.frame,
+                        receipt=replace(original.frame.receipt, clock=replace(clock, wall_ns=clock.wall_ns + MS)),
+                        available_at=replace(original.frame.available_at, wall_ns=original.frame.available_at.wall_ns + MS)))
+                elif name == 'source-terminal':
+                    source.failure = 'MONOTONIC_REGRESSION'
+                else:
+                    source._intentional_close = True
+                snapshot = self.boot(*cycle_samples(100))
+                error = self.denied_without_cycle_effects(snapshot)
+                expected = 'FEED_BINDING_DIFFERS' if name == 'binding' else (
+                    'FEED_SOURCE_INVALID' if name in ('source-terminal', 'source-closed') else 'FEED_CLOCK_INCOHERENT')
+                self.assertEqual(error.risk_inputs.health.stream_health.cause, expected)
+        source._health_book, source.failure, source._intentional_close = original, None, False
+
+    def test_late_event_is_terminal_before_a_missing_health_veto(self):
+        from recovery.recovery_tests.health_fixture import fill_events
+        from recovery.recovery_tests.test_timed_session import timed_event
+        snapshot = self.boot(*cycle_samples(100), market_data_source=None)
+        late = timed_event(fill_events(at=1000)[1])
+        with patch.object(fresh, 'evaluate_risk') as risk:
+            with self.assertRaisesRegex(ValueError, 'LATE'):
+                self.owner.run_timed_cycle(market_state=timed_market(), risk_control=ControlInputs(False), market_events=(late,))
+            risk.assert_not_called()
+        self.assertIs(self.owner.state, RecoveryState.HALTED)
+        self.assertEqual([record.event_type for record in records(snapshot.journal_path)], [TYPES[0]])
+
+    def test_reconciliation_storage_error_remains_terminal_without_synthetic_risk(self):
+        from recovery.recovery_files.durable_journal import JournalStorageError
+        snapshot = self.boot(*cycle_samples(100), market_data_source=None)
+        error = JournalStorageError('injected storage failure')
+        with patch.object(private_session(self.owner).journal, 'read_records', side_effect=error):
+            with self.assertRaises(JournalStorageError) as caught:
+                self.cycle()
+        self.assertIs(caught.exception, error)
+        self.assertIs(self.owner.state, RecoveryState.HALTED)
+        marker = json.loads((Path(snapshot.journal_path).parent / 'quarantine.json').read_text())
+        self.assertNotIn('risk_decision', marker)
+        self.assertEqual(marker['reason'], 'CYCLE_FAILED')
+
+    def test_concurrent_superseding_skips_without_future_authorization_and_retries(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event, get_ident
+        from market_data.market_tests.test_mexc_causal_driver import send_depth, drain
+        from recovery.recovery_tests.health_fixture import fill_events
+        from recovery.recovery_tests.test_timed_session import timed_event
+        source = self.feed.driver
+        original = source.health_book()
+        cutoff_observed, published = Event(), Event()
+        samples = Samples(observation(90), observation(99), observation(100), *cycle_samples(300))
+        offered = (timed_event(fill_events(at=1005)[1]), timed_event(fill_events(at=1500)[1]))
+
+        def sample():
+            value = samples()
+            if value == observation(100):
+                # D is observed before publication, while the feed owner remains
+                # free to publish. This barrier fixes the ordering without sleeps.
+                cutoff_observed.set()
+                if not published.wait(10):
+                    raise AssertionError('publisher did not complete')
+            return value
+
+        def worker():
+            owner = RecoveryCoordinator()
+            try:
+                snapshot = initialize(owner, self.root, timed_profile=profile(clock_sampler=sample),
+                    market_data_source=source, health_policy=POLICY, empty=True)
+                session = private_session(owner)
+                before = (records(snapshot.journal_path), session.snapshot(), session.risk,
+                          session.paper.event_queue.peek_next())
+                with patch.object(fresh, 'evaluate_risk', wraps=evaluate_risk) as risk, \
+                     patch.object(fresh, 'run_paper_closed_loop_step', wraps=fresh.run_paper_closed_loop_step) as loop, \
+                     patch.object(fresh, 'stream_health', wraps=fresh.stream_health) as stream:
+                    result = owner.run_timed_cycle(market_state=timed_market(), risk_control=ControlInputs(False),
+                                                   market_events=offered)
+                    self.assertIs(type(result), TimedCycleSkipped)
+                    self.assertEqual(result.reason, 'HEALTH_VETO')
+                    self.assertIs(result.deferred_events, offered)
+                    self.assertEqual(before, (records(snapshot.journal_path), session.snapshot(), session.risk,
+                                             session.paper.event_queue.peek_next()))
+                    risk.assert_called_once()
+                    inputs = risk.call_args.args[0]
+                    self.assertEqual(inputs.health.stream_health,
+                        HealthSignal(HealthState.UNAVAILABLE, 'FEED_NOT_AVAILABLE_AT_CUTOFF'))
+                    self.assertEqual(inputs.evaluated_at_ms, 1_000_070)
+                    self.assertEqual(stream.call_args.args[1].bid_quantity, original.top[2])
+                    self.assertIs(evaluate_risk(inputs, session.risk.risk_config).action, RiskAction.VETO_NEW_ORDERS)
+                    loop.assert_not_called()
+                    self.assertIs(owner.state, RecoveryState.RUNNING)
+                    session.require_operational()
+                    self.assertEqual(session.stage, 'IDLE')
+                    self.assertFalse((Path(snapshot.journal_path).parent / 'quarantine.json').exists())
+                    # At a later cutoff the same published proof becomes usable;
+                    # the retained events are reoffered, never backdated.
+                    next_result = owner.run_timed_cycle(market_state=replace(timed_market(300), bid_quantity=11.),
+                        risk_control=ControlInputs(False), market_events=result.deferred_events)
+                    loop.assert_called_once()
+                    self.assertIs(next_result.step.decision_result.risk_result.risk_decision.action, RiskAction.ALLOW)
+                    self.assertIs(next_result.step.decision_result.risk_result.risk_inputs.health.stream_health.state, HealthState.OK)
+                    self.assertEqual(next_result.deferred_events, (offered[1],))
+                owner.halt()
+                self.assertTrue((Path(snapshot.journal_path).parent / 'clean_halt.json').exists())
+                return get_ident()
+            finally:
+                private_session_cleanup(owner)
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(worker)
+            try:
+                self.assertTrue(cutoff_observed.wait(10), 'Recovery did not observe D')
+                self.assertIs(source.health_book(), original)
+                source.clock_sampler = lambda: observation(101)
+                send_depth(source, self.feed.client, 106, 108, bids=(('99.95', '11'),))
+                drain(source)
+                self.assertIsNot(source.health_book(), original)
+                self.assertEqual(source.health_book().top[2], 11.)
+                self.assertGreater(source.health_book().frame.available_at.monotonic_after_ns,
+                                   observation(100).monotonic_before_ns)
+            finally:
+                published.set()
+            self.assertNotEqual(future.result(timeout=30), source._health_thread)
 
 
 if __name__ == '__main__':

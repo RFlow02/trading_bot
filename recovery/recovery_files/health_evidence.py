@@ -67,10 +67,12 @@ def stream_health(source, market, qualification, decision, policy):
     if frame.book_state != "ACTIVE" or frame.disposition != "APPLIED" or not evidence.transport_open:
         return signal(HealthState.UNAVAILABLE, "BOOK_NOT_QUALIFIED")
     available = frame.available_at
-    if (available.monotonic_after_ns > decision.monotonic_before_ns
-            or clock_anomalies(receipt.clock, available, tolerance_ns=qualification.wall_monotonic_tolerance_ns)
-            or clock_anomalies(available, decision, tolerance_ns=qualification.wall_monotonic_tolerance_ns)):
+    if clock_anomalies(receipt.clock, available, tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+        return signal(HealthState.BAD, "FEED_CLOCK_INCOHERENT")
+    if available.monotonic_after_ns > decision.monotonic_before_ns:
         return signal(HealthState.UNAVAILABLE, "FEED_NOT_AVAILABLE_AT_CUTOFF")
+    if clock_anomalies(available, decision, tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+        return signal(HealthState.BAD, "FEED_CLOCK_INCOHERENT")
     # Receive age includes decoding/application delay: publication alone cannot
     # make an old book fresh. A retained immutable top must match this snapshot.
     if decision.monotonic_after_ns - receipt.clock.monotonic_before_ns > policy.max_feed_age_ms * NS_PER_MS:
