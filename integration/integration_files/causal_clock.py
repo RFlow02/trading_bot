@@ -123,6 +123,7 @@ class CycleClock:
         lower, _ = qualification.exchange_interval(decision.monotonic_before_ns)
         if not previous_frontier_ms < target_frontier_ms <= lower - publication_delay_ms:
             raise ValueError("frontier must advance within the conditional completeness cutoff")
+        self._routing_budget_ms = routing_budget_ms
         route_deadline = decision.monotonic_before_ns + routing_budget_ms * NS_PER_MS
         if decision.monotonic_after_ns > route_deadline or feedback_deadline_monotonic_ns < route_deadline:
             raise ValueError("invalid routing or feedback deadline")
@@ -158,6 +159,38 @@ class CycleClock:
     @property
     def feedback_observation(self):
         return self._feedback
+
+    @staticmethod
+    def _observation_payload(observation):
+        return dict(wall_ns=observation.wall_ns, monotonic_before_ns=observation.monotonic_before_ns,
+                    monotonic_after_ns=observation.monotonic_after_ns)
+
+    def start_evidence(self):
+        """Plain JSON data describing the declared cycle, for the START journal record.
+
+        Original observations and explicit assumptions only; the observed feedback
+        time cannot exist yet and is never declared here.
+        """
+        self._require(True, "")
+        return dict(
+            decision_clock=self._observation_payload(self._decision),
+            previous_frontier_ms=self._frontier, target_exchange_ms=self._target,
+            routing_budget_ms=self._routing_budget_ms,
+            feedback_deadline_monotonic_ns=self._feedback_deadline,
+            compensation_ms=self._compensation_ms, publication_delay_ms=self._publication_delay,
+            qualification_ref=self._qualification.qualification_ref,
+            completeness_ref=self._completeness_ref)
+
+    def feedback_evidence(self):
+        """Observed feedback time and the three original boundary observations.
+
+        Available only after the feedback observation; never a deadline.
+        """
+        self._require(self._feedback is not None, "feedback has not been observed")
+        return dict(feedback_processed_at_ms=self._qualification.local_ms(self._feedback),
+                    clock=dict(route_ready=self._observation_payload(self._route_ready),
+                               route_end=self._observation_payload(self._route_end),
+                               feedback=self._observation_payload(self._feedback)))
 
     def _require(self, condition, message):
         if self._failed:
@@ -248,3 +281,47 @@ class CycleClock:
     def check_completion(self):
         self._require(self._feedback is not None, "feedback has not been observed")
         return self._observe(self._feedback_deadline)
+
+
+@dataclass(frozen=True)
+class TimedMarketEvent:
+    """A Paper market event with its original receive and effective availability observations."""
+
+    event: object
+    received: ReceiveClock
+    available: ReceiveClock
+
+    def __post_init__(self):
+        if type(self.received) is not ReceiveClock or type(self.available) is not ReceiveClock:
+            raise ValueError("original receive and availability observations are required")
+        if not hasattr(self.event, "exchange_timestamp_ms") or not hasattr(self.event, "symbol"):
+            raise ValueError("a Paper market event is required")
+
+
+@dataclass(frozen=True)
+class TimedProfile:
+    """Explicit assumptions of one owned timed session; never inferred from the feed.
+
+    max_step_ms bounds each frontier advance. expiry_margin_ms is the minimum
+    remaining qualification after a cycle's feedback deadline; a cycle that
+    cannot keep it is skipped instead of started.
+    """
+
+    qualification: ClockQualification
+    publication_delay_ms: int
+    routing_budget_ms: int
+    feedback_budget_ms: int
+    max_step_ms: int
+    expiry_margin_ms: int
+    completeness_ref: str
+    clock_sampler: object = sample_receive_clock
+
+    def __post_init__(self):
+        if type(self.qualification) is not ClockQualification or not callable(self.clock_sampler):
+            raise ValueError("qualified Clock and Clock sampler are required")
+        for name in ("publication_delay_ms", "routing_budget_ms", "feedback_budget_ms",
+                     "max_step_ms", "expiry_margin_ms"):
+            _integer(getattr(self, name), name)
+        _reference(self.completeness_ref, "completeness assumption")
+        if self.max_step_ms < 1 or self.feedback_budget_ms < self.routing_budget_ms:
+            raise ValueError("invalid step or feedback budget")

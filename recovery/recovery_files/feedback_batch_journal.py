@@ -35,7 +35,7 @@ def _event_metadata(event):
 
 def make_journal_before_apply_feedback(
     journal: DurableJournal, *, session_id: str, feedback_batch_id: str,
-    observing_cycle_id: str, feedback_processed_at_ms: int,
+    observing_cycle_id: str, feedback_processed_at_ms: int | None = None, feedback_clock=None,
 ):
     """Return a synchronous callback accepting (AdvanceResult, local time).
 
@@ -46,17 +46,24 @@ def make_journal_before_apply_feedback(
     Event metadata describes order/causality, not complete market payloads or
     Paper state. No dedup, application acknowledgment, replay, retry or Gate
     authorization is introduced. Normal return follows journal COMMIT only.
+    Exactly one of feedback_processed_at_ms (v1: declared before the cycle) or
+    feedback_clock (v2: the cycle's CycleClock; the callback journals the local
+    feedback time it OBSERVED plus the original Clock observations) is required.
     """
     if not isinstance(journal, DurableJournal):
         raise JournalValidationError("journal must be DurableJournal")
     for value, name in ((session_id, "session_id"), (feedback_batch_id, "feedback_batch_id"),
                         (observing_cycle_id, "observing_cycle_id")):
         _validate_text(value, name)
-    if type(feedback_processed_at_ms) is not int or feedback_processed_at_ms < 0:
+    if (feedback_processed_at_ms is None) == (feedback_clock is None):
+        raise JournalValidationError("exactly one of declared feedback time or CycleClock is required")
+    if feedback_clock is None and (type(feedback_processed_at_ms) is not int or feedback_processed_at_ms < 0):
         raise JournalValidationError("feedback_processed_at_ms must be a non-negative integer")
 
     def before_apply_feedback(advance_result, local_processed_at_ms):
-        if type(local_processed_at_ms) is not int or local_processed_at_ms != feedback_processed_at_ms:
+        observed = None if feedback_clock is None else feedback_clock.feedback_evidence()
+        bound = feedback_processed_at_ms if observed is None else observed["feedback_processed_at_ms"]
+        if type(local_processed_at_ms) is not int or local_processed_at_ms != bound:
             raise JournalValidationError("feedback local time does not match bound metadata")
         if not isinstance(advance_result, AdvanceResult):
             raise JournalValidationError("feedback must be AdvanceResult")
@@ -71,12 +78,14 @@ def make_journal_before_apply_feedback(
         ):
             raise JournalValidationError("processed_events must be a tuple of ScheduledEvent")
         payload = dict(
-            version=1, session_id=session_id, feedback_batch_id=feedback_batch_id,
-            observing_cycle_id=observing_cycle_id, feedback_processed_at_ms=feedback_processed_at_ms,
+            version=1 if observed is None else 2, session_id=session_id, feedback_batch_id=feedback_batch_id,
+            observing_cycle_id=observing_cycle_id, feedback_processed_at_ms=bound,
             final_time_ms=advance_result.final_time_ms,
             execution_responses=[_response(response) for response in advance_result.execution_responses],
             processed_event_metadata=[_event_metadata(event) for event in advance_result.processed_events],
         )
+        if observed is not None:
+            payload["clock"] = observed["clock"]
         return journal.append(
             session_id=session_id, record_id=feedback_batch_id, event_type="PAPER_FEEDBACK_OBSERVED",
             correlation_id=observing_cycle_id, payload=payload,

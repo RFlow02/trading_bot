@@ -38,8 +38,9 @@ class TailStatus(str, Enum):
 class UnresolvedCycleEvidence:
     """Declared IDs/times and observed DTOs, never proof of routing/application.
 
-    The batch IDs and local times are declared by START even before their
-    batch exists. tail_records preserves their source, original correlations,
+    The batch IDs and decision time are declared by START even before their
+    batch exists. A v1 START also declares the feedback time; in v2 it is
+    observed after Paper advances, so a tail without FEEDBACK has None (never 0). tail_records preserves their source, original correlations,
     record IDs and complete processed-event metadata without inventing events.
     F02 remains possible in a tail with no returned feedback.
     """
@@ -49,7 +50,7 @@ class UnresolvedCycleEvidence:
     intent_record_id: str
     feedback_record_id: str
     decision_processed_at_ms: int
-    feedback_processed_at_ms: int
+    feedback_processed_at_ms: int | None
     prepared_commands: tuple[PreparedCommand, ...]
     observed_responses: tuple[ExecutionResponse, ...]
     final_time_ms: int | None
@@ -144,11 +145,18 @@ def _prepared(payload, symbol):
     return commands
 
 
+_FEEDBACK_KEYS = frozenset({"version", "session_id", "feedback_batch_id", "observing_cycle_id",
+    "feedback_processed_at_ms", "final_time_ms", "execution_responses", "processed_event_metadata"})
+
+
 def _feedback(payload):
-    _require(type(payload) is dict and set(payload) == {"version", "session_id", "feedback_batch_id",
-        "observing_cycle_id", "feedback_processed_at_ms", "final_time_ms", "execution_responses",
-        "processed_event_metadata"}, "invalid feedback evidence schema")
-    _version(payload, "version")
+    _require(type(payload) is dict and set(payload) in (_FEEDBACK_KEYS, _FEEDBACK_KEYS | {"clock"}),
+             "invalid feedback evidence schema")
+    if "clock" in payload:  # v2: observed feedback time with its original Clock observations
+        if type(payload["version"]) is not int or payload["version"] != 2:
+            raise JournalCompatibilityError("unsupported execution evidence payload version")
+    else:
+        _version(payload, "version")
     final_time = payload["final_time_ms"]
     _require(type(final_time) is int and final_time >= 0
              and type(payload["feedback_processed_at_ms"]) is int
@@ -235,8 +243,10 @@ def inspect_recovery_history(
             feedback = json.loads(tail[2].payload_json) if len(tail) >= 3 else None
             status = {"PREPARED": TailStatus.CYCLE_STARTED, "FEEDBACK": TailStatus.INTENT_PREPARED,
                       "CHECKPOINT": TailStatus.FEEDBACK_OBSERVED}[stage]
+            declared_feedback_ms = (start["feedback_processed_at_ms"] if start["version"] == 1
+                                    else None if feedback is None else feedback["feedback_processed_at_ms"])
             evidence = (UnresolvedCycleEvidence(status, start["cycle_id"], start["intent_record_id"],
-                start["feedback_record_id"], start["decision_processed_at_ms"], start["feedback_processed_at_ms"],
+                start["feedback_record_id"], start["decision_processed_at_ms"], declared_feedback_ms,
                 () if prepared is None else _prepared(prepared, symbol),
                 () if feedback is None else _feedback(feedback),
                 None if feedback is None else feedback["final_time_ms"]),)

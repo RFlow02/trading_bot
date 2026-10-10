@@ -15,7 +15,10 @@ from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteCo
 from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.recovery_gate import RecoveryGate, RecoveryState, RecoveryTransitionError
-from recovery.recovery_files.fresh_session import _FreshPaperSession, FreshSessionError, SessionSnapshot
+from recovery.recovery_files.fresh_session import (
+    _FreshPaperSession, FreshSessionError, SessionSnapshot, TimedCycleResult, TimedCycleSkipped,
+)
+from integration.integration_files.causal_clock import TimedProfile
 from risk.risk_files.risk_models import ControlInputs, LatchPhase
 
 
@@ -63,7 +66,7 @@ class RecoveryCoordinator:
             fee_schedule: FeeSchedule, quote_config: QuoteConfig, instrument_constraints: InstrumentConstraints,
             execution_constraints: ExecutionConstraints, inventory_config: InventoryConfig,
             latency_config: PaperLatencyConfig, volatility_config: VolatilityConfig | None = None,
-            sizing_config: SizingConfig | None = None) -> SessionSnapshot:
+            sizing_config: SizingConfig | None = None, timed_profile: TimedProfile | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -76,7 +79,7 @@ class RecoveryCoordinator:
                 risk_control=risk_control, fee_schedule=fee_schedule, quote_config=quote_config,
                 instrument_constraints=instrument_constraints, execution_constraints=execution_constraints,
                 inventory_config=inventory_config, latency_config=latency_config,
-                volatility_config=volatility_config, sizing_config=sizing_config)
+                volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
@@ -104,6 +107,31 @@ class RecoveryCoordinator:
                 decision_processed_at_ms=decision_processed_at_ms, feedback_processed_at_ms=feedback_processed_at_ms,
                 target_exchange_ms=target_exchange_ms, market_events=market_events)
             if result.next_risk_session.latch.phase is not LatchPhase.NORMAL:
+                self.__gate.transition_to(RecoveryState.HALTED)
+                self.__session.quarantine("HARD_STOP")
+            return result
+        except BaseException:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("CYCLE_FAILED")
+            raise
+
+    def run_timed_cycle(self, *, market_state: MarketState, risk_control: ControlInputs,
+            market_events: tuple = ()) -> TimedCycleResult | TimedCycleSkipped:
+        """Clock-owned START -> COMMIT hooks -> frozen cycle -> carry -> CP -> completion.
+
+        Requires a TimedProfile at initialization; the caller supplies no local or
+        exchange times. A skip changes nothing. Any uncertainty halts/quarantines
+        without retry, exactly as run_cycle does.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            result = self.__session.execute_timed(market_state=market_state, risk_control=risk_control,
+                market_events=market_events)
+            if type(result) is TimedCycleResult and result.step.next_risk_session.latch.phase is not LatchPhase.NORMAL:
                 self.__gate.transition_to(RecoveryState.HALTED)
                 self.__session.quarantine("HARD_STOP")
             return result

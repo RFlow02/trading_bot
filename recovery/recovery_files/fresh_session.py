@@ -8,11 +8,13 @@ import sqlite3
 from uuid import uuid4
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
-from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
+from integration.integration_files.causal_clock import CycleClock, TimedMarketEvent, TimedProfile
+from integration.integration_files.paper_closed_loop import PaperClosedLoopStepResult, run_paper_closed_loop_step
 from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
 from integration.integration_files.risk_inputs_builder import build_risk_inputs
 from integration.integration_files.risk_market_inputs import build_market_inputs
 from integration.integration_files.risk_session_state import RiskSessionState, start_risk_session, validate_risk_mode
+from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
 from oms.oms_files.order_normalizer import DesiredOrderSet, ExecutionConstraints
@@ -58,6 +60,29 @@ class SessionSnapshot:
     quarantine_reason: str | None
 
 
+@dataclass(frozen=True)
+class TimedCycleResult:
+    """Completed Clock-owned cycle. deferred_events return to the caller unowned:
+    they were not scheduled and must be offered again, never backdated."""
+    step: PaperClosedLoopStepResult
+    deferred_events: tuple
+
+
+@dataclass(frozen=True)
+class TimedCycleSkipped:
+    """No cycle started: no journal record, mutation or Paper advance happened.
+
+    NO_ADVANCE: the conditional completeness cutoff cannot move the frontier yet.
+    QUALIFICATION_EXPIRING: the Clock qualification cannot cover another cycle;
+    the caller should halt cleanly. All offered events are returned unchanged.
+    """
+    reason: str
+    deferred_events: tuple
+
+
+NS_PER_MS = 1_000_000
+
+
 def _require(condition, message):
     if not condition:
         raise FreshSessionError(message)
@@ -80,11 +105,24 @@ def _health_config(config):
                  f"critical health source {name} is NOT_WIRED")
 
 
-def _market_preflight(market, now, config):
-    _require(type(market.local_timestamp_ms) is int and market.local_timestamp_ms == now,
-             "fresh offline snapshot must use the owned current simulation time")
-    _require(type(market.ticker_timestamp_ms) is int and 0 <= market.ticker_timestamp_ms <= now,
-             "ticker exchange time is outside the offline clock contract")
+def _market_preflight(market, now, config, *, live=False, local_now=None, exchange_upper=None):
+    """Offline: one shared simulation clock. live: local and exchange domains stay distinct.
+
+    The snapshot cannot be after the local decision observation, and the ticker
+    exchange time cannot exceed the Clock's upper bound; neither is compared
+    with the (lagging) Paper frontier. Omitted bounds are checked per cycle.
+    """
+    if not live:
+        _require(type(market.local_timestamp_ms) is int and market.local_timestamp_ms == now,
+                 "fresh offline snapshot must use the owned current simulation time")
+        _require(type(market.ticker_timestamp_ms) is int and 0 <= market.ticker_timestamp_ms <= now,
+                 "ticker exchange time is outside the offline clock contract")
+    if local_now is not None:
+        _require(type(market.local_timestamp_ms) is int and 0 <= market.local_timestamp_ms <= local_now,
+                 "market snapshot is after the local decision observation")
+    if exchange_upper is not None:
+        _require(type(market.ticker_timestamp_ms) is int and 0 <= market.ticker_timestamp_ms <= exchange_upper,
+                 "ticker exchange time is after the Clock upper bound")
     readings = build_market_inputs(market)
     _require(readings.book_valid.status is SignalStatus.AVAILABLE and readings.book_valid.value,
              "market book is not usable")
@@ -159,8 +197,9 @@ class _FreshPaperSession:
     def __init__(self, *, session_root, market_state, initial_exchange_ms, accounting_state,
                  risk_session, risk_control, fee_schedule, quote_config, instrument_constraints,
                  execution_constraints, inventory_config, latency_config,
-                 volatility_config=None, sizing_config=None):
+                 volatility_config=None, sizing_config=None, timed_profile=None):
         self.lease = self.journal = self.directory = None
+        self.timed_profile = None
         self.quarantine_reason = None
         self.completed_cycles = 0
         self.last_checkpoint = None
@@ -188,7 +227,28 @@ class _FreshPaperSession:
             _require(risk_session.baseline_equity_quote.status is SignalStatus.AVAILABLE, "initial equity is unavailable")
             _require(instrument_constraints == execution_constraints.quote_constraints, "constraint provenance differs")
             _health_config(risk_session.risk_config)
-            _market_preflight(market, initial_exchange_ms, risk_session.risk_config)
+            _require(timed_profile is None or type(timed_profile) is TimedProfile, "explicit TimedProfile is required")
+            if timed_profile is None:
+                _market_preflight(market, initial_exchange_ms, risk_session.risk_config)
+            else:
+                # Same bounds as every cycle: the baseline snapshot and the initial frontier cannot lie
+                # in the future of one original Clock observation, nor beyond the completeness cutoff.
+                observed = timed_profile.clock_sampler()
+                _require(type(observed) is ReceiveClock, "original Clock observation required")
+                observed.__post_init__()
+                qualification = timed_profile.qualification
+                # Fail closed on a wall/monotonic incoherence or regression against the fixed anchor,
+                # exactly as every CycleClock does for its decision observation.
+                _require(not clock_anomalies(qualification.anchor, observed,
+                                             tolerance_ns=qualification.wall_monotonic_tolerance_ns),
+                         "initial Clock regression or wall/monotonic disagreement")
+                lower, _ = qualification.exchange_interval(observed.monotonic_before_ns)
+                _require(initial_exchange_ms <= lower - timed_profile.publication_delay_ms,
+                         "initial frontier is beyond the conditional completeness cutoff")
+                _market_preflight(market, initial_exchange_ms, risk_session.risk_config, live=True,
+                    local_now=qualification.local_ms(observed),
+                    exchange_upper=qualification.exchange_interval(observed.monotonic_after_ns)[1])
+            self.timed_profile = timed_profile
             initial_inputs = build_risk_inputs(symbol=accounting_state.symbol, evaluated_at_ms=initial_exchange_ms,
                 market_state=market, accounting_state=accounting_state, active_orders=(), reject_timestamps_ms=(),
                 audit_entries=(), desired_orders=DesiredOrderSet(accounting_state.symbol, ()), latch=risk_session.latch,
@@ -248,6 +308,7 @@ class _FreshPaperSession:
                 feedback_processed_at_ms, target_exchange_ms, market_events=()):
         self.stage = "PREFLIGHT"
         self.require_operational()
+        _require(self.timed_profile is None, "offline cycles cannot run on a Clock-owned session")
         validate_risk_mode(self.risk, risk_control)
         risk_control.__post_init__()
         now = self.paper.current_time_ms
@@ -256,33 +317,102 @@ class _FreshPaperSession:
         _market_preflight(market, now, self.risk.risk_config)
         _require(decision_processed_at_ms == now and feedback_processed_at_ms == target_exchange_ms,
                  "fresh offline cycle must use the declared shared simulation clock")
-        index = self.completed_cycles
-        cycle_id = f"{self.session_id}:cycle:{index}"
-        intent_id, feedback_id = cycle_id + ":intent", cycle_id + ":feedback"
+        cycle_id, intent_id, feedback_id = self._cycle_ids()
         step = PaperSimulationStep(market, market_events, cycle_id, decision_processed_at_ms,
                                   feedback_processed_at_ms, target_exchange_ms, risk_control)
         validate_simulation_plan((step,), now, self.guard.last_local_ms)
+        return self._cycle(market, risk_control, market_events, now, (cycle_id, intent_id, feedback_id),
+            decision_processed_at_ms, start=dict(feedback_processed_at_ms=feedback_processed_at_ms),
+            feedback_binding=dict(feedback_processed_at_ms=feedback_processed_at_ms),
+            loop=dict(feedback_processed_at_ms=feedback_processed_at_ms, target_exchange_ms=target_exchange_ms),
+            clock=None)
+
+    def execute_timed(self, *, market_state, risk_control, market_events=()):
+        """One Clock-owned cycle. The session samples D, derives the frontier target,
+        classifies events and owns the CycleClock; the caller supplies no times."""
+        self.stage = "PREFLIGHT"
+        self.require_operational()
+        profile = self.timed_profile
+        _require(profile is not None, "Clock-owned cycles require a TimedProfile")
+        validate_risk_mode(self.risk, risk_control)
+        risk_control.__post_init__()
+        _require(type(market_events) is tuple and all(type(item) is TimedMarketEvent for item in market_events),
+                 "timed market events must be a tuple of TimedMarketEvent")
+        market = replace(market_state)
+        _require(market.symbol == self.accounting.symbol, "market symbol differs from owned accounting")
+        _require(all(item.event.symbol == market.symbol for item in market_events), "market event symbol differs")
+        qualification = profile.qualification
+        decision = profile.clock_sampler()
+        _require(type(decision) is ReceiveClock, "original Clock observation required")
+        decision.__post_init__()
+        if (decision.monotonic_after_ns + (profile.feedback_budget_ms + profile.expiry_margin_ms) * NS_PER_MS
+                > qualification.expires_monotonic_ns):
+            return self._skipped("QUALIFICATION_EXPIRING", market_events)
+        previous = self.paper.current_time_ms
+        lower, _ = qualification.exchange_interval(decision.monotonic_before_ns)
+        target = min(lower - profile.publication_delay_ms, previous + profile.max_step_ms)
+        if target <= previous:
+            return self._skipped("NO_ADVANCE", market_events)
+        clock = CycleClock(qualification=qualification, decision=decision, previous_frontier_ms=previous,
+            target_frontier_ms=target, publication_delay_ms=profile.publication_delay_ms,
+            completeness_ref=profile.completeness_ref, routing_budget_ms=profile.routing_budget_ms,
+            feedback_deadline_monotonic_ns=decision.monotonic_before_ns + profile.feedback_budget_ms * NS_PER_MS,
+            base_latency=self.fixed["latency_config"], clock_sampler=profile.clock_sampler)
+        decision_ms = clock.decision_local_ms
+        _market_preflight(market, previous, self.risk.risk_config, live=True, local_now=decision_ms,
+                          exchange_upper=qualification.exchange_interval(decision.monotonic_after_ns)[1])
+        admitted, deferred = [], []
+        for item in market_events:
+            outcome = clock.require_paper_event(item.event.exchange_timestamp_ms, item.received, item.available)
+            if outcome == "DEFER":
+                # Inside the closing frontier an unavailable event would be silently omitted from this
+                # cycle's prefix and become LATE next time: the completeness assumption is violated.
+                _require(item.event.exchange_timestamp_ms > target,
+                         "event inside the closing frontier is not available at the cutoff")
+                deferred.append(item)
+            else:
+                admitted.append(item.event)
+        cycle_id, intent_id, feedback_id = self._cycle_ids()
+        step = self._cycle(market, risk_control, tuple(admitted), previous, (cycle_id, intent_id, feedback_id),
+            decision_ms, start=dict(clock_evidence=clock.start_evidence()),
+            feedback_binding=dict(feedback_clock=clock),
+            loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock),
+            clock=clock)
+        return TimedCycleResult(step, tuple(deferred))
+
+    def _skipped(self, reason, market_events):
+        # Nothing was journaled, scheduled, routed or mutated: the verified-operational session is idle,
+        # not "PREFLIGHT" (that value stays reserved for a cycle that failed while preflighting).
+        self.stage = "IDLE"
+        return TimedCycleSkipped(reason, market_events)
+
+    def _cycle_ids(self):
+        cycle_id = f"{self.session_id}:cycle:{self.completed_cycles}"
+        return cycle_id, cycle_id + ":intent", cycle_id + ":feedback"
+
+    def _cycle(self, market, risk_control, market_events, now, ids, decision_ms, *, start, feedback_binding,
+               loop, clock):
+        cycle_id, intent_id, feedback_id = ids
         # No scheduling, guard.accept, OMS or ID mutation before this COMMIT.
         self.stage = "START"
         begin_recovery_cycle(self.journal, self.risk.risk_config, verified_genesis=self.genesis,
             start_record_id=cycle_id + ":start", cycle_id=cycle_id, intent_record_id=intent_id,
-            feedback_record_id=feedback_id, decision_processed_at_ms=decision_processed_at_ms,
-            feedback_processed_at_ms=feedback_processed_at_ms)
+            feedback_record_id=feedback_id, decision_processed_at_ms=decision_ms, **start)
         self.require_operational()
         self.stage = "EXECUTION"
         before_route = make_journal_before_route(self.journal, session_id=self.session_id,
-            batch_id=intent_id, decision_id=cycle_id, decision_processed_at_ms=decision_processed_at_ms)
+            batch_id=intent_id, decision_id=cycle_id, decision_processed_at_ms=decision_ms)
         before_feedback = make_journal_before_apply_feedback(self.journal, session_id=self.session_id,
-            feedback_batch_id=feedback_id, observing_cycle_id=cycle_id, feedback_processed_at_ms=feedback_processed_at_ms)
+            feedback_batch_id=feedback_id, observing_cycle_id=cycle_id, **feedback_binding)
         for event in market_events:
             kind, field = ((PaperEventType.MARKET_TRADE, "trade") if isinstance(event, AggressiveTradeEvent)
                            else (PaperEventType.BOOK_UPDATE, "book_update") if isinstance(event, BookLevelUpdate)
                            else (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
             self.paper.event_queue.schedule(event.exchange_timestamp_ms, kind, None, now, **{field:event})
+        fixed = self.fixed if clock is None else dict(self.fixed, latency_config=clock.effective_latency)
         result = run_paper_closed_loop_step(market_state=market, risk_control=risk_control,
-            paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_processed_at_ms,
-            feedback_processed_at_ms=feedback_processed_at_ms, target_exchange_ms=target_exchange_ms,
-            before_route=before_route, before_apply_feedback=before_feedback, **self.owners(), **self.fixed)
+            paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_ms, **loop,
+            before_route=before_route, before_apply_feedback=before_feedback, **self.owners(), **fixed)
         # All three frozen result snapshots are carried BEFORE the checkpoint.
         self.accounting, self.fills, self.risk = (result.feedback_result.accounting_state,
             result.feedback_result.processed_fill_ids, result.next_risk_session)
@@ -291,6 +421,8 @@ class _FreshPaperSession:
         self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
             verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
             completed_step=result, payload_version=2, **self.owners())
+        if clock is not None:
+            clock.check_completion()  # after durable carry/checkpoint, before publication
         self.completed_cycles += 1
         self.stage = "IDLE"
         return result

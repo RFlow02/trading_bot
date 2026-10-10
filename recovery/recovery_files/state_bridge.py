@@ -60,6 +60,60 @@ def _require(condition, message):
         raise RecoveryStateError(message)
 
 
+_START_V1 = frozenset({"version", "session_id", "cycle_id", "intent_record_id", "feedback_record_id",
+                       "decision_processed_at_ms", "feedback_processed_at_ms"})
+# v2: the feedback time is OBSERVED after Paper advances; START declares only the cutoff and its evidence.
+_START_V2 = frozenset({"version", "session_id", "cycle_id", "intent_record_id", "feedback_record_id",
+    "decision_processed_at_ms", "decision_clock", "previous_frontier_ms", "target_exchange_ms",
+    "routing_budget_ms", "feedback_deadline_monotonic_ns", "compensation_ms", "publication_delay_ms",
+    "qualification_ref", "completeness_ref"})
+_CLOCK_KEYS = frozenset({"wall_ns", "monotonic_before_ns", "monotonic_after_ns"})
+NS_PER_MS = 1_000_000
+
+
+def _clock_observation(value, name):
+    _require(type(value) is dict and set(value) == _CLOCK_KEYS
+             and all(type(item) is int and item >= 0 for item in value.values())
+             and value["monotonic_after_ns"] >= value["monotonic_before_ns"], f"invalid {name} Clock observation")
+    return value
+
+
+def _validate_start_v2(start):
+    for name in ("previous_frontier_ms", "target_exchange_ms", "routing_budget_ms",
+                 "feedback_deadline_monotonic_ns", "compensation_ms", "publication_delay_ms"):
+        _require(type(start[name]) is int and start[name] >= 0, f"invalid cycle {name}")
+    for name in ("qualification_ref", "completeness_ref"):
+        _validate_text(start[name], name)
+    decision = _clock_observation(start["decision_clock"], "decision")
+    _require(start["previous_frontier_ms"] < start["target_exchange_ms"], "cycle frontier must advance")
+    _require(decision["monotonic_before_ns"] + start["routing_budget_ms"] * NS_PER_MS
+             <= start["feedback_deadline_monotonic_ns"], "feedback deadline precedes routing deadline")
+
+
+def _validate_feedback_v2(start, feedback):
+    """Observed feedback must follow the declared cutoff, in order and inside both deadlines."""
+    _require(type(feedback.get("clock")) is dict
+             and set(feedback["clock"]) == {"route_ready", "route_end", "feedback"}, "invalid feedback Clock evidence")
+    ready, end, observed = (_clock_observation(feedback["clock"][name], name)
+                            for name in ("route_ready", "route_end", "feedback"))
+    decision = start["decision_clock"]
+    route_deadline = decision["monotonic_before_ns"] + start["routing_budget_ms"] * NS_PER_MS
+    _require(type(feedback.get("feedback_processed_at_ms")) is int
+             and feedback["feedback_processed_at_ms"] >= start["decision_processed_at_ms"],
+             "observed feedback precedes the decision")
+    _require(decision["monotonic_after_ns"] <= ready["monotonic_before_ns"]
+             and ready["monotonic_after_ns"] <= end["monotonic_before_ns"]
+             and end["monotonic_after_ns"] <= observed["monotonic_before_ns"], "cycle Clock observations are not ordered")
+    _require(end["monotonic_after_ns"] <= route_deadline
+             and observed["monotonic_after_ns"] <= start["feedback_deadline_monotonic_ns"],
+             "cycle Clock observation exceeds its declared deadline")
+
+
+def feedback_time(start, feedback):
+    """Local feedback time by payload version: v1 declared by START, v2 observed in FEEDBACK."""
+    return start["feedback_processed_at_ms"] if start["version"] == 1 else feedback["feedback_processed_at_ms"]
+
+
 class _PrefixDigest:
     """Stream the exact v1 canonical root; each checked row is hashed once."""
 
@@ -163,6 +217,7 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
     previous_latch = codec.latch(genesis["initial_state"]["risk_session"]["latch"])
     previous_time = genesis["initial_state"]["last_local_ms"]
     stage, start, prepared, feedback = "START", None, None, None
+    cycle_version = None
     prefix, checkpoint_version, audit_entries = _PrefixDigest(), None, []
     for index, record in enumerate(records):
         _require(record.sequence == index + 1 and record.session_id == reference.session_id,
@@ -173,18 +228,24 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         payload = json.loads(record.payload_json)
         if stage == "START":
             _require(record.event_type == "RECOVERY_CYCLE_STARTED", "expected cycle start; unknown or duplicate checkpoint")
-            _require(set(payload) == {"version", "session_id", "cycle_id", "intent_record_id", "feedback_record_id",
-                                      "decision_processed_at_ms", "feedback_processed_at_ms"}, "invalid cycle start schema")
-            _require(type(payload["version"]) is int and payload["version"] == 1
-                     and payload["cycle_id"] == record.correlation_id and payload["cycle_id"] not in cycle_ids
+            version = payload.get("version") if type(payload) is dict else None
+            _require(type(version) is int and version in (1, 2) and cycle_version in (None, version),
+                     "unknown or mixed cycle payload versions")
+            cycle_version = version
+            _require(set(payload) == (_START_V1 if version == 1 else _START_V2), "invalid cycle start schema")
+            _require(payload["cycle_id"] == record.correlation_id and payload["cycle_id"] not in cycle_ids
                      and payload["session_id"] == record.session_id, "invalid or repeated cycle identity")
             for name in ("cycle_id", "intent_record_id", "feedback_record_id"):
                 _validate_text(payload[name], name)
-            for name in ("decision_processed_at_ms", "feedback_processed_at_ms"):
+            for name in ("decision_processed_at_ms",) + (("feedback_processed_at_ms",) if version == 1 else ()):
                 _require(type(payload[name]) is int and payload[name] >= 0, "invalid cycle timestamp")
-            _require(payload["feedback_processed_at_ms"] >= payload["decision_processed_at_ms"], "cycle time regression")
+            if version == 1:
+                _require(payload["feedback_processed_at_ms"] >= payload["decision_processed_at_ms"], "cycle time regression")
+            else:
+                _validate_start_v2(payload)
             _require(previous_time is None or payload["decision_processed_at_ms"] >= previous_time, "local clock regressed")
-            previous_time = payload["feedback_processed_at_ms"]
+            if version == 1:
+                previous_time = payload["feedback_processed_at_ms"]
             cycle_ids.add(payload["cycle_id"])
             start, stage = payload, "PREPARED"
         elif stage == "PREPARED":
@@ -208,9 +269,14 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         elif stage == "FEEDBACK":
             _require(record.event_type == "PAPER_FEEDBACK_OBSERVED" and record.record_id == start["feedback_record_id"]
                      and record.correlation_id == start["cycle_id"], "missing or unbound feedback batch")
-            _require(payload["version"] == 1 and payload["session_id"] == record.session_id
-                     and payload["feedback_batch_id"] == record.record_id and payload["observing_cycle_id"] == start["cycle_id"]
-                     and payload["feedback_processed_at_ms"] == start["feedback_processed_at_ms"], "feedback metadata mismatch")
+            _require(payload["version"] == start["version"] and payload["session_id"] == record.session_id
+                     and payload["feedback_batch_id"] == record.record_id and payload["observing_cycle_id"] == start["cycle_id"],
+                     "feedback metadata mismatch")
+            if start["version"] == 1:
+                _require(payload["feedback_processed_at_ms"] == start["feedback_processed_at_ms"], "feedback metadata mismatch")
+            else:
+                _validate_feedback_v2(start, payload)
+                previous_time = payload["feedback_processed_at_ms"]
             feedback, stage = payload, "CHECKPOINT"
             completed.append((start, prepared, feedback))
         else:
@@ -252,30 +318,47 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
 
 
 def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_record_id, cycle_id,
-                         intent_record_id, feedback_record_id, decision_processed_at_ms, feedback_processed_at_ms):
+                         intent_record_id, feedback_record_id, decision_processed_at_ms,
+                         feedback_processed_at_ms=None, clock_evidence=None):
     """Commit a marker BEFORE all cycle mutations; never calls OMS or Paper.
 
     The serial caller must install real R1-D/E callbacks using these exact IDs
     and times, then checkpoint only after carrying the completed result. Every
     mutation on the covered owners must obey this discipline. No process lock
     or interlock on legacy APIs is supplied.
+    Exactly one of feedback_processed_at_ms (v1, declared) or clock_evidence
+    (v2: CycleClock.start_evidence(); the feedback time is observed later and
+    journalled with FEEDBACK) is required. A session never mixes versions.
     """
     records = journal.read_records()
     genesis, history, _, _ = _history(records, verified_genesis, verified_config)
     for value, name in ((cycle_id, "cycle_id"), (intent_record_id, "intent_record_id"), (feedback_record_id, "feedback_record_id")):
         _validate_text(value, name)
-    _require(type(decision_processed_at_ms) is int and type(feedback_processed_at_ms) is int
-             and 0 <= decision_processed_at_ms <= feedback_processed_at_ms, "invalid cycle time")
+    _require((feedback_processed_at_ms is None) != (clock_evidence is None),
+             "exactly one of declared feedback time or Clock evidence is required")
+    version = 1 if clock_evidence is None else 2
+    _require(not history or history[-1][0]["version"] == version, "unknown or mixed cycle payload versions")
+    if version == 1:
+        _require(type(decision_processed_at_ms) is int and type(feedback_processed_at_ms) is int
+                 and 0 <= decision_processed_at_ms <= feedback_processed_at_ms, "invalid cycle time")
+    else:
+        _require(type(decision_processed_at_ms) is int and decision_processed_at_ms >= 0, "invalid cycle time")
     _require(cycle_id not in {item[0]["cycle_id"] for item in history}, "cycle identity already completed")
-    previous_time = history[-1][0]["feedback_processed_at_ms"] if history else genesis["initial_state"]["last_local_ms"]
+    previous_time = (feedback_time(history[-1][0], history[-1][2]) if history
+                     else genesis["initial_state"]["last_local_ms"])
     _require(previous_time is None or decision_processed_at_ms >= previous_time, "cycle time regression")
     identifiers = (start_record_id, intent_record_id, feedback_record_id)
     _require(len(set(identifiers)) == 3 and not set(identifiers) & {item.record_id for item in records}, "cycle record IDs must be distinct and unused")
+    declared = (dict(feedback_processed_at_ms=feedback_processed_at_ms) if version == 1
+                else dict(clock_evidence))
+    payload = dict(version=version, session_id=verified_genesis.session_id, cycle_id=cycle_id,
+        intent_record_id=intent_record_id, feedback_record_id=feedback_record_id,
+        decision_processed_at_ms=decision_processed_at_ms, **declared)
+    _require(set(payload) == (_START_V1 if version == 1 else _START_V2), "invalid cycle start schema")
+    if version == 2:
+        _validate_start_v2(payload)
     return journal.append(session_id=verified_genesis.session_id, record_id=start_record_id,
-        event_type="RECOVERY_CYCLE_STARTED", correlation_id=cycle_id, payload=dict(version=1,
-            session_id=verified_genesis.session_id, cycle_id=cycle_id, intent_record_id=intent_record_id,
-            feedback_record_id=feedback_record_id, decision_processed_at_ms=decision_processed_at_ms,
-            feedback_processed_at_ms=feedback_processed_at_ms))
+        event_type="RECOVERY_CYCLE_STARTED", correlation_id=cycle_id, payload=payload)
 
 
 def _fill_registry(history, session_id):
@@ -311,12 +394,13 @@ def _restore_state(state, genesis, history, config, session_id, checkpoint_id, c
         guard.accept(initial["last_local_ms"])
     commands, responses, action_times = [], [], set()
     for start, batch, feedback in history:
+        local_feedback = feedback_time(start, feedback)
         guard.accept(start["decision_processed_at_ms"])
-        guard.accept(start["feedback_processed_at_ms"])
+        guard.accept(local_feedback)
         action_times.add((start["cycle_id"], start["decision_processed_at_ms"]))
         _require(batch["risk"]["decision"]["symbol"] == accounting.symbol, "Risk symbol mismatch")
         commands += [(start["cycle_id"], start["decision_processed_at_ms"], value) for value in batch["commands"]]
-        responses += [replace(codec.response(value), processed_at_ms=start["feedback_processed_at_ms"])
+        responses += [replace(codec.response(value), processed_at_ms=local_feedback)
                       for value in feedback["execution_responses"]]
     registry = _fill_registry(history, session_id)
     command_index, response_index, pending_update, planned = 0, 0, None, []
