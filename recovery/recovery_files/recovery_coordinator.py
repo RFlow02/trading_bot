@@ -21,6 +21,7 @@ from recovery.recovery_files.fresh_session import (
 from integration.integration_files.causal_clock import TimedProfile
 from market_data.market_files.mexc_causal_driver import MexcCausalDriver
 from recovery.recovery_files.health_evidence import TimedHealthPolicy
+from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract
 from risk.risk_files.risk_models import ControlInputs, LatchPhase
 
 
@@ -69,11 +70,13 @@ class RecoveryCoordinator:
             execution_constraints: ExecutionConstraints, inventory_config: InventoryConfig,
             latency_config: PaperLatencyConfig, volatility_config: VolatilityConfig | None = None,
             sizing_config: SizingConfig | None = None, timed_profile: TimedProfile | None = None,
-            market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None) -> SessionSnapshot:
+            market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None,
+            opening_window: OpeningWindow | None = None, venue: VenueContract | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
         genesis precede private authorization. Any failure terminates this gate.
+        An optional finite-trial contract is declared in GENESIS and immutable.
         """
         self.__gate._fresh_transition(self.__fresh_key, RecoveryState.INITIALIZING)
         try:
@@ -83,7 +86,8 @@ class RecoveryCoordinator:
                 instrument_constraints=instrument_constraints, execution_constraints=execution_constraints,
                 inventory_config=inventory_config, latency_config=latency_config,
                 volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile,
-                market_data_source=market_data_source, health_policy=health_policy)
+                market_data_source=market_data_source, health_policy=health_policy,
+                opening_window=opening_window, venue=venue)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
@@ -173,6 +177,23 @@ class RecoveryCoordinator:
                 self.__session.quarantine("SHADOW_FAILED", risk_decision=getattr(error, "risk_decision", None),
                     manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             raise
+
+    def drain_status(self) -> dict:
+        """Read-only: has a closed opening window drained every owned effect?
+
+        Complete means no active OMS order and no scheduled Paper event; halt()
+        still decides cleanliness (flat, NORMAL, covered MATCH). Never a halt.
+        """
+        self.__gate.require_running()
+        session = self.__session
+        if session is None:
+            raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+        active = session.store.active_orders(session.accounting.symbol)
+        pending = len(session.paper.event_queue.pending_events())
+        return dict(window_closed=session.openings_closed, active_orders=len(active),
+                    cancel_pending=sum(order.cancel_pending for order in active), paper_events_pending=pending,
+                    base_quantity=str(session.accounting.base_quantity),
+                    complete=session.openings_closed and not active and pending == 0)
 
     def halt(self) -> None:
         """Terminal stop; clean succession requires verified flat, NORMAL evidence."""

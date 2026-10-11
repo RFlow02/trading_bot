@@ -15,6 +15,7 @@ from integration.integration_files.paper_closed_loop import PaperClosedLoopStepR
 from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
 from integration.integration_files.risk_inputs_builder import build_risk_inputs, require_timed_health_config
 from integration.integration_files.risk_gate import RiskOmsCycleResult
+from integration.integration_files.venue_preflight import check_candidate
 from integration.integration_files.risk_market_inputs import build_market_inputs
 from integration.integration_files.risk_session_state import RiskSessionState, start_risk_session, validate_risk_mode
 from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
@@ -37,6 +38,7 @@ from recovery.recovery_files.history_inspection import inspect_recovery_history
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
 from recovery.recovery_files.prepared_batch_journal import make_journal_before_route, _risk
 from recovery.recovery_files.session_ownership import SessionLease
+from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract, trial_payload
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
 from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
 from recovery.recovery_files import state_codec as codec
@@ -69,9 +71,11 @@ class SessionSnapshot:
 @dataclass(frozen=True)
 class TimedCycleResult:
     """Completed Clock-owned cycle. deferred_events return to the caller unowned:
-    they were not scheduled and must be offered again, never backdated."""
+    they were not scheduled and must be offered again, never backdated.
+    opening describes the declared trial contract at D (None without one)."""
     step: PaperClosedLoopStepResult
     deferred_events: tuple
+    opening: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -225,8 +229,10 @@ class _FreshPaperSession:
     def __init__(self, *, session_root, market_state, initial_exchange_ms, accounting_state,
                  risk_session, risk_control, fee_schedule, quote_config, instrument_constraints,
                  execution_constraints, inventory_config, latency_config,
-                 volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None):
+                 volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None,
+                 opening_window=None, venue=None):
         self.lease = self.journal = self.directory = None
+        self.opening_window, self.venue, self.openings_closed = None, None, False
         self.timed_profile = None
         self.market_data_source, self.health_policy = market_data_source, health_policy
         self.quarantine_reason = None
@@ -261,6 +267,16 @@ class _FreshPaperSession:
             _require(health_policy is None or type(health_policy) is TimedHealthPolicy,
                      "explicit TimedHealthPolicy required")
             _require(timed_profile is None or type(timed_profile) is TimedProfile, "explicit TimedProfile is required")
+            _require(opening_window is None or type(opening_window) is OpeningWindow, "explicit OpeningWindow required")
+            _require(venue is None or (type(venue) is VenueContract and timed_profile is not None),
+                     "a venue contract requires a Clock-owned session")
+            if opening_window is not None:
+                opening_window.__post_init__()
+            if venue is not None:
+                venue.__post_init__()
+                venue.require_execution_constraints(execution_constraints)
+            self.opening_window, self.venue = opening_window, venue
+            self.trial = trial_payload(opening_window, venue)
             if timed_profile is None:
                 _market_preflight(market, initial_exchange_ms, risk_session.risk_config)
             else:
@@ -318,7 +334,9 @@ class _FreshPaperSession:
             self.initial_time = initial_exchange_ms
             self.journal = DurableJournal(self.path)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
-                fee_schedule=fee_schedule, **self.owners())
+                fee_schedule=fee_schedule, trial=self.trial, **self.owners())
+            _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
+                     "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
                 _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
             self.lease.require_owned()
@@ -358,11 +376,12 @@ class _FreshPaperSession:
         step = PaperSimulationStep(market, market_events, cycle_id, decision_processed_at_ms,
                                   feedback_processed_at_ms, target_exchange_ms, risk_control)
         validate_simulation_plan((step,), now, self.guard.last_local_ms)
+        opening, _ = self._opening_status(decision_processed_at_ms)
         return self._cycle(market, risk_control, market_events, now, (cycle_id, intent_id, feedback_id),
             decision_processed_at_ms, start=dict(feedback_processed_at_ms=feedback_processed_at_ms),
             feedback_binding=dict(feedback_processed_at_ms=feedback_processed_at_ms),
             loop=dict(feedback_processed_at_ms=feedback_processed_at_ms, target_exchange_ms=target_exchange_ms),
-            clock=None)
+            clock=None, openings=opening is None or opening["allowed"])
 
     def execute_timed(self, *, market_state, risk_control, market_events=()):
         return self._timed_preflight(market_state=market_state, risk_control=risk_control,
@@ -480,13 +499,42 @@ class _FreshPaperSession:
             # The same native preflight ends here, before QuoteEngine, OMS,
             # START, scheduling, route, feedback or Paper advance.
             return observation("OBSERVED", health)
+        opening, reference = self._opening_status(decision_ms, decision=decision, market=market)
         cycle_id, intent_id, feedback_id = self._cycle_ids()
         step = self._cycle(market, risk_control, tuple(admitted), previous, (cycle_id, intent_id, feedback_id),
             decision_ms, start=dict(clock_evidence=clock.start_evidence()),
             feedback_binding=dict(feedback_clock=clock),
             loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock, health_inputs=health),
-            clock=clock, cancel_only=pending_cancels)
-        return TimedCycleResult(step, tuple(deferred))
+            clock=clock, cancel_only=pending_cancels, openings=opening is None or opening["allowed"],
+            venue_reference=reference)
+        return TimedCycleResult(step, tuple(deferred), opening)
+
+    def _opening_status(self, decision_ms, *, decision=None, market=None):
+        """Declared trial contract at D; None without one. Window closure is sticky.
+
+        Only feeds the frozen loop: a closed window or an unusable venue reference
+        means zero-target quotes and no PLACE. Risk and Health are neither
+        consulted nor altered here. Evaluated after every skip check, before START.
+        """
+        if self.opening_window is None and self.venue is None:
+            return None, None
+        window = self.opening_window
+        if window is not None and not self.openings_closed and (
+                self.completed_cycles >= window.max_opening_cycles
+                or (window.close_at_local_ms is not None and decision_ms >= window.close_at_local_ms)):
+            self.openings_closed = True
+        status, reference = dict(window_closed=self.openings_closed, venue_reason=None, last_trade=None), None
+        if self.venue is not None and not self.openings_closed:
+            reference = self.venue.last_trades.reference(decision)
+            upper = self.timed_profile.qualification.exchange_interval(decision.monotonic_after_ns)[1]
+            status["venue_reason"] = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
+                best_bid=market.best_bid, best_ask=market.best_ask)
+            if reference is not None:
+                status["last_trade"] = dict(prices=[str(value) for value in reference.prices],
+                    exchange_timestamp_ms=reference.exchange_timestamp_ms, trade_ids=list(reference.trade_ids),
+                    age_upper_ms=upper - reference.exchange_timestamp_ms, candidates=reference.candidates)
+        status["allowed"] = not status["window_closed"] and status["venue_reason"] is None
+        return status, reference if status["allowed"] else None
 
     def _clock_skip_or_stop(self, reason, market, control, decision, market_events):
         """A Clock skip cannot ignore manual control or authorize execution.
@@ -602,7 +650,7 @@ class _FreshPaperSession:
         return cycle_id, cycle_id + ":intent", cycle_id + ":feedback"
 
     def _cycle(self, market, risk_control, market_events, now, ids, decision_ms, *, start, feedback_binding,
-               loop, clock, cancel_only=False):
+               loop, clock, cancel_only=False, openings=True, venue_reference=None):
         cycle_id, intent_id, feedback_id = ids
         # No scheduling, guard.accept, OMS or ID mutation before this COMMIT.
         self.stage = "START"
@@ -630,6 +678,16 @@ class _FreshPaperSession:
                      and observed_decision.action >= RiskAction.VETO_NEW_ORDERS
                      and all(value.command.command_type is CommandType.CANCEL for value in prepared_commands)),
                      "pending-cancel continuity cannot route new orders")
+            # Declared trial contract: after START, before PREPARED/route; CANCELs are never checked.
+            for value in prepared_commands:
+                if value.command.command_type is CommandType.PLACE:
+                    _require(openings, "opening window or venue reference forbids PLACE")
+                    if self.venue is not None:
+                        desired = value.command.desired_order
+                        for last in venue_reference.prices:
+                            verdict = check_candidate(desired.symbol, desired.side, desired.price, desired.quantity,
+                                                      self.venue.market, last_price=last)
+                            _require(verdict["allowed"], "venue rejects PLACE: " + ",".join(verdict["reasons"]))
             return journal_before_route(prepared_commands, risk_result)
         before_feedback = make_journal_before_apply_feedback(self.journal, session_id=self.session_id,
             feedback_batch_id=feedback_id, observing_cycle_id=cycle_id, **feedback_binding)
@@ -639,6 +697,10 @@ class _FreshPaperSession:
                            else (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
             self.paper.event_queue.schedule(event.exchange_timestamp_ms, kind, None, now, **{field:event})
         fixed = self.fixed if clock is None else dict(self.fixed, latency_config=clock.effective_latency)
+        if not openings:
+            # Native QuoteEngine with zero side budgets: no levels, so OMS plans CANCELs only.
+            fixed = dict(fixed, quote_config=replace(fixed["quote_config"], bid_target_notional=0.,
+                                                     ask_target_notional=0.))
         try:
             result = run_paper_closed_loop_step(market_state=market, risk_control=risk_control,
                 paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_ms, **loop,

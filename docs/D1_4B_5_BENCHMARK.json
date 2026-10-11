@@ -1,0 +1,394 @@
+{
+ "schema": "STARK_D1_4B_5_BENCHMARK_V1",
+ "baseline": "c740b52de9d58f78eafd52f10d66204b6ec6b5ef",
+ "decision": "EXPERIMENT_NOT_READY",
+ "qualified_max_live_cycles": 0,
+ "durable_io": {
+  "volume": "local Windows filesystem (benchmark volume = evidence volume)",
+  "commits_per_mode": 31000,
+  "modes": {
+   "DELETE_EXTRA": {
+    "status": "FROZEN_CONTRACT",
+    "all": {
+     "n": 31000,
+     "p50": 3.571,
+     "p95": 6.5955,
+     "p99": 11.2992,
+     "max": 215.4334,
+     "p99_9": 165.0273
+    }
+   },
+   "PERSIST_EXTRA": {
+    "status": "NOT_AUTHORIZED",
+    "all": {
+     "n": 31000,
+     "p50": 3.8404,
+     "p95": 7.8535,
+     "p99": 8.7201,
+     "max": 39.8707,
+     "p99_9": 18.2495
+    }
+   },
+   "WAL_FULL": {
+    "status": "NOT_AUTHORIZED",
+    "all": {
+     "n": 31000,
+     "p50": 1.9875,
+     "p95": 2.279,
+     "p99": 4.8802,
+     "max": 28.5429,
+     "p99_9": 6.4116
+    }
+   }
+  },
+  "earlier_frozen_runs_max_ms": {
+   "run_6200": 2879.2454,
+   "run_12400": 1573.669
+  },
+  "note": "Non-frozen modes reuse schema/statements on raw connections; measured, never adopted"
+ },
+ "derived_plans": {
+  "target_per_budget": 0.025,
+  "union_trial_stop_bound": 0.05,
+  "confidence": 0.95,
+  "cpu": {
+   "route_p99": 17.9179,
+   "completion_p99": 36.0831,
+   "pre_d_p99": 7.193000000000001,
+   "cycles": 1480
+  },
+  "plans": {
+   "DELETE_EXTRA (frozen)": {
+    "route": {
+     "budget_ms": 213,
+     "commit_threshold_ms": 195,
+     "exceedances": 5,
+     "commit_samples": 31000,
+     "per_commit_upper_bound": 0.0003391000036409907,
+     "commits_per_trial": 60,
+     "trial_stop_upper_bound": 0.02014379792750809,
+     "cpu_ms": 17.9179,
+     "confidence": 0.95
+    },
+    "feedback": {
+     "budget_ms": 239,
+     "commit_threshold_ms": 202,
+     "exceedances": 2,
+     "commit_samples": 31000,
+     "per_commit_upper_bound": 0.0002030760457900852,
+     "commits_per_trial": 120,
+     "trial_stop_upper_bound": 0.024077010831530576,
+     "cpu_ms": 36.0831,
+     "confidence": 0.95
+    },
+    "cadence_ms": 250,
+    "opening": {
+     "max_opening_cycles": 6,
+     "forecast_drain_end_cycle": 29,
+     "forecast_cycles_total": 30
+    },
+    "feasible": true,
+    "pending_new_deadline_ms": 3739,
+    "cancel_pending_deadline_ms": 3739,
+    "commit_quantiles": {
+     "n": 31000,
+     "p50": 3.571,
+     "p95": 6.5955,
+     "p99": 11.2992,
+     "max": 215.4334
+    },
+    "commit_max": 215.4334,
+    "commits": 31000,
+    "active_seconds": 7.5
+   },
+   "WAL_FULL (not authorized)": {
+    "route": {
+     "budget_ms": 42,
+     "commit_threshold_ms": 24,
+     "exceedances": 6,
+     "commit_samples": 31000,
+     "per_commit_upper_bound": 0.0003819767658021582,
+     "commits_per_trial": 60,
+     "trial_stop_upper_bound": 0.02266224872581646,
+     "cpu_ms": 17.9179,
+     "confidence": 0.95
+    },
+    "feedback": {
+     "budget_ms": 63,
+     "commit_threshold_ms": 26,
+     "exceedances": 1,
+     "commit_samples": 31000,
+     "per_commit_upper_bound": 0.0001530186474260681,
+     "commits_per_trial": 120,
+     "trial_stop_upper_bound": 0.018196058417228933,
+     "cpu_ms": 36.0831,
+     "confidence": 0.95
+    },
+    "cadence_ms": 200,
+    "opening": {
+     "max_opening_cycles": 13,
+     "forecast_drain_end_cycle": 29,
+     "forecast_cycles_total": 30
+    },
+    "feasible": true,
+    "pending_new_deadline_ms": 1863,
+    "cancel_pending_deadline_ms": 1863,
+    "commit_quantiles": {
+     "n": 31000,
+     "p50": 1.9875,
+     "p95": 2.279,
+     "p99": 4.8802,
+     "max": 28.5429
+    },
+    "commit_max": 28.5429,
+    "commits": 31000,
+    "active_seconds": 6.0
+   },
+   "PERSIST_EXTRA (not authorized)": {
+    "route": {
+     "budget_ms": 44,
+     "commit_threshold_ms": 26,
+     "exceedances": 6,
+     "commit_samples": 31000,
+     "per_commit_upper_bound": 0.0003819767658021582,
+     "commits_per_trial": 60,
+     "trial_stop_upper_bound": 0.02266224872581646,
+     "cpu_ms": 17.9179,
+     "confidence": 0.95
+    },
+    "feedback": {
+     "budget_ms": 73,
+     "commit_threshold_ms": 36,
+     "exceedances": 2,
+     "commit_samples": 31000,
+     "per_commit_upper_bound": 0.0002030760457900852,
+     "commits_per_trial": 120,
+     "trial_stop_upper_bound": 0.024077010831530576,
+     "cpu_ms": 36.0831,
+     "confidence": 0.95
+    },
+    "cadence_ms": 200,
+    "opening": {
+     "max_opening_cycles": 13,
+     "forecast_drain_end_cycle": 29,
+     "forecast_cycles_total": 30
+    },
+    "feasible": true,
+    "pending_new_deadline_ms": 1873,
+    "cancel_pending_deadline_ms": 1873,
+    "commit_quantiles": {
+     "n": 31000,
+     "p50": 3.8404,
+     "p95": 7.8535,
+     "p99": 8.7201,
+     "max": 39.8707
+    },
+    "commit_max": 39.8707,
+    "commits": 31000,
+    "active_seconds": 6.0
+   }
+  },
+  "assumptions": [
+   "Storage latency independent and stationary between benchmark and trial",
+   "CPU p99 from synthetic-Clock native trajectories with real SQLite",
+   "One slow COMMIT per cycle; Clock/P/feed remain synthetic"
+  ]
+ },
+ "trial_pass1_d14b4_budgets": {
+  "trials": 80,
+  "cycles": 1480,
+  "D_to_route_ms": {
+   "n": 1480,
+   "p50": 14.1357,
+   "p95": 15.7463,
+   "p99": 17.9179,
+   "max": 179.8748,
+   "p99_9": 177.9077
+  },
+  "D_to_completion_ms": {
+   "n": 1480,
+   "p50": 28.8103,
+   "p95": 32.6419,
+   "p99": 36.0831,
+   "max": 209.1781,
+   "p99_9": 197.7958
+  },
+  "owner_ms": {
+   "n": 1480,
+   "p50": 32.6066,
+   "p95": 38.9439,
+   "p99": 58.989,
+   "max": 214.7281,
+   "p99_9": 204.2287
+  },
+  "routing_budget_ms": null,
+  "feedback_budget_ms": null,
+  "D_to_route_over_budget": null,
+  "D_to_completion_over_budget": null,
+  "halts": {
+   "CLEAN": 60,
+   "FreshSessionError": 20
+  },
+  "drained": 80,
+  "cycles_per_trial": [
+   18,
+   19
+  ],
+  "closed_cycles": 1040,
+  "closed_cycles_with_place": 0
+ },
+ "trial_pass2_frozen_derived": {
+  "trials": 80,
+  "cycles": 1760,
+  "D_to_route_ms": {
+   "n": 1760,
+   "p50": 8.9397,
+   "p95": 10.212,
+   "p99": 16.4626,
+   "max": 287.9055,
+   "p99_9": 251.5493
+  },
+  "D_to_completion_ms": {
+   "n": 1760,
+   "p50": 18.6673,
+   "p95": 21.4083,
+   "p99": 48.5644,
+   "max": 297.911,
+   "p99_9": 262.4338
+  },
+  "owner_ms": {
+   "n": 1760,
+   "p50": 23.9237,
+   "p95": 28.7638,
+   "p99": 58.3617,
+   "max": 304.3052,
+   "p99_9": 267.6655
+  },
+  "routing_budget_ms": 213,
+  "feedback_budget_ms": 239,
+  "D_to_route_over_budget": 5,
+  "D_to_completion_over_budget": 5,
+  "halts": {
+   "CLEAN": 60,
+   "FreshSessionError": 20
+  },
+  "drained": 80,
+  "cycles_per_trial": [
+   22
+  ],
+  "closed_cycles": 1280,
+  "closed_cycles_with_place": 0
+ },
+ "legacy_equivalence": {
+  "cases": 17,
+  "identical_fields": "journal bytes, reconciliation report, owners, accounting, counts, Risk reasons",
+  "markers_identical_after_output_path_normalization": "13/13"
+ },
+ "mutations": [
+  {
+   "mutant": "zero-target override removed",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (errors=5)"
+  },
+  {
+   "mutant": "PLACE guard removed",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (failures=1)"
+  },
+  {
+   "mutant": "window never closes by cycle count",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (failures=2, errors=1)"
+  },
+  {
+   "mutant": "time cutoff ignored",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (failures=1)"
+  },
+  {
+   "mutant": "venue precondition ignored",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (failures=1, errors=4)"
+  },
+  {
+   "mutant": "effective PLACE not venue-checked",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (failures=1)"
+  },
+  {
+   "mutant": "trial omitted from GENESIS",
+   "file": "recovery/recovery_files/fresh_session.py",
+   "detected": true,
+   "result": "FAILED (errors=16)"
+  },
+  {
+   "mutant": "lookahead: availability ignored",
+   "file": "integration/integration_files/last_trade.py",
+   "detected": true,
+   "result": "FAILED (failures=2)"
+  },
+  {
+   "mutant": "last by arrival, not exchange time",
+   "file": "integration/integration_files/last_trade.py",
+   "detected": true,
+   "result": "FAILED (failures=1)"
+  },
+  {
+   "mutant": "tie collapsed to one price",
+   "file": "integration/integration_files/last_trade.py",
+   "detected": true,
+   "result": "FAILED (failures=2)"
+  },
+  {
+   "mutant": "staleness ignored",
+   "file": "recovery/recovery_files/trial_contract.py",
+   "detected": true,
+   "result": "FAILED (failures=2)"
+  },
+  {
+   "mutant": "constraint mismatch accepted",
+   "file": "recovery/recovery_files/trial_contract.py",
+   "detected": true,
+   "result": "FAILED (failures=1)"
+  },
+  {
+   "mutant": "budget ignores exceedances",
+   "file": "integration/integration_files/timing_envelope.py",
+   "detected": true,
+   "result": "FAILED (failures=1)"
+  }
+ ],
+ "public_shadow": {
+  "stop_reason": "FAULT",
+  "error": "Shadow decision Clock is incoherent",
+  "wall_monotonic_slew_ppm": -62,
+  "drift_ms_at_80_5_s": -4.992,
+  "observations_complete": 589,
+  "venue_precondition": {
+   "OPEN": 555,
+   "VENUE_LAST_TRADE_STALE": 34
+  },
+  "ideal_last_trade_age_ms": {
+   "p50": 786,
+   "p95": 1930,
+   "p99": 2309,
+   "max": 2372,
+   "note": "wall-based, includes unqualified offset"
+  },
+  "max_inter_trade_gap_ms": 2498,
+  "runner_metric_tail": "artifact of chunked prefix conversion at startup"
+ },
+ "evidence_directory": "stark_evidence/d1_4b5 (outside repository)",
+ "limitations": [
+  "Synthetic Clock/feed in trajectories; CPU and SQLite I/O real",
+  "Storage latency not stationary across runs",
+  "Not a live deadline guarantee",
+  "Shadow is execution-disabled and public only"
+ ]
+}

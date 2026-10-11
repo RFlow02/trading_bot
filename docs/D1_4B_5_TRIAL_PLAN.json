@@ -1,0 +1,58 @@
+{
+ "schema": "STARK_D1_4B_5_BLOCKED_TRIAL_PLAN_V1",
+ "baseline": "c740b52de9d58f78eafd52f10d66204b6ec6b5ef",
+ "decision": "EXPERIMENT_NOT_READY",
+ "execution": {
+  "enabled": false,
+  "qualified_max_cycles": 0,
+  "command": null
+ },
+ "trial_contract": {
+  "opening_window": {
+   "max_opening_cycles": 6,
+   "close_at_local_ms": null
+  },
+  "venue": {
+   "max_last_trade_age_ms": 2000,
+   "market": "refreshed public ETH/USDT metadata at startup",
+   "band_margin": "DECISION_REQUIRED"
+  },
+  "declared_in": "GENESIS configuration.trial (fingerprinted)"
+ },
+ "timing_frozen_durability": {
+  "routing_budget_ms": 213,
+  "feedback_budget_ms": 239,
+  "cadence_ms": 250,
+  "cycles": 30,
+  "pending_new_deadline_ms": 3739,
+  "cancel_pending_deadline_ms": 3739,
+  "out_of_sample": "5 route and 5 completion exceedances over 1760 cycles: NOT validated"
+ },
+ "timing_if_wal_full_authorized": {
+  "cadence_ms": 200,
+  "opening": {
+   "max_opening_cycles": 13,
+   "forecast_drain_end_cycle": 29,
+   "forecast_cycles_total": 30
+  },
+  "cancel_pending_deadline_ms": 1863,
+  "routing_budget_ms": 42,
+  "feedback_budget_ms": 63,
+  "requires": "explicit authorization + crash/reader tests"
+ },
+ "clock": {
+  "wall_monotonic_tolerance_ms_current": 5,
+  "observed_slew_ppm": 62,
+  "declared_drift_ppm": 100,
+  "derived_tolerance_rule": "jitter_ms + drift_ppm * horizon_from_anchor_s / 1000",
+  "example_180s_ms": 23
+ },
+ "conditions": [
+  "Durability decision (WAL/PERSIST task or accepted stop probability)",
+  "Derived wall/monotonic tolerance and full-length Shadow",
+  "Live supervised Paper runner persisting opening status and gating on zero conversion backlog",
+  "Venue band margin decision",
+  "Out-of-sample budget verification",
+  "Explicit D1.4B authorization"
+ ]
+}

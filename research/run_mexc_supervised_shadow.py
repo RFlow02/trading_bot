@@ -18,13 +18,16 @@ from integration.integration_files.shadow_consumer import percentiles
 from oms.oms_files.order_normalizer import ExecutionConstraints
 from quote_engine.quote_files.quote_engine import InstrumentConstraints
 from research.public_rest import PublicRESTRecorder, compare_trades
+from recovery.recovery_files.trial_contract import LastTradeTracker, VenueContract
 from research.run_mexc_recovery_shadow import run_shadow, validate_plan
 
 
 def validate_supervised_plan(plan):
     required={'shadow','clock_samples','clock_timeout_seconds','clock_campaign_seconds',
         'closure_seconds','max_rest_requests','max_rest_bytes','max_pending_events'}
-    if set(plan)!=required: raise ValueError('complete supervised plan required')
+    if set(plan)-{'venue_last_trade_max_age_ms'}!=required: raise ValueError('complete supervised plan required')
+    if type(plan.get('venue_last_trade_max_age_ms',2000)) is not int or not 1<=plan.get('venue_last_trade_max_age_ms',2000)<=60000:
+        raise ValueError('invalid supervised bound: venue_last_trade_max_age_ms')
     validate_plan(plan['shadow'])
     for key,low,high in (('clock_samples',20,50),('clock_timeout_seconds',1,15),
         ('clock_campaign_seconds',1,60),('closure_seconds',5,30),('max_rest_requests',24,64),
@@ -43,7 +46,9 @@ class SupervisedDiagnostics:
         self.adapter=None
         self.trades=[]
         self.counts=Counter()
-        self.metrics={key:[] for key in ('decode_ms','receipt_to_available_ms','adapter_ms','publication_age_lower_ms','publication_age_upper_ms')}
+        self.metrics={key:[] for key in ('decode_ms','receipt_to_available_ms','adapter_ms','publication_age_lower_ms',
+            'publication_age_upper_ms','last_trade_age_upper_ms')}
+        self.last_trades,self.venue=LastTradeTracker(),None
         self.result=dict(execution_enabled=False,actual_paper_admitted_events=0,
             actual_paper_deferred_events=0,frontier_advanced=False,
             missing_execution_load=['START','PREPARED','Paper routing','Paper advance','CHECKPOINT'])
@@ -112,13 +117,26 @@ class SupervisedDiagnostics:
             self.adapter.admit_frames(chunk)
             for _ in chunk: self.buffer.popleft()
             self.metrics['adapter_ms'].append((time.perf_counter_ns()-before)/1e6)
+        if self.venue is not None:
+            # D1.4B-5 diagnostic only: would the venue gate allow openings right now?
+            decision=sample_receive_clock()
+            reference=self.last_trades.reference(decision)
+            upper=qualification.exchange_interval(decision.monotonic_after_ns)[1]
+            try: top=source.health_book().top
+            except ValueError: self.counts['venue_book_unavailable']+=1
+            else:
+                reason=self.venue.opening_precondition(reference,exchange_upper_ms=upper,best_bid=top[0],best_ask=top[1])
+                self.counts['venue_precondition_'+(reason or 'OPEN')]+=1
+            if reference is not None: self.metrics['last_trade_age_upper_ms'].append(upper-reference.exchange_timestamp_ms)
 
     def started(self,source,qualification,owner,session_start,shadow):
         constraints=InstrumentConstraints(**shadow['owner_inputs']['instrument_constraints'])
         execution=ExecutionConstraints(constraints,**shadow['owner_inputs']['execution_constraints'])
         self.adapter=MarketEventAdapter(source,execution_constraints=execution,
             start_frontier_ms=owner.session_snapshot.paper_time_ms,session_start=session_start,
-            max_pending_events=self.plan['max_pending_events'])
+            max_pending_events=self.plan['max_pending_events'],last_trades=self.last_trades)
+        self.venue=VenueContract(json.dumps(source.market('ETH/USDT'),sort_keys=True,allow_nan=False),
+            self.plan.get('venue_last_trade_max_age_ms',2000),self.last_trades)
         self.result['adapter_bound_to_native_initial_frontier']=owner.session_snapshot.paper_time_ms
         # Read-only candidate diagnostic. MarketState has no qualified last-trade
         # price for the venue's percent filter; absence explicitly blocks it.
@@ -142,6 +160,11 @@ class SupervisedDiagnostics:
             rest=await source.spotPublicGetTrades({'symbol':'ETHUSDT','limit':1000})
             if not isinstance(rest,list): raise ValueError('PUBLIC_RECENT_TRADES_FORMAT_INVALID')
             self.result['trade_comparison']=compare_trades(self.trades,rest)
+        from integration.integration_files.venue_preflight import check_candidate
+        reference=self.last_trades.reference(sample_receive_clock())
+        self.result['venue_candidate_preflight_with_last_trade']=None if reference is None else [check_candidate(
+            'ETH/USDT','BID',source.health_book().top[0],self.plan['shadow']['owner_inputs']['execution_constraints']['minimum_amount'],
+            source.market('ETH/USDT'),last_price=price) for price in reference.prices]
         return self.result
 
     def close(self):

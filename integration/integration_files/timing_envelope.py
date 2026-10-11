@@ -1,4 +1,5 @@
 """Forecasts using native CycleClock. Forecast observations are never evidence."""
+import math
 from dataclasses import replace
 from integration.integration_files.causal_clock import CycleClock, NS_PER_MS
 from market_data.market_files.mexc_feed_evidence import ReceiveClock
@@ -63,6 +64,92 @@ def timing_envelope(qualification, *, start, publication_delay_ms, routing_budge
         cancel_pending_deadline_candidate_ms=max(cancel_ages)+margin_ms if cancel_ages else None,
         margin_ms=margin_ms,unobserved_tail_routes=sum(r['ack'] is None or r['cancel'] is None for r in rows),
         horizon_is_not_a_runtime_bound=True)
+
+
+def _binomial_cdf(failures, trials, probability):
+    if probability <= 0:
+        return 1.0
+    if probability >= 1:
+        return 0.0 if failures < trials else 1.0
+    log_p, log_q = math.log(probability), math.log1p(-probability)
+    return min(1.0, sum(math.exp(math.lgamma(trials + 1) - math.lgamma(k + 1) - math.lgamma(trials - k + 1)
+                                 + k * log_p + (trials - k) * log_q) for k in range(failures + 1)))
+
+
+def exceedance_upper_bound(exceedances, samples, confidence):
+    """One-sided Clopper-Pearson upper bound of a per-cycle exceedance probability."""
+    if not 0 <= exceedances <= samples or samples < 1 or not 0 < confidence < 1:
+        raise ValueError('valid binomial evidence required')
+    if exceedances == samples:
+        return 1.0
+    low, high = exceedances / samples, 1.0
+    for _ in range(100):
+        middle = (low + high) / 2
+        if _binomial_cdf(exceedances, samples, middle) > 1 - confidence:
+            low = middle
+        else:
+            high = middle
+    return high
+
+
+def derive_budget(samples_ms, *, cycles_per_trial, max_trial_stop_probability, confidence=0.95):
+    """Smallest integer budget whose measured exceedances keep P(any fail-closed stop in a trial) bounded.
+
+    Rule: with e samples above budget b out of n, the Clopper-Pearson upper bound
+    p_u at the given confidence must satisfy 1-(1-p_u)^cycles <= target. Assumes
+    the samples represent the trial's conditions (stationarity is not proven).
+    Returns None with the evidence needed when even the largest sample fails.
+    """
+    rows = sorted(samples_ms)
+    if not rows or type(cycles_per_trial) is not int or cycles_per_trial < 1 or not 0 < max_trial_stop_probability < 1:
+        raise ValueError('samples, positive cycles and a stop probability target are required')
+    per_cycle = 1 - (1 - max_trial_stop_probability) ** (1 / cycles_per_trial)
+    zero_failure_samples = math.ceil(math.log(1 - confidence) / math.log(1 - per_cycle))
+    for budget in sorted({math.ceil(value) for value in rows}):
+        exceedances = sum(value > budget for value in rows)
+        bound = exceedance_upper_bound(exceedances, len(rows), confidence)
+        if 1 - (1 - bound) ** cycles_per_trial <= max_trial_stop_probability:
+            return dict(budget_ms=budget, exceedances=exceedances, samples=len(rows), per_cycle_upper_bound=bound,
+                        trial_stop_upper_bound=1 - (1 - bound) ** cycles_per_trial, confidence=confidence,
+                        cycles_per_trial=cycles_per_trial, max_trial_stop_probability=max_trial_stop_probability)
+    return dict(budget_ms=None, samples=len(rows), required_zero_failure_samples=zero_failure_samples,
+                cycles_per_trial=cycles_per_trial, max_trial_stop_probability=max_trial_stop_probability, confidence=confidence)
+
+
+def commit_tail_budget(commit_samples_ms, *, commits_per_cycle, cycles_per_trial, cpu_ms,
+                       max_trial_stop_probability, confidence=0.95):
+    """Budget = cpu_ms + smallest per-COMMIT threshold whose tail keeps P(stop per trial) bounded.
+
+    Each of commits_per_cycle*cycles_per_trial durable COMMITs may exceed the
+    threshold; the Clopper-Pearson upper bound of that per-COMMIT probability
+    must keep 1-(1-p_u)^commits <= target. cpu_ms is the measured cycle cost
+    with ordinary COMMITs (for example a p99), so the model allows one slow COMMIT
+    per cycle. Independence and stationarity of storage latency are assumptions.
+    """
+    rows = sorted(commit_samples_ms)
+    if not rows or any(type(value) is not int or value < 1 for value in (commits_per_cycle, cycles_per_trial)):
+        raise ValueError('commit samples and positive commit/cycle counts required')
+    commits = commits_per_cycle * cycles_per_trial
+    for threshold in sorted({math.ceil(value) for value in rows}):
+        exceedances = sum(value > threshold for value in rows)
+        bound = exceedance_upper_bound(exceedances, len(rows), confidence)
+        if 1 - (1 - bound) ** commits <= max_trial_stop_probability:
+            return dict(budget_ms=math.ceil(cpu_ms) + threshold, commit_threshold_ms=threshold, exceedances=exceedances,
+                        commit_samples=len(rows), per_commit_upper_bound=bound, commits_per_trial=commits,
+                        trial_stop_upper_bound=1 - (1 - bound) ** commits, cpu_ms=cpu_ms, confidence=confidence)
+    per_commit = 1 - (1 - max_trial_stop_probability) ** (1 / commits)
+    return dict(budget_ms=None, commit_samples=len(rows), commits_per_trial=commits, confidence=confidence,
+                required_zero_failure_samples=math.ceil(math.log(1 - confidence) / math.log(1 - per_commit)))
+
+
+def opening_plan(envelope):
+    """Largest opening window whose last PLACE still has a forecast round trip, plus the forecast drain end."""
+    place = envelope['latest_place_cycle_with_visible_round_trip']
+    if place is None:
+        return dict(max_opening_cycles=0, forecast_drain_end_cycle=None)
+    trip = envelope['rows'][place]['round_trip_confirmation']
+    return dict(max_opening_cycles=place + 1, forecast_drain_end_cycle=trip['observed_cycle'],
+                forecast_cycles_total=trip['observed_cycle'] + 1)
 
 
 def trial_risk_config(original, *, pending_new_ms, cancel_pending_ms):

@@ -172,13 +172,15 @@ def _state(store, audit, accounting, fills, risk_session, generator, guard):
 
 def record_session_genesis(
     journal, *, session_id, genesis_id, order_store, audit_trail, accounting_state,
-    processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard,
+    processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard, trial=None,
 ):
     """Record a new, initially empty OMS/audit/dedup session once.
 
     Preserve the returned immutable JournalRecord outside the journal as the
     caller's verified initial reference. A self-described DB alone is not an
     attestation. Initial Accounting, Risk latch/baselines and ID/time are explicit.
+    An optional declared trial contract (D1.4B-5) joins the fingerprinted
+    configuration; without it the payload is byte-identical to before.
     """
     _require(not journal.read_records(), "genesis requires an empty journal")
     _require(not order_store.orders_by_client_id and not order_store.client_id_by_exchange_id
@@ -189,6 +191,9 @@ def record_session_genesis(
     configuration = dict(risk_config=codec.config_payload(risk_session.risk_config),
                          fee_schedule=dict(maker_rate=str(fee_schedule.maker_rate), taker_rate=str(fee_schedule.taker_rate)),
                          decimal_context=codec.context_payload())
+    if trial is not None:
+        _require(type(trial) is dict, "trial contract must be a JSON object")
+        configuration["trial"] = trial
     return journal.append(session_id=session_id, record_id=genesis_id, event_type="SESSION_GENESIS",
         correlation_id=session_id, payload=dict(version=1, session_id=session_id,
             configuration=configuration, configuration_fingerprint=codec.digest(configuration),
@@ -208,7 +213,9 @@ def _genesis(records, reference, config):
     configuration = payload["configuration"]
     _require(configuration["risk_config"] == codec.config_payload(config), "verified RiskConfig differs from genesis")
     _require(codec.digest(configuration) == payload["configuration_fingerprint"], "configuration fingerprint mismatch")
-    _require(set(configuration) == {"risk_config", "fee_schedule", "decimal_context"}, "unknown restoration configuration")
+    _require(set(configuration) in ({"risk_config", "fee_schedule", "decimal_context"},
+             {"risk_config", "fee_schedule", "decimal_context", "trial"}), "unknown restoration configuration")
+    _require("trial" not in configuration or type(configuration["trial"]) is dict, "invalid trial contract")
     state = payload["initial_state"]
     _require(not state["orders"] and not state["exchange_index"] and not state["audit"]
              and state["processed_fill_ids"] == [], "unsupported nonempty initial OMS/audit/dedup")

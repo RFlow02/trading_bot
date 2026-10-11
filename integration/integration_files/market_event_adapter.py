@@ -12,6 +12,7 @@ from decimal import Decimal, localcontext
 from threading import get_ident
 
 from integration.integration_files.causal_clock import MarketEventProvenance, TimedMarketEvent
+from integration.integration_files.last_trade import LastTradeTracker
 from integration.integration_files.shadow_consumer import drain_frames
 from market_data.market_files.mexc_causal_driver import CausalFrame, MexcCausalDriver
 from market_data.market_files.mexc_d1_decoder import exact_float
@@ -58,7 +59,8 @@ class MarketEventAdapter:
     """
 
     def __init__(self, source: MexcCausalDriver, *, execution_constraints: ExecutionConstraints,
-                 start_frontier_ms: int, session_start: ReceiveClock, max_pending_events: int):
+                 start_frontier_ms: int, session_start: ReceiveClock, max_pending_events: int,
+                 last_trades: LastTradeTracker | None = None):
         if type(source) is not MexcCausalDriver or type(execution_constraints) is not ExecutionConstraints:
             raise MarketEventAdapterError("native causal driver and execution constraints are required")
         if type(start_frontier_ms) is not int or start_frontier_ms < 0 or type(session_start) is not ReceiveClock:
@@ -68,6 +70,9 @@ class MarketEventAdapter:
         self.source, self.constraints = source, execution_constraints
         self.start_frontier_ms, self.session_start = start_frontier_ms, session_start
         self.max_pending_events = max_pending_events
+        if last_trades is not None and type(last_trades) is not LastTradeTracker:
+            raise MarketEventAdapterError("native LastTradeTracker required")
+        self.last_trades = last_trades
         self.pending, self.outstanding = [], None
         self.next_sequence = None
         self.failure = None
@@ -174,6 +179,12 @@ class MarketEventAdapter:
                         provenance("depth.top", "DEPTH_PUBLICATION_TIME", f"{bid!r}/{ask!r}", None)))
         elif envelope.book_ticker is not None:
             not_converted = "BOOK_TICKER_NOT_A_PAPER_SOURCE"
+        if self.last_trades is not None:
+            # Same accepted trades, original decimal price and availability; pre-session included.
+            for index in frame.accepted_trade_indices:
+                trade = envelope.trades[index]
+                self.last_trades.observe(trade_id=trade.trade_id, price=trade.price.value,
+                    exchange_timestamp_ms=trade.exchange_timestamp_ms, available=frame.available_at)
         events, pre_session = [], 0
         for event, origin in candidates:
             if event.exchange_timestamp_ms <= self.start_frontier_ms:
