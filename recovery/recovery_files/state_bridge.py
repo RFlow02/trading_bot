@@ -17,7 +17,7 @@ from oms.oms_files.execution_response_handler import apply_execution_response
 from oms.oms_files.order_store import OrderStore
 from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard
 from recovery.recovery_files.durable_journal import (
-    DurableJournal, JournalCompatibilityError, JournalRecord, _canonical_payload, _validate_text,
+    DurableJournal, JournalCompatibilityError, JournalRecord, VerifiedMemo, _canonical_payload, _validate_text, record_key,
 )
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.feedback_batch_journal import _response
@@ -114,6 +114,14 @@ def feedback_time(start, feedback):
     return start["feedback_processed_at_ms"] if start["version"] == 1 else feedback["feedback_processed_at_ms"]
 
 
+# Pure functions of one exact record: its canonical prefix row, decoded Risk
+# decision and checkpoint state digest. Storage is still re-read and every byte
+# of the prefix is still hashed; a changed record is a different key.
+_RECORD_CANONICAL = VerifiedMemo(64 * 1024 * 1024)
+_RECORD_DECISIONS = VerifiedMemo(32 * 1024 * 1024)
+_RECORD_DIGESTS = VerifiedMemo(32 * 1024 * 1024)
+
+
 class _PrefixDigest:
     """Stream the exact v1 canonical root; each checked row is hashed once."""
 
@@ -124,9 +132,10 @@ class _PrefixDigest:
     def add(self, item):
         if self._count:
             self._hash.update(b',')
-        self._hash.update(_canonical_payload(dict(sequence=item.sequence, session_id=item.session_id,
-            record_id=item.record_id, event_type=item.event_type, correlation_id=item.correlation_id,
-            payload_json=item.payload_json, schema_version=item.schema_version)).encode("utf-8"))
+        self._hash.update(_RECORD_CANONICAL.get(record_key(item), lambda: _canonical_payload(dict(
+            sequence=item.sequence, session_id=item.session_id, record_id=item.record_id, event_type=item.event_type,
+            correlation_id=item.correlation_id, payload_json=item.payload_json,
+            schema_version=item.schema_version)).encode("utf-8"), 2 * len(item.payload_json)))
         self._count += 1
 
     def digest(self):
@@ -257,7 +266,8 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             _require(payload["risk"] is not None, "restoration requires explicit Risk-enabled history")
             decision = payload["risk"]["decision"]
             _require(decision["evaluated_at_ms"] == start["decision_processed_at_ms"], "Risk evaluation time mismatch")
-            next_latch = codec.risk_decision(decision).next_latch
+            next_latch = _RECORD_DECISIONS.get(record_key(record), lambda: codec.risk_decision(decision),
+                                               len(record.payload_json)).next_latch
             phases = tuple(LatchPhase)
             _require(phases.index(next_latch.phase) >= phases.index(previous_latch.phase)
                      and next_latch.last_evaluated_at_ms == start["decision_processed_at_ms"], "incompatible RiskLatch progression")
@@ -293,7 +303,8 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                      "checkpoint identity or coverage mismatch")
             _require(payload["configuration_fingerprint"] == genesis["configuration_fingerprint"]
                      and payload["covered_prefix_sha256"] == prefix.digest()
-                     and payload["state_sha256"] == codec.digest(payload["state"]), "checkpoint digest/configuration mismatch")
+                     and payload["state_sha256"] == _RECORD_DIGESTS.get(record_key(record),
+                         lambda: codec.digest(payload["state"]), len(record.payload_json)), "checkpoint digest/configuration mismatch")
             if version == 2:
                 state = payload["state"]
                 _require(type(state) is dict and set(state) == {"audit", "owners_sha256"}, "invalid compact state schema")

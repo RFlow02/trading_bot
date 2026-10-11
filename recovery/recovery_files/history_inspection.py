@@ -3,6 +3,7 @@
 from contextlib import closing
 from dataclasses import dataclass
 from enum import Enum
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -13,7 +14,7 @@ from paper_execution.paper_files.event_queue import EVENT_PRIORITY
 from paper_execution.paper_files.paper_models import PaperEventType
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import (
-    DurableJournal, JournalCompatibilityError, JournalRecord, JournalStorageError, _canonical_payload,
+    DurableJournal, JournalCompatibilityError, JournalRecord, JournalStorageError, VerifiedMemo, _canonical_payload, _is_canonical_text,
 )
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.state_bridge import (
@@ -91,8 +92,9 @@ class HistoricalCandidate:
         if "last_confirmed_final_time_ms" in payload:
             _require(type(payload["last_confirmed_final_time_ms"]) is int
                      and payload["last_confirmed_final_time_ms"] >= 0, "invalid confirmed exchange cutoff")
-        _require(_canonical_payload(payload) == self.snapshot_json
-                 and codec.digest(payload) == self.snapshot_sha256,
+        # codec.digest is sha256 of the canonical text, which must equal snapshot_json.
+        _require(_is_canonical_text(self.snapshot_json)
+                 and hashlib.sha256(self.snapshot_json.encode("utf-8")).hexdigest() == self.snapshot_sha256,
                  "historical snapshot is not canonical or its digest differs")
 
     def read_snapshot(self) -> dict:
@@ -143,6 +145,16 @@ def _prepared(payload, symbol):
                  and item.order.updated_at_ms == payload["decision_processed_at_ms"]
                  for item, encoded in zip(commands, payload["commands"])), "invalid prepared DTO or timestamp")
     return commands
+
+
+# Decoded evidence of one exact stored payload. History payloads come from
+# json.loads of verified canonical rows, so this C-level encoding is injective
+# and equals the stored text; the decoded DTOs are frozen.
+_EVIDENCE = VerifiedMemo(64 * 1024 * 1024)
+
+
+def _json_key(payload):
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 _FEEDBACK_KEYS = frozenset({"version", "session_id", "feedback_batch_id", "observing_cycle_id",
@@ -227,8 +239,9 @@ def inspect_recovery_history(
         # Validate all execution evidence, also payloads not yet sealed by a CP.
         previous_final_time = None
         for _, prepared, feedback in history:
-            _prepared(prepared, symbol)
-            _feedback(feedback)
+            prepared_text, feedback_text = _json_key(prepared), _json_key(feedback)
+            _EVIDENCE.get(("PREPARED", symbol, prepared_text), lambda: _prepared(prepared, symbol), len(prepared_text))
+            _EVIDENCE.get(("FEEDBACK", feedback_text), lambda: _feedback(feedback), len(feedback_text))
             _require(previous_final_time is None or feedback["final_time_ms"] >= previous_final_time,
                      "observed Paper feedback clock regressed")
             previous_final_time = feedback["final_time_ms"]
@@ -263,8 +276,9 @@ def inspect_recovery_history(
             fill_responses=[_response(response) for response in candidate.fill_responses],
             risk_config=codec.config_payload(candidate.risk_session.risk_config),
             last_confirmed_final_time_ms=history[len(checkpoints) - 1][2]["final_time_ms"])
+        snapshot_json = _canonical_payload(snapshot)  # codec.digest(snapshot) hashes this same text
         historical = HistoricalCandidate(record.session_id, record.record_id, payload["covered_sequence"],
-                                         _canonical_payload(snapshot), codec.digest(snapshot))
+                                         snapshot_json, hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest())
         return RecoveryInspection(historical, record.record_id, payload["covered_sequence"], tail, status, evidence)
     except (sqlite3.Error, OSError) as error:
         raise JournalStorageError("cannot inspect the journal") from error

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import threading
 
 
 SCHEMA_VERSION = 1
@@ -71,13 +72,22 @@ def _validate_json(value: object) -> None:
             if type(key) is not str:
                 raise JournalValidationError("payload keys must be strings")
             key.encode("utf-8")
-            _validate_json(item)
+            _validate_item(item)
     elif type(value) is list:
         for item in value:
-            _validate_json(item)
-    elif type(value) is str:
-        value.encode("utf-8")
-    elif value is not None and type(value) not in (bool, int, float):
+            _validate_item(item)
+    else:
+        _validate_item(value)
+
+
+def _validate_item(item: object) -> None:
+    # Same rules as _validate_json; scalars are checked inline, only containers recurse.
+    kind = type(item)
+    if kind is str:
+        item.encode("utf-8")
+    elif kind is dict or kind is list:
+        _validate_json(item)
+    elif item is not None and kind is not bool and kind is not int and kind is not float:
         raise JournalValidationError("payload must contain only JSON values")
 
 
@@ -90,6 +100,84 @@ def _canonical_payload(payload: object) -> str:
                           ensure_ascii=True, allow_nan=False)
     except (ValueError, TypeError, RecursionError, UnicodeError) as error:
         raise JournalValidationError("payload cannot be serialized deterministically") from error
+
+
+def _is_canonical_text(text: str) -> bool:
+    """Same verdict as _canonical_payload(json.loads(text)) == text, without the Python walk.
+
+    json.loads yields only string keys and JSON value types, so the recursive type
+    check cannot fail on its output. What remains is a top-level object, finite
+    floats (allow_nan=False) and UTF-8 encodable text: canonical output is ASCII,
+    so an unpaired surrogate can only appear behind a "\\ud" escape.
+    """
+    payload = json.loads(text)  # parse errors propagate exactly as in the original formula
+    try:
+        if type(payload) is not dict:
+            raise JournalValidationError("payload must be a JSON object")
+        if "\\ud" in text:
+            json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=True, allow_nan=False) == text
+    except (ValueError, TypeError, RecursionError, UnicodeError) as error:
+        raise JournalValidationError("payload cannot be serialized deterministically") from error
+
+
+class VerifiedMemo:
+    """Bounded memo of deterministic verification results keyed by exact content.
+
+    Never a source of state: callers re-read storage every time. Each memoized
+    function depends only on its key, so a hit returns what recomputation would;
+    any changed byte or type is a different key. Failures are never stored.
+    Eviction is FIFO within a byte budget and only costs a recomputation.
+    """
+
+    __slots__ = ("_values", "_weights", "_used", "_budget", "_lock")
+
+    def __init__(self, budget_bytes: int) -> None:
+        self._values, self._weights, self._used = {}, {}, 0
+        self._budget, self._lock = budget_bytes, threading.Lock()
+
+    def get(self, key, compute, weight: int):
+        try:
+            return self._values[key]
+        except KeyError:
+            pass
+        value = compute()
+        if weight <= self._budget:
+            with self._lock:
+                if key not in self._values:
+                    while self._used + weight > self._budget:
+                        oldest = next(iter(self._values))
+                        del self._values[oldest]
+                        self._used -= self._weights.pop(oldest)
+                    self._values[key], self._weights[key] = value, weight
+                    self._used += weight
+        return value
+
+
+def exact_key(values: tuple) -> tuple:
+    """Content key that also distinguishes types (1, 1.0 and True compare equal)."""
+    return tuple(type(value) for value in values) + values
+
+
+def record_key(record: "JournalRecord") -> tuple:
+    return exact_key((record.sequence, record.session_id, record.record_id, record.event_type,
+                      record.correlation_id, record.payload_json, record.schema_version))
+
+
+_ROW_VERDICTS = VerifiedMemo(64 * 1024 * 1024)
+
+
+def _validate_row(record: "JournalRecord") -> None:
+    """Context-free checks of one stored row; sequence order is checked by the caller."""
+    if type(record.schema_version) is not int or record.schema_version != SCHEMA_VERSION:
+        raise JournalValidationError("invalid record schema version")
+    for name in ("session_id", "record_id", "event_type", "correlation_id"):
+        _validate_text(getattr(record, name), name)
+    if type(record.payload_json) is not str:
+        raise JournalValidationError("stored payload must be text")
+    if not _is_canonical_text(record.payload_json):
+        raise JournalValidationError("stored payload is not canonical")
 
 
 class DurableJournal:
@@ -173,14 +261,9 @@ class DurableJournal:
             try:
                 if type(record.sequence) is not int or record.sequence <= previous:
                     raise JournalValidationError("invalid persistent sequence")
-                if type(record.schema_version) is not int or record.schema_version != SCHEMA_VERSION:
-                    raise JournalValidationError("invalid record schema version")
-                for name in ("session_id", "record_id", "event_type", "correlation_id"):
-                    _validate_text(getattr(record, name), name)
-                if type(record.payload_json) is not str:
-                    raise JournalValidationError("stored payload must be text")
-                if _canonical_payload(json.loads(record.payload_json)) != record.payload_json:
-                    raise JournalValidationError("stored payload is not canonical")
+                # Every row is re-read; only the verdict for byte- and type-identical content is reused.
+                _ROW_VERDICTS.get(exact_key(row), lambda: _validate_row(record),
+                                  sum(len(value) for value in row if type(value) in (str, bytes)))
             except (JournalValidationError, ValueError, TypeError, RecursionError, UnicodeError) as error:
                 raise JournalIntegrityError("invalid persisted journal record") from error
             records.append(record)

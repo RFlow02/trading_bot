@@ -45,6 +45,9 @@ class CausalFrame:
     book_nonce: int | None
     book_state: str
     prefix_sha256: str
+    # Authoritative top (bid, ask, bid_qty, ask_qty) at exactly this frame's nonce,
+    # copied before available_at was sampled; None when the book moved on or is not ACTIVE.
+    top: tuple[float, float, float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -404,7 +407,7 @@ class MexcCausalDriver(FrameTapMexc):
             transport_open = getattr(self._capture_connection, "closed", None) is False
             event = CausalFrame(receipt, entry["envelope"], entry["decoded_at"], entry["applied_at"],
                                 self._sample(), entry["disposition"], entry["accepted"], entry["nonce"],
-                                entry["state"], digest)
+                                entry["state"], digest, health_top)
             self._pending.popleft()
             self._output.append(event)
             if health_top is not None:

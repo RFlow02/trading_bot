@@ -284,16 +284,45 @@ class CycleClock:
 
 
 @dataclass(frozen=True)
+class MarketEventProvenance:
+    """Where a Paper market event came from; evidence only, never an ordering authority.
+
+    time_semantics names what exchange_timestamp_ms is: TRADE_TIME (the public
+    trade time) or DEPTH_PUBLICATION_TIME (the diff-depth wrapper sendTime, the
+    only exchange time of an aggregated depth/top publication).
+    """
+
+    source_id: str
+    transport_generation: int
+    receipt_sequence: int
+    raw_sha256: str
+    prefix_sha256: str
+    item: str
+    time_semantics: str
+    original_price: str
+    original_quantity: str | None
+
+    def __post_init__(self):
+        if self.time_semantics not in ("TRADE_TIME", "DEPTH_PUBLICATION_TIME"):
+            raise ValueError("explicit exchange time semantics are required")
+        _integer(self.transport_generation, "transport generation")
+        _integer(self.receipt_sequence, "receipt sequence")
+
+
+@dataclass(frozen=True)
 class TimedMarketEvent:
     """A Paper market event with its original receive and effective availability observations."""
 
     event: object
     received: ReceiveClock
     available: ReceiveClock
+    provenance: MarketEventProvenance | None = None
 
     def __post_init__(self):
         if type(self.received) is not ReceiveClock or type(self.available) is not ReceiveClock:
             raise ValueError("original receive and availability observations are required")
+        if self.provenance is not None and type(self.provenance) is not MarketEventProvenance:
+            raise ValueError("market event provenance must be MarketEventProvenance")
         if not hasattr(self.event, "exchange_timestamp_ms") or not hasattr(self.event, "symbol"):
             raise ValueError("a Paper market event is required")
 

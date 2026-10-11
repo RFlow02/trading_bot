@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import sqlite3
 from time import perf_counter_ns
+import tracemalloc
 from unittest.mock import patch
 
 from integration.integration_files import paper_closed_loop as closed, paper_decision_cycle as decision, paper_feedback_cycle as feedback, risk_gate
@@ -168,7 +169,8 @@ def loaded_inputs(timed,cancel_deadline_ms=None):
     return values
 
 
-def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,instrumented=True,churn_timed=False,trace_all=False):
+def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,instrumented=True,churn_timed=False,trace_all=False,
+        memory=False):
     if kind not in PROFILES: raise ValueError('unknown deterministic workload')
     directory=Path(directory)
     directory.mkdir(parents=True,exist_ok=False)
@@ -183,7 +185,10 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
     measured=[]
     all_cycles=[]
     result=dict(profile=kind,synthetic_clock_feed=True,instrumented=instrumented,private_or_public_IO=False,
-                requested_max_checkpoint=max_checkpoint,samples=measured)
+                requested_max_checkpoint=max_checkpoint,samples=measured,memory_traced=memory)
+    if memory:
+        # Separate run: tracemalloc slows Python allocation, so its timings are never reported.
+        tracemalloc.start()
     try:
         with ExitStack() as stack:
             if instrumented: measured_connections(stack,trace)
@@ -271,6 +276,8 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                         for endpoint in ('route_ready','route_end','feedback','completion'):
                             if endpoint in trace.points:
                                 durations['D_to_'+endpoint]=(trace.points[endpoint]-trace.points['D'])/1e6
+                        if memory:
+                            sample['traced_peak_bytes']=tracemalloc.get_traced_memory()[1]
                         sample.update(durations_ms=durations,counts=dict(counts),audit_entries=len(session.audit.entries()),
                             orders_retained=len(session.paper.orders_snapshot()),fills_retained=len(session.fills),
                             journal_records_after=1+4*session.completed_cycles,
@@ -298,6 +305,18 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                 quarantine=(Path(state.journal_path).parent/'quarantine.json').exists())
             private_session(owner)._close()
         if feed: feed.close()
+        if memory:
+            result['traced_peak_bytes']=tracemalloc.get_traced_memory()[1]
+            tracemalloc.stop()
+        if result.get('journal_path') or private_session(owner):
+            # Logical equivalence witnesses: only the random session UUID is normalized.
+            path=Path(result.get('journal_path') or owner.session_snapshot.journal_path)
+            session_id=path.parent.name.removeprefix('session-')
+            rows=[(r.sequence,r.record_id,r.event_type,r.correlation_id,r.payload_json) for r in records(path)]
+            result['normalized_journal_sha256']=hashlib.sha256(json.dumps(rows).replace(session_id,'SESSION').encode()).hexdigest()
+            marker=path.parent/'quarantine.json'
+            if marker.exists():
+                result['normalized_quarantine_sha256']=hashlib.sha256(marker.read_text().replace(session_id,'SESSION').encode()).hexdigest()
         def scalar(value):
             if hasattr(value,'name'): return value.name
             return str(value)
@@ -340,7 +359,7 @@ def confirmation_horizon(*,rtt_ms,quantization_ms,server_event_skew_ms,drift_ppm
         observable=observable,unobserved_within_cycles=sorted(set(effects)-set(observable)))
 
 
-def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7,trace_all=False):
+def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7,trace_all=False,profiles=PROFILES,memory=False):
     if type(repeats) is not int or not 1<=repeats<=12: raise ValueError('repeats must be 1..12')
     if max_checkpoint not in LEVELS: raise ValueError('checkpoint limit must be an explicit comparison level')
     if type(reconciliation_repeats) is not int or not 1<=reconciliation_repeats<=20: raise ValueError('reconciliation repeats must be 1..20')
@@ -351,15 +370,15 @@ def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7,tra
     runs=[]
     started=perf_counter_ns()
     for repeat in range(repeats):
-        order=PROFILES[repeat%len(PROFILES):]+PROFILES[:repeat%len(PROFILES)]
+        order=profiles[repeat%len(profiles):]+profiles[:repeat%len(profiles)]
         for kind in order:
             result=trajectory(output/f'{repeat+1:02d}_{kind}',kind,max_checkpoint=max_checkpoint,
-                reconciliation_repeats=reconciliation_repeats,trace_all=trace_all)
+                reconciliation_repeats=reconciliation_repeats,trace_all=trace_all,memory=memory)
             runs.append(dict(repeat=repeat+1,profile=kind,result=result))
             print(json.dumps(dict(repeat=repeat+1,profile=kind,completed_cycles=result.get('completed_cycles'),
                 error=result.get('error'),counts=result.get('counts'))),flush=True)
     groups=[]
-    for kind in PROFILES:
+    for kind in profiles:
         for level in (range(max_checkpoint+1) if trace_all else LEVELS):
             if level>max_checkpoint: continue
             samples=[sample for run in runs if run['profile']==kind for sample in run['result']['samples'] if sample['checkpoints_before']==level]
@@ -374,6 +393,7 @@ def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7,tra
                 samples=samples))
     summary=dict(decision='UNQUALIFIED',no_live_execution=True,synthetic_only=True,repeats=repeats,
         max_checkpoint=max_checkpoint,reconciliation_repeats=reconciliation_repeats,trace_all=trace_all,
+        profiles=list(profiles),memory_traced=memory,
         synthetic_cancel_deadline_ms=SYNTHETIC_CANCEL_DEADLINE_MS,
         elapsed_seconds=(perf_counter_ns()-started)/1e9,groups=groups,
         runs=[{k:v for k,v in r.items() if k!='result'}|{'result_path':str(output/f"{r['repeat']:02d}_{r['profile']}"/'result.json'),
@@ -392,6 +412,8 @@ if __name__=='__main__':
     parser.add_argument('--max-checkpoint',type=int,choices=LEVELS,default=100)
     parser.add_argument('--reconciliation-repeats',type=int,default=7)
     parser.add_argument('--trace-all',action='store_true',help='measure every cycle up to max-checkpoint (candidate horizon)')
+    parser.add_argument('--profiles',nargs='+',choices=PROFILES,default=list(PROFILES))
+    parser.add_argument('--memory',action='store_true',help='separate tracemalloc run; its timings are not comparable')
     args=parser.parse_args()
     benchmark(args.output,repeats=args.repeats,max_checkpoint=args.max_checkpoint,reconciliation_repeats=args.reconciliation_repeats,
-        trace_all=args.trace_all)
+        trace_all=args.trace_all,profiles=tuple(args.profiles),memory=args.memory)
