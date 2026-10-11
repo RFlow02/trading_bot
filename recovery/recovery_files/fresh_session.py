@@ -12,6 +12,7 @@ from integration.integration_files.causal_clock import CycleClock, TimedMarketEv
 from integration.integration_files.paper_closed_loop import PaperClosedLoopStepResult, run_paper_closed_loop_step
 from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
 from integration.integration_files.risk_inputs_builder import build_risk_inputs, require_timed_health_config
+from integration.integration_files.risk_gate import RiskOmsCycleResult
 from integration.integration_files.risk_market_inputs import build_market_inputs
 from integration.integration_files.risk_session_state import RiskSessionState, start_risk_session, validate_risk_mode
 from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
@@ -37,7 +38,7 @@ from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineage
 from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
 from recovery.recovery_files import state_codec as codec
 from risk.risk_files.risk_engine import evaluate_risk
-from risk.risk_files.risk_models import HealthState, LatchPhase, RiskAction, RiskDecision, SignalStatus, UnavailablePolicy
+from risk.risk_files.risk_models import HealthInputs, HealthState, LatchPhase, RiskAction, RiskDecision, SignalStatus, UnavailablePolicy
 from recovery.recovery_files.health_evidence import TimedHealthPolicy, clock_health, stream_health, signal, compose_health
 from market_data.market_files.mexc_causal_driver import MexcCausalDriver
 
@@ -370,12 +371,12 @@ class _FreshPaperSession:
         decision.__post_init__()
         if (decision.monotonic_after_ns + (profile.feedback_budget_ms + profile.expiry_margin_ms) * NS_PER_MS
                 > qualification.expires_monotonic_ns):
-            return self._skipped("QUALIFICATION_EXPIRING", market_events)
+            return self._clock_skip_or_stop("QUALIFICATION_EXPIRING", market, risk_control, decision, market_events)
         previous = self.paper.current_time_ms
         lower, _ = qualification.exchange_interval(decision.monotonic_before_ns)
         target = min(lower - profile.publication_delay_ms, previous + profile.max_step_ms)
         if target <= previous:
-            return self._skipped("NO_ADVANCE", market_events)
+            return self._clock_skip_or_stop("NO_ADVANCE", market, risk_control, decision, market_events)
         clock = CycleClock(qualification=qualification, decision=decision, previous_frontier_ms=previous,
             target_frontier_ms=target, publication_delay_ms=profile.publication_delay_ms,
             completeness_ref=profile.completeness_ref, routing_budget_ms=profile.routing_budget_ms,
@@ -428,6 +429,39 @@ class _FreshPaperSession:
             loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock, health_inputs=health),
             clock=clock)
         return TimedCycleResult(step, tuple(deferred))
+
+    def _clock_skip_or_stop(self, reason, market, control, decision, market_events):
+        """A Clock skip cannot ignore manual control or authorize execution.
+
+        Exchange qualification may expire while the original local observation
+        remains coherent. Only that local domain can stamp this pure denial;
+        missing/incoherent time propagates to terminal Recovery quarantine.
+        """
+        if not control.manual_kill_switch:
+            return self._skipped(reason, market_events)
+        qualification = self.timed_profile.qualification
+        _require(not clock_anomalies(qualification.anchor, decision,
+                 tolerance_ns=qualification.wall_monotonic_tolerance_ns), "manual stop Clock observation is incoherent")
+        at = qualification.local_ms(decision)
+        _require(all(value is None or at >= value for value in
+                     (self.risk.latch.last_evaluated_at_ms, self.guard.last_local_ms)),
+                 "manual stop local Clock regressed")
+        _require(market.local_timestamp_ms <= at, "manual stop snapshot is after the local observation")
+        unavailable = signal(HealthState.UNAVAILABLE, "CLOCK_SKIP_" + reason)
+        inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=at,
+            market_state=replace(market, local_timestamp_ms=at), accounting_state=self.accounting,
+            active_orders=tuple(self.store.active_orders(self.accounting.symbol)), reject_timestamps_ms=(),
+            audit_entries=tuple(self.audit.entries()), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
+            latch=self.risk.latch, control=control, baseline_realized_pnl=self.risk.baseline_realized_pnl,
+            baseline_equity_quote=self.risk.baseline_equity_quote,
+            health_inputs=HealthInputs(unavailable, unavailable, unavailable))
+        denied = evaluate_risk(inputs, self.risk.risk_config)
+        _require(denied.action is RiskAction.HARD_STOP and "MANUAL_KILL_SWITCH" in denied.next_latch.trigger_codes,
+                 "manual stop did not preserve native HARD_STOP")
+        self.risk = replace(self.risk, latch=denied.next_latch)
+        error = FreshSessionError("manual stop during Clock skip: " + reason)
+        error.risk_inputs, error.risk_decision = inputs, denied
+        raise error
 
     def _can_skip_health_veto(self, health, denied):
         """Only the exclusive owner can attest an effect-free, NORMAL skip.
@@ -498,8 +532,21 @@ class _FreshPaperSession:
             feedback_record_id=feedback_id, decision_processed_at_ms=decision_ms, **start)
         self.require_operational()
         self.stage = "EXECUTION"
-        before_route = make_journal_before_route(self.journal, session_id=self.session_id,
+        journal_before_route = make_journal_before_route(self.journal, session_id=self.session_id,
             batch_id=intent_id, decision_id=cycle_id, decision_processed_at_ms=decision_ms)
+        observed_decision = None
+        def before_route(prepared_commands, risk_result):
+            nonlocal observed_decision
+            # Retain only the original decision bound to this owned batch. Its
+            # latch must survive even an ambiguous PREPARED COMMIT or feedback fault.
+            if (type(risk_result) is RiskOmsCycleResult and risk_result.decision_id == cycle_id
+                    and prepared_commands is risk_result.oms_result.prepared_commands
+                    and type(risk_result.risk_decision) is RiskDecision
+                    and risk_result.risk_decision.symbol == self.accounting.symbol
+                    and risk_result.risk_decision.evaluated_at_ms == decision_ms):
+                risk_result.risk_decision.__post_init__()
+                observed_decision = risk_result.risk_decision
+            return journal_before_route(prepared_commands, risk_result)
         before_feedback = make_journal_before_apply_feedback(self.journal, session_id=self.session_id,
             feedback_batch_id=feedback_id, observing_cycle_id=cycle_id, **feedback_binding)
         for event in market_events:
@@ -508,22 +555,31 @@ class _FreshPaperSession:
                            else (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
             self.paper.event_queue.schedule(event.exchange_timestamp_ms, kind, None, now, **{field:event})
         fixed = self.fixed if clock is None else dict(self.fixed, latency_config=clock.effective_latency)
-        result = run_paper_closed_loop_step(market_state=market, risk_control=risk_control,
-            paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_ms, **loop,
-            before_route=before_route, before_apply_feedback=before_feedback, **self.owners(), **fixed)
-        # All three frozen result snapshots are carried BEFORE the checkpoint.
-        self.accounting, self.fills, self.risk = (result.feedback_result.accounting_state,
-            result.feedback_result.processed_fill_ids, result.next_risk_session)
-        self.stage = "CHECKPOINT"
-        self.lease.require_owned()
-        self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
-            verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
-            completed_step=result, payload_version=2, **self.owners())
-        if clock is not None:
-            clock.check_completion()  # after durable carry/checkpoint, before publication
-        self.completed_cycles += 1
-        self.stage = "IDLE"
-        return result
+        try:
+            result = run_paper_closed_loop_step(market_state=market, risk_control=risk_control,
+                paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_ms, **loop,
+                before_route=before_route, before_apply_feedback=before_feedback, **self.owners(), **fixed)
+            # All three frozen result snapshots are carried BEFORE the checkpoint.
+            self.accounting, self.fills, self.risk = (result.feedback_result.accounting_state,
+                result.feedback_result.processed_fill_ids, result.next_risk_session)
+            self.stage = "CHECKPOINT"
+            self.lease.require_owned()
+            self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
+                verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
+                completed_step=result, payload_version=2, **self.owners())
+            if clock is not None:
+                clock.check_completion()  # after durable carry/checkpoint, before publication
+            self.completed_cycles += 1
+            self.stage = "IDLE"
+            return result
+        except BaseException as error:
+            decision = observed_decision or getattr(error, "risk_decision", None)
+            if type(decision) is RiskDecision:
+                decision.__post_init__()
+                if decision.action is RiskAction.HARD_STOP:
+                    self.risk = replace(self.risk, latch=decision.next_latch)
+                error.risk_decision = decision
+            raise
 
     def snapshot(self):
         state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
@@ -557,7 +613,7 @@ class _FreshPaperSession:
         finally:
             self._close()
 
-    def quarantine(self, reason, *, risk_decision: RiskDecision | None = None):
+    def quarantine(self, reason, *, risk_decision: RiskDecision | None = None, manual_stop_requested=False):
         """Best effort explicit outcome; a missing/partial marker also denies a new start.
 
         Preserve the original failure identity. Never delete evidence or invent
@@ -574,6 +630,15 @@ class _FreshPaperSession:
                 if type(risk_decision) is RiskDecision:
                     risk_decision.__post_init__()
                     marker["risk_decision"] = _risk(risk_decision)
+                if manual_stop_requested:
+                    marker["manual_stop_requested"] = True
+                try:
+                    # Diagnostic observation only: includes retained/undelivered
+                    # responses and owner balances, never restore or clean authority.
+                    marker["session_snapshot"] = json.loads(json.dumps(asdict(self.snapshot()), allow_nan=False))
+                    marker["paper_events_pending"] = self.paper.event_queue.peek_next() is not None
+                except Exception as error:
+                    marker["snapshot_unavailable"] = type(error).__name__
                 _save_new(self.directory / "quarantine.json", marker)
         except BaseException:
             pass  # An unfinished session directory remains default-deny.

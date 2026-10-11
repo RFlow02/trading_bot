@@ -113,14 +113,16 @@ class RecoveryCoordinator:
             if result.next_risk_session.latch.phase is not LatchPhase.NORMAL:
                 self.__gate.transition_to(RecoveryState.HALTED)
                 self.__session.quarantine("HARD_STOP",
-                    risk_decision=result.decision_result.risk_result.risk_decision)
+                    risk_decision=result.decision_result.risk_result.risk_decision,
+                    manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             return result
         except BaseException as error:
             if self.state is not RecoveryState.HALTED:
                 self.__gate.transition_to(RecoveryState.HALTED)
             if self.__session is not None:
                 self.__session.quarantine("CYCLE_FAILED",
-                    risk_decision=getattr(error, "risk_decision", None))
+                    risk_decision=getattr(error, "risk_decision", None),
+                    manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             raise
 
     def run_timed_cycle(self, *, market_state: MarketState, risk_control: ControlInputs,
@@ -140,14 +142,16 @@ class RecoveryCoordinator:
             if type(result) is TimedCycleResult and result.step.next_risk_session.latch.phase is not LatchPhase.NORMAL:
                 self.__gate.transition_to(RecoveryState.HALTED)
                 self.__session.quarantine("HARD_STOP",
-                    risk_decision=result.step.decision_result.risk_result.risk_decision)
+                    risk_decision=result.step.decision_result.risk_result.risk_decision,
+                    manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             return result
         except BaseException as error:
             if self.state is not RecoveryState.HALTED:
                 self.__gate.transition_to(RecoveryState.HALTED)
             if self.__session is not None:
                 self.__session.quarantine("CYCLE_FAILED",
-                    risk_decision=getattr(error, "risk_decision", None))
+                    risk_decision=getattr(error, "risk_decision", None),
+                    manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             raise
 
     def halt(self) -> None:
