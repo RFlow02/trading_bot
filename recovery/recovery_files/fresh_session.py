@@ -5,6 +5,8 @@ from dataclasses import asdict, dataclass, replace
 import json
 import os
 import sqlite3
+from time import perf_counter_ns
+from threading import get_ident
 from uuid import uuid4
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
@@ -83,6 +85,20 @@ class TimedCycleSkipped:
     """
     reason: str
     deferred_events: tuple
+
+
+@dataclass(frozen=True)
+class ShadowObservation:
+    """Diagnostics only: no execution authorization, checkpoint or frontier."""
+    status: str
+    decision: ReceiveClock
+    reconciled_at: ReceiveClock
+    health: HealthInputs | None
+    risk_decision: RiskDecision | None
+    market_json: str
+    reconciliation_ns: int
+    health_ns: int
+    elapsed_ns: int
 
 
 NS_PER_MS = 1_000_000
@@ -348,8 +364,25 @@ class _FreshPaperSession:
             clock=None)
 
     def execute_timed(self, *, market_state, risk_control, market_events=()):
+        return self._timed_preflight(market_state=market_state, risk_control=risk_control,
+                                     market_events=market_events, shadow=False)
+
+    def observe_shadow(self, *, market_state, risk_control):
+        # Structural ban: even nonzero quote budgets cannot enter execution.
+        self.require_operational()
+        _require(type(self.market_data_source) is MexcCausalDriver and get_ident() == self.market_data_source._health_thread,
+                 "Shadow requires the native feed publisher thread")
+        _require(self.completed_cycles == 0 and self.accounting.base_quantity == 0
+                 and not self.store.active_orders(self.accounting.symbol)
+                 and self.paper.orders_snapshot() == () and self.paper.execution_responses_snapshot() == ()
+                 and self.paper.event_queue.peek_next() is None, "Shadow requires effect-free genesis owners")
+        return self._timed_preflight(market_state=market_state, risk_control=risk_control,
+                                     market_events=(), shadow=True)
+
+    def _timed_preflight(self, *, market_state, risk_control, market_events, shadow):
         """One Clock-owned cycle. The session samples D, derives the frontier target,
         classifies events and owns the CycleClock; the caller supplies no times."""
+        started = perf_counter_ns()
         self.stage = "PREFLIGHT"
         self.require_operational()
         profile = self.timed_profile
@@ -364,19 +397,33 @@ class _FreshPaperSession:
         qualification = profile.qualification
         # Complete the actual owned comparison first. Its observation is acquired
         # afterwards, before D; never stamp a previous MATCH with a new cycle time.
+        reconciliation_started = perf_counter_ns()
         reconciliation = self._reconciliation_health()
+        reconciliation_ns = perf_counter_ns() - reconciliation_started
         reconciled_at = profile.clock_sampler()
         decision = profile.clock_sampler()
         _require(type(decision) is ReceiveClock, "original Clock observation required")
         decision.__post_init__()
+        health_ns = 0
+        def observation(status, health=None, denied=None):
+            self.stage = "IDLE"
+            return ShadowObservation(status, decision, reconciled_at, health, denied,
+                json.dumps(asdict(market), allow_nan=False, sort_keys=True),
+                reconciliation_ns, health_ns, perf_counter_ns() - started)
+        if shadow:
+            _require(not clock_anomalies(qualification.anchor, decision,
+                tolerance_ns=qualification.wall_monotonic_tolerance_ns), "Shadow decision Clock is incoherent")
+            _require(market.local_timestamp_ms <= qualification.local_ms(decision), "Shadow snapshot is after D")
         if (decision.monotonic_after_ns + (profile.feedback_budget_ms + profile.expiry_margin_ms) * NS_PER_MS
                 > qualification.expires_monotonic_ns):
-            return self._clock_skip_or_stop("QUALIFICATION_EXPIRING", market, risk_control, decision, market_events)
+            skipped = self._clock_skip_or_stop("QUALIFICATION_EXPIRING", market, risk_control, decision, market_events)
+            return observation(skipped.reason) if shadow else skipped
         previous = self.paper.current_time_ms
         lower, _ = qualification.exchange_interval(decision.monotonic_before_ns)
         target = min(lower - profile.publication_delay_ms, previous + profile.max_step_ms)
         if target <= previous:
-            return self._clock_skip_or_stop("NO_ADVANCE", market, risk_control, decision, market_events)
+            skipped = self._clock_skip_or_stop("NO_ADVANCE", market, risk_control, decision, market_events)
+            return observation(skipped.reason) if shadow else skipped
         clock = CycleClock(qualification=qualification, decision=decision, previous_frontier_ms=previous,
             target_frontier_ms=target, publication_delay_ms=profile.publication_delay_ms,
             completeness_ref=profile.completeness_ref, routing_budget_ms=profile.routing_budget_ms,
@@ -400,12 +447,14 @@ class _FreshPaperSession:
                 deferred.append(item)
             else:
                 admitted.append(item.event)
+        health_started = perf_counter_ns()
         health = compose_health(
             stream_health(self.market_data_source, market, qualification, decision, self.health_policy),
             reconciliation, reconciled_at, clock_health(qualification, decision, self.health_policy),
             qualification, decision)
+        health_ns = perf_counter_ns() - health_started
         if any(value.state is not HealthState.OK for value in
-               (health.stream_health, health.reconciliation, health.exchange_clock_skew)):
+               (health.stream_health, health.reconciliation, health.exchange_clock_skew)) or (shadow and risk_control.manual_kill_switch):
             # Pure native Risk evaluation, only on a failed Health preflight.
             # No START, scheduling, OMS, IDs, routing or Paper advance follows.
             inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=decision_ms,
@@ -417,11 +466,15 @@ class _FreshPaperSession:
             denied = evaluate_risk(inputs, self.risk.risk_config)
             _require(denied.action >= RiskAction.VETO_NEW_ORDERS, "timed Health gate did not fail closed")
             if self._can_skip_health_veto(health, denied):
-                return self._skipped("HEALTH_VETO", market_events)
+                return observation("HEALTH_VETO", health, denied) if shadow else self._skipped("HEALTH_VETO", market_events)
             self.risk = replace(self.risk, latch=denied.next_latch)
             error = FreshSessionError("timed Health denied: " + ",".join(denied.reason_codes))
             error.risk_inputs, error.risk_decision = inputs, denied
             raise error
+        if shadow:
+            # The same native preflight ends here, before QuoteEngine, OMS,
+            # START, scheduling, route, feedback or Paper advance.
+            return observation("OBSERVED", health)
         cycle_id, intent_id, feedback_id = self._cycle_ids()
         step = self._cycle(market, risk_control, tuple(admitted), previous, (cycle_id, intent_id, feedback_id),
             decision_ms, start=dict(clock_evidence=clock.start_evidence()),

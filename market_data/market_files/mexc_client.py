@@ -258,6 +258,14 @@ async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events,
                 entry_mid,
             )
 
+            # Optional consumer retention bound; fail before either append.
+            # No maxlen eviction: original driver evidence remains explicit.
+            retention = raw_state.get("trade_retention_limit")
+            if retention is not None:
+                if type(retention) is not int or retention < 1:
+                    raise ValueError("positive trade retention limit required")
+                if len(trade_window) >= retention or len(trade_events) >= retention:
+                    raise ValueError("TRADE_RETENTION_CAPACITY_EXCEEDED")
             trade_window.append(flow_event)
             trade_events.append(trade_event)
 

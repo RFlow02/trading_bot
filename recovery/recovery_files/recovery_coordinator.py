@@ -16,7 +16,7 @@ from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.recovery_gate import RecoveryGate, RecoveryState, RecoveryTransitionError
 from recovery.recovery_files.fresh_session import (
-    _FreshPaperSession, FreshSessionError, SessionSnapshot, TimedCycleResult, TimedCycleSkipped,
+    _FreshPaperSession, FreshSessionError, SessionSnapshot, TimedCycleResult, TimedCycleSkipped, ShadowObservation,
 )
 from integration.integration_files.causal_clock import TimedProfile
 from market_data.market_files.mexc_causal_driver import MexcCausalDriver
@@ -151,6 +151,25 @@ class RecoveryCoordinator:
             if self.__session is not None:
                 self.__session.quarantine("CYCLE_FAILED",
                     risk_decision=getattr(error, "risk_decision", None),
+                    manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
+            raise
+
+    def observe_timed_shadow(self, *, market_state: MarketState,
+                             risk_control: ControlInputs) -> ShadowObservation:
+        """Run the owned native preflight only; no execution or Paper advance.
+
+        Requires effect-free genesis owners. One serial feed-thread caller must
+        build the snapshot and call this synchronously, with no yield between.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return self.__session.observe_shadow(market_state=market_state, risk_control=risk_control)
+        except BaseException as error:
+            self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("SHADOW_FAILED", risk_decision=getattr(error, "risk_decision", None),
                     manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             raise
 
