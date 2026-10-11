@@ -30,7 +30,7 @@ def signal(state, cause):
 def clock_health(qualification, decision, policy):
     if policy is None:
         return signal(HealthState.UNAVAILABLE, "CLOCK_HEALTH_LIMIT_NOT_QUALIFIED")
-    if clock_anomalies(qualification.anchor, decision, tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+    if qualification.local_anomalies(qualification.anchor, decision):
         return signal(HealthState.BAD, "CLOCK_OBSERVATION_INCOHERENT")
     try:
         lower = qualification.exchange_interval(decision.monotonic_before_ns)[0]
@@ -67,11 +67,11 @@ def stream_health(source, market, qualification, decision, policy):
     if frame.book_state != "ACTIVE" or frame.disposition != "APPLIED" or not evidence.transport_open:
         return signal(HealthState.UNAVAILABLE, "BOOK_NOT_QUALIFIED")
     available = frame.available_at
-    if clock_anomalies(receipt.clock, available, tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+    if qualification.local_anomalies(receipt.clock, available):
         return signal(HealthState.BAD, "FEED_CLOCK_INCOHERENT")
     if available.monotonic_after_ns > decision.monotonic_before_ns:
         return signal(HealthState.UNAVAILABLE, "FEED_NOT_AVAILABLE_AT_CUTOFF")
-    if clock_anomalies(available, decision, tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+    if qualification.local_anomalies(available, decision):
         return signal(HealthState.BAD, "FEED_CLOCK_INCOHERENT")
     # Receive age includes decoding/application delay: publication alone cannot
     # make an old book fresh. A retained immutable top must match this snapshot.
@@ -87,7 +87,7 @@ def compose_health(stream, reconciliation, reconciled_at, clock, qualification, 
     # after its checks. No unavailable observation can be used retrospectively.
     if (type(reconciled_at) is not ReceiveClock
             or reconciled_at.monotonic_after_ns > decision.monotonic_before_ns
-            or clock_anomalies(qualification.anchor, reconciled_at, tolerance_ns=qualification.wall_monotonic_tolerance_ns)
-            or clock_anomalies(reconciled_at, decision, tolerance_ns=qualification.wall_monotonic_tolerance_ns)):
+            or qualification.local_anomalies(qualification.anchor, reconciled_at)
+            or qualification.local_anomalies(reconciled_at, decision)):
         reconciliation = signal(HealthState.UNAVAILABLE, "RECONCILIATION_NOT_AVAILABLE_AT_CUTOFF")
     return HealthInputs(stream, reconciliation, clock)

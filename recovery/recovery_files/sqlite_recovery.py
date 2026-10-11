@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 
 from recovery.recovery_files.durable_journal import (
-    DurableJournal, JournalIntegrityError, JournalStorageError,
+    DurableJournal, JournalIntegrityError, JournalStorageError, JournalCompatibilityError, wal_runtime_supported,
 )
 
 
@@ -21,6 +21,12 @@ def preflight_sqlite_recovery(journal_path) -> None:
     """
     try:
         path = Path(journal_path).resolve()
+        wal_header = False
+        if path.is_file():
+            with path.open("rb") as original:
+                wal_header = original.read(20)[18:20] == b"\x02\x02"
+        if wal_header and not wal_runtime_supported():
+            raise JournalCompatibilityError("WAL recovery requires a SQLite runtime with the WAL-reset fix")
         with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True,
                                      isolation_level=None, timeout=1.0)) as connection:
             connection.execute("BEGIN EXCLUSIVE")

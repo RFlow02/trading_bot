@@ -7,11 +7,12 @@ and unadmitted; a diagnostic conversion is never called Paper admission.
 import argparse
 import asyncio
 from collections import Counter, deque
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 import time
 
+from integration.integration_files.clock_discipline import ClockDiscipline
 from integration.integration_files.market_event_adapter import MarketEventAdapter
 from integration.integration_files.public_clock import acquire_clock, closure_check, falsify_event_clock, renewal_check, check_live_clock
 from integration.integration_files.shadow_consumer import percentiles
@@ -25,9 +26,13 @@ from research.run_mexc_recovery_shadow import run_shadow, validate_plan
 def validate_supervised_plan(plan):
     required={'shadow','clock_samples','clock_timeout_seconds','clock_campaign_seconds',
         'closure_seconds','max_rest_requests','max_rest_bytes','max_pending_events'}
-    if set(plan)-{'venue_last_trade_max_age_ms'}!=required: raise ValueError('complete supervised plan required')
+    if set(plan)-{'venue_last_trade_max_age_ms','clock_discipline'}!=required: raise ValueError('complete supervised plan required')
     if type(plan.get('venue_last_trade_max_age_ms',2000)) is not int or not 1<=plan.get('venue_last_trade_max_age_ms',2000)<=60000:
         raise ValueError('invalid supervised bound: venue_last_trade_max_age_ms')
+    if 'clock_discipline' in plan:
+        discipline=plan['clock_discipline']
+        if set(discipline)!={'local_drift_ppm'} or type(discipline['local_drift_ppm']) is not int or not 0<=discipline['local_drift_ppm']<=1000:
+            raise ValueError('explicit bounded local drift declaration required')
     validate_plan(plan['shadow'])
     for key,low,high in (('clock_samples',20,50),('clock_timeout_seconds',1,15),
         ('clock_campaign_seconds',1,60),('closure_seconds',5,30),('max_rest_requests',24,64),
@@ -47,20 +52,28 @@ class SupervisedDiagnostics:
         self.trades=[]
         self.counts=Counter()
         self.metrics={key:[] for key in ('decode_ms','receipt_to_available_ms','adapter_ms','publication_age_lower_ms',
-            'publication_age_upper_ms','last_trade_age_upper_ms')}
+            'publication_age_upper_ms','last_trade_age_upper_ms','event_loop_timer_lag_ms')}
         self.last_trades,self.venue=LastTradeTracker(),None
         self.result=dict(execution_enabled=False,actual_paper_admitted_events=0,
             actual_paper_deferred_events=0,frontier_advanced=False,
             missing_execution_load=['START','PREPARED','Paper routing','Paper advance','CHECKPOINT'])
         self.recorder=None
+        self.discipline=None
+        self.discipline_file=None
+        self.discipline_bytes=0
+        self.preventive_candidate=None
+        self.probe_handle=None
+        self.probe_fault=None
 
     async def qualify(self,source,deadline,shadow,directory):
         self.directory=Path(directory)
+        self.probe_capacity=(shadow["duration_seconds"]+self.plan["clock_campaign_seconds"]+self.plan["closure_seconds"])*1000//shadow["poll_ms"]+100
+        self._arm_probe()
         self.recorder=PublicRESTRecorder(source,self.directory/'public_rest.ndjson',
             max_requests=self.plan['max_rest_requests'],max_bytes=self.plan['max_rest_bytes'])
         self.assumptions=assumptions=dict(quantization_ms=shadow['quantization_ms'],server_event_skew_ms=shadow['server_event_skew_ms'],
             drift_ppm=shadow['drift_ppm'],wall_monotonic_tolerance_ns=shadow['wall_tolerance_ns'],
-            qualification_ref='D14B4_CONDITIONAL_EXPERIMENT_NO_EXECUTION')
+            qualification_ref='D14B6_CONDITIONAL_EXPERIMENT_NO_EXECUTION')
         q,selection=await acquire_clock(source.fetch_time,samples=self.plan['clock_samples'],
             timeout_seconds=self.plan['clock_timeout_seconds'],campaign_seconds=self.plan['clock_campaign_seconds'],
             expires_monotonic_ns=deadline+self.plan['closure_seconds']*1_000_000_000,
@@ -81,7 +94,58 @@ class SupervisedDiagnostics:
             market['precision']['amount']!=values['execution_constraints']['amount_step']):
             raise ValueError('REFRESHED_VENUE_GRID_DIFFERS_FROM_EXPLICIT_PLAN')
         self.result['metadata_refreshed']=True
+        if 'clock_discipline' in self.plan:
+            q=replace(q,local_drift_ppm=self.plan['clock_discipline']['local_drift_ppm'])
+            self.discipline=ClockDiscipline(q)
+            self.discipline_file=(self.directory/'clock_discipline.ndjson').open('x',encoding='utf-8')
+            self.result['local_discipline_declaration']=asdict(q)
         return q
+
+    def _arm_probe(self):
+        period=self.plan['shadow']['poll_ms']/1000
+        due=time.monotonic_ns()+self.plan['shadow']['poll_ms']*1_000_000
+        def tick():
+            values=self.metrics['event_loop_timer_lag_ms']
+            if len(values)>=self.probe_capacity:
+                self.probe_fault='EVENT_LOOP_PROBE_CAPACITY_EXCEEDED'
+                return
+            values.append(max(0,time.monotonic_ns()-due)/1e6)
+            self._arm_probe()
+        self.probe_handle=asyncio.get_running_loop().call_later(period,tick)
+
+    async def before_iteration(self,source,qualification):
+        if self.probe_fault:
+            raise ValueError(self.probe_fault)
+        if self.discipline is None:
+            return
+        from market_data.market_files.mexc_feed_evidence import sample_receive_clock
+        observed=sample_receive_clock()
+        row=self.discipline.observe(observed)
+        if self.preventive_candidate is None:
+            row['renewal']=self.discipline.renewal_status(observed,
+                procedure_ns=self.plan['clock_campaign_seconds']*1_000_000_000,
+                guard_ns=self.plan['closure_seconds']*1_000_000_000+self.plan['shadow']['max_loop_block_ms']*1_000_000,
+                exchange_width_limit_ms=2*self.plan['shadow']['health_policy']['max_exchange_skew_ms'],
+                reaction_ns=(self.plan['shadow']['poll_ms']+self.plan['shadow']['max_loop_block_ms'])*1_000_000)
+        encoded=json.dumps(row,allow_nan=False)+'\n'
+        self.discipline_bytes+=len(encoded.encode('utf-8'))
+        if self.discipline_bytes>self.plan["shadow"]["max_bytes"]:
+            raise ValueError('CLOCK_DIAGNOSTICS_CAPACITY_EXCEEDED')
+        self.discipline_file.write(encoded);self.discipline_file.flush()
+        if row.get('renewal',{}).get('action')=='ACQUIRE_CANDIDATE':
+            try:
+                candidate,selection=await acquire_clock(source.fetch_time,samples=self.plan['clock_samples'],
+                    timeout_seconds=self.plan['clock_timeout_seconds'],campaign_seconds=self.plan['clock_campaign_seconds'],
+                    expires_monotonic_ns=qualification.expires_monotonic_ns+self.plan['clock_campaign_seconds']*1_000_000_000,
+                    assumptions=self.assumptions,output=self.directory/'preventive_resampling.ndjson')
+                candidate=replace(candidate,local_drift_ppm=qualification.local_drift_ppm)
+                check=renewal_check(qualification,candidate,sample_receive_clock())
+                self.preventive_candidate=candidate
+                self.result['preventive_renewal']=dict(selection={k:v for k,v in selection.items() if k!='rows'},
+                    continuity=check,authority_changed=False,trigger=row['renewal'])
+            except BaseException:
+                self.discipline.failed=True
+                raise
 
     def frames(self,source,qualification,batch):
         from market_data.market_files.mexc_feed_evidence import sample_receive_clock
@@ -147,12 +211,15 @@ class SupervisedDiagnostics:
     async def finish(self,source,qualification):
         async with asyncio.timeout(self.plan['closure_seconds']):
             from market_data.market_files.mexc_feed_evidence import sample_receive_clock
-            candidate,selection=await acquire_clock(source.fetch_time,samples=self.plan['clock_samples'],
-                timeout_seconds=self.plan['clock_timeout_seconds'],campaign_seconds=self.plan['closure_seconds'],
-                expires_monotonic_ns=qualification.expires_monotonic_ns,
-                assumptions=self.assumptions,output=self.directory/'resampling.ndjson')
-            self.result['resampling']={k:v for k,v in selection.items() if k!='rows'}
-            self.result['renewal_candidate']=renewal_check(qualification,candidate,sample_receive_clock())
+            if self.preventive_candidate is None:
+                candidate,selection=await acquire_clock(source.fetch_time,samples=self.plan['clock_samples'],
+                    timeout_seconds=self.plan['clock_timeout_seconds'],campaign_seconds=self.plan['closure_seconds'],
+                    expires_monotonic_ns=qualification.expires_monotonic_ns,
+                    assumptions=self.assumptions,output=self.directory/'resampling.ndjson')
+                self.result['resampling']={k:v for k,v in selection.items() if k!='rows'}
+                self.result['renewal_candidate']=renewal_check(qualification,candidate,sample_receive_clock())
+            else:
+                self.result['renewal_candidate']=renewal_check(qualification,self.preventive_candidate,sample_receive_clock())
             before=sample_receive_clock()
             server=await source.fetch_time()
             after=sample_receive_clock()
@@ -168,6 +235,13 @@ class SupervisedDiagnostics:
         return self.result
 
     def close(self):
+        if self.probe_handle is not None:
+            self.probe_handle.cancel();self.probe_handle=None
+        if self.discipline_file is not None:
+            self.discipline_file.close();self.discipline_file=None
+            self.result["clock_discipline"]=dict(observations=self.discipline.count,failed=self.discipline.failed,
+                retained_observations=len(self.discipline.regimes),bytes=self.discipline_bytes,
+                authority_changed=False,original_anchor_preserved=True)
         if self.adapter is not None and not self.result.get('adapter'):
             self.result['adapter']=self.adapter.close()
         self.result.update(counts=dict(self.counts),metrics={k:percentiles(v) for k,v in self.metrics.items()},

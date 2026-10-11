@@ -13,6 +13,13 @@ import threading
 
 
 SCHEMA_VERSION = 1
+NEW_JOURNAL_MODE = "WAL"  # Qualified with FULL on fixed SQLite; legacy files retain their mode.
+WAL_MAX_BYTES = 64 * 1024 * 1024
+
+def wal_runtime_supported():
+    version = sqlite3.sqlite_version_info
+    return version >= (3, 51, 3) or (3, 50, 7) <= version < (3, 51, 0) or (3, 44, 6) <= version < (3, 45, 0)
+
 
 _SCHEMA = """CREATE TABLE journal_records (
     sequence INTEGER PRIMARY KEY AUTOINCREMENT CHECK (sequence > 0),
@@ -180,6 +187,22 @@ def _validate_row(record: "JournalRecord") -> None:
         raise JournalValidationError("stored payload is not canonical")
 
 
+def read_only_journal_uri(path):
+    """Read a serially owned WAL archive without creating empty sidecars.
+
+    immutable is used ONLY when the original WAL header is present and the
+    WAL file is absent. Caller guarantees serial access; a live/pending WAL
+    always uses normal mode=ro and is read in full. Missing WAL data is never
+    synthesized; native history hashes and halt certificate still validate it.
+    Never use this to copy or inspect a concurrently changing database.
+    """
+    path = Path(path).resolve()
+    with path.open("rb") as original:
+        wal_header = original.read(20)[18:20] == b"\x02\x02"
+    sealed_wal = wal_header and not Path(str(path) + "-wal").exists()
+    return path.as_uri() + ("?mode=ro&immutable=1" if sealed_wal else "?mode=ro")
+
+
 class DurableJournal:
     """Open an explicit file or initialize an absent file, with schema v1.
 
@@ -188,7 +211,7 @@ class DurableJournal:
     Storage/integrity failures close this instance; no automatic retry occurs.
     """
 
-    def __init__(self, path: str | os.PathLike[str]) -> None:
+    def __init__(self, path: str | os.PathLike[str], *, storage_mode: str | None = None) -> None:
         if hasattr(self, "_connection"):
             raise JournalStorageError("journal is already initialized")
         self._connection: sqlite3.Connection | None = None
@@ -201,9 +224,19 @@ class DurableJournal:
             file_path.encode("utf-8")
         except UnicodeError as error:
             raise JournalValidationError("file path must be valid Unicode") from error
+        if storage_mode not in (None, "DELETE", "WAL"):
+            raise JournalValidationError("explicit supported journal mode required")
         try:
             database_path = Path(path).resolve()
+            self._path = database_path
             exists = database_path.exists()
+            if not exists and (storage_mode or NEW_JOURNAL_MODE) == "WAL" and not wal_runtime_supported():
+                raise JournalCompatibilityError("WAL requires SQLite with the WAL-reset fix")
+            if exists and database_path.is_file():
+                with database_path.open("rb") as original:
+                    wal_header = original.read(20)[18:20] == b"\x02\x02"
+                if wal_header and not wal_runtime_supported():
+                    raise JournalCompatibilityError("WAL requires SQLite with the WAL-reset fix")
             # mode=rw avoids recreating an existing file that disappears.
             mode = "rw" if exists else "rwc"
             connection = sqlite3.connect(database_path.as_uri() + f"?mode={mode}",
@@ -211,11 +244,23 @@ class DurableJournal:
             self._connection = connection
             if exists:
                 self._read_checked(connection)
-            if connection.execute("PRAGMA journal_mode = DELETE").fetchone() != ("delete",):
-                raise JournalStorageError("SQLite DELETE journaling is unavailable")
-            connection.execute("PRAGMA synchronous = EXTRA")
-            if connection.execute("PRAGMA synchronous").fetchone() != (3,):
-                raise JournalStorageError("SQLite EXTRA synchronization is unavailable")
+            current = connection.execute("PRAGMA journal_mode").fetchone()[0].upper()
+            selected = current if exists else (storage_mode or NEW_JOURNAL_MODE)
+            if selected not in ("DELETE", "WAL") or (exists and storage_mode is not None and storage_mode != current):
+                raise JournalCompatibilityError("journal mode differs; implicit migration is forbidden")
+            if selected == "WAL" and not wal_runtime_supported():
+                raise JournalCompatibilityError("WAL requires SQLite with the WAL-reset fix (3.51.3+, 3.50.7 or 3.44.6 branches)")
+            if not exists and connection.execute(f"PRAGMA journal_mode = {selected}").fetchone() != (selected.lower(),):
+                raise JournalStorageError("requested SQLite journaling is unavailable")
+            sync = "FULL" if selected == "WAL" else "EXTRA"
+            connection.execute(f"PRAGMA synchronous = {sync}")
+            if connection.execute("PRAGMA synchronous").fetchone() != ((2 if selected == "WAL" else 3),):
+                raise JournalStorageError("required SQLite synchronization is unavailable")
+            self.storage_mode = selected
+            if selected == "WAL":
+                connection.execute("PRAGMA wal_autocheckpoint = 1000")
+                if connection.execute("PRAGMA wal_autocheckpoint").fetchone() != (1000,):
+                    raise JournalStorageError("bounded automatic checkpoint setting unavailable")
             if not exists:
                 connection.execute("BEGIN IMMEDIATE")
                 connection.execute(_SCHEMA)
@@ -288,6 +333,9 @@ class DurableJournal:
         except UnicodeError as error:
             raise JournalValidationError("identifiers must be valid Unicode") from error
         try:
+            wal = Path(str(self._path) + "-wal")
+            if self.storage_mode == "WAL" and wal.exists() and wal.stat().st_size >= WAL_MAX_BYTES:
+                raise JournalStorageError("WAL capacity exceeded; retained reader/checkpoint requires inspection")
             connection.execute("BEGIN IMMEDIATE")
             self._check_schema(connection)
             cursor = connection.execute(
@@ -323,6 +371,23 @@ class DurableJournal:
             if isinstance(error, sqlite3.Error):
                 raise JournalStorageError("append failed; reopen to inspect the outcome") from error
             raise
+
+    def checkpoint(self, mode="PASSIVE"):
+        """Owner-invoked SQLite checkpoint; busy is evidence, never forced success.
+
+        Only the serial writer checkpoints. Readers remain mode=ro and short-lived.
+        The live database and -wal form one storage asset; never copy only the DB.
+        """
+        if mode not in ("PASSIVE", "FULL", "RESTART", "TRUNCATE"):
+            raise JournalValidationError("unsupported checkpoint mode")
+        connection = self._require_connection()
+        if self.storage_mode != "WAL":
+            raise JournalCompatibilityError("explicit checkpoint requires WAL")
+        try:
+            return connection.execute(f"PRAGMA wal_checkpoint({mode})").fetchone()
+        except sqlite3.Error as error:
+            self.close()
+            raise JournalStorageError("checkpoint failed; reopen to inspect the outcome") from error
 
     def read_records(self) -> tuple[JournalRecord, ...]:
         """Return immutable records in persistent sequence order after validation."""

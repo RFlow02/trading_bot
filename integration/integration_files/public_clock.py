@@ -97,7 +97,7 @@ def closure_check(previous, before, after, server_time):
     """Independent new server observation against old assumptions, never a repair."""
     if type(server_time) is not int or server_time<=0:
         raise ClockAcquisitionError('CLOSURE_SERVER_TIME_INVALID')
-    if clock_anomalies(previous.anchor,before,tolerance_ns=previous.wall_monotonic_tolerance_ns) or clock_anomalies(before,after,tolerance_ns=previous.wall_monotonic_tolerance_ns):
+    if previous.local_anomalies(previous.anchor,before) or previous.local_anomalies(before,after):
         raise ClockAcquisitionError('CLOSURE_CLOCK_DISAGREEMENT')
     lower=previous.exchange_interval(before.monotonic_before_ns)[0]
     upper=previous.exchange_interval(after.monotonic_after_ns)[1]
@@ -114,7 +114,7 @@ def renewal_check(previous, candidate, observation):
     anchor. Pending historical events therefore prevent general in-place renewal.
     A successful check yields a candidate for a reviewed future session only.
     """
-    if clock_anomalies(previous.anchor,observation,tolerance_ns=previous.wall_monotonic_tolerance_ns):
+    if previous.local_anomalies(previous.anchor,observation):
         raise ClockAcquisitionError('RENEWAL_LOCAL_CLOCK_DISAGREEMENT')
     old=previous.exchange_interval(observation.monotonic_after_ns)
     new=candidate.exchange_interval(observation.monotonic_after_ns)
@@ -124,7 +124,9 @@ def renewal_check(previous, candidate, observation):
         raise ClockAcquisitionError('RENEWAL_SAMPLE_REGRESSION')
     old_local=previous.local_ms(observation)
     new_local=candidate.local_ms(observation)
-    if abs(new_local-old_local)*1_000_000>previous.wall_monotonic_tolerance_ns:
+    elapsed=max(0,observation.monotonic_after_ns-previous.anchor.monotonic_before_ns)
+    local_bound=previous.wall_monotonic_tolerance_ns+(elapsed*(previous.local_drift_ppm or 0)+999999)//1000000
+    if abs(new_local-old_local)*1_000_000>local_bound:
         raise ClockAcquisitionError('RENEWAL_PROJECTED_LOCAL_TIME_DISAGREES')
     return dict(status='CONTINUITY_CHECK_PASSED',old_interval_ms=list(old),new_interval_ms=list(new),
         original_local_ms=old_local,candidate_local_ms=new_local,
@@ -144,6 +146,6 @@ def check_live_clock(qualification, observation):
     """Stop even while bootstrap/features are unavailable; expiry has no fallback."""
     if type(observation) is not ReceiveClock:
         raise ClockAcquisitionError('LIVE_CLOCK_ORIGINAL_OBSERVATION_REQUIRED')
-    if clock_anomalies(qualification.anchor,observation,tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+    if qualification.local_anomalies(qualification.anchor,observation):
         raise ClockAcquisitionError('LIVE_CLOCK_CONTINUITY_DISAGREES')
     return qualification.exchange_interval(observation.monotonic_after_ns)

@@ -18,7 +18,7 @@ from integration.integration_files.risk_session_state import start_risk_session
 from integration.integration_tests.test_risk_paper_closed_loop import runtime, fill_events
 from quote_engine.quote_files.quote_engine import QuoteDecision, QuoteLevel
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
-from recovery.recovery_files import fresh_session as fresh, session_lineage as lineage, state_codec as codec
+from recovery.recovery_files import fresh_session as fresh, session_lineage as lineage, state_codec as codec, durable_journal as journal_policy
 from recovery.recovery_files.durable_journal import DurableJournal, JournalCompatibilityError, _canonical_payload
 from recovery.recovery_files.history_inspection import inspect_recovery_history
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state
@@ -82,7 +82,8 @@ def legacy_session(owner, root):
         return save(path, payload)
     def old_checkpoint(*args, **kwargs):
         return checkpoint(*args, **dict(kwargs, payload_version=1))
-    with patch.object(fresh, "register_session", side_effect=lambda root, links, raw, genesis: lineage._link(genesis, None)), \
+    with patch.object(journal_policy, "NEW_JOURNAL_MODE", "DELETE"), \
+         patch.object(fresh, "register_session", side_effect=lambda root, links, raw, genesis: lineage._link(genesis, None)), \
          patch.object(fresh, "record_state_checkpoint", side_effect=old_checkpoint), \
          patch.object(fresh, "_save_new", side_effect=old_certificate):
         snapshot = initialize(owner, root, empty=True)

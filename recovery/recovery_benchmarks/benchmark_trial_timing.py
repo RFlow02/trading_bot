@@ -69,7 +69,7 @@ def io_benchmark(output, *, journals, cycles, compare_modes):
             path = output / name / f"journal-{index}.sqlite3"
             path.parent.mkdir(parents=True, exist_ok=True)
             if status == "FROZEN_CONTRACT":
-                journal = DurableJournal(path)
+                journal = DurableJournal(path, storage_mode="DELETE")  # preserve the named historical baseline
                 append = lambda **values: journal.append(**values)
                 close = journal.close
             else:  # same schema/statement/transaction shape, other journal mode: comparison only

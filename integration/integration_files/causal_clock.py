@@ -36,6 +36,8 @@ class ClockQualification:
 
     server time is assumed generated inside the request/response interval;
     quantization, server/event-domain skew and drift must be accepted explicitly.
+    local_drift_ppm, when explicitly supplied, bounds wall/monotonic frequency
+    independently of exchange drift; None preserves the legacy fixed-jitter guard.
     The fixed anchor defines projected local OMS milliseconds. Original wall
     observations remain visible and regressions are never corrected away.
     """
@@ -48,6 +50,7 @@ class ClockQualification:
     drift_ppm: int
     wall_monotonic_tolerance_ns: int
     qualification_ref: str
+    local_drift_ppm: int | None = None
 
     def __post_init__(self):
         if type(self.sample) is not ClockSample or type(self.anchor) is not ReceiveClock:
@@ -58,6 +61,8 @@ class ClockQualification:
                      "drift_ppm", "wall_monotonic_tolerance_ns"):
             _integer(getattr(self, name), name)
         _reference(self.qualification_ref, "qualification reference")
+        if self.local_drift_ppm is not None and (type(self.local_drift_ppm) is not int or not 0 <= self.local_drift_ppm < NS_PER_MS):
+            raise ValueError("explicit local drift bound must be below one million ppm")
         if self.drift_ppm >= NS_PER_MS:
             raise ValueError("drift must be less than one million ppm")
         if self.sample.response_received_wall_clock_ms < self.sample.request_started_wall_clock_ms:
@@ -65,6 +70,12 @@ class ClockQualification:
         if not (self.sample.response_received_monotonic_ns <= self.anchor.monotonic_before_ns
                 <= self.anchor.monotonic_after_ns <= self.expires_monotonic_ns):
             raise ValueError("anchor or expiry is outside the qualification interval")
+
+    def local_anomalies(self, previous, current):
+        if self.local_drift_ppm is None:
+            return clock_anomalies(previous, current, tolerance_ns=self.wall_monotonic_tolerance_ns)
+        from integration.integration_files.clock_discipline import local_anomalies
+        return local_anomalies(previous, current, jitter_ns=self.wall_monotonic_tolerance_ns, drift_ppm=self.local_drift_ppm)
 
     def exchange_interval(self, monotonic_ns):
         """Outward integer-ms bounds; no RTT/2 or one-way latency estimate."""
@@ -117,8 +128,7 @@ class CycleClock:
             raise ValueError("explicit base latency and Clock sampler are required")
         base_latency.__post_init__()
         decision.__post_init__()
-        if clock_anomalies(qualification.anchor, decision,
-                           tolerance_ns=qualification.wall_monotonic_tolerance_ns):
+        if qualification.local_anomalies(qualification.anchor, decision):
             raise ValueError("decision Clock regression or wall/monotonic disagreement")
         lower, _ = qualification.exchange_interval(decision.monotonic_before_ns)
         if not previous_frontier_ms < target_frontier_ms <= lower - publication_delay_ms:
@@ -205,9 +215,11 @@ class CycleClock:
             observation = self._sampler()
             self._require(type(observation) is ReceiveClock, "original Clock observation required")
             observation.__post_init__()
-            anomalies = clock_anomalies(self._previous, observation,
-                tolerance_ns=self._qualification.wall_monotonic_tolerance_ns)
+            anomalies = self._qualification.local_anomalies(self._previous, observation)
             self._require(not anomalies, "Clock regression or wall/monotonic disagreement")
+            if self._qualification.local_drift_ppm is not None:
+                self._require(not self._qualification.local_anomalies(self._qualification.anchor, observation),
+                              "Clock long-horizon drift exceeded")
             self._qualification.exchange_interval(observation.monotonic_after_ns)
             self._require(observation.monotonic_after_ns <= deadline, "cycle timing budget exceeded")
             self._previous = observation
@@ -226,13 +238,11 @@ class CycleClock:
     def require_available(self, received, available):
         self._require(type(received) is ReceiveClock and type(available) is ReceiveClock,
                       "receive and effective availability observations are required")
-        self._require(not clock_anomalies(received, available,
-                          tolerance_ns=self._qualification.wall_monotonic_tolerance_ns),
+        self._require(not self._qualification.local_anomalies(received, available),
                       "receive/availability Clock regression")
         self._require(available.monotonic_after_ns <= self._decision.monotonic_before_ns,
                       "input was not available at decision cutoff")
-        self._require(not clock_anomalies(available, self._decision,
-                          tolerance_ns=self._qualification.wall_monotonic_tolerance_ns),
+        self._require(not self._qualification.local_anomalies(available, self._decision),
                       "availability Clock disagrees with decision observation")
 
     def require_paper_event(self, exchange_ms, received, available) -> Literal["ADMIT", "DEFER"]:
@@ -248,14 +258,12 @@ class CycleClock:
         self._require(exchange_ms > self._frontier, "LATE: new event belongs to a closed frontier")
         self._require(type(received) is ReceiveClock and type(available) is ReceiveClock,
                       "receive and effective availability observations are required")
-        self._require(not clock_anomalies(received, available,
-                          tolerance_ns=self._qualification.wall_monotonic_tolerance_ns),
+        self._require(not self._qualification.local_anomalies(received, available),
                       "receive/availability Clock regression")
         if available.monotonic_after_ns > self._decision.monotonic_before_ns:
             # Unavailability is not proof of lateness; overlapping brackets defer too.
             if available.monotonic_before_ns >= self._decision.monotonic_after_ns:
-                self._require(not clock_anomalies(self._decision, available,
-                                  tolerance_ns=self._qualification.wall_monotonic_tolerance_ns),
+                self._require(not self._qualification.local_anomalies(self._decision, available),
                               "availability Clock disagrees with decision observation")
             return "DEFER"
         self.require_available(received, available)

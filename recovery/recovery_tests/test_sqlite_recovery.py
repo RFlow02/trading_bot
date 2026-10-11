@@ -53,7 +53,7 @@ class SQLiteRecoveryTests(unittest.TestCase):
 
     def complete(self, name="journal", version=2):
         path = self.directory/f"{name}.sqlite3"
-        with DurableJournal(path) as journal:
+        with DurableJournal(path, storage_mode="DELETE") as journal:
             reference, values, _ = history_fixture.history(journal, version)
             rows = journal.read_records()
         return path, reference, bridge_fixture.state(values), rows

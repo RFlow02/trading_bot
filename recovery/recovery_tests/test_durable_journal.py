@@ -350,14 +350,17 @@ class DurableJournalTests(unittest.TestCase):
                     DurableJournal(path)
 
     def test_sqlite_durability_settings_are_verified_on_every_open(self):
-        for reopen in (False, True):
-            with self.subTest(reopen=reopen):
-                journal = self.open_journal()
-                self.assertEqual(journal._connection.execute("PRAGMA journal_mode").fetchone(), ("delete",))
-                self.assertEqual(journal._connection.execute("PRAGMA synchronous").fetchone(), (3,))
-                self.assertIsNone(journal._connection.isolation_level)
-                self.assertFalse(journal._connection.in_transaction)
-                journal.close()
+        for mode, sync in (("DELETE", 3), ("WAL", 2)):
+            path = self.directory / (mode + ".sqlite3")
+            for reopen in (False, True):
+                with self.subTest(mode=mode, reopen=reopen):
+                    journal = DurableJournal(path, storage_mode=mode if not reopen else None)
+                    self.addCleanup(journal.close)
+                    self.assertEqual(journal._connection.execute("PRAGMA journal_mode").fetchone(), (mode.lower(),))
+                    self.assertEqual(journal._connection.execute("PRAGMA synchronous").fetchone(), (sync,))
+                    self.assertIsNone(journal._connection.isolation_level)
+                    self.assertFalse(journal._connection.in_transaction)
+                    journal.close()
 
     def test_context_close_closed_operations_and_reinitialization_rejected(self):
         journal = self.open_journal()
@@ -398,7 +401,8 @@ journal.close()
         self.assertEqual(rows[1].payload_json, '{"nested":{"a":1,"b":2}}')
 
     def test_process_killed_after_insert_before_commit_has_no_confirmed_record(self):
-        journal = self.open_journal()
+        journal = DurableJournal(self.path, storage_mode="DELETE")
+        self.addCleanup(journal.close)
         confirmed = append_record(journal, "confirmed")
         journal.close()
         script = CHILD_IMPORT + """

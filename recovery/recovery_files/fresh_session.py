@@ -32,7 +32,7 @@ from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
-from recovery.recovery_files.durable_journal import DurableJournal, JournalRecord, _canonical_payload
+from recovery.recovery_files.durable_journal import read_only_journal_uri, DurableJournal, JournalRecord, _canonical_payload
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
@@ -190,7 +190,7 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
                  "previous session identity differs")
         path = directory / "journal.sqlite3"
-        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+        with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
             rows = DurableJournal._read_checked(connection)
         _require(bool(rows) and rows[0] == genesis and rows[-1] == last,
                  "previous journal changed after clean halt")
@@ -288,8 +288,7 @@ class _FreshPaperSession:
                 qualification = timed_profile.qualification
                 # Fail closed on a wall/monotonic incoherence or regression against the fixed anchor,
                 # exactly as every CycleClock does for its decision observation.
-                _require(not clock_anomalies(qualification.anchor, observed,
-                                             tolerance_ns=qualification.wall_monotonic_tolerance_ns),
+                _require(not qualification.local_anomalies(qualification.anchor, observed),
                          "initial Clock regression or wall/monotonic disagreement")
                 lower, _ = qualification.exchange_interval(observed.monotonic_before_ns)
                 _require(initial_exchange_ms <= lower - timed_profile.publication_delay_ms,
@@ -337,7 +336,7 @@ class _FreshPaperSession:
                 fee_schedule=fee_schedule, trial=self.trial, **self.owners())
             _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
                      "declared trial contract differs from GENESIS")
-            with closing(sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+            with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
                 _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
             self.lease.require_owned()
             self.lineage_link = register_session(self.lease.root, links, lineage_bytes, self.genesis)
@@ -431,8 +430,7 @@ class _FreshPaperSession:
                 json.dumps(asdict(market), allow_nan=False, sort_keys=True),
                 reconciliation_ns, health_ns, perf_counter_ns() - started)
         if shadow:
-            _require(not clock_anomalies(qualification.anchor, decision,
-                tolerance_ns=qualification.wall_monotonic_tolerance_ns), "Shadow decision Clock is incoherent")
+            _require(not qualification.local_anomalies(qualification.anchor, decision), "Shadow decision Clock is incoherent")
             _require(market.local_timestamp_ms <= qualification.local_ms(decision), "Shadow snapshot is after D")
         if (decision.monotonic_after_ns + (profile.feedback_budget_ms + profile.expiry_margin_ms) * NS_PER_MS
                 > qualification.expires_monotonic_ns):
@@ -546,8 +544,7 @@ class _FreshPaperSession:
         if not control.manual_kill_switch:
             return self._skipped(reason, market_events)
         qualification = self.timed_profile.qualification
-        _require(not clock_anomalies(qualification.anchor, decision,
-                 tolerance_ns=qualification.wall_monotonic_tolerance_ns), "manual stop Clock observation is incoherent")
+        _require(not qualification.local_anomalies(qualification.anchor, decision), "manual stop Clock observation is incoherent")
         at = qualification.local_ms(decision)
         _require(all(value is None or at >= value for value in
                      (self.risk.latch.last_evaluated_at_ms, self.guard.last_local_ms)),

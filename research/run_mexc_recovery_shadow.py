@@ -63,7 +63,7 @@ def risk_config(payload):
 
 
 def validate_plan(plan):
-    limits={'duration_seconds':(1,120),'poll_ms':(10,100),'startup_seconds':(1,20),
+    limits={'duration_seconds':(1,600),'poll_ms':(10,100),'startup_seconds':(1,20),
         'http_timeout_ms':(1000,20000),
         'max_frames':(1,10000),'max_bytes':(1024,32*1024*1024),'trade_retention_limit':(1,10000),
         'max_loop_block_ms':(1,100),'quantization_ms':(0,1000),'server_event_skew_ms':(0,1000),
@@ -194,6 +194,9 @@ async def run_shadow(directory, plan, *, observer=None):
         stream['raw_state']['trade_retention_limit']=plan['trade_retention_limit']
         expected=time.monotonic_ns()
         while time.monotonic_ns()<deadline:
+            if observer is not None and hasattr(observer,"before_iteration"):
+                # Acquisition may yield only before snapshot/Recovery composition.
+                await observer.before_iteration(source,qualification)
             now=time.monotonic_ns()
             if rows>=max_rows: raise ValueError('Shadow telemetry capacity exceeded')
             metrics['event_loop_lag_ms'].append(max(0,now-expected)/1e6)

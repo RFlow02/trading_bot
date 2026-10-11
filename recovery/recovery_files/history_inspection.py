@@ -14,7 +14,7 @@ from paper_execution.paper_files.event_queue import EVENT_PRIORITY
 from paper_execution.paper_files.paper_models import PaperEventType
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import (
-    DurableJournal, JournalCompatibilityError, JournalRecord, JournalStorageError, VerifiedMemo, _canonical_payload, _is_canonical_text,
+    read_only_journal_uri, DurableJournal, JournalCompatibilityError, JournalRecord, JournalStorageError, VerifiedMemo, _canonical_payload, _is_canonical_text,
 )
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.state_bridge import (
@@ -222,7 +222,7 @@ def inspect_recovery_history(
     if not path.is_file():
         raise RecoveryIncompleteError("journal is absent")
     try:
-        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+        with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
             connection.execute("BEGIN")
             records = DurableJournal._read_checked(connection)
         genesis, history, checkpoints, stage = _history(
