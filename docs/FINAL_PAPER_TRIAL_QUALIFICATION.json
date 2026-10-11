@@ -1,0 +1,333 @@
+{
+ "archive": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\final_paper_trial_qualification",
+ "baseline": "63f58aa9360aa3cf2664fd4febeb77517b953950",
+ "consent_created": false,
+ "envelope_reference": {
+  "ack_age_ms": [
+   1600
+  ],
+  "cadence_ms": 200,
+  "cancel_age_ms": [
+   1600
+  ],
+  "cancel_pending_deadline_candidate_ms": 1920,
+  "compensation_ms": [
+   1665,
+   1666,
+   1667
+  ],
+  "cycles": 40,
+  "declared_max_trial_cycles": 50,
+  "declared_opening_cycles": 23,
+  "effective_cancel_ms": [
+   1725,
+   1726,
+   1727
+  ],
+  "effective_place_ack_ms": [
+   1735,
+   1736,
+   1737
+  ],
+  "first_cancel_decision_cycle": 9,
+  "forecast_cycles_total": 40,
+  "forecast_drain_end_cycle": 39,
+  "horizon_is_not_a_runtime_bound": true,
+  "last_declared_place_round_trip": {
+   "cycles_after_route": 8,
+   "decision_age_ms": 1600,
+   "observed_cycle": 39,
+   "scheduled_exchange_ms": 1791742128145
+  },
+  "latest_place_cycle_with_visible_round_trip": 22,
+  "latest_route_cycle_with_visible_ack": 31,
+  "latest_route_cycle_with_visible_cancel": 31,
+  "lifecycle_complete_within_forecast": true,
+  "margin_ms": 320,
+  "max_opening_cycles": 23,
+  "minimum_place_ack_cancel_confirmation_cycles": 18,
+  "pending_new_deadline_candidate_ms": 1920,
+  "required_q0_ms": 55130,
+  "synthetic_forecast": true,
+  "unobserved_tail_routes": 8
+ },
+ "evidence_initial_manifest_sha256": "51de996366f880279ab22548d0a1dc171b368cffa040b9862f6305c5467baaca",
+ "evidence_manifest_file": "MANIFEST_POST_FREEZE.json",
+ "evidence_manifest_sha256": "a3a0449095bb6621abf4be4073adc33ea819e64aa50df51a0dd3d147a216aa25",
+ "evidence_tree_sha256": "be748f0ba1870eac5787439a738820265c1c7950655d3e1a53d8bd3198a4c619",
+ "historical_timing": {
+  "exceedances_feedback120": 0,
+  "exceedances_route55": 0,
+  "exceedances_route65": 0,
+  "margin55_ms": 0.7449000000000012,
+  "margin65_ms": 10.744900000000001,
+  "max_operating_route_ms": 54.2551,
+  "maximum_ack_age_ms": 1800,
+  "maximum_cancel_age_ms": 1602,
+  "operating_train_plus_val2_samples": 10560,
+  "trial50_upper95_each_deadline": 0.014084214643824255,
+  "union_upper95": 0.02816842928764851,
+  "validation": "historical raw summaries rechecked; candidate does not have a new independent latency sample set"
+ },
+ "live_execution_enabled": false,
+ "native_replays": 42,
+ "plan_sha256": "d6b13ad2f64f99bbfcf538f3eb085e61c22e030d4472e8cd7e612d3488d493bd",
+ "postfreeze_suite": {
+  "differing_traces": 0,
+  "errors": 6,
+  "failures": 2,
+  "integrity": {
+   "changed": [],
+   "core": [
+    "python.exe",
+    "python314.dll",
+    "DLLs/_sqlite3.pyd",
+    "DLLs/sqlite3.dll"
+   ],
+   "extra": [],
+   "files": 4670,
+   "missing": [],
+   "status": "VERIFIED",
+   "tree_sha256": "3759076bfb6b07121bc2bc0390de8341601c71645cb0b88e755039365b7ec400"
+  },
+  "passed": 3365,
+  "plan_sha256": "d6b13ad2f64f99bbfcf538f3eb085e61c22e030d4472e8cd7e612d3488d493bd",
+  "runtime": {
+   "core_sha256": {
+    "DLLs/_sqlite3.pyd": "ec9694e5929747e93e05bc32427d24350dc4de5074b61a37bc961c3048794a67",
+    "DLLs/sqlite3.dll": "5ca6a16bdd2c5a5037b1e3a942d9ac1c66efe2def902b202d44774680a8a4656",
+    "python.exe": "4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9",
+    "python314.dll": "0f9857ffdfe010fe6b99328d58c2e3c7472ce75f336bf9c2ad9bd5bca3bce700"
+   },
+   "loaded_sqlite": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\DLLs\\sqlite3.dll",
+   "manifest_sha256": "cc24f2e608acebbe7add4c8e4f39f8c940bc6317d67ca60b429128dafc3b28ab",
+   "python": "3.14.7",
+   "qualification": {
+    "python": {
+     "archive": "python-3.14.7-amd64.zip",
+     "archive_sha256": "ac1a727a71738e11de80b76e975f9b8a258aea6412bfc31696b929d59c6aafd0",
+     "url": "https://www.python.org/ftp/python/3.14.7/python-3.14.7-amd64.zip",
+     "version": "3.14.7"
+    },
+    "sqlite": {
+     "archive": "sqlite-dll-win-x64-3540000.zip",
+     "archive_sha3_256": "f5fb500c73a3afd89976386bb8e4fdc8b5b65c052e187fb1ada1f5de034cd45b",
+     "dll_sha256": "5ca6a16bdd2c5a5037b1e3a942d9ac1c66efe2def902b202d44774680a8a4656",
+     "url": "https://www.sqlite.org/2026/sqlite-dll-win-x64-3540000.zip",
+     "version": "3.54.0"
+    }
+   },
+   "runtime": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0",
+   "sqlite": "3.54.0",
+   "sqlite_dll_sha256": "5ca6a16bdd2c5a5037b1e3a942d9ac1c66efe2def902b202d44774680a8a4656",
+   "status": "QUALIFIED_RUNTIME"
+  },
+  "same_identities": true,
+  "seconds": 330.717,
+  "tests": 3373
+ },
+ "preserved_local_files": {
+  ".git\\hooks\\post-commit": "633278b81bf0b3f6b088bca53333cd82656d58f85ed6a00d8b5b1004af40d5b7",
+  "pair_selection\\selector_files\\market_universe_updated.py": "3fdf3121d4f1357a4112aebb282384e851f9d18652fc996d1e804520566fe97a",
+  "run_tests.py": "e5721b1fff9223dc5386781e6d594b772640f27a8c447c569eebae131304a169"
+ },
+ "prior_plan_sha256": "71ae361d4da36a9973b69e1017de389e3e88a4d7a60d6313f11fe2e7c153dc07",
+ "public_preflight": {
+  "attempts": 50,
+  "closure": {
+   "after": {
+    "monotonic_after_ns": 113022407987800,
+    "monotonic_before_ns": 113022407987200,
+    "wall_ns": 1791749693874285200
+   },
+   "before": {
+    "monotonic_after_ns": 113021948844300,
+    "monotonic_before_ns": 113021948843700,
+    "wall_ns": 1791749693415146200
+   },
+   "previous_interval_ms": [
+    1791749693064,
+    1791749693918
+   ],
+   "retroactive_validation": false,
+   "server_time": 1791749693563,
+   "status": "CONSISTENT_OBSERVATION"
+  },
+  "compensation_ms": [
+   1658,
+   1659,
+   1660,
+   1661,
+   1662
+  ],
+  "execution": "DISABLED",
+  "failing_preflights": [
+   {
+    "age_upper_ms": 2098,
+    "attempt": 19,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2301,
+    "attempt": 20,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2502,
+    "attempt": 21,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2700,
+    "attempt": 22,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2901,
+    "attempt": 23,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2003,
+    "attempt": 41,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2204,
+    "attempt": 42,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2407,
+    "attempt": 43,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2607,
+    "attempt": 44,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   },
+   {
+    "age_upper_ms": 2807,
+    "attempt": 45,
+    "venue": "VENUE_LAST_TRADE_STALE"
+   }
+  ],
+  "first_checks": {
+   "adapter_failure": null,
+   "backlog_frames": 0,
+   "health": {
+    "causes": [
+     "CURRENT_SHARED_FEED_BOOK_VERIFIED",
+     "FRESH_OWNERS_VERIFIED",
+     "QUALIFIED_CLOCK_INTERVAL_WITHIN_LIMIT"
+    ],
+    "status": "OBSERVED"
+   },
+   "last_trade_age_upper_ms": 501,
+   "q0": {
+    "remaining_ms": 106500,
+    "required_ms": 55130,
+    "sufficient": true
+   },
+   "timing": {
+    "cancel_pending_candidate_ms": 1920,
+    "compensation_ms": [
+     1658,
+     1659,
+     1660
+    ],
+    "last_opening_round_trip_cycle": 39,
+    "max_opening_cycles": 33,
+    "pending_new_candidate_ms": 1920,
+    "sufficient": true
+   },
+   "venue": null
+  },
+  "first_preflight_passed": true,
+  "halt": "CLEAN",
+  "journal_records": 1,
+  "last_checks": {
+   "adapter_failure": null,
+   "backlog_frames": 0,
+   "health": {
+    "causes": [
+     "CURRENT_SHARED_FEED_BOOK_VERIFIED",
+     "FRESH_OWNERS_VERIFIED",
+     "QUALIFIED_CLOCK_INTERVAL_WITHIN_LIMIT"
+    ],
+    "status": "OBSERVED"
+   },
+   "last_trade_age_upper_ms": 1296,
+   "q0": {
+    "remaining_ms": 96710,
+    "required_ms": 55130,
+    "sufficient": true
+   },
+   "timing": {
+    "cancel_pending_candidate_ms": 1920,
+    "compensation_ms": [
+     1660,
+     1661
+    ],
+    "last_opening_round_trip_cycle": 39,
+    "max_opening_cycles": 33,
+    "pending_new_candidate_ms": 1920,
+    "sufficient": true
+   },
+   "venue": null
+  },
+  "passing": 40,
+  "q0_timing_health_backlog_adapter_passed": 50,
+  "verification": {
+   "cycles": 0,
+   "failed_cycles": 0,
+   "final_sha256": "71d7d7b5153ccb628142c9972ba41cdab42ab2b6ab6811b476176466a3977762",
+   "journal_cycles": 0,
+   "journal_records": 1,
+   "problems": [],
+   "rows": 102,
+   "status": "QUALIFIED_EVIDENCE"
+  }
+ },
+ "required_q0_ms": 55130,
+ "runtime_integrity": {
+  "changed": [],
+  "core": [
+   "python.exe",
+   "python314.dll",
+   "DLLs/_sqlite3.pyd",
+   "DLLs/sqlite3.dll"
+  ],
+  "extra": [],
+  "files": 4670,
+  "missing": [],
+  "status": "VERIFIED",
+  "tree_sha256": "3759076bfb6b07121bc2bc0390de8341601c71645cb0b88e755039365b7ec400"
+ },
+ "runtime_manifest_sha256": "cc24f2e608acebbe7add4c8e4f39f8c940bc6317d67ca60b429128dafc3b28ab",
+ "selected_broute_ms": 65,
+ "suite": {
+  "errors": 6,
+  "failures": 2,
+  "passed": 3365,
+  "regression": {
+   "baseline": 8,
+   "current": 8,
+   "differing_traces": 0,
+   "identities": [
+    "ERROR unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+    "ERROR unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+    "ERROR unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+    "ERROR unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+    "ERROR unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+    "ERROR unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+    "FAIL unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+    "FAIL unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+   ],
+   "same_identities": true
+  },
+  "tests": 3373
+ },
+ "verdict": "CONDITIONAL GO"
+}

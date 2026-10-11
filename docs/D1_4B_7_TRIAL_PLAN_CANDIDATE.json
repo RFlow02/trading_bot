@@ -367,7 +367,7 @@
   "preflight_attempts": 5,
   "publication_delay_ms": 1000,
   "q0_safety_margin_ms": 30000,
-  "routing_budget_ms": 55,
+  "routing_budget_ms": 65,
   "shutdown_ms": 5000
  },
  "venue_last_trade_max_age_ms": 2000
