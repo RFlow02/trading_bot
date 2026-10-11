@@ -18,6 +18,7 @@ from integration.integration_files.risk_gate import RiskOmsCycleResult
 from integration.integration_files.risk_market_inputs import build_market_inputs
 from integration.integration_files.risk_session_state import RiskSessionState, start_risk_session, validate_risk_mode
 from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
+from oms.oms_files.action_planner import CommandType
 from oms.oms_files.audit_trail import AuditTrail
 from oms.oms_files.command_preparer import ClientOrderIdGenerator
 from oms.oms_files.order_normalizer import DesiredOrderSet, ExecutionConstraints
@@ -33,7 +34,7 @@ from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.durable_journal import DurableJournal, JournalRecord, _canonical_payload
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history
-from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state
+from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
 from recovery.recovery_files.prepared_batch_journal import make_journal_before_route, _risk
 from recovery.recovery_files.session_ownership import SessionLease
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
@@ -453,10 +454,12 @@ class _FreshPaperSession:
             reconciliation, reconciled_at, clock_health(qualification, decision, self.health_policy),
             qualification, decision)
         health_ns = perf_counter_ns() - health_started
+        pending_cancels = False
         if any(value.state is not HealthState.OK for value in
                (health.stream_health, health.reconciliation, health.exchange_clock_skew)) or (shadow and risk_control.manual_kill_switch):
             # Pure native Risk evaluation, only on a failed Health preflight.
-            # No START, scheduling, OMS, IDs, routing or Paper advance follows.
+            # No START, scheduling, OMS, IDs, routing or Paper advance follows,
+            # except a restricted cycle observing verified pending CANCELs.
             inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=decision_ms,
                 market_state=market, accounting_state=self.accounting,
                 active_orders=tuple(self.store.active_orders(self.accounting.symbol)), reject_timestamps_ms=(),
@@ -467,10 +470,12 @@ class _FreshPaperSession:
             _require(denied.action >= RiskAction.VETO_NEW_ORDERS, "timed Health gate did not fail closed")
             if self._can_skip_health_veto(health, denied):
                 return observation("HEALTH_VETO", health, denied) if shadow else self._skipped("HEALTH_VETO", market_events)
-            self.risk = replace(self.risk, latch=denied.next_latch)
-            error = FreshSessionError("timed Health denied: " + ",".join(denied.reason_codes))
-            error.risk_inputs, error.risk_decision = inputs, denied
-            raise error
+            pending_cancels = not shadow and self._can_observe_pending_cancels(health, denied)
+            if not pending_cancels:
+                self.risk = replace(self.risk, latch=denied.next_latch)
+                error = FreshSessionError("timed Health denied: " + ",".join(denied.reason_codes))
+                error.risk_inputs, error.risk_decision = inputs, denied
+                raise error
         if shadow:
             # The same native preflight ends here, before QuoteEngine, OMS,
             # START, scheduling, route, feedback or Paper advance.
@@ -480,7 +485,7 @@ class _FreshPaperSession:
             decision_ms, start=dict(clock_evidence=clock.start_evidence()),
             feedback_binding=dict(feedback_clock=clock),
             loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock, health_inputs=health),
-            clock=clock)
+            clock=clock, cancel_only=pending_cancels)
         return TimedCycleResult(step, tuple(deferred))
 
     def _clock_skip_or_stop(self, reason, market, control, decision, market_events):
@@ -537,6 +542,24 @@ class _FreshPaperSession:
             and self.paper.event_queue.peek_next() is None
             and self.paper.execution_evidence_complete and not self.paper.failed)
 
+    def _can_observe_pending_cancels(self, health, denied):
+        """Restricted continuity: advance only to observe Paper-scheduled CANCEL outcomes.
+
+        Reconciliation stays UNAVAILABLE (never MATCH/OK) and native Risk must itself
+        veto new orders with a NORMAL latch. Feed and Clock must be OK. The declared
+        native cancel deadline must be enabled and not exceeded; an expired, unaged
+        or otherwise unresolved pending is denied exactly as before.
+        """
+        source, rule = self.market_data_source, self.risk.risk_config.cancel_pending_timeout
+        return (health.reconciliation.state is HealthState.UNAVAILABLE
+            and health.reconciliation.cause == "RECONCILIATION_CANCEL_PENDING"
+            and health.stream_health.state is HealthState.OK and health.exchange_clock_skew.state is HealthState.OK
+            and denied.action is RiskAction.VETO_NEW_ORDERS
+            and self.risk.latch.phase is LatchPhase.NORMAL and denied.next_latch.phase is LatchPhase.NORMAL
+            and rule.enabled and rule.limit is not None
+            and not {"CANCEL_PENDING_TIMEOUT", "CANCEL_PENDING_AGE_UNAVAILABLE"} & set(denied.reason_codes)
+            and source is not None and not (source.failure or source.frame_buffer.failure or source._intentional_close))
+
     def _reconciliation_health(self):
         """Fresh attestation or a new native comparison, never a cached MATCH.
 
@@ -562,6 +585,9 @@ class _FreshPaperSession:
             return signal(HealthState.BAD, "RECONCILIATION_SESSION_DIFFERS")
         if report.global_status is ComparisonStatus.MATCH:
             return signal(HealthState.OK, "CURRENT_RECONCILIATION_MATCH")
+        if verified_pending_cancels(report):
+            # Expected, Paper-scheduled CANCEL outcome: still unresolved, never OK.
+            return signal(HealthState.UNAVAILABLE, "RECONCILIATION_CANCEL_PENDING")
         return signal(HealthState.BAD if report.global_status is ComparisonStatus.MISMATCH else HealthState.UNAVAILABLE,
                       "RECONCILIATION_" + report.global_status.value)
 
@@ -576,7 +602,7 @@ class _FreshPaperSession:
         return cycle_id, cycle_id + ":intent", cycle_id + ":feedback"
 
     def _cycle(self, market, risk_control, market_events, now, ids, decision_ms, *, start, feedback_binding,
-               loop, clock):
+               loop, clock, cancel_only=False):
         cycle_id, intent_id, feedback_id = ids
         # No scheduling, guard.accept, OMS or ID mutation before this COMMIT.
         self.stage = "START"
@@ -599,6 +625,11 @@ class _FreshPaperSession:
                     and risk_result.risk_decision.evaluated_at_ms == decision_ms):
                 risk_result.risk_decision.__post_init__()
                 observed_decision = risk_result.risk_decision
+            # Pending-cancel continuity: before PREPARED/route, only a native veto and CANCELs.
+            _require(not cancel_only or (observed_decision is not None
+                     and observed_decision.action >= RiskAction.VETO_NEW_ORDERS
+                     and all(value.command.command_type is CommandType.CANCEL for value in prepared_commands)),
+                     "pending-cancel continuity cannot route new orders")
             return journal_before_route(prepared_commands, risk_result)
         before_feedback = make_journal_before_apply_feedback(self.journal, session_id=self.session_id,
             feedback_batch_id=feedback_id, observing_cycle_id=cycle_id, **feedback_binding)

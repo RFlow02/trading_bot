@@ -9,7 +9,7 @@ from oms.oms_files.command_preparer import PreparedCommand
 from oms.oms_files.execution_response import ExecutionResponse, ExecutionResponseType as ResponseType
 from oms.oms_files.order_models import OrderState, OrderStatus
 from paper_execution.paper_files.paper_exchange import PaperExchange
-from paper_execution.paper_files.paper_models import PaperOrder, PaperOrderStatus
+from paper_execution.paper_files.paper_models import PaperEventType, PaperOrder, PaperOrderStatus
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import JournalRecord, _canonical_payload
 from recovery.recovery_files.feedback_batch_journal import _event_metadata, _response
@@ -113,8 +113,25 @@ def _lifecycle(order, paper):
     return _check("lifecycle", "TERMINAL_LIFECYCLE", expected, paper.status)
 
 
+def _scheduled_cancel(order, paper, events, now):
+    """Paper still owns one future CANCEL outcome for this pending request.
+
+    Additive evidence only: PREPARED_CANCEL_OUTCOME_UNKNOWN stays UNRESOLVED,
+    so order and global status are unchanged. Never a confirmation.
+    """
+    arrivals = [event.scheduled_at_ms for event in events if event.event_type is PaperEventType.CANCEL_ARRIVAL]
+    effective = [event.scheduled_at_ms for event in events if event.event_type is PaperEventType.CANCEL_EFFECTIVE]
+    submitted, arrived = paper.cancel_submitted_at_ms, paper.cancel_arrival_at_ms
+    consistent = (order.status in (OrderStatus.OPEN, OrderStatus.PARTIAL) and paper.status is PaperOrderStatus.CANCEL_PENDING
+        and submitted is not None and submitted <= now and paper.cancel_effective_at_ms is None
+        and len(effective) == 1 and effective[0] > now
+        and ((arrived is None and len(arrivals) == 1 and now < arrivals[0] <= effective[0])
+             or (arrived is not None and not arrivals and submitted <= arrived <= now)))
+    return _check("cancel", "CANCEL_CONFIRMATION_SCHEDULED", True, consistent, unresolved=not consistent)
+
+
 def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefix_responses, paper, now,
-                   ledger, paper_fills, evidence_complete):
+                   ledger, paper_fills, evidence_complete, scheduled_cancel=()):
     checks = []
     terms = ([historical] if historical is not None else []) + [value.order for value in prepared]
     known = to_decimal(0)
@@ -159,6 +176,7 @@ def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefi
             if historical.cancel_pending:
                 checks.append(_check("cancel", "PREPARED_CANCEL_OUTCOME_UNKNOWN", True,
                                      paper.cancel_submitted_at_ms is not None, unresolved=True))
+                checks.append(_scheduled_cancel(historical, paper, scheduled_cancel, now))
         if any(command.command.command_type.value == "CANCEL" for command in prepared):
             checks.append(_check("cancel", "TAIL_CANCEL_NOT_CONFIRMATION", None,
                                  paper.cancel_effective_at_ms, unresolved=True))
@@ -332,6 +350,10 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
         generated_by_order.setdefault(response.client_order_id, []).append(response)
     now, failed = paper_exchange.current_time_ms, paper_exchange.failed
     next_event = paper_exchange.event_queue.peek_next()
+    scheduled_cancels = {}
+    for event in paper_exchange.event_queue.pending_events():
+        if event.event_type in (PaperEventType.CANCEL_ARRIVAL, PaperEventType.CANCEL_EFFECTIVE):
+            scheduled_cancels.setdefault(event.client_order_id, []).append(event)
     checks = [_check("session", "SESSION_ID_MATCH" if session_id is not None and session_id == paper_session
                      else "SESSION_BINDING_NOT_ATTESTED", session_id, paper_session,
                      unresolved=session_id is None or session_id != paper_session),
@@ -373,7 +395,8 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
         checks.append(_check("clock", "GENERATED_RESPONSE_NOT_AFTER_CLOCK", True, response.processed_at_ms <= now))
     comparisons = tuple(_compare_order(client_id, historical.get(client_id), prepared.get(client_id, ()),
         confirmed_by_order.get(client_id, ()), tail_responses.get(client_id, ()), prefix_responses.get(client_id, ()),
-        inventory.get(client_id), now, fills_by_order.get(client_id, ()), generated_by_order.get(client_id, ()), complete)
+        inventory.get(client_id), now, fills_by_order.get(client_id, ()), generated_by_order.get(client_id, ()), complete,
+        scheduled_cancels.get(client_id, ()))
         for client_id in sorted(known_ids | set(inventory)))
     aggregate = (tuple(checks) + tuple(check for order in comparisons for check in order.checks)
                  + tuple(check for value in response_comparisons for check in value.checks))
@@ -382,3 +405,27 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
         None if snapshot is None else snapshot["owners"]["last_local_ms"], now, failed, lower_bound,
         None if next_event is None else _canonical_payload(_event_metadata(next_event)), comparisons,
         tuple(checks), _status(aggregate), paper_session, complete, cutoff, orphan_ids, response_comparisons)
+
+
+def verified_pending_cancels(report: ReconciliationReport) -> tuple[str, ...]:
+    """Client IDs whose only open evidence is a Paper-scheduled CANCEL outcome.
+
+    Empty unless global UNRESOLVED stems solely from PREPARED_CANCEL_OUTCOME_UNKNOWN
+    (routed request) on orders otherwise matched and carrying a matched
+    CANCEL_CONFIRMATION_SCHEDULED. Classifies an expected pending request; the
+    report stays UNRESOLVED and nothing here is a confirmation or a MATCH.
+    """
+    if report.global_status is not ComparisonStatus.UNRESOLVED or any(
+            check.status is not ComparisonStatus.MATCH for check in report.checks
+            + tuple(check for value in report.paper_responses for check in value.checks)):
+        return ()
+    pending = []
+    for order in report.orders:
+        open_checks = [check for check in order.checks if check.status is not ComparisonStatus.MATCH]
+        if not open_checks:
+            continue
+        if ([(check.code, check.observed) for check in open_checks] != [("PREPARED_CANCEL_OUTCOME_UNKNOWN", "True")]
+                or not any(check.code == "CANCEL_CONFIRMATION_SCHEDULED" for check in order.checks)):
+            return ()
+        pending.append(order.client_order_id)
+    return tuple(pending)

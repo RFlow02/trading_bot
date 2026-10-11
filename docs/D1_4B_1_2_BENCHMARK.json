@@ -1,0 +1,3061 @@
+{
+ "schema": "STARK_D1_4B_1_2_BENCHMARK_V1",
+ "baseline": "8dd8dcda86559ec97c4f37ebf3021f2b64aef6b4",
+ "decision": "UNQUALIFIED",
+ "qualified_max_live_cycles": 0,
+ "environment": {
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "sqlite": "3.50.4",
+  "storage": "Local Windows filesystem; native DELETE journal / synchronous EXTRA; not a portable performance bound"
+ },
+ "methodology": {
+  "synthetic_clock_does_not_track_CPU_elapsed": true,
+  "network": false,
+  "percentile": "nearest rank",
+  "progression": "7 repeats x 4 profiles x 101 cycles; measured at 0/10/25/50/100 checkpoints before the cycle",
+  "horizon": "7 repeats x 4 profiles x 11 cycles; every cycle measured (trace_all)",
+  "synthetic_cancel_deadline_ms": 1000,
+  "synthetic_cancel_deadline_scope": "timed_churn only; never a live parameter"
+ },
+ "confirmation_horizon": {
+  "fixture": {
+   "interval_width_at_route_ms": 34,
+   "compensation_ms": 304,
+   "effect_after_route_frontier_ms": {
+    "place_arrival": 344,
+    "place_ack": 374,
+    "cancel_arrival": 334,
+    "cancel_effective": 364
+   },
+   "observable": {
+    "place_arrival": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    },
+    "place_ack": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    },
+    "cancel_arrival": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    },
+    "cancel_effective": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    }
+   },
+   "unobserved_within_cycles": []
+  },
+  "candidate": {
+   "interval_width_at_route_ms": 385,
+   "compensation_ms": 1605,
+   "effect_after_route_frontier_ms": {
+    "place_arrival": 1645,
+    "place_ack": 1675,
+    "cancel_arrival": 1635,
+    "cancel_effective": 1665
+   },
+   "observable": {
+    "place_arrival": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    },
+    "place_ack": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    },
+    "cancel_arrival": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    },
+    "cancel_effective": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    }
+   },
+   "unobserved_within_cycles": []
+  },
+  "deadlines": {
+   "pending_new_timeout_ms": 100,
+   "cancel_pending_timeout_ms": 100
+  },
+  "consistent": false,
+  "note": "Native Clock/frontier arithmetic under unqualified assumptions; a lower bound on waiting, not a budget"
+ },
+ "progression": {
+  "elapsed_seconds": 496.7746706,
+  "table": {
+   "timed_flat@0": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 0.3591,
+     "p95": 0.5165,
+     "p99": 0.5486,
+     "max": 0.5486
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 7.7367,
+     "p95": 8.0536,
+     "p99": 8.0536,
+     "max": 8.0536
+    },
+    "D_to_route_end_over_budget": 0,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 15.4508,
+     "p95": 16.0927,
+     "p99": 16.0927,
+     "max": 16.0927
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 15.8798,
+     "p95": 16.6193,
+     "p99": 16.6193,
+     "max": 16.6193
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 15.906,
+     "p95": 16.6745,
+     "p99": 16.6745,
+     "max": 16.6745
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 3.7931,
+     "p95": 4.0618,
+     "p99": 4.0618,
+     "max": 4.0618
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 4.5055,
+     "p95": 4.7161,
+     "p99": 4.7161,
+     "max": 4.7161
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.3635999999999999,
+     "p95": 0.48050000000000015,
+     "p99": 0.48050000000000015,
+     "max": 0.48050000000000015
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.02740000000000009,
+     "p95": 0.032099999999999795,
+     "p99": 0.032099999999999795,
+     "max": 0.032099999999999795
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8259,
+     "p95": 3.0365,
+     "p99": 3.0365,
+     "max": 3.0365
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.6668,
+     "p95": 2.8431,
+     "p99": 2.8431,
+     "max": 2.8431
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0067,
+     "p95": 0.0092,
+     "p99": 0.0092,
+     "max": 0.0092
+    }
+   },
+   "timed_flat@10": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 7.1229,
+     "p95": 7.8487,
+     "p99": 8.1575,
+     "max": 8.1575
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 11.2928,
+     "p95": 11.9659,
+     "p99": 11.9659,
+     "max": 11.9659
+    },
+    "D_to_route_end_over_budget": 0,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 22.4956,
+     "p95": 23.4923,
+     "p99": 23.4923,
+     "max": 23.4923
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 30.0091,
+     "p95": 31.0966,
+     "p99": 31.0966,
+     "max": 31.0966
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 30.0333,
+     "p95": 31.123,
+     "p99": 31.123,
+     "max": 31.123
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 7.2968,
+     "p95": 7.6335,
+     "p99": 7.6335,
+     "max": 7.6335
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 7.706,
+     "p95": 8.1713,
+     "p99": 8.1713,
+     "max": 8.1713
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.30210000000000026,
+     "p95": 0.3472000000000004,
+     "p99": 0.3472000000000004,
+     "max": 0.3472000000000004
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.020700000000000163,
+     "p95": 0.028799999999999937,
+     "p99": 0.028799999999999937,
+     "max": 0.028799999999999937
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7874,
+     "p95": 3.0158,
+     "p99": 3.0158,
+     "max": 3.0158
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8781,
+     "p95": 2.9511,
+     "p99": 2.9511,
+     "max": 2.9511
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0055,
+     "p95": 0.007,
+     "p99": 0.007,
+     "max": 0.007
+    }
+   },
+   "timed_flat@25": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 15.3271,
+     "p95": 16.2795,
+     "p99": 16.371,
+     "max": 16.371
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 15.8852,
+     "p95": 18.7398,
+     "p99": 18.7398,
+     "max": 18.7398
+    },
+    "D_to_route_end_over_budget": 0,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 32.4354,
+     "p95": 34.742,
+     "p99": 34.742,
+     "max": 34.742
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 47.4713,
+     "p95": 50.172,
+     "p99": 50.172,
+     "max": 50.172
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 47.4958,
+     "p95": 50.1902,
+     "p99": 50.1902,
+     "max": 50.1902
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 11.9584,
+     "p95": 14.9437,
+     "p99": 14.9437,
+     "max": 14.9437
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 12.8002,
+     "p95": 13.089,
+     "p99": 13.089,
+     "max": 13.089
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.3285999999999998,
+     "p95": 0.4106000000000001,
+     "p99": 0.4106000000000001,
+     "max": 0.4106000000000001
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.025700000000000056,
+     "p95": 0.028699999999999726,
+     "p99": 0.028699999999999726,
+     "max": 0.028699999999999726
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7016,
+     "p95": 2.8743,
+     "p99": 2.8743,
+     "max": 2.8743
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 3.0,
+     "p95": 3.2201,
+     "p99": 3.2201,
+     "max": 3.2201
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0061,
+     "p95": 0.0072,
+     "p99": 0.0072,
+     "max": 0.0072
+    }
+   },
+   "timed_flat@50": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 28.1599,
+     "p95": 30.7,
+     "p99": 33.6581,
+     "max": 33.6581
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 24.4344,
+     "p95": 26.3115,
+     "p99": 26.3115,
+     "max": 26.3115
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 49.1695,
+     "p95": 51.4968,
+     "p99": 51.4968,
+     "max": 51.4968
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 77.187,
+     "p95": 80.5058,
+     "p99": 80.5058,
+     "max": 80.5058
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 77.2007,
+     "p95": 80.535,
+     "p99": 80.535,
+     "max": 80.535
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 20.3246,
+     "p95": 21.5939,
+     "p99": 21.5939,
+     "max": 21.5939
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 21.4349,
+     "p95": 21.9244,
+     "p99": 21.9244,
+     "max": 21.9244
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.33370000000000033,
+     "p95": 0.4358000000000004,
+     "p99": 0.4358000000000004,
+     "max": 0.4358000000000004
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.02320000000000011,
+     "p95": 0.02939999999999987,
+     "p99": 0.02939999999999987,
+     "max": 0.02939999999999987
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8254,
+     "p95": 3.0002,
+     "p99": 3.0002,
+     "max": 3.0002
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8322,
+     "p95": 3.185,
+     "p99": 3.185,
+     "max": 3.185
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0058,
+     "p95": 0.0077,
+     "p99": 0.0077,
+     "max": 0.0077
+    }
+   },
+   "timed_flat@100": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 54.273,
+     "p95": 59.7062,
+     "p99": 62.7483,
+     "max": 62.7483
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 39.0898,
+     "p95": 41.6809,
+     "p99": 41.6809,
+     "max": 41.6809
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 81.139,
+     "p95": 86.7644,
+     "p99": 86.7644,
+     "max": 86.7644
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 137.0091,
+     "p95": 159.8851,
+     "p99": 159.8851,
+     "max": 159.8851
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 137.0369,
+     "p95": 159.9092,
+     "p99": 159.9092,
+     "max": 159.9092
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 35.0731,
+     "p95": 37.2436,
+     "p99": 37.2436,
+     "max": 37.2436
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 38.4591,
+     "p95": 41.5339,
+     "p99": 41.5339,
+     "max": 41.5339
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.3588999999999998,
+     "p95": 0.5165000000000002,
+     "p99": 0.5165000000000002,
+     "max": 0.5165000000000002
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.025100000000000122,
+     "p95": 0.030600000000000183,
+     "p99": 0.030600000000000183,
+     "max": 0.030600000000000183
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8002,
+     "p95": 3.0412,
+     "p99": 3.0412,
+     "max": 3.0412
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8688,
+     "p95": 3.1889,
+     "p99": 3.1889,
+     "max": 3.1889
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0066,
+     "p95": 0.0091,
+     "p99": 0.0091,
+     "max": 0.0091
+    }
+   },
+   "timed_fills@0": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 0.3297,
+     "p95": 0.4893,
+     "p99": 0.6211,
+     "max": 0.6211
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 8.1591,
+     "p95": 8.5575,
+     "p99": 8.5575,
+     "max": 8.5575
+    },
+    "D_to_route_end_over_budget": 0,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 16.6823,
+     "p95": 17.3306,
+     "p99": 17.3306,
+     "max": 17.3306
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 17.1102,
+     "p95": 17.7555,
+     "p99": 17.7555,
+     "max": 17.7555
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 17.1378,
+     "p95": 17.7961,
+     "p99": 17.7961,
+     "max": 17.7961
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 3.9752,
+     "p95": 4.0519,
+     "p99": 4.0519,
+     "max": 4.0519
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 5.3039,
+     "p95": 5.9115,
+     "p99": 5.9115,
+     "max": 5.9115
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5186999999999995,
+     "p95": 0.5969999999999995,
+     "p99": 0.5969999999999995,
+     "max": 0.5969999999999995
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.023600000000000065,
+     "p95": 0.02560000000000029,
+     "p99": 0.02560000000000029,
+     "max": 0.02560000000000029
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8091,
+     "p95": 3.1825,
+     "p99": 3.1825,
+     "max": 3.1825
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.7398,
+     "p95": 2.9447,
+     "p99": 2.9447,
+     "max": 2.9447
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0065,
+     "p95": 0.0069,
+     "p99": 0.0069,
+     "max": 0.0069
+    }
+   },
+   "timed_fills@10": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 18.8453,
+     "p95": 22.8611,
+     "p99": 25.108,
+     "max": 25.108
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 13.771,
+     "p95": 17.8963,
+     "p99": 17.8963,
+     "max": 17.8963
+    },
+    "D_to_route_end_over_budget": 0,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 30.7565,
+     "p95": 36.064,
+     "p99": 36.064,
+     "max": 36.064
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 50.0306,
+     "p95": 59.4968,
+     "p99": 59.4968,
+     "max": 59.4968
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 50.0492,
+     "p95": 59.5142,
+     "p99": 59.5142,
+     "max": 59.5142
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 9.5407,
+     "p95": 13.511,
+     "p99": 13.511,
+     "max": 13.511
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 13.5623,
+     "p95": 14.5323,
+     "p99": 14.5323,
+     "max": 14.5323
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.48219999999999974,
+     "p95": 0.5717000000000003,
+     "p99": 0.5717000000000003,
+     "max": 0.5717000000000003
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.20889999999999986,
+     "p95": 0.24909999999999988,
+     "p99": 0.24909999999999988,
+     "max": 0.24909999999999988
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7579,
+     "p95": 3.0139,
+     "p99": 3.0139,
+     "max": 3.0139
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8219,
+     "p95": 2.8486,
+     "p99": 2.8486,
+     "max": 2.8486
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0077,
+     "p95": 0.0094,
+     "p99": 0.0094,
+     "max": 0.0094
+    }
+   },
+   "timed_fills@25": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 43.6437,
+     "p95": 47.0834,
+     "p99": 67.0693,
+     "max": 67.0693
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 22.4888,
+     "p95": 23.1878,
+     "p99": 23.1878,
+     "max": 23.1878
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 52.5748,
+     "p95": 53.5344,
+     "p99": 53.5344,
+     "max": 53.5344
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 96.1869,
+     "p95": 98.1193,
+     "p99": 98.1193,
+     "max": 98.1193
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 96.2129,
+     "p95": 98.1417,
+     "p99": 98.1417,
+     "max": 98.1417
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 18.1747,
+     "p95": 19.0368,
+     "p99": 19.0368,
+     "max": 19.0368
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 26.4504,
+     "p95": 26.9271,
+     "p99": 26.9271,
+     "max": 26.9271
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5375999999999999,
+     "p95": 0.5861000000000001,
+     "p99": 0.5861000000000001,
+     "max": 0.5861000000000001
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.3178000000000001,
+     "p95": 0.32719999999999994,
+     "p99": 0.32719999999999994,
+     "max": 0.32719999999999994
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.9048,
+     "p95": 3.0581,
+     "p99": 3.0581,
+     "max": 3.0581
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 3.0298,
+     "p95": 3.5333,
+     "p99": 3.5333,
+     "max": 3.5333
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0064,
+     "p95": 0.0069,
+     "p99": 0.0069,
+     "max": 0.0069
+    }
+   },
+   "timed_fills@50": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 86.2022,
+     "p95": 117.3286,
+     "p99": 145.632,
+     "max": 145.632
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 36.8978,
+     "p95": 39.8948,
+     "p99": 39.8948,
+     "max": 39.8948
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 89.3171,
+     "p95": 90.1356,
+     "p99": 90.1356,
+     "max": 90.1356
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 174.7608,
+     "p95": 181.3111,
+     "p99": 181.3111,
+     "max": 181.3111
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 174.7882,
+     "p95": 181.3346,
+     "p99": 181.3346,
+     "max": 181.3346
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 32.3867,
+     "p95": 33.4192,
+     "p99": 33.4192,
+     "max": 33.4192
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 48.2305,
+     "p95": 49.1392,
+     "p99": 49.1392,
+     "max": 49.1392
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5732999999999997,
+     "p95": 0.6917999999999997,
+     "p99": 0.6917999999999997,
+     "max": 0.6917999999999997
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.22920000000000007,
+     "p95": 0.2588999999999997,
+     "p99": 0.2588999999999997,
+     "max": 0.2588999999999997
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7926,
+     "p95": 3.0262,
+     "p99": 3.0262,
+     "max": 3.0262
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 3.0898,
+     "p95": 4.1886,
+     "p99": 4.1886,
+     "max": 4.1886
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.007,
+     "p95": 0.0072,
+     "p99": 0.0072,
+     "max": 0.0072
+    }
+   },
+   "timed_fills@100": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 169.7489,
+     "p95": 201.7401,
+     "p99": 233.759,
+     "max": 233.759
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 63.1539,
+     "p95": 73.0374,
+     "p99": 73.0374,
+     "max": 73.0374
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 159.8033,
+     "p95": 167.0516,
+     "p99": 167.0516,
+     "max": 167.0516
+    },
+    "D_to_completion_over_budget": 7,
+    "end_to_end": {
+     "n": 7,
+     "p50": 338.9848,
+     "p95": 357.7675,
+     "p99": 357.7675,
+     "max": 357.7675
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 339.0143,
+     "p95": 357.7929,
+     "p99": 357.7929,
+     "max": 357.7929
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 58.6162,
+     "p95": 68.7117,
+     "p99": 68.7117,
+     "max": 68.7117
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 91.5078,
+     "p95": 98.6684,
+     "p99": 98.6684,
+     "max": 98.6684
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.6280999999999994,
+     "p95": 0.7231999999999994,
+     "p99": 0.7231999999999994,
+     "max": 0.7231999999999994
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.2347999999999999,
+     "p95": 0.27570000000000006,
+     "p99": 0.27570000000000006,
+     "max": 0.27570000000000006
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8221,
+     "p95": 2.9768,
+     "p99": 2.9768,
+     "max": 2.9768
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.798,
+     "p95": 3.0902,
+     "p99": 3.0902,
+     "max": 3.0902
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0073,
+     "p95": 0.0083,
+     "p99": 0.0083,
+     "max": 0.0083
+    }
+   },
+   "offline_churn@0": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 0.347,
+     "p95": 0.482,
+     "p99": 0.5733,
+     "max": 0.5733
+    },
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 7,
+     "p50": 16.9073,
+     "p95": 18.1164,
+     "p99": 18.1164,
+     "max": 18.1164
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 16.9405,
+     "p95": 18.1628,
+     "p99": 18.1628,
+     "max": 18.1628
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 3.984,
+     "p95": 4.5503,
+     "p99": 4.5503,
+     "max": 4.5503
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 5.2485,
+     "p95": 5.7645,
+     "p99": 5.7645,
+     "max": 5.7645
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5603000000000002,
+     "p95": 0.6879999999999997,
+     "p99": 0.6879999999999997,
+     "max": 0.6879999999999997
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.12829999999999986,
+     "p95": 0.14690000000000003,
+     "p99": 0.14690000000000003,
+     "max": 0.14690000000000003
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.9254,
+     "p95": 2.9851,
+     "p99": 2.9851,
+     "max": 2.9851
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.7171,
+     "p95": 2.8649,
+     "p99": 2.8649,
+     "max": 2.8649
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    }
+   },
+   "offline_churn@10": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 26.5686,
+     "p95": 34.2142,
+     "p99": 34.6478,
+     "max": 34.6478
+    },
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 7,
+     "p50": 36.6618,
+     "p95": 40.8395,
+     "p99": 40.8395,
+     "max": 40.8395
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 36.6885,
+     "p95": 40.8682,
+     "p99": 40.8682,
+     "max": 40.8682
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 11.3649,
+     "p95": 14.2443,
+     "p99": 14.2443,
+     "max": 14.2443
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 17.524,
+     "p95": 19.6141,
+     "p99": 19.6141,
+     "max": 19.6141
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5456999999999996,
+     "p95": 0.6779000000000002,
+     "p99": 0.6779000000000002,
+     "max": 0.6779000000000002
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.1553,
+     "p95": 0.18450000000000033,
+     "p99": 0.18450000000000033,
+     "max": 0.18450000000000033
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7655,
+     "p95": 3.6497,
+     "p99": 3.6497,
+     "max": 3.6497
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.7953,
+     "p95": 3.1121,
+     "p99": 3.1121,
+     "max": 3.1121
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    }
+   },
+   "offline_churn@25": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 64.9695,
+     "p95": 85.6793,
+     "p99": 91.9343,
+     "max": 91.9343
+    },
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 7,
+     "p50": 66.8485,
+     "p95": 75.2387,
+     "p99": 75.2387,
+     "max": 75.2387
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 66.8739,
+     "p95": 75.271,
+     "p99": 75.271,
+     "max": 75.271
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 22.8695,
+     "p95": 28.8206,
+     "p99": 28.8206,
+     "max": 28.8206
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 36.7658,
+     "p95": 41.1131,
+     "p99": 41.1131,
+     "max": 41.1131
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5395000000000003,
+     "p95": 0.6070000000000002,
+     "p99": 0.6070000000000002,
+     "max": 0.6070000000000002
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.3818999999999999,
+     "p95": 0.4058999999999999,
+     "p99": 0.4058999999999999,
+     "max": 0.4058999999999999
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8644,
+     "p95": 3.0158,
+     "p99": 3.0158,
+     "max": 3.0158
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 3.0173,
+     "p95": 4.2869,
+     "p99": 4.2869,
+     "max": 4.2869
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    }
+   },
+   "offline_churn@50": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 129.3942,
+     "p95": 162.7612,
+     "p99": 189.4832,
+     "max": 189.4832
+    },
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 7,
+     "p50": 122.3432,
+     "p95": 145.6784,
+     "p99": 145.6784,
+     "max": 145.6784
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 122.3736,
+     "p95": 145.7049,
+     "p99": 145.7049,
+     "max": 145.7049
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 42.6743,
+     "p95": 47.3678,
+     "p99": 47.3678,
+     "max": 47.3678
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 71.3622,
+     "p95": 95.7039,
+     "p99": 95.7039,
+     "max": 95.7039
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.7094999999999998,
+     "p95": 0.8083,
+     "p99": 0.8083,
+     "max": 0.8083
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.20469999999999988,
+     "p95": 0.2621000000000002,
+     "p99": 0.2621000000000002,
+     "max": 0.2621000000000002
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8458,
+     "p95": 3.1314,
+     "p99": 3.1314,
+     "max": 3.1314
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.9567,
+     "p95": 3.652,
+     "p99": 3.652,
+     "max": 3.652
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    }
+   },
+   "offline_churn@100": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 263.1013,
+     "p95": 294.9852,
+     "p99": 314.3408,
+     "max": 314.3408
+    },
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 7,
+     "p50": 223.4023,
+     "p95": 233.7935,
+     "p99": 233.7935,
+     "max": 233.7935
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 223.4253,
+     "p95": 233.8222,
+     "p99": 233.8222,
+     "max": 233.8222
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 79.8066,
+     "p95": 83.4463,
+     "p99": 83.4463,
+     "max": 83.4463
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 134.7733,
+     "p95": 141.8859,
+     "p99": 141.8859,
+     "max": 141.8859
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.7321999999999997,
+     "p95": 0.9441999999999999,
+     "p99": 0.9441999999999999,
+     "max": 0.9441999999999999
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.20539999999999958,
+     "p95": 0.2679,
+     "p99": 0.2679,
+     "max": 0.2679
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7819,
+     "p95": 2.9144,
+     "p99": 2.9144,
+     "max": 2.9144
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8322,
+     "p95": 3.2658,
+     "p99": 3.2658,
+     "max": 3.2658
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    }
+   },
+   "timed_churn@0": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 0.3495,
+     "p95": 0.5016,
+     "p99": 0.6057,
+     "max": 0.6057
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 8.2119,
+     "p95": 39.7832,
+     "p99": 39.7832,
+     "max": 39.7832
+    },
+    "D_to_route_end_over_budget": 1,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 16.6878,
+     "p95": 48.7476,
+     "p99": 48.7476,
+     "max": 48.7476
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 17.119,
+     "p95": 49.2008,
+     "p99": 49.2008,
+     "max": 49.2008
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 17.15,
+     "p95": 49.2315,
+     "p99": 49.2315,
+     "max": 49.2315
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 4.0234,
+     "p95": 35.6817,
+     "p99": 35.6817,
+     "max": 35.6817
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 5.1448,
+     "p95": 5.4465,
+     "p99": 5.4465,
+     "max": 5.4465
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.4985000000000004,
+     "p95": 0.6486000000000001,
+     "p99": 0.6486000000000001,
+     "max": 0.6486000000000001
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.02250000000000041,
+     "p95": 0.0242,
+     "p99": 0.0242,
+     "max": 0.0242
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8848,
+     "p95": 2.9915,
+     "p99": 2.9915,
+     "max": 2.9915
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8643,
+     "p95": 14.4914,
+     "p99": 14.4914,
+     "max": 14.4914
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0069,
+     "p95": 0.0085,
+     "p99": 0.0085,
+     "max": 0.0085
+    }
+   },
+   "timed_churn@10": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 21.8014,
+     "p95": 28.2764,
+     "p99": 43.6042,
+     "max": 43.6042
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 14.6897,
+     "p95": 15.9316,
+     "p99": 15.9316,
+     "max": 15.9316
+    },
+    "D_to_route_end_over_budget": 0,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 33.9136,
+     "p95": 38.1026,
+     "p99": 38.1026,
+     "max": 38.1026
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 55.601,
+     "p95": 59.5261,
+     "p99": 59.5261,
+     "max": 59.5261
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 55.6184,
+     "p95": 59.5522,
+     "p99": 59.5522,
+     "max": 59.5522
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 7,
+     "p50": 10.3817,
+     "p95": 11.5324,
+     "p99": 11.5324,
+     "max": 11.5324
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 15.5939,
+     "p95": 18.6011,
+     "p99": 18.6011,
+     "max": 18.6011
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5181000000000004,
+     "p95": 0.6265999999999998,
+     "p99": 0.6265999999999998,
+     "max": 0.6265999999999998
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.29700000000000015,
+     "p95": 0.3567,
+     "p99": 0.3567,
+     "max": 0.3567
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8237,
+     "p95": 3.2104,
+     "p99": 3.2104,
+     "max": 3.2104
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.916,
+     "p95": 3.9034,
+     "p99": 3.9034,
+     "max": 3.9034
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0064,
+     "p95": 0.0116,
+     "p99": 0.0116,
+     "max": 0.0116
+    }
+   },
+   "timed_churn@25": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 50.3604,
+     "p95": 60.0112,
+     "p99": 74.9675,
+     "max": 74.9675
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 25.1195,
+     "p95": 48.0559,
+     "p99": 48.0559,
+     "max": 48.0559
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 59.3765,
+     "p95": 80.9328,
+     "p99": 80.9328,
+     "max": 80.9328
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 7,
+     "p50": 110.0215,
+     "p95": 129.5885,
+     "p99": 129.5885,
+     "max": 129.5885
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 110.0458,
+     "p95": 129.6097,
+     "p99": 129.6097,
+     "max": 129.6097
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 20.8155,
+     "p95": 43.8103,
+     "p99": 43.8103,
+     "max": 43.8103
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 30.8955,
+     "p95": 33.5165,
+     "p99": 33.5165,
+     "max": 33.5165
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.5460000000000003,
+     "p95": 0.6273,
+     "p99": 0.6273,
+     "max": 0.6273
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.39170000000000016,
+     "p95": 0.5726,
+     "p99": 0.5726,
+     "max": 0.5726
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.8171,
+     "p95": 3.0038,
+     "p99": 3.0038,
+     "max": 3.0038
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8924,
+     "p95": 3.1638,
+     "p99": 3.1638,
+     "max": 3.1638
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0071,
+     "p95": 0.0073,
+     "p99": 0.0073,
+     "max": 0.0073
+    }
+   },
+   "timed_churn@50": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 99.4667,
+     "p95": 127.4344,
+     "p99": 133.7259,
+     "max": 133.7259
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 40.1298,
+     "p95": 73.7462,
+     "p99": 73.7462,
+     "max": 73.7462
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 97.5871,
+     "p95": 133.5583,
+     "p99": 133.5583,
+     "max": 133.5583
+    },
+    "D_to_completion_over_budget": 2,
+    "end_to_end": {
+     "n": 7,
+     "p50": 193.7606,
+     "p95": 233.7867,
+     "p99": 233.7867,
+     "max": 233.7867
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 193.7845,
+     "p95": 233.8127,
+     "p99": 233.8127,
+     "max": 233.8127
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 35.6733,
+     "p95": 69.0138,
+     "p99": 69.0138,
+     "max": 69.0138
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 54.4175,
+     "p95": 60.4256,
+     "p99": 60.4256,
+     "max": 60.4256
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.6083999999999992,
+     "p95": 0.9866999999999999,
+     "p99": 0.9866999999999999,
+     "max": 0.9866999999999999
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.32140000000000013,
+     "p95": 0.3794999999999997,
+     "p99": 0.3794999999999997,
+     "max": 0.3794999999999997
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.9174,
+     "p95": 3.0841,
+     "p99": 3.0841,
+     "max": 3.0841
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.9554,
+     "p95": 27.3221,
+     "p99": 27.3221,
+     "max": 27.3221
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.007,
+     "p95": 0.0085,
+     "p99": 0.0085,
+     "max": 0.0085
+    }
+   },
+   "timed_churn@100": {
+    "n": 7,
+    "restricted": 0,
+    "reconciliation": {
+     "n": 49,
+     "p50": 209.7215,
+     "p95": 241.4141,
+     "p99": 265.2483,
+     "max": 265.2483
+    },
+    "D_to_route_end": {
+     "n": 7,
+     "p50": 73.312,
+     "p95": 77.0349,
+     "p99": 77.0349,
+     "max": 77.0349
+    },
+    "D_to_route_end_over_budget": 7,
+    "D_to_completion": {
+     "n": 7,
+     "p50": 190.5383,
+     "p95": 220.3374,
+     "p99": 220.3374,
+     "max": 220.3374
+    },
+    "D_to_completion_over_budget": 7,
+    "end_to_end": {
+     "n": 7,
+     "p50": 407.8622,
+     "p95": 446.6522,
+     "p99": 446.6522,
+     "max": 446.6522
+    },
+    "event_loop_blocking": {
+     "n": 7,
+     "p50": 407.888,
+     "p95": 446.6831,
+     "p99": 446.6831,
+     "max": 446.6831
+    },
+    "event_loop_blocking_over_budget": 7,
+    "start_total": {
+     "n": 7,
+     "p50": 68.8464,
+     "p95": 72.6206,
+     "p99": 72.6206,
+     "max": 72.6206
+    },
+    "checkpoint_total": {
+     "n": 7,
+     "p50": 113.7603,
+     "p95": 139.9735,
+     "p99": 139.9735,
+     "max": 139.9735
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 7,
+     "p50": 0.6198999999999999,
+     "p95": 0.6846000000000001,
+     "p99": 0.6846000000000001,
+     "max": 0.6846000000000001
+    },
+    "feedback_accounting_exclusive": {
+     "n": 7,
+     "p50": 0.07889999999999997,
+     "p95": 0.08510000000000018,
+     "p99": 0.08510000000000018,
+     "max": 0.08510000000000018
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 7,
+     "p50": 2.7963,
+     "p95": 2.913,
+     "p99": 2.913,
+     "max": 2.913
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 7,
+     "p50": 2.8294,
+     "p95": 3.4242,
+     "p99": 3.4242,
+     "max": 3.4242
+    },
+    "health_compose": {
+     "n": 7,
+     "p50": 0.0075,
+     "p95": 0.0081,
+     "p99": 0.0081,
+     "max": 0.0081
+    }
+   }
+  },
+  "totals": {
+   "timed_flat": {
+    "trajectories": 7,
+    "cycles": 707,
+    "records": 2835,
+    "counts": {
+     "quote_cycles": 707,
+     "partial_fill_responses": 0,
+     "restricted_cycles": 0,
+     "RISK_ALLOW": 707
+    },
+    "aborted": [],
+    "halt": [
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN"
+    ]
+   },
+   "timed_fills": {
+    "trajectories": 7,
+    "cycles": 707,
+    "records": 2835,
+    "counts": {
+     "PLACE": 140,
+     "quote_cycles": 707,
+     "partial_fill_responses": 1127,
+     "restricted_cycles": 0,
+     "RISK_ALLOW": 581,
+     "FILL_RECEIVED": 1260,
+     "ORDER_ACCEPTED": 133,
+     "RISK_VETO_NEW_ORDERS": 126
+    },
+    "aborted": [],
+    "halt": [
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN"
+    ]
+   },
+   "offline_churn": {
+    "trajectories": 7,
+    "cycles": 707,
+    "records": 2835,
+    "counts": {
+     "PLACE": 700,
+     "ORDER_ACCEPTED": 700,
+     "quote_cycles": 707,
+     "partial_fill_responses": 700,
+     "restricted_cycles": 0,
+     "RISK_ALLOW": 707,
+     "FILL_RECEIVED": 700,
+     "CANCEL": 700,
+     "CANCEL_CONFIRMED": 700
+    },
+    "aborted": [],
+    "halt": [
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN"
+    ]
+   },
+   "timed_churn": {
+    "trajectories": 7,
+    "cycles": 707,
+    "records": 2835,
+    "counts": {
+     "PLACE": 364,
+     "quote_cycles": 707,
+     "partial_fill_responses": 882,
+     "restricted_cycles": 175,
+     "RISK_ALLOW": 357,
+     "FILL_RECEIVED": 882,
+     "ORDER_ACCEPTED": 350,
+     "RISK_VETO_NEW_ORDERS": 350,
+     "CANCEL": 350,
+     "CANCEL_CONFIRMED": 350
+    },
+    "aborted": [],
+    "halt": [
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN"
+    ]
+   }
+  },
+  "windows": {
+   "timed_flat@first10:end_to_end_ms": {
+    "n": 70,
+    "p50": 24.1425,
+    "p95": 30.3952,
+    "p99": 58.0566,
+    "max": 58.0566
+   },
+   "timed_flat@first10:event_loop_blocking_ms": {
+    "n": 70,
+    "p50": 24.1542,
+    "p95": 30.4196,
+    "p99": 58.0825,
+    "max": 58.0825
+   },
+   "timed_flat@first30:end_to_end_ms": {
+    "n": 210,
+    "p50": 36.1123,
+    "p95": 52.4238,
+    "p99": 61.7801,
+    "max": 72.3348
+   },
+   "timed_flat@first30:event_loop_blocking_ms": {
+    "n": 210,
+    "p50": 36.1239,
+    "p95": 52.4463,
+    "p99": 61.8072,
+    "max": 72.3529
+   },
+   "timed_flat@first50:end_to_end_ms": {
+    "n": 350,
+    "p50": 47.303,
+    "p95": 75.127,
+    "p99": 79.8177,
+    "max": 126.5228
+   },
+   "timed_flat@first50:event_loop_blocking_ms": {
+    "n": 350,
+    "p50": 47.3268,
+    "p95": 75.142,
+    "p99": 79.834,
+    "max": 126.5473
+   },
+   "timed_fills@first10:end_to_end_ms": {
+    "n": 70,
+    "p50": 34.0268,
+    "p95": 46.9301,
+    "p99": 134.8304,
+    "max": 134.8304
+   },
+   "timed_fills@first10:event_loop_blocking_ms": {
+    "n": 70,
+    "p50": 34.0385,
+    "p95": 46.9423,
+    "p99": 134.8482,
+    "max": 134.8482
+   },
+   "timed_fills@first30:end_to_end_ms": {
+    "n": 210,
+    "p50": 65.8274,
+    "p95": 108.273,
+    "p99": 133.7139,
+    "max": 138.829
+   },
+   "timed_fills@first30:event_loop_blocking_ms": {
+    "n": 210,
+    "p50": 65.8395,
+    "p95": 108.2902,
+    "p99": 133.7317,
+    "max": 138.8489
+   },
+   "timed_fills@first50:end_to_end_ms": {
+    "n": 350,
+    "p50": 97.3253,
+    "p95": 173.089,
+    "p99": 193.5216,
+    "max": 216.1325
+   },
+   "timed_fills@first50:event_loop_blocking_ms": {
+    "n": 350,
+    "p50": 97.3383,
+    "p95": 173.1142,
+    "p99": 193.5492,
+    "max": 216.1555
+   },
+   "offline_churn@first10:end_to_end_ms": {
+    "n": 70,
+    "p50": 26.4026,
+    "p95": 35.4431,
+    "p99": 36.1251,
+    "max": 36.1251
+   },
+   "offline_churn@first10:event_loop_blocking_ms": {
+    "n": 70,
+    "p50": 26.4165,
+    "p95": 35.456,
+    "p99": 36.1439,
+    "max": 36.1439
+   },
+   "offline_churn@first30:end_to_end_ms": {
+    "n": 210,
+    "p50": 46.6953,
+    "p95": 80.0623,
+    "p99": 100.1602,
+    "max": 116.4129
+   },
+   "offline_churn@first30:event_loop_blocking_ms": {
+    "n": 210,
+    "p50": 46.708,
+    "p95": 80.0809,
+    "p99": 100.1814,
+    "max": 116.4381
+   },
+   "offline_churn@first50:end_to_end_ms": {
+    "n": 350,
+    "p50": 69.4953,
+    "p95": 116.3584,
+    "p99": 136.2106,
+    "max": 187.8291
+   },
+   "offline_churn@first50:event_loop_blocking_ms": {
+    "n": 350,
+    "p50": 69.5163,
+    "p95": 116.3799,
+    "p99": 136.2329,
+    "max": 187.8538
+   },
+   "timed_churn@first10:end_to_end_ms": {
+    "n": 70,
+    "p50": 37.3715,
+    "p95": 52.2891,
+    "p99": 54.3634,
+    "max": 54.3634
+   },
+   "timed_churn@first10:event_loop_blocking_ms": {
+    "n": 70,
+    "p50": 37.3831,
+    "p95": 52.3128,
+    "p99": 54.3769,
+    "max": 54.3769
+   },
+   "timed_churn@first30:end_to_end_ms": {
+    "n": 210,
+    "p50": 75.4261,
+    "p95": 124.7419,
+    "p99": 144.0701,
+    "max": 164.6369
+   },
+   "timed_churn@first30:event_loop_blocking_ms": {
+    "n": 210,
+    "p50": 75.4397,
+    "p95": 124.7578,
+    "p99": 144.0891,
+    "max": 164.6513
+   },
+   "timed_churn@first50:end_to_end_ms": {
+    "n": 350,
+    "p50": 112.6524,
+    "p95": 192.5175,
+    "p99": 211.1824,
+    "max": 256.6446
+   },
+   "timed_churn@first50:event_loop_blocking_ms": {
+    "n": 350,
+    "p50": 112.6679,
+    "p95": 192.5354,
+    "p99": 211.2048,
+    "max": 256.6657
+   }
+  },
+  "summary_sha256": "34457a3f3fff3dd2d45b758f9cfd6d53d445d65b5db6f46ba813ba7da9f69045"
+ },
+ "horizon": {
+  "elapsed_seconds": 45.7713598,
+  "table": {
+   "timed_flat:all": {
+    "n": 77,
+    "D_to_route_end": {
+     "n": 77,
+     "p50": 14.8332,
+     "p95": 17.856,
+     "p99": 48.3758,
+     "max": 48.3758
+    },
+    "D_to_route_end_over_budget": 1,
+    "D_to_completion": {
+     "n": 77,
+     "p50": 29.8568,
+     "p95": 36.3819,
+     "p99": 68.7461,
+     "max": 68.7461
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 77,
+     "p50": 33.9199,
+     "p95": 43.8376,
+     "p99": 73.8149,
+     "max": 73.8149
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 33.9362,
+     "p95": 43.8562,
+     "p99": 73.8332,
+     "max": 73.8332
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 77,
+     "p50": 7.9339,
+     "p95": 10.5925,
+     "p99": 11.5188,
+     "max": 11.5188
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 8.7474,
+     "p95": 11.8186,
+     "p99": 13.385,
+     "max": 13.385
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.36799999999999944,
+     "p95": 0.4687999999999999,
+     "p99": 0.5545,
+     "max": 0.5545
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.02629999999999999,
+     "p95": 0.031799999999999606,
+     "p99": 0.03469999999999995,
+     "max": 0.03469999999999995
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4617,
+     "p95": 6.2066,
+     "p99": 8.0243,
+     "max": 8.0243
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.4637,
+     "p95": 6.1808,
+     "p99": 6.2512,
+     "max": 6.2512
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0.0061,
+     "p95": 0.0093,
+     "p99": 0.0118,
+     "max": 0.0118
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 4.4877,
+     "p95": 7.4372,
+     "p99": 8.7091,
+     "max": 10.6731
+    }
+   },
+   "timed_flat:normal": {
+    "n": 77,
+    "D_to_route_end": {
+     "n": 77,
+     "p50": 14.8332,
+     "p95": 17.856,
+     "p99": 48.3758,
+     "max": 48.3758
+    },
+    "D_to_route_end_over_budget": 1,
+    "D_to_completion": {
+     "n": 77,
+     "p50": 29.8568,
+     "p95": 36.3819,
+     "p99": 68.7461,
+     "max": 68.7461
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 77,
+     "p50": 33.9199,
+     "p95": 43.8376,
+     "p99": 73.8149,
+     "max": 73.8149
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 33.9362,
+     "p95": 43.8562,
+     "p99": 73.8332,
+     "max": 73.8332
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 77,
+     "p50": 7.9339,
+     "p95": 10.5925,
+     "p99": 11.5188,
+     "max": 11.5188
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 8.7474,
+     "p95": 11.8186,
+     "p99": 13.385,
+     "max": 13.385
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.36799999999999944,
+     "p95": 0.4687999999999999,
+     "p99": 0.5545,
+     "max": 0.5545
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.02629999999999999,
+     "p95": 0.031799999999999606,
+     "p99": 0.03469999999999995,
+     "max": 0.03469999999999995
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4617,
+     "p95": 6.2066,
+     "p99": 8.0243,
+     "max": 8.0243
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.4637,
+     "p95": 6.1808,
+     "p99": 6.2512,
+     "max": 6.2512
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0.0061,
+     "p95": 0.0093,
+     "p99": 0.0118,
+     "max": 0.0118
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 4.4877,
+     "p95": 7.4372,
+     "p99": 8.7091,
+     "max": 10.6731
+    }
+   },
+   "timed_fills:all": {
+    "n": 77,
+    "D_to_route_end": {
+     "n": 77,
+     "p50": 16.775,
+     "p95": 27.3756,
+     "p99": 30.4831,
+     "max": 30.4831
+    },
+    "D_to_route_end_over_budget": 14,
+    "D_to_completion": {
+     "n": 77,
+     "p50": 35.7059,
+     "p95": 61.1202,
+     "p99": 66.0405,
+     "max": 66.0405
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 77,
+     "p50": 47.281,
+     "p95": 72.8034,
+     "p99": 101.3721,
+     "max": 101.3721
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 47.3008,
+     "p95": 72.836,
+     "p99": 101.4154,
+     "max": 101.4154
+    },
+    "event_loop_blocking_over_budget": 1,
+    "start_total": {
+     "n": 77,
+     "p50": 9.5572,
+     "p95": 17.6046,
+     "p99": 23.054,
+     "max": 23.054
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 12.4338,
+     "p95": 20.7421,
+     "p99": 27.7251,
+     "max": 27.7251
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.6166999999999998,
+     "p95": 1.0686,
+     "p99": 3.0410000000000004,
+     "max": 3.0410000000000004
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.36100000000000065,
+     "p95": 0.5608000000000004,
+     "p99": 1.5288999999999993,
+     "max": 1.5288999999999993
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4939,
+     "p95": 6.4879,
+     "p99": 9.6229,
+     "max": 9.6229
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.5715,
+     "p95": 7.024,
+     "p99": 21.902,
+     "max": 21.902
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0.0068,
+     "p95": 0.0115,
+     "p99": 0.0136,
+     "max": 0.0136
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 11.9432,
+     "p95": 24.7299,
+     "p99": 35.5787,
+     "max": 39.2541
+    }
+   },
+   "timed_fills:normal": {
+    "n": 77,
+    "D_to_route_end": {
+     "n": 77,
+     "p50": 16.775,
+     "p95": 27.3756,
+     "p99": 30.4831,
+     "max": 30.4831
+    },
+    "D_to_route_end_over_budget": 14,
+    "D_to_completion": {
+     "n": 77,
+     "p50": 35.7059,
+     "p95": 61.1202,
+     "p99": 66.0405,
+     "max": 66.0405
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 77,
+     "p50": 47.281,
+     "p95": 72.8034,
+     "p99": 101.3721,
+     "max": 101.3721
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 47.3008,
+     "p95": 72.836,
+     "p99": 101.4154,
+     "max": 101.4154
+    },
+    "event_loop_blocking_over_budget": 1,
+    "start_total": {
+     "n": 77,
+     "p50": 9.5572,
+     "p95": 17.6046,
+     "p99": 23.054,
+     "max": 23.054
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 12.4338,
+     "p95": 20.7421,
+     "p99": 27.7251,
+     "max": 27.7251
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.6166999999999998,
+     "p95": 1.0686,
+     "p99": 3.0410000000000004,
+     "max": 3.0410000000000004
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.36100000000000065,
+     "p95": 0.5608000000000004,
+     "p99": 1.5288999999999993,
+     "max": 1.5288999999999993
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4939,
+     "p95": 6.4879,
+     "p99": 9.6229,
+     "max": 9.6229
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.5715,
+     "p95": 7.024,
+     "p99": 21.902,
+     "max": 21.902
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0.0068,
+     "p95": 0.0115,
+     "p99": 0.0136,
+     "max": 0.0136
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 11.9432,
+     "p95": 24.7299,
+     "p99": 35.5787,
+     "max": 39.2541
+    }
+   },
+   "offline_churn:all": {
+    "n": 77,
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 77,
+     "p50": 38.0138,
+     "p95": 74.0508,
+     "p99": 139.1402,
+     "max": 139.1402
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 38.047,
+     "p95": 74.0939,
+     "p99": 139.1743,
+     "max": 139.1743
+    },
+    "event_loop_blocking_over_budget": 2,
+    "start_total": {
+     "n": 77,
+     "p50": 10.5385,
+     "p95": 18.9253,
+     "p99": 109.8565,
+     "max": 109.8565
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 14.6109,
+     "p95": 28.1615,
+     "p99": 60.174,
+     "max": 60.174
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.6245000000000003,
+     "p95": 0.9278000000000004,
+     "p99": 1.0733999999999986,
+     "max": 1.0733999999999986
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.2530000000000001,
+     "p95": 0.5621,
+     "p99": 0.6657000000000002,
+     "max": 0.6657000000000002
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4894,
+     "p95": 6.0314,
+     "p99": 41.2611,
+     "max": 41.2611
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.5726,
+     "p95": 6.8737,
+     "p99": 98.4754,
+     "max": 98.4754
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 14.5999,
+     "p95": 36.7356,
+     "p99": 49.7096,
+     "max": 60.4292
+    }
+   },
+   "offline_churn:normal": {
+    "n": 77,
+    "D_to_route_end": null,
+    "D_to_completion": null,
+    "end_to_end": {
+     "n": 77,
+     "p50": 38.0138,
+     "p95": 74.0508,
+     "p99": 139.1402,
+     "max": 139.1402
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 38.047,
+     "p95": 74.0939,
+     "p99": 139.1743,
+     "max": 139.1743
+    },
+    "event_loop_blocking_over_budget": 2,
+    "start_total": {
+     "n": 77,
+     "p50": 10.5385,
+     "p95": 18.9253,
+     "p99": 109.8565,
+     "max": 109.8565
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 14.6109,
+     "p95": 28.1615,
+     "p99": 60.174,
+     "max": 60.174
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.6245000000000003,
+     "p95": 0.9278000000000004,
+     "p99": 1.0733999999999986,
+     "max": 1.0733999999999986
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.2530000000000001,
+     "p95": 0.5621,
+     "p99": 0.6657000000000002,
+     "max": 0.6657000000000002
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4894,
+     "p95": 6.0314,
+     "p99": 41.2611,
+     "max": 41.2611
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.5726,
+     "p95": 6.8737,
+     "p99": 98.4754,
+     "max": 98.4754
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0,
+     "p95": 0,
+     "p99": 0,
+     "max": 0
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 14.5999,
+     "p95": 36.7356,
+     "p99": 49.7096,
+     "max": 60.4292
+    }
+   },
+   "timed_churn:all": {
+    "n": 77,
+    "D_to_route_end": {
+     "n": 77,
+     "p50": 17.1799,
+     "p95": 24.4065,
+     "p99": 62.2322,
+     "max": 62.2322
+    },
+    "D_to_route_end_over_budget": 15,
+    "D_to_completion": {
+     "n": 77,
+     "p50": 36.102,
+     "p95": 55.5264,
+     "p99": 84.1275,
+     "max": 84.1275
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 77,
+     "p50": 50.8104,
+     "p95": 84.2711,
+     "p99": 105.366,
+     "max": 105.366
+    },
+    "event_loop_blocking": {
+     "n": 77,
+     "p50": 50.8419,
+     "p95": 84.3029,
+     "p99": 105.3997,
+     "max": 105.3997
+    },
+    "event_loop_blocking_over_budget": 3,
+    "start_total": {
+     "n": 77,
+     "p50": 9.9819,
+     "p95": 16.4584,
+     "p99": 54.7931,
+     "max": 54.7931
+    },
+    "checkpoint_total": {
+     "n": 77,
+     "p50": 13.6962,
+     "p95": 22.4491,
+     "p99": 35.235,
+     "max": 35.235
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 77,
+     "p50": 0.6253000000000002,
+     "p95": 0.8760000000000012,
+     "p99": 1.0099,
+     "max": 1.0099
+    },
+    "feedback_accounting_exclusive": {
+     "n": 77,
+     "p50": 0.3194999999999997,
+     "p95": 0.5433000000000003,
+     "p99": 1.1819999999999995,
+     "max": 1.1819999999999995
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 77,
+     "p50": 5.4804,
+     "p95": 6.1139,
+     "p99": 15.4191,
+     "max": 15.4191
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 77,
+     "p50": 5.5382,
+     "p95": 8.0887,
+     "p99": 43.9178,
+     "max": 43.9178
+    },
+    "health_compose": {
+     "n": 77,
+     "p50": 0.0067,
+     "p95": 0.0107,
+     "p99": 0.0129,
+     "max": 0.0129
+    },
+    "reconciliation": {
+     "n": 539,
+     "p50": 12.848,
+     "p95": 25.4158,
+     "p99": 31.2172,
+     "max": 45.5231
+    }
+   },
+   "timed_churn:normal": {
+    "n": 63,
+    "D_to_route_end": {
+     "n": 63,
+     "p50": 16.6534,
+     "p95": 24.4065,
+     "p99": 62.2322,
+     "max": 62.2322
+    },
+    "D_to_route_end_over_budget": 13,
+    "D_to_completion": {
+     "n": 63,
+     "p50": 36.102,
+     "p95": 55.5264,
+     "p99": 84.1275,
+     "max": 84.1275
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 63,
+     "p50": 50.5957,
+     "p95": 84.2711,
+     "p99": 105.366,
+     "max": 105.366
+    },
+    "event_loop_blocking": {
+     "n": 63,
+     "p50": 50.6211,
+     "p95": 84.3029,
+     "p99": 105.3997,
+     "max": 105.3997
+    },
+    "event_loop_blocking_over_budget": 3,
+    "start_total": {
+     "n": 63,
+     "p50": 9.9819,
+     "p95": 16.4584,
+     "p99": 54.7931,
+     "max": 54.7931
+    },
+    "checkpoint_total": {
+     "n": 63,
+     "p50": 13.5874,
+     "p95": 22.4491,
+     "p99": 35.235,
+     "max": 35.235
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 63,
+     "p50": 0.6171000000000006,
+     "p95": 0.8666000000000009,
+     "p99": 0.9284999999999988,
+     "max": 0.9284999999999988
+    },
+    "feedback_accounting_exclusive": {
+     "n": 63,
+     "p50": 0.3404999999999996,
+     "p95": 0.5433000000000003,
+     "p99": 1.1819999999999995,
+     "max": 1.1819999999999995
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 63,
+     "p50": 5.4882,
+     "p95": 6.1139,
+     "p99": 15.4191,
+     "max": 15.4191
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 63,
+     "p50": 5.5626,
+     "p95": 8.0887,
+     "p99": 43.9178,
+     "max": 43.9178
+    },
+    "health_compose": {
+     "n": 63,
+     "p50": 0.0066,
+     "p95": 0.0107,
+     "p99": 0.0113,
+     "max": 0.0113
+    },
+    "reconciliation": {
+     "n": 441,
+     "p50": 12.3188,
+     "p95": 25.4158,
+     "p99": 31.3657,
+     "max": 45.5231
+    }
+   },
+   "timed_churn:restricted": {
+    "n": 14,
+    "D_to_route_end": {
+     "n": 14,
+     "p50": 17.2046,
+     "p95": 23.7362,
+     "p99": 23.7362,
+     "max": 23.7362
+    },
+    "D_to_route_end_over_budget": 2,
+    "D_to_completion": {
+     "n": 14,
+     "p50": 35.2334,
+     "p95": 49.2599,
+     "p99": 49.2599,
+     "max": 49.2599
+    },
+    "D_to_completion_over_budget": 0,
+    "end_to_end": {
+     "n": 14,
+     "p50": 51.8954,
+     "p95": 65.5183,
+     "p99": 65.5183,
+     "max": 65.5183
+    },
+    "event_loop_blocking": {
+     "n": 14,
+     "p50": 51.9241,
+     "p95": 65.5605,
+     "p99": 65.5605,
+     "max": 65.5605
+    },
+    "event_loop_blocking_over_budget": 0,
+    "start_total": {
+     "n": 14,
+     "p50": 9.5269,
+     "p95": 13.4863,
+     "p99": 13.4863,
+     "max": 13.4863
+    },
+    "checkpoint_total": {
+     "n": 14,
+     "p50": 13.6962,
+     "p95": 18.1311,
+     "p99": 18.1311,
+     "max": 18.1311
+    },
+    "decision_quote_risk_oms_exclusive": {
+     "n": 14,
+     "p50": 0.6421000000000001,
+     "p95": 1.0099,
+     "p99": 1.0099,
+     "max": 1.0099
+    },
+    "feedback_accounting_exclusive": {
+     "n": 14,
+     "p50": 0.22740000000000027,
+     "p95": 0.3371000000000004,
+     "p99": 0.3371000000000004,
+     "max": 0.3371000000000004
+    },
+    "commit_RECOVERY_STATE_CHECKPOINT": {
+     "n": 14,
+     "p50": 5.4211,
+     "p95": 6.0688,
+     "p99": 6.0688,
+     "max": 6.0688
+    },
+    "commit_RECOVERY_CYCLE_STARTED": {
+     "n": 14,
+     "p50": 5.4581,
+     "p95": 6.7957,
+     "p99": 6.7957,
+     "max": 6.7957
+    },
+    "health_compose": {
+     "n": 14,
+     "p50": 0.0067,
+     "p95": 0.0129,
+     "p99": 0.0129,
+     "max": 0.0129
+    },
+    "reconciliation": {
+     "n": 98,
+     "p50": 15.8055,
+     "p95": 24.9897,
+     "p99": 26.6837,
+     "max": 26.6837
+    }
+   }
+  },
+  "totals": {
+   "timed_flat": {
+    "trajectories": 7,
+    "cycles": 77,
+    "counts": {
+     "quote_cycles": 77,
+     "partial_fill_responses": 0,
+     "restricted_cycles": 0,
+     "RISK_ALLOW": 77
+    },
+    "halt": [
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN",
+     "CLEAN"
+    ]
+   },
+   "timed_fills": {
+    "trajectories": 7,
+    "cycles": 77,
+    "counts": {
+     "PLACE": 21,
+     "quote_cycles": 77,
+     "partial_fill_responses": 119,
+     "restricted_cycles": 0,
+     "RISK_ALLOW": 70,
+     "FILL_RECEIVED": 133,
+     "ORDER_ACCEPTED": 14,
+     "RISK_VETO_NEW_ORDERS": 7
+    },
+    "halt": [
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN"
+    ]
+   },
+   "offline_churn": {
+    "trajectories": 7,
+    "cycles": 77,
+    "counts": {
+     "PLACE": 70,
+     "ORDER_ACCEPTED": 70,
+     "quote_cycles": 77,
+     "partial_fill_responses": 70,
+     "restricted_cycles": 0,
+     "RISK_ALLOW": 77,
+     "FILL_RECEIVED": 70,
+     "CANCEL": 70,
+     "CANCEL_CONFIRMED": 70
+    },
+    "halt": [
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN"
+    ]
+   },
+   "timed_churn": {
+    "trajectories": 7,
+    "cycles": 77,
+    "counts": {
+     "PLACE": 42,
+     "quote_cycles": 77,
+     "partial_fill_responses": 84,
+     "restricted_cycles": 14,
+     "RISK_ALLOW": 42,
+     "FILL_RECEIVED": 84,
+     "ORDER_ACCEPTED": 42,
+     "RISK_VETO_NEW_ORDERS": 35,
+     "CANCEL": 42,
+     "CANCEL_CONFIRMED": 28
+    },
+    "halt": [
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN",
+     "HALT_NOT_CLEAN"
+    ]
+   }
+  },
+  "summary_sha256": "47c25f8709981a034b97de3eba46f19b7c2e0658c9fdadea7bf4c03a963a5e44"
+ },
+ "journal_sha256": {
+  "progression/01_offline_churn/domain/session-269f32bbb7bf4b68b5b26c43cf6f3609/journal.sqlite3": "8dc91b381df97604a2ccc5b9bef61329cac6fdeaba6412087ec645314496060c",
+  "progression/01_timed_churn/domain/session-2fcca64867ae45e09a381474f92c1426/journal.sqlite3": "91ea6591df6344b0d8f12e43fb0017c1844b4246d52990c46f9b33b5a2d72111",
+  "progression/01_timed_fills/domain/session-97b44dc07853467b9c4298bb4018af9d/journal.sqlite3": "ab21f09c607655b4dde4925118068aaab7c61483bf13e137e6ddd8b5108f200c",
+  "progression/01_timed_flat/domain/session-845d05be78c3400dba8678b3120be5d9/journal.sqlite3": "9188bdfce7488c29f3e8fc4bfba9238488773579ba44497021fd8ec73420721e",
+  "progression/02_offline_churn/domain/session-8e9efae1eae3491c99ae716721e2486a/journal.sqlite3": "5c4b65a0eb98262be49865f7d5655af49dac513497e01feb6ffa940e943a7d41",
+  "progression/02_timed_churn/domain/session-d39c7271ab054dc79f6d37b79f17d218/journal.sqlite3": "36154cf9dbef358460b84c53adf002c53d172b0b0f6d7c67eb2785dd9d0f47bc",
+  "progression/02_timed_fills/domain/session-ddd685f876cc41528670941e95a32e66/journal.sqlite3": "9f52830f266f33161609b28a5128c5f8618d13f120350826e643cfe94fa5eac7",
+  "progression/02_timed_flat/domain/session-17fc4da9aa174bda868188c534e24b36/journal.sqlite3": "4c66b073f16cbfa4a580c33cf47b06291a06df7a1c7dd2b49d4997886c9c04e2",
+  "progression/03_offline_churn/domain/session-caa9e39e7c174a34ad563d556ae2e77a/journal.sqlite3": "60e6f91aac52fb92187a4239ad0dbb398ecca8365411c569b9193596b2be77bb",
+  "progression/03_timed_churn/domain/session-5286a3c91d3d41a9855cb4960958758d/journal.sqlite3": "81d96886de7be83d21f68563097c3cc3c018f5eba9789f1887cd4c12ecdd840e",
+  "progression/03_timed_fills/domain/session-f7879d6eea7245049bffdd0d4a8fb407/journal.sqlite3": "eebc6d3fcb291f8b24f3eb752ae1f93022e73b2a9e1b7e7efcb176c2d0c90d6b",
+  "progression/03_timed_flat/domain/session-76bde1d7b5b04c40a064a28cf8aa5733/journal.sqlite3": "7270a62c2e4c0e22fb9b69073eada4bed67b3a754228e8c53510b63a8486ab9f",
+  "progression/04_offline_churn/domain/session-83846450dec34d7c8bb926fd7a2d4a5d/journal.sqlite3": "1cd682b86b7ef95da8c3128d6a5ca0b29ff601a7a86988853cad2b2a1e4a6635",
+  "progression/04_timed_churn/domain/session-2cd3f789a8ab483c9ee8b88a8e0dc2c7/journal.sqlite3": "0de3d8cd0acd42078d3deed322055cb71499ec3bd0bbafd0f79078f7be764472",
+  "progression/04_timed_fills/domain/session-9c860bfae1ae4137b9e870bf36d097e4/journal.sqlite3": "2fcd9bfc9c01415ed8afa8ab05ce1560eb476e1bbeecd558139d82ee70754154",
+  "progression/04_timed_flat/domain/session-02ab47d72c1041468c8f586488f82261/journal.sqlite3": "e925bab9327c7b7c15d6e374483087e9e7b09bd39f7c3870cedde59be164efff",
+  "progression/05_offline_churn/domain/session-ffcee8745ac54a3bb5af5e97447f2ace/journal.sqlite3": "cd160c882ff64e246c737c3930585ec23cd1018e651bbb12ea86c6d639a085f5",
+  "progression/05_timed_churn/domain/session-c87e7b210ed1402698a42d4aed91485a/journal.sqlite3": "720e50626dd4aacfd98759fdfd504a54e7fe4ad8ae74e551169a3204b4312b95",
+  "progression/05_timed_fills/domain/session-96c8f6b4a87e4a70b04544cd8c97c54d/journal.sqlite3": "93dd8fc7815959b58ebcab98a02a09d9847b2df3d9a958b5bde35635a9ee6fa3",
+  "progression/05_timed_flat/domain/session-2e52372d17d04280aeff8742373a0e1c/journal.sqlite3": "c6e9f16af8b58c0901356fdec2be803516cd06d4fea3b2a518f7fa8e23f4555e",
+  "progression/06_offline_churn/domain/session-e3a26b589f6549babe67c511ddeae76c/journal.sqlite3": "60a9e133f6130b85b9afee83c763b20cd8119f50ffc80defa774db029e1f5d10",
+  "progression/06_timed_churn/domain/session-b4eea9cc348644a8850fe5a4699b00b7/journal.sqlite3": "8eace6cfbde7cd58d4e6b4a2f45b055178c795f6e18dc97d5c2d9fe2c0d15533",
+  "progression/06_timed_fills/domain/session-48ae03b611bf454588d4e7dbaee0f738/journal.sqlite3": "05594812d66670f5a5859f2f8360fca35830021d3cd020d27864151e1b2d455c",
+  "progression/06_timed_flat/domain/session-8b021cc3b6d94dc0bd9774e0ad99ee2a/journal.sqlite3": "f103b0a38bfde8502e2151cb0109a038cf4988fdbc4daeb1f536d64c8abdd63b",
+  "progression/07_offline_churn/domain/session-d5ccafcaa3cf4bd186a18ae7c2c91a51/journal.sqlite3": "db3e1591faa9c2af23446221dadef0ec9f18ae56342daf73336e1ef22eb19558",
+  "progression/07_timed_churn/domain/session-acde63b0aeca44bebf2fd1d559ee007e/journal.sqlite3": "a7ecdbb2f1da22d97a60583d949a4a065234551c9dfbf267617d4f39d429fa5d",
+  "progression/07_timed_fills/domain/session-ef289684040443b7bf1c6a1a33396ef5/journal.sqlite3": "a1674ed555b1430656b19b02474a4c9ed8dab60ac3340371b0a84f8ecf6b1040",
+  "progression/07_timed_flat/domain/session-02bdcadd27c7422c9360140c66e57b24/journal.sqlite3": "11f1d53e503c57ff430e31644b04c0dc7d10b4c6c72f64b4b9839a7511f2225d",
+  "horizon/01_offline_churn/domain/session-260e1e4aa37f47e383f0d2fc7a0cdc18/journal.sqlite3": "a2991331a329714fa1378d5a9b7cbb8215e39fbe9db92be91aa46c463ef49deb",
+  "horizon/01_timed_churn/domain/session-4805019255054435a72afff94cf541d9/journal.sqlite3": "1824dfc59806e7f993b04ce68f788231f060c1cccee926133f4f0f7dc171fe31",
+  "horizon/01_timed_fills/domain/session-2bd5bef5383c4109b365a555b8d94c16/journal.sqlite3": "00e9e2782e08b0fd16978b645dbb7510f77d4557b8c6b4c621c654b912449ffd",
+  "horizon/01_timed_flat/domain/session-9e2ea6b991e64b43922f286bfa57c0e9/journal.sqlite3": "0279ad81b686eaa12c1f4235bef1148b4514249188f1cb72c59680dd198c0236",
+  "horizon/02_offline_churn/domain/session-aaed480efa9f46e98612aacd50179681/journal.sqlite3": "fde1684b28e07606709f1a7cd9fb45e797509e1a7116694bb52309ba72e58343",
+  "horizon/02_timed_churn/domain/session-8646dc9417154d768e20e8d63e40e3bd/journal.sqlite3": "ab221f854ba7afcde5a557914b01bc78b62106dcbe7bb53df435a0155a758d1a",
+  "horizon/02_timed_fills/domain/session-59479e5ae32e497c8834e0e4907059be/journal.sqlite3": "542b85ae5be4b6ab6861df760d76193987e42bf318bc372e128f70f9a56578de",
+  "horizon/02_timed_flat/domain/session-c9b8ce05dc584593b72d95a92c082c12/journal.sqlite3": "47381ef0adab9362b8f7053dcc773de904b40fab19e4238b02b7a6bf99069139",
+  "horizon/03_offline_churn/domain/session-7026acae1ce44e2c8b5a172fe1ef1f2c/journal.sqlite3": "48a7b551c819d13e5dedaa2e59b70549d2d4040c62643edcf167536083865f9a",
+  "horizon/03_timed_churn/domain/session-d2701797e8804e058db3dba99ea71404/journal.sqlite3": "ca0e3b04f449fec6556a0c842e6b8a73e9e1c85e5c5b1e673ab51ab42f1eed6a",
+  "horizon/03_timed_fills/domain/session-bfff893a8bcc4649a6b372e830cb5167/journal.sqlite3": "aab87abe925fe3f7f05ec4d5b7c4e9533463bafb27daad98a105f444c78a3fd0",
+  "horizon/03_timed_flat/domain/session-8ee1799210d04bfaa85109fd4b6ea2e4/journal.sqlite3": "7f35c4f826bc1919509edd5fc68539935b7a9edd019637c280744c86392b7586",
+  "horizon/04_offline_churn/domain/session-d8798d09d9b4448e806465be8990a9d9/journal.sqlite3": "f54b7de8250280c29e55d593823988a24ffc8742d839c94d68cb66de1f08ecc4",
+  "horizon/04_timed_churn/domain/session-9baa3387344144c299b1fe92c6265e75/journal.sqlite3": "920f4425c6cac5fd191e3be25f7e6c4c558ec692bd180b7b1ac07e07422c5383",
+  "horizon/04_timed_fills/domain/session-1d8c0e5b0d7d4d73a7c9ad90dd4b138c/journal.sqlite3": "1c053f74346ce156608ce4b247c0be3a76e53985f1221760b675bfbe0ca410c2",
+  "horizon/04_timed_flat/domain/session-77c64a485bbd4e79a515771be0a61e72/journal.sqlite3": "3dc5769eb75d98438f6ef31dd26fdc49ebabff5f7418a9464b0e3ded4723f678",
+  "horizon/05_offline_churn/domain/session-074e5d76a21141899200e1d3061ff396/journal.sqlite3": "3e57821e41826c5cc387e8ac41116c5aa95ade9b9b42ba31e06937b55cbfdeeb",
+  "horizon/05_timed_churn/domain/session-ab787302f3e340a08a6faa221b54aedd/journal.sqlite3": "bbed8b94adf01f91148fe5f5f478e1925a1efd69ce082705b8606f0f0524b31d",
+  "horizon/05_timed_fills/domain/session-437ab44e84ed4b6db7331e5532d03b14/journal.sqlite3": "121c50aac81e4a04975d3517c03916ff17f3a38420a92bd6f88fd6ad5773aebe",
+  "horizon/05_timed_flat/domain/session-d88b810f700d452ab812e5d70b515b8b/journal.sqlite3": "d55b6e209bbe6bb02e9654e6b22cf313fb6e92a578130fbd27d63287cc54ec1e",
+  "horizon/06_offline_churn/domain/session-ef1dd6cd3cca4234951f91731d39683a/journal.sqlite3": "fb95bf6eed25008b15ac54c0aaa3e9b0bbb3bf82bebd22fbe46f3a24e79171e1",
+  "horizon/06_timed_churn/domain/session-fa80d0fdd4a3405d8f0aa61a6ef6615d/journal.sqlite3": "a83d9a8ac358ce9bebf09fbc006b5699ff3c66ec1ee35d61ad6c898c539e58ec",
+  "horizon/06_timed_fills/domain/session-db96f5ab997e42478012cfe5cc93376b/journal.sqlite3": "cfeb05518ee6616af64387a4bbf90bc32ea3bd7d522e8e60d8491ce6da88fa7b",
+  "horizon/06_timed_flat/domain/session-b997c50226c249dea166808eebc8ac96/journal.sqlite3": "4f7072dfaf69577e75434ac714b34cb473883f8440776ece68015f4caaaeddea",
+  "horizon/07_offline_churn/domain/session-9d88b25955834b06a572dfed47ea8d4b/journal.sqlite3": "2c74d13bc793f935044476889c5b7802bba63c4aabfa100dc620d48f6b886a70",
+  "horizon/07_timed_churn/domain/session-60badc3cf508457da643b00d6b9dff57/journal.sqlite3": "b916f74a7580f0cc69f35376bf83995520ff619b737bf78c0c084c6142042d00",
+  "horizon/07_timed_fills/domain/session-12e483dc0ebb4dfeaaf1584898f20ae3/journal.sqlite3": "c4dd0fba1eb5dd940f8f4bc3ec58d72eabe34964177d18feb6e058557902b177",
+  "horizon/07_timed_flat/domain/session-d58bb00b13b94ea5bec5f4d12bf8979b/journal.sqlite3": "2e5c20ebaa1880a7992aeb9846c09190f1f96e87a8999468810425ae46bb2cc7"
+ },
+ "evidence_directory": "stark_evidence/d1_4b12 (outside repository)",
+ "limitations": [
+  "Observed costs are not timing guarantees",
+  "Fixture Clock does not follow CPU time",
+  "No concurrent feed, ingestion, MarketState copy, backlog, bootstrap or drain measured",
+  "n=7 per progression cell: p95=p99=max",
+  "Instrumentation overhead not isolated"
+ ]
+}

@@ -47,6 +47,10 @@ class EventQueue:
 
         return self._events[0]
 
+    def pending_events(self) -> tuple[ScheduledEvent, ...]:
+        """Read-only snapshot in processing order; scheduling stays with the owner."""
+        return tuple(self._events)
+
     def pop_next(self) -> ScheduledEvent | None:
         if not self._events:
             return None

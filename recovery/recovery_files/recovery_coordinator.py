@@ -131,7 +131,8 @@ class RecoveryCoordinator:
 
         Requires a TimedProfile at initialization; the caller supplies no local or
         exchange times. A skip changes nothing. Any uncertainty halts/quarantines
-        without retry, exactly as run_cycle does.
+        without retry, exactly as run_cycle does. A Paper-scheduled pending CANCEL
+        within its native deadline continues only under Risk VETO with CANCEL-only batches.
         """
         self.__gate.require_running()
         try:

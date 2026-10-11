@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from paper_execution.paper_files.paper_exchange import PaperExchange
-from recovery.recovery_benchmarks.benchmark_paper_qualification import trajectory
+from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
+from recovery.recovery_benchmarks.benchmark_paper_qualification import confirmation_horizon, trajectory
 from recovery.recovery_files import fresh_session as fresh
 from recovery.recovery_files.durable_journal import DurableJournal
 from recovery.recovery_files.session_ownership import SessionLease
@@ -44,8 +45,11 @@ class PaperQualificationTests(unittest.TestCase):
         self.assertEqual(result['counts']['CANCEL'],2)
         self.assertEqual(result['counts'].get('CANCEL_CONFIRMED',0),0)
         self.assertIs(result['fault_health']['reconciliation']['state'],HealthState.UNAVAILABLE)
-        self.assertEqual(result['fault_health']['reconciliation']['cause'],'RECONCILIATION_UNRESOLVED')
+        # D1.4B-1: the pending is now identified as Paper-scheduled, but the native
+        # fixture deadline (100 ms < 200 ms cadence) has expired: still denied.
+        self.assertEqual(result['fault_health']['reconciliation']['cause'],'RECONCILIATION_CANCEL_PENDING')
         self.assertIn('RECONCILIATION_UNAVAILABLE',result['fault_risk_reasons'])
+        self.assertIn('CANCEL_PENDING_TIMEOUT',result['fault_risk_reasons'])
         self.assertTrue(result['quarantine'])
         self.assertFalse(result['clean_halt'])
         self.assertEqual(result['quarantine_reason'],'CYCLE_FAILED')
@@ -74,3 +78,33 @@ class PaperQualificationTests(unittest.TestCase):
         self.assertFalse(result['quarantine'])
         self.assertTrue(result['synthetic_clock_feed'])
         self.assertFalse(result['private_or_public_IO'])
+
+    def test_timed_churn_progresses_through_restricted_cycles_without_new_orders(self):
+        result=trajectory(self.root/'churn','timed_churn',max_checkpoint=10,reconciliation_repeats=1,trace_all=True)
+        self.assertEqual(result['completed_cycles'],11)
+        self.assertEqual(result['journal_records'],45)
+        self.assertEqual(result['counts']['CANCEL'],6)
+        self.assertEqual(result['counts']['CANCEL_CONFIRMED'],4)  # the cycle-10 CANCELs remain pending
+        self.assertEqual(result['counts']['restricted_cycles'],2)
+        for cycle in result['all_cycles']:
+            if cycle['counts']['restricted_cycles']:
+                self.assertEqual(cycle['counts'].get('PLACE',0),0)
+                self.assertEqual(cycle['counts']['CANCEL_CONFIRMED'],2)
+        causes={sample['reconciliation_cause'] for sample in result['samples']}
+        self.assertEqual(causes,{'FRESH_OWNERS_VERIFIED','CURRENT_RECONCILIATION_MATCH','RECONCILIATION_CANCEL_PENDING'})
+        self.assertEqual(result['quarantine_reason'],'HALT_NOT_CLEAN')
+        self.assertFalse(result['clean_halt'])
+
+    def test_confirmation_horizon_reproduces_fixture_and_exposes_candidate_deadlines(self):
+        latency=PaperLatencyConfig(40,70,30,60)
+        fixture=confirmation_horizon(rtt_ms=20,quantization_ms=1,server_event_skew_ms=5,drift_ppm=100,
+            publication_delay_ms=50,routing_budget_ms=20,max_step_ms=200,cadence_ms=200,latency=latency)
+        # Native reproducer: F=1213, C=304, CANCEL_EFFECTIVE 1577, observed the next cycle.
+        self.assertEqual(fixture['compensation_ms'],304)
+        self.assertEqual(fixture['effect_after_route_frontier_ms']['cancel_effective'],1577-1213)
+        self.assertEqual(fixture['observable']['cancel_effective']['cycles_after_route'],1)
+        candidate=confirmation_horizon(rtt_ms=280.87,quantization_ms=1,server_event_skew_ms=50,drift_ppm=100,
+            publication_delay_ms=1000,routing_budget_ms=20,max_step_ms=200,cadence_ms=200,latency=latency)
+        waits={name:value['local_ms_after_route'] for name,value in candidate['observable'].items()}
+        self.assertEqual(waits,dict(place_arrival=1600,place_ack=1600,cancel_arrival=1600,cancel_effective=1600))
+        self.assertGreater(min(waits.values()),100)  # D1.4A candidate pending_new/cancel_pending deadlines

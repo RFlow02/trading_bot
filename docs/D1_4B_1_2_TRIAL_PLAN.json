@@ -1,0 +1,579 @@
+{
+ "schema": "STARK_D1_4B_1_2_BLOCKED_TRIAL_PLAN_V1",
+ "baseline": "8dd8dcda86559ec97c4f37ebf3021f2b64aef6b4",
+ "decision": "UNQUALIFIED",
+ "scope": {
+  "symbol": "ETH/USDT",
+  "venue": "MEXC spot public",
+  "architecture": "A: one feed event loop, current snapshot then existing Recovery preflight without yield",
+  "private_credentials": false,
+  "real_orders": false,
+  "live_paper_started": false,
+  "new_worker": false,
+  "new_recovery_owner": false,
+  "continuity": "D1.4B-1 restricted pending-cancel cycle under native VETO, CANCEL-only"
+ },
+ "execution": {
+  "qualified_max_cycles": 0,
+  "enabled": false,
+  "command": null,
+  "live_paper_started": false,
+  "candidate_max_cycles": 10,
+  "candidate_is_authorized": false,
+  "reason": "Gates missing; the candidate cannot complete a PLACE-CANCEL-confirmation lifecycle with its own deadlines"
+ },
+ "fixed_before_trial": {
+  "max_operational_cycles": 10,
+  "max_new_checkpoints": 10,
+  "journal_records_max": 41,
+  "nominal_active_ms": 2000,
+  "startup_seconds": 15,
+  "warmup_seconds": 90,
+  "http_timeout_ms": 15000,
+  "paper_capital": {
+   "base_quantity": "0",
+   "quote_quantity": "1000"
+  },
+  "owner_inputs": {
+   "quote_quantity": "1000",
+   "fee_schedule": {
+    "maker_rate": "0",
+    "taker_rate": "0.0005",
+    "basis": "Explicit public-reference model scenario, not a private account fee guarantee"
+   },
+   "quote_config": {
+    "num_levels": 1,
+    "bid_k": 1.0,
+    "ask_k": 1.0,
+    "bid_step": 0.5,
+    "ask_step": 0.5,
+    "bid_target_notional": 100,
+    "ask_target_notional": 100,
+    "bid_size_decay": 1.0,
+    "ask_size_decay": 1.0,
+    "min_spread_bps": 0.0
+   },
+   "instrument_constraints": {
+    "tick_size": "0.01",
+    "minimum_order_notional": "1"
+   },
+   "execution_constraints": {
+    "amount_step": "0.00001",
+    "minimum_amount": "0.0001"
+   },
+   "inventory_config": {
+    "target_base_ratio": 0.5,
+    "k_skew_strength": 0.2,
+    "min_base_ratio": 0.2,
+    "max_base_ratio": 0.8
+   },
+   "latency_config": {
+    "place_arrival_ms": 40,
+    "place_ack_ms": 70,
+    "cancel_arrival_ms": 30,
+    "cancel_effective_ms": 60
+   },
+   "base_quantity": "0",
+   "average_cost": null,
+   "initial_realized_pnl": "0",
+   "initial_fees_paid_quote": "0"
+  },
+  "risk_config": {
+   "max_inventory": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "DEGRADE"
+    },
+    "max_base_notional": {
+     "decimal": "600"
+    },
+    "hard_max_base_ratio": {
+     "decimal": "0.9"
+    }
+   },
+   "min_inventory": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "DEGRADE"
+    },
+    "limit": {
+     "decimal": "0"
+    }
+   },
+   "max_order_notional": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "DEGRADE"
+    },
+    "limit": {
+     "decimal": "150"
+    }
+   },
+   "max_active_orders": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "limit": 4
+   },
+   "capital_limit": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "DEGRADE"
+    },
+    "limit": {
+     "decimal": "500"
+    }
+   },
+   "reject_burst": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "reject_window_ms": 100,
+    "reject_burst_count": 3
+   },
+   "pending_new_timeout": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "limit": 100
+   },
+   "cancel_pending_timeout": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "limit": 100
+   },
+   "session_realized_loss": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "HARD_STOP"
+    },
+    "limit": {
+     "decimal": "5"
+    }
+   },
+   "session_drawdown": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "HARD_STOP"
+    },
+    "limit": {
+     "decimal": "5"
+    }
+   },
+   "manual_kill_switch": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "HARD_STOP"
+    }
+   },
+   "invalid_book": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    }
+   },
+   "stale_ticker": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "veto_after_ms": 100,
+    "pull_after_ms": 200
+   },
+   "stale_depth": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "veto_after_ms": 100,
+    "pull_after_ms": 200
+   },
+   "stale_volatility": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "veto_after_ms": 100,
+    "pull_after_ms": null
+   },
+   "stale_trades": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "RECORD_ONLY"
+    },
+    "fail_action": {
+     "enum": "UnavailablePolicy",
+     "name": "RECORD_ONLY"
+    },
+    "veto_after_ms": 100,
+    "pull_after_ms": null
+   },
+   "clock_regression": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    }
+   },
+   "stream_failure": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    }
+   },
+   "reconciliation_mismatch": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "HARD_STOP"
+    }
+   },
+   "exchange_clock_anomaly": {
+    "enabled": true,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    }
+   },
+   "abnormal_spread": {
+    "enabled": false,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "limit": {
+     "decimal": "20"
+    }
+   },
+   "abnormal_volatility": {
+    "enabled": false,
+    "unavailable_policy": {
+     "enum": "UnavailablePolicy",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "fail_action": {
+     "enum": "RiskAction",
+     "name": "VETO_NEW_ORDERS"
+    },
+    "limit": {
+     "decimal": "20"
+    }
+   },
+   "hard_stop_unresolved_after_ms": 500
+  },
+  "risk_config_origin": "Exact D1.4A native strict Health configuration; no threshold changes; unchanged in D1.4B-1/2",
+  "venue_metadata": {
+   "source_sha256": "3517f0b7c5d12bba9e609c7f15c938f3284c2e4a65c676a5da0933743bc5d147",
+   "request": "GET public exchangeInfo ETHUSDT once",
+   "max_notional": "4000000",
+   "price_band": {
+    "bid_above_last_price": "0.005",
+    "ask_below_last_price": "0.005"
+   },
+   "additional_filters_implemented": false,
+   "require_recheck_before_trial": true,
+   "observed": "2026-10-11 public exchangeInfo (D1.4B-0)",
+   "tick_size": "0.01",
+   "amount_step": "0.00001",
+   "minimum_amount": "0.0001",
+   "minimum_notional": "1"
+  },
+  "timing": {
+   "publication_delay_ms": 1000,
+   "routing_budget_ms": 20,
+   "feedback_budget_ms": 100,
+   "max_step_ms": 200,
+   "expiry_margin_ms": 10,
+   "health_policy": {
+    "max_feed_age_ms": 1000,
+    "max_exchange_skew_ms": 1000
+   },
+   "quantization_ms": 1,
+   "server_event_skew_ms": 50,
+   "drift_ppm": 100,
+   "wall_monotonic_tolerance_ns": 5000000,
+   "authority": "Unqualified D1.4A candidate assumptions only; not an instantiated TimedProfile",
+   "fresh_clock_sample": null,
+   "fresh_clock_anchor": null,
+   "completeness_certificate": null,
+   "nominal_decision_cadence_ms": 200,
+   "nominal_30_cycle_seconds": 6,
+   "nominal_50_cycle_seconds": 10,
+   "cadence_scope": "Estimate from declared cadence, not bound including bootstrap/warmup/drain/reconciliation",
+   "base_plus_causal_compensation_once": "Effective four native latencies = base + max(0,U(D+Broute)-F_previous); caller never adds a second compensation"
+  },
+  "clock_qualification": null,
+  "limits": {
+   "startup_seconds": 15,
+   "http_timeout_ms": 15000,
+   "warmup_seconds": 90,
+   "active_seconds": 2,
+   "max_new_checkpoints": 10,
+   "qualified_cycle_limit": 0,
+   "driver_max_frames": 512,
+   "driver_max_bytes": 8388608,
+   "evidence_max_frames": 10000,
+   "evidence_max_bytes": 33554432,
+   "normalized_trade_limit": 10000,
+   "pending_paper_event_candidate_cap": 10000,
+   "pending_cap_implemented": false,
+   "measured_loop_block_stop_ms": 100,
+   "stop_scope": "Trial is already denied before any execution/I/O; other limits describe future requalification candidate only, not accepted capacity/latency bounds"
+  },
+  "stop_triggers": [
+   "Any missing gate before execution (no executing owner initialized)",
+   "Clock expiry or anomaly",
+   "Native Health/Risk denial or HARD_STOP",
+   "Native PENDING_NEW/CANCEL deadlines (CANCEL deadline expiry is terminal)",
+   "Measured loop block > 100 ms (post hoc, not preemptive)",
+   "Cycle/checkpoint limit",
+   "Ingress/storage/overflow, LATE or future events"
+  ],
+  "shutdown": {
+   "flat_normal_coherent": "Existing owner.halt with native certificate and journal coverage",
+   "nonflat_or_unresolved": "Native halt denied -> existing quarantine; report terminal residual/open effects; no forced flatten or confirmation",
+   "fault": "Existing Recovery stop/quarantine; preserve durable tail and causal raw suffix; no automatic retry/reseed",
+   "connections": "Existing MexcStreamSupervisor stop: cancel and await tasks, close shared client; close native journal/SessionLease",
+   "missing_gate": "UNQUALIFIED before execution; do not initialize an executing owner"
+  }
+ },
+ "confirmation_horizon": {
+  "fixture": {
+   "interval_width_at_route_ms": 34,
+   "compensation_ms": 304,
+   "effect_after_route_frontier_ms": {
+    "place_arrival": 344,
+    "place_ack": 374,
+    "cancel_arrival": 334,
+    "cancel_effective": 364
+   },
+   "observable": {
+    "place_arrival": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    },
+    "place_ack": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    },
+    "cancel_arrival": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    },
+    "cancel_effective": {
+     "cycles_after_route": 1,
+     "local_ms_after_route": 200
+    }
+   },
+   "unobserved_within_cycles": []
+  },
+  "candidate": {
+   "interval_width_at_route_ms": 385,
+   "compensation_ms": 1605,
+   "effect_after_route_frontier_ms": {
+    "place_arrival": 1645,
+    "place_ack": 1675,
+    "cancel_arrival": 1635,
+    "cancel_effective": 1665
+   },
+   "observable": {
+    "place_arrival": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    },
+    "place_ack": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    },
+    "cancel_arrival": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    },
+    "cancel_effective": {
+     "cycles_after_route": 8,
+     "local_ms_after_route": 1600
+    }
+   },
+   "unobserved_within_cycles": []
+  },
+  "deadlines": {
+   "pending_new_timeout_ms": 100,
+   "cancel_pending_timeout_ms": 100
+  },
+  "consistent": false,
+  "note": "Native Clock/frontier arithmetic under unqualified assumptions; a lower bound on waiting, not a budget"
+ },
+ "gates": {
+  "continuity": {
+   "state": "SUPPORTED",
+   "evidence": "D1.4B-1 deterministic native tests; restricted cycle under native VETO",
+   "condition": "Requires a declared cancel deadline >= confirmation horizon"
+  },
+  "Clock": {
+   "state": "UNQUALIFIED",
+   "evidence": "Original D1.4A receive brackets and one 280.8700 ms RTT; expiry enforced",
+   "missing": [
+    "Fresh original ClockSample and anchor covering startup/warmup/trial/shutdown",
+    "Justification of server/event skew, quantization, drift and wall/monotonic tolerance for declared scope"
+   ]
+  },
+  "P": {
+   "state": "UNQUALIFIED",
+   "evidence": "D1.4A bootstrap receive-to-availability max 8228.6588 ms; ACTIVE subset max 5.1176 ms",
+   "missing": [
+    "Conservative bound for whole executable event prefix across channels",
+    "Qualified boundary separating bootstrap from ACTIVE, without retiming or omission",
+    "Proof of event completeness at every closing frontier"
+   ]
+  },
+  "B": {
+   "state": "UNQUALIFIED",
+   "evidence": "docs/D1_4B_1_2_BENCHMARK.json: within cycles 0-10 D-to-route > 20 ms in 1/77 flat, 14/77 fills, 15/77 churn; loop block > 100 ms in 1/77 fills, 3/77 churn; from 25 checkpoints 7/7 timed samples exceed 20 ms",
+   "missing": [
+    "Full live path incl. ingestion, feed backlog, snapshot and shutdown on the candidate",
+    "Bounds with margin rather than deterministic CPU observations"
+   ]
+  },
+  "Health": {
+   "state": "UNQUALIFIED",
+   "evidence": "Pending CANCEL no longer forces termination; inputs still unqualified",
+   "missing": [
+    "Qualified Clock and timing inputs"
+   ]
+  },
+  "feature": {
+   "state": "UNQUALIFIED",
+   "evidence": "D1.4A 817 complete ACTIVE snapshots /2500; native 60-sample volatility warmup; current no-yield book/provenance",
+   "missing": [
+    "Original producer availability brackets/cadence under execution load",
+    "Causal conversion of public depth/trades into complete TimedMarketEvent prefix",
+    "Exchange event-time semantics and cross-channel ordering consistent with Paper contract",
+    "No production adapter from driver frames/trades to TimedMarketEvent"
+   ]
+  },
+  "execution": {
+   "state": "UNQUALIFIED",
+   "evidence": "Native lifecycle incl. pending-cancel continuity verified in timed simulation",
+   "missing": [
+    "Live Paper runner using existing owners",
+    "Deadlines consistent with confirmation horizon (explicit decision)",
+    "Bounded event admission to the Paper queue",
+    "Unmodelled venue filters handled or rejected"
+   ]
+  }
+ },
+ "preflight": {
+  "commands": [
+   "python -B -m unittest recovery.recovery_tests.test_pending_cancel_continuity recovery.recovery_tests.test_paper_qualification -v",
+   "python -B -m recovery.recovery_benchmarks.benchmark_paper_qualification --output <new-outside-repository-directory> --repeats 7 --max-checkpoint 100 --reconciliation-repeats 7",
+   "python -B -m recovery.recovery_benchmarks.benchmark_paper_qualification --output <new-outside-repository-directory> --repeats 7 --max-checkpoint 10 --reconciliation-repeats 7 --trace-all"
+  ],
+  "network": false,
+  "synthetic_paper_only": true,
+  "does_not_enable_execution": true,
+  "report": "docs/D1_4B_1_2_CONTINUITY_QUALIFICATION.md",
+  "benchmark": "docs/D1_4B_1_2_BENCHMARK.json"
+ }
+}

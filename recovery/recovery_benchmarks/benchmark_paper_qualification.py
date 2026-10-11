@@ -19,6 +19,9 @@ from time import perf_counter_ns
 from unittest.mock import patch
 
 from integration.integration_files import paper_closed_loop as closed, paper_decision_cycle as decision, paper_feedback_cycle as feedback, risk_gate
+from integration.integration_files.causal_clock import ClockQualification
+from market_data.market_files.mexc_feed_evidence import ReceiveClock
+from replay.replay_files.raw_market_models import ClockSample
 from integration.integration_files.shadow_consumer import percentiles
 from integration.integration_tests.test_causal_clock import observation
 from integration.integration_tests.test_risk_paper_closed_loop import runtime as legacy_runtime
@@ -35,7 +38,10 @@ from recovery.recovery_tests.test_timed_session import profile, cycle_samples, t
 from risk.risk_files.risk_models import ControlInputs, HealthState
 
 LEVELS=(0,10,25,50,100)
-PROFILES=('timed_flat','timed_fills','offline_churn')
+PROFILES=('timed_flat','timed_fills','offline_churn','timed_churn')
+# D1.4B-1: declared synthetic deadline so the timed churn exercises pending-cancel
+# continuity. The native fixture (and D1.4A candidate) keep 100 ms; never adopted live.
+SYNTHETIC_CANCEL_DEADLINE_MS=1000
 
 
 class Trace:
@@ -148,24 +154,28 @@ def update_fixture(feed,index,churn=False):
     return replace(timed_market(at),best_bid=bid,best_ask=ask,bid_quantity=float(10+index%2))
 
 
-def loaded_inputs(timed):
+def loaded_inputs(timed,cancel_deadline_ms=None):
     values=runtime() if timed else legacy_runtime('4','600','100')
     values['accounting_state']=replace(legacy_runtime('4','600','100')['accounting_state'],symbol='ETH/USDT')
     # Baselines are created through the normal initialization path; retain the
     # native fixture config unchanged. No thresholds tuned for the workload.
     from integration.integration_files.risk_session_state import start_risk_session
+    config=values['risk_session'].risk_config
+    if cancel_deadline_ms is not None:
+        config=replace(config,cancel_pending_timeout=replace(config.cancel_pending_timeout,limit=cancel_deadline_ms))
     values['risk_session']=start_risk_session(values['accounting_state'],replace(values['market_state'],symbol='ETH/USDT'),
-        values['risk_session'].risk_config,values['risk_session'].latch)
+        config,values['risk_session'].latch)
     return values
 
 
-def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,instrumented=True,churn_timed=False):
+def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,instrumented=True,churn_timed=False,trace_all=False):
     if kind not in PROFILES: raise ValueError('unknown deterministic workload')
     directory=Path(directory)
     directory.mkdir(parents=True,exist_ok=False)
     trace=Trace()
     sampler=FixtureSamples(trace)
     timed=kind!='offline_churn'
+    churn_timed=churn_timed or kind=='timed_churn'
     feed=FeedFixture() if timed else None
     owner=RecoveryCoordinator()
     counters=Counter()
@@ -181,7 +191,7 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                 assert not feed.driver.apiKey and not feed.driver.secret
                 stack.enter_context(patch.object(feed.driver,'fetch2',side_effect=AssertionError('benchmark forbids network')))
                 if kind=='timed_flat': inputs=runtime()
-                else: inputs=loaded_inputs(True)
+                else: inputs=loaded_inputs(True,SYNTHETIC_CANCEL_DEADLINE_MS if kind=='timed_churn' else None)
                 initial=initialize(owner,directory/'domain',empty=kind=='timed_flat',
                     timed_profile=profile(clock_sampler=sampler),market_data_source=feed.driver,health_policy=POLICY,
                     accounting_state=inputs['accounting_state'],risk_session=inputs['risk_session'])
@@ -199,14 +209,18 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                     checkpoint=session.completed_cycles
                     assert checkpoint==index
                     sample=dict(checkpoints_before=checkpoint,journal_records_before=1+4*checkpoint)
-                    if index in LEVELS:
+                    measure=index in LEVELS or trace_all
+                    if measure:
                         recon=[]
                         for _ in range(reconciliation_repeats):
                             started=perf_counter_ns()
                             signal=session._reconciliation_health()
                             recon.append((perf_counter_ns()-started)/1e6)
-                            assert signal.state is HealthState.OK,signal.cause
+                            # Only the churn profile may meet an expected, still unreconciled CANCEL.
+                            assert signal.state is HealthState.OK or (kind=='timed_churn'
+                                and signal.cause=='RECONCILIATION_CANCEL_PENDING'),signal.cause
                         sample['reconciliation_repeated_ms']=recon
+                        sample['reconciliation_cause']=signal.cause
                     if timed:
                         market=update_fixture(feed,index,churn=churn_timed)
                         sampler.cycle(index)
@@ -221,7 +235,7 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                         events=synthetic_events(index,target,False)
                         call=lambda:owner.run_cycle(market_state=market,risk_control=ControlInputs(False),
                             decision_processed_at_ms=now,feedback_processed_at_ms=target,target_exchange_ms=target,market_events=events)
-                    trace.active=instrumented and index in LEVELS
+                    trace.active=instrumented and measure
                     lag=[]
                     queued=perf_counter_ns()
                     asyncio.get_running_loop().call_soon(lambda:lag.append((perf_counter_ns()-queued)/1e6))
@@ -244,10 +258,12 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                         for r in step.feedback_result.remapped_responses)
                     counters.update(counts)
                     risk=step.decision_result.risk_result.risk_decision
+                    counts['restricted_cycles']=timed and 'RECONCILIATION_UNAVAILABLE' in risk.reason_codes
+                    counters['restricted_cycles']+=counts['restricted_cycles']
                     counters['RISK_'+risk.action.name]+=1
                     risk_reasons.update(risk.reason_codes)
                     all_cycles.append(dict(checkpoint_before=index,end_to_end_ms=elapsed,event_loop_blocking_ms=lag[0],counts=dict(counts)))
-                    if index in LEVELS:
+                    if measure:
                         durations={key:value/1e6 for key,value in trace.ns.items()}
                         durations['decision_quote_risk_oms_exclusive']=max(0,durations.get('decision_inclusive',0)-durations.get('routing_paper',0)-durations.get('prepared_hook_total',0))
                         durations['feedback_accounting_exclusive']=max(0,durations.get('feedback_inclusive',0)-durations.get('feedback_hook_total',0))
@@ -289,7 +305,42 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
     return result
 
 
-def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7):
+def confirmation_horizon(*,rtt_ms,quantization_ms,server_event_skew_ms,drift_ppm,publication_delay_ms,
+        routing_budget_ms,max_step_ms,cadence_ms,latency,route_cycle=5,cycles=40):
+    """Native Clock/frontier arithmetic only: when can a routed effect become observable?
+
+    Zero-width decision observations at a fixed cadence from the first cutoff; each
+    cycle uses the native target min(L(D)-P, F+max_step). A batch routed at the
+    steady-state route_cycle gets the once-only CycleClock compensation. Returns the
+    first later cycle whose advanced frontier contains each scheduled Paper effect.
+    A lower bound on waiting under the declared assumptions, never a budget.
+    """
+    ns=1_000_000
+    response=int(rtt_ms*ns)
+    sample=ClockSample(10_000,0,1_000_000,10_000+int(rtt_ms)+1,response)
+    qualification=ClockQualification(sample,ReceiveClock((10_000+int(rtt_ms)+1)*ns,response,response),
+        response+2*(cycles+5)*cadence_ms*ns,quantization_ms,server_event_skew_ms,drift_ppm,0,'D1_4B_2_ARITHMETIC_ONLY')
+    frontier=qualification.exchange_interval(response+cadence_ms*ns)[0]-publication_delay_ms-1
+    offsets=dict(place_arrival=latency.place_arrival_ms,place_ack=latency.place_ack_ms,
+                 cancel_arrival=latency.cancel_arrival_ms,cancel_effective=latency.cancel_effective_ms)
+    effects,observable,width,compensation={},{},None,None
+    for index in range(cycles):
+        at=response+(index+1)*cadence_ms*ns
+        lower,upper=qualification.exchange_interval(at)
+        if index==route_cycle:
+            width=upper-lower
+            compensation=max(0,qualification.exchange_interval(at+routing_budget_ms*ns)[1]-frontier)
+            effects={name:frontier+compensation+value for name,value in offsets.items()}
+        frontier=min(lower-publication_delay_ms,frontier+max_step_ms)
+        for name,value in effects.items():
+            if name not in observable and value<=frontier:
+                observable[name]=dict(cycles_after_route=index-route_cycle,local_ms_after_route=(index-route_cycle)*cadence_ms)
+    return dict(interval_width_at_route_ms=width,compensation_ms=compensation,
+        effect_after_route_frontier_ms={name:compensation+value for name,value in offsets.items()},
+        observable=observable,unobserved_within_cycles=sorted(set(effects)-set(observable)))
+
+
+def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7,trace_all=False):
     if type(repeats) is not int or not 1<=repeats<=12: raise ValueError('repeats must be 1..12')
     if max_checkpoint not in LEVELS: raise ValueError('checkpoint limit must be an explicit comparison level')
     if type(reconciliation_repeats) is not int or not 1<=reconciliation_repeats<=20: raise ValueError('reconciliation repeats must be 1..20')
@@ -300,15 +351,16 @@ def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7):
     runs=[]
     started=perf_counter_ns()
     for repeat in range(repeats):
-        order=PROFILES[repeat%3:]+PROFILES[:repeat%3]
+        order=PROFILES[repeat%len(PROFILES):]+PROFILES[:repeat%len(PROFILES)]
         for kind in order:
-            result=trajectory(output/f'{repeat+1:02d}_{kind}',kind,max_checkpoint=max_checkpoint,reconciliation_repeats=reconciliation_repeats)
+            result=trajectory(output/f'{repeat+1:02d}_{kind}',kind,max_checkpoint=max_checkpoint,
+                reconciliation_repeats=reconciliation_repeats,trace_all=trace_all)
             runs.append(dict(repeat=repeat+1,profile=kind,result=result))
             print(json.dumps(dict(repeat=repeat+1,profile=kind,completed_cycles=result.get('completed_cycles'),
                 error=result.get('error'),counts=result.get('counts'))),flush=True)
     groups=[]
     for kind in PROFILES:
-        for level in LEVELS:
+        for level in (range(max_checkpoint+1) if trace_all else LEVELS):
             if level>max_checkpoint: continue
             samples=[sample for run in runs if run['profile']==kind for sample in run['result']['samples'] if sample['checkpoints_before']==level]
             keys=set().union(*(s['durations_ms'] for s in samples))|{'routing_paper','quote_engine','risk','oms_prepare',
@@ -318,9 +370,11 @@ def benchmark(output,*,repeats=7,max_checkpoint=100,reconciliation_repeats=7):
             groups.append(dict(profile=kind,checkpoints=level,observations=len(samples),
                 metrics_ms={key:percentiles([s['durations_ms'].get(key,0) for s in samples]) for key in sorted(keys)},
                 repeated_reconciliation_ms=percentiles([v for s in samples for v in s['reconciliation_repeated_ms']]),
+                restricted_samples=sum(bool(s['counts'].get('restricted_cycles')) for s in samples),
                 samples=samples))
     summary=dict(decision='UNQUALIFIED',no_live_execution=True,synthetic_only=True,repeats=repeats,
-        max_checkpoint=max_checkpoint,reconciliation_repeats=reconciliation_repeats,
+        max_checkpoint=max_checkpoint,reconciliation_repeats=reconciliation_repeats,trace_all=trace_all,
+        synthetic_cancel_deadline_ms=SYNTHETIC_CANCEL_DEADLINE_MS,
         elapsed_seconds=(perf_counter_ns()-started)/1e9,groups=groups,
         runs=[{k:v for k,v in r.items() if k!='result'}|{'result_path':str(output/f"{r['repeat']:02d}_{r['profile']}"/'result.json'),
             'completed_cycles':r['result'].get('completed_cycles'),'aborted':r['result'].get('aborted_at_checkpoint')} for r in runs],
@@ -337,5 +391,7 @@ if __name__=='__main__':
     parser.add_argument('--repeats',type=int,default=7)
     parser.add_argument('--max-checkpoint',type=int,choices=LEVELS,default=100)
     parser.add_argument('--reconciliation-repeats',type=int,default=7)
+    parser.add_argument('--trace-all',action='store_true',help='measure every cycle up to max-checkpoint (candidate horizon)')
     args=parser.parse_args()
-    benchmark(args.output,repeats=args.repeats,max_checkpoint=args.max_checkpoint,reconciliation_repeats=args.reconciliation_repeats)
+    benchmark(args.output,repeats=args.repeats,max_checkpoint=args.max_checkpoint,reconciliation_repeats=args.reconciliation_repeats,
+        trace_all=args.trace_all)
