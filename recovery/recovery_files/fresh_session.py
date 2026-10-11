@@ -432,7 +432,7 @@ class _FreshPaperSession:
     def _can_skip_health_veto(self, health, denied):
         """Only the exclusive owner can attest an effect-free, NORMAL skip.
 
-        A source's terminal fault or broken temporal/provenance evidence cannot
+        A source's terminal fault or broken temporal/provenance/snapshot binding cannot
         become a retryable Health veto. Reconciliation must already be OK at D.
         Retained orders/responses also deny this conservative empty-state path.
         """
@@ -441,7 +441,8 @@ class _FreshPaperSession:
             and self.risk.latch.phase is LatchPhase.NORMAL and denied.next_latch.phase is LatchPhase.NORMAL
             and health.reconciliation.state is HealthState.OK
             and health.exchange_clock_skew.cause != "CLOCK_OBSERVATION_INCOHERENT"
-            and health.stream_health.cause not in ("FEED_BINDING_DIFFERS", "FEED_CLOCK_INCOHERENT")
+            and health.stream_health.cause not in ("FEED_BINDING_DIFFERS", "FEED_CLOCK_INCOHERENT",
+                                                  "MARKET_BOOK_OBSERVATION_DIFFERS")
             and (source is None or not (source.failure or source.frame_buffer.failure or source._intentional_close))
             and not self.store.orders_by_client_id and not self.store.client_id_by_exchange_id
             and self.accounting.base_quantity == 0 and not self.fills

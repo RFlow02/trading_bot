@@ -386,6 +386,67 @@ class HealthIntegrationTests(unittest.TestCase):
         self.assertNotIn('risk_decision', marker)
         self.assertEqual(marker['reason'], 'CYCLE_FAILED')
 
+    def test_available_market_book_mismatch_is_terminal_with_persistent_native_diagnostics(self):
+        from recovery.recovery_tests.health_fixture import fill_events
+        from recovery.recovery_tests.test_timed_session import timed_event
+        source, original = self.feed.driver, self.feed.driver.health_book()
+        offered = (timed_event(fill_events(at=1005)[1]), timed_event(fill_events(at=1500)[1]))
+        domain = self.root
+        # Both a strictly earlier publication and the inclusive cutoff boundary
+        # bind the immutable top to this decision; neither is future superseding.
+        for available in (99, 100):
+            for field, value in (('best_bid', 99.94), ('best_ask', 100.06),
+                                 ('bid_quantity', 11.), ('ask_quantity', 11.)):
+                with self.subTest(available=available, field=field):
+                    self.owner = RecoveryCoordinator()
+                    self.addCleanup(private_session_cleanup, self.owner)
+                    self.root = domain / f'{available}-{field}'
+                    source._health_book = replace(original, frame=replace(original.frame,
+                        available_at=observation(available)))
+                    proof = source.health_book()
+                    self.assertLessEqual(proof.frame.available_at.monotonic_after_ns,
+                                         observation(100).monotonic_before_ns)
+                    snapshot = self.boot(*cycle_samples(100))
+                    session = private_session(self.owner)
+                    market = replace(timed_market(), **{field: value})
+                    original_market, original_risk = replace(market), session.risk
+                    before = (records(snapshot.journal_path), session.paper.current_time_ms,
+                              session.paper.event_queue.peek_next(), session.paper.execution_responses_snapshot())
+                    before_state = json.loads(session.snapshot().state_json)
+                    with patch.object(fresh, 'evaluate_risk', wraps=evaluate_risk) as risk, \
+                         patch.object(session, '_cycle') as cycle, \
+                         patch.object(session, '_skipped', wraps=session._skipped) as skipped:
+                        with self.assertRaisesRegex(FreshSessionError, 'timed Health denied: STREAM_FAILURE') as caught:
+                            self.owner.run_timed_cycle(market_state=market, risk_control=ControlInputs(False),
+                                                       market_events=offered)
+                        risk.assert_called_once()
+                        cycle.assert_not_called()
+                        skipped.assert_not_called()
+                    error = caught.exception
+                    self.assertIs(error.risk_inputs, risk.call_args.args[0])
+                    self.assertEqual(error.risk_inputs.health.stream_health,
+                        HealthSignal(HealthState.BAD, 'MARKET_BOOK_OBSERVATION_DIFFERS'))
+                    self.assertIs(error.risk_inputs.health.reconciliation.state, HealthState.OK)
+                    self.assertIs(error.risk_inputs.health.exchange_clock_skew.state, HealthState.OK)
+                    self.assertIs(error.risk_decision.action, RiskAction.VETO_NEW_ORDERS)
+                    self.assertEqual(error.risk_decision.reason_codes, ('STREAM_FAILURE',))
+                    self.assertEqual(session.risk, replace(original_risk, latch=error.risk_decision.next_latch))
+                    after_state = json.loads(session.snapshot().state_json)
+                    before_state.pop('risk_session')
+                    after_state.pop('risk_session')
+                    self.assertEqual(before_state, after_state)
+                    self.assertEqual(before, (records(snapshot.journal_path), session.paper.current_time_ms,
+                        session.paper.event_queue.peek_next(), session.paper.execution_responses_snapshot()))
+                    self.assertEqual(market, original_market)
+                    self.assertIs(source.health_book(), proof)
+                    self.assertIs(self.owner.state, RecoveryState.HALTED)
+                    self.assertTrue(session.paper.failed)
+                    marker = json.loads((Path(snapshot.journal_path).parent / 'quarantine.json').read_text())
+                    self.assertEqual((marker['reason'], marker['stage']), ('CYCLE_FAILED', 'PREFLIGHT'))
+                    self.assertEqual(marker['risk_decision'], fresh._risk(error.risk_decision))
+                    self.assertFalse((Path(snapshot.journal_path).parent / 'clean_halt.json').exists())
+        source._health_book = original
+
     def test_concurrent_superseding_skips_without_future_authorization_and_retries(self):
         from concurrent.futures import ThreadPoolExecutor
         from threading import Event, get_ident
