@@ -120,7 +120,7 @@ def _venue_market():
 
 
 def trial_run(directory, *, cadence, opening_cycles, max_cycles, deadline_ms, fill, routing_budget_ms=20,
-              feedback_budget_ms=100):
+              feedback_budget_ms=100, max_step_ms=200):
     """One native trial: P1000 / synthetic 300 ms RTT, 0 ETH / 1000 USDT, window, venue, drain, halt."""
     feed, owner, samples, names = FeedFixture(), RecoveryCoordinator(), [observation(400)], ["initialize"]
     points = {}
@@ -131,7 +131,7 @@ def trial_run(directory, *, cadence, opening_cycles, max_cycles, deadline_ms, fi
     q = ClockQualification(ClockSample(999980, 10 * MS, 2000, 1000280, 310 * MS), observation(330), 100000 * MS,
                            1, 50, 100, 0, "SYNTHETIC_300MS_RTT_NOT_PUBLIC_QUALIFICATION")
     profile = TimedProfile(qualification=q, clock_sampler=sample, publication_delay_ms=1000,
-                           routing_budget_ms=routing_budget_ms, feedback_budget_ms=feedback_budget_ms, max_step_ms=200,
+                           routing_budget_ms=routing_budget_ms, feedback_budget_ms=feedback_budget_ms, max_step_ms=max_step_ms,
                            expiry_margin_ms=10, completeness_ref="SYNTHETIC_P1000")
     values = runtime()
     instrument = InstrumentConstraints(0.01, 1.0)

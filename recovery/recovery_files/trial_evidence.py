@@ -1,0 +1,153 @@
+"""Per-cycle evidence of a supervised trial: diagnostic, durable, hash-chained, never authoritative.
+
+The DurableJournal remains the only authority for owner state and recovery.
+Rows record what the runner observed around each owned call (Q0, schedule,
+cutoff, opening, last-trade, venue verdicts, durations, drain, stop). Each row
+is canonical JSON chained by SHA-256 to its predecessor and is flushed and
+fsynced before the next decision. verify_trial_evidence binds rows to journal
+records; a missing, altered or unbound row means UNQUALIFIED. Nothing is ever
+reconstructed or backfilled.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+from contextlib import closing
+
+from recovery.recovery_files.durable_journal import DurableJournal, read_only_journal_uri
+
+SCHEMA = "STARK_TRIAL_EVIDENCE_V1"
+GENESIS_SHA = "0" * 64
+CYCLE_FIELDS = ("cycle_id", "schedule", "q0_ref", "decision", "decision_local_ms", "cutoff_ms", "opening", "venue",
+                "risk", "intents", "responses", "accounting", "durations_ms", "deadlines", "drain", "market_top")
+
+
+class TrialEvidenceError(ValueError):
+    pass
+
+
+def _line(row):
+    return json.dumps(row, allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+class TrialEvidence:
+    """Single writer; append-only file created exclusively; bounded size."""
+
+    def __init__(self, path, *, max_bytes):
+        if type(max_bytes) is not int or max_bytes < 1024:
+            raise TrialEvidenceError("explicit evidence capacity required")
+        self.path, self.max_bytes = Path(path), max_bytes
+        self._file = self.path.open("xb")
+        self.sequence, self.previous, self.bytes, self.failed = 0, GENESIS_SHA, 0, None
+
+    def append(self, kind, payload):
+        if self.failed or self._file is None:
+            raise TrialEvidenceError("evidence writer is failed or closed: " + str(self.failed))
+        row = dict(schema=SCHEMA, sequence=self.sequence, kind=kind, previous_sha256=self.previous, payload=payload)
+        try:
+            data = (_line(row) + "\n").encode("utf-8")
+            if self.bytes + len(data) > self.max_bytes:
+                raise TrialEvidenceError("TRIAL_EVIDENCE_CAPACITY_EXCEEDED")
+            if self._file.write(data) != len(data):
+                raise OSError("incomplete evidence write")
+            self._file.flush()
+            os.fsync(self._file.fileno())
+        except BaseException as error:
+            self.failed = f"{type(error).__name__}: {error}"
+            raise
+        self.previous = hashlib.sha256(data[:-1]).hexdigest()
+        self.sequence += 1
+        self.bytes += len(data)
+        return self.previous
+
+    def close(self):
+        if self._file is not None:
+            self._file.close()
+            self._file = None
+
+
+def read_evidence(path):
+    """Rows in order; any break of the chain, schema or sequence is terminal."""
+    rows, previous = [], GENESIS_SHA
+    with Path(path).open("rb") as stream:
+        for number, raw in enumerate(stream):
+            if not raw.endswith(b"\n"):
+                raise TrialEvidenceError(f"row {number} is truncated")
+            row = json.loads(raw[:-1])
+            if (row.get("schema") != SCHEMA or row.get("sequence") != number or row.get("previous_sha256") != previous
+                    or _line(row).encode("utf-8") != raw[:-1]):
+                raise TrialEvidenceError(f"row {number} breaks the evidence chain")
+            previous = hashlib.sha256(raw[:-1]).hexdigest()
+            rows.append(row)
+    return rows
+
+
+def _digest(record):
+    return hashlib.sha256(record.payload_json.encode("utf-8")).hexdigest()
+
+
+def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sha256=None):
+    """Bind evidence to the authoritative journal. Returns problems; never repairs.
+
+    A chain protects every row except the last; expected_final_sha256 (recorded
+    by the runner outside the file) anchors the tail as well.
+    """
+    problems = []
+    try:
+        rows = read_evidence(evidence_path)
+    except (OSError, ValueError) as error:
+        return dict(status="UNQUALIFIED", problems=["EVIDENCE_UNREADABLE: " + str(error)], cycles=0)
+    final_sha256 = hashlib.sha256(_line(rows[-1]).encode("utf-8")).hexdigest() if rows else GENESIS_SHA
+    if expected_final_sha256 is None:
+        problems.append("EVIDENCE_TAIL_NOT_ANCHORED")
+    elif expected_final_sha256 != final_sha256:
+        problems.append("EVIDENCE_FINAL_HASH_DIFFERS")
+    kinds = [row["kind"] for row in rows]
+    if not rows or kinds[0] != "TRIAL_HEADER":
+        problems.append("TRIAL_HEADER_MISSING")
+    if not rows or kinds[-1] != "TRIAL_END":
+        problems.append("TRIAL_END_MISSING")
+    cycles = [row["payload"] for row in rows if row["kind"] == "CYCLE"]
+    failed = [row["payload"] for row in rows if row["kind"] == "CYCLE_FAILED"]
+    for payload in cycles:
+        missing = [name for name in CYCLE_FIELDS if payload.get(name) is None]
+        if missing:
+            problems.append(f"{payload.get('cycle_id')}: missing {','.join(missing)}")
+    if journal_path is None:
+        problems.append("JOURNAL_NOT_SUPPLIED")
+        return dict(status="UNQUALIFIED", problems=problems, cycles=len(cycles))
+    with closing(sqlite3.connect(read_only_journal_uri(journal_path), uri=True)) as connection:
+        records = DurableJournal._read_checked(connection)
+    by_cycle = {}
+    for record in records:
+        payload = json.loads(record.payload_json)
+        cycle_id = payload.get("cycle_id") or payload.get("decision_id") or payload.get("observing_cycle_id")
+        if record.event_type == "RECOVERY_STATE_CHECKPOINT":
+            cycle_id = record.record_id.rsplit(":checkpoint", 1)[0]
+        if cycle_id:
+            by_cycle.setdefault(cycle_id, {})[record.event_type] = record
+    started = sorted(k for k, v in by_cycle.items() if "RECOVERY_CYCLE_STARTED" in v)
+    # A failed attempt may or may not have committed START; it covers only a START that exists.
+    covered = [p["cycle_id"] for p in cycles] + [p["cycle_id"] for p in failed if p.get("cycle_id") in started]
+    if sorted(covered) != started:
+        problems.append(f"JOURNAL_CYCLES_NOT_COVERED: journal={len(started)} evidence={len(covered)}")
+    for payload in cycles:
+        bound = by_cycle.get(payload["cycle_id"], {})
+        complete = all(kind in bound for kind in ("RECOVERY_CYCLE_STARTED", "OMS_PREPARED_BATCH",
+                                                    "PAPER_FEEDBACK_OBSERVED", "RECOVERY_STATE_CHECKPOINT"))
+        if not complete:
+            problems.append(payload["cycle_id"] + ": journal records incomplete")
+            continue
+        start = json.loads(bound["RECOVERY_CYCLE_STARTED"].payload_json)
+        prepared = json.loads(bound["OMS_PREPARED_BATCH"].payload_json)
+        if start["decision_clock"] != payload["decision"] or start["target_exchange_ms"] != payload["target_frontier_ms"]:
+            problems.append(payload["cycle_id"] + ": decision or frontier differs from START")
+        intents = [(c["command_type"], c["order"]["client_order_id"]) for c in prepared["commands"]]
+        if intents != [tuple(value[:2]) for value in payload["intents"]]:
+            problems.append(payload["cycle_id"] + ": intents differ from PREPARED")
+        if prepared["risk"]["decision"]["action"] != payload["risk"]["action"]:
+            problems.append(payload["cycle_id"] + ": Risk action differs from PREPARED")
+    return dict(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", problems=problems,
+                final_sha256=final_sha256, cycles=len(cycles), failed_cycles=len(failed), rows=len(rows),
+                journal_records=len(records), journal_cycles=len(started))

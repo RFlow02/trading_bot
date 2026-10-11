@@ -1,0 +1,335 @@
+"""Supervised Paper trial engine: composition of native owners only, execution-disabled by default.
+
+One serial feed-thread caller drives it, with no yield between snapshot copy and
+the owned call. The engine never creates a book, reducer, deduplicator, Clock
+authority, execution path or Risk rule: RecoveryCoordinator owns the session,
+CycleClock the timing, Risk the vetoes, OMS/PaperExchange the simulated orders.
+Simulated execution requires a separate, explicit consent bound to the exact
+plan and runtime; no consent can reach a real order: PaperExchange is the only
+venue in the owned session and a credentialed exchange client is refused.
+TrialEvidence rows are diagnostic; the DurableJournal stays authoritative.
+"""
+from contextlib import closing
+from dataclasses import asdict, dataclass, fields
+import hashlib
+import json
+import sqlite3
+from time import perf_counter_ns
+
+from integration.integration_files.timing_envelope import opening_plan, timing_envelope
+from integration.integration_files.venue_preflight import check_candidate
+from oms.oms_files.action_planner import CommandType
+from recovery.recovery_files.durable_journal import read_only_journal_uri
+from recovery.recovery_files.fresh_session import TimedCycleResult
+from recovery.recovery_files.recovery_gate import RecoveryState
+from risk.risk_files.risk_models import ControlInputs
+
+NS_PER_MS = 1_000_000
+CONSENT_STATEMENT = ("I explicitly authorize exactly one supervised STARK trial with SIMULATED Paper execution "
+                     "on public MEXC ETH/USDT market data. No real order, no private endpoint, no credentials.")
+CONSENT_KEYS = {"statement", "execution", "plan_sha256", "runtime_manifest_sha256", "not_after_wall_ms", "operator"}
+CREDENTIAL_ATTRIBUTES = ("apiKey", "secret", "password", "uid", "privateKey", "walletAddress", "token", "login", "twofa")
+
+
+class TrialContractError(ValueError):
+    """The trial cannot start or continue under its declared contract."""
+
+
+@dataclass(frozen=True)
+class TrialTiming:
+    """Declared trial timing; every value is an explicit, evidence-derived candidate."""
+    cadence_ms: int
+    max_step_ms: int
+    min_spacing_ms: int
+    publication_delay_ms: int
+    routing_budget_ms: int
+    feedback_budget_ms: int
+    expiry_margin_ms: int
+    opening_cycles: int
+    opening_deadline_ms: int
+    max_trial_cycles: int
+    pending_new_timeout_ms: int
+    cancel_pending_timeout_ms: int
+    loop_guard_ms: int
+    shutdown_ms: int
+    closure_ms: int
+    q0_safety_margin_ms: int
+    preflight_attempts: int
+
+    def __post_init__(self):
+        for field in fields(self):
+            value = getattr(self, field.name)
+            if type(value) is not int or value < 0:
+                raise TrialContractError("explicit nonnegative integer required: " + field.name)
+        if not (0 < self.routing_budget_ms <= self.feedback_budget_ms < self.cadence_ms):
+            raise TrialContractError("budgets must satisfy 0 < Broute <= Bfeedback < cadence")
+        if self.max_step_ms < self.cadence_ms:
+            raise TrialContractError("max_step below cadence cannot recover frontier lag")
+        if not 0 < self.min_spacing_ms <= self.cadence_ms or not 0 < self.opening_cycles < self.max_trial_cycles:
+            raise TrialContractError("spacing and opening/drain bounds must be explicit and finite")
+        if self.preflight_attempts < 1:
+            raise TrialContractError("at least one preflight attempt required")
+
+    def required_q0_ms(self, completed_cycles=0):
+        """Remaining Q0 validity needed to finish window, drain, shutdown and closure with margin."""
+        return ((self.max_trial_cycles - completed_cycles) * self.cadence_ms + self.feedback_budget_ms
+                + self.expiry_margin_ms + self.shutdown_ms + self.closure_ms + self.q0_safety_margin_ms)
+
+
+def canonical_sha256(value):
+    return hashlib.sha256(json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def verify_consent(consent, *, plan_sha256, runtime_manifest_sha256, now_wall_ms):
+    """A separate explicit authorization for SIMULATED execution only; any mismatch refuses."""
+    if type(consent) is not dict or set(consent) != CONSENT_KEYS:
+        raise TrialContractError("CONSENT_FORMAT_INVALID")
+    if consent["statement"] != CONSENT_STATEMENT or consent["execution"] != "PAPER_SIMULATED_ONLY":
+        raise TrialContractError("CONSENT_STATEMENT_DIFFERS")
+    if consent["plan_sha256"] != plan_sha256:
+        raise TrialContractError("CONSENT_PLAN_DIFFERS")
+    if consent["runtime_manifest_sha256"] != runtime_manifest_sha256:
+        raise TrialContractError("CONSENT_RUNTIME_DIFFERS")
+    if type(consent["not_after_wall_ms"]) is not int or now_wall_ms > consent["not_after_wall_ms"]:
+        raise TrialContractError("CONSENT_EXPIRED")
+    if type(consent["operator"]) is not str or not consent["operator"].strip():
+        raise TrialContractError("CONSENT_OPERATOR_MISSING")
+    return dict(consent_sha256=canonical_sha256(consent), operator=consent["operator"], execution="PAPER_SIMULATED_ONLY",
+                not_after_wall_ms=consent["not_after_wall_ms"])
+
+
+def require_public_only(source):
+    """Refuse any credentialed client: the trial path has no private trading capability."""
+    present = [name for name in CREDENTIAL_ATTRIBUTES if getattr(source, name, None)]
+    if present:
+        raise TrialContractError("PRIVATE_CREDENTIALS_PRESENT: " + ",".join(present))
+    return True
+
+
+def q0_margin(qualification, observation, timing, completed_cycles=0):
+    remaining = (qualification.expires_monotonic_ns - observation.monotonic_after_ns) // NS_PER_MS
+    required = timing.required_q0_ms(completed_cycles)
+    return dict(remaining_ms=remaining, required_ms=required, sufficient=remaining >= required)
+
+
+def _clock(value):
+    return dict(wall_ns=value.wall_ns, monotonic_before_ns=value.monotonic_before_ns,
+                monotonic_after_ns=value.monotonic_after_ns)
+
+
+class SupervisedTrial:
+    def __init__(self, *, owner, adapter, tracker, venue, timing, qualification, evidence, clock,
+                 execution_enabled, header, latency=None):
+        if type(timing) is not TrialTiming:
+            raise TrialContractError("explicit TrialTiming required")
+        if execution_enabled is not False and not (type(execution_enabled) is dict and execution_enabled.get("consent_sha256")):
+            raise TrialContractError("simulated execution requires verified consent evidence")
+        self.owner, self.adapter, self.tracker, self.venue, self.latency = owner, adapter, tracker, venue, latency
+        self.timing, self.q, self.evidence, self.clock = timing, qualification, evidence, clock
+        self.execution = execution_enabled
+        self.armed, self.stop_reason, self.preflights, self.cycles, self.skips = False, None, 0, 0, {}
+        self.journal_path = owner.session_snapshot.journal_path
+        evidence.append("TRIAL_HEADER", dict(header, execution=execution_enabled or "DISABLED",
+                                              timing=asdict(timing), journal_path=self.journal_path,
+                                              session_id=owner.session_snapshot.session_id))
+
+    # -- preflight and execution-disabled observation ------------------------------------------
+    def preflight(self, market, *, backlog_frames, schedule):
+        """All prerequisites before the first PLACE; records the outcome, never forces it."""
+        now = self.clock()
+        checks = dict(backlog_frames=backlog_frames, adapter_failure=self.adapter.failure,
+                      q0=q0_margin(self.q, now, self.timing))
+        observation = self.owner.observe_timed_shadow(market_state=market, risk_control=ControlInputs(False))
+        checks["health"] = dict(status=observation.status, causes=None if observation.health is None else
+            [s.cause for s in (observation.health.stream_health, observation.health.reconciliation,
+                               observation.health.exchange_clock_skew)])
+        reference = self.tracker.reference(observation.decision)
+        upper = self.q.exchange_interval(observation.decision.monotonic_after_ns)[1]
+        checks["venue"] = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
+                                                         best_bid=market.best_bid, best_ask=market.best_ask)
+        checks["last_trade_age_upper_ms"] = None if reference is None else upper - reference.exchange_timestamp_ms
+        checks["timing"] = self.timing_forecast(observation.decision)
+        ok = (backlog_frames == 0 and self.adapter.failure is None and checks["q0"]["sufficient"]
+              and observation.status == "OBSERVED" and checks["venue"] is None and checks["timing"]["sufficient"])
+        self.preflights += 1
+        self.evidence.append("PREFLIGHT", dict(attempt=self.preflights, schedule=schedule, decision=_clock(observation.decision),
+            checks=checks, passed=ok, execution=bool(self.execution), market_top=self._top(market)))
+        if ok and self.execution:
+            self.armed = True
+        elif not ok and self.execution and self.preflights >= self.timing.preflight_attempts:
+            self.stop_reason = "PREFLIGHT_NOT_SATISFIED"
+        return ok
+
+    def timing_forecast(self, decision):
+        """Native forecast from THIS Q0 at D: the declared window, drain and Risk deadlines must fit it.
+
+        A forecast is never evidence of a live outcome; it only refuses a plan the
+        actual qualification geometry cannot complete.
+        """
+        if self.latency is None:
+            return dict(sufficient=False, reason="FORECAST_LATENCY_NOT_DECLARED")
+        t = self.timing
+        try:
+            env = timing_envelope(self.q, start=decision, publication_delay_ms=t.publication_delay_ms,
+                routing_budget_ms=t.routing_budget_ms, feedback_budget_ms=t.feedback_budget_ms, max_step_ms=t.max_step_ms,
+                cadence_ms=t.cadence_ms, cycles=min(100, t.max_trial_cycles), latency=self.latency,
+                margin_ms=t.cadence_ms + t.feedback_budget_ms)
+        except ValueError as error:
+            return dict(sufficient=False, reason="FORECAST_INVALID: " + str(error))
+        last = env["rows"][t.opening_cycles - 1]["round_trip_confirmation"]
+        result = dict(last_opening_round_trip_cycle=None if last is None else last["observed_cycle"],
+                      pending_new_candidate_ms=env["pending_new_deadline_candidate_ms"],
+                      cancel_pending_candidate_ms=env["cancel_pending_deadline_candidate_ms"],
+                      compensation_ms=sorted({row["compensation_ms"] for row in env["rows"]}),
+                      max_opening_cycles=opening_plan(env)["max_opening_cycles"])
+        result["sufficient"] = bool(last is not None and env["pending_new_deadline_candidate_ms"] is not None
+            and env["pending_new_deadline_candidate_ms"] <= t.pending_new_timeout_ms
+            and env["cancel_pending_deadline_candidate_ms"] <= t.cancel_pending_timeout_ms)
+        return result
+
+    # -- one owned execution cycle ---------------------------------------------------------------
+    def cycle(self, market, *, schedule):
+        if not self.armed or self.stop_reason:
+            raise TrialContractError("cycle requires an armed, running trial")
+        before = self.owner.session_snapshot
+        cycle_id = f"{before.session_id}:cycle:{before.completed_cycles}"
+        events = self.adapter.offer()
+        started = perf_counter_ns()
+        try:
+            result = self.owner.run_timed_cycle(market_state=market, risk_control=ControlInputs(False),
+                                                market_events=events)
+        except BaseException as error:
+            self.adapter.abandon(error)
+            decision = getattr(error, "risk_decision", None)
+            self.stop_reason = "CYCLE_FAILED"
+            self.evidence.append("CYCLE_FAILED", dict(cycle_id=cycle_id, schedule=schedule,
+                error=f"{type(error).__name__}: {error}", offered_events=len(events),
+                risk=None if decision is None else dict(action=decision.action.name, reasons=list(decision.reason_codes)),
+                recovery_state=self.owner.state.value))
+            return self.stop_reason
+        returned = self.clock()
+        owner_ns = perf_counter_ns() - started
+        self.adapter.settle(result)
+        if type(result) is not TimedCycleResult:
+            self.skips[result.reason] = self.skips.get(result.reason, 0) + 1
+            self.evidence.append("SKIP", dict(schedule=schedule, reason=result.reason, returned=_clock(returned),
+                                              returned_events=len(result.deferred_events)))
+            if result.reason == "QUALIFICATION_EXPIRING":
+                self.stop_reason = "QUALIFICATION_EXPIRING"
+            elif sum(self.skips.values()) >= self.timing.max_trial_cycles:
+                self.stop_reason = "SKIP_LIMIT"  # bounded: a persistent veto cannot hold the trial open
+            return self.stop_reason or "SKIPPED"
+        self.cycles += 1
+        self.evidence.append("CYCLE", self._cycle_row(cycle_id, result, market, schedule, returned, owner_ns, len(events)))
+        if self.owner.state is not RecoveryState.RUNNING:
+            self.stop_reason = "HARD_STOP"
+        elif self.owner.drain_status()["complete"]:
+            self.stop_reason = "DRAINED"
+        elif self.owner.session_snapshot.completed_cycles >= self.timing.max_trial_cycles:
+            self.stop_reason = "TRIAL_CYCLE_LIMIT"
+        return self.stop_reason or "CONTINUE"
+
+    def _records(self, cycle_id):
+        names = {cycle_id + suffix: suffix for suffix in (":start", ":intent", ":feedback", ":checkpoint")}
+        with closing(sqlite3.connect(read_only_journal_uri(self.journal_path), uri=True)) as connection:
+            rows = connection.execute("SELECT record_id, payload_json FROM journal_records WHERE record_id IN (?,?,?,?)",
+                                      tuple(names)).fetchall()
+        return {names[record]: (json.loads(payload), hashlib.sha256(payload.encode()).hexdigest()) for record, payload in rows}
+
+    def _cycle_row(self, cycle_id, result, market, schedule, returned, owner_ns, offered):
+        records = self._records(cycle_id)
+        start, feedback = records[":start"][0], records[":feedback"][0]
+        decision = start["decision_clock"]
+        d_ns = decision["monotonic_before_ns"]
+        step = result.step
+        gate = step.decision_result.risk_result
+        risk = gate.risk_decision
+        quotes = dict(original=None if gate.original_desired_orders is None else len(gate.original_desired_orders.orders),
+                      effective=len(gate.effective_desired_orders.orders))
+        prepared = step.decision_result.oms_result.prepared_commands
+        intents = [[p.command.command_type.value, p.order.client_order_id, str(p.order.side), repr(p.order.price),
+                    repr(p.order.original_quantity)] for p in prepared]
+        venue = []
+        prices = (result.opening or {}).get("last_trade") and result.opening["last_trade"]["prices"]
+        for p in prepared:
+            if p.command.command_type is CommandType.PLACE and self.venue is not None:
+                desired = p.command.desired_order
+                for last in prices or ():
+                    venue.append(dict(client_order_id=p.order.client_order_id, last_price=last, recomputed=True,
+                        **check_candidate(desired.symbol, desired.side, desired.price, desired.quantity,
+                                          self.venue.market, last_price=last)))
+        from market_data.market_files.mexc_feed_evidence import ReceiveClock
+        original = ReceiveClock(decision["wall_ns"], decision["monotonic_before_ns"], decision["monotonic_after_ns"])
+        reference = self.tracker.reference(original)
+        responses = [dict(type=r.response_type.value, client_order_id=r.client_order_id,
+                          exchange_order_id=r.exchange_order_id, exchange_timestamp_ms=r.exchange_timestamp_ms,
+                          processed_at_ms=r.processed_at_ms, fill_id=r.fill_id, fill_quantity=r.fill_quantity,
+                          fill_price=r.fill_price, provenance="PAPER_EXCHANGE_SIMULATED")
+                     for r in step.feedback_result.advance_result.execution_responses]
+        accounting = step.feedback_result.accounting_state
+        clocks = feedback["clock"]
+        return dict(cycle_id=cycle_id, schedule=schedule, q0_ref=self.q.qualification_ref,
+            decision=decision, decision_local_ms=self.q.local_ms(original),
+            cutoff_ms=self.q.exchange_interval(d_ns)[0] - self.timing.publication_delay_ms,
+            previous_frontier_ms=start["previous_frontier_ms"], target_frontier_ms=start["target_exchange_ms"],
+            compensation_ms=start["compensation_ms"], opening=result.opening,
+            last_trade_at_decision=None if reference is None else dict(prices=[str(v) for v in reference.prices],
+                exchange_timestamp_ms=reference.exchange_timestamp_ms, trade_ids=list(reference.trade_ids)),
+            venue=venue, risk=dict(action=risk.action.name, reasons=list(risk.reason_codes)), quotes=quotes, intents=intents,
+            responses=responses, admitted_events=offered - len(result.deferred_events),
+            deferred_events=len(result.deferred_events),
+            accounting={k: str(v) for k, v in asdict(accounting).items()},
+            checkpoint=dict(record_id=cycle_id + ":checkpoint", sha256=records[":checkpoint"][1]),
+            journal_sha256={k: v[1] for k, v in records.items()},
+            durations_ms=dict(owner_call=owner_ns / 1e6,
+                D_to_route_end=(clocks["route_end"]["monotonic_after_ns"] - d_ns) / 1e6,
+                D_to_feedback=(clocks["feedback"]["monotonic_after_ns"] - d_ns) / 1e6,
+                D_to_return=(returned.monotonic_after_ns - d_ns) / 1e6),
+            deadlines=dict(routing_budget_ms=start["routing_budget_ms"],
+                feedback_deadline_monotonic_ns=start["feedback_deadline_monotonic_ns"],
+                pending_new_timeout_ms=self.timing.pending_new_timeout_ms,
+                cancel_pending_timeout_ms=self.timing.cancel_pending_timeout_ms),
+            drain=self.owner.drain_status() if self.owner.state is RecoveryState.RUNNING
+                  else dict(state=self.owner.state.value, complete=False),
+            market_top=self._top(market),
+            adapter_pending=len(self.adapter.pending))
+
+    @staticmethod
+    def _top(market):
+        return dict(best_bid=market.best_bid, best_ask=market.best_ask, bid_quantity=market.bid_quantity,
+                    ask_quantity=market.ask_quantity, local_timestamp_ms=market.local_timestamp_ms)
+
+    def observe(self, market, *, schedule):
+        """Execution-disabled: the native preflight only, never START/route/advance."""
+        observation = self.owner.observe_timed_shadow(market_state=market, risk_control=ControlInputs(False))
+        reference = self.tracker.reference(observation.decision)
+        upper = self.q.exchange_interval(observation.decision.monotonic_after_ns)[1]
+        reason = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
+                                                 best_bid=market.best_bid, best_ask=market.best_ask)
+        self.evidence.append("SHADOW", dict(schedule=schedule, decision=_clock(observation.decision), status=observation.status,
+            cutoff_ms=self.q.exchange_interval(observation.decision.monotonic_before_ns)[0] - self.timing.publication_delay_ms,
+            venue=reason, q0=q0_margin(self.q, observation.decision, self.timing),
+            durations_ms=dict(owner_call=observation.elapsed_ns / 1e6), market_top=self._top(market)))
+        return observation.status
+
+    def finish(self, reason=None):
+        """Native stop: halt() certifies only a flat, NORMAL, covered session; otherwise HALT_NOT_CLEAN."""
+        self.stop_reason = self.stop_reason or reason or "STOPPED"
+        drain = None
+        if self.owner.state is RecoveryState.RUNNING:
+            drain = self.owner.drain_status()
+            try:
+                self.owner.halt()
+                halt = "CLEAN"
+            except BaseException as error:
+                halt = f"HALT_NOT_CLEAN: {type(error).__name__}: {error}"
+        else:
+            halt = "QUARANTINED_BEFORE_HALT"
+        snapshot = self.owner.session_snapshot
+        adapter = self.adapter.close()
+        summary = dict(stop_reason=self.stop_reason, halt=halt, drain=drain, completed_cycles=snapshot.completed_cycles,
+            skips=self.skips, preflights=self.preflights, armed=self.armed, quarantine=snapshot.quarantine_reason,
+            state_json_sha256=hashlib.sha256(snapshot.state_json.encode()).hexdigest(), adapter=adapter)
+        self.evidence.append("TRIAL_END", summary)
+        self.evidence.close()
+        return summary

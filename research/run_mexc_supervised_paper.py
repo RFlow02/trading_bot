@@ -1,0 +1,310 @@
+"""Supervised Paper trial runner for public MEXC ETH/USDT. EXECUTION-DISABLED unless consented.
+
+<dedicated runtime>\\python.exe -E -s -B -m research.run_mexc_supervised_paper --live --plan <json> --output <outside repo>
+    Execution-disabled: the same composition up to the native preflight; no START, route or Paper advance.
+... --execution paper-simulated --consent <json>
+    SIMULATED Paper execution only, after a separate consent bound to this exact plan and runtime.
+
+Sequence (one Clock qualification Q0, no renewal while ACTIVE):
+runtime attestation -> Q0 -> metadata -> feed bootstrap/features -> owner init (GENESIS
+declares window and venue) -> full backlog conversion -> preflight Health/venue/Q0 ->
+absolute calendar cycles -> sticky window closure and native drain -> halt -> feed
+shutdown -> one independent closure observation -> evidence verification.
+No private client, credential, order endpoint, second book/reducer/deduplicator or
+execution engine exists in this path. PaperExchange is the only venue.
+"""
+import argparse
+import asyncio
+from collections import Counter, deque
+from dataclasses import asdict, fields, replace
+from decimal import Decimal
+import json
+from pathlib import Path
+import time
+from uuid import uuid4
+
+from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+from integration.integration_files.causal_clock import TimedProfile
+from integration.integration_files.decision_schedule import DecisionSchedule, NS_PER_MS
+from integration.integration_files.market_event_adapter import MarketEventAdapter
+from integration.integration_files.public_clock import acquire_clock, check_live_clock, closure_check
+from integration.integration_files.risk_session_state import start_risk_session
+from integration.integration_files.shadow_consumer import build_shadow_market, drain_frames, percentiles
+from market_data.market_files.book_integrity import BookValidity
+from market_data.market_files.mexc_causal_driver import MexcCausalDriver
+from market_data.market_files.mexc_feed_evidence import MexcFrameBuffer, sample_receive_clock
+from market_data.market_files.mexc_stream_supervisor import MexcStreamSupervisor
+from oms.oms_files.order_normalizer import ExecutionConstraints
+from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
+from quote_engine.quote_files.inventory import InventoryConfig
+from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
+from recovery.recovery_files.health_evidence import TimedHealthPolicy
+from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
+from recovery.recovery_files.recovery_gate import RecoveryState
+from recovery.recovery_files.runtime_attestation import attest_runtime
+from recovery.recovery_files.supervised_trial import (SupervisedTrial, TrialContractError, TrialTiming, canonical_sha256,
+                                                      require_public_only, verify_consent)
+from recovery.recovery_files.trial_contract import LastTradeTracker, OpeningWindow, VenueContract
+from recovery.recovery_files.trial_evidence import TrialEvidence, verify_trial_evidence
+from research.public_rest import PublicRESTRecorder
+from research.run_mexc_recovery_shadow import json_scalar, risk_config
+from risk.risk_files.risk_models import ControlInputs, LatchPhase, RiskLatch
+
+PLAN_SCHEMA = "STARK_SUPERVISED_PAPER_PLAN_V1"
+PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms", "http_timeout_ms", "max_frames",
+             "max_bytes", "trade_retention_limit", "max_pending_events", "evidence_max_bytes", "max_rest_requests",
+             "max_rest_bytes", "venue_last_trade_max_age_ms", "completeness_ref", "health_policy", "owner_inputs",
+             "risk_config"}
+
+
+def validate_paper_plan(plan):
+    """Strict, explicit plan; trial timing must equal the Risk deadlines and the session profile."""
+    if type(plan) is not dict or set(plan) != PLAN_KEYS or plan["schema"] != PLAN_SCHEMA or plan["symbol"] != "ETH/USDT":
+        raise TrialContractError("complete explicit supervised Paper plan required")
+    timing = TrialTiming(**plan["trial"])
+    clock = plan["clock"]
+    if set(clock) != {"samples", "timeout_seconds", "campaign_seconds", "quantization_ms", "server_event_skew_ms",
+                      "drift_ppm", "local_drift_ppm", "wall_tolerance_ns"}:
+        raise TrialContractError("explicit Clock declaration required")
+    for key, low, high in (("bootstrap_seconds", 10, 300), ("poll_ms", 5, 100), ("http_timeout_ms", 1000, 20000),
+                           ("max_frames", 1, 200000), ("max_bytes", 1024, 256 * 1024 * 1024),
+                           ("trade_retention_limit", 1, 10000), ("max_pending_events", 1, 100000),
+                           ("evidence_max_bytes", 1 << 16, 64 << 20), ("max_rest_requests", 8, 64),
+                           ("max_rest_bytes", 1024, 8 << 20), ("venue_last_trade_max_age_ms", 1, 60000)):
+        if type(plan[key]) is not int or not low <= plan[key] <= high:
+            raise TrialContractError("invalid supervised Paper bound: " + key)
+    if plan["max_rest_requests"] < clock["samples"] + 4:
+        raise TrialContractError("REST capacity must cover Q0, metadata, bootstrap and closure")
+    config = risk_config(plan["risk_config"])
+    if (config.pending_new_timeout.limit, config.cancel_pending_timeout.limit) != (
+            timing.pending_new_timeout_ms, timing.cancel_pending_timeout_ms):
+        raise TrialContractError("Risk deadlines must equal the declared trial timing")
+    TimedHealthPolicy(**plan["health_policy"])
+    return timing
+
+
+def initialize_paper_owner(owner, root, market, source, qualification, plan, timing, venue, session_start):
+    values = plan["owner_inputs"]
+    constraints = InstrumentConstraints(**values["instrument_constraints"])
+    execution = ExecutionConstraints(constraints, **values["execution_constraints"])
+    account = AccountingState("ETH/USDT", Decimal(values["base_quantity"]), Decimal(values["quote_quantity"]), None,
+                              Decimal(0), Decimal(0))
+    risk = start_risk_session(account, market, risk_config(plan["risk_config"]), RiskLatch(LatchPhase.NORMAL, None, (), None))
+    profile = TimedProfile(qualification=qualification, clock_sampler=sample_receive_clock,
+        publication_delay_ms=timing.publication_delay_ms, routing_budget_ms=timing.routing_budget_ms,
+        feedback_budget_ms=timing.feedback_budget_ms, max_step_ms=timing.max_step_ms,
+        expiry_margin_ms=timing.expiry_margin_ms, completeness_ref=plan["completeness_ref"])
+    observed = sample_receive_clock()
+    initial = qualification.exchange_interval(observed.monotonic_before_ns)[0] - timing.publication_delay_ms
+    window = OpeningWindow(timing.opening_cycles, qualification.local_ms(session_start) + timing.opening_deadline_ms)
+    return owner.initialize_fresh_session(session_root=root, market_state=market, initial_exchange_ms=initial,
+        accounting_state=account, risk_session=risk, risk_control=ControlInputs(False),
+        fee_schedule=FeeSchedule(**{k: Decimal(v) for k, v in values["fee_schedule"].items()}),
+        quote_config=QuoteConfig(**values["quote_config"]), instrument_constraints=constraints,
+        execution_constraints=execution, inventory_config=InventoryConfig(**values["inventory_config"]),
+        latency_config=PaperLatencyConfig(**values["latency_config"]), timed_profile=profile,
+        market_data_source=source, health_policy=TimedHealthPolicy(**plan["health_policy"]),
+        opening_window=window, venue=venue), execution
+
+
+async def run_supervised_paper(output, plan, *, consent=None):
+    timing = validate_paper_plan(plan)
+    attestation = attest_runtime()  # fail-closed before any directory, journal or network
+    plan_sha256 = canonical_sha256(plan)
+    execution = False
+    if consent is not None:
+        execution = verify_consent(consent, plan_sha256=plan_sha256,
+            runtime_manifest_sha256=attestation["manifest_sha256"], now_wall_ms=time.time_ns() // NS_PER_MS)
+    directory = Path(output).resolve()
+    repo = Path(__file__).resolve().parents[1]
+    if directory == repo or repo in directory.parents:
+        raise TrialContractError("trial output must stay outside the repository")
+    directory.mkdir(parents=True, exist_ok=False)
+    (directory / "plan.json").write_text(json.dumps(plan, indent=1, sort_keys=True, allow_nan=False))
+    (directory / "runtime_attestation.json").write_text(json.dumps(attestation, indent=1, sort_keys=True))
+    result = dict(plan_sha256=plan_sha256, execution=execution or "DISABLED", runtime=attestation["runtime"],
+                  stop_reason=None, counts=Counter(), paper_qualified=False)
+    metrics = {k: [] for k in ("receipt_to_consumer_ms", "receive_to_available_ms", "publication_minus_receive_wall_ms",
+                               "loop_block_ms", "lateness_ms")}
+    supervisor = MexcStreamSupervisor(("ETH/USDT",), startup_timeout_seconds=min(20, plan["bootstrap_seconds"]),
+                                      exchange_factory=lambda shared: source)
+    source = trial = adapter = q = None
+    owner, tracker = RecoveryCoordinator(), LastTradeTracker()
+    frames_file = (directory / "frames.ndjson").open("xb")
+    buffer, progress = deque(), dict(frames=0, bytes=0)
+    count = written = 0
+    try:
+        source = MexcCausalDriver(dict(newUpdates=True, enableRateLimit=True, timeout=plan["http_timeout_ms"]),
+            supervisor=supervisor.book_supervisor, frame_buffer=MexcFrameBuffer(uuid4().hex, provenance="CCXT_SHARED_CLIENT",
+                max_frames=512, max_bytes=8 * 1024 * 1024, wall_monotonic_tolerance_ns=plan["clock"]["wall_tolerance_ns"]),
+            max_trade_ids=plan["trade_retention_limit"])
+        require_public_only(source)
+        recorder = PublicRESTRecorder(source, directory / "public_rest.ndjson", max_requests=plan["max_rest_requests"],
+                                      max_bytes=plan["max_rest_bytes"])
+        started = time.monotonic_ns()
+        horizon_ms = plan["bootstrap_seconds"] * 1000 + timing.required_q0_ms(0)
+        c = plan["clock"]
+        q, selection = await acquire_clock(source.fetch_time, samples=c["samples"], timeout_seconds=c["timeout_seconds"],
+            campaign_seconds=c["campaign_seconds"], expires_monotonic_ns=started + horizon_ms * NS_PER_MS,
+            assumptions=dict(quantization_ms=c["quantization_ms"], server_event_skew_ms=c["server_event_skew_ms"],
+                drift_ppm=c["drift_ppm"], wall_monotonic_tolerance_ns=c["wall_tolerance_ns"],
+                qualification_ref="D14B7_Q0_SINGLE_TRIAL_QUALIFICATION"), output=directory / "clock_samples.ndjson")
+        q = replace(q, local_drift_ppm=c["local_drift_ppm"])
+        result["q0"] = dict(selection={k: v for k, v in selection.items() if k != "rows"}, qualification=asdict(q),
+                            horizon_ms=horizon_ms)
+        async with asyncio.timeout(c["timeout_seconds"]):
+            source.set_markets(await source.fetch_spot_markets({"symbol": "ETHUSDT"}))
+        market_meta = source.market("ETH/USDT")
+        (directory / "market_metadata.json").write_text(json.dumps(market_meta, indent=1, allow_nan=False))
+        values = plan["owner_inputs"]
+        if (market_meta.get("active") is not True or market_meta["precision"]["price"] != values["instrument_constraints"]["tick_size"]
+                or market_meta["precision"]["amount"] != values["execution_constraints"]["amount_step"]):
+            raise TrialContractError("REFRESHED_VENUE_DIFFERS_FROM_PLAN")
+        venue = VenueContract(json.dumps(market_meta, sort_keys=True, allow_nan=False), plan["venue_last_trade_max_age_ms"], tracker)
+        await supervisor.start()
+        stream = supervisor.streams["ETH/USDT"]
+        stream["raw_state"]["trade_retention_limit"] = plan["trade_retention_limit"]
+        bootstrap_deadline = started + plan["bootstrap_seconds"] * 1_000_000_000
+        state, schedule, stop = "BOOTSTRAP", None, None
+        while stop is None:
+            loop_start = time.monotonic_ns()
+            check_live_clock(q, sample_receive_clock())  # local only; no HTTP while ACTIVE
+            if source.failure or source.frame_buffer.failure:
+                raise TrialContractError("FEED_FAULT: " + str(source.failure or source.frame_buffer.failure))
+            status = supervisor.book_supervisor.books["ETH/USDT"]
+            if status.state in (BookValidity.INVALID, BookValidity.FAIL_STOP):
+                raise TrialContractError("BOOK_INVALID: " + str(status.invalidation_reason))
+            if adapter is None or state == "CONVERT":
+                batch, count, written = drain_frames(source, frames_file, count=count, written_bytes=written,
+                    max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
+                if len(buffer) + len(batch) > plan["max_frames"]:
+                    raise TrialContractError("CONVERSION_BACKLOG_CAPACITY_EXCEEDED")
+                buffer.extend(batch)
+            stream["trade_events"].clear()  # originals retained in frames.ndjson
+            if state == "BOOTSTRAP":
+                if loop_start > bootstrap_deadline:
+                    stop = "BOOTSTRAP_TIMEOUT"
+                elif status.state is BookValidity.ACTIVE:
+                    market, _, missing = build_shadow_market(source, stream["raw_state"], q)
+                    if not missing:
+                        session_start = sample_receive_clock()
+                        snapshot, execution_constraints = initialize_paper_owner(owner, directory / "recovery", market,
+                            source, q, plan, timing, venue, session_start)
+                        adapter = MarketEventAdapter(source, execution_constraints=execution_constraints,
+                            start_frontier_ms=snapshot.paper_time_ms, session_start=session_start,
+                            max_pending_events=plan["max_pending_events"], last_trades=tracker)
+                        evidence = TrialEvidence(directory / "trial_evidence.ndjson", max_bytes=plan["evidence_max_bytes"])
+                        trial = SupervisedTrial(owner=owner, adapter=adapter, tracker=tracker, venue=venue, timing=timing,
+                            qualification=q, evidence=evidence, clock=sample_receive_clock, execution_enabled=execution,
+                            header=dict(plan_sha256=plan_sha256, runtime=attestation, q0=result["q0"],
+                                        session_start=asdict(session_start), private_client=False),
+                            latency=PaperLatencyConfig(**plan["owner_inputs"]["latency_config"]))
+                        state = "CONVERT"
+            elif state == "CONVERT":
+                chunk = [buffer.popleft() for _ in range(min(64, len(buffer)))]
+                adapter.admit_frames(tuple(chunk))
+                if not buffer:  # every frame received so far is converted: decisions may start
+                    schedule = DecisionSchedule(origin_ns=time.monotonic_ns(), cadence_ms=timing.cadence_ms,
+                                                mode="ABSOLUTE", min_spacing_ms=timing.min_spacing_ms)
+                    state = "ACTIVE"
+            elif time.monotonic_ns() >= schedule.due_ns:
+                slot = schedule.start(time.monotonic_ns())
+                metrics["lateness_ms"].append(slot["lateness_ns"] / 1e6)
+                _, count, written = adapter.drain(frames_file, count=count, written_bytes=written,
+                    max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
+                stream["trade_events"].clear()
+                market, _, missing = build_shadow_market(source, stream["raw_state"], q)
+                slot = {k: v for k, v in slot.items()} | dict(missing_features=list(missing))
+                if missing:
+                    result["counts"]["FEATURES_INCOMPLETE"] += 1
+                elif not execution:
+                    result["counts"]["SHADOW_" + trial.observe(market, schedule=slot)] += 1
+                    if result["counts"]["SHADOW_OBSERVED"] + result["counts"]["SHADOW_HEALTH_VETO"] >= timing.max_trial_cycles:
+                        stop = "DISABLED_HORIZON_COMPLETE"
+                elif not trial.armed:
+                    trial.preflight(market, backlog_frames=len(buffer), schedule=slot)
+                    stop = trial.stop_reason
+                else:
+                    stop = None if trial.cycle(market, schedule=slot) in ("CONTINUE", "SKIPPED") else trial.stop_reason
+                schedule.next_due(time.monotonic_ns())
+            block = (time.monotonic_ns() - loop_start) / 1e6
+            metrics["loop_block_ms"].append(block)
+            if block > timing.loop_guard_ms:
+                result["counts"]["LOOP_GUARD_EXCEEDED"] += 1  # diagnostic; native deadlines stay authoritative
+            frames_file.flush()
+            wake = schedule.due_ns if schedule is not None else time.monotonic_ns() + plan["poll_ms"] * NS_PER_MS
+            await asyncio.sleep(max(0, min(wake, time.monotonic_ns() + plan["poll_ms"] * NS_PER_MS) - time.monotonic_ns()) / 1e9)
+        result["stop_reason"] = stop
+    except BaseException as error:
+        result.update(stop_reason="FAULT", error=f"{type(error).__name__}: {error}")
+        if adapter is not None and adapter.outstanding is not None:
+            adapter.abandon(error)
+    finally:
+        if trial is not None:
+            try:
+                result["trial"] = trial.finish(result["stop_reason"])
+            except BaseException as error:
+                result["finish_error"] = f"{type(error).__name__}: {error}"
+        elif owner.state is RecoveryState.RUNNING:
+            try:
+                owner.halt()
+            except BaseException as error:
+                result["halt_error"] = f"{type(error).__name__}: {error}"
+        result["recovery_state"] = owner.state.value
+        if q is not None and source is not None:
+            # After halt (the ACTIVE window is over) and before the feed closes the shared client.
+            before = sample_receive_clock()
+            remaining = (q.expires_monotonic_ns - before.monotonic_after_ns) // NS_PER_MS
+            if remaining > timing.closure_ms:
+                try:  # one independent observation, never a renewal or a retroactive correction
+                    async with asyncio.timeout(timing.closure_ms / 1000):
+                        server = await source.fetch_time()
+                    result["closure"] = closure_check(q, before, sample_receive_clock(), server)
+                except BaseException as error:
+                    result["closure"] = dict(status="CLOSURE_FAILED", error=f"{type(error).__name__}: {error}")
+            else:
+                result["closure"] = dict(status="CLOSURE_NOT_WITHIN_Q0", remaining_ms=remaining)
+            result["q0_remaining_at_closure_ms"] = remaining
+        try:
+            await supervisor.close()
+        except BaseException as error:
+            result["supervisor_close_error"] = f"{type(error).__name__}: {error}"
+        if source is not None and source not in supervisor.contexts:
+            try:
+                await source.close()
+            except BaseException as error:
+                result["driver_close_error"] = f"{type(error).__name__}: {error}"
+        frames_file.close()
+        snapshot = owner.session_snapshot
+        if snapshot is not None and (directory / "trial_evidence.ndjson").exists():
+            result["evidence_final_sha256"] = trial.evidence.previous if trial is not None else None
+            result["evidence_verification"] = verify_trial_evidence(directory / "trial_evidence.ndjson", snapshot.journal_path,
+                                                                    expected_final_sha256=result["evidence_final_sha256"])
+        result["counts"] = dict(result["counts"])
+        result["metrics"] = {k: percentiles(v) for k, v in metrics.items()}
+        result["adapter"] = adapter.counts if adapter is not None else None
+        (directory / "summary.json").write_text(json.dumps(result, indent=1, allow_nan=False, default=json_scalar))
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--plan", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--execution", choices=("disabled", "paper-simulated"), default="disabled")
+    parser.add_argument("--consent")
+    args = parser.parse_args()
+    if not args.live:
+        parser.error("public acquisition requires explicit --live")
+    if (args.execution == "paper-simulated") != (args.consent is not None):
+        parser.error("simulated execution requires --consent, and --consent requires --execution paper-simulated")
+    consent = json.loads(Path(args.consent).read_text(encoding="utf-8")) if args.consent else None
+    result = asyncio.run(run_supervised_paper(args.output, json.loads(Path(args.plan).read_text()), consent=consent))
+    print(json.dumps({k: result.get(k) for k in ("execution", "stop_reason", "error", "recovery_state")}, indent=1,
+                     default=json_scalar))
+    return 0 if result.get("stop_reason") in ("DRAINED", "DISABLED_HORIZON_COMPLETE") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,338 @@
+"""D1.4B-7 Gate E: supervised trial engine over native owners, offline synthetic wire and Clock.
+
+Pinned MEXC driver fed with synthetic frames, native adapter, Clock-owned Recovery,
+QuoteEngine/Risk/OMS/PaperExchange/Accounting and the WAL journal. No network, no
+live Paper: SIMULATED execution here runs only on offline fixtures.
+"""
+from collections import defaultdict
+from dataclasses import replace
+from decimal import Decimal
+import io
+import json
+from pathlib import Path
+import re
+import tempfile
+import unittest
+
+from integration.integration_files.causal_clock import ClockQualification, TimedProfile
+from integration.integration_files.market_event_adapter import MarketEventAdapter
+from integration.integration_files.timing_envelope import trial_risk_config
+from integration.integration_tests.test_causal_clock import MS, observation
+from market_data.market_tests.test_mexc_d1_decoder import deal, depth, wrapper
+from oms.oms_files.order_normalizer import ExecutionConstraints
+from quote_engine.quote_files.quote_engine import InstrumentConstraints
+from recovery.recovery_benchmarks.benchmark_trial_timing import _venue_market
+from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
+from recovery.recovery_files.recovery_gate import RecoveryState
+from recovery.recovery_files.supervised_trial import (CONSENT_STATEMENT, SupervisedTrial, TrialContractError, TrialTiming,
+    canonical_sha256, q0_margin, require_public_only, verify_consent)
+from recovery.recovery_files.trial_contract import LastTradeTracker, OpeningWindow, VenueContract
+from recovery.recovery_files.trial_evidence import TrialEvidence, read_evidence, verify_trial_evidence, _line
+from recovery.recovery_tests.health_fixture import FeedFixture, POLICY, runtime
+from recovery.recovery_tests.test_supervised_session import NAMES, private_session, records
+from recovery.recovery_tests.test_timed_session import cycle_samples, timed_market
+from replay.replay_files.raw_market_models import ClockSample
+from risk.risk_files.risk_models import ControlInputs
+
+P = 1000
+
+
+def timing(**changes):
+    values = dict(cadence_ms=200, max_step_ms=250, min_spacing_ms=100, publication_delay_ms=P, routing_budget_ms=55,
+        feedback_budget_ms=77, expiry_margin_ms=10, opening_cycles=3, opening_deadline_ms=60000, max_trial_cycles=40,
+        pending_new_timeout_ms=1877, cancel_pending_timeout_ms=1877, loop_guard_ms=175, shutdown_ms=1000,
+        closure_ms=5000, q0_safety_margin_ms=1000, preflight_attempts=2)
+    return TrialTiming(**(values | changes))
+
+
+class Samples:
+    def __init__(self):
+        self.items = [observation(400)]
+
+    def __call__(self):
+        return self.items.pop(0)
+
+
+class SupervisedTrialTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="stark-d14b7-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.feed = FeedFixture()
+        self.addCleanup(self.feed.close)
+        self.source = self.feed.driver
+        self.consumed, self.written, self.output = self.source.metrics["consumed"], 0, io.BytesIO()
+
+    def boot(self, *, execution=True, trial_timing=None, expires_ms=100000, with_trade=True):
+        self.timing = trial_timing or timing()
+        self.q = ClockQualification(ClockSample(999980, 10 * MS, 2000, 1000280, 310 * MS), observation(330),
+                                    expires_ms * MS, 1, 50, 100, 0, "SYNTHETIC_300MS_RTT_NOT_PUBLIC_QUALIFICATION")
+        self.samples, owner = Samples(), RecoveryCoordinator()
+        self.owner = owner
+        self.addCleanup(lambda: private_session(owner) is not None and private_session(owner)._close())
+        profile = TimedProfile(qualification=self.q, clock_sampler=self.samples, publication_delay_ms=P,
+            routing_budget_ms=55, feedback_budget_ms=77, max_step_ms=250, expiry_margin_ms=10, completeness_ref="SYNTHETIC_P1000")
+        values = runtime()
+        instrument = InstrumentConstraints(0.01, 1.0)
+        execution_constraints = ExecutionConstraints(instrument, 0.1, 0.1)
+        values.update(instrument_constraints=instrument, execution_constraints=execution_constraints,
+                      market_state=timed_market(400))
+        values["risk_session"] = replace(values["risk_session"], risk_config=trial_risk_config(
+            values["risk_session"].risk_config, pending_new_ms=1877, cancel_pending_ms=1877))
+        self.tracker = LastTradeTracker()
+        self.venue = VenueContract(_venue_market(), 2000, self.tracker)
+        snapshot = owner.initialize_fresh_session(session_root=self.root / "domain",
+            initial_exchange_ms=self.q.exchange_interval(400 * MS)[0] - P, **{n: values[n] for n in NAMES},
+            timed_profile=profile, market_data_source=self.source, health_policy=POLICY,
+            opening_window=OpeningWindow(self.timing.opening_cycles), venue=self.venue)
+        self.journal = snapshot.journal_path
+        self.adapter = MarketEventAdapter(self.source, execution_constraints=execution_constraints,
+            start_frontier_ms=snapshot.paper_time_ms, session_start=observation(399), max_pending_events=10000,
+            last_trades=self.tracker)
+        self.evidence_path = self.root / "trial_evidence.ndjson"
+        self.now = 600
+        consent = dict(consent_sha256="c" * 64, execution="PAPER_SIMULATED_ONLY") if execution else False
+        self.trial = SupervisedTrial(owner=owner, adapter=self.adapter, tracker=self.tracker, venue=self.venue,
+            timing=self.timing, qualification=self.q, evidence=TrialEvidence(self.evidence_path, max_bytes=1 << 22),
+            clock=lambda: observation(self.now + 35), execution_enabled=consent, header=dict(test=True),
+            latency=values["latency_config"])
+        self.addCleanup(self.trial.evidence.close)
+        self.with_trade = with_trade
+
+    def cutoff(self, at):
+        return self.q.exchange_interval(at * MS)[0] - P
+
+    def publish(self, at, *, trades=()):
+        """One depth publication (and optional deals) received at at-10, before D=at."""
+        self.source.clock_sampler = lambda: observation(at - 10)
+        nonce = self.source.orderbooks["ETH/USDT"]["nonce"]
+        quantity = str(10 + (at // 200) % 2)
+        self.source.handle_message(self.feed.client, wrapper(depth(head=str(nonce + 1), tail=str(nonce + 1),
+            bids=(("99.95", quantity),), asks=(("100.05", "10"),)), "depth", send=self.cutoff(at) - 5))
+        if self.with_trade:
+            trades = trades or (dict(price="100.00", quantity="0.1", side=1, time=self.cutoff(at) - 4, trade_id=f"t{at}"),)
+        if trades:
+            self.source.handle_message(self.feed.client, wrapper(b"".join(deal(**t) for t in trades), send=self.cutoff(at) - 3))
+        _, self.consumed, self.written = self.adapter.drain(self.output, count=self.consumed, written_bytes=self.written,
+            max_frames=10000, max_bytes=1 << 24, metrics=defaultdict(list))
+        top = self.source.health_book().top
+        return replace(timed_market(at), best_bid=top[0], best_ask=top[1], bid_quantity=top[2], ask_quantity=top[3])
+
+    def step(self, *, offsets=(10, 15, 20, 30), trades=()):
+        at = self.now
+        market = self.publish(at, trades=trades)
+        schedule = dict(slot=(at - 400) // 200, due_ns=at * MS, started_ns=at * MS, lateness_ns=0)
+        if not self.trial.armed:
+            self.samples.items = [observation(at - 1), observation(at)]
+            outcome = self.trial.preflight(market, backlog_frames=0, schedule=schedule)
+        else:
+            self.samples.items = [observation(at - 1), observation(at)] + [observation(at + o) for o in offsets]
+            outcome = self.trial.cycle(market, schedule=schedule)
+        self.now += 200
+        return outcome
+
+    def run_trial(self, *, fill_cycle=None, limit=45):
+        for _ in range(limit):
+            frontier = private_session(self.owner).paper.current_time_ms
+            trades = ()
+            if fill_cycle is not None and self.owner.session_snapshot.completed_cycles == fill_cycle:
+                trades = (dict(price="99.00", quantity="0.3", side=2, time=frontier + 50, trade_id="fill-1"),)
+            self.step(trades=trades)
+            if self.trial.stop_reason:
+                break
+        return self.trial.finish()
+
+    def test_simulated_trial_drains_cleanly_with_verified_evidence(self):
+        self.boot()
+        summary = self.run_trial()
+        self.assertEqual((summary["stop_reason"], summary["halt"]), ("DRAINED", "CLEAN"))
+        rows = read_evidence(self.evidence_path)
+        cycles = [r["payload"] for r in rows if r["kind"] == "CYCLE"]
+        self.assertEqual(len(cycles), summary["completed_cycles"])
+        self.assertEqual([r["kind"] for r in rows][:2], ["TRIAL_HEADER", "PREFLIGHT"])
+        self.assertTrue(all(c["target_frontier_ms"] <= c["cutoff_ms"] for c in cycles))
+        self.assertEqual(cycles[0]["intents"][0][0], "PLACE")
+        self.assertTrue(cycles[0]["venue"] and all(v["allowed"] and v["recomputed"] for v in cycles[0]["venue"]))
+        self.assertTrue(all(c["opening"]["window_closed"] for c in cycles[3:]))
+        self.assertFalse(any(i[0] == "PLACE" for c in cycles[3:] for i in c["intents"]))
+        self.assertTrue(any(r["type"] == "CANCEL_CONFIRMED" for c in cycles for r in c["responses"]))
+        self.assertTrue(all(r["provenance"] == "PAPER_EXCHANGE_SIMULATED" for c in cycles for r in c["responses"]))
+        verification = verify_trial_evidence(self.evidence_path, self.journal, expected_final_sha256=self.trial.evidence.previous)
+        self.assertEqual(verification["status"], "QUALIFIED_EVIDENCE", verification["problems"])
+        self.assertEqual(verification["journal_cycles"], len(cycles))
+
+    def test_residual_inventory_is_halt_not_clean_never_clean(self):
+        self.boot()
+        summary = self.run_trial(fill_cycle=10)
+        self.assertEqual(summary["stop_reason"], "DRAINED")
+        self.assertTrue(summary["halt"].startswith("HALT_NOT_CLEAN"), summary["halt"])
+        self.assertEqual(Decimal(summary["drain"]["base_quantity"]), Decimal("0.3"))
+        self.assertTrue((Path(self.journal).parent / "quarantine.json").exists())
+        self.assertFalse((Path(self.journal).parent / "clean_halt.json").exists())
+        self.assertEqual(verify_trial_evidence(self.evidence_path, self.journal, expected_final_sha256=self.trial.evidence.previous)["status"], "QUALIFIED_EVIDENCE")
+
+    def test_economic_report_reads_only_journal_and_evidence(self):
+        from research.paper_trial_report import trial_report
+        self.boot()
+        self.run_trial(fill_cycle=10)
+        report = trial_report(self.evidence_path, expected_final_sha256=self.trial.evidence.previous)
+        self.assertTrue(report["qualified"])
+        self.assertEqual((report["counts"]["place"], report["counts"]["FILL_RECEIVED"]), (1, 1))
+        fill = report["fills"][0]
+        self.assertEqual((fill["side"], fill["quantity"]), ("BUY", "0.3"))
+        self.assertIsNotNone(fill["spread_capture_vs_mid_at_place_bps"])
+        self.assertEqual(report["pnl"]["final_base_quantity"], "0.3")
+        self.assertTrue(any(value is None for value in fill["markout"].values()) or len(report["inventory"]) > 35)
+        self.assertIn("SIMULATED_FILLS_FROM_PAPER_MODEL_NOT_REALIZABLE_FILLS", report["conditions"])
+        self.assertEqual(report["events"]["halt"][:14], "HALT_NOT_CLEAN")
+
+    def test_missing_altered_or_unbound_evidence_is_unqualified(self):
+        self.boot()
+        self.run_trial()
+        lines = self.evidence_path.read_bytes().splitlines(keepends=True)
+        altered = self.root / "altered.ndjson"
+        index = next(i for i, line in enumerate(lines) if b'"PLACE"' in line)
+        altered.write_bytes(b"".join(lines[:index]) + lines[index].replace(b'"PLACE"', b'"CANCEL"', 1) + b"".join(lines[index + 1:]))
+        self.assertEqual(verify_trial_evidence(altered, self.journal)["status"], "UNQUALIFIED")
+        # A field no journal cross-check covers: only the hash chain can reveal it.
+        index = next(i for i, line in enumerate(lines) if b'"owner_call":' in line and b'"CYCLE"' in line)
+        changed = re.sub(rb'"owner_call":[0-9.eE+-]+', b'"owner_call":0.001', lines[index], count=1)
+        self.assertNotEqual(changed, lines[index])
+        json.loads(changed)  # still valid canonical JSON: only the chain can reveal it
+        retimed = self.root / "retimed.ndjson"
+        retimed.write_bytes(b"".join(lines[:index]) + changed + b"".join(lines[index + 1:]))
+        self.assertIn("breaks the evidence chain", verify_trial_evidence(retimed, self.journal)["problems"][0])
+        # The tail has no successor: only the externally recorded final hash anchors it.
+        end = lines[-1].replace(b'"stop_reason":"DRAINED"', b'"stop_reason":"STOPPED"', 1)
+        self.assertNotEqual(end, lines[-1])
+        retailed = self.root / "retailed.ndjson"
+        retailed.write_bytes(b"".join(lines[:-1]) + end)
+        anchored = verify_trial_evidence(retailed, self.journal, expected_final_sha256=self.trial.evidence.previous)
+        self.assertIn("EVIDENCE_FINAL_HASH_DIFFERS", anchored["problems"])
+        self.assertIn("EVIDENCE_TAIL_NOT_ANCHORED", verify_trial_evidence(self.evidence_path, self.journal)["problems"])
+        truncated = self.root / "truncated.ndjson"
+        truncated.write_bytes(b"".join(lines[:-1]))
+        self.assertIn("TRIAL_END_MISSING", verify_trial_evidence(truncated, self.journal)["problems"])
+        # A re-chained file without one cycle is internally valid but no longer covers the journal.
+        rows = [r for i, r in enumerate(read_evidence(self.evidence_path)) if i != 4]
+        rechained = TrialEvidence(self.root / "rechained.ndjson", max_bytes=1 << 22)
+        for row in rows:
+            rechained.append(row["kind"], row["payload"])
+        rechained.close()
+        problems = verify_trial_evidence(self.root / "rechained.ndjson", self.journal)["problems"]
+        self.assertTrue(any(p.startswith("JOURNAL_CYCLES_NOT_COVERED") for p in problems), problems)
+        self.assertEqual(verify_trial_evidence(self.evidence_path)["status"], "UNQUALIFIED")  # journal is required
+        # Internally valid chains whose content contradicts the journal: intents and Risk action.
+        for name, change in (("intents", lambda p: p | dict(intents=[["CANCEL"] + p["intents"][0][1:]] + p["intents"][1:])),
+                             ("Risk action", lambda p: p | dict(risk=p["risk"] | dict(action="HARD_STOP")))):
+            forged = TrialEvidence(self.root / f"forged-{name}.ndjson", max_bytes=1 << 22)
+            for row in read_evidence(self.evidence_path):
+                payload = row["payload"]
+                if row["kind"] == "CYCLE" and payload["intents"]:
+                    payload = change(payload)
+                forged.append(row["kind"], payload)
+            forged.close()
+            problems = verify_trial_evidence(self.root / f"forged-{name}.ndjson", self.journal)["problems"]
+            self.assertTrue(any(name in problem for problem in problems), problems)
+
+    def test_execution_disabled_never_starts_a_cycle(self):
+        self.boot(execution=False)
+        for _ in range(5):
+            market = self.publish(self.now)
+            self.samples.items = [observation(self.now - 1), observation(self.now)]
+            self.assertEqual(self.trial.observe(market, schedule={}), "OBSERVED")
+            self.now += 200
+        with self.assertRaisesRegex(TrialContractError, "armed"):
+            self.trial.cycle(market, schedule={})
+        self.samples.items = [observation(self.now - 1), observation(self.now)]
+        self.trial.preflight(self.publish(self.now), backlog_frames=0, schedule={})
+        self.assertFalse(self.trial.armed)  # a passing preflight cannot arm a disabled trial
+        summary = self.trial.finish("DISABLED_HORIZON_COMPLETE")
+        self.assertEqual(summary["halt"], "CLEAN")
+        self.assertEqual([r.event_type for r in records(self.journal)], ["SESSION_GENESIS"])
+        self.assertEqual(verify_trial_evidence(self.evidence_path, self.journal, expected_final_sha256=self.trial.evidence.previous)["status"], "QUALIFIED_EVIDENCE")
+
+    def test_preflight_refuses_backlog_stale_venue_and_insufficient_q0(self):
+        cases = (("backlog", dict(), 5), ("venue", dict(with_trade=False), 0),
+                 ("q0", dict(trial_timing=timing(preflight_attempts=1, q0_safety_margin_ms=10**8)), 0),
+                 ("forecast", dict(trial_timing=timing(preflight_attempts=1, pending_new_timeout_ms=1000,
+                                                       cancel_pending_timeout_ms=1000)), 0))
+        for name, options, backlog in cases:
+            with self.subTest(name):
+                self.setUp()
+                self.boot(**(dict(trial_timing=timing(preflight_attempts=1)) | options))
+                market = self.publish(self.now)
+                self.samples.items = [observation(self.now - 1), observation(self.now)]
+                self.assertFalse(self.trial.preflight(market, backlog_frames=backlog, schedule={}))
+                self.assertEqual(self.trial.stop_reason, "PREFLIGHT_NOT_SATISFIED")
+                checks = read_evidence(self.evidence_path)[-1]["payload"]["checks"]
+                failing = {name for name, bad in (("backlog", checks["backlog_frames"] != 0),
+                    ("venue", checks["venue"] is not None), ("q0", not checks["q0"]["sufficient"]),
+                    ("forecast", not checks["timing"]["sufficient"]), ("health", checks["health"]["status"] != "OBSERVED")) if bad}
+                self.assertEqual(failing, {name})  # exactly the injected defect refuses the opening
+                self.assertEqual(self.trial.finish()["halt"], "CLEAN")
+                self.assertEqual([r.event_type for r in records(self.journal)], ["SESSION_GENESIS"])
+
+    def test_deadline_violation_stays_fail_closed_and_covered(self):
+        self.boot()
+        self.step()  # preflight
+        self.step()
+        self.assertEqual(self.step(offsets=(10, 15, 20, 77 + 30)), "CYCLE_FAILED")
+        self.assertIs(self.owner.state, RecoveryState.HALTED)
+        summary = self.trial.finish()
+        self.assertEqual(summary["halt"], "QUARANTINED_BEFORE_HALT")
+        verification = verify_trial_evidence(self.evidence_path, self.journal, expected_final_sha256=self.trial.evidence.previous)
+        self.assertEqual(verification["status"], "QUALIFIED_EVIDENCE", verification["problems"])
+        self.assertEqual(verification["failed_cycles"], 1)
+
+    def test_qualification_expiry_stops_through_native_skip(self):
+        self.boot(expires_ms=3000, trial_timing=timing(shutdown_ms=0, closure_ms=0, q0_safety_margin_ms=0, max_trial_cycles=10,
+                                                         opening_cycles=2))
+        # Isolate the native expiry path: this short Q0 could never pass the preflight forecast.
+        self.trial.timing_forecast = lambda decision: dict(sufficient=True, reason="TEST_BYPASS_FOR_NATIVE_EXPIRY")
+        outcomes = []
+        while not self.trial.stop_reason and len(outcomes) < 14:
+            outcomes.append(self.step())
+            self.now += 200  # repeated stalls: the window cannot finish before the Q0 expiry
+        self.assertEqual(self.trial.stop_reason, "QUALIFICATION_EXPIRING", outcomes)
+        summary = self.trial.finish()
+        self.assertTrue(summary["halt"].startswith("HALT_NOT_CLEAN"), summary)  # active order cannot be abandoned
+
+
+class TrialContractTests(unittest.TestCase):
+    def test_timing_relations_are_explicit(self):
+        for change in (dict(max_step_ms=150), dict(feedback_budget_ms=200), dict(routing_budget_ms=0),
+                       dict(opening_cycles=40), dict(min_spacing_ms=0), dict(preflight_attempts=0), dict(cadence_ms=-1)):
+            with self.subTest(change), self.assertRaises(TrialContractError):
+                timing(**change)
+        self.assertEqual(timing().required_q0_ms(0), 40 * 200 + 77 + 10 + 1000 + 5000 + 1000)
+
+    def test_consent_is_bound_to_plan_runtime_and_time(self):
+        consent = dict(statement=CONSENT_STATEMENT, execution="PAPER_SIMULATED_ONLY", plan_sha256="a" * 64,
+                       runtime_manifest_sha256="b" * 64, not_after_wall_ms=2000, operator="operator")
+        good = dict(plan_sha256="a" * 64, runtime_manifest_sha256="b" * 64, now_wall_ms=1000)
+        self.assertEqual(verify_consent(consent, **good)["consent_sha256"], canonical_sha256(consent))
+        for change, reason in ((dict(statement="yes"), "STATEMENT"), (dict(execution="LIVE"), "STATEMENT"),
+                               (dict(plan_sha256="c" * 64), "PLAN"), (dict(runtime_manifest_sha256="c" * 64), "RUNTIME"),
+                               (dict(not_after_wall_ms=999), "EXPIRED"), (dict(operator=" "), "OPERATOR")):
+            with self.subTest(reason), self.assertRaisesRegex(TrialContractError, reason):
+                verify_consent(consent | change, **good)
+        with self.assertRaisesRegex(TrialContractError, "FORMAT"):
+            verify_consent(consent | dict(real_orders=True), **good)
+
+    def test_private_credentials_are_refused(self):
+        class Client:
+            apiKey, secret = "", None
+        self.assertTrue(require_public_only(Client()))
+        Client.apiKey = "key"
+        with self.assertRaisesRegex(TrialContractError, "apiKey"):
+            require_public_only(Client())
+
+    def test_execution_requires_consent_evidence(self):
+        with self.assertRaisesRegex(TrialContractError, "consent"):
+            SupervisedTrial(owner=None, adapter=None, tracker=None, venue=None, timing=timing(), qualification=None,
+                            evidence=None, clock=None, execution_enabled=True, header={})
+
+
+if __name__ == "__main__":
+    unittest.main()

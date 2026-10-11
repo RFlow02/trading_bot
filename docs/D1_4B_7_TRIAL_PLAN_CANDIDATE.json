@@ -1,0 +1,374 @@
+{
+ "bootstrap_seconds": 120,
+ "clock": {
+  "campaign_seconds": 30,
+  "drift_ppm": 100,
+  "local_drift_ppm": 100,
+  "quantization_ms": 1,
+  "samples": 20,
+  "server_event_skew_ms": 50,
+  "timeout_seconds": 5,
+  "wall_tolerance_ns": 5000000
+ },
+ "completeness_ref": "D14B7_CONDITIONAL_P1000_PUBLIC_BEST_EFFORT",
+ "evidence_max_bytes": 16777216,
+ "health_policy": {
+  "max_exchange_skew_ms": 1000,
+  "max_feed_age_ms": 1000
+ },
+ "http_timeout_ms": 5000,
+ "max_bytes": 67108864,
+ "max_frames": 20000,
+ "max_pending_events": 50000,
+ "max_rest_bytes": 8388608,
+ "max_rest_requests": 32,
+ "owner_inputs": {
+  "base_quantity": "0",
+  "execution_constraints": {
+   "amount_step": 1e-05,
+   "minimum_amount": 0.0001
+  },
+  "fee_schedule": {
+   "maker_rate": "0.0",
+   "taker_rate": "0.0005"
+  },
+  "instrument_constraints": {
+   "minimum_order_notional": 1.0,
+   "tick_size": 0.01
+  },
+  "inventory_config": {
+   "k_skew_strength": 0.2,
+   "max_base_ratio": 0.8,
+   "min_base_ratio": 0.2,
+   "target_base_ratio": 0.5
+  },
+  "latency_config": {
+   "cancel_arrival_ms": 30,
+   "cancel_effective_ms": 60,
+   "place_ack_ms": 70,
+   "place_arrival_ms": 40
+  },
+  "quote_config": {
+   "ask_k": 1.0,
+   "ask_size_decay": 1.0,
+   "ask_step": 0.5,
+   "ask_target_notional": 0.0,
+   "bid_k": 1.0,
+   "bid_size_decay": 1.0,
+   "bid_step": 0.5,
+   "bid_target_notional": 20.0,
+   "min_spread_bps": 0.0,
+   "num_levels": 1
+  },
+  "quote_quantity": "1000"
+ },
+ "poll_ms": 25,
+ "risk_config": {
+  "abnormal_spread": {
+   "enabled": false,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "limit": {
+    "decimal": "20"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "abnormal_volatility": {
+   "enabled": false,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "limit": {
+    "decimal": "20"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "cancel_pending_timeout": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "limit": 1920,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "capital_limit": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "DEGRADE"
+   },
+   "limit": {
+    "decimal": "500"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "clock_regression": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "exchange_clock_anomaly": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "hard_stop_unresolved_after_ms": 500,
+  "invalid_book": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "manual_kill_switch": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "HARD_STOP"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "max_active_orders": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "limit": 4,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "max_inventory": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "DEGRADE"
+   },
+   "hard_max_base_ratio": {
+    "decimal": "0.9"
+   },
+   "max_base_notional": {
+    "decimal": "600"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "max_order_notional": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "DEGRADE"
+   },
+   "limit": {
+    "decimal": "150"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "min_inventory": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "DEGRADE"
+   },
+   "limit": {
+    "decimal": "0"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "pending_new_timeout": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "limit": 1920,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "reconciliation_mismatch": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "HARD_STOP"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "reject_burst": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "reject_burst_count": 3,
+   "reject_window_ms": 100,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "session_drawdown": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "HARD_STOP"
+   },
+   "limit": {
+    "decimal": "5"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "session_realized_loss": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "HARD_STOP"
+   },
+   "limit": {
+    "decimal": "5"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  },
+  "stale_depth": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "pull_after_ms": 200,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "veto_after_ms": 100
+  },
+  "stale_ticker": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "pull_after_ms": 200,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "veto_after_ms": 100
+  },
+  "stale_trades": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "UnavailablePolicy",
+    "name": "RECORD_ONLY"
+   },
+   "pull_after_ms": null,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "RECORD_ONLY"
+   },
+   "veto_after_ms": 100
+  },
+  "stale_volatility": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "pull_after_ms": null,
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "veto_after_ms": 100
+  },
+  "stream_failure": {
+   "enabled": true,
+   "fail_action": {
+    "enum": "RiskAction",
+    "name": "VETO_NEW_ORDERS"
+   },
+   "unavailable_policy": {
+    "enum": "UnavailablePolicy",
+    "name": "VETO_NEW_ORDERS"
+   }
+  }
+ },
+ "schema": "STARK_SUPERVISED_PAPER_PLAN_V1",
+ "symbol": "ETH/USDT",
+ "trade_retention_limit": 10000,
+ "trial": {
+  "cadence_ms": 200,
+  "cancel_pending_timeout_ms": 1920,
+  "closure_ms": 10000,
+  "expiry_margin_ms": 10,
+  "feedback_budget_ms": 120,
+  "loop_guard_ms": 150,
+  "max_step_ms": 250,
+  "max_trial_cycles": 50,
+  "min_spacing_ms": 100,
+  "opening_cycles": 23,
+  "opening_deadline_ms": 20200,
+  "pending_new_timeout_ms": 1920,
+  "preflight_attempts": 5,
+  "publication_delay_ms": 1000,
+  "q0_safety_margin_ms": 30000,
+  "routing_budget_ms": 55,
+  "shutdown_ms": 5000
+ },
+ "venue_last_trade_max_age_ms": 2000
+}
