@@ -167,8 +167,9 @@ class MarketReadiness:
             self.first_ns = observation.monotonic_before_ns
         self.evaluations += 1
         waited = (observation.monotonic_before_ns - self.first_ns) // NS_PER_MS
-        ready = venue is None and q0["sufficient"]
-        return dict(ready=ready, expired=not ready and (waited >= self.policy.max_wait_ms or not q0["sufficient"]),
+        expired = waited >= self.policy.max_wait_ms or not q0["sufficient"]
+        ready = venue is None and not expired
+        return dict(ready=ready, expired=expired,
                     venue=venue, q0=q0, waited_ms=waited, evaluations=self.evaluations, decision=_clock(observation),
                     last_trade=None if reference is None else dict(exchange_timestamp_ms=reference.exchange_timestamp_ms,
                         trade_ids=list(reference.trade_ids), age_upper_ms=upper - reference.exchange_timestamp_ms))

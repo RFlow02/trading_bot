@@ -425,6 +425,35 @@ class ReadinessGatedArmingTests(SupervisedTrialTests):
         self.assertIsNone(readiness_row["venue"])
         self.assertEqual((readiness_row["ready"], readiness_row["q0"]["sufficient"], readiness_row["expired"]), (False, False, True))
 
+    def test_readiness_wait_deadline_applies_even_with_a_fresh_trade(self):
+        for waited, expected in ((29999, (True, False)), (30000, (False, True)),
+                                 (30001, (False, True)), (31000, (False, True))):
+            with self.subTest(waited_ms=waited):
+                readiness = self.readiness()
+                first = readiness.evaluate(observation(5000), self.market_at(5000))
+                self.assertEqual((first["ready"], first["expired"]), (False, False))
+                at = 5000 + waited
+                readiness.observe_frames(self.trade_frames(at, 300))
+                row = readiness.evaluate(observation(at), self.market_at(at))
+                self.assertIsNone(row["venue"])
+                self.assertTrue(row["q0"]["sufficient"])
+                self.assertEqual(row["waited_ms"], waited)
+                self.assertEqual((row["ready"], row["expired"]), expected)
+                self.assertFalse((self.root / "domain").exists())
+
+    def test_readiness_loop_stall_cannot_accept_a_trade_after_the_deadline(self):
+        readiness = self.readiness()
+        readiness.evaluate(observation(5000), self.market_at(5000))
+        before = readiness.evaluate(observation(34999), self.market_at(34999))
+        self.assertEqual((before["ready"], before["expired"]), (False, False))
+        # No evaluation at the deadline: the loop resumes with a fresh trade at 31 s.
+        readiness.observe_frames(self.trade_frames(36000, 300))
+        after = readiness.evaluate(observation(36000), self.market_at(36000))
+        self.assertIsNone(after["venue"])
+        self.assertTrue(after["q0"]["sufficient"])
+        self.assertEqual((after["waited_ms"], after["ready"], after["expired"]), (31000, False, True))
+        self.assertFalse((self.root / "domain").exists())
+
     def test_readiness_uses_original_availability_not_receipt_or_decoding(self):
         readiness = self.readiness()
         ticks = iter(range(5000, 5100, 7))
