@@ -529,6 +529,40 @@ class TrialContractTests(unittest.TestCase):
             with self.subTest(name), self.assertRaises(TrialContractError):
                 validate_paper_plan(broken)
 
+    def plan(self):
+        return json.loads((Path(__file__).resolve().parents[2] / "docs" / "D1_4B_7_TRIAL_PLAN_CANDIDATE.json").read_text())
+
+    def test_volatility_freshness_threshold_is_coherent_with_its_producer(self):
+        """The 1 Hz volatility feature is up to ~1 s old at any D; a 100 ms veto vetoed ~90 % of decisions."""
+        from market_data.market_files.mexc_client import VOLATILITY_SAMPLE_INTERVAL_SECONDS
+        risk = self.plan()["risk_config"]
+        interval_ms = int(VOLATILITY_SAMPLE_INTERVAL_SECONDS * 1000)
+        self.assertGreater(risk["stale_volatility"]["veto_after_ms"], interval_ms)
+        self.assertLessEqual(risk["stale_volatility"]["veto_after_ms"], 2 * interval_ms)  # a stalled producer is still vetoed
+        self.assertEqual((risk["stale_ticker"]["veto_after_ms"], risk["stale_depth"]["veto_after_ms"]), (100, 100))
+
+    def test_plan_risk_allows_a_one_second_old_volatility_and_vetoes_a_stalled_one(self):
+        from integration.integration_files.risk_inputs_builder import build_risk_inputs
+        from oms.oms_files.order_normalizer import DesiredOrderSet
+        from research.run_mexc_recovery_shadow import risk_config
+        from risk.risk_files.risk_engine import evaluate_risk
+        from risk.risk_files.risk_models import ControlInputs, LatchPhase, RiskLatch
+        from integration.integration_files.risk_session_state import start_risk_session
+        config = risk_config(self.plan()["risk_config"])
+        values = runtime()
+        decisions = {}
+        for age in (0, 1025, 1500, 1501, 1600):
+            local = 1_000_000
+            market = replace(values["market_state"], local_timestamp_ms=local, ticker_received_ms=local, depth_received_ms=local,
+                             trade_received_ms=local, volatility_updated_ms=local - age)
+            session = start_risk_session(values["accounting_state"], market, config, RiskLatch(LatchPhase.NORMAL, None, (), None))
+            inputs = build_risk_inputs(symbol=market.symbol, evaluated_at_ms=local, market_state=market,
+                accounting_state=values["accounting_state"], active_orders=(), reject_timestamps_ms=(), audit_entries=(),
+                desired_orders=DesiredOrderSet(market.symbol, ()), latch=session.latch, control=ControlInputs(False),
+                baseline_realized_pnl=session.baseline_realized_pnl, baseline_equity_quote=session.baseline_equity_quote)
+            decisions[age] = "STALE_VOLATILITY" in evaluate_risk(inputs, config).reason_codes
+        self.assertEqual(decisions, {0: False, 1025: False, 1500: False, 1501: True, 1600: True})
+
     def test_execution_requires_consent_evidence(self):
         with self.assertRaisesRegex(TrialContractError, "consent"):
             SupervisedTrial(owner=None, adapter=None, tracker=None, venue=None, timing=timing(), qualification=None,

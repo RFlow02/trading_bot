@@ -339,7 +339,7 @@
     "enum": "UnavailablePolicy",
     "name": "VETO_NEW_ORDERS"
    },
-   "veto_after_ms": 100
+   "veto_after_ms": 1500
   },
   "stream_failure": {
    "enabled": true,
