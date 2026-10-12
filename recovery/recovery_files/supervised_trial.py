@@ -22,6 +22,7 @@ from time import perf_counter_ns
 from integration.integration_files.timing_envelope import opening_plan, timing_envelope
 from integration.integration_files.venue_preflight import check_candidate
 from oms.oms_files.action_planner import CommandType
+from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
 from recovery.recovery_files.durable_journal import read_only_journal_uri
 from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA, inputs_digest, orders_digest
 from recovery.recovery_files.fresh_session import TimedCycleResult
@@ -190,6 +191,9 @@ class SupervisedTrial:
             raise TrialContractError("explicit TrialTiming required")
         if execution_enabled is not False and not (type(execution_enabled) is dict and execution_enabled.get("consent_sha256")):
             raise TrialContractError("simulated execution requires verified consent evidence")
+        if execution_enabled is not False and type(latency) is not PaperLatencyConfig:
+            # V2 diagnostics record the base latency; refuse before any header or evidence row.
+            raise TrialContractError("simulated execution requires an explicit PaperLatencyConfig")
         self.owner, self.adapter, self.tracker, self.venue, self.latency = owner, adapter, tracker, venue, latency
         self.timing, self.q, self.evidence, self.clock = timing, qualification, evidence, clock
         self.execution = execution_enabled

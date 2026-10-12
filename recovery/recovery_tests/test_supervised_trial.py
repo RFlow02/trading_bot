@@ -244,6 +244,23 @@ class SupervisedTrialTests(unittest.TestCase):
             problems = verify_trial_evidence(self.root / f"forged-{name}.ndjson", self.journal)["problems"]
             self.assertTrue(any(name in problem for problem in problems), problems)
 
+    def test_simulated_execution_requires_explicit_latency_before_any_evidence(self):
+        self.boot(execution=False)
+        consent = dict(consent_sha256="c" * 64, execution="PAPER_SIMULATED_ONLY")
+        path = self.root / "refused.ndjson"
+        for latency in (None, dict(place_arrival_ms=1)):
+            with self.assertRaisesRegex(TrialContractError, "explicit PaperLatencyConfig"):
+                SupervisedTrial(owner=self.owner, adapter=self.adapter, tracker=self.tracker, venue=self.venue,
+                    timing=self.timing, qualification=self.q, evidence=None, clock=lambda: observation(self.now),
+                    execution_enabled=consent, header={}, latency=latency)
+        self.assertFalse(path.exists())
+        # Execution-disabled keeps its optional latency: the forecast reports it as not declared.
+        legacy = SupervisedTrial(owner=self.owner, adapter=self.adapter, tracker=self.tracker, venue=self.venue,
+            timing=self.timing, qualification=self.q, evidence=TrialEvidence(path, max_bytes=1 << 16),
+            clock=lambda: observation(self.now), execution_enabled=False, header={}, latency=None)
+        self.addCleanup(legacy.evidence.close)
+        self.assertEqual(legacy.timing_forecast(observation(self.now))["reason"], "FORECAST_LATENCY_NOT_DECLARED")
+
     def test_execution_disabled_never_starts_a_cycle(self):
         self.boot(execution=False)
         for _ in range(5):
