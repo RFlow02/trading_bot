@@ -16,7 +16,7 @@ import unittest
 
 from integration.integration_files.causal_clock import ClockQualification, TimedProfile
 from integration.integration_files.market_event_adapter import MarketEventAdapter
-from integration.integration_files.timing_envelope import trial_risk_config
+from integration.integration_files.timing_envelope import timing_envelope, trial_risk_config
 from integration.integration_tests.test_causal_clock import MS, observation
 from market_data.market_tests.test_mexc_d1_decoder import deal, depth, wrapper
 from oms.oms_files.order_normalizer import ExecutionConstraints
@@ -24,8 +24,8 @@ from quote_engine.quote_files.quote_engine import InstrumentConstraints
 from recovery.recovery_benchmarks.benchmark_trial_timing import _venue_market
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
-from recovery.recovery_files.supervised_trial import (CONSENT_STATEMENT, SupervisedTrial, TrialContractError, TrialTiming,
-    canonical_sha256, q0_margin, require_public_only, verify_consent)
+from recovery.recovery_files.supervised_trial import (CONSENT_STATEMENT, MarketReadiness, ReadinessPolicy, SupervisedTrial,
+    TrialContractError, TrialTiming, canonical_sha256, q0_margin, require_public_only, verify_consent)
 from recovery.recovery_files.trial_contract import LastTradeTracker, OpeningWindow, VenueContract
 from recovery.recovery_files.trial_evidence import TrialEvidence, read_evidence, verify_trial_evidence, _line
 from recovery.recovery_tests.health_fixture import FeedFixture, POLICY, runtime
@@ -289,7 +289,7 @@ class SupervisedTrialTests(unittest.TestCase):
         self.boot(expires_ms=3000, trial_timing=timing(shutdown_ms=0, closure_ms=0, q0_safety_margin_ms=0, max_trial_cycles=10,
                                                          opening_cycles=2))
         # Isolate the native expiry path: this short Q0 could never pass the preflight forecast.
-        self.trial.timing_forecast = lambda decision: dict(sufficient=True, reason="TEST_BYPASS_FOR_NATIVE_EXPIRY")
+        self.trial.timing_forecast = lambda decision, **_: dict(sufficient=True, reason="TEST_BYPASS_FOR_NATIVE_EXPIRY")
         outcomes = []
         while not self.trial.stop_reason and len(outcomes) < 14:
             outcomes.append(self.step())
@@ -297,6 +297,164 @@ class SupervisedTrialTests(unittest.TestCase):
         self.assertEqual(self.trial.stop_reason, "QUALIFICATION_EXPIRING", outcomes)
         summary = self.trial.finish()
         self.assertTrue(summary["halt"].startswith("HALT_NOT_CLEAN"), summary)  # active order cannot be abandoned
+
+
+class ReadinessGatedArmingTests(SupervisedTrialTests):
+    """D1.4B-8: forecast from the owned frontier, arming barrier, bounded conversion, session-free readiness."""
+
+    test_simulated_trial_drains_cleanly_with_verified_evidence = None  # inherited fixture only, not re-run
+    test_residual_inventory_is_halt_not_clean_never_clean = None
+    test_economic_report_reads_only_journal_and_evidence = None
+    test_missing_altered_or_unbound_evidence_is_unqualified = None
+    test_execution_disabled_never_starts_a_cycle = None
+    test_preflight_refuses_backlog_stale_venue_and_insufficient_q0 = None
+    test_deadline_violation_stays_fail_closed_and_covered = None
+    test_qualification_expiry_stops_through_native_skip = None
+
+    def preflight_at(self, at):
+        self.now = at
+        market = self.publish(at)
+        self.samples.items = [observation(at - 1), observation(at)]
+        self.trial.preflight(market, backlog_frames=0, schedule={})
+        return read_evidence(self.evidence_path)[-1]["payload"]["checks"]
+
+    def test_preflight_forecast_starts_from_the_owned_frontier(self):
+        self.boot()
+        checks = self.preflight_at(1800)  # genesis at 400: 1.4 s of owned frontier lag
+        self.assertFalse(checks["timing"]["sufficient"])
+        self.assertGreaterEqual(checks["timing"]["owned_frontier_lag_ms"], 1300)
+        self.assertGreater(checks["timing"]["pending_new_candidate_ms"], 1920)
+        self.assertFalse(self.trial.armed)
+        # The D1.4B-7 forecast (fresh cutoff at D) would have accepted the same decision.
+        stale = timing_envelope(self.q, start=observation(1800), publication_delay_ms=P, routing_budget_ms=55,
+            feedback_budget_ms=77, max_step_ms=250, cadence_ms=200, cycles=40, latency=runtime()["latency_config"], margin_ms=277)
+        self.assertLessEqual(stale["pending_new_deadline_candidate_ms"], 1920)
+        self.assertEqual(self.trial.finish()["halt"], "CLEAN")
+
+    def test_preflight_soon_after_genesis_arms_with_a_small_owned_lag(self):
+        self.boot()
+        checks = self.preflight_at(600)
+        self.assertTrue(checks["timing"]["sufficient"])
+        self.assertLess(checks["timing"]["owned_frontier_lag_ms"], 400)
+        self.assertTrue(self.trial.armed)
+
+    def test_arming_barrier_refuses_a_stall_before_the_first_start(self):
+        self.boot()
+        self.step()  # preflight at 600, armed
+        self.now += 900  # stall between arming and the first START
+        self.assertEqual(self.step(), "ARMING_BARRIER_FRONTIER_LAG")
+        row = read_evidence(self.evidence_path)[-1]
+        self.assertEqual((row["kind"], row["payload"]["passed"]), ("ARMING_BARRIER", False))
+        self.assertEqual([r.event_type for r in records(self.journal)], ["SESSION_GENESIS"])
+        summary = self.trial.finish()
+        self.assertEqual((summary["stop_reason"], summary["halt"]), ("ARMING_BARRIER_FRONTIER_LAG", "CLEAN"))
+        verification = verify_trial_evidence(self.evidence_path, self.journal, expected_final_sha256=self.trial.evidence.previous)
+        self.assertEqual(verification["status"], "QUALIFIED_EVIDENCE", verification["problems"])
+
+    def test_arming_barrier_passes_once_on_the_nominal_path(self):
+        self.boot()
+        summary = self.run_trial()
+        self.assertEqual((summary["stop_reason"], summary["halt"]), ("DRAINED", "CLEAN"))
+        barriers = [r["payload"] for r in read_evidence(self.evidence_path) if r["kind"] == "ARMING_BARRIER"]
+        self.assertEqual([b["passed"] for b in barriers], [True])
+        cycles = [r["payload"] for r in read_evidence(self.evidence_path) if r["kind"] == "CYCLE"]
+        self.assertLess(cycles[0]["cutoff_ms"] - cycles[0]["previous_frontier_ms"], 600)
+        self.assertFalse({"PENDING_NEW_TIMEOUT", "CANCEL_PENDING_TIMEOUT"} & {x for c in cycles for x in c["risk"]["reasons"]})
+
+    def test_conversion_beyond_its_bound_refuses_before_any_start(self):
+        self.boot()
+        ticks = iter((0, 301_000_000))
+        self.assertFalse(self.trial.convert_backlog((), bound_ms=300, timer=lambda: next(ticks)))
+        self.assertEqual(self.trial.stop_reason, "CONVERSION_BOUND_EXCEEDED")
+        row = read_evidence(self.evidence_path)[-1]["payload"]
+        self.assertEqual((row["within"], row["bound_ms"], row["elapsed_ms"]), (False, 300, 301.0))
+        self.assertEqual(self.trial.finish()["halt"], "CLEAN")
+        self.assertEqual([r.event_type for r in records(self.journal)], ["SESSION_GENESIS"])
+        self.setUp()
+        self.boot()
+        ticks = iter((0, 300_000_000))
+        self.assertTrue(self.trial.convert_backlog((), bound_ms=300, timer=lambda: next(ticks)))
+        self.assertIsNone(self.trial.stop_reason)
+
+    def readiness(self, expires_ms=100000, **policy):
+        self.timing = timing()
+        self.q = ClockQualification(ClockSample(999980, 10 * MS, 2000, 1000280, 310 * MS), observation(330),
+                                    expires_ms * MS, 1, 50, 100, 0, "SYNTHETIC_300MS_RTT_NOT_PUBLIC_QUALIFICATION")
+        values = dict(max_last_trade_age_ms=1700, max_wait_ms=30000, conversion_bound_ms=300) | policy
+        return MarketReadiness(policy=ReadinessPolicy(**values), timing=self.timing, qualification=self.q,
+                               market_json=_venue_market(), venue_max_age_ms=2000)
+
+    def trade_frames(self, at, age_ms):
+        """One deals frame received at at-10 whose trade is age_ms older than the Q0 upper bound at at."""
+        self.source.clock_sampler = lambda: observation(at - 10)
+        upper = self.q.exchange_interval(at * MS)[1]
+        self.source.handle_message(self.feed.client, wrapper(deal(price="100.00", quantity="0.1", side=1,
+            time=upper - age_ms, trade_id=f"r{at}-{age_ms}"), send=upper - age_ms + 5))
+        frames = []
+        while self.source._output:
+            frames.append(self.source.pop_event())
+        return frames
+
+    def market_at(self, at):
+        top = self.source.health_book().top
+        return replace(timed_market(at), best_bid=top[0], best_ask=top[1], bid_quantity=top[2], ask_quantity=top[3])
+
+    def test_readiness_is_stricter_than_the_venue_gate_and_creates_nothing(self):
+        readiness = self.readiness()
+        first = readiness.evaluate(observation(5000), self.market_at(5000))
+        self.assertEqual((first["ready"], first["venue"]), (False, "VENUE_LAST_TRADE_UNAVAILABLE"))
+        readiness.observe_frames(self.trade_frames(5200, 1850))  # fresh for the 2000 ms gate, not for readiness
+        stale = readiness.evaluate(observation(5200), self.market_at(5200))
+        self.assertEqual((stale["ready"], stale["venue"], stale["expired"]), (False, "VENUE_LAST_TRADE_STALE", False))
+        readiness.observe_frames(self.trade_frames(5400, 600))
+        ready = readiness.evaluate(observation(5400), self.market_at(5400))
+        self.assertTrue(ready["ready"])
+        self.assertEqual(ready["last_trade"]["age_upper_ms"], 600)
+        self.assertFalse((self.root / "domain").exists())  # no session, journal or GENESIS before readiness
+        with self.assertRaisesRegex(TrialContractError, "looser"):
+            self.readiness(max_last_trade_age_ms=2001)
+
+    def test_readiness_wait_and_q0_bounds_expire(self):
+        readiness = self.readiness(max_wait_ms=1000)
+        self.assertFalse(readiness.evaluate(observation(5000), self.market_at(5000))["expired"])
+        late = readiness.evaluate(observation(6000), self.market_at(6000))
+        self.assertEqual((late["ready"], late["expired"]), (False, True))
+        short = self.readiness(expires_ms=15000)  # 10 s left at D, below the 15.087 s this test timing requires
+        short.observe_frames(self.trade_frames(5000, 300))  # a fresh reference cannot compensate an insufficient Q0
+        readiness_row = short.evaluate(observation(5000), self.market_at(5000))
+        self.assertIsNone(readiness_row["venue"])
+        self.assertEqual((readiness_row["ready"], readiness_row["q0"]["sufficient"], readiness_row["expired"]), (False, False, True))
+
+    def test_readiness_uses_original_availability_not_receipt_or_decoding(self):
+        readiness = self.readiness()
+        ticks = iter(range(5000, 5100, 7))
+        self.source.clock_sampler = lambda: observation(next(ticks))  # receipt < decoded < available
+        upper = self.q.exchange_interval(5050 * MS)[1]
+        self.source.handle_message(self.feed.client, wrapper(deal(price="100.00", quantity="0.1", side=1,
+            time=upper - 300, trade_id="avail-1"), send=upper - 295))
+        frame = self.source.pop_event()
+        readiness.observe_frames((frame,))
+        decoded, available = frame.decoded_at.monotonic_after_ns, frame.available_at.monotonic_after_ns
+        self.assertLess(decoded, available)
+        between = observation(available // MS - 1)  # already decoded, not yet available
+        self.assertLessEqual(decoded, between.monotonic_before_ns)
+        self.assertIsNone(readiness.tracker.reference(between))  # not yet available at this D: no lookahead
+        self.assertIsNotNone(readiness.tracker.reference(observation(available // MS + 1)))
+
+    def test_readiness_reference_equals_the_session_reference_on_the_same_frames(self):
+        self.boot()
+        readiness = MarketReadiness(policy=ReadinessPolicy(1700, 30000, 300), timing=self.timing, qualification=self.q,
+                                    market_json=_venue_market(), venue_max_age_ms=2000)
+        for at, ages in ((700, (900, 950)), (900, (400,)), (1100, (300, 300))):
+            self.source.clock_sampler = lambda: observation(at - 10)
+            upper = self.q.exchange_interval(at * MS)[1]
+            self.source.handle_message(self.feed.client, wrapper(b"".join(deal(price=f"100.0{i}", quantity="0.1", side=1,
+                time=upper - age, trade_id=f"e{at}-{i}") for i, age in enumerate(ages)), send=upper - min(ages) + 5))
+            batch, self.consumed, self.written = self.adapter.drain(self.output, count=self.consumed,
+                written_bytes=self.written, max_frames=10000, max_bytes=1 << 24, metrics=defaultdict(list))
+            readiness.observe_frames(batch)
+            for decision in (observation(at - 20), observation(at), observation(at + 50)):
+                self.assertEqual(readiness.tracker.reference(decision), self.tracker.reference(decision))
 
 
 class TrialContractTests(unittest.TestCase):
@@ -327,6 +485,20 @@ class TrialContractTests(unittest.TestCase):
         Client.apiKey = "key"
         with self.assertRaisesRegex(TrialContractError, "apiKey"):
             require_public_only(Client())
+
+    def test_plan_requires_readiness_and_a_single_preflight(self):
+        from research.run_mexc_supervised_paper import validate_paper_plan
+        plan = json.loads((Path(__file__).resolve().parents[2] / "docs" / "D1_4B_7_TRIAL_PLAN_CANDIDATE.json").read_text())
+        self.assertEqual(validate_paper_plan(plan).preflight_attempts, 1)
+        for name, change in (("attempts", lambda p: p["trial"].update(preflight_attempts=5)),
+                             ("looser", lambda p: p["readiness"].update(max_last_trade_age_ms=2001)),
+                             ("bootstrap", lambda p: p["readiness"].update(max_wait_ms=120001)),
+                             ("positive", lambda p: p["readiness"].update(conversion_bound_ms=0)),
+                             ("complete", lambda p: p.pop("readiness"))):
+            broken = json.loads(json.dumps(plan))
+            change(broken)
+            with self.subTest(name), self.assertRaises(TrialContractError):
+                validate_paper_plan(broken)
 
     def test_execution_requires_consent_evidence(self):
         with self.assertRaisesRegex(TrialContractError, "consent"):

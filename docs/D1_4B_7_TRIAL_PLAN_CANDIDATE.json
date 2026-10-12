@@ -63,6 +63,11 @@
   "quote_quantity": "1000"
  },
  "poll_ms": 25,
+ "readiness": {
+  "conversion_bound_ms": 300,
+  "max_last_trade_age_ms": 1700,
+  "max_wait_ms": 30000
+ },
  "risk_config": {
   "abnormal_spread": {
    "enabled": false,
@@ -364,7 +369,7 @@
   "opening_cycles": 23,
   "opening_deadline_ms": 20200,
   "pending_new_timeout_ms": 1920,
-  "preflight_attempts": 5,
+  "preflight_attempts": 1,
   "publication_delay_ms": 1000,
   "q0_safety_margin_ms": 30000,
   "routing_budget_ms": 65,

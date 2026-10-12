@@ -68,3 +68,44 @@ class TrialTimingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OwnedFrontierForecastTests(unittest.TestCase):
+    """D1.4B-8: the forecast must start from the OWNED Paper frontier, not from a fresh cutoff."""
+
+    def owned(self, lag_ms, **changes):
+        q = qualification()
+        start = observation(2400)
+        cutoff = q.exchange_interval(start.monotonic_before_ns)[0] - 1000
+        values = dict(start=start, publication_delay_ms=1000, routing_budget_ms=65, feedback_budget_ms=120, max_step_ms=250,
+                      cadence_ms=200, cycles=50, latency=BASE, margin_ms=320, initial_frontier_ms=cutoff - lag_ms)
+        return timing_envelope(q, **(values | changes))
+
+    def test_defaults_are_unchanged(self):
+        q = qualification()
+        base = dict(start=observation(400), publication_delay_ms=1000, routing_budget_ms=20, feedback_budget_ms=100,
+                    max_step_ms=200, cadence_ms=200, cycles=24, latency=BASE, margin_ms=300)
+        cutoff = q.exchange_interval(400 * MS)[0] - 1000
+        self.assertEqual(timing_envelope(q, **base),
+                         timing_envelope(q, **base, initial_frontier_ms=cutoff, first_decision_delay_ms=200))
+
+    def test_frontier_lag_raises_compensation_and_visibility_ages(self):
+        ages = {}
+        for lag in (0, 200, 400, 600, 800, 1000, 1200):
+            env = self.owned(lag)
+            ages[lag] = env['rows'][0]['ack']['decision_age_ms']
+            self.assertEqual(env['rows'][0]['previous_frontier_ms'] + lag,
+                             qualification().exchange_interval(2400 * MS)[0] - 1000)
+        self.assertEqual(ages[0], 1600)
+        self.assertGreater(ages[1200], ages[0])
+        self.assertEqual(sorted(ages.values()), list(ages.values()))  # monotone in the owned lag
+        self.assertGreater(self.owned(1200)['pending_new_deadline_candidate_ms'], 1920)
+        self.assertLessEqual(self.owned(200)['pending_new_deadline_candidate_ms'], 1920)
+
+    def test_first_decision_delay_and_invalid_frontiers(self):
+        self.assertEqual(self.owned(400, first_decision_delay_ms=0)['rows'][0]['decision_monotonic_ns'], 2400 * MS)
+        self.assertEqual(self.owned(400)['rows'][0]['decision_monotonic_ns'], 2600 * MS)
+        for bad in (dict(initial_frontier_ms=10 ** 12), dict(initial_frontier_ms=-1), dict(initial_frontier_ms=1.5),
+                    dict(first_decision_delay_ms=-1)):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                self.owned(0, **bad)

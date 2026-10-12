@@ -22,6 +22,7 @@ from oms.oms_files.action_planner import CommandType
 from recovery.recovery_files.durable_journal import read_only_journal_uri
 from recovery.recovery_files.fresh_session import TimedCycleResult
 from recovery.recovery_files.recovery_gate import RecoveryState
+from recovery.recovery_files.trial_contract import LastTradeTracker, VenueContract
 from risk.risk_files.risk_models import ControlInputs
 
 NS_PER_MS = 1_000_000
@@ -117,6 +118,62 @@ def _clock(value):
                 monotonic_after_ns=value.monotonic_after_ns)
 
 
+@dataclass(frozen=True)
+class ReadinessPolicy:
+    """Market Readiness before any session: stricter-or-equal lastTrade age, bounded wait and conversion."""
+    max_last_trade_age_ms: int
+    max_wait_ms: int
+    conversion_bound_ms: int
+
+    def __post_init__(self):
+        for field in fields(self):
+            if type(getattr(self, field.name)) is not int or getattr(self, field.name) < 1:
+                raise TrialContractError("explicit positive readiness bound required: " + field.name)
+
+
+class MarketReadiness:
+    """Session-free readiness on original frames. Diagnostic only: no session, journal, frontier or order.
+
+    Its tracker is fed by the same accepted trades, with their original availability,
+    as the session's adapter will be; the session's own venue gate stays the authority
+    at every D. Readiness never substitutes for the native preflight.
+    """
+
+    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms):
+        if type(policy) is not ReadinessPolicy or type(timing) is not TrialTiming:
+            raise TrialContractError("explicit ReadinessPolicy and TrialTiming required")
+        if policy.max_last_trade_age_ms > venue_max_age_ms:
+            raise TrialContractError("readiness lastTrade age cannot be looser than the venue gate")
+        self.policy, self.timing, self.q = policy, timing, qualification
+        self.tracker = LastTradeTracker()
+        self.venue = VenueContract(market_json, policy.max_last_trade_age_ms, self.tracker)
+        self.first_ns, self.evaluations = None, 0
+
+    def observe_frames(self, frames):
+        for frame in frames:
+            for index in frame.accepted_trade_indices:
+                trade = frame.envelope.trades[index]
+                self.tracker.observe(trade_id=trade.trade_id, price=trade.price.value,
+                                     exchange_timestamp_ms=trade.exchange_timestamp_ms, available=frame.available_at)
+
+    def evaluate(self, observation, market):
+        """Ready only with a fresh-enough reference, the book inside the venue band and a sufficient Q0."""
+        reference = self.tracker.reference(observation)
+        upper = self.q.exchange_interval(observation.monotonic_after_ns)[1]
+        venue = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
+                                                best_bid=market.best_bid, best_ask=market.best_ask)
+        q0 = q0_margin(self.q, observation, self.timing)
+        if self.first_ns is None:
+            self.first_ns = observation.monotonic_before_ns
+        self.evaluations += 1
+        waited = (observation.monotonic_before_ns - self.first_ns) // NS_PER_MS
+        ready = venue is None and q0["sufficient"]
+        return dict(ready=ready, expired=not ready and (waited >= self.policy.max_wait_ms or not q0["sufficient"]),
+                    venue=venue, q0=q0, waited_ms=waited, evaluations=self.evaluations, decision=_clock(observation),
+                    last_trade=None if reference is None else dict(exchange_timestamp_ms=reference.exchange_timestamp_ms,
+                        trade_ids=list(reference.trade_ids), age_upper_ms=upper - reference.exchange_timestamp_ms))
+
+
 class SupervisedTrial:
     def __init__(self, *, owner, adapter, tracker, venue, timing, qualification, evidence, clock,
                  execution_enabled, header, latency=None):
@@ -128,10 +185,28 @@ class SupervisedTrial:
         self.timing, self.q, self.evidence, self.clock = timing, qualification, evidence, clock
         self.execution = execution_enabled
         self.armed, self.stop_reason, self.preflights, self.cycles, self.skips = False, None, 0, 0, {}
+        self.arming_decision = None
         self.journal_path = owner.session_snapshot.journal_path
         evidence.append("TRIAL_HEADER", dict(header, execution=execution_enabled or "DISABLED",
                                               timing=asdict(timing), journal_path=self.journal_path,
                                               session_id=owner.session_snapshot.session_id))
+
+    # -- bounded backlog conversion right after genesis ------------------------------------------
+    def convert_backlog(self, frames, *, bound_ms, timer=perf_counter_ns):
+        """Convert every frame received before genesis in one native call; refuse arming if too slow.
+
+        The owned frontier was fixed at genesis: conversion time becomes frontier lag,
+        so it is measured and bounded instead of spread across loop iterations.
+        """
+        started = timer()
+        self.adapter.admit_frames(tuple(frames))
+        elapsed = (timer() - started) / 1e6
+        within = elapsed <= bound_ms
+        self.evidence.append("CONVERSION", dict(frames=len(frames), elapsed_ms=elapsed, bound_ms=bound_ms, within=within,
+                                                pending_events=len(self.adapter.pending)))
+        if not within:
+            self.stop_reason = "CONVERSION_BOUND_EXCEEDED"
+        return within
 
     # -- preflight and execution-disabled observation ------------------------------------------
     def preflight(self, market, *, backlog_frames, schedule):
@@ -149,6 +224,7 @@ class SupervisedTrial:
                                                          best_bid=market.best_bid, best_ask=market.best_ask)
         checks["last_trade_age_upper_ms"] = None if reference is None else upper - reference.exchange_timestamp_ms
         checks["timing"] = self.timing_forecast(observation.decision)
+        self.arming_decision = observation.decision
         ok = (backlog_frames == 0 and self.adapter.failure is None and checks["q0"]["sufficient"]
               and observation.status == "OBSERVED" and checks["venue"] is None and checks["timing"]["sufficient"])
         self.preflights += 1
@@ -160,11 +236,12 @@ class SupervisedTrial:
             self.stop_reason = "PREFLIGHT_NOT_SATISFIED"
         return ok
 
-    def timing_forecast(self, decision):
-        """Native forecast from THIS Q0 at D: the declared window, drain and Risk deadlines must fit it.
+    def timing_forecast(self, decision, *, first_decision_delay_ms=None):
+        """Native forecast from THIS Q0 and the OWNED Paper frontier: window, drain and Risk deadlines must fit.
 
-        A forecast is never evidence of a live outcome; it only refuses a plan the
-        actual qualification geometry cannot complete.
+        The session fixed its frontier at genesis; any time since then is frontier lag
+        that raises compensation. A forecast is never evidence of a live outcome; it
+        only refuses a plan the actual geometry cannot complete.
         """
         if self.latency is None:
             return dict(sufficient=False, reason="FORECAST_LATENCY_NOT_DECLARED")
@@ -173,11 +250,16 @@ class SupervisedTrial:
             env = timing_envelope(self.q, start=decision, publication_delay_ms=t.publication_delay_ms,
                 routing_budget_ms=t.routing_budget_ms, feedback_budget_ms=t.feedback_budget_ms, max_step_ms=t.max_step_ms,
                 cadence_ms=t.cadence_ms, cycles=min(100, t.max_trial_cycles), latency=self.latency,
-                margin_ms=t.cadence_ms + t.feedback_budget_ms)
+                margin_ms=t.cadence_ms + t.feedback_budget_ms,
+                initial_frontier_ms=self.owner.session_snapshot.paper_time_ms, first_decision_delay_ms=first_decision_delay_ms)
         except ValueError as error:
             return dict(sufficient=False, reason="FORECAST_INVALID: " + str(error))
         last = env["rows"][t.opening_cycles - 1]["round_trip_confirmation"]
-        result = dict(last_opening_round_trip_cycle=None if last is None else last["observed_cycle"],
+        owned = self.owner.session_snapshot.paper_time_ms
+        result = dict(owned_frontier_ms=owned,
+                      owned_frontier_lag_ms=self.q.exchange_interval(decision.monotonic_before_ns)[0] - t.publication_delay_ms - owned,
+                      first_decision_delay_ms=t.cadence_ms if first_decision_delay_ms is None else first_decision_delay_ms,
+                      last_opening_round_trip_cycle=None if last is None else last["observed_cycle"],
                       pending_new_candidate_ms=env["pending_new_deadline_candidate_ms"],
                       cancel_pending_candidate_ms=env["cancel_pending_deadline_candidate_ms"],
                       compensation_ms=sorted({row["compensation_ms"] for row in env["rows"]}),
@@ -193,6 +275,17 @@ class SupervisedTrial:
             raise TrialContractError("cycle requires an armed, running trial")
         before = self.owner.session_snapshot
         cycle_id = f"{before.session_id}:cycle:{before.completed_cycles}"
+        if before.completed_cycles == 0:
+            # Arming barrier before any START: the owned frontier may have fallen behind
+            # (stall, slow loop). Refuse cleanly rather than enter a run whose Risk
+            # deadlines no longer fit the declared margin. Nothing is journaled or routed.
+            now = self.clock()
+            barrier = self.timing_forecast(now, first_decision_delay_ms=0)
+            self.evidence.append("ARMING_BARRIER", dict(schedule=schedule, observed=_clock(now), forecast=barrier,
+                                                        passed=barrier["sufficient"]))
+            if not barrier["sufficient"]:
+                self.stop_reason = "ARMING_BARRIER_FRONTIER_LAG"
+                return self.stop_reason
         events = self.adapter.offer()
         started = perf_counter_ns()
         try:

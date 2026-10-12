@@ -6,10 +6,14 @@
     SIMULATED Paper execution only, after a separate consent bound to this exact plan and runtime.
 
 Sequence (one Clock qualification Q0, no renewal while ACTIVE):
-runtime attestation -> Q0 -> metadata -> feed bootstrap/features -> owner init (GENESIS
-declares window and venue) -> full backlog conversion -> preflight Health/venue/Q0 ->
-absolute calendar cycles -> sticky window closure and native drain -> halt -> feed
-shutdown -> one independent closure observation -> evidence verification.
+runtime attestation -> Q0 -> metadata -> feed bootstrap/features -> Market Readiness
+WITHOUT any session (fresh-enough lastTrade, book inside the venue band, Q0 margin;
+bounded wait) -> owner init (GENESIS declares window and venue; the owned frontier is
+fixed here) -> one bounded synchronous backlog conversion -> native preflight in the
+same iteration (Health/venue/Q0/forecast from the OWNED frontier, single attempt) ->
+absolute calendar from that D -> arming barrier before the first START -> cycles ->
+sticky window closure and native drain -> halt -> feed shutdown -> one independent
+closure observation -> evidence verification.
 No private client, credential, order endpoint, second book/reducer/deduplicator or
 execution engine exists in this path. PaperExchange is the only venue.
 """
@@ -42,8 +46,8 @@ from recovery.recovery_files.health_evidence import TimedHealthPolicy
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.runtime_attestation import attest_runtime
-from recovery.recovery_files.supervised_trial import (SupervisedTrial, TrialContractError, TrialTiming, canonical_sha256,
-                                                      require_public_only, verify_consent)
+from recovery.recovery_files.supervised_trial import (MarketReadiness, ReadinessPolicy, SupervisedTrial, TrialContractError,
+                                                      TrialTiming, canonical_sha256, require_public_only, verify_consent)
 from recovery.recovery_files.trial_contract import LastTradeTracker, OpeningWindow, VenueContract
 from recovery.recovery_files.trial_evidence import TrialEvidence, verify_trial_evidence
 from research.public_rest import PublicRESTRecorder
@@ -54,7 +58,7 @@ PLAN_SCHEMA = "STARK_SUPERVISED_PAPER_PLAN_V1"
 PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms", "http_timeout_ms", "max_frames",
              "max_bytes", "trade_retention_limit", "max_pending_events", "evidence_max_bytes", "max_rest_requests",
              "max_rest_bytes", "venue_last_trade_max_age_ms", "completeness_ref", "health_policy", "owner_inputs",
-             "risk_config"}
+             "risk_config", "readiness"}
 
 
 def validate_paper_plan(plan):
@@ -80,6 +84,13 @@ def validate_paper_plan(plan):
             timing.pending_new_timeout_ms, timing.cancel_pending_timeout_ms):
         raise TrialContractError("Risk deadlines must equal the declared trial timing")
     TimedHealthPolicy(**plan["health_policy"])
+    readiness = ReadinessPolicy(**plan["readiness"])
+    if readiness.max_last_trade_age_ms > plan["venue_last_trade_max_age_ms"]:
+        raise TrialContractError("readiness lastTrade age cannot be looser than the venue gate")
+    if readiness.max_wait_ms > plan["bootstrap_seconds"] * 1000:
+        raise TrialContractError("readiness wait must fit inside the declared bootstrap budget")
+    if timing.preflight_attempts != 1:
+        raise TrialContractError("readiness-gated arming allows exactly one native preflight")
     return timing
 
 
@@ -160,7 +171,11 @@ async def run_supervised_paper(output, plan, *, consent=None):
         if (market_meta.get("active") is not True or market_meta["precision"]["price"] != values["instrument_constraints"]["tick_size"]
                 or market_meta["precision"]["amount"] != values["execution_constraints"]["amount_step"]):
             raise TrialContractError("REFRESHED_VENUE_DIFFERS_FROM_PLAN")
-        venue = VenueContract(json.dumps(market_meta, sort_keys=True, allow_nan=False), plan["venue_last_trade_max_age_ms"], tracker)
+        market_json = json.dumps(market_meta, sort_keys=True, allow_nan=False)
+        venue = VenueContract(market_json, plan["venue_last_trade_max_age_ms"], tracker)
+        readiness = MarketReadiness(policy=ReadinessPolicy(**plan["readiness"]), timing=timing, qualification=q,
+                                    market_json=market_json, venue_max_age_ms=plan["venue_last_trade_max_age_ms"])
+        result["readiness"] = dict(evaluations=0, not_ready=Counter())
         await supervisor.start()
         stream = supervisor.streams["ETH/USDT"]
         stream["raw_state"]["trade_retention_limit"] = plan["trade_retention_limit"]
@@ -174,12 +189,13 @@ async def run_supervised_paper(output, plan, *, consent=None):
             status = supervisor.book_supervisor.books["ETH/USDT"]
             if status.state in (BookValidity.INVALID, BookValidity.FAIL_STOP):
                 raise TrialContractError("BOOK_INVALID: " + str(status.invalidation_reason))
-            if adapter is None or state == "CONVERT":
+            if adapter is None:
                 batch, count, written = drain_frames(source, frames_file, count=count, written_bytes=written,
                     max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
                 if len(buffer) + len(batch) > plan["max_frames"]:
                     raise TrialContractError("CONVERSION_BACKLOG_CAPACITY_EXCEEDED")
                 buffer.extend(batch)
+                readiness.observe_frames(batch)  # same original frames, diagnostic tracker only
             stream["trade_events"].clear()  # originals retained in frames.ndjson
             if state == "BOOTSTRAP":
                 if loop_start > bootstrap_deadline:
@@ -187,26 +203,46 @@ async def run_supervised_paper(output, plan, *, consent=None):
                 elif status.state is BookValidity.ACTIVE:
                     market, _, missing = build_shadow_market(source, stream["raw_state"], q)
                     if not missing:
-                        session_start = sample_receive_clock()
-                        snapshot, execution_constraints = initialize_paper_owner(owner, directory / "recovery", market,
-                            source, q, plan, timing, venue, session_start)
-                        adapter = MarketEventAdapter(source, execution_constraints=execution_constraints,
-                            start_frontier_ms=snapshot.paper_time_ms, session_start=session_start,
-                            max_pending_events=plan["max_pending_events"], last_trades=tracker)
-                        evidence = TrialEvidence(directory / "trial_evidence.ndjson", max_bytes=plan["evidence_max_bytes"])
-                        trial = SupervisedTrial(owner=owner, adapter=adapter, tracker=tracker, venue=venue, timing=timing,
-                            qualification=q, evidence=evidence, clock=sample_receive_clock, execution_enabled=execution,
-                            header=dict(plan_sha256=plan_sha256, runtime=attestation, q0=result["q0"],
-                                        session_start=asdict(session_start), private_client=False),
-                            latency=PaperLatencyConfig(**plan["owner_inputs"]["latency_config"]))
-                        state = "CONVERT"
-            elif state == "CONVERT":
-                chunk = [buffer.popleft() for _ in range(min(64, len(buffer)))]
-                adapter.admit_frames(tuple(chunk))
-                if not buffer:  # every frame received so far is converted: decisions may start
-                    schedule = DecisionSchedule(origin_ns=time.monotonic_ns(), cadence_ms=timing.cadence_ms,
-                                                mode="ABSOLUTE", min_spacing_ms=timing.min_spacing_ms)
-                    state = "ACTIVE"
+                        ready = readiness.evaluate(sample_receive_clock(), market)
+                        result["readiness"]["evaluations"] = ready["evaluations"]
+                        if not ready["ready"]:
+                            result["readiness"]["not_ready"][ready["venue"] or "Q0_INSUFFICIENT"] += 1
+                            result["readiness"]["last"] = ready
+                            if ready["expired"]:
+                                stop = "NOT_READY_WITHIN_BOUND" if ready["q0"]["sufficient"] else "Q0_INSUFFICIENT_FOR_READINESS"
+                        else:
+                            # Genesis only now: the owned frontier starts at this instant, not at feature readiness.
+                            result["readiness"]["ready"] = ready
+                            session_start = sample_receive_clock()
+                            snapshot, execution_constraints = initialize_paper_owner(owner, directory / "recovery", market,
+                                source, q, plan, timing, venue, session_start)
+                            adapter = MarketEventAdapter(source, execution_constraints=execution_constraints,
+                                start_frontier_ms=snapshot.paper_time_ms, session_start=session_start,
+                                max_pending_events=plan["max_pending_events"], last_trades=tracker)
+                            evidence = TrialEvidence(directory / "trial_evidence.ndjson", max_bytes=plan["evidence_max_bytes"])
+                            trial = SupervisedTrial(owner=owner, adapter=adapter, tracker=tracker, venue=venue, timing=timing,
+                                qualification=q, evidence=evidence, clock=sample_receive_clock, execution_enabled=execution,
+                                header=dict(plan_sha256=plan_sha256, runtime=attestation, q0=result["q0"],
+                                            session_start=asdict(session_start), private_client=False, readiness=ready),
+                                latency=PaperLatencyConfig(**plan["owner_inputs"]["latency_config"]))
+                            # One bounded synchronous conversion, then the single native preflight, no yield between.
+                            if trial.convert_backlog(tuple(buffer), bound_ms=plan["readiness"]["conversion_bound_ms"]):
+                                buffer.clear()
+                                _, count, written = adapter.drain(frames_file, count=count, written_bytes=written,
+                                    max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
+                                stream["trade_events"].clear()
+                                market, _, missing = build_shadow_market(source, stream["raw_state"], q)
+                                if missing:
+                                    stop = "FEATURES_INCOMPLETE_AT_ARMING"
+                                else:
+                                    trial.preflight(market, backlog_frames=0, schedule=dict(phase="ARMING"))
+                                    if execution and not trial.armed:
+                                        stop = trial.stop_reason or "PREFLIGHT_NOT_SATISFIED"
+                                    schedule = DecisionSchedule(origin_ns=trial.arming_decision.monotonic_before_ns,
+                                        cadence_ms=timing.cadence_ms, mode="ABSOLUTE", min_spacing_ms=timing.min_spacing_ms)
+                                    state = "ACTIVE"
+                            else:
+                                stop = trial.stop_reason
             elif time.monotonic_ns() >= schedule.due_ns:
                 slot = schedule.start(time.monotonic_ns())
                 metrics["lateness_ms"].append(slot["lateness_ns"] / 1e6)
@@ -221,9 +257,6 @@ async def run_supervised_paper(output, plan, *, consent=None):
                     result["counts"]["SHADOW_" + trial.observe(market, schedule=slot)] += 1
                     if result["counts"]["SHADOW_OBSERVED"] + result["counts"]["SHADOW_HEALTH_VETO"] >= timing.max_trial_cycles:
                         stop = "DISABLED_HORIZON_COMPLETE"
-                elif not trial.armed:
-                    trial.preflight(market, backlog_frames=len(buffer), schedule=slot)
-                    stop = trial.stop_reason
                 else:
                     stop = None if trial.cycle(market, schedule=slot) in ("CONTINUE", "SKIPPED") else trial.stop_reason
                 schedule.next_due(time.monotonic_ns())
@@ -281,6 +314,8 @@ async def run_supervised_paper(output, plan, *, consent=None):
             result["evidence_verification"] = verify_trial_evidence(directory / "trial_evidence.ndjson", snapshot.journal_path,
                                                                     expected_final_sha256=result["evidence_final_sha256"])
         result["counts"] = dict(result["counts"])
+        if isinstance(result.get("readiness"), dict):
+            result["readiness"]["not_ready"] = dict(result["readiness"]["not_ready"])
         result["metrics"] = {k: percentiles(v) for k, v in metrics.items()}
         result["adapter"] = adapter.counts if adapter is not None else None
         (directory / "summary.json").write_text(json.dumps(result, indent=1, allow_nan=False, default=json_scalar))

@@ -6,15 +6,25 @@ from market_data.market_files.mexc_feed_evidence import ReceiveClock
 
 
 def timing_envelope(qualification, *, start, publication_delay_ms, routing_budget_ms,
-                    feedback_budget_ms, max_step_ms, cadence_ms, cycles, latency, margin_ms):
+                    feedback_budget_ms, max_step_ms, cadence_ms, cycles, latency, margin_ms,
+                    initial_frontier_ms=None, first_decision_delay_ms=None):
+    """initial_frontier_ms: an OWNED Paper frontier (default: the cutoff at start, i.e. no lag).
+    first_decision_delay_ms: first forecast decision after start (default: one cadence)."""
     if type(cycles) is not int or not 1<=cycles<=100 or type(cadence_ms) is not int or cadence_ms<1:
         raise ValueError('bounded cycle forecast and explicit cadence required')
     if type(margin_ms) is not int or margin_ms<feedback_budget_ms:
         raise ValueError('margin must cover the declared feedback observation budget')
     frontier=qualification.exchange_interval(start.monotonic_before_ns)[0]-publication_delay_ms
+    if initial_frontier_ms is not None:
+        if type(initial_frontier_ms) is not int or not 0<=initial_frontier_ms<=frontier:
+            raise ValueError('owned frontier must be an integer not beyond the cutoff at start')
+        frontier=initial_frontier_ms
+    first=cadence_ms if first_decision_delay_ms is None else first_decision_delay_ms
+    if type(first) is not int or first<0:
+        raise ValueError('explicit nonnegative first decision delay required')
     rows=[]
     for index in range(cycles):
-        at=start.monotonic_after_ns+(index+1)*cadence_ms*NS_PER_MS
+        at=start.monotonic_after_ns+(first+index*cadence_ms)*NS_PER_MS
         # Forecast from a fixed original anchor: labelled synthetic, never
         # passed as a real-time sensor observation or used to repair feed times.
         wall=qualification.anchor.wall_ns+at-qualification.anchor.monotonic_before_ns
