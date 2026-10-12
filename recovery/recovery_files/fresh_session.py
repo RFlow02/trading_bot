@@ -66,6 +66,8 @@ class SessionSnapshot:
     execution_evidence_complete: bool
     last_checkpoint: JournalRecord | None
     quarantine_reason: str | None
+    # PaperExchange's native diagnostic list, read-only: never fills, state or journal.
+    unmodeled_fill_opportunities: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -728,7 +730,8 @@ class _FreshPaperSession:
         state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
         return SessionSnapshot(self.session_id, str(self.path), self.completed_cycles, _canonical_payload(state),
             self.paper.orders_snapshot(), self.paper.execution_responses_snapshot(), self.paper.current_time_ms,
-            self.paper.failed, self.paper.execution_evidence_complete, self.last_checkpoint, self.quarantine_reason)
+            self.paper.failed, self.paper.execution_evidence_complete, self.last_checkpoint, self.quarantine_reason,
+            self.paper.unmodeled_fill_opportunities())
 
     def halt(self):
         """Certify only a clean, flat, NORMAL session; otherwise quarantine it."""

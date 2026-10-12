@@ -8,9 +8,12 @@ Simulated execution requires a separate, explicit consent bound to the exact
 plan and runtime; no consent can reach a real order: PaperExchange is the only
 venue in the owned session and a credentialed exchange client is refused.
 TrialEvidence rows are diagnostic; the DurableJournal stays authoritative.
+Execution diagnostics copy what PaperExchange itself reported (unmodeled fill
+opportunities, end-of-cycle queue knowledge); they never fill, mutate or retry.
 """
 from contextlib import closing
 from dataclasses import asdict, dataclass, fields
+from decimal import Decimal
 import hashlib
 import json
 import sqlite3
@@ -29,6 +32,11 @@ NS_PER_MS = 1_000_000
 CONSENT_STATEMENT = ("I explicitly authorize exactly one supervised STARK trial with SIMULATED Paper execution "
                      "on public MEXC ETH/USDT market data. No real order, no private endpoint, no credentials.")
 CONSENT_KEYS = {"statement", "execution", "plan_sha256", "runtime_manifest_sha256", "not_after_wall_ms", "operator"}
+DIAGNOSTICS_SCHEMA = "STARK_EXECUTION_DIAGNOSTICS_V1"
+MAX_UNMODELED_PER_CYCLE = 64  # beyond this, count and volume only: the row stays bounded
+MAX_ORDERS_PER_CYCLE = 16
+LEVEL_AGE_NOT_EXPOSED = "NOT_EXPOSED_BY_PAPER_EXCHANGE"  # needs an additive Paper interface (D1.4B-10 report)
+ACTIVE_ORDER_STATUSES = ("PENDING_ARRIVAL", "RESTING", "CANCEL_PENDING")
 CREDENTIAL_ATTRIBUTES = ("apiKey", "secret", "password", "uid", "privateKey", "walletAddress", "token", "login", "twofa")
 
 
@@ -187,8 +195,10 @@ class SupervisedTrial:
         self.execution = execution_enabled
         self.armed, self.stop_reason, self.preflights, self.cycles, self.skips = False, None, 0, 0, {}
         self.arming_decision = None
+        self.unmodeled_seen, self.order_status, self.diagnostics_fault = 0, {}, None
         self.journal_path = owner.session_snapshot.journal_path
         evidence.append("TRIAL_HEADER", dict(header, execution=execution_enabled or "DISABLED",
+                                              execution_diagnostics=DIAGNOSTICS_SCHEMA,
                                               timing=asdict(timing), journal_path=self.journal_path,
                                               session_id=owner.session_snapshot.session_id))
 
@@ -314,7 +324,9 @@ class SupervisedTrial:
                 self.stop_reason = "SKIP_LIMIT"  # bounded: a persistent veto cannot hold the trial open
             return self.stop_reason or "SKIPPED"
         self.cycles += 1
-        self.evidence.append("CYCLE", self._cycle_row(cycle_id, result, market, schedule, returned, owner_ns, len(events)))
+        diagnostics = self._execution_diagnostics(events, result)
+        self.evidence.append("CYCLE", self._cycle_row(cycle_id, result, market, schedule, returned, owner_ns, len(events))
+                             | dict(execution_diagnostics=diagnostics))
         if self.owner.state is not RecoveryState.RUNNING:
             self.stop_reason = "HARD_STOP"
         elif self.owner.drain_status()["complete"]:
@@ -322,6 +334,68 @@ class SupervisedTrial:
         elif self.owner.session_snapshot.completed_cycles >= self.timing.max_trial_cycles:
             self.stop_reason = "TRIAL_CYCLE_LIMIT"
         return self.stop_reason or "CONTINUE"
+
+    def _execution_diagnostics(self, offered, result):
+        """What PaperExchange reported during this cycle; a fault latches and is never filled in later.
+
+        A recording error must not become qualified evidence: the row says
+        DIAGNOSTIC_FAULT, every later row says so too, and verification refuses
+        the evidence. The owned session, journal and orders are never touched.
+        """
+        if self.diagnostics_fault is not None:
+            return dict(schema=DIAGNOSTICS_SCHEMA, status="DIAGNOSTIC_FAULT_LATCHED", fault=self.diagnostics_fault)
+        try:
+            return self._collect_diagnostics(offered, result)
+        except BaseException as error:
+            self.diagnostics_fault = f"{type(error).__name__}: {error}"
+            return dict(schema=DIAGNOSTICS_SCHEMA, status="DIAGNOSTIC_FAULT", fault=self.diagnostics_fault)
+
+    def _collect_diagnostics(self, offered, result):
+        snapshot = self.owner.session_snapshot
+        opportunities = snapshot.unmodeled_fill_opportunities
+        if type(opportunities) is not tuple or len(opportunities) < self.unmodeled_seen:
+            raise TrialContractError("UNMODELED_OPPORTUNITIES_NOT_APPEND_ONLY")
+        deferred = {id(item) for item in result.deferred_events}
+        # Identity, not equality: the very trade object PaperExchange processed in this cycle.
+        admitted = {id(item.event): item for item in offered if id(item) not in deferred}
+        orders = {order.client_order_id: order for order in snapshot.paper_orders}
+        first, new = self.unmodeled_seen, opportunities[self.unmodeled_seen:]
+        recorded = []
+        for index, opportunity in enumerate(new[:MAX_UNMODELED_PER_CYCLE], start=first):
+            trade, order = opportunity.trade, orders[opportunity.client_order_id]
+            timed = admitted.get(id(trade))
+            recorded.append(dict(index=index, client_order_id=opportunity.client_order_id, reason=opportunity.reason,
+                queue_at_trade="UNKNOWN", certified_fill=False, available_quantity=repr(opportunity.available_quantity),
+                order=self._order_view(order),
+                trade=dict(trade_id=trade.trade_id, taker_side=trade.taker_side, price=repr(trade.price),
+                           quantity=repr(trade.quantity), exchange_timestamp_ms=trade.exchange_timestamp_ms),
+                received=None if timed is None else _clock(timed.received),
+                available=None if timed is None else _clock(timed.available),
+                provenance=None if timed is None or timed.provenance is None else asdict(timed.provenance),
+                provenance_status="ADMITTED_THIS_CYCLE" if timed is not None else "NOT_FOUND_IN_THIS_CYCLE_ADMISSION",
+                level_age_at_arrival_ms=None, level_age_status=LEVEL_AGE_NOT_EXPOSED))
+        rest = new[MAX_UNMODELED_PER_CYCLE:]
+        changed = [order for order in snapshot.paper_orders if order.status.value in ACTIVE_ORDER_STATUSES
+                   or self.order_status.get(order.client_order_id) != order.status.value]
+        views = [self._order_view(order) for order in changed[:MAX_ORDERS_PER_CYCLE]]
+        diagnostics = dict(schema=DIAGNOSTICS_SCHEMA, status="RECORDED",
+            unmodeled=dict(first_index=first, total=len(opportunities), recorded=recorded, truncated=len(rest),
+                           truncated_available_quantity=str(sum((Decimal(repr(o.available_quantity)) for o in rest), Decimal(0)))),
+            orders=views, orders_truncated=max(0, len(changed) - MAX_ORDERS_PER_CYCLE))
+        self.unmodeled_seen = len(opportunities)
+        self.order_status = {order.client_order_id: order.status.value for order in snapshot.paper_orders}
+        return diagnostics
+
+    @staticmethod
+    def _order_view(order):
+        """End-of-cycle PaperExchange order observation; queue KNOWN/UNKNOWN is the model's own flag."""
+        resting = order.status.value in ("RESTING", "CANCEL_PENDING")
+        return dict(client_order_id=order.client_order_id, side=order.side, price=repr(order.price),
+                    quantity=repr(order.quantity), filled_quantity=repr(order.filled_quantity), status=order.status.value,
+                    submitted_at_ms=order.submitted_at_ms, arrival_at_ms=order.arrival_at_ms,
+                    cancel_effective_at_ms=order.cancel_effective_at_ms,
+                    queue=None if order.arrival_at_ms is None else "KNOWN" if order.queue_initialized else "UNKNOWN",
+                    queue_ahead_quantity=repr(order.queue_ahead_quantity) if resting and order.queue_initialized else None)
 
     def _records(self, cycle_id):
         names = {cycle_id + suffix: suffix for suffix in (":start", ":intent", ":feedback", ":checkpoint")}

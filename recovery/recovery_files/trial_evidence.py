@@ -7,7 +7,14 @@ is canonical JSON chained by SHA-256 to its predecessor and is flushed and
 fsynced before the next decision. verify_trial_evidence binds rows to journal
 records; a missing, altered or unbound row means UNQUALIFIED. Nothing is ever
 reconstructed or backfilled.
+
+Execution diagnostics (declared in TRIAL_HEADER) must be present in every cycle,
+append-only, and causally bound: each unmodeled opportunity names a trade the
+journal says PaperExchange processed in that cycle, inside its frontier, available
+before D, after the order arrived, and is never a fill. Older evidence without
+the declaration verifies as before and reports the diagnostics as not recorded.
 """
+from decimal import Decimal
 import hashlib
 import json
 import os
@@ -148,6 +155,49 @@ def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sh
             problems.append(payload["cycle_id"] + ": intents differ from PREPARED")
         if prepared["risk"]["decision"]["action"] != payload["risk"]["action"]:
             problems.append(payload["cycle_id"] + ": Risk action differs from PREPARED")
-    return dict(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", problems=problems,
+    declared = rows[0]["payload"].get("execution_diagnostics") if rows and kinds[0] == "TRIAL_HEADER" else None
+    diagnostics = "NOT_RECORDED" if declared is None else declared
+    if declared is not None:
+        problems += _diagnostic_problems(declared, cycles, by_cycle)
+    return dict(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", problems=problems, diagnostics=diagnostics,
                 final_sha256=final_sha256, cycles=len(cycles), failed_cycles=len(failed), rows=len(rows),
                 journal_records=len(records), journal_cycles=len(started))
+
+
+def _diagnostic_problems(schema, cycles, by_cycle):
+    """Completeness, append-only order and causal journal binding of the declared diagnostics."""
+    problems, expected, placed = [], 0, set()
+    for payload in cycles:
+        cycle_id = payload["cycle_id"]
+        placed |= {value[1] for value in payload["intents"] if value[0] == "PLACE"}
+        value = payload.get("execution_diagnostics")
+        if type(value) is not dict or value.get("schema") != schema or value.get("status") != "RECORDED":
+            problems.append(f"{cycle_id}: EXECUTION_DIAGNOSTICS_INCOMPLETE "
+                            f"{None if type(value) is not dict else value.get('status')}")
+            continue
+        unmodeled = value["unmodeled"]
+        recorded = unmodeled["recorded"]
+        if (unmodeled["first_index"] != expected or [r["index"] for r in recorded] != list(
+                range(expected, expected + len(recorded))) or unmodeled["total"] != expected + len(recorded) + unmodeled["truncated"]):
+            problems.append(f"{cycle_id}: UNMODELED_SEQUENCE_NOT_CONTIGUOUS")
+        expected = unmodeled["total"]
+        feedback = by_cycle.get(cycle_id, {}).get("PAPER_FEEDBACK_OBSERVED")
+        processed = set() if feedback is None else {
+            (e["trade_id"], e["market_exchange_timestamp_ms"]) for e in json.loads(feedback.payload_json)["processed_event_metadata"]
+            if e["event_type"] == "MARKET_TRADE"}
+        decision = payload["decision"]["monotonic_before_ns"]
+        for item in recorded:
+            trade, order = item["trade"], item["order"]
+            reasons = [name for name, bad in (
+                ("NOT_A_FILL", item["certified_fill"] is not False or item["reason"] != "unknown_queue"
+                 or item["queue_at_trade"] != "UNKNOWN"),
+                ("ORDER_NOT_PLACED", item["client_order_id"] not in placed or order["client_order_id"] != item["client_order_id"]),
+                ("TRADE_NOT_PROCESSED_IN_CYCLE", (trade["trade_id"], trade["exchange_timestamp_ms"]) not in processed),
+                ("OUTSIDE_FRONTIER", not payload["previous_frontier_ms"] < trade["exchange_timestamp_ms"] <= payload["target_frontier_ms"]),
+                ("BEFORE_ORDER_ARRIVAL", order["arrival_at_ms"] is None or trade["exchange_timestamp_ms"] < order["arrival_at_ms"]),
+                ("NOT_AVAILABLE_AT_DECISION", item["available"] is None or item["available"]["monotonic_after_ns"] > decision),
+                ("VOLUME_EXCEEDS_TRADE", Decimal(item["available_quantity"]) > Decimal(trade["quantity"])
+                 or Decimal(item["available_quantity"]) <= 0)) if bad]
+            if reasons:
+                problems.append(f"{cycle_id}: unmodeled {item['index']} {','.join(reasons)}")
+    return problems

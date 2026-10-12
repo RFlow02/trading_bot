@@ -4,6 +4,8 @@
     Execution-disabled: the same composition up to the native preflight; no START, route or Paper advance.
 ... --execution paper-simulated --consent <json>
     SIMULATED Paper execution only, after a separate consent bound to this exact plan and runtime.
+    The consent is spent (durable one-shot receipt in the consent registry) before any
+    directory, network or Paper effect; a consumed consent, or a copy of it, is refused.
 
 Sequence (one Clock qualification Q0, no renewal while ACTIVE):
 runtime attestation -> Q0 -> metadata -> feed bootstrap/features -> Market Readiness
@@ -43,6 +45,7 @@ from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
 from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from recovery.recovery_files.health_evidence import TimedHealthPolicy
+from recovery.recovery_files.consent_registry import ConsentRegistryError, reserve_consent
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.runtime_attestation import attest_runtime
@@ -59,6 +62,8 @@ PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms
              "max_bytes", "trade_retention_limit", "max_pending_events", "evidence_max_bytes", "max_rest_requests",
              "max_rest_bytes", "venue_last_trade_max_age_ms", "completeness_ref", "health_policy", "owner_inputs",
              "risk_config", "readiness"}
+# Outside the repository and outside every trial directory; never created implicitly.
+DEFAULT_CONSENT_REGISTRY = Path(__file__).resolve().parents[2] / "stark_consent_registry"
 
 
 def validate_paper_plan(plan):
@@ -118,18 +123,36 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
         opening_window=window, venue=venue), execution
 
 
-async def run_supervised_paper(output, plan, *, consent=None):
+def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms):
+    """Execution-disabled needs no consent and never touches the registry.
+
+    Otherwise: verify the consent, then spend it durably. The receipt exists before
+    this returns; any later failure leaves the consent consumed (no retry, no reset).
+    """
+    if consent is None:
+        return False
+    verified = verify_consent(consent, plan_sha256=plan_sha256, runtime_manifest_sha256=runtime_manifest_sha256,
+                              now_wall_ms=now_wall_ms)
+    registry, output = Path(registry).resolve(), Path(output).resolve()
+    repo = Path(__file__).resolve().parents[1]
+    if registry == repo or repo in registry.parents or registry == output or output in registry.parents:
+        raise ConsentRegistryError("CONSENT_REGISTRY_MUST_BE_OUTSIDE_REPOSITORY_AND_TRIAL")
+    return dict(verified, consent_receipt=reserve_consent(registry, verified, plan_sha256=plan_sha256,
+        runtime_manifest_sha256=runtime_manifest_sha256, output=output, now_wall_ms=now_wall_ms))
+
+
+async def run_supervised_paper(output, plan, *, consent=None, consent_registry=DEFAULT_CONSENT_REGISTRY):
     timing = validate_paper_plan(plan)
     attestation = attest_runtime()  # fail-closed before any directory, journal or network
     plan_sha256 = canonical_sha256(plan)
-    execution = False
-    if consent is not None:
-        execution = verify_consent(consent, plan_sha256=plan_sha256,
-            runtime_manifest_sha256=attestation["manifest_sha256"], now_wall_ms=time.time_ns() // NS_PER_MS)
     directory = Path(output).resolve()
     repo = Path(__file__).resolve().parents[1]
     if directory == repo or repo in directory.parents:
         raise TrialContractError("trial output must stay outside the repository")
+    if directory.exists():
+        raise TrialContractError("trial output already exists")  # before a consent could be spent
+    execution = authorize_execution(consent, plan_sha256=plan_sha256, runtime_manifest_sha256=attestation["manifest_sha256"],
+        registry=consent_registry, output=directory, now_wall_ms=time.time_ns() // NS_PER_MS)
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "plan.json").write_text(json.dumps(plan, indent=1, sort_keys=True, allow_nan=False))
     (directory / "runtime_attestation.json").write_text(json.dumps(attestation, indent=1, sort_keys=True))
