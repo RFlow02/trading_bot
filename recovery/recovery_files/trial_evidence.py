@@ -23,6 +23,7 @@ import sqlite3
 from contextlib import closing
 
 from recovery.recovery_files.durable_journal import DurableJournal, read_only_journal_uri
+from recovery.recovery_files.execution_evidence import (DIAGNOSTICS_SCHEMA, MAX_UNMODELED, captured_events, native_replay, digest)
 
 SCHEMA = "STARK_TRIAL_EVIDENCE_V1"
 GENESIS_SHA = "0" * 64
@@ -94,7 +95,17 @@ def _digest(record):
     return hashlib.sha256(record.payload_json.encode("utf-8")).hexdigest()
 
 
-def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sha256=None):
+def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sha256=None, frames_path=None, frame_bytes=None):
+    """Controlled validation; malformed evidence is never interpreted as a positive result."""
+    try:
+        return _verify_trial_evidence(evidence_path, journal_path, expected_final_sha256=expected_final_sha256,
+                                      frames_path=frames_path, frame_bytes=frame_bytes)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as error:
+        return dict(status="UNQUALIFIED", diagnostics="INSUFFICIENT_EVIDENCE", cycles=0,
+                    problems=[f"EVIDENCE_INVALID: {type(error).__name__}: {error}"])
+
+
+def _verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sha256=None, frames_path=None, frame_bytes=None):
     """Bind evidence to the authoritative journal. Returns problems; never repairs.
 
     A chain protects every row except the last; expected_final_sha256 (recorded
@@ -148,7 +159,8 @@ def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sh
             continue
         start = json.loads(bound["RECOVERY_CYCLE_STARTED"].payload_json)
         prepared = json.loads(bound["OMS_PREPARED_BATCH"].payload_json)
-        if start["decision_clock"] != payload["decision"] or start["target_exchange_ms"] != payload["target_frontier_ms"]:
+        if (start["decision_clock"] != payload["decision"] or start["target_exchange_ms"] != payload["target_frontier_ms"]
+                or start["previous_frontier_ms"] != payload["previous_frontier_ms"]):
             problems.append(payload["cycle_id"] + ": decision or frontier differs from START")
         intents = [(c["command_type"], c["order"]["client_order_id"]) for c in prepared["commands"]]
         if intents != [tuple(value[:2]) for value in payload["intents"]]:
@@ -159,14 +171,47 @@ def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sh
     diagnostics = "NOT_RECORDED" if declared is None else declared
     if declared is not None:
         problems += _diagnostic_problems(declared, cycles, by_cycle)
+        if cycles:
+            if declared != DIAGNOSTICS_SCHEMA:
+                problems.append("INSUFFICIENT_EVIDENCE: complete semantic proof not recorded by this schema")
+            elif all(type(p.get("execution_diagnostics")) is dict and p["execution_diagnostics"].get("status") == "RECORDED"
+                     for p in cycles):
+                frames_path = frames_path or Path(evidence_path).with_name("frames.ndjson")
+                source = captured_events(path=frames_path, data=frame_bytes)
+                step = float(cycles[0]["execution_diagnostics"]["amount_step"])
+                replayed = native_replay([(r.record_id, r.event_type, json.loads(r.payload_json)) for r in records],
+                                        source, step, evidence_rows=rows, expected_final_sha256=expected_final_sha256)
+                problems += replayed["mismatches"] if replayed["status"] == "NOT_FAITHFUL" else []
+                for p in cycles:
+                    expected = replayed["cycles"].get(p["cycle_id"])
+                    if expected is None:
+                        problems.append(p["cycle_id"] + ": INSUFFICIENT_EVIDENCE: native cycle not reproduced")
+                        continue
+                    d, items = p["execution_diagnostics"], expected["items"]
+                    u = d["unmodeled"]
+                    if (u["first_index"] != expected["first_index"] or u["total"] != expected["total"]
+                            or digest(u["recorded"]) != digest(items[:MAX_UNMODELED])):
+                        problems.append(p["cycle_id"] + ": OPPORTUNITY_SEMANTICS_DIFFER_FROM_NATIVE_PAPER")
+                    rest = items[MAX_UNMODELED:]
+                    volume = sum((Decimal(i["available_quantity"]) for i in rest), Decimal(0))
+                    if u["truncated"] != len(rest) or Decimal(u["truncated_available_quantity"]) != volume:
+                        problems.append(p["cycle_id"] + ": TRUNCATED_AGGREGATE_DIFFERS_FROM_NATIVE_PAPER")
+                    if digest(d["orders"]) != digest(expected["orders"]) or d["orders_truncated"] != expected["orders_truncated"]:
+                        problems.append(p["cycle_id"] + ": ORDER_DIAGNOSTICS_DIFFER_FROM_NATIVE_PAPER")
+                if replayed["status"] == "INSUFFICIENT_EVIDENCE":
+                    # A failed tail may lack feedback. Only the fully recorded completed cycles are certified.
+                    missing = [m for m in replayed["mismatches"] if "complete semantic input/state proof" in m
+                               and any(m.startswith(p["cycle_id"] + ":") for p in cycles)]
+                    problems += missing
     return dict(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", problems=problems, diagnostics=diagnostics,
+                diagnostic_scope="COMPLETED_CYCLES" if declared is not None else "NOT_RECORDED",
                 final_sha256=final_sha256, cycles=len(cycles), failed_cycles=len(failed), rows=len(rows),
                 journal_records=len(records), journal_cycles=len(started))
 
 
 def _diagnostic_problems(schema, cycles, by_cycle):
     """Completeness, append-only order and causal journal binding of the declared diagnostics."""
-    problems, expected, placed = [], 0, set()
+    problems, expected, placed, identities = [], 0, set(), set()
     for payload in cycles:
         cycle_id = payload["cycle_id"]
         placed |= {value[1] for value in payload["intents"] if value[0] == "PLACE"}
@@ -177,6 +222,13 @@ def _diagnostic_problems(schema, cycles, by_cycle):
             continue
         unmodeled = value["unmodeled"]
         recorded = unmodeled["recorded"]
+        if type(recorded) is not list or len(recorded) > MAX_UNMODELED or any(
+                type(unmodeled[name]) is not int or unmodeled[name] < 0 for name in ("first_index", "total", "truncated")):
+            problems.append(f"{cycle_id}: UNMODELED_COUNTER_OR_CAPACITY_INVALID")
+            continue
+        aggregate = Decimal(unmodeled["truncated_available_quantity"])
+        if not aggregate.is_finite() or aggregate < 0 or (unmodeled["truncated"] == 0 and aggregate != 0):
+            problems.append(f"{cycle_id}: UNMODELED_AGGREGATE_INVALID")
         if (unmodeled["first_index"] != expected or [r["index"] for r in recorded] != list(
                 range(expected, expected + len(recorded))) or unmodeled["total"] != expected + len(recorded) + unmodeled["truncated"]):
             problems.append(f"{cycle_id}: UNMODELED_SEQUENCE_NOT_CONTIGUOUS")
@@ -188,6 +240,18 @@ def _diagnostic_problems(schema, cycles, by_cycle):
         decision = payload["decision"]["monotonic_before_ns"]
         for item in recorded:
             trade, order = item["trade"], item["order"]
+            identity = (item["client_order_id"], trade["trade_id"], trade["exchange_timestamp_ms"])
+            if identity in identities:
+                problems.append(f"{cycle_id}: UNMODELED_DUPLICATE_OPPORTUNITY")
+            identities.add(identity)
+            # Every inner object is mandatory, including original provenance.
+            if any(type(item[name]) is not dict for name in ("trade", "order", "received", "available", "provenance")):
+                problems.append(f"{cycle_id}: EXECUTION_DIAGNOSTICS_INCOMPLETE")
+                continue
+            quantity, volume = Decimal(trade["quantity"]), Decimal(item["available_quantity"])
+            if not quantity.is_finite() or not volume.is_finite() or quantity <= 0:
+                problems.append(f"{cycle_id}: UNMODELED_VOLUME_INVALID")
+                continue
             reasons = [name for name, bad in (
                 ("NOT_A_FILL", item["certified_fill"] is not False or item["reason"] != "unknown_queue"
                  or item["queue_at_trade"] != "UNKNOWN"),

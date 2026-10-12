@@ -23,6 +23,7 @@ from integration.integration_files.timing_envelope import opening_plan, timing_e
 from integration.integration_files.venue_preflight import check_candidate
 from oms.oms_files.action_planner import CommandType
 from recovery.recovery_files.durable_journal import read_only_journal_uri
+from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA, inputs_digest, orders_digest
 from recovery.recovery_files.fresh_session import TimedCycleResult
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.trial_contract import LastTradeTracker, VenueContract
@@ -32,7 +33,6 @@ NS_PER_MS = 1_000_000
 CONSENT_STATEMENT = ("I explicitly authorize exactly one supervised STARK trial with SIMULATED Paper execution "
                      "on public MEXC ETH/USDT market data. No real order, no private endpoint, no credentials.")
 CONSENT_KEYS = {"statement", "execution", "plan_sha256", "runtime_manifest_sha256", "not_after_wall_ms", "operator"}
-DIAGNOSTICS_SCHEMA = "STARK_EXECUTION_DIAGNOSTICS_V1"
 MAX_UNMODELED_PER_CYCLE = 64  # beyond this, count and volume only: the row stays bounded
 MAX_ORDERS_PER_CYCLE = 16
 LEVEL_AGE_NOT_EXPOSED = "NOT_EXPOSED_BY_PAPER_EXCHANGE"  # needs an additive Paper interface (D1.4B-10 report)
@@ -196,6 +196,7 @@ class SupervisedTrial:
         self.armed, self.stop_reason, self.preflights, self.cycles, self.skips = False, None, 0, 0, {}
         self.arming_decision = None
         self.unmodeled_seen, self.order_status, self.diagnostics_fault = 0, {}, None
+        self.capture_first_sequence = None
         self.journal_path = owner.session_snapshot.journal_path
         evidence.append("TRIAL_HEADER", dict(header, execution=execution_enabled or "DISABLED",
                                               execution_diagnostics=DIAGNOSTICS_SCHEMA,
@@ -358,6 +359,8 @@ class SupervisedTrial:
         deferred = {id(item) for item in result.deferred_events}
         # Identity, not equality: the very trade object PaperExchange processed in this cycle.
         admitted = {id(item.event): item for item in offered if id(item) not in deferred}
+        if self.capture_first_sequence is None and offered:
+            self.capture_first_sequence = min(item.provenance.receipt_sequence for item in offered)
         orders = {order.client_order_id: order for order in snapshot.paper_orders}
         first, new = self.unmodeled_seen, opportunities[self.unmodeled_seen:]
         recorded = []
@@ -379,6 +382,9 @@ class SupervisedTrial:
                    or self.order_status.get(order.client_order_id) != order.status.value]
         views = [self._order_view(order) for order in changed[:MAX_ORDERS_PER_CYCLE]]
         diagnostics = dict(schema=DIAGNOSTICS_SCHEMA, status="RECORDED",
+            inputs_sha256=inputs_digest(tuple(admitted.values())), paper_orders_sha256=orders_digest(snapshot.paper_orders),
+            amount_step=repr(self.adapter.constraints.amount_step),
+            capture_first_sequence=self.capture_first_sequence, base_latency=asdict(self.latency),
             unmodeled=dict(first_index=first, total=len(opportunities), recorded=recorded, truncated=len(rest),
                            truncated_available_quantity=str(sum((Decimal(repr(o.available_quantity)) for o in rest), Decimal(0)))),
             orders=views, orders_truncated=max(0, len(changed) - MAX_ORDERS_PER_CYCLE))

@@ -26,16 +26,13 @@ from paper_execution.paper_files.paper_models import (AggressiveTradeEvent, Book
                                                       TopOfBookUpdate)
 from recovery.recovery_files.durable_journal import DurableJournal, read_only_journal_uri
 from recovery.recovery_files.trial_evidence import read_evidence, verify_trial_evidence
+from recovery.recovery_files.execution_evidence import captured_events, native_replay, _float
 
 MAX_BOOK_AGE_MS = 1000  # create_paper_exchange's default, as fresh_session constructs Paper
 SYMBOLS = {"ETHUSDT": "ETH/USDT"}
 ACTIVE_END = ("CANCEL_EFFECTIVE",)
 ESTIMATE_ASSUMPTIONS = ("FIFO_POSITION_EQUALS_DISPLAYED_SIZE_AT_LAST_LEVEL_UPDATE_BEFORE_ARRIVAL",
                         "NO_HIDDEN_OR_LATER_ORDERS_AHEAD", "NO_CANCELLATIONS_AHEAD", "ALL_IMPACTING_VOLUME_REACHES_THE_QUEUE")
-
-
-def _float(value):
-    return float.fromhex(value["value"]) if type(value) is dict else value
 
 
 def read_journal(path):
@@ -86,106 +83,9 @@ def lifecycle(records):
 
 
 def frame_events(frames_path):
-    """The Paper market events of the recorded frames, converted exactly as MarketEventAdapter does."""
-    events, excluded = [], Counter()
-    with Path(frames_path).open(encoding="utf-8") as stream:
-        for line in stream:
-            frame = json.loads(line)
-            envelope = frame["envelope"]
-            symbol = SYMBOLS.get(envelope["symbol"])
-            for index in frame["accepted_trade_indices"]:
-                trade = envelope["trades"][index]
-                events.append(AggressiveTradeEvent(symbol, "BUY" if trade["trade_type"] == 1 else "SELL",
-                    float(Decimal(trade["price"]["text"])), float(Decimal(trade["quantity"]["text"])),
-                    trade["exchange_timestamp_ms"], trade["trade_id"]))
-            excluded["trades_not_accepted_by_driver"] += len(envelope["trades"]) - len(frame["accepted_trade_indices"])
-            depth = envelope.get("depth")
-            if depth is not None:
-                if frame["disposition"] != "APPLIED" or frame["book_state"] != "ACTIVE":
-                    excluded[f"depth_frames_{frame['disposition']}_{frame['book_state']}"] += 1
-                    continue
-                for side, levels in (("ASK", depth["asks"]), ("BID", depth["bids"])):
-                    for level in levels:
-                        events.append(BookLevelUpdate(symbol, side, float(Decimal(level["price"]["text"])),
-                            float(Decimal(level["quantity"]["text"])), envelope["send_time_ms"]))
-                if frame["top"] is not None:
-                    events.append(TopOfBookUpdate(symbol, frame["top"][0], frame["top"][1], envelope["send_time_ms"]))
-            elif envelope.get("book_ticker") is not None:
-                excluded["book_ticker_frames_not_a_paper_source"] += 1
-    return events, excluded
-
-
-def _kind(event):
-    return (PaperEventType.MARKET_TRADE if type(event) is AggressiveTradeEvent else
-            PaperEventType.BOOK_UPDATE if type(event) is BookLevelUpdate else PaperEventType.TOP_OF_BOOK_UPDATE)
-
-
-def native_replay(records, events, amount_step, symbol="ETH/USDT"):
-    """Re-run PaperExchange on the reconstructed events and the journal's own submissions.
-
-    FAITHFUL only if every cycle processes exactly the journal's events (type, time,
-    trade id, order) and emits exactly its responses; otherwise nothing is claimed.
-    """
-    genesis = records[0][2]
-    starts = [p for _, k, p in records if k == "RECOVERY_CYCLE_STARTED"]
-    prepared = {p["decision_id"]: p for _, k, p in records if k == "OMS_PREPARED_BATCH"}
-    feedback = {p["observing_cycle_id"]: p for _, k, p in records if k == "PAPER_FEEDBACK_OBSERVED"}
-    if not starts:
-        return dict(status="NO_CYCLES")
-    lifecycle_events = {}
-    for payload in feedback.values():
-        for event in payload["processed_event_metadata"]:
-            if event["client_order_id"]:
-                lifecycle_events[(event["client_order_id"], event["event_type"])] = event["scheduled_at_ms"]
-    exchange = PaperExchange(SimulatedClock(starts[0]["previous_frontier_ms"]), EventQueue(), max_book_age_ms=MAX_BOOK_AGE_MS,
-                             amount_steps={symbol: amount_step}, execution_session_id=genesis["session_id"])
-    mismatches, queue_at_arrival = [], {}
-    for start in starts:
-        cycle_id, previous, target = start["cycle_id"], start["previous_frontier_ms"], start["target_exchange_ms"]
-        if cycle_id not in feedback:
-            mismatches.append(f"{cycle_id}: no FEEDBACK")
-            break
-        for event in events:
-            if previous < event.exchange_timestamp_ms <= target:
-                exchange.event_queue.schedule(event.exchange_timestamp_ms, _kind(event), None, previous,
-                    **{dict(MARKET_TRADE="trade", BOOK_UPDATE="book_update", TOP_OF_BOOK_UPDATE="top_of_book")[_kind(event).name]: event})
-        for command in prepared[cycle_id]["commands"]:
-            client = command["order"]["client_order_id"]
-            if command["command_type"] == "PLACE":
-                order = command["order"]
-                exchange.submit_place(client, order["symbol"], order["side"], _float(order["price"]), _float(order["original_quantity"]),
-                    lifecycle_events[(client, "PLACE_ARRIVAL")] - previous, lifecycle_events[(client, "ORDER_ACK")] - previous)
-            else:
-                exchange.submit_cancel(client, lifecycle_events[(client, "CANCEL_ARRIVAL")] - previous,
-                                       lifecycle_events[(client, "CANCEL_EFFECTIVE")] - previous)
-        processed, responses = [], []
-        stops = sorted({t for (client, kind), t in lifecycle_events.items() if kind == "PLACE_ARRIVAL" and previous < t <= target})
-        for stop in stops + [target]:
-            result = exchange.advance_to(stop)
-            processed += result.processed_events
-            responses += result.execution_responses
-            for order in exchange.orders_snapshot():
-                if order.arrival_at_ms == stop and order.client_order_id not in queue_at_arrival:
-                    queue_at_arrival[order.client_order_id] = "KNOWN" if order.queue_initialized else "UNKNOWN"
-        expected = [(e["event_type"], e["scheduled_at_ms"], e["trade_id"], e["client_order_id"])
-                    for e in feedback[cycle_id]["processed_event_metadata"]]
-        actual = [(e.event_type.value, e.scheduled_at_ms, e.trade.trade_id if e.trade is not None else None, e.client_order_id)
-                  for e in processed]
-        if actual != expected:
-            mismatches.append(f"{cycle_id}: processed events differ ({len(actual)} vs {len(expected)})")
-        expected = [(r["response_type"], r["client_order_id"], r["exchange_order_id"], r["processed_at_ms"],
-                     r["exchange_timestamp_ms"], _float(r["fill_quantity"]), _float(r["fill_price"]))
-                    for r in feedback[cycle_id]["execution_responses"]]
-        actual = [(r.response_type.value, r.client_order_id, r.exchange_order_id, r.processed_at_ms, r.exchange_timestamp_ms,
-                   r.fill_quantity, r.fill_price) for r in responses]
-        if actual != expected:
-            mismatches.append(f"{cycle_id}: responses differ")
-    status = "FAITHFUL" if not mismatches else "NOT_FAITHFUL"
-    return dict(status=status, mismatches=mismatches[:10], queue_at_arrival=queue_at_arrival if status == "FAITHFUL" else None,
-                unmodeled=None if status != "FAITHFUL" else [dict(client_order_id=u.client_order_id, reason=u.reason,
-                    trade_id=u.trade.trade_id, taker_side=u.trade.taker_side, price=repr(u.trade.price),
-                    quantity=repr(u.trade.quantity), available_quantity=repr(u.available_quantity),
-                    exchange_timestamp_ms=u.trade.exchange_timestamp_ms) for u in exchange.unmodeled_fill_opportunities()])
+    """Verify original wire, native identity decisions and the complete capture prefix."""
+    source = captured_events(path=frames_path)
+    return source, Counter(source.excluded)
 
 
 def observed(order, events, processed_trade_ids, start_frontier_ms):
@@ -249,6 +149,17 @@ def _stats(values):
 
 
 def execution_quality_report(trial, *, journal_path=None, replay=False):
+    try:
+        return _execution_quality_report(trial, journal_path=journal_path, replay=replay)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as error:
+        return dict(trial=str(trial), evidence=dict(status="UNQUALIFIED", diagnostics="INSUFFICIENT_EVIDENCE",
+            problems=[f"REPORT_INVALID: {type(error).__name__}: {error}"]), certified=None,
+            model_diagnostic=dict(source="INSUFFICIENT_EVIDENCE", unmodeled_opportunities=None,
+                                  unmodeled_available_volume=None, native_replay=None),
+            observed=None, orders=[], statement="No diagnostic or economic claim is available for malformed evidence.")
+
+
+def _execution_quality_report(trial, *, journal_path=None, replay=False):
     trial = Path(trial)
     summary = json.loads((trial / "summary.json").read_text(encoding="utf-8"))
     evidence_path = trial / "trial_evidence.ndjson"
@@ -265,7 +176,7 @@ def execution_quality_report(trial, *, journal_path=None, replay=False):
                         for e in p["processed_event_metadata"] if e["event_type"] == "MARKET_TRADE"}
     diagnostics = [r["payload"]["execution_diagnostics"] for r in rows
                    if r["kind"] == "CYCLE" and "execution_diagnostics" in r["payload"]]
-    model = dict(source="NOT_RECORDED", unmodeled=None, queue_at_arrival=None)
+    model = dict(source="NOT_RECORDED", unmodeled=None, queue_at_arrival=None, truncated_count=0, truncated_volume=None)
     if verification.get("diagnostics") not in (None, "NOT_RECORDED"):
         recorded = [i for d in diagnostics if d.get("status") == "RECORDED" for i in d["unmodeled"]["recorded"]]
         first_views = {}
@@ -275,17 +186,23 @@ def execution_quality_report(trial, *, journal_path=None, replay=False):
                     first_views.setdefault(view["client_order_id"], view["queue"])
         model = dict(source="TRIAL_EXECUTION_DIAGNOSTICS" if verification["status"] == "QUALIFIED_EVIDENCE"
                      else "TRIAL_EXECUTION_DIAGNOSTICS_UNQUALIFIED", unmodeled=recorded,
-                     unmodeled_truncated=sum(d["unmodeled"]["truncated"] for d in diagnostics if d.get("status") == "RECORDED"),
+                     truncated_count=sum(d["unmodeled"]["truncated"] for d in diagnostics if d.get("status") == "RECORDED"),
+                      truncated_volume=str(sum((Decimal(d["unmodeled"]["truncated_available_quantity"]) for d in diagnostics
+                                                if d.get("status") == "RECORDED"), Decimal(0))),
                      queue_at_arrival=None, queue_end_of_first_cycle=first_views)
+        if verification["status"] != "QUALIFIED_EVIDENCE":
+            # Missing or falsified diagnostics do not imply zero opportunities or volume.
+            model.update(unmodeled=None, truncated_count=0, truncated_volume=None, queue_end_of_first_cycle={})
     frames = trial / "frames.ndjson"
     events, excluded = frame_events(frames) if frames.exists() else ([], Counter(frames_missing=1))
     replayed = None
-    if replay and events:
+    if replay and frames.exists():
         plan = json.loads((trial / "plan.json").read_text(encoding="utf-8"))
-        replayed = native_replay(records, events, plan["owner_inputs"]["execution_constraints"]["amount_step"])
+        replayed = native_replay(records, events, plan["owner_inputs"]["execution_constraints"]["amount_step"], evidence_rows=rows if verification["status"] == "QUALIFIED_EVIDENCE" else None,
+                                  expected_final_sha256=summary.get("evidence_final_sha256"))
         if model["source"] == "NOT_RECORDED" and replayed["status"] == "FAITHFUL":
             model = dict(source="NATIVE_REPLAY_FAITHFUL_TO_JOURNAL", unmodeled=replayed["unmodeled"],
-                         queue_at_arrival=replayed["queue_at_arrival"])
+                         queue_at_arrival=replayed["queue_at_arrival"], truncated_count=0, truncated_volume="0")
         elif model["source"] != "NOT_RECORDED" and replayed["status"] == "FAITHFUL":
             model["queue_at_arrival"] = replayed["queue_at_arrival"]
     per_order = []
@@ -300,8 +217,14 @@ def execution_quality_report(trial, *, journal_path=None, replay=False):
                            str(Decimal(repr(order["price"])) * Decimal(repr(order["quantity"])) * order["resting_ms"] / 1000)),
             model_diagnostic=dict(source=model["source"],
                 queue_at_arrival=(model.get("queue_at_arrival") or {}).get(order["client_order_id"]),
-                unmodeled_count=None if model["unmodeled"] is None else len(mine),
-                unmodeled_available_volume=None if model["unmodeled"] is None else
+                 queue_end_of_first_cycle=(model.get("queue_end_of_first_cycle") or {}).get(order["client_order_id"]),
+                unmodeled_count=None if model["unmodeled"] is None or model["truncated_count"] else len(mine),
+                 detailed_opportunities=None if model["unmodeled"] is None else len(mine),
+                 event_details_complete=model["unmodeled"] is not None and not model["truncated_count"],
+                 unavailable="TRUNCATED_EVENTS_NOT_ATTRIBUTABLE_TO_ORDER" if model["truncated_count"] else None,
+                unmodeled_available_volume=None if model["unmodeled"] is None or model["truncated_count"] else
+                    str(sum((Decimal(u["available_quantity"]) for u in mine), Decimal(0))),
+                 detailed_available_volume=None if model["unmodeled"] is None else
                     str(sum((Decimal(u["available_quantity"]) for u in mine), Decimal(0)))),
             observed=facts, estimate=None if facts is None else estimate(order, facts)))
     known = [o for o in per_order if o["model_diagnostic"]["queue_at_arrival"] == "KNOWN"]
@@ -324,8 +247,16 @@ def execution_quality_report(trial, *, journal_path=None, replay=False):
             resting_ms=_stats([o["resting_ms"] for o in orders.values() if o["resting_ms"] is not None]),
             final_frontier_ms=final_ms),
         model_diagnostic=dict(source=model["source"], fifo_known=len(known), fifo_unknown=len(unknown),
-            unmodeled_opportunities=None if model["unmodeled"] is None else len(model["unmodeled"]),
+            fifo_unavailable=len(per_order) - len(known) - len(unknown),
+            unmodeled_opportunities=None if model["unmodeled"] is None else len(model["unmodeled"]) + model["truncated_count"],
+            detailed_opportunities=None if model["unmodeled"] is None else len(model["unmodeled"]),
+            truncated_opportunities=None if model["unmodeled"] is None else model["truncated_count"],
+            truncated_available_volume=model["truncated_volume"],
+            event_details_complete=model["unmodeled"] is not None and not model["truncated_count"],
+            totals_verified=verification["status"] == "QUALIFIED_EVIDENCE" and model["source"] != "NOT_RECORDED",
             unmodeled_available_volume=None if model["unmodeled"] is None else
+                str(sum((Decimal(u["available_quantity"]) for u in model["unmodeled"]), Decimal(0)) + Decimal(model["truncated_volume"] or "0")),
+            detailed_available_volume=None if model["unmodeled"] is None else
                 str(sum((Decimal(u["available_quantity"]) for u in model["unmodeled"]), Decimal(0))),
             native_replay=None if replayed is None else dict(status=replayed["status"], mismatches=replayed["mismatches"])),
         observed=dict(source="RECORDED_PUBLIC_FRAMES" if events else "NOT_AVAILABLE",

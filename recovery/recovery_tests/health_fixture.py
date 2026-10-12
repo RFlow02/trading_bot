@@ -48,7 +48,7 @@ class FeedFixture:
         send_depth(source, client, bids=(('99.95','10'),))
         send_depth(source, client, 103, 105, bids=(('99.95','10'),))
         await source.load_order_book(client, 'orderbook:ETH/USDT', 'ETH/USDT')
-        drain(source)
+        source._fixture_capture_prefix = tuple(drain(source))
         return source, client
 
     def close(self):

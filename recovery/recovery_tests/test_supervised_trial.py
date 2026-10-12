@@ -5,7 +5,7 @@ QuoteEngine/Risk/OMS/PaperExchange/Accounting and the WAL journal. No network, n
 live Paper: SIMULATED execution here runs only on offline fixtures.
 """
 from collections import defaultdict
-from dataclasses import replace
+from dataclasses import asdict, replace
 from decimal import Decimal
 import io
 import json
@@ -62,6 +62,14 @@ class SupervisedTrialTests(unittest.TestCase):
         self.addCleanup(self.feed.close)
         self.source = self.feed.driver
         self.consumed, self.written, self.output = self.source.metrics["consumed"], 0, io.BytesIO()
+        # Preserve the original bootstrap prefix for semantic evidence verification.
+        def binary(value):
+            if type(value) is bytes: return {"hex": value.hex()}
+            if type(value) is Decimal: return {"decimal": str(value)}
+            raise TypeError("unsupported fixture capture value")
+        for frame in self.source._fixture_capture_prefix:
+            self.output.write((json.dumps(asdict(frame), default=binary, separators=(",", ":")) + "\n").encode())
+        self.written = len(self.output.getvalue())
 
     def boot(self, *, execution=True, trial_timing=None, expires_ms=100000, with_trade=True):
         self.timing = trial_timing or timing()
@@ -121,6 +129,7 @@ class SupervisedTrialTests(unittest.TestCase):
     def step(self, *, offsets=(10, 15, 20, 30), trades=()):
         at = self.now
         market = self.publish(at, trades=trades)
+        (self.root / "frames.ndjson").write_bytes(self.output.getvalue())
         schedule = dict(slot=(at - 400) // 200, due_ns=at * MS, started_ns=at * MS, lateness_ns=0)
         if not self.trial.armed:
             self.samples.items = [observation(at - 1), observation(at)]

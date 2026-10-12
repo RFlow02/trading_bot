@@ -277,12 +277,13 @@ class ExecutionObservabilityTests(fixture.SupervisedTrialTests):
         self.assertEqual(order["estimate"]["status"], "ESTIMATE_NOT_CERTIFIED")  # never a fill
         self.assertFalse(order["estimate"]["naive_fifo_reaches_order"])  # 1.2 traded behind 5 displayed
 
-    def test_native_replay_reproduces_the_live_opportunities_for_older_evidence(self):
+    def test_native_replay_reproduces_opportunities_with_complete_semantic_proof(self):
         from research.execution_quality_report import native_replay, frame_events, read_journal
         _, _, cycles, _ = self.scenario(level=self.stale_level,
             trades=lambda c, f: (sell(f"u{c}", f + 50),) if c in (9, 10, 12) else ())
         (self.root / "frames.ndjson").write_bytes(self.output.getvalue())
-        replayed = native_replay(read_journal(self.journal), frame_events(self.root / "frames.ndjson")[0], 0.1)
+        replayed = native_replay(read_journal(self.journal), frame_events(self.root / "frames.ndjson")[0], 0.1,
+                                 evidence_rows=read_evidence(self.evidence_path), expected_final_sha256=self.trial.evidence.previous)
         live = self.unmodeled(cycles)
         self.assertEqual(replayed["status"], "FAITHFUL", replayed["mismatches"])
         self.assertEqual([(u["trade_id"], u["available_quantity"]) for u in replayed["unmodeled"]],
