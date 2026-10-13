@@ -10,6 +10,7 @@ from integration.integration_files.risk_gate import (
     DesiredOrdersUnavailableError, RiskOmsCycleResult, run_risk_oms_cycle,
 )
 from integration.integration_files.risk_inputs_builder import build_health_inputs
+from accounting.accounting_files.balance_engine import calculate_available_balance
 from integration.integration_files.risk_market_inputs import build_mark_price
 from oms.oms_files.pre_trade_capital import ProjectedInventoryContext, ProjectedCapitalBudget
 from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
@@ -73,14 +74,13 @@ def run_paper_decision_cycle(
     before_route=None,
     *,
     health_inputs: HealthInputs | None = None,
-    projected_inventory_guard: bool = True,
 ) -> PaperDecisionCycleResult:
     """Route one decision; the caller owns MarketState freshness/health validation.
 
     This function does not advance Paper time or consume execution responses.
-    New BID PLACE commands are guarded by default before OMS preparation, using
-    total Accounting, the single active tuple, venue grid and enabled limits.
-    False is an explicit historical research opt-out, never an execution default.
+    New BID PLACE commands are always guarded before OMS preparation (ER05-D2),
+    using total Accounting, the captured active tuple, venue grid and enabled
+    limits. The public contract has no opt-out (ER05-D3).
     Constraint provenance preflight is pure and precedes the capital snapshot.
     Failures in preflight, the capital snapshot, quote generation or normalization are
     recoverable and do not invalidate Paper. Once OMS preparation begins, any
@@ -96,6 +96,24 @@ def run_paper_decision_cycle(
     An optional synchronous before_route(prepared_commands, risk_result) runs
     once, even for an empty batch, inside the post-preparation fail-stop boundary.
     """
+    return _run_paper_decision_cycle(
+        market_state, accounting_state, order_store, fee_schedule, quote_config,
+        instrument_constraints, execution_constraints, inventory_config, id_generator,
+        audit_trail, paper_exchange, latency_config, decision_id, processed_at_ms,
+        volatility_config, sizing_config, risk_session, risk_control, before_route,
+        health_inputs=health_inputs, projected_inventory_guard=True,
+    )
+
+
+def _run_paper_decision_cycle(
+    market_state, accounting_state, order_store, fee_schedule, quote_config,
+    instrument_constraints, execution_constraints, inventory_config, id_generator,
+    audit_trail, paper_exchange, latency_config, decision_id, processed_at_ms,
+    volatility_config=None, sizing_config=None, risk_session=None, risk_control=None,
+    before_route=None, *, health_inputs=None, projected_inventory_guard: bool,
+) -> PaperDecisionCycleResult:
+    """Shared implementation; only the research-only historical closed-loop entry
+    point passes projected_inventory_guard=False (ER05-C/D1 reproduction)."""
     if type(projected_inventory_guard) is not bool:
         raise ValueError("projected_inventory_guard must be bool")
     if health_inputs is not None:
@@ -123,21 +141,23 @@ def run_paper_decision_cycle(
     risk_enabled = validate_risk_mode(risk_session, risk_control)
     if not isinstance(order_store, OrderStore):
         raise ValueError("order_store must be an OrderStore")
-    active_orders = order_store.active_orders(market_state.symbol)
     if risk_enabled:
         if paper_exchange.failed:
             raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
-        if not isinstance(order_store, OrderStore):
-            raise ValueError("order_store must be an OrderStore")
+        active_orders = order_store.active_orders(market_state.symbol)
         capital_snapshot = build_capital_cycle_snapshot(
             accounting_state, order_store, fee_schedule, active_orders=active_orders,
         )
         reject_timestamps = tuple(order.updated_at_ms for order in order_store.rejected_since(market_state.symbol, 0))
         audit_entries = audit_trail.entries()
     else:
-        capital_snapshot = build_capital_cycle_snapshot(
-            accounting_state, order_store, fee_schedule, active_orders=active_orders,
-        )
+        # Frozen legacy call shape: here the snapshot performs its own read.
+        capital_snapshot = build_capital_cycle_snapshot(accounting_state, order_store, fee_schedule)
+        if projected_inventory_guard:
+            # The guard's tuple replaces the legacy OMS diff read (same count),
+            # verified against the snapshot before any quote, ID or Paper effect.
+            active_orders = order_store.active_orders(market_state.symbol)
+            _require_snapshot_tuple(capital_snapshot, accounting_state, active_orders, fee_schedule)
 
     quote_decision = desired_orders = quote_error = None
     skip_quotes = risk_enabled and (
@@ -237,3 +257,11 @@ def run_paper_decision_cycle(
     except BaseException:
         paper_exchange.invalidate_run()
         raise
+
+
+def _require_snapshot_tuple(capital_snapshot, accounting_state, active_orders, fee_schedule):
+    """The guard tuple must reproduce the snapshot's reservations exactly."""
+    available = calculate_available_balance(accounting_state, active_orders, fee_schedule)
+    budget = capital_snapshot.pre_trade_capital_budget
+    if (available.base_quantity, available.quote_quantity) != (budget.base_quantity, budget.quote_quantity):
+        raise ValueError("projected inventory active orders differ from the capital snapshot")

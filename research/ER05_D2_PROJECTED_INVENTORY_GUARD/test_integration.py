@@ -252,7 +252,10 @@ class ProjectedInventoryTests(unittest.TestCase):
             if risk_enabled:kwargs.update(risk_session=rt['session'],risk_control=ControlInputs(False))
             with patch.object(rt['store'],'active_orders',wraps=rt['store'].active_orders) as read:
                 result=run_paper_closed_loop_step(**kwargs)
-                self.assertEqual(read.call_count,1)
+                # ER05-D3: the Risk path shares one read; the legacy path keeps the
+                # frozen 3-argument snapshot call, so the guard tuple is its second
+                # (formerly OMS diff) read, verified against the snapshot.
+                self.assertEqual(read.call_count,1 if risk_enabled else 2)
             actual=[x.order for x in result.decision_result.oms_result.prepared_commands]
             self.assertTrue(actual)
             self.assertTrue(all(o.side=='BID' for o in actual))
@@ -261,8 +264,9 @@ class ProjectedInventoryTests(unittest.TestCase):
             self.assertIsNotNone(result.decision_result.oms_result.projected_inventory)
             self.assertTrue(all(x.plan.commands == () or x.plan.commands[0].desired_order.side=='BID'
                                 for x in result.decision_result.oms_result.planned_actions))
-        self.assertIs(inspect.signature(run_paper_decision_cycle).parameters['projected_inventory_guard'].default,True)
-        self.assertIs(inspect.signature(run_paper_closed_loop_step).parameters['projected_inventory_guard'].default,True)
+        # ER05-D3: the default is no longer a parameter; the public entry points have no opt-out.
+        self.assertNotIn('projected_inventory_guard',inspect.signature(run_paper_decision_cycle).parameters)
+        self.assertNotIn('projected_inventory_guard',inspect.signature(run_paper_closed_loop_step).parameters)
 
     def test_native_feedback_cancel_race_and_pooled_recycling_reused(self):
         for rt in (b.recycled(),b.cancel_race()):

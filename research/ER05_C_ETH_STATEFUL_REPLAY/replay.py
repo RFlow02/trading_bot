@@ -23,7 +23,9 @@ from pathlib import Path
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.capital_cycle_snapshot import build_capital_cycle_snapshot
 from integration.integration_files.causal_clock import ClockQualification, CycleClock
-from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
+from integration.integration_files.paper_closed_loop import (
+    run_historical_unguarded_paper_closed_loop_step, run_paper_closed_loop_step,
+)
 from integration.integration_files.risk_session_state import start_risk_session
 from market_data.market_files.market_state import MarketState
 from market_data.market_files.mexc_feed_evidence import ReceiveClock
@@ -435,15 +437,18 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
                             top_age_ms=market.local_timestamp_ms - market.ticker_received_ms,
                             publication_ms=market.ticker_timestamp_ms),
                 manual_kill=kill)
-            step = run_paper_closed_loop_step(
+            # ER05-D3: the guard has no public opt-out; the historical C/D1 program
+            # is reproduced only through the explicit research-only entry point.
+            closed_loop_step = (run_paper_closed_loop_step if projected_inventory_guard
+                                else run_historical_unguarded_paper_closed_loop_step)
+            step = closed_loop_step(
                 market_state=market, accounting_state=accounting, processed_fill_ids=processed_fills,
                 order_store=store, fee_schedule=fees, quote_config=quote_config, instrument_constraints=instrument,
                 execution_constraints=execution, inventory_config=inventory_config, id_generator=ids,
                 audit_trail=audit, paper_exchange=paper, latency_config=clock.effective_latency,
                 local_time_guard=guard, decision_id=f"er05c-{k}", decision_processed_at_ms=clock.decision_local_ms,
                 feedback_processed_at_ms=q.local_ms(virtual_clock(offsets, decision_ns + params["feedback_budget_ms"] * NS)),
-                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill),
-                projected_inventory_guard=projected_inventory_guard)
+                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill))
         except Exception as error:  # fail-stop: no retry, no rollback, partial trace preserved
             record["error"] = f"{type(error).__name__}: {error}"
             cycles.append(record)

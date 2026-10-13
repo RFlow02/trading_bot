@@ -1,9 +1,11 @@
 from dataclasses import dataclass, replace
+from functools import partial
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.causal_clock import CycleClock
 from integration.integration_files.paper_decision_cycle import (
     PaperDecisionCycleResult,
+    _run_paper_decision_cycle,
     run_paper_decision_cycle,
 )
 from integration.integration_files.paper_feedback_cycle import (
@@ -67,7 +69,6 @@ def run_paper_closed_loop_step(
     *,
     feedback_clock: CycleClock | None = None,
     health_inputs: HealthInputs | None = None,
-    projected_inventory_guard: bool = True,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
@@ -84,7 +85,38 @@ def run_paper_closed_loop_step(
     With a private CycleClock, None means feedback is not observed yet; the
     same existing route/feedback paths enforce its timing gates. This option
     is not live authorization and supplies neither Health nor Recovery.
+    The ER05-D2 projected inventory guard is always active here.
     """
+    return _run_paper_closed_loop_step(
+        market_state, accounting_state, processed_fill_ids, order_store, fee_schedule,
+        quote_config, instrument_constraints, execution_constraints, inventory_config,
+        id_generator, audit_trail, paper_exchange, latency_config, local_time_guard,
+        decision_id, decision_processed_at_ms, feedback_processed_at_ms, target_exchange_ms,
+        volatility_config, sizing_config, risk_session, risk_control, before_route,
+        before_apply_feedback, feedback_clock=feedback_clock, health_inputs=health_inputs,
+        projected_inventory_guard=True,
+    )
+
+
+def run_historical_unguarded_paper_closed_loop_step(**arguments) -> PaperClosedLoopStepResult:
+    """Research-only reproduction of pre-ER05-D2 programs (ER05-C/ER05-D1 baselines).
+
+    Same keyword arguments as run_paper_closed_loop_step, without the projected
+    inventory guard. Simulation, Recovery and supervised paths never call it;
+    it exists only so archived unguarded replays stay reproducible explicitly.
+    """
+    return _run_paper_closed_loop_step(**arguments, projected_inventory_guard=False)
+
+
+def _run_paper_closed_loop_step(
+    market_state, accounting_state, processed_fill_ids, order_store, fee_schedule,
+    quote_config, instrument_constraints, execution_constraints, inventory_config,
+    id_generator, audit_trail, paper_exchange, latency_config, local_time_guard,
+    decision_id, decision_processed_at_ms, feedback_processed_at_ms, target_exchange_ms,
+    volatility_config=None, sizing_config=None, risk_session=None, risk_control=None,
+    before_route=None, before_apply_feedback=None, *, feedback_clock=None,
+    health_inputs=None, projected_inventory_guard: bool,
+) -> PaperClosedLoopStepResult:
     if type(projected_inventory_guard) is not bool:
         raise ValueError("projected_inventory_guard must be bool")
     if feedback_clock is not None:
@@ -116,7 +148,10 @@ def run_paper_closed_loop_step(
             feedback_clock.pre_route()
         hook_kwargs = {"before_route": before_timed_route}
     local_time_guard.accept(decision_processed_at_ms)
-    decision_result = run_paper_decision_cycle(
+    # The guarded path keeps calling the public entry point by its module name.
+    decision_cycle = (run_paper_decision_cycle if projected_inventory_guard
+                      else partial(_run_paper_decision_cycle, projected_inventory_guard=False))
+    decision_result = decision_cycle(
         market_state=market_state,
         accounting_state=accounting_state,
         order_store=order_store,
@@ -133,7 +168,6 @@ def run_paper_closed_loop_step(
         processed_at_ms=decision_processed_at_ms,
         volatility_config=volatility_config,
         sizing_config=sizing_config,
-        **({"projected_inventory_guard": False} if not projected_inventory_guard else {}),
         **risk_kwargs,
         **hook_kwargs,
         **({"health_inputs": health_inputs} if health_inputs is not None else {}),
