@@ -1,0 +1,120 @@
+{
+  "stateful_replay_executed": false,
+  "metrics": {
+    "initial_equity": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "final_equity": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "realized_pnl": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "unrealized_pnl": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "net_total_pnl": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "drawdown": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "max_exposure": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "available_usdt_series": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "reserved_usdt_series": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "deployed_usdt_series": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "base_inventory_series": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "buy_fill_count": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "sell_fill_count": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "buy_volume": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "sell_volume": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "capital_recycling_cycles": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "capital_lock_amount_time": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "keep_cancel_replace_counts": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "quote_lifetimes": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "at_price_fills": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "trade_through_fills": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "unknown_opportunities": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    },
+    "accounted_fees": {
+      "value": null,
+      "status": "NOT_EVALUABLE",
+      "reason": "STATEFUL_REAL_MARKET_REPLAY_NOT_EXECUTED_AFTER_DATA_GATE"
+    }
+  }
+}

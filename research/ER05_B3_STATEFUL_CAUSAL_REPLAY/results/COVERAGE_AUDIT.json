@@ -1,0 +1,273 @@
+{
+  "economic_runs": 0,
+  "quote_geometry_only": true,
+  "grid_ms": 1000,
+  "protocol_sha256": "543466cd4b7136bf543901a6e7d6ad40e1cff484446a92aed81fa4018972f5b8",
+  "sessions": [
+    {
+      "label": "ER02E",
+      "session_id": "0d8d9047968b43e4801d47be42712741",
+      "raw_sha256": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+      "summary_sha256": "108d527a3ac2a186b67e4caaa31c094f68f202c731cf0d17f0c7e45faa8cc5fe",
+      "record_counts": {
+        "SESSION_START": 1,
+        "STREAM_EVENT": 12,
+        "MARKET_TICKER": 54362,
+        "MARKET_TRADE": 5279,
+        "MARKET_BOOK": 24854,
+        "SESSION_END": 1
+      },
+      "availability": {
+        "market_records": 84495,
+        "recorder_enqueue_after_payload_copy": 84495
+      },
+      "trade_field_examples": [
+        {
+          "line": 13,
+          "payload_keys": [
+            "price",
+            "public_trade_id",
+            "quantity",
+            "side"
+          ]
+        },
+        {
+          "line": 14,
+          "payload_keys": [
+            "price",
+            "public_trade_id",
+            "quantity",
+            "side"
+          ]
+        },
+        {
+          "line": 15,
+          "payload_keys": [
+            "price",
+            "public_trade_id",
+            "quantity",
+            "side"
+          ]
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "ENA/USDT",
+          "book_count": 6549,
+          "trade_count": 2017,
+          "first_book_exchange_ms": 1791828658813,
+          "last_book_exchange_ms": 1791830461014,
+          "coverage_counts": {
+            "decision_slots": 1800,
+            "fresh_book_slots": 1514,
+            "theoretical_levels": 9084,
+            "absent_within_band": 5815,
+            "explicit_positive_level": 3269,
+            "all_theoretical_prices_in_band_slots": 1514,
+            "stale_book_slots": 286
+          },
+          "ladder_shape_counts": {
+            "3/3": 1514
+          },
+          "spread_bps_minmax": [
+            0.4566939921909895,
+            10.588587344336624
+          ],
+          "out_of_band_examples": [],
+          "trade_records_at_book_ms": 0,
+          "multi_trade_ms": 503,
+          "identical_trade_fingerprint_groups": 0,
+          "identical_trade_fingerprint_extra_records": 0
+        },
+        {
+          "symbol": "BNB/USDT",
+          "book_count": 9910,
+          "trade_count": 1848,
+          "first_book_exchange_ms": 1791828655653,
+          "last_book_exchange_ms": 1791830461065,
+          "coverage_counts": {
+            "decision_slots": 1805,
+            "fresh_book_slots": 1801,
+            "theoretical_levels": 10806,
+            "explicit_positive_level": 4501,
+            "absent_within_band": 6305,
+            "all_theoretical_prices_in_band_slots": 1801,
+            "stale_book_slots": 4
+          },
+          "ladder_shape_counts": {
+            "3/3": 1801
+          },
+          "spread_bps_minmax": [
+            0.1342272870650654,
+            2.955320920985832
+          ],
+          "out_of_band_examples": [],
+          "trade_records_at_book_ms": 9,
+          "multi_trade_ms": 377,
+          "identical_trade_fingerprint_groups": 1,
+          "identical_trade_fingerprint_extra_records": 1
+        },
+        {
+          "symbol": "INJ/USDT",
+          "book_count": 8395,
+          "trade_count": 1414,
+          "first_book_exchange_ms": 1791828658680,
+          "last_book_exchange_ms": 1791830460880,
+          "coverage_counts": {
+            "decision_slots": 1803,
+            "fresh_book_slots": 1693,
+            "theoretical_levels": 10158,
+            "explicit_positive_level": 6225,
+            "absent_within_band": 3933,
+            "all_theoretical_prices_in_band_slots": 1693,
+            "stale_book_slots": 110
+          },
+          "ladder_shape_counts": {
+            "3/3": 1693
+          },
+          "spread_bps_minmax": [
+            1.3249420337864644,
+            19.892580067634352
+          ],
+          "out_of_band_examples": [],
+          "trade_records_at_book_ms": 0,
+          "multi_trade_ms": 332,
+          "identical_trade_fingerprint_groups": 9,
+          "identical_trade_fingerprint_extra_records": 30
+        }
+      ]
+    },
+    {
+      "label": "ER03",
+      "session_id": "e0692d72adc943b98bd72d297fc2c2fe",
+      "raw_sha256": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+      "summary_sha256": "9ffcb3280a7fa2b5f0bf3dd7531d07f31cff8edd4996624879727ade2f27efa8",
+      "record_counts": {
+        "SESSION_START": 1,
+        "STREAM_EVENT": 12,
+        "MARKET_TICKER": 54221,
+        "MARKET_TRADE": 11026,
+        "MARKET_BOOK": 34149,
+        "SESSION_END": 1
+      },
+      "availability": {
+        "market_records": 99396,
+        "recorder_enqueue_after_payload_copy": 99396
+      },
+      "trade_field_examples": [
+        {
+          "line": 16,
+          "payload_keys": [
+            "price",
+            "public_trade_id",
+            "quantity",
+            "side"
+          ]
+        },
+        {
+          "line": 17,
+          "payload_keys": [
+            "price",
+            "public_trade_id",
+            "quantity",
+            "side"
+          ]
+        },
+        {
+          "line": 18,
+          "payload_keys": [
+            "price",
+            "public_trade_id",
+            "quantity",
+            "side"
+          ]
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "ENA/USDT",
+          "book_count": 10367,
+          "trade_count": 2778,
+          "first_book_exchange_ms": 1791876015613,
+          "last_book_exchange_ms": 1791877816214,
+          "coverage_counts": {
+            "decision_slots": 1801,
+            "fresh_book_slots": 1733,
+            "theoretical_levels": 10398,
+            "absent_within_band": 6640,
+            "explicit_positive_level": 3758,
+            "all_theoretical_prices_in_band_slots": 1733,
+            "stale_book_slots": 68
+          },
+          "ladder_shape_counts": {
+            "3/3": 1733
+          },
+          "spread_bps_minmax": [
+            0.45652719760698696,
+            12.35160914019169
+          ],
+          "out_of_band_examples": [],
+          "trade_records_at_book_ms": 4,
+          "multi_trade_ms": 685,
+          "identical_trade_fingerprint_groups": 0,
+          "identical_trade_fingerprint_extra_records": 0
+        },
+        {
+          "symbol": "BNB/USDT",
+          "book_count": 13599,
+          "trade_count": 4649,
+          "first_book_exchange_ms": 1791876015953,
+          "last_book_exchange_ms": 1791877816265,
+          "coverage_counts": {
+            "decision_slots": 1800,
+            "fresh_book_slots": 1800,
+            "theoretical_levels": 10800,
+            "explicit_positive_level": 4095,
+            "absent_within_band": 6705,
+            "all_theoretical_prices_in_band_slots": 1800
+          },
+          "ladder_shape_counts": {
+            "3/3": 1800
+          },
+          "spread_bps_minmax": [
+            0.1338374544114954,
+            4.421369954780469
+          ],
+          "out_of_band_examples": [],
+          "trade_records_at_book_ms": 1,
+          "multi_trade_ms": 834,
+          "identical_trade_fingerprint_groups": 3,
+          "identical_trade_fingerprint_extra_records": 3
+        },
+        {
+          "symbol": "INJ/USDT",
+          "book_count": 10183,
+          "trade_count": 3599,
+          "first_book_exchange_ms": 1791876015712,
+          "last_book_exchange_ms": 1791877816280,
+          "coverage_counts": {
+            "decision_slots": 1801,
+            "fresh_book_slots": 1774,
+            "theoretical_levels": 10644,
+            "explicit_positive_level": 7187,
+            "absent_within_band": 3457,
+            "all_theoretical_prices_in_band_slots": 1774,
+            "stale_book_slots": 27
+          },
+          "ladder_shape_counts": {
+            "3/3": 1774
+          },
+          "spread_bps_minmax": [
+            1.2331216474498374,
+            21.01489585265002
+          ],
+          "out_of_band_examples": [],
+          "trade_records_at_book_ms": 524,
+          "multi_trade_ms": 895,
+          "identical_trade_fingerprint_groups": 3,
+          "identical_trade_fingerprint_extra_records": 3
+        }
+      ]
+    }
+  ]
+}

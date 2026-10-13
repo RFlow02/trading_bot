@@ -1,0 +1,10 @@
+{
+  "seeds": [
+    0,
+    12345
+  ],
+  "complete_geometry_json_byte_identical": true,
+  "sha256": "a453dc44776251b68bcfcd272b4f2152738ab83b8c4b73cbbe4bd676b7db4200",
+  "stateful_replay_executed": false,
+  "scope": "pure quote geometry and input coverage, no fills/economics"
+}

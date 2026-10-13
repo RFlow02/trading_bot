@@ -1,0 +1,38 @@
+{
+  "current_tests": 3437,
+  "current_seconds": 391.229,
+  "current_log_sha256": "f861ca790da2336ae4690ae5a6318dd18faad862106fbff38c87e76fde1dd7f6",
+  "suite_green": false,
+  "failures": 2,
+  "errors": 6,
+  "skipped": 0,
+  "problem_names": [
+    "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+    "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+    "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+    "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+    "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+    "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+    "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+    "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+  ],
+  "same_names_and_tracebacks": true,
+  "comparisons": [
+    {
+      "baseline": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_B_MULTIBAND_QUALIFICATION\\results\\full_seed0.log",
+      "baseline_sha256": "b7bdd223156f114e981330b6e194f1d67a880709fc35a0d65e9bf2731c68e04b",
+      "baseline_count": 3437,
+      "new_problem_names": [],
+      "missing_old_names": [],
+      "changed_tracebacks": []
+    },
+    {
+      "baseline": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_04\\logs\\suite_post.log",
+      "baseline_sha256": "d88555e5a5757b43ef3cb255ce14a726961e461c27903b97479bee7cce7dd27b",
+      "baseline_count": 3437,
+      "new_problem_names": [],
+      "missing_old_names": [],
+      "changed_tracebacks": []
+    }
+  ]
+}

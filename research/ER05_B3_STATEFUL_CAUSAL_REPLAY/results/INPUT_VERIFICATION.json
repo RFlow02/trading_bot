@@ -1,0 +1,110 @@
+{
+  "checks": [
+    {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\capture\\capture.raw.jsonl",
+      "hash": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+      "original_manifest_verified": true
+    },
+    {
+      "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\capture\\capture.summary.json",
+      "hash": "108d527a3ac2a186b67e4caaa31c094f68f202c731cf0d17f0c7e45faa8cc5fe",
+      "original_manifest_verified": true
+    },
+    {
+      "session": "ER02E",
+      "counts_equal": true,
+      "record_counts": {
+        "SESSION_START": 1,
+        "STREAM_EVENT": 12,
+        "MARKET_TICKER": 54362,
+        "MARKET_TRADE": 5279,
+        "MARKET_BOOK": 24854,
+        "SESSION_END": 1
+      }
+    },
+    {
+      "session": "ER02E",
+      "source": "market_data/market_files/validated_mexc.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee"
+    },
+    {
+      "session": "ER02E",
+      "source": "market_data/market_files/book_integrity.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265"
+    },
+    {
+      "session": "ER02E",
+      "source": "market_data/market_files/mexc_stream_supervisor.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9"
+    },
+    {
+      "session": "ER02E",
+      "source": "replay/replay_files/validated_market_recorder.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa"
+    },
+    {
+      "session": "ER02E",
+      "source": "research/run_mexc_validated_capture.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710"
+    },
+    {
+      "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_research_03_run_20261013_072000Z\\capture\\capture.raw.jsonl",
+      "hash": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+      "original_manifest_verified": true
+    },
+    {
+      "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_research_03_run_20261013_072000Z\\capture\\capture.summary.json",
+      "hash": "9ffcb3280a7fa2b5f0bf3dd7531d07f31cff8edd4996624879727ade2f27efa8",
+      "original_manifest_verified": true
+    },
+    {
+      "session": "ER03",
+      "counts_equal": true,
+      "record_counts": {
+        "SESSION_START": 1,
+        "STREAM_EVENT": 12,
+        "MARKET_TICKER": 54221,
+        "MARKET_TRADE": 11026,
+        "MARKET_BOOK": 34149,
+        "SESSION_END": 1
+      }
+    },
+    {
+      "session": "ER03",
+      "source": "market_data/market_files/validated_mexc.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee"
+    },
+    {
+      "session": "ER03",
+      "source": "market_data/market_files/book_integrity.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265"
+    },
+    {
+      "session": "ER03",
+      "source": "market_data/market_files/mexc_stream_supervisor.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9"
+    },
+    {
+      "session": "ER03",
+      "source": "replay/replay_files/validated_market_recorder.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa"
+    },
+    {
+      "session": "ER03",
+      "source": "research/run_mexc_validated_capture.py",
+      "captured_source_pin_equals_current": true,
+      "sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710"
+    }
+  ],
+  "protocol_unchanged": true,
+  "economic_runs": 0
+}

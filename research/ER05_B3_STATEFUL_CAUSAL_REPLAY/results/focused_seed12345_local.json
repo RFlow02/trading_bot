@@ -1,0 +1,25 @@
+{
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py",
+    "market_data/market_tests/test_mexc_causal_driver.py",
+    "integration/integration_tests/test_causal_clock.py",
+    "recovery/recovery_tests/test_market_event_adapter.py",
+    "replay/replay_tests/test_validated_market_recorder.py",
+    "-q",
+    "-ra"
+  ],
+  "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+  "mode": "focused",
+  "seed": "12345",
+  "exit_code": 0,
+  "elapsed_seconds": 22.751,
+  "finished_utc": "2026-10-13T14:57:10.092849+00:00",
+  "log": "focused_seed12345_local.log"
+}

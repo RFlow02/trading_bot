@@ -1,0 +1,15 @@
+{
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "run_tests.py"
+  ],
+  "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+  "mode": "full",
+  "seed": "0",
+  "exit_code": 1,
+  "elapsed_seconds": 395.423,
+  "finished_utc": "2026-10-13T15:03:09.682177+00:00",
+  "log": "full_seed0_local.log"
+}

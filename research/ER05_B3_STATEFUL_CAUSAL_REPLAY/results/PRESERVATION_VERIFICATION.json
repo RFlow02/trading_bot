@@ -1,0 +1,17 @@
+{
+  "utc": "2026-10-13T15:09:09.730620+00:00",
+  "files_checked": 21543,
+  "changed_preexisting_files": [],
+  "result": "PASS",
+  "roots": [
+    "trading_bot",
+    "stark_evidence",
+    "stark_consent_registry"
+  ],
+  "excluded": [
+    ".git",
+    ".venv",
+    "__pycache__"
+  ],
+  "runtime_not_written": true
+}

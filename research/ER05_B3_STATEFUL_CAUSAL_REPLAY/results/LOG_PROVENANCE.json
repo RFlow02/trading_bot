@@ -1,0 +1,38 @@
+[
+  {
+    "file": "focused_seed0.log",
+    "original_sha256": "1daed90b5518b44bf5d8add9b231fef90f7083e36bf6f679f988b5b00403e308",
+    "published_lf_sha256": "1daed90b5518b44bf5d8add9b231fef90f7083e36bf6f679f988b5b00403e308",
+    "only_newline_normalization": true
+  },
+  {
+    "file": "regressions_seed0.log",
+    "original_sha256": "cbecf24a2e86a9f82782ce247e12e9257db484ee71e4b6ed1f955c85c5773885",
+    "published_lf_sha256": "fedd1db85f1a5dface56e9902868c8b567fcec1560a3b4d5b2050b474b095df7",
+    "only_newline_normalization": true
+  },
+  {
+    "file": "focused_seed0_local.log",
+    "original_sha256": "a0f3944a1505f4f48a0674082dc7d216ca272ccf2ba0694a0764cb2f07d6edec",
+    "published_lf_sha256": "a362da6e48e53c0c89ca02de5c455fb8f25a38f07b19cab45f08ae90ff5a91ce",
+    "only_newline_normalization": true
+  },
+  {
+    "file": "focused_seed12345_local.log",
+    "original_sha256": "e2dacd6475b55334e33f20dd3226a02fd3182bc88c44e377688d72347ad4ca8a",
+    "published_lf_sha256": "5d6ed56a09aa519126e417b92ba52b4a92bc4a74eca3876ab58afbfc9aba9564",
+    "only_newline_normalization": true
+  },
+  {
+    "file": "regressions_seed0_local.log",
+    "original_sha256": "a7de373709e3a4768905fd2d121bb99a1a64eed606bc7d4d7879c4eda3eacb83",
+    "published_lf_sha256": "dd565a6b7490ef49137a1d69130fd732a14ee19b4809ebd16b7f8aa1f1cb52d6",
+    "only_newline_normalization": true
+  },
+  {
+    "file": "full_seed0_local.log",
+    "original_sha256": "f861ca790da2336ae4690ae5a6318dd18faad862106fbff38c87e76fde1dd7f6",
+    "published_lf_sha256": "fdeb95c0622a53fd17e81d71e2440223aac8f821c7fedd6286c9f3b51e0e83f1",
+    "only_newline_normalization": true
+  }
+]
