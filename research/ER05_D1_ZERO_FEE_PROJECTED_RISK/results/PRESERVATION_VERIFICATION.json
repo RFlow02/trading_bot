@@ -1,0 +1,18 @@
+{
+ "er04_snapshot_files": 584,
+ "changed_since_er04": [],
+ "added_since_er04": [
+  "research/ER05_A_ECONOMIC_MECHANISM_ASSESSMENT",
+  "research/ER05_B3_STATEFUL_CAUSAL_REPLAY",
+  "research/ER05_B_MULTIBAND_QUALIFICATION",
+  "research/ER05_C_ETH_STATEFUL_REPLAY",
+  "research/ER05_D1_ZERO_FEE_PROJECTED_RISK"
+ ],
+ "git_diff_vs_head": [
+  "pair_selection/selector_files/market_universe_updated.py | 3 ---",
+  " research/ER05_C_ETH_STATEFUL_REPLAY/replay.py            | 8 +++++---",
+  " run_tests.py                                             | 2 +-",
+  " 3 files changed, 6 insertions(+), 7 deletions(-)"
+ ],
+ "note": "Only tracked change vs HEAD inside research is the optional fee override in research/ER05_C_ETH_STATEFUL_REPLAY/replay.py; pre-existing user modifications unchanged."
+}

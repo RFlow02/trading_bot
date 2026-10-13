@@ -311,8 +311,9 @@ def fill_oracle(fills, fees):
 # Replay
 # ---------------------------------------------------------------------------
 
-def run(latency=None):
-    params = dict(PARAMS, latency=dict(latency or PARAMS["latency"]))
+def run(latency=None, fees=None):
+    """fees: optional {'maker_rate', 'taker_rate'} override (ER05-D1); defaults reproduce ER05-C exactly."""
+    params = dict(PARAMS, latency=dict(latency or PARAMS["latency"]), fees=dict(fees or PARAMS["fees"]))
     started = datetime.now(timezone.utc).isoformat()
     summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
     metadata = json.loads((SHADOW / "market_metadata.json").read_text(encoding="utf-8"))
@@ -580,10 +581,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     parser.add_argument("--latency", default=None, help="JSON PaperLatencyConfig override (sensitivity only)")
+    parser.add_argument("--fees", default=None, help='JSON {"maker_rate": "...", "taker_rate": "..."} override (ER05-D1)')
     args = parser.parse_args()
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=False)
-    trace = run(json.loads(args.latency) if args.latency else None)
+    trace = run(json.loads(args.latency) if args.latency else None, json.loads(args.fees) if args.fees else None)
     (out / "TRACE.json").write_text(canonical(trace), encoding="utf-8")
     from research.ER05_C_ETH_STATEFUL_REPLAY.render import render
     (out / "TRACE.md").write_text(render(trace), encoding="utf-8")

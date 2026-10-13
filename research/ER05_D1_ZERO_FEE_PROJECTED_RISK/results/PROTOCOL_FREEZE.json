@@ -1,0 +1,11 @@
+{
+ "protocol": "PROTOCOL.md",
+ "sha256": "6ee775e053c2c2b8560f1eccf35879617b1e8d4bcb6061b0a266afcebbcd5704",
+ "frozen_utc": "2026-10-13T16:04:36.610337+00:00",
+ "head": "61721cc6d54a109de9d72f97bd956fc55b759ee5",
+ "er05c_default_reproduced": {
+  "trace_json": "461cee69f6de5d139b1be917c2dcc675baa1f85b0cbd0129018df7ac90d42251",
+  "trace_md": "1a38781e7f442016b965fe2f1194a506b459940524b565c0905b24eeb7307962"
+ },
+ "note": "Frozen before the zero-fee replay and before any projected exposure computation."
+}

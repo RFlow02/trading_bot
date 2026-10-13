@@ -32,3 +32,6 @@ formula o reason code è stato modificato.
   richiederebbe un secondo reducer del book. La policy (volatility/sizing config `None`) non li usa; Risk legge solo le
   loro età (volatilità disabilitata da protocollo).
 - **Sensibilità di latenza 40/70/30/60.** È post-hoc, non preregistrata, ed è dichiarata come tale nel report.
+- **Aggiunta successiva (ER05-D1).** `replay.run()` accetta un override opzionale delle fee (`fees=` / `--fees`), usato
+  per il replay a maker fee zero di ER05-D1. Con il default la traccia ER05-C pubblicata si riproduce byte per byte
+  (`461cee69…` / `1a38781e…`, verificato in `ER05_D1_ZERO_FEE_PROJECTED_RISK/results/DETERMINISM.json`).

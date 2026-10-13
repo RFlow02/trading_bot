@@ -1,0 +1,59 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe
+rootdir: C:\Users\flavi\Documents\Python\Progetti\trading_bot
+collecting ... collected 25 items
+
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_bounds_ratio_exactly_and_is_maximal_on_grid PASSED [  4%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_and_cancel_pending_bids_are_counted_and_never_removed PASSED [  8%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_exposure_over_limit_is_flagged_non_preventable_without_fake_cancel PASSED [ 12%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_higher_fee_reduces_new_bid_room PASSED [ 16%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_notional_limit_can_bind_before_ratio PASSED [ 20%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_new_bid_below_minimum_after_trim_is_dropped PASSED [ 24%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_projection_uses_partial_remainder_counts_cancelling_bids_and_ignores_asks PASSED [ 28%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_first_potential_breach_precedes_realized_breach_and_current_check_is_blind PASSED [ 32%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_breach_fills_come_from_bids_placed_at_first_potential_breach PASSED [ 36%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_cancel_requested_before_breach_cannot_prevent_fills PASSED [ 40%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_acts_only_on_new_bids_and_bounds_every_preventable_batch PASSED [ 44%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_zero_fee_replay_has_the_same_first_potential_and_realized_breach PASSED [ 48%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_fee_comparison_is_exact_and_reproducible PASSED [ 52%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified PASSED [ 56%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop PASSED [ 60%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal PASSED [ 64%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames PASSED [ 68%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically PASSED [ 72%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival PASSED [ 76%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills PASSED [ 80%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle PASSED [ 84%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle PASSED [ 88%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders PASSED [ 92%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base PASSED [ 96%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process PASSED [100%]
+
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_bounds_ratio_exactly_and_is_maximal_on_grid
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_and_cancel_pending_bids_are_counted_and_never_removed
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_exposure_over_limit_is_flagged_non_preventable_without_fake_cancel
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_higher_fee_reduces_new_bid_room
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_notional_limit_can_bind_before_ratio
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_new_bid_below_minimum_after_trim_is_dropped
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_projection_uses_partial_remainder_counts_cancelling_bids_and_ignores_asks
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_first_potential_breach_precedes_realized_breach_and_current_check_is_blind
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_breach_fills_come_from_bids_placed_at_first_potential_breach
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_cancel_requested_before_breach_cannot_prevent_fills
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_acts_only_on_new_bids_and_bounds_every_preventable_batch
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_zero_fee_replay_has_the_same_first_potential_and_realized_breach
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_fee_comparison_is_exact_and_reproducible
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process
+============================= 25 passed in 25.45s =============================

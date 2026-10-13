@@ -1,0 +1,962 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe
+rootdir: C:\Users\flavi\Documents\Python\Progetti\trading_bot
+collecting ... collected 13 items
+
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_bounds_ratio_exactly_and_is_maximal_on_grid PASSED [  7%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_and_cancel_pending_bids_are_counted_and_never_removed PASSED [ 15%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_exposure_over_limit_is_flagged_non_preventable_without_fake_cancel PASSED [ 23%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_higher_fee_reduces_new_bid_room PASSED [ 30%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_notional_limit_can_bind_before_ratio PASSED [ 38%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_new_bid_below_minimum_after_trim_is_dropped PASSED [ 46%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_projection_uses_partial_remainder_counts_cancelling_bids_and_ignores_asks PASSED [ 53%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_first_potential_breach_precedes_realized_breach_and_current_check_is_blind PASSED [ 61%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_breach_fills_come_from_bids_placed_at_first_potential_breach PASSED [ 69%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_cancel_requested_before_breach_cannot_prevent_fills PASSED [ 76%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_acts_only_on_new_bids_and_bounds_every_preventable_batch PASSED [ 84%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_zero_fee_replay_has_the_same_first_potential_and_realized_breach PASSED [ 92%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_fee_comparison_is_exact_and_reproducible FAILED [100%]
+
+================================== FAILURES ===================================
+________________ test_fee_comparison_is_exact_and_reproducible ________________
+
+    def test_fee_comparison_is_exact_and_reproducible():
+        stored = load(HERE / "results" / "FEE_COMPARISON.json")
+>       assert cf.compare(load(FEE_TRACE), load(ZERO_TRACE)) == stored
+E       AssertionError: assert {'maker_fee_0_001': {'equity_at_mid_final': '992.8222394436', 'equity_change': '-7.1777605564', 'realized_pnl': '-6.84616372759075542622840423606', 'unrealized_at_mid': '-0.3315968288092445737715951806', 'fees_paid': '6.8240992064', 'quote_final': '695.1470181936', 'base_final': '0.11715', 'average_cost': '2543.805532042759236651912891', 'max_drawdown': '7.2000190564', 'min_equity': '992.7999809436', 'max_base_exposure_at_mid': '997.79546330', 'fills': 93, 'fills_by_side': {'BID': 47, 'ASK': 46}, 'quantity_by_side': {'BID': '1.40102', 'ASK': '1.28387'}, 'notional_by_side': {'BID': '3561.0640445', 'ASK': '3263.0351619'}, 'turnover_quote': '6824.0992064', 'turnover_over_initial_capital': '6.82', 'recycle_cycles': 10, 'fill_causes': {'BID:THROUGH': 43, 'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1}, 'crossed_arrivals': 6, 'fills_on_crossed_arrival_orders': 9, 'unknown_queue_opportunities': 9, 'planned_actions': {'PLACE': 223, 'REPLACE': 713, 'KEEP': 1032, 'CANCEL': 16}, 'commands': {'PLACE_BID': 108, 'PLACE_ASK': 104, 'CANCEL_ASK': 100, 'CANCEL_BID': 105}, 'order_outcomes': {'FILLED': 71, 'CANCELLED_UNFILLED': 140, 'CANCELLED_PARTIAL': 1}, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'mean_reserved_quote': '256.4678'}, 'maker_fee_0': {'equity_at_mid_final': '999.64582205', 'equity_change': '-0.35417795', 'realized_pnl': '-0.31979822854114733298960679566', 'unrealized_at_mid': '-0.03437972145885266701039377441', 'fees_paid': '0E-7', 'quote_final': '699.8361818', 'base_final': '0.11799', 'average_cost': '2541.266378264758476709978759', 'max_drawdown': '0.40474580', 'min_equity': '999.62300925', 'max_base_exposure_at_mid': '999.93065510', 'fills': 93, 'fills_by_side': {'BID': 47, 'ASK': 46}, 'quantity_by_side': {'BID': '1.40186', 'ASK': '1.28387'}, 'notional_by_side': {'BID': '3563.1989801', 'ASK': '3263.0351619'}, 'turnover_quote': '6826.2341420', 'turnover_over_initial_capital': '6.83', 'recycle_cycles': 10, 'fill_causes': {'BID:THROUGH': 43, 'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1}, 'crossed_arrivals': 6, 'fills_on_crossed_arrival_orders': 9, 'unknown_queue_opportunities': 9, 'planned_actions': {'PLACE': 222, 'REPLACE': 715, 'KEEP': 1031, 'CANCEL': 16}, 'commands': {'PLACE_BID': 108, 'PLACE_ASK': 104, 'CANCEL_ASK': 100, 'CANCEL_BID': 105}, 'order_outcomes': {'FILLED': 71, 'CANCELLED_UNFILLED': 140, 'CANCELLED_PARTIAL': 1}, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'mean_reserved_quote': '256.2499'}, 'identical_fill_sequence': False, 'fills_fee_run': 93, 'fills_zero_run': 93, 'first_divergence': {'commands': {'cycle': 69, 't_session_s': 69.0, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02595', 'PLACE:BID:2541.59:0.02595', 'PLACE:BID:2541.64:0.02595'], 'zero_fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02623', 'PLACE:BID:2541.59:0.02623', 'PLACE:BID:2541.64:0.02623']}, 'fills': {'cycle': 73, 't_session_s': 73.0, 'fee': [('BID', '2541.64', '0.02595'), ('BID', '2541.59', '0.01703')], 'zero_fee': [('BID', '2541.64', '0.02623'), ('BID', '2541.59', '0.01675')]}, 'risk': None}, 'equity_difference_zero_minus_fee': {'final': '6.8235826064', 'max': '6.8235826064', 'min': '0.000'}, 'decomposition': {'fee_run_equity_change': '-7.1777605564', 'fee_run_fees': '6.8240992064', 'fee_run_change_excluding_fees': '-0.3536613500', 'zero_fee_equity_change': '-0.35417795', 'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000', 'note': 'Equal only if the zero-fee program executed the same trades; see identical_fill_sequence.'}, 'final_mark_mid': '2540.975'} == {'decomposition': {'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000', 'fee_run_change_excluding_fees': '-0.3536613500', 'fee_run_equity_change': '-7.1777605564', 'fee_run_fees': '6.8240992064', 'note': 'Equal only if the zero-fee program executed the same trades; see identical_fill_sequence.', 'zero_fee_equity_change': '-0.35417795'}, 'equity_difference_zero_minus_fee': {'final': '6.8235826064', 'max': '6.8235826064', 'min': '0.000'}, 'fills_fee_run': 93, 'fills_zero_run': 93, 'final_mark_mid': '2540.975', 'first_divergence': {'commands': {'cycle': 69, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02595', 'PLACE:BID:2541.59:0.02595', 'PLACE:BID:2541.64:0.02595'], 't_session_s': 69.0, 'zero_fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02623', 'PLACE:BID:2541.59:0.02623', 'PLACE:BID:2541.64:0.02623']}, 'fills': {'cycle': 73, 'fee': [['BID', '2541.64', '0.02595'], ['BID', '2541.59', '0.01703']], 't_session_s': 73.0, 'zero_fee': [['BID', '2541.64', '0.02623'], ['BID', '2541.59', '0.01675']]}, 'risk': None}, 'identical_fill_sequence': False, 'maker_fee_0': {'average_cost': '2541.266378264758476709978759', 'base_final': '0.11799', 'commands': {'CANCEL_ASK': 100, 'CANCEL_BID': 105, 'PLACE_ASK': 104, 'PLACE_BID': 108}, 'crossed_arrivals': 6, 'equity_at_mid_final': '999.64582205', 'equity_change': '-0.35417795', 'fees_paid': '0E-7', 'fill_causes': {'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1, 'BID:THROUGH': 43}, 'fills': 93, 'fills_by_side': {'ASK': 46, 'BID': 47}, 'fills_on_crossed_arrival_orders': 9, 'max_base_exposure_at_mid': '999.93065510', 'max_drawdown': '0.40474580', 'mean_reserved_quote': '256.2499', 'min_equity': '999.62300925', 'notional_by_side': {'ASK': '3263.0351619', 'BID': '3563.1989801'}, 'order_outcomes': {'CANCELLED_PARTIAL': 1, 'CANCELLED_UNFILLED': 140, 'FILLED': 71}, 'planned_actions': {'CANCEL': 16, 'KEEP': 1031, 'PLACE': 222, 'REPLACE': 715}, 'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40186'}, 'quote_final': '699.8361818', 'realized_pnl': '-0.31979822854114733298960679566', 'recycle_cycles': 10, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'turnover_over_initial_capital': '6.83', 'turnover_quote': '6826.2341420', 'unknown_queue_opportunities': 9, 'unrealized_at_mid': '-0.03437972145885266701039377441'}, 'maker_fee_0_001': {'average_cost': '2543.805532042759236651912891', 'base_final': '0.11715', 'commands': {'CANCEL_ASK': 100, 'CANCEL_BID': 105, 'PLACE_ASK': 104, 'PLACE_BID': 108}, 'crossed_arrivals': 6, 'equity_at_mid_final': '992.8222394436', 'equity_change': '-7.1777605564', 'fees_paid': '6.8240992064', 'fill_causes': {'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1, 'BID:THROUGH': 43}, 'fills': 93, 'fills_by_side': {'ASK': 46, 'BID': 47}, 'fills_on_crossed_arrival_orders': 9, 'max_base_exposure_at_mid': '997.79546330', 'max_drawdown': '7.2000190564', 'mean_reserved_quote': '256.4678', 'min_equity': '992.7999809436', 'notional_by_side': {'ASK': '3263.0351619', 'BID': '3561.0640445'}, 'order_outcomes': {'CANCELLED_PARTIAL': 1, 'CANCELLED_UNFILLED': 140, 'FILLED': 71}, 'planned_actions': {'CANCEL': 16, 'KEEP': 1032, 'PLACE': 223, 'REPLACE': 713}, 'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40102'}, 'quote_final': '695.1470181936', 'realized_pnl': '-6.84616372759075542622840423606', 'recycle_cycles': 10, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'turnover_over_initial_capital': '6.82', 'turnover_quote': '6824.0992064', 'unknown_queue_opportunities': 9, 'unrealized_at_mid': '-0.3315968288092445737715951806'}}
+E         
+E         Common items:
+E         {'decomposition': {'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000',
+E                            'fee_run_change_excluding_fees': '-0.3536613500',
+E                            'fee_run_equity_change': '-7.1777605564',
+E                            'fee_run_fees': '6.8240992064',
+E                            'note': 'Equal only if the zero-fee program executed the '
+E                                    'same trades; see identical_fill_sequence.',
+E                            'zero_fee_equity_change': '-0.35417795'},
+E          'equity_difference_zero_minus_fee': {'final': '6.8235826064',
+E                                               'max': '6.8235826064',
+E                                               'min': '0.000'},
+E          'fills_fee_run': 93,
+E          'fills_zero_run': 93,
+E          'final_mark_mid': '2540.975',
+E          'identical_fill_sequence': False,
+E          'maker_fee_0': {'average_cost': '2541.266378264758476709978759',
+E                          'base_final': '0.11799',
+E                          'commands': {'CANCEL_ASK': 100,
+E                                       'CANCEL_BID': 105,
+E                                       'PLACE_ASK': 104,
+E                                       'PLACE_BID': 108},
+E                          'crossed_arrivals': 6,
+E                          'equity_at_mid_final': '999.64582205',
+E                          'equity_change': '-0.35417795',
+E                          'fees_paid': '0E-7',
+E                          'fill_causes': {'ASK:THROUGH': 46,
+E                                          'BID:AMBIGUOUS': 3,
+E                                          'BID:AT_PRICE': 1,
+E                                          'BID:THROUGH': 43},
+E                          'fills': 93,
+E                          'fills_by_side': {'ASK': 46, 'BID': 47},
+E                          'fills_on_crossed_arrival_orders': 9,
+E                          'max_base_exposure_at_mid': '999.93065510',
+E                          'max_drawdown': '0.40474580',
+E                          'mean_reserved_quote': '256.2499',
+E                          'min_equity': '999.62300925',
+E                          'notional_by_side': {'ASK': '3263.0351619',
+E                                               'BID': '3563.1989801'},
+E                          'order_outcomes': {'CANCELLED_PARTIAL': 1,
+E                                             'CANCELLED_UNFILLED': 140,
+E                                             'FILLED': 71},
+E                          'planned_actions': {'CANCEL': 16,
+E                                              'KEEP': 1031,
+E                                              'PLACE': 222,
+E                                              'REPLACE': 715},
+E                          'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40186'},
+E                          'quote_final': '699.8361818',
+E                          'realized_pnl': '-0.31979822854114733298960679566',
+E                          'recycle_cycles': 10,
+E                          'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10},
+E                          'turnover_over_initial_capital': '6.83',
+E                          'turnover_quote': '6826.2341420',
+E                          'unknown_queue_opportunities': 9,
+E                          'unrealized_at_mid': '-0.03437972145885266701039377441'},
+E          'maker_fee_0_001': {'average_cost': '2543.805532042759236651912891',
+E                              'base_final': '0.11715',
+E                              'commands': {'CANCEL_ASK': 100,
+E                                           'CANCEL_BID': 105,
+E                                           'PLACE_ASK': 104,
+E                                           'PLACE_BID': 108},
+E                              'crossed_arrivals': 6,
+E                              'equity_at_mid_final': '992.8222394436',
+E                              'equity_change': '-7.1777605564',
+E                              'fees_paid': '6.8240992064',
+E                              'fill_causes': {'ASK:THROUGH': 46,
+E                                              'BID:AMBIGUOUS': 3,
+E                                              'BID:AT_PRICE': 1,
+E                                              'BID:THROUGH': 43},
+E                              'fills': 93,
+E                              'fills_by_side': {'ASK': 46, 'BID': 47},
+E                              'fills_on_crossed_arrival_orders': 9,
+E                              'max_base_exposure_at_mid': '997.79546330',
+E                              'max_drawdown': '7.2000190564',
+E                              'mean_reserved_quote': '256.4678',
+E                              'min_equity': '992.7999809436',
+E                              'notional_by_side': {'ASK': '3263.0351619',
+E                                                   'BID': '3561.0640445'},
+E                              'order_outcomes': {'CANCELLED_PARTIAL': 1,
+E                                                 'CANCELLED_UNFILLED': 140,
+E                                                 'FILLED': 71},
+E                              'planned_actions': {'CANCEL': 16,
+E                                                  'KEEP': 1032,
+E                                                  'PLACE': 223,
+E                                                  'REPLACE': 713},
+E                              'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40102'},
+E                              'quote_final': '695.1470181936',
+E                              'realized_pnl': '-6.84616372759075542622840423606',
+E                              'recycle_cycles': 10,
+E                              'risk_actions': {'ALLOW': 333,
+E                                               'DEGRADE': 5,
+E                                               'HARD_STOP': 10},
+E                              'turnover_over_initial_capital': '6.82',
+E                              'turnover_quote': '6824.0992064',
+E                              'unknown_queue_opportunities': 9,
+E                              'unrealized_at_mid': '-0.3315968288092445737715951806'}}
+E         Differing items:
+E         {'first_divergence': {'commands': {'cycle': 69, 't_session_s': 69.0, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2...D', '2541.59', '0.01703')], 'zero_fee': [('BID', '2541.64', '0.02623'), ('BID', '2541.59', '0.01675')]}, 'risk': None}} != {'first_divergence': {'commands': {'cycle': 69, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLAC...03']], 't_session_s': 73.0, 'zero_fee': [['BID', '2541.64', '0.02623'], ['BID', '2541.59', '0.01675']]}, 'risk': None}}
+E         
+E         Full diff:
+E           {
+E         +     'maker_fee_0_001': {
+E         +         'equity_at_mid_final': '992.8222394436',
+E         -     'decomposition': {
+E         -         'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000',
+E         -         'fee_run_change_excluding_fees': '-0.3536613500',
+E         -         'fee_run_equity_change': '-7.1777605564',
+E         ?          --------
+E         +         'equity_change': '-7.1777605564',
+E         +         'realized_pnl': '-6.84616372759075542622840423606',
+E         +         'unrealized_at_mid': '-0.3315968288092445737715951806',
+E         -         'fee_run_fees': '6.8240992064',
+E         ?              ^^^^^^^^
+E         +         'fees_paid': '6.8240992064',
+E         ?             + ^^^^
+E         -         'note': 'Equal only if the zero-fee program executed the same trades; see '
+E         -         'identical_fill_sequence.',
+E         -         'zero_fee_equity_change': '-0.35417795',
+E         +         'quote_final': '695.1470181936',
+E         +         'base_final': '0.11715',
+E         +         'average_cost': '2543.805532042759236651912891',
+E         +         'max_drawdown': '7.2000190564',
+E         +         'min_equity': '992.7999809436',
+E         +         'max_base_exposure_at_mid': '997.79546330',
+E         +         'fills': 93,
+E         +         'fills_by_side': {
+E         +             'BID': 47,
+E         +             'ASK': 46,
+E         +         },
+E         +         'quantity_by_side': {
+E         +             'BID': '1.40102',
+E         +             'ASK': '1.28387',
+E         +         },
+E         +         'notional_by_side': {
+E         +             'BID': '3561.0640445',
+E         +             'ASK': '3263.0351619',
+E         +         },
+E         +         'turnover_quote': '6824.0992064',
+E         +         'turnover_over_initial_capital': '6.82',
+E         +         'recycle_cycles': 10,
+E         +         'fill_causes': {
+E         +             'BID:THROUGH': 43,
+E         +             'ASK:THROUGH': 46,
+E         +             'BID:AMBIGUOUS': 3,
+E         +             'BID:AT_PRICE': 1,
+E         +         },
+E         +         'crossed_arrivals': 6,
+E         +         'fills_on_crossed_arrival_orders': 9,
+E         +         'unknown_queue_opportunities': 9,
+E         +         'planned_actions': {
+E         +             'PLACE': 223,
+E         +             'REPLACE': 713,
+E         +             'KEEP': 1032,
+E         +             'CANCEL': 16,
+E         +         },
+E         +         'commands': {
+E         +             'PLACE_BID': 108,
+E         +             'PLACE_ASK': 104,
+E         +             'CANCEL_ASK': 100,
+E         +             'CANCEL_BID': 105,
+E         +         },
+E         +         'order_outcomes': {
+E         +             'FILLED': 71,
+E         +             'CANCELLED_UNFILLED': 140,
+E         +             'CANCELLED_PARTIAL': 1,
+E         +         },
+E         +         'risk_actions': {
+E         +             'ALLOW': 333,
+E         +             'DEGRADE': 5,
+E         +             'HARD_STOP': 10,
+E         +         },
+E         +         'mean_reserved_quote': '256.4678',
+E               },
+E         -     'equity_difference_zero_minus_fee': {
+E         -         'final': '6.8235826064',
+E         -         'max': '6.8235826064',
+E         -         'min': '0.000',
+E         +     'maker_fee_0': {
+E         +         'equity_at_mid_final': '999.64582205',
+E         +         'equity_change': '-0.35417795',
+E         +         'realized_pnl': '-0.31979822854114733298960679566',
+E         +         'unrealized_at_mid': '-0.03437972145885266701039377441',
+E         +         'fees_paid': '0E-7',
+E         +         'quote_final': '699.8361818',
+E         +         'base_final': '0.11799',
+E         +         'average_cost': '2541.266378264758476709978759',
+E         +         'max_drawdown': '0.40474580',
+E         +         'min_equity': '999.62300925',
+E         +         'max_base_exposure_at_mid': '999.93065510',
+E         +         'fills': 93,
+E         +         'fills_by_side': {
+E         +             'BID': 47,
+E         +             'ASK': 46,
+E         +         },
+E         +         'quantity_by_side': {
+E         +             'BID': '1.40186',
+E         +             'ASK': '1.28387',
+E         +         },
+E         +         'notional_by_side': {
+E         +             'BID': '3563.1989801',
+E         +             'ASK': '3263.0351619',
+E         +         },
+E         +         'turnover_quote': '6826.2341420',
+E         +         'turnover_over_initial_capital': '6.83',
+E         +         'recycle_cycles': 10,
+E         +         'fill_causes': {
+E         +             'BID:THROUGH': 43,
+E         +             'ASK:THROUGH': 46,
+E         +             'BID:AMBIGUOUS': 3,
+E         +             'BID:AT_PRICE': 1,
+E         +         },
+E         +         'crossed_arrivals': 6,
+E         +         'fills_on_crossed_arrival_orders': 9,
+E         +         'unknown_queue_opportunities': 9,
+E         +         'planned_actions': {
+E         +             'PLACE': 222,
+E         +             'REPLACE': 715,
+E         +             'KEEP': 1031,
+E         +             'CANCEL': 16,
+E         +         },
+E         +         'commands': {
+E         +             'PLACE_BID': 108,
+E         +             'PLACE_ASK': 104,
+E         +             'CANCEL_ASK': 100,
+E         +             'CANCEL_BID': 105,
+E         +         },
+E         +         'order_outcomes': {
+E         +             'FILLED': 71,
+E         +             'CANCELLED_UNFILLED': 140,
+E         +             'CANCELLED_PARTIAL': 1,
+E         +         },
+E         +         'risk_actions': {
+E         +             'ALLOW': 333,
+E         +             'DEGRADE': 5,
+E         +             'HARD_STOP': 10,
+E         +         },
+E         +         'mean_reserved_quote': '256.2499',
+E               },
+E         +     'identical_fill_sequence': False,
+E               'fills_fee_run': 93,
+E               'fills_zero_run': 93,
+E         -     'final_mark_mid': '2540.975',
+E               'first_divergence': {
+E                   'commands': {
+E                       'cycle': 69,
+E         +             't_session_s': 69.0,
+E                       'fee': [
+E                           'PLACE:ASK:2541.75:0.03934',
+E                           'PLACE:ASK:2541.8:0.03934',
+E                           'PLACE:ASK:2541.85:0.03934',
+E                           'PLACE:BID:2541.54:0.02595',
+E                           'PLACE:BID:2541.59:0.02595',
+E                           'PLACE:BID:2541.64:0.02595',
+E                       ],
+E         -             't_session_s': 69.0,
+E                       'zero_fee': [
+E                           'PLACE:ASK:2541.75:0.03934',
+E                           'PLACE:ASK:2541.8:0.03934',
+E                           'PLACE:ASK:2541.85:0.03934',
+E                           'PLACE:BID:2541.54:0.02623',
+E                           'PLACE:BID:2541.59:0.02623',
+E                           'PLACE:BID:2541.64:0.02623',
+E                       ],
+E                   },
+E                   'fills': {
+E                       'cycle': 73,
+E         +             't_session_s': 73.0,
+E                       'fee': [
+E         -                 [
+E         ?                 ^
+E         +                 (
+E         ?                 ^
+E                               'BID',
+E                               '2541.64',
+E                               '0.02595',
+E         -                 ],
+E         ?                 ^
+E         +                 ),
+E         ?                 ^
+E         -                 [
+E         ?                 ^
+E         +                 (
+E         ?                 ^
+E                               'BID',
+E                               '2541.59',
+E                               '0.01703',
+E         -                 ],
+E         ?                 ^
+E         +                 ),
+E         ?                 ^
+E                       ],
+E         -             't_session_s': 73.0,
+E                       'zero_fee': [
+E         -                 [
+E         ?                 ^
+E         +                 (
+E         ?                 ^
+E                               'BID',
+E                               '2541.64',
+E                               '0.02623',
+E         -                 ],
+E         ?                 ^
+E         +                 ),
+E         ?                 ^
+E         -                 [
+E         ?                 ^
+E         +                 (
+E         ?                 ^
+E                               'BID',
+E                               '2541.59',
+E                               '0.01675',
+E         -                 ],
+E         ?                 ^
+E         +                 ),
+E         ?                 ^
+E                       ],
+E                   },
+E                   'risk': None,
+E               },
+E         +     'equity_difference_zero_minus_fee': {
+E         +         'final': '6.8235826064',
+E         +         'max': '6.8235826064',
+E         +         'min': '0.000',
+E         -     'identical_fill_sequence': False,
+E         -     'maker_fee_0': {
+E         -         'average_cost': '2541.266378264758476709978759',
+E         -         'base_final': '0.11799',
+E         -         'commands': {
+E         -             'CANCEL_ASK': 100,
+E         -             'CANCEL_BID': 105,
+E         -             'PLACE_ASK': 104,
+E         -             'PLACE_BID': 108,
+E         -         },
+E         -         'crossed_arrivals': 6,
+E         -         'equity_at_mid_final': '999.64582205',
+E         -         'equity_change': '-0.35417795',
+E         -         'fees_paid': '0E-7',
+E         -         'fill_causes': {
+E         -             'ASK:THROUGH': 46,
+E         -             'BID:AMBIGUOUS': 3,
+E         -             'BID:AT_PRICE': 1,
+E         -             'BID:THROUGH': 43,
+E         -         },
+E         -         'fills': 93,
+E         -         'fills_by_side': {
+E         -             'ASK': 46,
+E         -             'BID': 47,
+E         -         },
+E         -         'fills_on_crossed_arrival_orders': 9,
+E         -         'max_base_exposure_at_mid': '999.93065510',
+E         -         'max_drawdown': '0.40474580',
+E         -         'mean_reserved_quote': '256.2499',
+E         -         'min_equity': '999.62300925',
+E         -         'notional_by_side': {
+E         -             'ASK': '3263.0351619',
+E         -             'BID': '3563.1989801',
+E         -         },
+E         -         'order_outcomes': {
+E         -             'CANCELLED_PARTIAL': 1,
+E         -             'CANCELLED_UNFILLED': 140,
+E         -             'FILLED': 71,
+E         -         },
+E         -         'planned_actions': {
+E         -             'CANCEL': 16,
+E         -             'KEEP': 1031,
+E         -             'PLACE': 222,
+E         -             'REPLACE': 715,
+E         -         },
+E         -         'quantity_by_side': {
+E         -             'ASK': '1.28387',
+E         -             'BID': '1.40186',
+E         -         },
+E         -         'quote_final': '699.8361818',
+E         -         'realized_pnl': '-0.31979822854114733298960679566',
+E         -         'recycle_cycles': 10,
+E         -         'risk_actions': {
+E         -             'ALLOW': 333,
+E         -             'DEGRADE': 5,
+E         -             'HARD_STOP': 10,
+E         -         },
+E         -         'turnover_over_initial_capital': '6.83',
+E         -         'turnover_quote': '6826.2341420',
+E         -         'unknown_queue_opportunities': 9,
+E         -         'unrealized_at_mid': '-0.03437972145885266701039377441',
+E               },
+E         +     'decomposition': {
+E         -     'maker_fee_0_001': {
+E         -         'average_cost': '2543.805532042759236651912891',
+E         -         'base_final': '0.11715',
+E         -         'commands': {
+E         -             'CANCEL_ASK': 100,
+E         -             'CANCEL_BID': 105,
+E         -             'PLACE_ASK': 104,
+E         -             'PLACE_BID': 108,
+E         -         },
+E         -         'crossed_arrivals': 6,
+E         -         'equity_at_mid_final': '992.8222394436',
+E         -         'equity_change': '-7.1777605564',
+E         +         'fee_run_equity_change': '-7.1777605564',
+E         ?          ++++++++
+E         -         'fees_paid': '6.8240992064',
+E         ?              -----
+E         +         'fee_run_fees': '6.8240992064',
+E         ?             ++++++++
+E         +         'fee_run_change_excluding_fees': '-0.3536613500',
+E         +         'zero_fee_equity_change': '-0.35417795',
+E         +         'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000',
+E         +         'note': 'Equal only if the zero-fee program executed the same trades; see '
+E         +         'identical_fill_sequence.',
+E         -         'fill_causes': {
+E         -             'ASK:THROUGH': 46,
+E         -             'BID:AMBIGUOUS': 3,
+E         -             'BID:AT_PRICE': 1,
+E         -             'BID:THROUGH': 43,
+E         -         },
+E         -         'fills': 93,
+E         -         'fills_by_side': {
+E         -             'ASK': 46,
+E         -             'BID': 47,
+E         -         },
+E         -         'fills_on_crossed_arrival_orders': 9,
+E         -         'max_base_exposure_at_mid': '997.79546330',
+E         -         'max_drawdown': '7.2000190564',
+E         -         'mean_reserved_quote': '256.4678',
+E         -         'min_equity': '992.7999809436',
+E         -         'notional_by_side': {
+E         -             'ASK': '3263.0351619',
+E         -             'BID': '3561.0640445',
+E         -         },
+E         -         'order_outcomes': {
+E         -             'CANCELLED_PARTIAL': 1,
+E         -             'CANCELLED_UNFILLED': 140,
+E         -             'FILLED': 71,
+E         -         },
+E         -         'planned_actions': {
+E         -             'CANCEL': 16,
+E         -             'KEEP': 1032,
+E         -             'PLACE': 223,
+E         -             'REPLACE': 713,
+E         -         },
+E         -         'quantity_by_side': {
+E         -             'ASK': '1.28387',
+E         -             'BID': '1.40102',
+E         -         },
+E         -         'quote_final': '695.1470181936',
+E         -         'realized_pnl': '-6.84616372759075542622840423606',
+E         -         'recycle_cycles': 10,
+E         -         'risk_actions': {
+E         -             'ALLOW': 333,
+E         -             'DEGRADE': 5,
+E         -             'HARD_STOP': 10,
+E         -         },
+E         -         'turnover_over_initial_capital': '6.82',
+E         -         'turnover_quote': '6824.0992064',
+E         -         'unknown_queue_opportunities': 9,
+E         -         'unrealized_at_mid': '-0.3315968288092445737715951806',
+E               },
+E         +     'final_mark_mid': '2540.975',
+E           }
+
+research\ER05_D1_ZERO_FEE_PROJECTED_RISK\test_projected_risk.py:158: AssertionError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_bounds_ratio_exactly_and_is_maximal_on_grid
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_and_cancel_pending_bids_are_counted_and_never_removed
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_exposure_over_limit_is_flagged_non_preventable_without_fake_cancel
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_higher_fee_reduces_new_bid_room
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_notional_limit_can_bind_before_ratio
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_new_bid_below_minimum_after_trim_is_dropped
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_projection_uses_partial_remainder_counts_cancelling_bids_and_ignores_asks
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_first_potential_breach_precedes_realized_breach_and_current_check_is_blind
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_breach_fills_come_from_bids_placed_at_first_potential_breach
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_cancel_requested_before_breach_cannot_prevent_fills
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_acts_only_on_new_bids_and_bounds_every_preventable_batch
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_zero_fee_replay_has_the_same_first_potential_and_realized_breach
+FAILED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_fee_comparison_is_exact_and_reproducible - AssertionError: assert {'maker_fee_0_001': {'equity_at_mid_final': '992.8222394436', 'equity_change': '-7.1777605564', 'realized_pnl': '-6.84616372759075542622840423606', 'unrealized_at_mid': '-0.3315968288092445737715951806', 'fees_paid': '6.8240992064', 'quote_final': '695.1470181936', 'base_final': '0.11715', 'average_cost': '2543.805532042759236651912891', 'max_drawdown': '7.2000190564', 'min_equity': '992.7999809436', 'max_base_exposure_at_mid': '997.79546330', 'fills': 93, 'fills_by_side': {'BID': 47, 'ASK': 46}, 'quantity_by_side': {'BID': '1.40102', 'ASK': '1.28387'}, 'notional_by_side': {'BID': '3561.0640445', 'ASK': '3263.0351619'}, 'turnover_quote': '6824.0992064', 'turnover_over_initial_capital': '6.82', 'recycle_cycles': 10, 'fill_causes': {'BID:THROUGH': 43, 'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1}, 'crossed_arrivals': 6, 'fills_on_crossed_arrival_orders': 9, 'unknown_queue_opportunities': 9, 'planned_actions': {'PLACE': 223, 'REPLACE': 713, 'KEEP': 1032, 'CANCEL': 16}, 'commands': {'PLACE_BID': 108, 'PLACE_ASK': 104, 'CANCEL_ASK': 100, 'CANCEL_BID': 105}, 'order_outcomes': {'FILLED': 71, 'CANCELLED_UNFILLED': 140, 'CANCELLED_PARTIAL': 1}, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'mean_reserved_quote': '256.4678'}, 'maker_fee_0': {'equity_at_mid_final': '999.64582205', 'equity_change': '-0.35417795', 'realized_pnl': '-0.31979822854114733298960679566', 'unrealized_at_mid': '-0.03437972145885266701039377441', 'fees_paid': '0E-7', 'quote_final': '699.8361818', 'base_final': '0.11799', 'average_cost': '2541.266378264758476709978759', 'max_drawdown': '0.40474580', 'min_equity': '999.62300925', 'max_base_exposure_at_mid': '999.93065510', 'fills': 93, 'fills_by_side': {'BID': 47, 'ASK': 46}, 'quantity_by_side': {'BID': '1.40186', 'ASK': '1.28387'}, 'notional_by_side': {'BID': '3563.1989801', 'ASK': '3263.0351619'}, 'turnover_quote': '6826.2341420', 'turnover_over_initial_capital': '6.83', 'recycle_cycles': 10, 'fill_causes': {'BID:THROUGH': 43, 'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1}, 'crossed_arrivals': 6, 'fills_on_crossed_arrival_orders': 9, 'unknown_queue_opportunities': 9, 'planned_actions': {'PLACE': 222, 'REPLACE': 715, 'KEEP': 1031, 'CANCEL': 16}, 'commands': {'PLACE_BID': 108, 'PLACE_ASK': 104, 'CANCEL_ASK': 100, 'CANCEL_BID': 105}, 'order_outcomes': {'FILLED': 71, 'CANCELLED_UNFILLED': 140, 'CANCELLED_PARTIAL': 1}, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'mean_reserved_quote': '256.2499'}, 'identical_fill_sequence': False, 'fills_fee_run': 93, 'fills_zero_run': 93, 'first_divergence': {'commands': {'cycle': 69, 't_session_s': 69.0, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02595', 'PLACE:BID:2541.59:0.02595', 'PLACE:BID:2541.64:0.02595'], 'zero_fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02623', 'PLACE:BID:2541.59:0.02623', 'PLACE:BID:2541.64:0.02623']}, 'fills': {'cycle': 73, 't_session_s': 73.0, 'fee': [('BID', '2541.64', '0.02595'), ('BID', '2541.59', '0.01703')], 'zero_fee': [('BID', '2541.64', '0.02623'), ('BID', '2541.59', '0.01675')]}, 'risk': None}, 'equity_difference_zero_minus_fee': {'final': '6.8235826064', 'max': '6.8235826064', 'min': '0.000'}, 'decomposition': {'fee_run_equity_change': '-7.1777605564', 'fee_run_fees': '6.8240992064', 'fee_run_change_excluding_fees': '-0.3536613500', 'zero_fee_equity_change': '-0.35417795', 'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000', 'note': 'Equal only if the zero-fee program executed the same trades; see identical_fill_sequence.'}, 'final_mark_mid': '2540.975'} == {'decomposition': {'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000', 'fee_run_change_excluding_fees': '-0.3536613500', 'fee_run_equity_change': '-7.1777605564', 'fee_run_fees': '6.8240992064', 'note': 'Equal only if the zero-fee program executed the same trades; see identical_fill_sequence.', 'zero_fee_equity_change': '-0.35417795'}, 'equity_difference_zero_minus_fee': {'final': '6.8235826064', 'max': '6.8235826064', 'min': '0.000'}, 'fills_fee_run': 93, 'fills_zero_run': 93, 'final_mark_mid': '2540.975', 'first_divergence': {'commands': {'cycle': 69, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02595', 'PLACE:BID:2541.59:0.02595', 'PLACE:BID:2541.64:0.02595'], 't_session_s': 69.0, 'zero_fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLACE:ASK:2541.85:0.03934', 'PLACE:BID:2541.54:0.02623', 'PLACE:BID:2541.59:0.02623', 'PLACE:BID:2541.64:0.02623']}, 'fills': {'cycle': 73, 'fee': [['BID', '2541.64', '0.02595'], ['BID', '2541.59', '0.01703']], 't_session_s': 73.0, 'zero_fee': [['BID', '2541.64', '0.02623'], ['BID', '2541.59', '0.01675']]}, 'risk': None}, 'identical_fill_sequence': False, 'maker_fee_0': {'average_cost': '2541.266378264758476709978759', 'base_final': '0.11799', 'commands': {'CANCEL_ASK': 100, 'CANCEL_BID': 105, 'PLACE_ASK': 104, 'PLACE_BID': 108}, 'crossed_arrivals': 6, 'equity_at_mid_final': '999.64582205', 'equity_change': '-0.35417795', 'fees_paid': '0E-7', 'fill_causes': {'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1, 'BID:THROUGH': 43}, 'fills': 93, 'fills_by_side': {'ASK': 46, 'BID': 47}, 'fills_on_crossed_arrival_orders': 9, 'max_base_exposure_at_mid': '999.93065510', 'max_drawdown': '0.40474580', 'mean_reserved_quote': '256.2499', 'min_equity': '999.62300925', 'notional_by_side': {'ASK': '3263.0351619', 'BID': '3563.1989801'}, 'order_outcomes': {'CANCELLED_PARTIAL': 1, 'CANCELLED_UNFILLED': 140, 'FILLED': 71}, 'planned_actions': {'CANCEL': 16, 'KEEP': 1031, 'PLACE': 222, 'REPLACE': 715}, 'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40186'}, 'quote_final': '699.8361818', 'realized_pnl': '-0.31979822854114733298960679566', 'recycle_cycles': 10, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'turnover_over_initial_capital': '6.83', 'turnover_quote': '6826.2341420', 'unknown_queue_opportunities': 9, 'unrealized_at_mid': '-0.03437972145885266701039377441'}, 'maker_fee_0_001': {'average_cost': '2543.805532042759236651912891', 'base_final': '0.11715', 'commands': {'CANCEL_ASK': 100, 'CANCEL_BID': 105, 'PLACE_ASK': 104, 'PLACE_BID': 108}, 'crossed_arrivals': 6, 'equity_at_mid_final': '992.8222394436', 'equity_change': '-7.1777605564', 'fees_paid': '6.8240992064', 'fill_causes': {'ASK:THROUGH': 46, 'BID:AMBIGUOUS': 3, 'BID:AT_PRICE': 1, 'BID:THROUGH': 43}, 'fills': 93, 'fills_by_side': {'ASK': 46, 'BID': 47}, 'fills_on_crossed_arrival_orders': 9, 'max_base_exposure_at_mid': '997.79546330', 'max_drawdown': '7.2000190564', 'mean_reserved_quote': '256.4678', 'min_equity': '992.7999809436', 'notional_by_side': {'ASK': '3263.0351619', 'BID': '3561.0640445'}, 'order_outcomes': {'CANCELLED_PARTIAL': 1, 'CANCELLED_UNFILLED': 140, 'FILLED': 71}, 'planned_actions': {'CANCEL': 16, 'KEEP': 1032, 'PLACE': 223, 'REPLACE': 713}, 'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40102'}, 'quote_final': '695.1470181936', 'realized_pnl': '-6.84616372759075542622840423606', 'recycle_cycles': 10, 'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10}, 'turnover_over_initial_capital': '6.82', 'turnover_quote': '6824.0992064', 'unknown_queue_opportunities': 9, 'unrealized_at_mid': '-0.3315968288092445737715951806'}}
+  
+  Common items:
+  {'decomposition': {'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000',
+                     'fee_run_change_excluding_fees': '-0.3536613500',
+                     'fee_run_equity_change': '-7.1777605564',
+                     'fee_run_fees': '6.8240992064',
+                     'note': 'Equal only if the zero-fee program executed the '
+                             'same trades; see identical_fill_sequence.',
+                     'zero_fee_equity_change': '-0.35417795'},
+   'equity_difference_zero_minus_fee': {'final': '6.8235826064',
+                                        'max': '6.8235826064',
+                                        'min': '0.000'},
+   'fills_fee_run': 93,
+   'fills_zero_run': 93,
+   'final_mark_mid': '2540.975',
+   'identical_fill_sequence': False,
+   'maker_fee_0': {'average_cost': '2541.266378264758476709978759',
+                   'base_final': '0.11799',
+                   'commands': {'CANCEL_ASK': 100,
+                                'CANCEL_BID': 105,
+                                'PLACE_ASK': 104,
+                                'PLACE_BID': 108},
+                   'crossed_arrivals': 6,
+                   'equity_at_mid_final': '999.64582205',
+                   'equity_change': '-0.35417795',
+                   'fees_paid': '0E-7',
+                   'fill_causes': {'ASK:THROUGH': 46,
+                                   'BID:AMBIGUOUS': 3,
+                                   'BID:AT_PRICE': 1,
+                                   'BID:THROUGH': 43},
+                   'fills': 93,
+                   'fills_by_side': {'ASK': 46, 'BID': 47},
+                   'fills_on_crossed_arrival_orders': 9,
+                   'max_base_exposure_at_mid': '999.93065510',
+                   'max_drawdown': '0.40474580',
+                   'mean_reserved_quote': '256.2499',
+                   'min_equity': '999.62300925',
+                   'notional_by_side': {'ASK': '3263.0351619',
+                                        'BID': '3563.1989801'},
+                   'order_outcomes': {'CANCELLED_PARTIAL': 1,
+                                      'CANCELLED_UNFILLED': 140,
+                                      'FILLED': 71},
+                   'planned_actions': {'CANCEL': 16,
+                                       'KEEP': 1031,
+                                       'PLACE': 222,
+                                       'REPLACE': 715},
+                   'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40186'},
+                   'quote_final': '699.8361818',
+                   'realized_pnl': '-0.31979822854114733298960679566',
+                   'recycle_cycles': 10,
+                   'risk_actions': {'ALLOW': 333, 'DEGRADE': 5, 'HARD_STOP': 10},
+                   'turnover_over_initial_capital': '6.83',
+                   'turnover_quote': '6826.2341420',
+                   'unknown_queue_opportunities': 9,
+                   'unrealized_at_mid': '-0.03437972145885266701039377441'},
+   'maker_fee_0_001': {'average_cost': '2543.805532042759236651912891',
+                       'base_final': '0.11715',
+                       'commands': {'CANCEL_ASK': 100,
+                                    'CANCEL_BID': 105,
+                                    'PLACE_ASK': 104,
+                                    'PLACE_BID': 108},
+                       'crossed_arrivals': 6,
+                       'equity_at_mid_final': '992.8222394436',
+                       'equity_change': '-7.1777605564',
+                       'fees_paid': '6.8240992064',
+                       'fill_causes': {'ASK:THROUGH': 46,
+                                       'BID:AMBIGUOUS': 3,
+                                       'BID:AT_PRICE': 1,
+                                       'BID:THROUGH': 43},
+                       'fills': 93,
+                       'fills_by_side': {'ASK': 46, 'BID': 47},
+                       'fills_on_crossed_arrival_orders': 9,
+                       'max_base_exposure_at_mid': '997.79546330',
+                       'max_drawdown': '7.2000190564',
+                       'mean_reserved_quote': '256.4678',
+                       'min_equity': '992.7999809436',
+                       'notional_by_side': {'ASK': '3263.0351619',
+                                            'BID': '3561.0640445'},
+                       'order_outcomes': {'CANCELLED_PARTIAL': 1,
+                                          'CANCELLED_UNFILLED': 140,
+                                          'FILLED': 71},
+                       'planned_actions': {'CANCEL': 16,
+                                           'KEEP': 1032,
+                                           'PLACE': 223,
+                                           'REPLACE': 713},
+                       'quantity_by_side': {'ASK': '1.28387', 'BID': '1.40102'},
+                       'quote_final': '695.1470181936',
+                       'realized_pnl': '-6.84616372759075542622840423606',
+                       'recycle_cycles': 10,
+                       'risk_actions': {'ALLOW': 333,
+                                        'DEGRADE': 5,
+                                        'HARD_STOP': 10},
+                       'turnover_over_initial_capital': '6.82',
+                       'turnover_quote': '6824.0992064',
+                       'unknown_queue_opportunities': 9,
+                       'unrealized_at_mid': '-0.3315968288092445737715951806'}}
+  Differing items:
+  {'first_divergence': {'commands': {'cycle': 69, 't_session_s': 69.0, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2...D', '2541.59', '0.01703')], 'zero_fee': [('BID', '2541.64', '0.02623'), ('BID', '2541.59', '0.01675')]}, 'risk': None}} != {'first_divergence': {'commands': {'cycle': 69, 'fee': ['PLACE:ASK:2541.75:0.03934', 'PLACE:ASK:2541.8:0.03934', 'PLAC...03']], 't_session_s': 73.0, 'zero_fee': [['BID', '2541.64', '0.02623'], ['BID', '2541.59', '0.01675']]}, 'risk': None}}
+  
+  Full diff:
+    {
+  +     'maker_fee_0_001': {
+  +         'equity_at_mid_final': '992.8222394436',
+  -     'decomposition': {
+  -         'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000',
+  -         'fee_run_change_excluding_fees': '-0.3536613500',
+  -         'fee_run_equity_change': '-7.1777605564',
+  ?          --------
+  +         'equity_change': '-7.1777605564',
+  +         'realized_pnl': '-6.84616372759075542622840423606',
+  +         'unrealized_at_mid': '-0.3315968288092445737715951806',
+  -         'fee_run_fees': '6.8240992064',
+  ?              ^^^^^^^^
+  +         'fees_paid': '6.8240992064',
+  ?             + ^^^^
+  -         'note': 'Equal only if the zero-fee program executed the same trades; see '
+  -         'identical_fill_sequence.',
+  -         'zero_fee_equity_change': '-0.35417795',
+  +         'quote_final': '695.1470181936',
+  +         'base_final': '0.11715',
+  +         'average_cost': '2543.805532042759236651912891',
+  +         'max_drawdown': '7.2000190564',
+  +         'min_equity': '992.7999809436',
+  +         'max_base_exposure_at_mid': '997.79546330',
+  +         'fills': 93,
+  +         'fills_by_side': {
+  +             'BID': 47,
+  +             'ASK': 46,
+  +         },
+  +         'quantity_by_side': {
+  +             'BID': '1.40102',
+  +             'ASK': '1.28387',
+  +         },
+  +         'notional_by_side': {
+  +             'BID': '3561.0640445',
+  +             'ASK': '3263.0351619',
+  +         },
+  +         'turnover_quote': '6824.0992064',
+  +         'turnover_over_initial_capital': '6.82',
+  +         'recycle_cycles': 10,
+  +         'fill_causes': {
+  +             'BID:THROUGH': 43,
+  +             'ASK:THROUGH': 46,
+  +             'BID:AMBIGUOUS': 3,
+  +             'BID:AT_PRICE': 1,
+  +         },
+  +         'crossed_arrivals': 6,
+  +         'fills_on_crossed_arrival_orders': 9,
+  +         'unknown_queue_opportunities': 9,
+  +         'planned_actions': {
+  +             'PLACE': 223,
+  +             'REPLACE': 713,
+  +             'KEEP': 1032,
+  +             'CANCEL': 16,
+  +         },
+  +         'commands': {
+  +             'PLACE_BID': 108,
+  +             'PLACE_ASK': 104,
+  +             'CANCEL_ASK': 100,
+  +             'CANCEL_BID': 105,
+  +         },
+  +         'order_outcomes': {
+  +             'FILLED': 71,
+  +             'CANCELLED_UNFILLED': 140,
+  +             'CANCELLED_PARTIAL': 1,
+  +         },
+  +         'risk_actions': {
+  +             'ALLOW': 333,
+  +             'DEGRADE': 5,
+  +             'HARD_STOP': 10,
+  +         },
+  +         'mean_reserved_quote': '256.4678',
+        },
+  -     'equity_difference_zero_minus_fee': {
+  -         'final': '6.8235826064',
+  -         'max': '6.8235826064',
+  -         'min': '0.000',
+  +     'maker_fee_0': {
+  +         'equity_at_mid_final': '999.64582205',
+  +         'equity_change': '-0.35417795',
+  +         'realized_pnl': '-0.31979822854114733298960679566',
+  +         'unrealized_at_mid': '-0.03437972145885266701039377441',
+  +         'fees_paid': '0E-7',
+  +         'quote_final': '699.8361818',
+  +         'base_final': '0.11799',
+  +         'average_cost': '2541.266378264758476709978759',
+  +         'max_drawdown': '0.40474580',
+  +         'min_equity': '999.62300925',
+  +         'max_base_exposure_at_mid': '999.93065510',
+  +         'fills': 93,
+  +         'fills_by_side': {
+  +             'BID': 47,
+  +             'ASK': 46,
+  +         },
+  +         'quantity_by_side': {
+  +             'BID': '1.40186',
+  +             'ASK': '1.28387',
+  +         },
+  +         'notional_by_side': {
+  +             'BID': '3563.1989801',
+  +             'ASK': '3263.0351619',
+  +         },
+  +         'turnover_quote': '6826.2341420',
+  +         'turnover_over_initial_capital': '6.83',
+  +         'recycle_cycles': 10,
+  +         'fill_causes': {
+  +             'BID:THROUGH': 43,
+  +             'ASK:THROUGH': 46,
+  +             'BID:AMBIGUOUS': 3,
+  +             'BID:AT_PRICE': 1,
+  +         },
+  +         'crossed_arrivals': 6,
+  +         'fills_on_crossed_arrival_orders': 9,
+  +         'unknown_queue_opportunities': 9,
+  +         'planned_actions': {
+  +             'PLACE': 222,
+  +             'REPLACE': 715,
+  +             'KEEP': 1031,
+  +             'CANCEL': 16,
+  +         },
+  +         'commands': {
+  +             'PLACE_BID': 108,
+  +             'PLACE_ASK': 104,
+  +             'CANCEL_ASK': 100,
+  +             'CANCEL_BID': 105,
+  +         },
+  +         'order_outcomes': {
+  +             'FILLED': 71,
+  +             'CANCELLED_UNFILLED': 140,
+  +             'CANCELLED_PARTIAL': 1,
+  +         },
+  +         'risk_actions': {
+  +             'ALLOW': 333,
+  +             'DEGRADE': 5,
+  +             'HARD_STOP': 10,
+  +         },
+  +         'mean_reserved_quote': '256.2499',
+        },
+  +     'identical_fill_sequence': False,
+        'fills_fee_run': 93,
+        'fills_zero_run': 93,
+  -     'final_mark_mid': '2540.975',
+        'first_divergence': {
+            'commands': {
+                'cycle': 69,
+  +             't_session_s': 69.0,
+                'fee': [
+                    'PLACE:ASK:2541.75:0.03934',
+                    'PLACE:ASK:2541.8:0.03934',
+                    'PLACE:ASK:2541.85:0.03934',
+                    'PLACE:BID:2541.54:0.02595',
+                    'PLACE:BID:2541.59:0.02595',
+                    'PLACE:BID:2541.64:0.02595',
+                ],
+  -             't_session_s': 69.0,
+                'zero_fee': [
+                    'PLACE:ASK:2541.75:0.03934',
+                    'PLACE:ASK:2541.8:0.03934',
+                    'PLACE:ASK:2541.85:0.03934',
+                    'PLACE:BID:2541.54:0.02623',
+                    'PLACE:BID:2541.59:0.02623',
+                    'PLACE:BID:2541.64:0.02623',
+                ],
+            },
+            'fills': {
+                'cycle': 73,
+  +             't_session_s': 73.0,
+                'fee': [
+  -                 [
+  ?                 ^
+  +                 (
+  ?                 ^
+                        'BID',
+                        '2541.64',
+                        '0.02595',
+  -                 ],
+  ?                 ^
+  +                 ),
+  ?                 ^
+  -                 [
+  ?                 ^
+  +                 (
+  ?                 ^
+                        'BID',
+                        '2541.59',
+                        '0.01703',
+  -                 ],
+  ?                 ^
+  +                 ),
+  ?                 ^
+                ],
+  -             't_session_s': 73.0,
+                'zero_fee': [
+  -                 [
+  ?                 ^
+  +                 (
+  ?                 ^
+                        'BID',
+                        '2541.64',
+                        '0.02623',
+  -                 ],
+  ?                 ^
+  +                 ),
+  ?                 ^
+  -                 [
+  ?                 ^
+  +                 (
+  ?                 ^
+                        'BID',
+                        '2541.59',
+                        '0.01675',
+  -                 ],
+  ?                 ^
+  +                 ),
+  ?                 ^
+                ],
+            },
+            'risk': None,
+        },
+  +     'equity_difference_zero_minus_fee': {
+  +         'final': '6.8235826064',
+  +         'max': '6.8235826064',
+  +         'min': '0.000',
+  -     'identical_fill_sequence': False,
+  -     'maker_fee_0': {
+  -         'average_cost': '2541.266378264758476709978759',
+  -         'base_final': '0.11799',
+  -         'commands': {
+  -             'CANCEL_ASK': 100,
+  -             'CANCEL_BID': 105,
+  -             'PLACE_ASK': 104,
+  -             'PLACE_BID': 108,
+  -         },
+  -         'crossed_arrivals': 6,
+  -         'equity_at_mid_final': '999.64582205',
+  -         'equity_change': '-0.35417795',
+  -         'fees_paid': '0E-7',
+  -         'fill_causes': {
+  -             'ASK:THROUGH': 46,
+  -             'BID:AMBIGUOUS': 3,
+  -             'BID:AT_PRICE': 1,
+  -             'BID:THROUGH': 43,
+  -         },
+  -         'fills': 93,
+  -         'fills_by_side': {
+  -             'ASK': 46,
+  -             'BID': 47,
+  -         },
+  -         'fills_on_crossed_arrival_orders': 9,
+  -         'max_base_exposure_at_mid': '999.93065510',
+  -         'max_drawdown': '0.40474580',
+  -         'mean_reserved_quote': '256.2499',
+  -         'min_equity': '999.62300925',
+  -         'notional_by_side': {
+  -             'ASK': '3263.0351619',
+  -             'BID': '3563.1989801',
+  -         },
+  -         'order_outcomes': {
+  -             'CANCELLED_PARTIAL': 1,
+  -             'CANCELLED_UNFILLED': 140,
+  -             'FILLED': 71,
+  -         },
+  -         'planned_actions': {
+  -             'CANCEL': 16,
+  -             'KEEP': 1031,
+  -             'PLACE': 222,
+  -             'REPLACE': 715,
+  -         },
+  -         'quantity_by_side': {
+  -             'ASK': '1.28387',
+  -             'BID': '1.40186',
+  -         },
+  -         'quote_final': '699.8361818',
+  -         'realized_pnl': '-0.31979822854114733298960679566',
+  -         'recycle_cycles': 10,
+  -         'risk_actions': {
+  -             'ALLOW': 333,
+  -             'DEGRADE': 5,
+  -             'HARD_STOP': 10,
+  -         },
+  -         'turnover_over_initial_capital': '6.83',
+  -         'turnover_quote': '6826.2341420',
+  -         'unknown_queue_opportunities': 9,
+  -         'unrealized_at_mid': '-0.03437972145885266701039377441',
+        },
+  +     'decomposition': {
+  -     'maker_fee_0_001': {
+  -         'average_cost': '2543.805532042759236651912891',
+  -         'base_final': '0.11715',
+  -         'commands': {
+  -             'CANCEL_ASK': 100,
+  -             'CANCEL_BID': 105,
+  -             'PLACE_ASK': 104,
+  -             'PLACE_BID': 108,
+  -         },
+  -         'crossed_arrivals': 6,
+  -         'equity_at_mid_final': '992.8222394436',
+  -         'equity_change': '-7.1777605564',
+  +         'fee_run_equity_change': '-7.1777605564',
+  ?          ++++++++
+  -         'fees_paid': '6.8240992064',
+  ?              -----
+  +         'fee_run_fees': '6.8240992064',
+  ?             ++++++++
+  +         'fee_run_change_excluding_fees': '-0.3536613500',
+  +         'zero_fee_equity_change': '-0.35417795',
+  +         'difference_between_zero_fee_run_and_fee_run_excluding_fees': '-0.0005166000',
+  +         'note': 'Equal only if the zero-fee program executed the same trades; see '
+  +         'identical_fill_sequence.',
+  -         'fill_causes': {
+  -             'ASK:THROUGH': 46,
+  -             'BID:AMBIGUOUS': 3,
+  -             'BID:AT_PRICE': 1,
+  -             'BID:THROUGH': 43,
+  -         },
+  -         'fills': 93,
+  -         'fills_by_side': {
+  -             'ASK': 46,
+  -             'BID': 47,
+  -         },
+  -         'fills_on_crossed_arrival_orders': 9,
+  -         'max_base_exposure_at_mid': '997.79546330',
+  -         'max_drawdown': '7.2000190564',
+  -         'mean_reserved_quote': '256.4678',
+  -         'min_equity': '992.7999809436',
+  -         'notional_by_side': {
+  -             'ASK': '3263.0351619',
+  -             'BID': '3561.0640445',
+  -         },
+  -         'order_outcomes': {
+  -             'CANCELLED_PARTIAL': 1,
+  -             'CANCELLED_UNFILLED': 140,
+  -             'FILLED': 71,
+  -         },
+  -         'planned_actions': {
+  -             'CANCEL': 16,
+  -             'KEEP': 1032,
+  -             'PLACE': 223,
+  -             'REPLACE': 713,
+  -         },
+  -         'quantity_by_side': {
+  -             'ASK': '1.28387',
+  -             'BID': '1.40102',
+  -         },
+  -         'quote_final': '695.1470181936',
+  -         'realized_pnl': '-6.84616372759075542622840423606',
+  -         'recycle_cycles': 10,
+  -         'risk_actions': {
+  -             'ALLOW': 333,
+  -             'DEGRADE': 5,
+  -             'HARD_STOP': 10,
+  -         },
+  -         'turnover_over_initial_capital': '6.82',
+  -         'turnover_quote': '6824.0992064',
+  -         'unknown_queue_opportunities': 9,
+  -         'unrealized_at_mid': '-0.3315968288092445737715951806',
+        },
+  +     'final_mark_mid': '2540.975',
+    }
+======================== 1 failed, 12 passed in 0.22s =========================

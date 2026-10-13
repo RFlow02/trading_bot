@@ -1,0 +1,35 @@
+{
+ "full_suite": {
+  "tests": 3437,
+  "failures": 2,
+  "errors": 6,
+  "skipped": 0,
+  "green": false,
+  "log_sha256": "dc4518f12d7eed590dfeb50d5b5a3aef09cb9cb56ea8eeb4e37790f6d78496ff"
+ },
+ "failing_names": [
+  "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+  "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+  "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+  "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+  "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+  "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+  "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+  "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+ ],
+ "final_exception_lines": {
+  "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": "ValueError: environment differs from frozen pin",
+  "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": "Actual message: 'environment differs from frozen pin'",
+  "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": "Actual message: 'environment differs from frozen pin'"
+ },
+ "identical_to_er05c": true,
+ "identical_names_to_er04": true,
+ "identical_final_lines_to_er04": true,
+ "new_regressions": 0,
+ "parser_note": "Last non-separator traceback line per failing block (CRLF->LF), compared with ER05-C and ER04 suite logs."
+}
