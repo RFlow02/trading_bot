@@ -1,0 +1,70 @@
+{
+  "H1_ENA_BNB_classification": "REPLICATED_WITHIN_TESTED_MODELS",
+  "H1_per_symbol": {
+    "ENA": "REPLICATED_WITHIN_TESTED_MODELS",
+    "BNB": "REPLICATED_WITHIN_TESTED_MODELS",
+    "INJ": "NOT_IDENTIFIABLE"
+  },
+  "joint_primary_H1_familywise_supported": true,
+  "INJ_secondary_direction": "NEGATIVE",
+  "gates": {
+    "inventory": "PASS",
+    "data": "PASS",
+    "freeze": "PASS",
+    "replay": "PASS",
+    "economic_analysis": "COMPLETED_WITH_AVAILABILITY_FLAGS",
+    "adversarial": "COMPLETED"
+  },
+  "original_rows_exact": 214776,
+  "candidate_rows_validated": 214512,
+  "missing_5s": {
+    "ENA": {
+      "BASELINE": 0,
+      "CONTINUITY_V1": 0,
+      "SNAPSHOT_CONSISTENT": 0,
+      "SNAPSHOT_NATIVE_PRIORITY": 0
+    },
+    "BNB": {
+      "BASELINE": 0,
+      "CONTINUITY_V1": 0,
+      "SNAPSHOT_CONSISTENT": 0,
+      "SNAPSHOT_NATIVE_PRIORITY": 0
+    },
+    "INJ": {
+      "BASELINE": 0,
+      "CONTINUITY_V1": 0,
+      "SNAPSHOT_CONSISTENT": 0,
+      "SNAPSHOT_NATIVE_PRIORITY": 0
+    }
+  },
+  "secondary_float_partial_disagreements": {
+    "ENA": {
+      "BASELINE": 177,
+      "CONTINUITY_V1": 177,
+      "SNAPSHOT_CONSISTENT": 177,
+      "SNAPSHOT_NATIVE_PRIORITY": 177
+    },
+    "BNB": {
+      "BASELINE": 318,
+      "CONTINUITY_V1": 415,
+      "SNAPSHOT_CONSISTENT": 373,
+      "SNAPSHOT_NATIVE_PRIORITY": 373
+    },
+    "INJ": {
+      "BASELINE": 188,
+      "CONTINUITY_V1": 196,
+      "SNAPSHOT_CONSISTENT": 164,
+      "SNAPSHOT_NATIVE_PRIORITY": 193
+    }
+  },
+  "data_source": "real public capture; fills counterfactual native replay",
+  "PnL": false,
+  "live_profitability_claim": false,
+  "source_preservation": {
+    "checked": 22111,
+    "changed": [],
+    "previous_package_unchanged": true,
+    "previous_package_manifest_entries": 51,
+    "scope": "all pre-existing repository/evidence/consent/Audit03/Audit04 files and Python pins; Git metadata separately recorded"
+  }
+}

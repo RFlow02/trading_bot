@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "eligible_symbols": [
+    "ENA/USDT",
+    "BNB/USDT",
+    "INJ/USDT"
+  ],
+  "reference_mode": false,
+  "checks": {
+    "summary_complete": true,
+    "duration": true,
+    "recorder": true,
+    "untruncated": true,
+    "configuration": true,
+    "fail_stop": true,
+    "recovery": true,
+    "final_active": true,
+    "capture_source_hashes": true,
+    "installed_source_pins": true,
+    "one_matching_session": true,
+    "raw_counts": true,
+    "boundaries": true,
+    "authoritative_source_contract": true,
+    "timing_order": true,
+    "source_quality/ENA/USDT": true,
+    "source_quality/BNB/USDT": true,
+    "source_quality/INJ/USDT": true,
+    "session_Q0": true,
+    "grid/ENA/USDT": true,
+    "grid/BNB/USDT": true,
+    "grid/INJ/USDT": true,
+    "different_session": true,
+    "no_overlap/exchange_timestamp_ms": true,
+    "no_overlap/local_received_wall_clock_ms": true
+  },
+  "failed_checks": [],
+  "session_id": "e0692d72adc943b98bd72d297fc2c2fe",
+  "raw_sha256": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+  "counts": {
+    "SESSION_START": 1,
+    "STREAM_EVENT": 12,
+    "MARKET_TICKER": 54221,
+    "MARKET_TRADE": 11026,
+    "MARKET_BOOK": 34149,
+    "SESSION_END": 1
+  },
+  "time_ranges": {
+    "exchange_timestamp_ms": [
+      1791876007214,
+      1791877816280
+    ],
+    "local_received_monotonic_ns": [
+      239339050317000,
+      241148099882600
+    ],
+    "local_received_wall_clock_ms": [
+      1791876007476,
+      1791877816525
+    ]
+  },
+  "Q0": {
+    "selection": {
+      "purpose": "SELECTION",
+      "anchor": {
+        "wall_ns": 1791875974372966700,
+        "monotonic_before_ns": 239305947256200,
+        "monotonic_after_ns": 239305947256400
+      },
+      "selected_index": 10,
+      "selected_sample": {
+        "request_started_wall_clock_ms": 1791875971431,
+        "request_started_monotonic_ns": 239303005655600,
+        "server_timestamp_ms": 1791875971520,
+        "response_received_wall_clock_ms": 1791875971703,
+        "response_received_monotonic_ns": 239303277547200
+      },
+      "interval_ms": [
+        1791875974138,
+        1791875974513
+      ],
+      "attempts": 20,
+      "valid": 20,
+      "rejected": 0,
+      "operational_bound_proven": false
+    },
+    "closure": {
+      "status": "CONSISTENT_OBSERVATION",
+      "before": {
+        "wall_ns": 1791877820298855100,
+        "monotonic_before_ns": 241151873144000,
+        "monotonic_after_ns": 241151873144800
+      },
+      "after": {
+        "wall_ns": 1791877820578443400,
+        "monotonic_before_ns": 241152152732600,
+        "monotonic_after_ns": 241152152733100
+      },
+      "server_time": 1791877820343,
+      "previous_interval_ms": [
+        1791877819879,
+        1791877820903
+      ],
+      "retroactive_validation": false
+    },
+    "records_checked": 99396,
+    "falsifications": 0,
+    "width_first_ms": 382,
+    "width_last_ms": 744,
+    "status": "VALID"
+  },
+  "source_quality": {
+    "ENA/USDT": {
+      "snapshots": 10367,
+      "invalid_snapshots": 0,
+      "nonce_nonincreasing": 0,
+      "lineage_changes": 0,
+      "lifecycle_faults": 0,
+      "heartbeat_gaps_gt1000": 0,
+      "ticker_gap_max_ms": 300,
+      "market_record_counts": {
+        "MARKET_TICKER": 18083,
+        "MARKET_TRADE": 2778,
+        "MARKET_BOOK": 10367
+      }
+    },
+    "BNB/USDT": {
+      "snapshots": 13599,
+      "invalid_snapshots": 0,
+      "nonce_nonincreasing": 0,
+      "lineage_changes": 0,
+      "lifecycle_faults": 0,
+      "heartbeat_gaps_gt1000": 0,
+      "ticker_gap_max_ms": 300,
+      "market_record_counts": {
+        "MARKET_TICKER": 18064,
+        "MARKET_TRADE": 4649,
+        "MARKET_BOOK": 13599
+      }
+    },
+    "INJ/USDT": {
+      "snapshots": 10183,
+      "invalid_snapshots": 0,
+      "nonce_nonincreasing": 0,
+      "lineage_changes": 0,
+      "lifecycle_faults": 0,
+      "heartbeat_gaps_gt1000": 0,
+      "ticker_gap_max_ms": 300,
+      "market_record_counts": {
+        "MARKET_TICKER": 18074,
+        "MARKET_BOOK": 10183,
+        "MARKET_TRADE": 3599
+      }
+    }
+  },
+  "grid": {
+    "ENA/USDT": {
+      "prices": 1149582,
+      "off_grid": 0,
+      "last_decimal_used": 996996,
+      "trade_quantities": 2778,
+      "quantity_off_step": 0,
+      "tick": "0.00001",
+      "amount_step": "0.01"
+    },
+    "BNB/USDT": {
+      "prices": 3739760,
+      "off_grid": 0,
+      "last_decimal_used": 3196869,
+      "trade_quantities": 4649,
+      "quantity_off_step": 0,
+      "tick": "0.01",
+      "amount_step": "0.0001"
+    },
+    "INJ/USDT": {
+      "prices": 1062283,
+      "off_grid": 0,
+      "last_decimal_used": 930283,
+      "trade_quantities": 3599,
+      "quantity_off_step": 0,
+      "tick": "0.001",
+      "amount_step": "0.01"
+    }
+  },
+  "bad_timing": {},
+  "market_outcomes_computed": false,
+  "limitations": "L2 validated lineage is attested; raw wire delta chain and real FIFO are not directly observed"
+}

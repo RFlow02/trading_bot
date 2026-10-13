@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "recorded_at_utc": "2026-10-13T07:15:01.065652+00:00",
+  "planned_capture_invocation_utc": "2026-10-13T07:20:00+00:00",
+  "planned_capture_invocation_Rome": "2026-10-13 09:20 CEST",
+  "authorization": "si autorizzo, dopo la cattura e tutto quanto committa i docs che hai creato",
+  "authority": "direct user message in this chat after ER03 preflight; permits one public capture and final docs commit",
+  "selection_reason": "earliest fixed morning window allowing preflight; distinct from original 20:10-20:41 Rome; chosen before data/outcomes",
+  "symbols": [
+    "ENA/USDT",
+    "BNB/USDT",
+    "INJ/USDT"
+  ],
+  "duration_seconds": 1800,
+  "book_policy": "FAIL_STOP",
+  "transport_policy": "FAIL_STOP",
+  "band_bps": 100,
+  "max_levels_per_side": 5000,
+  "bootstrap_depth": 2000,
+  "retry_capture": false,
+  "replace_failed_session": false,
+  "orders": false,
+  "paper_operational": false,
+  "clock_pre_samples": 20,
+  "clock_closure_samples": 1,
+  "clock_assumptions": "unchanged clock02e.py; Q0 upper session-specific; no LP1 fallback",
+  "capture_output": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_research_03_run_20261013_072000Z\\capture\\capture.raw.jsonl",
+  "runtime": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "python_version": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "source_pins": {
+    "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+    "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+    "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c"
+  },
+  "prior_protocol_sha256": "0f5fc84e5ee28d1d0b161b9845943bcd43aa3d3b1ab4ec24796dd26a7b8435f9",
+  "source_sha256": {
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_04\\PROTOCOL.md": "bfef31256da5dd4f105470955260297447b023087423fe54ce319b6e89340f58",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_04\\snapshot_adapter.py": "c1dabb6358edc2468c3254b032ecaf62e416a7b8f0996e60e11cdd85c0f50b0d",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_04\\audit04_support.py": "f75bde68169b24abb1cd446e9469538db771bc6aaa03995e280743934eeed67f",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_04\\experiment.py": "076460fe19cd345c933180a8ff8f95cfe833cfed1c33462d93513a5908bcaf5a",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_04\\native_trace.py": "0489b5877030c1bbc1e72a70a021a3685d4738cdb1ce79dae7d6af197fceb092",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_04\\test_snapshot_adapter.py": "a8dd1a034af8a030c91f623cd36f01b73f32c3e8e84c1d35dc4a737877043930",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_code_audit_03\\harness.py": "94eeb4d65b2f754c577eb0246a0b59e226671c5b9ceb63d455ab7853569cd76d",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\code_audit_02\\unk02.py": "c4abdccec885b14979f6cf279061127cfadf686a1841db2f622df64b8dccf2a5",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\micro02e.py": "90dd00db640d622c1aec44ae55b543e3e4c82d6e13a630a8e05b9b8edfa731f9",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\clock02e.py": "5acd8942677885997a1319c9ac37ae71668bf163c73576e23129449449a2821b",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\gridcheck02e.py": "8eaf340af4a5c95d4d5ba519973c831c8759f0ab9fc4a1cbd8a4529b70c16d9d",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02d\\micro02d.py": "2b142d09070ff951826cb376989ee91aae95b006228c4de5fdfe433dce090b4f",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02c\\acquisition.json": "aa0d1a6572b21b82a9cb33864b233264f4f1a489b1ddd1a1ca31067fb91213ce",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\capture\\capture.raw.jsonl": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\capture\\clock_pre.ndjson": "4cfaf1d7c55faa3c9bb2ba7f8b367ebe6b0d7b669e355b27ed0c1c24d642b636",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\capture\\clock_post.json": "34b3af4dc14c924d22bf88c5e2453bb8bdaa6184d79b1a68e5ea3f95174d7758"
+  },
+  "required_public_requests": [
+    "universe load_markets/API symbols",
+    "history 30 days for the 3 symbols",
+    "20 pre clock time samples",
+    "3 authoritative bootstrap requests plus public ticker/trades/depth streams for 1800 seconds",
+    "one post clock sample"
+  ],
+  "methodology_unchanged": true,
+  "commit_scope": "new ER03 documentation only; no unrelated edits; no push"
+}
