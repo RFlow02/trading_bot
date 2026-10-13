@@ -1,0 +1,301 @@
+{
+ "blocker_reasons": [],
+ "dry_run": true,
+ "protocol_version": "ER04-1.0",
+ "sessions": {
+  "ER02E": {
+   "raw_sha256": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+   "session_id": "0d8d9047968b43e4801d47be42712741",
+   "symbols": {
+    "BNB/USDT": {
+     "availability": {
+      "decisions": 8974,
+      "feature_status": {
+       "OK": 8950,
+       "STALE_FEATURE": 24
+      },
+      "target_status": {
+       "100ms": {
+        "NEW_BEST_CHANGED": 1213,
+        "NEW_UNCHANGED_BEST": 3541,
+        "NO_NEW_UPDATE": 4173,
+        "TARGET_STALE": 23
+       },
+       "1s": {
+        "NEW_BEST_CHANGED": 3456,
+        "NEW_UNCHANGED_BEST": 5470,
+        "TARGET_STALE": 24
+       },
+       "1s_age2000": {
+        "NEW_BEST_CHANGED": 3456,
+        "NEW_UNCHANGED_BEST": 5470,
+        "NO_NEW_UPDATE": 24
+       },
+       "5s": {
+        "NEW_BEST_CHANGED": 6100,
+        "NEW_UNCHANGED_BEST": 2826,
+        "TARGET_STALE": 24
+       }
+      }
+     },
+     "causality_audit": {
+      "checked_rows": 8950,
+      "checked_targets": 35729,
+      "falsification_mismatches": 0,
+      "falsification_samples": 90,
+      "feature_after_D": 0,
+      "feature_age_violation": 0,
+      "identity_nonzero": 0,
+      "micro_outside": 0,
+      "pass": true,
+      "target_after_T": 0,
+      "target_age_violation": 0,
+      "target_before_feature": 0,
+      "target_not_latest_asof": 0
+     }
+    },
+    "ENA/USDT": {
+     "availability": {
+      "decisions": 8950,
+      "feature_status": {
+       "OK": 7500,
+       "STALE_FEATURE": 1450
+      },
+      "target_status": {
+       "100ms": {
+        "NEW_BEST_CHANGED": 936,
+        "NEW_UNCHANGED_BEST": 2151,
+        "NO_NEW_UPDATE": 4284,
+        "TARGET_STALE": 129
+       },
+       "1s": {
+        "NEW_BEST_CHANGED": 3335,
+        "NEW_UNCHANGED_BEST": 3292,
+        "TARGET_STALE": 873
+       },
+       "1s_age2000": {
+        "NEW_BEST_CHANGED": 3335,
+        "NEW_UNCHANGED_BEST": 3292,
+        "NO_NEW_UPDATE": 873
+       },
+       "5s": {
+        "NEW_BEST_CHANGED": 5563,
+        "NEW_UNCHANGED_BEST": 801,
+        "TARGET_STALE": 1136
+       }
+      }
+     },
+     "causality_audit": {
+      "checked_rows": 7500,
+      "checked_targets": 27862,
+      "falsification_mismatches": 0,
+      "falsification_samples": 90,
+      "feature_after_D": 0,
+      "feature_age_violation": 0,
+      "identity_nonzero": 0,
+      "micro_outside": 0,
+      "pass": true,
+      "target_after_T": 0,
+      "target_age_violation": 0,
+      "target_before_feature": 0,
+      "target_not_latest_asof": 0
+     }
+    },
+    "INJ/USDT": {
+     "availability": {
+      "decisions": 8962,
+      "feature_status": {
+       "OK": 8379,
+       "STALE_FEATURE": 583
+      },
+      "target_status": {
+       "100ms": {
+        "NEW_BEST_CHANGED": 1008,
+        "NEW_UNCHANGED_BEST": 2935,
+        "NO_NEW_UPDATE": 4351,
+        "TARGET_STALE": 85
+       },
+       "1s": {
+        "NEW_BEST_CHANGED": 3430,
+        "NEW_UNCHANGED_BEST": 4522,
+        "TARGET_STALE": 427
+       },
+       "1s_age2000": {
+        "NEW_BEST_CHANGED": 3430,
+        "NEW_UNCHANGED_BEST": 4522,
+        "NO_NEW_UPDATE": 427
+       },
+       "5s": {
+        "NEW_BEST_CHANGED": 5760,
+        "NEW_UNCHANGED_BEST": 2094,
+        "TARGET_STALE": 525
+       }
+      }
+     },
+     "causality_audit": {
+      "checked_rows": 8379,
+      "checked_targets": 32479,
+      "falsification_mismatches": 0,
+      "falsification_samples": 90,
+      "feature_after_D": 0,
+      "feature_age_violation": 0,
+      "identity_nonzero": 0,
+      "micro_outside": 0,
+      "pass": true,
+      "target_after_T": 0,
+      "target_age_violation": 0,
+      "target_before_feature": 0,
+      "target_not_latest_asof": 0
+     }
+    }
+   }
+  },
+  "ER03": {
+   "raw_sha256": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+   "session_id": "e0692d72adc943b98bd72d297fc2c2fe",
+   "symbols": {
+    "BNB/USDT": {
+     "availability": {
+      "decisions": 8950,
+      "feature_status": {
+       "OK": 8946,
+       "STALE_FEATURE": 4
+      },
+      "target_status": {
+       "100ms": {
+        "NEW_BEST_CHANGED": 2585,
+        "NEW_UNCHANGED_BEST": 4145,
+        "NO_NEW_UPDATE": 2212,
+        "TARGET_STALE": 4
+       },
+       "1s": {
+        "NEW_BEST_CHANGED": 5355,
+        "NEW_UNCHANGED_BEST": 3587,
+        "TARGET_STALE": 4
+       },
+       "1s_age2000": {
+        "NEW_BEST_CHANGED": 5355,
+        "NEW_UNCHANGED_BEST": 3587,
+        "NO_NEW_UPDATE": 4
+       },
+       "5s": {
+        "NEW_BEST_CHANGED": 7267,
+        "NEW_UNCHANGED_BEST": 1675,
+        "TARGET_STALE": 4
+       }
+      }
+     },
+     "causality_audit": {
+      "checked_rows": 8946,
+      "checked_targets": 35772,
+      "falsification_mismatches": 0,
+      "falsification_samples": 90,
+      "feature_after_D": 0,
+      "feature_age_violation": 0,
+      "identity_nonzero": 0,
+      "micro_outside": 0,
+      "pass": true,
+      "target_after_T": 0,
+      "target_age_violation": 0,
+      "target_before_feature": 0,
+      "target_not_latest_asof": 0
+     }
+    },
+    "ENA/USDT": {
+     "availability": {
+      "decisions": 8952,
+      "feature_status": {
+       "OK": 8588,
+       "STALE_FEATURE": 364
+      },
+      "target_status": {
+       "100ms": {
+        "NEW_BEST_CHANGED": 2059,
+        "NEW_UNCHANGED_BEST": 2779,
+        "NO_NEW_UPDATE": 3681,
+        "TARGET_STALE": 69
+       },
+       "1s": {
+        "NEW_BEST_CHANGED": 5975,
+        "NEW_UNCHANGED_BEST": 2319,
+        "TARGET_STALE": 294
+       },
+       "1s_age2000": {
+        "NEW_BEST_CHANGED": 5975,
+        "NEW_UNCHANGED_BEST": 2319,
+        "NO_NEW_UPDATE": 294
+       },
+       "5s": {
+        "NEW_BEST_CHANGED": 7909,
+        "NEW_UNCHANGED_BEST": 347,
+        "TARGET_STALE": 332
+       }
+      }
+     },
+     "causality_audit": {
+      "checked_rows": 8588,
+      "checked_targets": 33657,
+      "falsification_mismatches": 0,
+      "falsification_samples": 90,
+      "feature_after_D": 0,
+      "feature_age_violation": 0,
+      "identity_nonzero": 0,
+      "micro_outside": 0,
+      "pass": true,
+      "target_after_T": 0,
+      "target_age_violation": 0,
+      "target_before_feature": 0,
+      "target_not_latest_asof": 0
+     }
+    },
+    "INJ/USDT": {
+     "availability": {
+      "decisions": 8951,
+      "feature_status": {
+       "OK": 8806,
+       "STALE_FEATURE": 145
+      },
+      "target_status": {
+       "100ms": {
+        "NEW_BEST_CHANGED": 1559,
+        "NEW_UNCHANGED_BEST": 3429,
+        "NO_NEW_UPDATE": 3786,
+        "TARGET_STALE": 32
+       },
+       "1s": {
+        "NEW_BEST_CHANGED": 4851,
+        "NEW_UNCHANGED_BEST": 3815,
+        "TARGET_STALE": 140
+       },
+       "1s_age2000": {
+        "NEW_BEST_CHANGED": 4851,
+        "NEW_UNCHANGED_BEST": 3815,
+        "NO_NEW_UPDATE": 140
+       },
+       "5s": {
+        "NEW_BEST_CHANGED": 7357,
+        "NEW_UNCHANGED_BEST": 1304,
+        "TARGET_STALE": 145
+       }
+      }
+     },
+     "causality_audit": {
+      "checked_rows": 8806,
+      "checked_targets": 34907,
+      "falsification_mismatches": 0,
+      "falsification_samples": 90,
+      "feature_after_D": 0,
+      "feature_age_violation": 0,
+      "identity_nonzero": 0,
+      "micro_outside": 0,
+      "pass": true,
+      "target_after_T": 0,
+      "target_age_violation": 0,
+      "target_before_feature": 0,
+      "target_not_latest_asof": 0
+     }
+    }
+   }
+  }
+ }
+}

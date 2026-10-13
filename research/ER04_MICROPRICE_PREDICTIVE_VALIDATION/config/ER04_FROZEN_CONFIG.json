@@ -1,0 +1,36 @@
+{
+ "protocol_version": "ER04-1.0",
+ "inputs_file": "ER04_INPUTS.json",
+ "parameters": {
+  "source": "MARKET_BOOK only (validated L2, ccxt_mexc_toversion_deep_v1); ticker and trades not used",
+  "clock": "local_received_monotonic_ns of the capturing process for features, targets, grid and blocks",
+  "grid_ms": 200,
+  "warmup_ms": 5000,
+  "horizons": [
+   {"label": "100ms", "ms": 100, "role": "EXPLORATORY"},
+   {"label": "1s", "ms": 1000, "role": "PRIMARY"},
+   {"label": "5s", "ms": 5000, "role": "SECONDARY"}
+  ],
+  "primary_horizon": "1s",
+  "max_feature_age_ms": 1000,
+  "max_target_age_ms": 1000,
+  "sensitivity_target_age_ms": 2000,
+  "sensitivity_target_label": "1s_age2000",
+  "vol_window_ms": 5000,
+  "block_ms": 60000,
+  "sensitivity_block_ms": [120000, 300000],
+  "bootstrap_draws": 2000,
+  "bootstrap_seed": 9,
+  "between_session_seeds": [9, 10],
+  "alpha": 0.05,
+  "primary_family_size": 3,
+  "materiality_rel_mae": 0.05,
+  "falsification_every": 100,
+  "gates": {
+   "min_rows": 300,
+   "min_blocks": 10,
+   "min_valid_draw_share": 0.95,
+   "min_coverage": 0.5
+  }
+ }
+}

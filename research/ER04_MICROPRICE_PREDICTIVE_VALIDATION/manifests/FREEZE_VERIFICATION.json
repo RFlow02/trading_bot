@@ -1,0 +1,128 @@
+{
+ "all_frozen_package_files_unchanged": true,
+ "all_inputs_unchanged": true,
+ "external_inputs": {
+  "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture.raw.jsonl": {
+   "current": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+   "frozen": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+   "unchanged": true
+  },
+  "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture.summary.json": {
+   "current": "9ffcb3280a7fa2b5f0bf3dd7531d07f31cff8edd4996624879727ade2f27efa8",
+   "frozen": "9ffcb3280a7fa2b5f0bf3dd7531d07f31cff8edd4996624879727ade2f27efa8",
+   "unchanged": true
+  },
+  "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture_files.sha256": {
+   "current": "846ec2a0a6da0a06adeb90c63f0ba1ae8beca6ea4f7c9ba5ee0a53dc69b18496",
+   "frozen": "846ec2a0a6da0a06adeb90c63f0ba1ae8beca6ea4f7c9ba5ee0a53dc69b18496",
+   "unchanged": true
+  },
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture.raw.jsonl": {
+   "current": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+   "frozen": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+   "unchanged": true
+  },
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture.summary.json": {
+   "current": "108d527a3ac2a186b67e4caaa31c094f68f202c731cf0d17f0c7e45faa8cc5fe",
+   "frozen": "108d527a3ac2a186b67e4caaa31c094f68f202c731cf0d17f0c7e45faa8cc5fe",
+   "unchanged": true
+  },
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture_files.sha256": {
+   "current": "d62af6a122bdc7dfcfe4ccd93ea3a633546e0d71f4cbc5971186b84a85f67a37",
+   "frozen": "d62af6a122bdc7dfcfe4ccd93ea3a633546e0d71f4cbc5971186b84a85f67a37",
+   "unchanged": true
+  }
+ },
+ "files_added_after_freeze": [
+  "ADVERSARIAL_REVIEW.md",
+  "CAUSALITY_TESTS.md",
+  "FINAL_DECISION.md",
+  "LIMITATIONS.md",
+  "PREDICTIVE_RESULTS.json",
+  "PREDICTIVE_RESULTS.md",
+  "PREDICTIVE_RESULTS.src.md",
+  "README.md",
+  "STATISTICAL_VALIDATION.md",
+  "STATISTICAL_VALIDATION.src.md",
+  "manifests/PRESERVATION_AFTER.json",
+  "manifests/PROTOCOL_FREEZE.json",
+  "outputs/POSTHOC_VERIFICATION.json",
+  "outputs/TABLES.md",
+  "scripts/assemble_docs.py",
+  "scripts/make_tables.py",
+  "scripts/posthoc_verification.py"
+ ],
+ "package_files": {
+  "DATA_QUALIFICATION.md": {
+   "current": "db77f8aa56c560f9143c6da57437cd2802fec214dccbcfe172309023d1350f60",
+   "frozen": "db77f8aa56c560f9143c6da57437cd2802fec214dccbcfe172309023d1350f60",
+   "unchanged": true
+  },
+  "MICROPRICE_SPECIFICATION.md": {
+   "current": "43f4518647e76662fa522ea29510e9a6e1ef37924a49188b1e0dd06135b998c4",
+   "frozen": "43f4518647e76662fa522ea29510e9a6e1ef37924a49188b1e0dd06135b998c4",
+   "unchanged": true
+  },
+  "PROTOCOL.md": {
+   "current": "f9c6caf467775b431e2446e3b77db0a2e1add030f3f97f798c950a5f02694aae",
+   "frozen": "f9c6caf467775b431e2446e3b77db0a2e1add030f3f97f798c950a5f02694aae",
+   "unchanged": true
+  },
+  "config/ER04_FROZEN_CONFIG.json": {
+   "current": "13431059682255862a15547e7c7f295df52bc7ebed507e19f0a492473e75cf26",
+   "frozen": "13431059682255862a15547e7c7f295df52bc7ebed507e19f0a492473e75cf26",
+   "unchanged": true
+  },
+  "config/ER04_INPUTS.json": {
+   "current": "9098e39adce2fb89a55f7b42bbae9ee0566d739ddcda95d8a7718bac28328b54",
+   "frozen": "9098e39adce2fb89a55f7b42bbae9ee0566d739ddcda95d8a7718bac28328b54",
+   "unchanged": true
+  },
+  "manifests/PRESERVATION_BEFORE.json": {
+   "current": "3ea2b9c08dbbc81dac4368b9d177257a7721402343597184311c3c49d7b4fbc6",
+   "frozen": "3ea2b9c08dbbc81dac4368b9d177257a7721402343597184311c3c49d7b4fbc6",
+   "unchanged": true
+  },
+  "outputs/DRY_RUN_AVAILABILITY.json": {
+   "current": "3bbe57556e75bbc8675a070e5eca84dd8fe3067998fc5fa0bb517fb8aa6d9532",
+   "frozen": "3bbe57556e75bbc8675a070e5eca84dd8fe3067998fc5fa0bb517fb8aa6d9532",
+   "unchanged": true
+  },
+  "outputs/PHASE0_DATA_QUALIFICATION.json": {
+   "current": "c1041d48373ad7370056558f71027c4c9f806a9532595823108214448051ec7e",
+   "frozen": "c1041d48373ad7370056558f71027c4c9f806a9532595823108214448051ec7e",
+   "unchanged": true
+  },
+  "scripts/er04_core.py": {
+   "current": "c697b75856ee84c65422eb15af1b59d1daf5b73d981d842200ca367c7f2d4f00",
+   "frozen": "c697b75856ee84c65422eb15af1b59d1daf5b73d981d842200ca367c7f2d4f00",
+   "unchanged": true
+  },
+  "scripts/freeze.py": {
+   "current": "dce5583221c6c78a7de3104a6009eae360e1502997db7e7953bd3e0a8f8b8ead",
+   "frozen": "dce5583221c6c78a7de3104a6009eae360e1502997db7e7953bd3e0a8f8b8ead",
+   "unchanged": true
+  },
+  "scripts/phase0_data_qualification.py": {
+   "current": "5b36a1c5ce464e822d28c797ca4838146c22b3b4d4f4f0a9dbc7b98cdcf9ef80",
+   "frozen": "5b36a1c5ce464e822d28c797ca4838146c22b3b4d4f4f0a9dbc7b98cdcf9ef80",
+   "unchanged": true
+  },
+  "scripts/preservation.py": {
+   "current": "251ddcc36f5f59081552eb788ff4093e88d313c5babc296bcf54d261f4dff848",
+   "frozen": "251ddcc36f5f59081552eb788ff4093e88d313c5babc296bcf54d261f4dff848",
+   "unchanged": true
+  },
+  "scripts/run_er04.py": {
+   "current": "d0ab98e61881a594fdb7a5142f39c10a71e39fc63bd6029e5f9f7dff85812df0",
+   "frozen": "d0ab98e61881a594fdb7a5142f39c10a71e39fc63bd6029e5f9f7dff85812df0",
+   "unchanged": true
+  },
+  "scripts/test_er04.py": {
+   "current": "cdc8973bc2577e223c9cc00c0144c860fb9ace3769ff30fd4919a1b15b96fe9d",
+   "frozen": "cdc8973bc2577e223c9cc00c0144c860fb9ace3769ff30fd4919a1b15b96fe9d",
+   "unchanged": true
+  }
+ },
+ "protocol_freeze_sha256": "48e43107c529698905cf54a25fb856ef94f73f136290eda638432a1be6c7eefb"
+}

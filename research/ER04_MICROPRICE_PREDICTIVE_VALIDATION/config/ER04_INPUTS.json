@@ -1,0 +1,25 @@
+{
+ "description": "ER04 eligible sessions, fixed before any predictive outcome. Expected hashes are the ORIGINAL capture manifests (capture/capture_files.sha256) of each session.",
+ "symbols": ["ENA/USDT", "BNB/USDT", "INJ/USDT"],
+ "ticks": {"ENA/USDT": "0.00001", "BNB/USDT": "0.01", "INJ/USDT": "0.001"},
+ "sessions": [
+  {
+   "label": "ER02E",
+   "session_id": "0d8d9047968b43e4801d47be42712741",
+   "raw": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture.raw.jsonl",
+   "summary": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture.summary.json",
+   "manifest": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture_files.sha256",
+   "raw_sha256": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+   "summary_sha256": "108d527a3ac2a186b67e4caaa31c094f68f202c731cf0d17f0c7e45faa8cc5fe"
+  },
+  {
+   "label": "ER03",
+   "session_id": "e0692d72adc943b98bd72d297fc2c2fe",
+   "raw": "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture.raw.jsonl",
+   "summary": "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture.summary.json",
+   "manifest": "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture_files.sha256",
+   "raw_sha256": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+   "summary_sha256": "9ffcb3280a7fa2b5f0bf3dd7531d07f31cff8edd4996624879727ade2f27efa8"
+  }
+ ]
+}

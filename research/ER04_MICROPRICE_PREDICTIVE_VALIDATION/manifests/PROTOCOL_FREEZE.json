@@ -1,0 +1,33 @@
+{
+ "executable": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+ "executable_sha256": "4942b86a6597e5aee0128daa00050ed79bc21f6e709a78eb19cbfeb0c2f39ac9",
+ "external_inputs": {
+  "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture.raw.jsonl": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+  "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture.summary.json": "9ffcb3280a7fa2b5f0bf3dd7531d07f31cff8edd4996624879727ade2f27efa8",
+  "C:/Users/flavi/.codex/.chatgpt-projects/g-p-6a9c6fde5e58819199b2a9af42d34eee/outputs/economic_research_03_run_20261013_072000Z/capture/capture_files.sha256": "846ec2a0a6da0a06adeb90c63f0ba1ae8beca6ea4f7c9ba5ee0a53dc69b18496",
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture.raw.jsonl": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture.summary.json": "108d527a3ac2a186b67e4caaa31c094f68f202c731cf0d17f0c7e45faa8cc5fe",
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/econ_research_02e/capture/capture_files.sha256": "d62af6a122bdc7dfcfe4ccd93ea3a633546e0d71f4cbc5971186b84a85f67a37"
+ },
+ "git_head": "7154be5f04cbbb28e0ee28f80e809b8607ac7086",
+ "package_files": {
+  "DATA_QUALIFICATION.md": "db77f8aa56c560f9143c6da57437cd2802fec214dccbcfe172309023d1350f60",
+  "MICROPRICE_SPECIFICATION.md": "43f4518647e76662fa522ea29510e9a6e1ef37924a49188b1e0dd06135b998c4",
+  "PROTOCOL.md": "f9c6caf467775b431e2446e3b77db0a2e1add030f3f97f798c950a5f02694aae",
+  "config/ER04_FROZEN_CONFIG.json": "13431059682255862a15547e7c7f295df52bc7ebed507e19f0a492473e75cf26",
+  "config/ER04_INPUTS.json": "9098e39adce2fb89a55f7b42bbae9ee0566d739ddcda95d8a7718bac28328b54",
+  "manifests/PRESERVATION_BEFORE.json": "3ea2b9c08dbbc81dac4368b9d177257a7721402343597184311c3c49d7b4fbc6",
+  "outputs/DRY_RUN_AVAILABILITY.json": "3bbe57556e75bbc8675a070e5eca84dd8fe3067998fc5fa0bb517fb8aa6d9532",
+  "outputs/PHASE0_DATA_QUALIFICATION.json": "c1041d48373ad7370056558f71027c4c9f806a9532595823108214448051ec7e",
+  "scripts/er04_core.py": "c697b75856ee84c65422eb15af1b59d1daf5b73d981d842200ca367c7f2d4f00",
+  "scripts/freeze.py": "dce5583221c6c78a7de3104a6009eae360e1502997db7e7953bd3e0a8f8b8ead",
+  "scripts/phase0_data_qualification.py": "5b36a1c5ce464e822d28c797ca4838146c22b3b4d4f4f0a9dbc7b98cdcf9ef80",
+  "scripts/preservation.py": "251ddcc36f5f59081552eb788ff4093e88d313c5babc296bcf54d261f4dff848",
+  "scripts/run_er04.py": "d0ab98e61881a594fdb7a5142f39c10a71e39fc63bd6029e5f9f7dff85812df0",
+  "scripts/test_er04.py": "cdc8973bc2577e223c9cc00c0144c860fb9ace3769ff30fd4919a1b15b96fe9d"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+ "stage": "PROTOCOL_FREEZE_BEFORE_OUTCOMES",
+ "utc": "2026-10-13T11:19:03.392462+00:00"
+}
