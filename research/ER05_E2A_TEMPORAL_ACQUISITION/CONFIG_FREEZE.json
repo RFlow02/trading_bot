@@ -1,0 +1,16 @@
+{
+ "acquisition_started": false,
+ "benchmark": "ETH/USDT",
+ "canonical_config_sha256": "dd3caf60271cc58565f5bb28f46e9531add9b7281a33022a2d420f6d19fe54c7",
+ "config_file_sha256": "b013b2c24d0ae2da21adf98093217a26447288d2cd52700be8533357150ca990",
+ "duration_seconds": 7200,
+ "frozen_utc": "2026-10-13T20:19:39.589432+00:00",
+ "initial_head": "3c11ce0bff1afd3152338832d81cbee5afcdd6a0",
+ "scope": "Initial declared experiment; changes to JSON identify another experiment. No market outcome used.",
+ "symbols": [
+  "APR/USDT",
+  "PAID/USDT",
+  "SMART/USDT",
+  "ETH/USDT"
+ ]
+}

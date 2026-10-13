@@ -1,0 +1,37 @@
+{
+ "cli": [
+  {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E2A_TEMPORAL_ACQUISITION.capture",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stdout": "usage: python.exe -m research.ER05_E2A_TEMPORAL_ACQUISITION.capture\n       [-h] (--check | --verify | --live) [--config CONFIG] [--output OUTPUT]\n\nThin evidence wrapper around the qualified multi-symbol validated collector.\nNo second socket, book reducer, causal driver, strategy, ledger or paper\nruntime. Only an explicit --live CLI invocation can construct the public\nadapter.\n\noptions:\n  -h, --help       show this help message and exit\n  --check          offline config validation only\n  --verify         offline bundle hash verification only\n  --live           manual public temporal acquisition; never trading\n  --config CONFIG\n  --output OUTPUT\n"
+  },
+  {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E2A_TEMPORAL_ACQUISITION.capture",
+    "--check",
+    "--config",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E2A_TEMPORAL_ACQUISITION\\acquisition_config.json"
+   ],
+   "exit_code": 0,
+   "stdout": "{\"config\":{\"benchmark\":\"ETH/USDT\",\"duration_seconds\":7200,\"format\":\"ER05_E2A_PUBLIC_TEMPORAL_V1\",\"health_interval_ms\":1000,\"max_raw_bytes\":8589934592,\"poll_ms\":50,\"record_band_bps\":100,\"record_max_levels_per_side\":5000,\"request_timeout_ms\":20000,\"stale_after_ms\":5000,\"startup_timeout_seconds\":90,\"symbols\":[\"APR/USDT\",\"PAID/USDT\",\"SMART/USDT\",\"ETH/USDT\"]},\"config_sha256\":\"dd3caf60271cc58565f5bb28f46e9531add9b7281a33022a2d420f6d19fe54c7\",\"status\":\"CONFIG_VALID_OFFLINE\",\"subscriptions\":12}\n"
+  }
+ ],
+ "compiled": [
+  "capture.py",
+  "test_capture.py",
+  "__init__.py"
+ ],
+ "live_calls": 0,
+ "protected_owner_imports": []
+}

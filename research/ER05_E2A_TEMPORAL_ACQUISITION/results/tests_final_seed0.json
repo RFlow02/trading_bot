@@ -1,0 +1,18 @@
+{
+ "command": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "-B",
+  "-s",
+  "-m",
+  "pytest",
+  "-p",
+  "no:cacheprovider",
+  "-q",
+  "research/ER05_E2A_TEMPORAL_ACQUISITION/test_capture.py"
+ ],
+ "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+ "hash_seed": "0",
+ "exit_code": 0,
+ "elapsed_seconds": 14.463,
+ "live_calls": 0
+}

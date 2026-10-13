@@ -1,0 +1,11 @@
+{
+ "all_four_repositories_preserved": true,
+ "changes": [],
+ "existing_production_and_config_preserved": true,
+ "existing_tests_preserved": true,
+ "manifest_scope": "All pre-existing files except .git/.venv/__pycache__; initial file hashes retained in local work area.",
+ "missing": [],
+ "post_commit_hook_sha256": "633278b81bf0b3f6b088bca53333cd82656d58f85ed6a00d8b5b1004af40d5b7",
+ "post_commit_hook_unchanged": true,
+ "pre_existing_files_checked": 26520
+}

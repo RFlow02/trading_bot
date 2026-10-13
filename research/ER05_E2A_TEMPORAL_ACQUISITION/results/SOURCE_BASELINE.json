@@ -1,0 +1,13 @@
+{
+ "economic_replay": false,
+ "head": "3c11ce0bff1afd3152338832d81cbee5afcdd6a0",
+ "live_acquisition": false,
+ "only_new_package": "research/ER05_E2A_TEMPORAL_ACQUISITION",
+ "trading": false,
+ "user_changes_preserved": [
+  "pair_selection/selector_files/market_universe_updated.py",
+  "run_tests.py",
+  "Claude outputs/",
+  "ER05_E1_live_01/"
+ ]
+}

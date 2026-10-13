@@ -1,0 +1,14 @@
+{
+  "format": "ER05_E2A_PUBLIC_TEMPORAL_V1",
+  "symbols": ["APR/USDT", "PAID/USDT", "SMART/USDT", "ETH/USDT"],
+  "benchmark": "ETH/USDT",
+  "duration_seconds": 7200,
+  "startup_timeout_seconds": 90,
+  "request_timeout_ms": 20000,
+  "record_band_bps": 100,
+  "record_max_levels_per_side": 5000,
+  "poll_ms": 50,
+  "health_interval_ms": 1000,
+  "stale_after_ms": 5000,
+  "max_raw_bytes": 8589934592
+}
