@@ -1,0 +1,107 @@
+{
+ "commands": {
+  "CANCEL_ASK": 100,
+  "CANCEL_BID": 105,
+  "PLACE_ASK": 104,
+  "PLACE_BID": 108
+ },
+ "crossed_arrivals": 6,
+ "cycles": 348,
+ "equity_at_mid": {
+  "final": "992.8222394436",
+  "initial": "1000",
+  "max": "1000.000",
+  "max_drawdown": "7.2000190564",
+  "min": "992.7999809436"
+ },
+ "executed_cycles": 348,
+ "fills": {
+  "by_cause": {
+   "ASK:THROUGH": 46,
+   "BID:AMBIGUOUS": 3,
+   "BID:AT_PRICE": 1,
+   "BID:THROUGH": 43
+  },
+  "by_side": {
+   "ASK": {
+    "fills": 46,
+    "notional": "3263.0351619",
+    "quantity": "1.28387",
+    "vwap": "2541.5620"
+   },
+   "BID": {
+    "fills": 47,
+    "notional": "3561.0640445",
+    "quantity": "1.40102",
+    "vwap": "2541.7653"
+   }
+  },
+  "on_crossed_arrival_orders": 9,
+  "total": 93
+ },
+ "final_accounting": {
+  "average_cost": "2543.805532042759236651912891",
+  "base_quantity": "0.11715",
+  "fees_paid_quote": "6.8240992064",
+  "quote_quantity": "695.1470181936",
+  "realized_pnl": "-6.84616372759075542622840423606",
+  "symbol": "ETH/USDT"
+ },
+ "final_mark_mid": "2540.975",
+ "final_unrealized_at_mid": "-0.3315968288092445737715951806",
+ "max_base_exposure_at_mid": "997.79546330",
+ "mean_reserved_quote": "256.4678",
+ "mean_stock_cost": "310.1287",
+ "oracle": {
+  "base": "0.11715",
+  "base_matches": true,
+  "fees_match": true,
+  "quote_matches": true,
+  "realized_abs_diff": 5.335496021453905e-25
+ },
+ "orders": {
+  "arrival_to_terminal_ms": {
+   "max": 40054,
+   "n": 212,
+   "p50": 3051
+  },
+  "outcomes": {
+   "CANCELLED_PARTIAL": 1,
+   "CANCELLED_UNFILLED": 140,
+   "FILLED": 71
+  },
+  "placed": 212
+ },
+ "paper_own_events": {
+  "CANCEL_ARRIVAL": 205,
+  "CANCEL_EFFECTIVE": 205,
+  "ORDER_ACK": 212,
+  "PLACE_ARRIVAL": 212
+ },
+ "planned_actions": {
+  "CANCEL": 16,
+  "KEEP": 1032,
+  "PLACE": 223,
+  "REPLACE": 713
+ },
+ "recycle_cycles_buy_sell_buy": 10,
+ "responses": {
+  "CANCEL_CONFIRMED": 141,
+  "CANCEL_REJECTED:order_already_filled": 64,
+  "FILL_RECEIVED": 93,
+  "ORDER_ACCEPTED": 212
+ },
+ "risk_actions": {
+  "ALLOW": 333,
+  "DEGRADE": 5,
+  "HARD_STOP": 10
+ },
+ "risk_reason_sets": {
+  "-": 333,
+  "HARD_STOP_LATCHED,MANUAL_KILL_SWITCH,PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 4,
+  "HARD_STOP_LATCHED,MANUAL_KILL_SWITCH,RECONCILIATION_UNAVAILABLE,PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 6,
+  "MAX_INVENTORY_EXCEEDED": 5
+ },
+ "stop": null,
+ "unknown_queue_opportunities": 9
+}

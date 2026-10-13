@@ -1,0 +1,15 @@
+{
+ "protocol": "PROTOCOL.md",
+ "sha256": "138760a4cfbd7dd75f324ae948c8fbbd919bb8e5087805d5782d359157c98083",
+ "frozen_utc": "2026-10-13T15:36:49.114826+00:00",
+ "head": "9cecfc58389381e6e4f07c41884a546bc8d94528",
+ "note": "Frozen before the replay harness was executed; no outcome observed.",
+ "addenda": [
+  {
+   "file": "PROTOCOL_ADDENDUM_1.md",
+   "sha256": "d86530c95cae39710150ff48b3aef30f890fea27d59bc8e011bc11af75383059",
+   "frozen_utc": "2026-10-13T15:40:46.023682+00:00",
+   "note": "Before any replay cycle was executed."
+  }
+ ]
+}

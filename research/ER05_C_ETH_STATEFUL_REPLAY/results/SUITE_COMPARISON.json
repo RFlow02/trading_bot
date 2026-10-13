@@ -1,0 +1,35 @@
+{
+ "full_suite": {
+  "tests": 3437,
+  "failures": 2,
+  "errors": 6,
+  "skipped": 0,
+  "green": false,
+  "log_sha256": "4ff1781352be6644ea68f4b8ae18941b7a51a51d5238584c5755dd6d05a6e39e"
+ },
+ "failing_names": [
+  "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+  "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+  "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+  "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+  "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+  "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+  "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+  "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+ ],
+ "final_exception_lines": {
+  "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": "ValueError: environment differs from frozen pin",
+  "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": "ValueError: environment differs from frozen pin",
+  "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": "  Actual message: 'environment differs from frozen pin'",
+  "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\research_tests\\test_mexc_reconnect_lifecycle.py\", line 253, in test_config_rejects_changed_source_and_hidden_snapshot_retries\n    with pytest.raises(ValueError,match='single-attempt'): validate_config(config,False)\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\_pytest\\raises.py\", line 711, in __exit__\n    raise AssertionError(self._fail_reason) from None\nAssertionError: Regex pattern did not match.\n  Expected regex: 'single-attempt'\n  Actual message: 'environment differs from frozen pin'\n": "  Actual message: 'environment differs from frozen pin'"
+ },
+ "compared_with": "stark_evidence/econ_research_04/logs/suite_post.log (ER04, also matching Audit04 and ER03-INJ by name)",
+ "identical_names": true,
+ "identical_final_exception_lines": true,
+ "new_regressions": 0,
+ "parser_note": "Last non-empty traceback line per failing test (CRLF->LF); the last block was cleaned of the run trailer. Names and lines equal the ER04 suite_post.log."
+}

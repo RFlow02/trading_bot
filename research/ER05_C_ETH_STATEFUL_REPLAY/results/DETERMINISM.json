@@ -1,0 +1,20 @@
+{
+ "note": "Two independent processes (PYTHONHASHSEED 0 and 12345) on the frozen runtime; byte comparison of the complete outputs.",
+ "seed0": {
+  "trace_json": "461cee69f6de5d139b1be917c2dcc675baa1f85b0cbd0129018df7ac90d42251",
+  "trace_md": "1a38781e7f442016b965fe2f1194a506b459940524b565c0905b24eeb7307962"
+ },
+ "seed12345": {
+  "trace_json": "461cee69f6de5d139b1be917c2dcc675baa1f85b0cbd0129018df7ac90d42251",
+  "trace_md": "1a38781e7f442016b965fe2f1194a506b459940524b565c0905b24eeb7307962"
+ },
+ "latency_sensitivity_40_70_30_60": {
+  "trace_json": "1fa61ae1281a992205efafc47cd4e950dad07d2a4844b6bd9ae804aa057ffb98",
+  "note": "post-hoc; economic outcome identical, arrival times +30 ms"
+ },
+ "initial_run_before_check_fields": {
+  "trace_json": "f01f1fd10a2dd3df964af298921b802f97df7fdc3f663a87cf6657c023642178",
+  "note": "kept; earlier diagnostic fields only"
+ },
+ "identical": true
+}

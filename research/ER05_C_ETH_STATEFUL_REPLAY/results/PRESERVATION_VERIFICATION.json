@@ -1,0 +1,20 @@
+{
+ "method": "SHA256 of every git-tracked and non-ignored untracked file (ER04 preservation.py), compared with the ER04 PRESERVATION_AFTER snapshot",
+ "er04_snapshot_files": 584,
+ "changed_since_er04": [],
+ "added_since_er04": [
+  "research/ER05_A_ECONOMIC_MECHANISM_ASSESSMENT",
+  "research/ER05_B3_STATEFUL_CAUSAL_REPLAY",
+  "research/ER05_B_MULTIBAND_QUALIFICATION",
+  "research/ER05_C_ETH_STATEFUL_REPLAY"
+ ],
+ "pre_existing_user_modifications_unchanged": true,
+ "git_head": "9cecfc58389381e6e4f07c41884a546bc8d94528",
+ "git_status": [
+  " M pair_selection/selector_files/market_universe_updated.py",
+  " M run_tests.py",
+  "?? \"Claude outputs/\"",
+  "?? research/ER05_C_ETH_STATEFUL_REPLAY/"
+ ],
+ "external_evidence_written_only_under": "stark_evidence/er05c/ (new); stark_evidence/d1_4b6 read-only"
+}

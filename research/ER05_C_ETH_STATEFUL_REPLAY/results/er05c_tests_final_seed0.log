@@ -1,0 +1,33 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe
+rootdir: C:\Users\flavi\Documents\Python\Progetti\trading_bot
+collecting ... collected 12 items
+
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified PASSED [  8%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop PASSED [ 16%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal PASSED [ 25%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames PASSED [ 33%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically PASSED [ 41%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival PASSED [ 50%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills PASSED [ 58%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle PASSED [ 66%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle PASSED [ 75%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders PASSED [ 83%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base PASSED [ 91%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process PASSED [100%]
+
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process
+============================= 12 passed in 24.09s =============================
