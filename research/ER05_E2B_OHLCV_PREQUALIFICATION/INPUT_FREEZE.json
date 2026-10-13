@@ -1,0 +1,12 @@
+{
+ "ccxt_async_mexc_source_sha256": "28caff97c0a9c9df86278b2d954f25764e89713ccc47d623ee4c547133152ccc",
+ "ccxt_version": "4.5.78",
+ "cohort_sha256": "a9862ff0e6900082b8f627140d92a0dadde279ab88e17498da1826c672510356",
+ "initial_head": "34c6f5a52f1e018a097eb8fc2ca406fb026d4ef2",
+ "initial_source_files_sha256": {
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\ER05_E1_live_01\\screening.json": "1967ba6bc4d0e173af679df1845bfd9e24287523fc1cfe3673d037f72913d9fa",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\ER05_E1_live_01\\shortlist.csv": "f196c152e49b5bad861bb2c2db3ef059641c8e0b863901ba43f8551f3daff36e",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\ER05_E1_live_01\\snapshot.json": "66ada8c670d6ce0c044f51a274e63337b3550ea190ba69bfec6a3719482640a1"
+ },
+ "live_acquisition": false
+}

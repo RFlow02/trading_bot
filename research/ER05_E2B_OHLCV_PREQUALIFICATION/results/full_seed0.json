@@ -1,0 +1,15 @@
+{
+ "command": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "-X",
+  "utf8",
+  "-B",
+  "-s",
+  "run_tests.py"
+ ],
+ "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+ "hash_seed": "0",
+ "exit_code": 1,
+ "elapsed_seconds": 395.503,
+ "live_calls": 0
+}

@@ -1,0 +1,31 @@
+{
+ "command": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "-X",
+  "utf8",
+  "-B",
+  "-s",
+  "-m",
+  "pytest",
+  "-p",
+  "no:cacheprovider",
+  "-q",
+  "pair_selection/selector_tests",
+  "market_data/market_tests",
+  "research/research_tests/test_discovery_input_export.py",
+  "research/research_tests/test_pair_selection_market_history.py",
+  "research/ER05_E1_MARKET_SCREENING/test_screen.py",
+  "research/ER05_E2A_TEMPORAL_ACQUISITION/test_capture.py",
+  "--ignore=pair_selection/selector_tests/test_live_market_universe.py",
+  "--ignore=market_data/market_tests/test_live_observer.py",
+  "--ignore=market_data/market_tests/test_live_multi_profile.py",
+  "--ignore=market_data/market_tests/test_live_entry_mid_alignment.py",
+  "--ignore=market_data/market_tests/test_ccxt_stream.py",
+  "--ignore=market_data/market_tests/test_multi_stream.py"
+ ],
+ "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+ "hash_seed": "0",
+ "exit_code": 0,
+ "elapsed_seconds": 66.422,
+ "live_calls": 0
+}

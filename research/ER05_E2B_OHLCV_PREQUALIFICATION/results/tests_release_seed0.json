@@ -1,0 +1,20 @@
+{
+ "command": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "-X",
+  "utf8",
+  "-B",
+  "-s",
+  "-m",
+  "pytest",
+  "-p",
+  "no:cacheprovider",
+  "-q",
+  "research/ER05_E2B_OHLCV_PREQUALIFICATION/test_ohlcv.py"
+ ],
+ "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+ "hash_seed": "0",
+ "exit_code": 0,
+ "elapsed_seconds": 16.819,
+ "live_calls": 0
+}

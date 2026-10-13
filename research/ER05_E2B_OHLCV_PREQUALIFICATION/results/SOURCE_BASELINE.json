@@ -1,0 +1,13 @@
+{
+ "e2a_continuous_collection_started": false,
+ "economic_replay": false,
+ "head": "34c6f5a52f1e018a097eb8fc2ca406fb026d4ef2",
+ "live_acquisition": false,
+ "trading": false,
+ "user_changes_preserved": [
+  "pair_selection/selector_files/market_universe_updated.py",
+  "run_tests.py",
+  "Claude outputs/",
+  "ER05_E1_live_01/"
+ ]
+}

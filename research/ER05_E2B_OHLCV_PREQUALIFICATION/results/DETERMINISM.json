@@ -1,0 +1,16 @@
+{
+ "comparison_rows": 42,
+ "default_sandbox_demo_attempts_stopped_before_output": true,
+ "files_byte_identical": true,
+ "hash_seeds": [
+  0,
+  12345
+ ],
+ "original_datasets_outside_git": true,
+ "page_requests": 84,
+ "sha256": {
+  "METRICS.json": "f84b0bd14c9692a87b225b51214702be3884a1b478697b8e587883f4cc96813e",
+  "REPORT.md": "ee31669831b42b45e5e3b26c1904ab8fd27449719c40f4901b6c2d90db8bdc51"
+ },
+ "synthetic_only": true
+}

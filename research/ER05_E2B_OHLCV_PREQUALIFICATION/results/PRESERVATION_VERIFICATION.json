@@ -1,0 +1,11 @@
+{
+ "all_four_repositories_preserved": true,
+ "changed": [],
+ "e2a_byte_identical": true,
+ "e2a_files_checked": 31,
+ "hook_sha256": "633278b81bf0b3f6b088bca53333cd82656d58f85ed6a00d8b5b1004af40d5b7",
+ "hook_unchanged": true,
+ "missing": [],
+ "pre_existing_files_checked": 26551,
+ "scope": "All pre-existing files except .git/.venv/__pycache__; per-file initial hashes retained locally."
+}

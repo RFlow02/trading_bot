@@ -1,0 +1,19 @@
+{
+  "format": "ER05_E2B_CONFIG_V1",
+  "venue": "mexc",
+  "market_type": "spot",
+  "quote": "USDT",
+  "cutoff_utc": "2026-10-13T19:45:14.877770Z",
+  "lookback_hours": 24,
+  "timeframes": [
+    "1m",
+    "5m"
+  ],
+  "benchmark": "ETH/USDT",
+  "cohort_sha256": "a9862ff0e6900082b8f627140d92a0dadde279ab88e17498da1826c672510356",
+  "page_limit": 500,
+  "max_requests": 100,
+  "request_timeout_ms": 15000,
+  "total_timeout_seconds": 300,
+  "min_request_interval_ms": 1000
+}

@@ -1,0 +1,66 @@
+{
+ "compiled": [
+  "analyze.py",
+  "cli.py",
+  "collector.py",
+  "protocol.py",
+  "test_ohlcv.py",
+  "__init__.py"
+ ],
+ "live_calls": 0,
+ "outcomes": [
+  {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E2B_OHLCV_PREQUALIFICATION.cli",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stdout": "usage: python.exe -m research.ER05_E2B_OHLCV_PREQUALIFICATION.cli\n       [-h] (--check | --live | --analyze | --verify) [--screening SCREENING |\n       --universe UNIVERSE] [--metadata METADATA] [--config CONFIG]\n       [--input INPUT] [--output OUTPUT]\n\nManual finite OHLCV acquisition or offline analysis; no autonomous data run.\n\noptions:\n  -h, --help            show this help message and exit\n  --check\n  --live\n  --analyze\n  --verify\n  --screening SCREENING\n  --universe UNIVERSE   explicit frozen universe with provenance if complete\n                        screening absent\n  --metadata METADATA   saved ER05-E1 snapshot; no new quotes\n  --config CONFIG\n  --input INPUT\n  --output OUTPUT\n"
+  },
+  {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E2B_OHLCV_PREQUALIFICATION.cli",
+    "--check",
+    "--config",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E2B_OHLCV_PREQUALIFICATION\\ohlcv_config.json",
+    "--screening",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\ER05_E1_live_01\\screening.json",
+    "--metadata",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\ER05_E1_live_01\\snapshot.json"
+   ],
+   "exit_code": 0,
+   "stdout": "{\"budget_sufficient\":true,\"planned_requests\":84,\"status\":\"CONFIG_VALID_OFFLINE\",\"symbols\":[\"MUON/USDT\",\"INTUON/USDT\",\"PLUGON/USDT\",\"BATON/USDT\",\"KAG/USDT\",\"SOXSON/USDT\",\"MAGIC/USDT\",\"UMX/USDT\",\"OTK/USDT\",\"APR/USDT\",\"SNDKON/USDT\",\"MOVR/USDT\",\"ARMON/USDT\",\"APTM/USDT\",\"PAID/USDT\",\"AIN/USDT\",\"4STOCK/USDT\",\"FONE/USDT\",\"SMART/USDT\",\"HANDL/USDT\",\"ETH/USDT\"],\"windows\":{\"1m\":{\"closed_boundary_ms\":1791920700000,\"cutoff_us\":1791920714877770,\"cutoff_utc\":\"2026-10-13T19:45:14.877770Z\",\"expected_candles\":1439,\"first_open_ms\":1791834360000,\"interval_ms\":60000,\"requested_start_us\":1791834314877770,\"requested_start_utc\":\"2026-10-12T19:45:14.877+00:00\"},\"5m\":{\"closed_boundary_ms\":1791920700000,\"cutoff_us\":1791920714877770,\"cutoff_utc\":\"2026-10-13T19:45:14.877770Z\",\"expected_candles\":287,\"first_open_ms\":1791834600000,\"interval_ms\":300000,\"requested_start_us\":1791834314877770,\"requested_start_utc\":\"2026-10-12T19:45:14.877+00:00\"}}}\n"
+  },
+  {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E2B_OHLCV_PREQUALIFICATION.cli",
+    "--check",
+    "--config",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E2B_OHLCV_PREQUALIFICATION\\ohlcv_config.json",
+    "--universe",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E2B_OHLCV_PREQUALIFICATION\\frozen_universe.json"
+   ],
+   "exit_code": 0,
+   "stdout": "{\"budget_sufficient\":true,\"planned_requests\":84,\"status\":\"CONFIG_VALID_OFFLINE\",\"symbols\":[\"MUON/USDT\",\"INTUON/USDT\",\"PLUGON/USDT\",\"BATON/USDT\",\"KAG/USDT\",\"SOXSON/USDT\",\"MAGIC/USDT\",\"UMX/USDT\",\"OTK/USDT\",\"APR/USDT\",\"SNDKON/USDT\",\"MOVR/USDT\",\"ARMON/USDT\",\"APTM/USDT\",\"PAID/USDT\",\"AIN/USDT\",\"4STOCK/USDT\",\"FONE/USDT\",\"SMART/USDT\",\"HANDL/USDT\",\"ETH/USDT\"],\"windows\":{\"1m\":{\"closed_boundary_ms\":1791920700000,\"cutoff_us\":1791920714877770,\"cutoff_utc\":\"2026-10-13T19:45:14.877770Z\",\"expected_candles\":1439,\"first_open_ms\":1791834360000,\"interval_ms\":60000,\"requested_start_us\":1791834314877770,\"requested_start_utc\":\"2026-10-12T19:45:14.877+00:00\"},\"5m\":{\"closed_boundary_ms\":1791920700000,\"cutoff_us\":1791920714877770,\"cutoff_utc\":\"2026-10-13T19:45:14.877770Z\",\"expected_candles\":287,\"first_open_ms\":1791834600000,\"interval_ms\":300000,\"requested_start_us\":1791834314877770,\"requested_start_utc\":\"2026-10-12T19:45:14.877+00:00\"}}}\n"
+  }
+ ],
+ "real_and_explicit_cohorts_identical": true
+}
