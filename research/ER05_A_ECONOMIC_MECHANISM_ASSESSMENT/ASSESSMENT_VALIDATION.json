@@ -1,0 +1,41 @@
+{
+  "assessment": "ER05_A_ECONOMIC_MECHANISM_PRESERVATION_ASSESSMENT",
+  "checked_utc": "2026-10-13T13:10:42.138459+00:00",
+  "result": "PASS_DOCUMENTATION_AND_PRESERVATION_ONLY",
+  "production_imports": false,
+  "production_execution": false,
+  "strategy_tests_implemented": false,
+  "strategy_tests_executed": false,
+  "full_suite_executed": false,
+  "network_market_acquisition": false,
+  "preexisting_files_checked": 21508,
+  "preexisting_files_changed": [],
+  "source_hashes_checked": 202,
+  "source_mismatches": [],
+  "original_ast_modules": 100,
+  "selected_interface_modules": 32,
+  "selected_declarations": 87,
+  "relative_links_checked": 26,
+  "missing_links": [],
+  "existing_test_filenames_checked": 28,
+  "seed_bound_math": {
+    "minimum_sc": 0.004162330905306971,
+    "relative_tolerance_illustration": 1e-06,
+    "valid_updates": 3313,
+    "illustrative_bars_n75": 3389,
+    "illustrative_days_15m": 35.302083333333336
+  },
+  "scope_correction": "Preserve current mid/spread policy; optional KAMA history; no policy replacement",
+  "prior_er04_suite": {
+    "tests": 3437,
+    "failures": 2,
+    "errors": 6,
+    "skipped": 0,
+    "source": "research/ER04_MICROPRICE_PREDICTIVE_VALIDATION/FINAL_DECISION.md",
+    "not_current_run": true
+  },
+  "limitations": [
+    "Static software assessment, not an executed economic or live validation.",
+    "Git/push verification performed separately after commit."
+  ]
+}

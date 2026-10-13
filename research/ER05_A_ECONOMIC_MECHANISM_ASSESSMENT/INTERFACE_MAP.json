@@ -1,0 +1,1720 @@
+{
+  "assessment": "ER05_A_ECONOMIC_MECHANISM_PRESERVATION_ASSESSMENT",
+  "working_tree_not_head_only": true,
+  "extraction": "stdlib AST; no production imports/execution",
+  "modules": [
+    {
+      "path": "pair_selection/selector_files/market_universe_updated.py",
+      "layer": "pair_selection",
+      "source_sha256": "3fdf3121d4f1357a4112aebb282384e851f9d18652fc996d1e804520566fe97a",
+      "declarations": [
+        {
+          "name": "filter_gate0",
+          "line": 22,
+          "end_line": 63,
+          "kind": "FunctionDef",
+          "arguments": "markets: Mapping[str, Mapping[str, Any]], api_symbols: Collection[str]",
+          "returns": "tuple[dict[str, Mapping[str, Any]], dict[str, int]]"
+        },
+        {
+          "name": "minimum_order_notional",
+          "line": 66,
+          "end_line": 93,
+          "kind": "FunctionDef",
+          "arguments": "market: Mapping[str, Any], price: float | None",
+          "returns": "float | None"
+        },
+        {
+          "name": "is_budget_compatible",
+          "line": 96,
+          "end_line": 103,
+          "kind": "FunctionDef",
+          "arguments": "market: Mapping[str, Any], price: float | None, budget: float | None",
+          "returns": "bool"
+        },
+        {
+          "name": "build_candidate_shortlist",
+          "line": 207,
+          "end_line": 244,
+          "kind": "FunctionDef",
+          "arguments": "markets, api_symbols, tickers, budget, min_quote_volume, min_spread_bps, max_spread_bps, count",
+          "returns": null
+        }
+      ]
+    },
+    {
+      "path": "pair_selection/selector_files/pair_selector.py",
+      "layer": "pair_selection",
+      "source_sha256": "7fb3aa0fbb3c5df0607e1305568b25e0d61ba6eec8cf339b37bdbacaceaff73a",
+      "declarations": [
+        {
+          "name": "PairProfile",
+          "line": 27,
+          "end_line": 78,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "window_start",
+              "type": "float"
+            },
+            {
+              "name": "window_end",
+              "type": "float"
+            },
+            {
+              "name": "window_duration",
+              "type": "float"
+            },
+            {
+              "name": "valid_observation_time",
+              "type": "float"
+            },
+            {
+              "name": "coverage_ratio",
+              "type": "float"
+            },
+            {
+              "name": "sample_count",
+              "type": "int"
+            },
+            {
+              "name": "spread_mean_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "spread_p25_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "spread_p50_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "spread_p75_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "spread_p90_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "spread_threshold_bps",
+              "type": "float"
+            },
+            {
+              "name": "spread_persistence_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "order_notional",
+              "type": "float"
+            },
+            {
+              "name": "max_depth_participation_ratio",
+              "type": "float"
+            },
+            {
+              "name": "required_depth",
+              "type": "float"
+            },
+            {
+              "name": "bid_depth_p25",
+              "type": "float | None"
+            },
+            {
+              "name": "bid_depth_p50",
+              "type": "float | None"
+            },
+            {
+              "name": "ask_depth_p25",
+              "type": "float | None"
+            },
+            {
+              "name": "ask_depth_p50",
+              "type": "float | None"
+            },
+            {
+              "name": "bid_depth_persistence_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "ask_depth_persistence_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "two_sided_depth_persistence",
+              "type": "float | None"
+            },
+            {
+              "name": "bid_replenishment_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "ask_replenishment_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "two_sided_replenishment_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "volatility_horizon_seconds",
+              "type": "float"
+            },
+            {
+              "name": "volatility_window_size",
+              "type": "int"
+            },
+            {
+              "name": "return_count",
+              "type": "int"
+            },
+            {
+              "name": "volatility_count",
+              "type": "int"
+            },
+            {
+              "name": "sigma_q50_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "sigma_q75_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "sigma_q90_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "sigma_q95_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "sigma_q99_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "heteroskedasticity_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "volatility_to_spread_ratio",
+              "type": "float | None"
+            },
+            {
+              "name": "markout_profile",
+              "type": "dict | None"
+            },
+            {
+              "name": "post_fill_move_profile",
+              "type": "dict | None"
+            }
+          ]
+        },
+        {
+          "name": "SelectorConfig",
+          "line": 82,
+          "end_line": 122,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "min_window_duration",
+              "type": "float"
+            },
+            {
+              "name": "min_coverage_ratio",
+              "type": "float"
+            },
+            {
+              "name": "min_spread_mean_bps",
+              "type": "float"
+            },
+            {
+              "name": "min_spread_persistence_ratio",
+              "type": "float"
+            },
+            {
+              "name": "min_two_sided_depth_persistence",
+              "type": "float"
+            },
+            {
+              "name": "max_volatility_to_spread_ratio",
+              "type": "float"
+            },
+            {
+              "name": "markout_horizon_seconds",
+              "type": "float"
+            },
+            {
+              "name": "min_markout_samples_per_side",
+              "type": "int"
+            }
+          ]
+        },
+        {
+          "name": "evaluate_hard_gates",
+          "line": 253,
+          "end_line": 294,
+          "kind": "FunctionDef",
+          "arguments": "profile: PairProfile, config: SelectorConfig",
+          "returns": "dict[str, GateResult]"
+        },
+        {
+          "name": "build_pair_profile",
+          "line": 646,
+          "end_line": 777,
+          "kind": "FunctionDef",
+          "arguments": "symbol: str, window_start: float, window_end: float, spread_samples: list[tuple[float, float | None]], bid_depth_samples: list[tuple[float, float | None]], ask_depth_samples: list[tuple[float, float | None]], returns: list[float] | None, volatilities: list[float] | None, spread_threshold_bps: float, order_notional: float, max_depth_participation_ratio: float, volatility_thresholds_bps: list[float], volatility_horizon_seconds: float, volatility_window_size: int, max_gap_seconds: float | None=None, markout_profile=None, post_fill_move_profile=None",
+          "returns": "PairProfile"
+        },
+        {
+          "name": "select_pairs",
+          "line": 780,
+          "end_line": 785,
+          "kind": "FunctionDef",
+          "arguments": "profiles: list[PairProfile], config: SelectorConfig",
+          "returns": "list[SelectionResult]"
+        }
+      ]
+    },
+    {
+      "path": "market_data/market_files/market_state.py",
+      "layer": "market_data",
+      "source_sha256": "69385d81e2aba073308adb366b837cebe9488e2eabafb5bb38794c8f1156ba8d",
+      "declarations": [
+        {
+          "name": "MarketState",
+          "line": 6,
+          "end_line": 31,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "local_timestamp_ms",
+              "type": "int"
+            },
+            {
+              "name": "ticker_timestamp_ms",
+              "type": "int"
+            },
+            {
+              "name": "ticker_received_ms",
+              "type": "int"
+            },
+            {
+              "name": "depth_timestamp_ms",
+              "type": "int"
+            },
+            {
+              "name": "depth_received_ms",
+              "type": "int"
+            },
+            {
+              "name": "trade_timestamp_ms",
+              "type": "int"
+            },
+            {
+              "name": "trade_received_ms",
+              "type": "int"
+            },
+            {
+              "name": "best_bid",
+              "type": "float"
+            },
+            {
+              "name": "best_ask",
+              "type": "float"
+            },
+            {
+              "name": "bid_quantity",
+              "type": "float"
+            },
+            {
+              "name": "ask_quantity",
+              "type": "float"
+            },
+            {
+              "name": "bid_depth",
+              "type": "float"
+            },
+            {
+              "name": "ask_depth",
+              "type": "float"
+            },
+            {
+              "name": "buy_volume_5s",
+              "type": "float"
+            },
+            {
+              "name": "sell_volume_5s",
+              "type": "float"
+            },
+            {
+              "name": "volatility_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "volatility_updated_ms",
+              "type": "int | None"
+            }
+          ]
+        },
+        {
+          "name": "build_market_state",
+          "line": 35,
+          "end_line": 82,
+          "kind": "FunctionDef",
+          "arguments": "symbol: str, raw_state, local_timestamp_ms: int",
+          "returns": "MarketState"
+        }
+      ]
+    },
+    {
+      "path": "market_data/market_files/mexc_client.py",
+      "layer": "market_data",
+      "source_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+      "declarations": [
+        {
+          "name": "calculate_sampled_volatility_bps",
+          "line": 324,
+          "end_line": 368,
+          "kind": "FunctionDef",
+          "arguments": "mid_history, window_size: int",
+          "returns": "float | None"
+        },
+        {
+          "name": "update_volatility_sample",
+          "line": 388,
+          "end_line": 439,
+          "kind": "FunctionDef",
+          "arguments": "raw_state, sample_timestamp_ms: int, window_size: int=VOLATILITY_WINDOW_SIZE",
+          "returns": "float | None"
+        },
+        {
+          "name": "is_state_fresh",
+          "line": 473,
+          "end_line": 501,
+          "kind": "FunctionDef",
+          "arguments": "raw_state, now_ms, max_ticker_age_ms, max_depth_age_ms, max_flow_age_ms",
+          "returns": null
+        },
+        {
+          "name": "is_state_ready",
+          "line": 649,
+          "end_line": 652,
+          "kind": "FunctionDef",
+          "arguments": "raw_state",
+          "returns": "bool"
+        }
+      ]
+    },
+    {
+      "path": "quote_engine/quote_files/quote_engine.py",
+      "layer": "quote_engine",
+      "source_sha256": "00f2c04e9e483db76b9be9bf1654ee42761a38f50b951ea4128ab6584ab03265",
+      "declarations": [
+        {
+          "name": "QuoteLevel",
+          "line": 31,
+          "end_line": 54,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "side",
+              "type": "str"
+            },
+            {
+              "name": "level",
+              "type": "int"
+            },
+            {
+              "name": "price",
+              "type": "float"
+            },
+            {
+              "name": "notional",
+              "type": "float"
+            },
+            {
+              "name": "distance_bps",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "QuoteConfig",
+          "line": 58,
+          "end_line": 97,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "num_levels",
+              "type": "int"
+            },
+            {
+              "name": "bid_k",
+              "type": "float"
+            },
+            {
+              "name": "ask_k",
+              "type": "float"
+            },
+            {
+              "name": "bid_step",
+              "type": "float"
+            },
+            {
+              "name": "ask_step",
+              "type": "float"
+            },
+            {
+              "name": "bid_target_notional",
+              "type": "float"
+            },
+            {
+              "name": "ask_target_notional",
+              "type": "float"
+            },
+            {
+              "name": "bid_size_decay",
+              "type": "float"
+            },
+            {
+              "name": "ask_size_decay",
+              "type": "float"
+            },
+            {
+              "name": "min_spread_bps",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "QuoteDecision",
+          "line": 101,
+          "end_line": 161,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "should_quote",
+              "type": "bool"
+            },
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "reference_price",
+              "type": "float | None"
+            },
+            {
+              "name": "spread_bps",
+              "type": "float | None"
+            },
+            {
+              "name": "bids",
+              "type": "tuple[QuoteLevel, ...]"
+            },
+            {
+              "name": "asks",
+              "type": "tuple[QuoteLevel, ...]"
+            },
+            {
+              "name": "reason",
+              "type": "str"
+            }
+          ]
+        },
+        {
+          "name": "InstrumentConstraints",
+          "line": 165,
+          "end_line": 179,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "tick_size",
+              "type": "float"
+            },
+            {
+              "name": "minimum_order_notional",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "quantize_price",
+          "line": 182,
+          "end_line": 209,
+          "kind": "FunctionDef",
+          "arguments": "price: float, tick_size: float, side: str",
+          "returns": "float"
+        },
+        {
+          "name": "calculate_market_geometry",
+          "line": 212,
+          "end_line": 227,
+          "kind": "FunctionDef",
+          "arguments": "best_bid: float, best_ask: float",
+          "returns": "tuple[float, float, float]"
+        },
+        {
+          "name": "calculate_level_distance",
+          "line": 230,
+          "end_line": 238,
+          "kind": "FunctionDef",
+          "arguments": "level: int, k: float, step: float, half_spread_bps: float",
+          "returns": "float"
+        },
+        {
+          "name": "calculate_level_price",
+          "line": 241,
+          "end_line": 251,
+          "kind": "FunctionDef",
+          "arguments": "reference_price: float, distance_bps: float, side: str",
+          "returns": "float"
+        },
+        {
+          "name": "calculate_level_notionals",
+          "line": 274,
+          "end_line": 292,
+          "kind": "FunctionDef",
+          "arguments": "num_levels: int, target_notional: float, decay: float",
+          "returns": "tuple[float, ...]"
+        },
+        {
+          "name": "generate_quotes",
+          "line": 514,
+          "end_line": 602,
+          "kind": "FunctionDef",
+          "arguments": "market_state: MarketState, config: QuoteConfig, constraints: InstrumentConstraints, inventory: InventoryState | None=None, inventory_config: InventoryConfig | None=None, volatility_config: VolatilityConfig | None=None, sizing_config: SizingConfig | None=None, executable_capacity: ExecutableCapacity | None=None",
+          "returns": "QuoteDecision"
+        },
+        {
+          "name": "normalize_side_quotes",
+          "line": 604,
+          "end_line": 647,
+          "kind": "FunctionDef",
+          "arguments": "levels: tuple[QuoteLevel, ...], reference_price: float, tick_size: float",
+          "returns": "tuple[QuoteLevel, ...]"
+        },
+        {
+          "name": "filter_minimum_notional",
+          "line": 650,
+          "end_line": 673,
+          "kind": "FunctionDef",
+          "arguments": "levels: tuple[QuoteLevel, ...], minimum_order_notional: float",
+          "returns": "tuple[QuoteLevel, ...]"
+        }
+      ]
+    },
+    {
+      "path": "quote_engine/quote_files/inventory.py",
+      "layer": "quote_engine",
+      "source_sha256": "42c0d03422e97572c9b4834c4fd013032059feba9e5d3081e19edd50690578da",
+      "declarations": [
+        {
+          "name": "InventoryState",
+          "line": 21,
+          "end_line": 36,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "base_quantity",
+              "type": "float"
+            },
+            {
+              "name": "quote_quantity",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "ExecutableCapacity",
+          "line": 40,
+          "end_line": 53,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "bid_notional",
+              "type": "float"
+            },
+            {
+              "name": "ask_base_quantity",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "InventoryConfig",
+          "line": 74,
+          "end_line": 108,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "target_base_ratio",
+              "type": "float"
+            },
+            {
+              "name": "k_skew_strength",
+              "type": "float"
+            },
+            {
+              "name": "min_base_ratio",
+              "type": "float"
+            },
+            {
+              "name": "max_base_ratio",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "validate_executable_capacity",
+          "line": 56,
+          "end_line": 70,
+          "kind": "FunctionDef",
+          "arguments": "capacity: ExecutableCapacity | None, inventory: InventoryState | None",
+          "returns": "None"
+        },
+        {
+          "name": "calculate_base_ratio",
+          "line": 111,
+          "end_line": 125,
+          "kind": "FunctionDef",
+          "arguments": "inventory: InventoryState, reference_price: float",
+          "returns": "float | None"
+        },
+        {
+          "name": "calculate_inventory_capacities",
+          "line": 210,
+          "end_line": 224,
+          "kind": "FunctionDef",
+          "arguments": "inventory: InventoryState, reference_price: float, executable_capacity: ExecutableCapacity | None=None",
+          "returns": "tuple[float, float]"
+        },
+        {
+          "name": "apply_inventory_ratio_limits",
+          "line": 249,
+          "end_line": 282,
+          "kind": "FunctionDef",
+          "arguments": "bid_target_notional: float, ask_target_notional: float, base_ratio: float, min_base_ratio: float, max_base_ratio: float",
+          "returns": "tuple[float, float]"
+        }
+      ]
+    },
+    {
+      "path": "quote_engine/quote_files/sizing.py",
+      "layer": "quote_engine",
+      "source_sha256": "7cf82d5fa182c68e31053bbe7ae49c79564d6de8a2b0d725e0c96d9375636b05",
+      "declarations": [
+        {
+          "name": "cap_target_notionals_by_depth",
+          "line": 20,
+          "end_line": 63,
+          "kind": "FunctionDef",
+          "arguments": "bid_depth, ask_depth, bid_target_notional, ask_target_notional, max_depth_participation_ratio",
+          "returns": null
+        }
+      ]
+    },
+    {
+      "path": "oms/oms_files/order_normalizer.py",
+      "layer": "oms",
+      "source_sha256": "1e4c1fc5c628a6a028c407ed0d0c126ec7bfd4657ac9318e72c142892cddbb47",
+      "declarations": [
+        {
+          "name": "ExecutionConstraints",
+          "line": 13,
+          "end_line": 24,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "quote_constraints",
+              "type": "InstrumentConstraints"
+            },
+            {
+              "name": "amount_step",
+              "type": "float"
+            },
+            {
+              "name": "minimum_amount",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "DesiredOrder",
+          "line": 28,
+          "end_line": 48,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "side",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "float"
+            },
+            {
+              "name": "quantity",
+              "type": "float"
+            }
+          ]
+        },
+        {
+          "name": "DesiredOrderSet",
+          "line": 52,
+          "end_line": 74,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "orders",
+              "type": "tuple[DesiredOrder, ...]"
+            }
+          ]
+        },
+        {
+          "name": "quantize_amount_down",
+          "line": 77,
+          "end_line": 99,
+          "kind": "FunctionDef",
+          "arguments": "quantity: float, amount_step: float",
+          "returns": "float"
+        },
+        {
+          "name": "normalize_quote_decision",
+          "line": 144,
+          "end_line": 169,
+          "kind": "FunctionDef",
+          "arguments": "decision: QuoteDecision, constraints: ExecutionConstraints",
+          "returns": "DesiredOrderSet"
+        }
+      ]
+    },
+    {
+      "path": "oms/oms_files/diff_engine.py",
+      "layer": "oms",
+      "source_sha256": "f6a7876cae710a07a9967dacc9a8e3bd0c2fabd0a7455d666f2a721a25b0632e",
+      "declarations": [
+        {
+          "name": "OrderAction",
+          "line": 19,
+          "end_line": 47,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "action_type",
+              "type": "ActionType"
+            },
+            {
+              "name": "desired_order",
+              "type": "DesiredOrder | None"
+            },
+            {
+              "name": "actual_order",
+              "type": "OrderState | None"
+            }
+          ]
+        },
+        {
+          "name": "orders_match",
+          "line": 50,
+          "end_line": 64,
+          "kind": "FunctionDef",
+          "arguments": "desired: DesiredOrder, actual: OrderState",
+          "returns": "bool"
+        },
+        {
+          "name": "covered_after_fills",
+          "line": 67,
+          "end_line": 90,
+          "kind": "FunctionDef",
+          "arguments": "desired: DesiredOrder, actual: OrderState",
+          "returns": "bool"
+        },
+        {
+          "name": "diff_orders",
+          "line": 93,
+          "end_line": 211,
+          "kind": "FunctionDef",
+          "arguments": "desired: DesiredOrderSet, actual_orders: tuple[OrderState, ...]",
+          "returns": "tuple[OrderAction, ...]"
+        }
+      ]
+    },
+    {
+      "path": "oms/oms_files/action_planner.py",
+      "layer": "oms",
+      "source_sha256": "0b2dddf1dd3314e4a6eab8486893c85adbdb6876deb8a25b7e85c2001c73abb4",
+      "declarations": [
+        {
+          "name": "plan_action",
+          "line": 99,
+          "end_line": 185,
+          "kind": "FunctionDef",
+          "arguments": "action: OrderAction",
+          "returns": "PlanResult"
+        }
+      ]
+    },
+    {
+      "path": "oms/oms_files/oms_engine.py",
+      "layer": "oms",
+      "source_sha256": "d56d67567877f2a84141229eabc2eac2178f58153e0df6c0842c42c0843dc648",
+      "declarations": [
+        {
+          "name": "PlannedAction",
+          "line": 42,
+          "end_line": 44,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "action",
+              "type": "OrderAction"
+            },
+            {
+              "name": "plan",
+              "type": "PlanResult"
+            }
+          ]
+        },
+        {
+          "name": "OmsCycleResult",
+          "line": 48,
+          "end_line": 50,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "planned_actions",
+              "type": "tuple[PlannedAction, ...]"
+            },
+            {
+              "name": "prepared_commands",
+              "type": "tuple[PreparedCommand, ...]"
+            }
+          ]
+        },
+        {
+          "name": "build_oms_plan",
+          "line": 53,
+          "end_line": 167,
+          "kind": "FunctionDef",
+          "arguments": "desired: DesiredOrderSet, store: OrderStore, now_ms: int | None=None, reject_cooldown_ms: int=REJECT_COOLDOWN_MS, capital_budget: PreTradeCapitalBudget | None=None, place_gate: PlaceGate | None=None",
+          "returns": "tuple[PlannedAction, ...]"
+        },
+        {
+          "name": "run_oms_cycle",
+          "line": 170,
+          "end_line": 256,
+          "kind": "FunctionDef",
+          "arguments": "desired: DesiredOrderSet, store: OrderStore, id_generator: ClientOrderIdGenerator, audit_trail: AuditTrail, decision_id: str, processed_at_ms: int, capital_budget: PreTradeCapitalBudget | None=None, place_gate: PlaceGate | None=None",
+          "returns": "OmsCycleResult"
+        }
+      ]
+    },
+    {
+      "path": "oms/oms_files/execution_response_handler.py",
+      "layer": "oms",
+      "source_sha256": "7873b32ba4d7f6306aaff26925f50b83cf772d60e5d7ee74bd32c9a13ed8f09e",
+      "declarations": [
+        {
+          "name": "ExecutionApplyResult",
+          "line": 32,
+          "end_line": 35,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "order",
+              "type": "OrderState"
+            },
+            {
+              "name": "processed_fill_ids",
+              "type": "frozenset[str]"
+            },
+            {
+              "name": "applied_fill",
+              "type": "FillEvent | None"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "oms/oms_files/pre_trade_capital.py",
+      "layer": "oms",
+      "source_sha256": "f967a469a2aa34de21ec33afd0f7c2c17115a414bbb34238da094249ea92f7b2",
+      "declarations": [
+        {
+          "name": "PreTradeCapitalBudget",
+          "line": 11,
+          "end_line": 29,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "base_quantity",
+              "type": "Decimal"
+            },
+            {
+              "name": "quote_quantity",
+              "type": "Decimal"
+            },
+            {
+              "name": "maker_fee_rate",
+              "type": "Decimal"
+            }
+          ]
+        },
+        {
+          "name": "consume_place_budget",
+          "line": 32,
+          "end_line": 76,
+          "kind": "FunctionDef",
+          "arguments": "budget: PreTradeCapitalBudget, desired_order: DesiredOrder",
+          "returns": "PreTradeCapitalBudget | None"
+        }
+      ]
+    },
+    {
+      "path": "paper_execution/paper_files/paper_exchange.py",
+      "layer": "paper_execution",
+      "source_sha256": "c1270e46d97d409edcb5c9f293ff6e1dd62f9e48455e4a6c5434385e3bf2ca14",
+      "declarations": [
+        {
+          "name": "PaperExchange",
+          "line": 67,
+          "end_line": 846,
+          "kind": "ClassDef",
+          "fields": []
+        },
+        {
+          "name": "PaperExchange._process_place_arrival",
+          "line": 276,
+          "end_line": 306,
+          "kind": "FunctionDef",
+          "arguments": "self, event: ScheduledEvent",
+          "returns": "PaperOrder"
+        },
+        {
+          "name": "PaperExchange._select_trade_target",
+          "line": 824,
+          "end_line": 846,
+          "kind": "FunctionDef",
+          "arguments": "self, trade: AggressiveTradeEvent",
+          "returns": "PaperOrder | None"
+        }
+      ]
+    },
+    {
+      "path": "paper_execution/paper_files/event_queue.py",
+      "layer": "paper_execution",
+      "source_sha256": "58e311584daf174255a83ca8deedfe8aed6c6a65797fd7ba0524456da9bf500f",
+      "declarations": [
+        {
+          "name": "EventQueue",
+          "line": 27,
+          "end_line": 58,
+          "kind": "ClassDef",
+          "fields": []
+        }
+      ]
+    },
+    {
+      "path": "paper_execution/paper_files/paper_models.py",
+      "layer": "paper_execution",
+      "source_sha256": "b2018e2924ea1dd0bf6c4bbcc8e9825519236817650a3dd01960f497b6b4a57c",
+      "declarations": [
+        {
+          "name": "PaperOrder",
+          "line": 32,
+          "end_line": 160,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "client_order_id",
+              "type": "str"
+            },
+            {
+              "name": "exchange_order_id",
+              "type": "str | None"
+            },
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "side",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "float"
+            },
+            {
+              "name": "quantity",
+              "type": "float"
+            },
+            {
+              "name": "status",
+              "type": "PaperOrderStatus"
+            },
+            {
+              "name": "submitted_at_ms",
+              "type": "int"
+            },
+            {
+              "name": "arrival_at_ms",
+              "type": "int | None"
+            },
+            {
+              "name": "acknowledged_at_ms",
+              "type": "int | None"
+            },
+            {
+              "name": "cancel_submitted_at_ms",
+              "type": "int | None"
+            },
+            {
+              "name": "cancel_arrival_at_ms",
+              "type": "int | None"
+            },
+            {
+              "name": "cancel_effective_at_ms",
+              "type": "int | None"
+            },
+            {
+              "name": "filled_quantity",
+              "type": "float"
+            },
+            {
+              "name": "queue_ahead_quantity",
+              "type": "float"
+            },
+            {
+              "name": "queue_initialized",
+              "type": "bool"
+            }
+          ]
+        },
+        {
+          "name": "AggressiveTradeEvent",
+          "line": 221,
+          "end_line": 248,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "taker_side",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "float"
+            },
+            {
+              "name": "quantity",
+              "type": "float"
+            },
+            {
+              "name": "exchange_timestamp_ms",
+              "type": "int"
+            },
+            {
+              "name": "trade_id",
+              "type": "str | None"
+            }
+          ]
+        },
+        {
+          "name": "BookLevelUpdate",
+          "line": 252,
+          "end_line": 273,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "side",
+              "type": "str"
+            },
+            {
+              "name": "price",
+              "type": "float"
+            },
+            {
+              "name": "displayed_quantity",
+              "type": "float"
+            },
+            {
+              "name": "exchange_timestamp_ms",
+              "type": "int"
+            }
+          ]
+        },
+        {
+          "name": "TopOfBookUpdate",
+          "line": 278,
+          "end_line": 303,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "best_bid",
+              "type": "float"
+            },
+            {
+              "name": "best_ask",
+              "type": "float"
+            },
+            {
+              "name": "exchange_timestamp_ms",
+              "type": "int"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "accounting/accounting_files/accounting_models.py",
+      "layer": "accounting",
+      "source_sha256": "3fdf0b98027bb62d8c3eb630f64f05e0678118014c5eef156cd4b4bf9a0279c3",
+      "declarations": [
+        {
+          "name": "AccountingState",
+          "line": 30,
+          "end_line": 65,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "symbol",
+              "type": "str"
+            },
+            {
+              "name": "base_quantity",
+              "type": "Decimal"
+            },
+            {
+              "name": "quote_quantity",
+              "type": "Decimal"
+            },
+            {
+              "name": "average_cost",
+              "type": "Decimal | None"
+            },
+            {
+              "name": "realized_pnl",
+              "type": "Decimal"
+            },
+            {
+              "name": "fees_paid_quote",
+              "type": "Decimal"
+            }
+          ]
+        },
+        {
+          "name": "FeeSchedule",
+          "line": 15,
+          "end_line": 26,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "maker_rate",
+              "type": "Decimal"
+            },
+            {
+              "name": "taker_rate",
+              "type": "Decimal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "accounting/accounting_files/accounting_engine.py",
+      "layer": "accounting",
+      "source_sha256": "6818e28c03fb2e81399d45ea6628af656b9b27dc98d472fb456320bb0800655f",
+      "declarations": [
+        {
+          "name": "apply_maker_fill",
+          "line": 26,
+          "end_line": 82,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, order: OrderState, fill: FillEvent, fee_schedule: FeeSchedule",
+          "returns": "AccountingState"
+        },
+        {
+          "name": "apply_execution_result",
+          "line": 85,
+          "end_line": 96,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, result: ExecutionApplyResult, fee_schedule: FeeSchedule",
+          "returns": "AccountingState"
+        },
+        {
+          "name": "calculate_total_pnl",
+          "line": 115,
+          "end_line": 118,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, mark_price: Decimal",
+          "returns": "Decimal"
+        }
+      ]
+    },
+    {
+      "path": "accounting/accounting_files/balance_engine.py",
+      "layer": "accounting",
+      "source_sha256": "7b30f849985fc7489efb249db257acee082540ac71a38408555298114e03f939",
+      "declarations": [
+        {
+          "name": "calculate_available_balance",
+          "line": 78,
+          "end_line": 103,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, orders: tuple[OrderState, ...], fee_schedule: FeeSchedule",
+          "returns": "AvailableBalanceState"
+        }
+      ]
+    },
+    {
+      "path": "risk/risk_files/risk_engine.py",
+      "layer": "risk",
+      "source_sha256": "6522b4112602aa58106884c95aa2ab23a1bb874f354e1fef18dffafc1501d846",
+      "declarations": [
+        {
+          "name": "evaluate_risk",
+          "line": 67,
+          "end_line": 87,
+          "kind": "FunctionDef",
+          "arguments": "inputs: RiskInputs, config: RiskConfig",
+          "returns": "RiskDecision"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/capital_cycle_snapshot.py",
+      "layer": "integration",
+      "source_sha256": "32a309cc72dd2a592fdf3fdcc08f7ea28baaf1eb8ed92672e5a5154661388c7b",
+      "declarations": [
+        {
+          "name": "CapitalCycleSnapshot",
+          "line": 20,
+          "end_line": 46,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "total_inventory",
+              "type": "InventoryState"
+            },
+            {
+              "name": "available_inventory",
+              "type": "InventoryState"
+            },
+            {
+              "name": "executable_capacity",
+              "type": "ExecutableCapacity"
+            },
+            {
+              "name": "pre_trade_capital_budget",
+              "type": "PreTradeCapitalBudget"
+            }
+          ]
+        },
+        {
+          "name": "build_capital_cycle_snapshot",
+          "line": 49,
+          "end_line": 92,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, order_store: OrderStore, fee_schedule: FeeSchedule, active_orders: tuple[OrderState, ...] | None=None",
+          "returns": "CapitalCycleSnapshot"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/quote_inventory_bridge.py",
+      "layer": "integration",
+      "source_sha256": "cfaffbb1e3042458f7ed7a3011ec114a875139f03375368dd6f9856be15b7436",
+      "declarations": [
+        {
+          "name": "build_quote_executable_capacity",
+          "line": 31,
+          "end_line": 57,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, fee_schedule: FeeSchedule",
+          "returns": "ExecutableCapacity"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/oms_capital_bridge.py",
+      "layer": "integration",
+      "source_sha256": "59a6f99744ff8f06e6b6e298c4e99c40d3b364b933112165983239c1da2e1a10",
+      "declarations": [
+        {
+          "name": "build_pre_trade_capital_budget",
+          "line": 9,
+          "end_line": 32,
+          "kind": "FunctionDef",
+          "arguments": "state: AccountingState, order_store: OrderStore, fee_schedule: FeeSchedule",
+          "returns": "PreTradeCapitalBudget"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/paper_decision_cycle.py",
+      "layer": "integration",
+      "source_sha256": "ad633e0f29752e2831f308b470e2f8ca79ac91bba7b722913e3004da862b8782",
+      "declarations": [
+        {
+          "name": "PaperDecisionCycleResult",
+          "line": 42,
+          "end_line": 48,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "capital_snapshot",
+              "type": "CapitalCycleSnapshot"
+            },
+            {
+              "name": "quote_decision",
+              "type": "QuoteDecision | None"
+            },
+            {
+              "name": "desired_orders",
+              "type": "DesiredOrderSet | None"
+            },
+            {
+              "name": "oms_result",
+              "type": "OmsCycleResult"
+            },
+            {
+              "name": "routed_orders",
+              "type": "tuple[PaperOrder, ...]"
+            },
+            {
+              "name": "risk_result",
+              "type": "RiskOmsCycleResult | None"
+            }
+          ]
+        },
+        {
+          "name": "run_paper_decision_cycle",
+          "line": 51,
+          "end_line": 201,
+          "kind": "FunctionDef",
+          "arguments": "market_state: MarketState, accounting_state: AccountingState, order_store: OrderStore, fee_schedule: FeeSchedule, quote_config: QuoteConfig, instrument_constraints: InstrumentConstraints, execution_constraints: ExecutionConstraints, inventory_config: InventoryConfig, id_generator: ClientOrderIdGenerator, audit_trail: AuditTrail, paper_exchange: PaperExchange, latency_config: PaperLatencyConfig, decision_id: str, processed_at_ms: int, volatility_config: VolatilityConfig | None=None, sizing_config: SizingConfig | None=None, risk_session: RiskSessionState | None=None, risk_control: ControlInputs | None=None, before_route=None, *, health_inputs: HealthInputs | None=None",
+          "returns": "PaperDecisionCycleResult"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/paper_feedback_cycle.py",
+      "layer": "integration",
+      "source_sha256": "037f28051d634aa9799c52a45159ee39fa5a725595c2b7765006fb91ea4cfcff",
+      "declarations": [
+        {
+          "name": "PaperFeedbackCycleResult",
+          "line": 18,
+          "end_line": 23,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "advance_result",
+              "type": "AdvanceResult"
+            },
+            {
+              "name": "remapped_responses",
+              "type": "tuple[ExecutionResponse, ...]"
+            },
+            {
+              "name": "apply_results",
+              "type": "tuple[ExecutionApplyResult, ...]"
+            },
+            {
+              "name": "accounting_state",
+              "type": "AccountingState"
+            },
+            {
+              "name": "processed_fill_ids",
+              "type": "frozenset[str]"
+            }
+          ]
+        },
+        {
+          "name": "run_paper_feedback_cycle",
+          "line": 26,
+          "end_line": 125,
+          "kind": "FunctionDef",
+          "arguments": "paper_exchange: PaperExchange, target_exchange_ms: int, local_processed_at_ms: int | None, local_time_guard: LocalTimeGuard, order_store: OrderStore, processed_fill_ids: frozenset[str], audit_trail: AuditTrail, accounting_state: AccountingState, fee_schedule: FeeSchedule, before_apply_feedback=None, *, feedback_clock: CycleClock | None=None",
+          "returns": "PaperFeedbackCycleResult"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/paper_closed_loop.py",
+      "layer": "integration",
+      "source_sha256": "67a615f158bdab1519c31fb392af2d2eb2942f5d13010e6ba25355d1c1db086b",
+      "declarations": [
+        {
+          "name": "PaperClosedLoopStepResult",
+          "line": 36,
+          "end_line": 39,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "decision_result",
+              "type": "PaperDecisionCycleResult"
+            },
+            {
+              "name": "feedback_result",
+              "type": "PaperFeedbackCycleResult"
+            },
+            {
+              "name": "next_risk_session",
+              "type": "RiskSessionState | None"
+            }
+          ]
+        },
+        {
+          "name": "run_paper_closed_loop_step",
+          "line": 42,
+          "end_line": 163,
+          "kind": "FunctionDef",
+          "arguments": "market_state: MarketState, accounting_state: AccountingState, processed_fill_ids: frozenset[str], order_store: OrderStore, fee_schedule: FeeSchedule, quote_config: QuoteConfig, instrument_constraints: InstrumentConstraints, execution_constraints: ExecutionConstraints, inventory_config: InventoryConfig, id_generator: ClientOrderIdGenerator, audit_trail: AuditTrail, paper_exchange: PaperExchange, latency_config: PaperLatencyConfig, local_time_guard: LocalTimeGuard, decision_id: str, decision_processed_at_ms: int, feedback_processed_at_ms: int | None, target_exchange_ms: int, volatility_config: VolatilityConfig | None=None, sizing_config: SizingConfig | None=None, risk_session: RiskSessionState | None=None, risk_control: ControlInputs | None=None, before_route=None, before_apply_feedback=None, *, feedback_clock: CycleClock | None=None, health_inputs: HealthInputs | None=None",
+          "returns": "PaperClosedLoopStepResult"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/risk_gate.py",
+      "layer": "integration",
+      "source_sha256": "a3d1a36339b62ff71220d0e3f28d9825db412b7de5e40159bd0fba79936ffc84",
+      "declarations": [
+        {
+          "name": "RiskOmsCycleResult",
+          "line": 51,
+          "end_line": 59,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "decision_id",
+              "type": "str"
+            },
+            {
+              "name": "risk_inputs",
+              "type": "RiskInputs | None"
+            },
+            {
+              "name": "risk_decision",
+              "type": "RiskDecision"
+            },
+            {
+              "name": "original_desired_orders",
+              "type": "DesiredOrderSet | None"
+            },
+            {
+              "name": "effective_desired_orders",
+              "type": "DesiredOrderSet"
+            },
+            {
+              "name": "place_gate",
+              "type": "PlaceGate | None"
+            },
+            {
+              "name": "oms_result",
+              "type": "OmsCycleResult"
+            },
+            {
+              "name": "risk_error",
+              "type": "str | None"
+            }
+          ]
+        },
+        {
+          "name": "run_risk_oms_cycle",
+          "line": 113,
+          "end_line": 194,
+          "kind": "FunctionDef",
+          "arguments": "*, symbol: str, evaluated_at_ms: int, decision_id: str, market_state: MarketState, accounting_state: AccountingState, active_orders: tuple[OrderState, ...], reject_timestamps_ms: tuple[int, ...], audit_entries: tuple[AuditEntry, ...], desired_orders: DesiredOrderSet | None, latch: RiskLatch, control: ControlInputs, baseline_realized_pnl: Decimal, baseline_equity_quote: Reading[Decimal], risk_config: RiskConfig, order_store: OrderStore, id_generator: ClientOrderIdGenerator, audit_trail: AuditTrail, capital_budget: PreTradeCapitalBudget, health_inputs: HealthInputs | None=None",
+          "returns": "RiskOmsCycleResult"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/risk_order_inputs.py",
+      "layer": "integration",
+      "source_sha256": "1a999041accafdd26927225dc2e2a68bc21eea3be0623b6f04c538f8ce5cd66f",
+      "declarations": [
+        {
+          "name": "build_order_inputs",
+          "line": 89,
+          "end_line": 143,
+          "kind": "FunctionDef",
+          "arguments": "symbol: str, evaluated_at_ms: int, active_orders: tuple[OrderState, ...], reject_timestamps_ms: tuple[int, ...], audit_entries: tuple[AuditEntry, ...], max_proposed_order_notional_by_side: Reading[SideNotionals]",
+          "returns": "OrderInputs"
+        }
+      ]
+    },
+    {
+      "path": "integration/integration_files/venue_preflight.py",
+      "layer": "integration",
+      "source_sha256": "1e63b09923ac96b91be2c74e1fc782e8158167be6c36631258db46411acd0026",
+      "declarations": [
+        {
+          "name": "check_candidate",
+          "line": 5,
+          "end_line": 45,
+          "kind": "FunctionDef",
+          "arguments": "symbol, side, price, quantity, market, *, last_price=None",
+          "returns": null
+        }
+      ]
+    },
+    {
+      "path": "recovery/recovery_files/state_bridge.py",
+      "layer": "recovery",
+      "source_sha256": "26c6216c126c77d2e290043118f3519a8806068e222fbc16b16f5d4303faaf3d",
+      "declarations": [
+        {
+          "name": "RestoredOwners",
+          "line": 38,
+          "end_line": 55,
+          "kind": "ClassDef",
+          "fields": [
+            {
+              "name": "session_id",
+              "type": "str"
+            },
+            {
+              "name": "checkpoint_id",
+              "type": "str"
+            },
+            {
+              "name": "covered_sequence",
+              "type": "int"
+            },
+            {
+              "name": "order_store",
+              "type": "OrderStore"
+            },
+            {
+              "name": "audit_trail",
+              "type": "AuditTrail"
+            },
+            {
+              "name": "accounting_state",
+              "type": "AccountingState"
+            },
+            {
+              "name": "processed_fill_ids",
+              "type": "frozenset[str]"
+            },
+            {
+              "name": "fill_responses",
+              "type": "tuple[ExecutionResponse, ...]"
+            },
+            {
+              "name": "risk_session",
+              "type": "RiskSessionState"
+            },
+            {
+              "name": "id_generator",
+              "type": "ClientOrderIdGenerator"
+            },
+            {
+              "name": "local_time_guard",
+              "type": "LocalTimeGuard"
+            }
+          ]
+        },
+        {
+          "name": "record_state_checkpoint",
+          "line": 477,
+          "end_line": 521,
+          "kind": "FunctionDef",
+          "arguments": "journal, verified_config, *, verified_genesis, checkpoint_id, completed_step, order_store, audit_trail, accounting_state, processed_fill_ids, risk_session, id_generator, local_time_guard, payload_version=1",
+          "returns": null
+        },
+        {
+          "name": "restore_owners",
+          "line": 524,
+          "end_line": 549,
+          "kind": "FunctionDef",
+          "arguments": "journal_path, verified_config: RiskConfig, *, verified_genesis: JournalRecord",
+          "returns": "RestoredOwners"
+        }
+      ]
+    },
+    {
+      "path": "recovery/recovery_files/session_lineage.py",
+      "layer": "recovery",
+      "source_sha256": "a14e81e2152007b03618dde92fddf1a703dfebf366cb5bc62a006dd6651f802c",
+      "declarations": [
+        {
+          "name": "verify_lineage",
+          "line": 36,
+          "end_line": 77,
+          "kind": "FunctionDef",
+          "arguments": "root, verified_sessions",
+          "returns": null
+        },
+        {
+          "name": "register_session",
+          "line": 80,
+          "end_line": 110,
+          "kind": "FunctionDef",
+          "arguments": "root, previous_links, expected_bytes, genesis",
+          "returns": null
+        }
+      ]
+    },
+    {
+      "path": "recovery/recovery_files/supervised_trial.py",
+      "layer": "recovery",
+      "source_sha256": "746d8ef8114c221cf146e18275f3d755e278bbc214d873db385a394c31e29cdd",
+      "declarations": [
+        {
+          "name": "SupervisedTrial",
+          "line": 187,
+          "end_line": 513,
+          "kind": "ClassDef",
+          "fields": []
+        }
+      ]
+    }
+  ]
+}
