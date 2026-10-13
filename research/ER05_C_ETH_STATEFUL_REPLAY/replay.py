@@ -311,7 +311,7 @@ def fill_oracle(fills, fees):
 # Replay
 # ---------------------------------------------------------------------------
 
-def run(latency=None, fees=None):
+def run(latency=None, fees=None, *, projected_inventory_guard=False):
     """fees: optional {'maker_rate', 'taker_rate'} override (ER05-D1); defaults reproduce ER05-C exactly."""
     params = dict(PARAMS, latency=dict(latency or PARAMS["latency"]), fees=dict(fees or PARAMS["fees"]))
     started = datetime.now(timezone.utc).isoformat()
@@ -348,6 +348,8 @@ def run(latency=None, fees=None):
                                last_available_monotonic_ns=last_available),
                   constraints=dict(tick=instrument.tick_size, min_notional=instrument.minimum_order_notional,
                                    amount_step=execution.amount_step, minimum_amount=execution.minimum_amount))
+    if projected_inventory_guard:
+        header["projected_inventory_guard"] = True
     cycles, stop = [], None
     if not inputs["pass"] or not seed["pass"]:
         stop = dict(reason="INPUT_OR_SEED_VERIFICATION_FAILED")
@@ -440,7 +442,8 @@ def run(latency=None, fees=None):
                 audit_trail=audit, paper_exchange=paper, latency_config=clock.effective_latency,
                 local_time_guard=guard, decision_id=f"er05c-{k}", decision_processed_at_ms=clock.decision_local_ms,
                 feedback_processed_at_ms=q.local_ms(virtual_clock(offsets, decision_ns + params["feedback_budget_ms"] * NS)),
-                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill))
+                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill),
+                projected_inventory_guard=projected_inventory_guard)
         except Exception as error:  # fail-stop: no retry, no rollback, partial trace preserved
             record["error"] = f"{type(error).__name__}: {error}"
             cycles.append(record)
@@ -448,6 +451,8 @@ def run(latency=None, fees=None):
             break
 
         decision_result, feedback = step.decision_result, step.feedback_result
+        if projected_inventory_guard:
+            record["projected_inventory"] = decision_result.oms_result.projected_inventory
         risk = decision_result.risk_result.risk_decision
         quote = decision_result.quote_decision
         record["quote"] = None if quote is None else dict(

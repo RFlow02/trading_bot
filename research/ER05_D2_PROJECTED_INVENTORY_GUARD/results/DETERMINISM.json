@@ -1,0 +1,28 @@
+{
+ "0": {
+  "all_bytes_equal": true,
+  "both_historical_baselines_reproduced": true,
+  "canonical_lf_sha256": {
+   "COMPARISON.json": "a395385cc032c752aa39c16760f1fff1e60471ffb63d9f171a04d602cd615221",
+   "PROJECTED_TRACE.json": "a6832b250f207297d755711cb79df7819b78e55efc280d69659d22555e9f9094",
+   "TRACE.json": "a5e28cf3d26d0f9a77c888eaa10aff70fd6eeb8be7dfc77a3e5bf5c7726587ac"
+  },
+  "hash_seeds": [
+   0,
+   12345
+  ]
+ },
+ "0_001": {
+  "all_bytes_equal": true,
+  "both_historical_baselines_reproduced": true,
+  "canonical_lf_sha256": {
+   "COMPARISON.json": "813f12ef69283d3780fd7f739330f2ce235712242311a72c17a77ed817d9df0c",
+   "PROJECTED_TRACE.json": "9b841ae3798e8f12272493e610ac92302e4a96aa1fcef1a73e9eaeab80312451",
+   "TRACE.json": "8653d10a9e41a9ed69f7ef92c7a4217326d3ebb117f9e9e68cb6ff58177822dc"
+  },
+  "hash_seeds": [
+   0,
+   12345
+  ]
+ }
+}

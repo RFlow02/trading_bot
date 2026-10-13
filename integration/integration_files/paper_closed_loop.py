@@ -67,6 +67,7 @@ def run_paper_closed_loop_step(
     *,
     feedback_clock: CycleClock | None = None,
     health_inputs: HealthInputs | None = None,
+    projected_inventory_guard: bool = True,
 ) -> PaperClosedLoopStepResult:
     """Run one execution/accounting closed-loop step using shared runtime state.
 
@@ -84,6 +85,8 @@ def run_paper_closed_loop_step(
     same existing route/feedback paths enforce its timing gates. This option
     is not live authorization and supplies neither Health nor Recovery.
     """
+    if type(projected_inventory_guard) is not bool:
+        raise ValueError("projected_inventory_guard must be bool")
     if feedback_clock is not None:
         if health_inputs is None or not validate_risk_mode(risk_session, risk_control):
             raise ValueError("timed execution requires explicit Health and Risk")
@@ -130,6 +133,7 @@ def run_paper_closed_loop_step(
         processed_at_ms=decision_processed_at_ms,
         volatility_config=volatility_config,
         sizing_config=sizing_config,
+        **({"projected_inventory_guard": False} if not projected_inventory_guard else {}),
         **risk_kwargs,
         **hook_kwargs,
         **({"health_inputs": health_inputs} if health_inputs is not None else {}),

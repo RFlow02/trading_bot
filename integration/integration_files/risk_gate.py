@@ -14,7 +14,8 @@ from oms.oms_files.order_models import OrderState
 from oms.oms_files.order_normalizer import DesiredOrderSet
 from oms.oms_files.order_store import OrderStore
 from oms.oms_files.place_gate import PlaceGate
-from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget
+from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget, ProjectedCapitalBudget
+from integration.integration_files.risk_market_inputs import build_mark_price
 from risk.risk_files.risk_config import RiskConfig
 from risk.risk_files.risk_engine import evaluate_risk, synthesize_error_decision
 from risk.risk_files.risk_models import (
@@ -144,6 +145,16 @@ def run_risk_oms_cycle(
     """
     if health_inputs is not None:
         build_health_inputs(health_inputs)  # structural refusal before the Risk/OMS error boundary
+    projected_inventory = (capital_budget.projected_inventory
+                           if isinstance(capital_budget, ProjectedCapitalBudget) else None)
+    if projected_inventory is not None:
+        mark = build_mark_price(market_state)
+        if (projected_inventory.active_orders is not active_orders
+                or projected_inventory.symbol != symbol
+                or projected_inventory.base_quantity != accounting_state.base_quantity
+                or projected_inventory.quote_quantity != accounting_state.quote_quantity
+                or projected_inventory.mark_price != (mark.value)):
+            raise ValueError("projected inventory must share the Risk capital/order/mark snapshot")
     risk_inputs = None
     risk_error = None
     phase = "construction"

@@ -1,0 +1,26 @@
+{
+ "integration/integration_files/paper_closed_loop.py": {
+  "after": "bfd02235d0f01a60dcbd3f7dc3bd716047173593abd25ae84c2a820f80fee954",
+  "before": "67a615f158bdab1519c31fb392af2d2eb2942f5d13010e6ba25355d1c1db086b"
+ },
+ "integration/integration_files/paper_decision_cycle.py": {
+  "after": "f54b8544bdfc573993703caae7290e70a20fdb81609867a3f15a5ae164cd9498",
+  "before": "ad633e0f29752e2831f308b470e2f8ca79ac91bba7b722913e3004da862b8782"
+ },
+ "integration/integration_files/risk_gate.py": {
+  "after": "51a651614012f05ac4fb106fdbde28be076dac7f21be967fb7b9d95af07c1b69",
+  "before": "a3d1a36339b62ff71220d0e3f28d9825db412b7de5e40159bd0fba79936ffc84"
+ },
+ "oms/oms_files/oms_engine.py": {
+  "after": "4fc446e330d04e96222b3da5f01c5535ea71ef9b6fe2f5e70dfc299f368443e1",
+  "before": "d56d67567877f2a84141229eabc2eac2178f58153e0df6c0842c42c0843dc648"
+ },
+ "oms/oms_files/pre_trade_capital.py": {
+  "after": "8232f45d43097108da039f179476afd362d4f2155890db161c9e0fb891f1ed08",
+  "before": "f967a469a2aa34de21ec33afd0f7c2c17115a414bbb34238da094249ea92f7b2"
+ },
+ "research/ER05_C_ETH_STATEFUL_REPLAY/replay.py": {
+  "after": "c1e20cafbe2f2060fb253181acd80d3bb472c81d314e05889f85239a27609fd8",
+  "before": "e811dd3ad3a0e476a7a6dec7553aba9e7271aa8fde858a7fe59f67abfafa7df4"
+ }
+}

@@ -1,4 +1,5 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from decimal import Decimal
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.capital_cycle_snapshot import (
@@ -9,6 +10,8 @@ from integration.integration_files.risk_gate import (
     DesiredOrdersUnavailableError, RiskOmsCycleResult, run_risk_oms_cycle,
 )
 from integration.integration_files.risk_inputs_builder import build_health_inputs
+from integration.integration_files.risk_market_inputs import build_mark_price
+from oms.oms_files.pre_trade_capital import ProjectedInventoryContext, ProjectedCapitalBudget
 from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
 from risk.risk_files.risk_models import ControlInputs, HealthInputs, LatchPhase
 from market_data.market_files.market_state import MarketState
@@ -70,10 +73,14 @@ def run_paper_decision_cycle(
     before_route=None,
     *,
     health_inputs: HealthInputs | None = None,
+    projected_inventory_guard: bool = True,
 ) -> PaperDecisionCycleResult:
     """Route one decision; the caller owns MarketState freshness/health validation.
 
     This function does not advance Paper time or consume execution responses.
+    New BID PLACE commands are guarded by default before OMS preparation, using
+    total Accounting, the single active tuple, venue grid and enabled limits.
+    False is an explicit historical research opt-out, never an execution default.
     Constraint provenance preflight is pure and precedes the capital snapshot.
     Failures in preflight, the capital snapshot, quote generation or normalization are
     recoverable and do not invalidate Paper. Once OMS preparation begins, any
@@ -89,6 +96,8 @@ def run_paper_decision_cycle(
     An optional synchronous before_route(prepared_commands, risk_result) runs
     once, even for an empty batch, inside the post-preparation fail-stop boundary.
     """
+    if type(projected_inventory_guard) is not bool:
+        raise ValueError("projected_inventory_guard must be bool")
     if health_inputs is not None:
         build_health_inputs(health_inputs)
         if not validate_risk_mode(risk_session, risk_control):
@@ -112,19 +121,23 @@ def run_paper_decision_cycle(
         raise ValueError("inventory symbol must match market_state symbol")
     paper_exchange.validate_amount_step(market_state.symbol, execution_constraints.amount_step)
     risk_enabled = validate_risk_mode(risk_session, risk_control)
+    if not isinstance(order_store, OrderStore):
+        raise ValueError("order_store must be an OrderStore")
+    active_orders = order_store.active_orders(market_state.symbol)
     if risk_enabled:
         if paper_exchange.failed:
             raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
         if not isinstance(order_store, OrderStore):
             raise ValueError("order_store must be an OrderStore")
-        active_orders = order_store.active_orders(market_state.symbol)
         capital_snapshot = build_capital_cycle_snapshot(
             accounting_state, order_store, fee_schedule, active_orders=active_orders,
         )
         reject_timestamps = tuple(order.updated_at_ms for order in order_store.rejected_since(market_state.symbol, 0))
         audit_entries = audit_trail.entries()
     else:
-        capital_snapshot = build_capital_cycle_snapshot(accounting_state, order_store, fee_schedule)
+        capital_snapshot = build_capital_cycle_snapshot(
+            accounting_state, order_store, fee_schedule, active_orders=active_orders,
+        )
 
     quote_decision = desired_orders = quote_error = None
     skip_quotes = risk_enabled and (
@@ -149,6 +162,31 @@ def run_paper_decision_cycle(
             quote_error = error
             desired_orders = None
 
+    projected_inventory = None
+    if projected_inventory_guard:
+        mark = build_mark_price(market_state)
+        # A kill/error cancellation must not depend on an unavailable quote config.
+        ratio = (Decimal(str(inventory_config.max_base_ratio))
+                 if isinstance(inventory_config, InventoryConfig) else None)
+        notional = None
+        if risk_enabled and risk_session.risk_config.max_inventory.enabled:
+            caps = risk_session.risk_config.max_inventory
+            ratio = caps.hard_max_base_ratio if ratio is None else min(ratio, caps.hard_max_base_ratio)
+            notional = caps.max_base_notional
+        projected_inventory = ProjectedInventoryContext(
+            symbol=market_state.symbol, base_quantity=accounting_state.base_quantity,
+            quote_quantity=accounting_state.quote_quantity, maker_fee_rate=fee_schedule.maker_rate,
+            mark_price=mark.value, max_base_ratio=ratio,
+            max_base_notional=notional, execution_constraints=execution_constraints,
+            active_orders=active_orders,
+        )
+
+    capital_budget = capital_snapshot.pre_trade_capital_budget
+    if projected_inventory is not None:
+        capital_budget = ProjectedCapitalBudget(capital_budget.symbol,
+            capital_budget.base_quantity, capital_budget.quote_quantity,
+            capital_budget.maker_fee_rate, projected_inventory)
+
     risk_result = None
     if risk_enabled:
         try:
@@ -162,7 +200,7 @@ def run_paper_decision_cycle(
                 baseline_equity_quote=risk_session.baseline_equity_quote,
                 risk_config=risk_session.risk_config, order_store=order_store,
                 id_generator=id_generator, audit_trail=audit_trail,
-                capital_budget=capital_snapshot.pre_trade_capital_budget,
+                capital_budget=capital_budget,
                 **({"health_inputs": health_inputs} if health_inputs is not None else {}),
             )
         except BaseException as error:
@@ -177,7 +215,7 @@ def run_paper_decision_cycle(
             oms_result = run_oms_cycle(
                 desired=desired_orders, store=order_store, id_generator=id_generator,
                 audit_trail=audit_trail, decision_id=decision_id, processed_at_ms=processed_at_ms,
-                capital_budget=capital_snapshot.pre_trade_capital_budget,
+                capital_budget=capital_budget,
             )
         except BaseException:
             paper_exchange.invalidate_run()

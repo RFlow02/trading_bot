@@ -16,7 +16,10 @@ from oms.oms_files.diff_engine import (
 from oms.oms_files.order_normalizer import DesiredOrderSet
 
 from oms.oms_files.order_store import OrderStore
-from oms.oms_files.pre_trade_capital import PreTradeCapitalBudget, consume_place_budget
+from oms.oms_files.pre_trade_capital import (
+    PreTradeCapitalBudget, consume_place_budget, ProjectedCapitalBudget,
+    constrain_projected_bid, projected_inventory_state, projected_inventory_report,
+)
 from oms.oms_files.place_gate import PlaceGate
 
 from oms.oms_files.audit_trail import (
@@ -48,6 +51,7 @@ class PlannedAction:
 class OmsCycleResult:
     planned_actions: tuple[PlannedAction, ...]
     prepared_commands: tuple[PreparedCommand, ...]
+    projected_inventory: dict | None = None
 
 
 def build_oms_plan(
@@ -82,6 +86,20 @@ def build_oms_plan(
             raise ValueError("capital_budget symbol must match desired symbol")
     if place_gate is not None and not isinstance(place_gate, PlaceGate):
         raise ValueError("place_gate must be a PlaceGate or None")
+    projected_inventory = (capital_budget.projected_inventory
+                           if isinstance(capital_budget, ProjectedCapitalBudget) else None)
+    if projected_inventory is not None:
+        if projected_inventory.symbol != desired.symbol or capital_budget is None:
+            raise ValueError("projected inventory requires a same-symbol capital budget")
+        from fractions import Fraction
+        resident = projected_inventory_state(projected_inventory)
+        if (projected_inventory.maker_fee_rate != capital_budget.maker_fee_rate
+                or resident["quote"] != Fraction(capital_budget.quote_quantity)):
+            raise ValueError("projected inventory and available quote snapshot differ")
+        reserved_base = sum((Fraction(str(o.remaining_quantity)) for o in projected_inventory.active_orders
+                             if o.side == "ASK"), Fraction(0))
+        if Fraction(projected_inventory.base_quantity) - reserved_base != Fraction(capital_budget.base_quantity):
+            raise ValueError("projected inventory and available base snapshot differ")
 
     cooling_sides = frozenset()
 
@@ -93,7 +111,8 @@ def build_oms_plan(
             )
         )
 
-    actual_orders = store.active_orders(desired.symbol)
+    actual_orders = (store.active_orders(desired.symbol) if projected_inventory is None
+                     else projected_inventory.active_orders)
 
     actions = diff_orders(
         desired,
@@ -149,9 +168,33 @@ def build_oms_plan(
             index,
         ))
         remaining_budget = capital_budget
+        admitted_bids = []
+        projected_state = None if projected_inventory is None else projected_inventory_state(projected_inventory)
         for index in candidates:
             planned = planned_actions[index]
-            residual = consume_place_budget(remaining_budget, planned.action.desired_order)
+            order = planned.plan.commands[0].desired_order
+            # Preserve the existing all-or-nothing funding gate. The guard clips
+            # an already fundable proposal; it does not make an unfunded intent
+            # executable by changing the capital policy.
+            if (projected_inventory is not None and order.side == "BID"
+                    and consume_place_budget(remaining_budget, order) is None):
+                planned_actions[index] = PlannedAction(planned.action, PlanResult(
+                    PlanStatus.WAIT, (), "insufficient_available_balance"))
+                continue
+            if projected_inventory is not None and order.side == "BID":
+                accepted, reason = constrain_projected_bid(
+                    projected_inventory, projected_state, order, remaining_budget.quote_quantity,
+                )
+                if accepted is None:
+                    planned_actions[index] = PlannedAction(planned.action, PlanResult(PlanStatus.WAIT, (), reason))
+                    continue
+                if accepted != order:
+                    # Preserve original diff intent for audit; prepare only the accepted terms.
+                    planned = PlannedAction(planned.action, PlanResult(PlanStatus.READY, (
+                        type(planned.plan.commands[0])(CommandType.PLACE, accepted, None),), reason))
+                    planned_actions[index] = planned
+                    order = accepted
+            residual = consume_place_budget(remaining_budget, order)
             if residual is None:
                 planned_actions[index] = PlannedAction(
                     action=planned.action,
@@ -163,6 +206,9 @@ def build_oms_plan(
                 )
             else:
                 remaining_budget = residual
+                if projected_inventory is not None and order.side == "BID":
+                    admitted_bids.append(order)
+                    projected_state = projected_inventory_state(projected_inventory, admitted_bids)
 
     return tuple(planned_actions)
 
@@ -197,6 +243,11 @@ def run_oms_cycle(
         capital_budget=capital_budget,
         place_gate=place_gate,
     )
+
+    projected_inventory = (capital_budget.projected_inventory
+                           if isinstance(capital_budget, ProjectedCapitalBudget) else None)
+    projection_report = (None if projected_inventory is None
+                         else projected_inventory_report(projected_inventory, planned_actions))
 
     prepared_commands = []
 
@@ -253,4 +304,5 @@ def run_oms_cycle(
     return OmsCycleResult(
         planned_actions=planned_actions,
         prepared_commands=tuple(prepared_commands),
+        projected_inventory=projection_report,
     )

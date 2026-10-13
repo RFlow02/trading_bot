@@ -1,0 +1,26 @@
+{
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "oms",
+    "integration",
+    "accounting",
+    "risk",
+    "paper_execution",
+    "quote_engine",
+    "research/ER05_B_MULTIBAND_QUALIFICATION",
+    "research/ER05_C_ETH_STATEFUL_REPLAY",
+    "research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py",
+    "research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py"
+  ],
+  "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+  "hash_seed": "0",
+  "exit_code": 1,
+  "elapsed_seconds": 34.048
+}

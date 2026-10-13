@@ -1,0 +1,64 @@
+{
+ "classification": "Four newly failing frozen API/call-shape assertions; no claim of zero regressions.",
+ "current_errors": 6,
+ "current_failures": 6,
+ "current_tests": 3449,
+ "existing_negative_tracebacks": {
+  "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+   "full_traceback_identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+   "full_traceback_identical": true,
+   "kind": "FAIL"
+  },
+  "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+   "full_traceback_identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+   "full_traceback_identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+   "full_traceback_identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+   "full_traceback_identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+   "full_traceback_identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+   "full_traceback_identical": true,
+   "kind": "FAIL"
+  }
+ },
+ "historical_errors": 6,
+ "historical_failures": 2,
+ "historical_log": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_B3_STATEFUL_CAUSAL_REPLAY\\results\\full_seed0_local.log",
+ "historical_log_sha256": "fdeb95c0622a53fd17e81d71e2440223aac8f821c7fedd6286c9f3b51e0e83f1",
+ "historical_tests": 3437,
+ "new_failures": {
+  "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')": {
+   "kind": "FAIL",
+   "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_tests\\test_feedback_batch_journal.py\", line 553, in test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries\n    self.assertEqual(names[-1], \"health_inputs\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'projected_inventory_guard' != 'health_inputs'\n- projected_inventory_guard\n+ health_inputs"
+  },
+  "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)": {
+   "kind": "FAIL",
+   "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_tests\\test_recovery_coordinator.py\", line 179, in test_supervised_signature_intentionally_omits_delegate_journal_hook\n    self.assertEqual(set(parameters), set(delegated.parameters) - hooks - {\"feedback_clock\", \"health_inputs\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'projected_inventory_guard'"
+  },
+  "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)": {
+   "kind": "FAIL",
+   "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_tests\\test_paper_decision_cycle.py\", line 556, in test_capital_snapshot_is_built_exactly_once_per_cycle\n    snapshot_builder.assert_called_once_with(\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        accounting_state,\n        ^^^^^^^^^^^^^^^^^\n        order_store,\n        ^^^^^^^^^^^^\n        fee_schedule,\n        ^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\unittest\\mock.py\", line 998, in assert_called_once_with\n    return self.assert_called_with(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\unittest\\mock.py\", line 986, in assert_called_with\n    raise AssertionError(_error_message()) from cause\nAssertionError: expected call not found.\nExpected: build_capital_cycle_snapshot(AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, realized_pnl=Decimal('0'), fees_paid_quote=Decimal('0')), <oms.oms_files.order_store.OrderStore object at 0x0000028C7164F7D0>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')))\n  Actual: build_capital_cycle_snapshot(AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, realized_pnl=Decimal('0'), fees_paid_quote=Decimal('0')), <oms.oms_files.order_store.OrderStore object at 0x0000028C7164F7D0>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')), active_orders=())"
+  },
+  "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)": {
+   "kind": "FAIL",
+   "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_tests\\test_risk_session_state.py\", line 79, in test_paper_public_signatures_add_only_trailing_optional_risk_parameters\n    assert names[-1] == \"health_inputs\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+  }
+ },
+ "skips": 0
+}

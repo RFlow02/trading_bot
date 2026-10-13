@@ -1,0 +1,488 @@
+{
+ "baseline": {
+  "average_cost": "2543.805532042759236651912891",
+  "base_final": "0.11715",
+  "commands": {
+   "CANCEL_ASK": 100,
+   "CANCEL_BID": 105,
+   "PLACE_ASK": 104,
+   "PLACE_BID": 108
+  },
+  "crossed_arrivals": 6,
+  "equity_at_mid_final": "992.8222394436",
+  "equity_change": "-7.1777605564",
+  "fees_paid": "6.8240992064",
+  "fill_causes": {
+   "ASK:THROUGH": 46,
+   "BID:AMBIGUOUS": 3,
+   "BID:AT_PRICE": 1,
+   "BID:THROUGH": 43
+  },
+  "fills": 93,
+  "fills_by_side": {
+   "ASK": 46,
+   "BID": 47
+  },
+  "fills_on_crossed_arrival_orders": 9,
+  "max_base_exposure_at_mid": "997.79546330",
+  "max_drawdown": "7.2000190564",
+  "mean_reserved_quote": "256.4678",
+  "min_equity": "992.7999809436",
+  "notional_by_side": {
+   "ASK": "3263.0351619",
+   "BID": "3561.0640445"
+  },
+  "order_outcomes": {
+   "CANCELLED_PARTIAL": 1,
+   "CANCELLED_UNFILLED": 140,
+   "FILLED": 71
+  },
+  "planned_actions": {
+   "CANCEL": 16,
+   "KEEP": 1032,
+   "PLACE": 223,
+   "REPLACE": 713
+  },
+  "quantity_by_side": {
+   "ASK": "1.28387",
+   "BID": "1.40102"
+  },
+  "quote_final": "695.1470181936",
+  "realized_pnl": "-6.84616372759075542622840423606",
+  "recycle_cycles": 10,
+  "risk_actions": {
+   "ALLOW": 333,
+   "DEGRADE": 5,
+   "HARD_STOP": 10
+  },
+  "turnover_over_initial_capital": "6.82",
+  "turnover_quote": "6824.0992064",
+  "unknown_queue_opportunities": 9,
+  "unrealized_at_mid": "-0.3315968288092445737715951806"
+ },
+ "baseline_canonical_sha256": "0468a9015ed55d6e684e0529311f7fdcf8eee4aa4650f13a001443b44cc57d6e",
+ "baseline_reproduced": true,
+ "cycles": 348,
+ "first_accounting_divergence": 73,
+ "first_divergence": {
+  "commands": {
+   "baseline": [
+    "PLACE:ASK:2541.75:0.03934",
+    "PLACE:ASK:2541.8:0.03934",
+    "PLACE:ASK:2541.85:0.03934",
+    "PLACE:BID:2541.54:0.02595",
+    "PLACE:BID:2541.59:0.02595",
+    "PLACE:BID:2541.64:0.02595"
+   ],
+   "cycle": 69,
+   "guarded": [
+    "PLACE:ASK:2541.75:0.03934",
+    "PLACE:ASK:2541.8:0.03934",
+    "PLACE:ASK:2541.85:0.03934",
+    "PLACE:BID:2541.59:0.01268",
+    "PLACE:BID:2541.64:0.02595"
+   ],
+   "t_session_s": 69.0
+  },
+  "fills": {
+   "baseline": [
+    [
+     "BID",
+     "2541.64",
+     "0.02595"
+    ],
+    [
+     "BID",
+     "2541.59",
+     "0.01703"
+    ]
+   ],
+   "cycle": 73,
+   "guarded": [
+    [
+     "BID",
+     "2541.64",
+     "0.02595"
+    ],
+    [
+     "BID",
+     "2541.59",
+     "0.01268"
+    ]
+   ],
+   "t_session_s": 73.0
+  },
+  "risk": {
+   "baseline": "DEGRADE",
+   "cycle": 74,
+   "guarded": "ALLOW",
+   "t_session_s": 74.0
+  }
+ },
+ "guarded": {
+  "average_cost": "2543.909849909179306214258794",
+  "base_final": "0.16646",
+  "commands": {
+   "CANCEL_ASK": 93,
+   "CANCEL_BID": 109,
+   "PLACE_ASK": 96,
+   "PLACE_BID": 112
+  },
+  "crossed_arrivals": 6,
+  "equity_at_mid_final": "993.1044887438",
+  "equity_change": "-6.8955112562",
+  "fees_paid": "6.4994015562",
+  "fill_causes": {
+   "ASK:THROUGH": 46,
+   "BID:AMBIGUOUS": 2,
+   "BID:AT_PRICE": 1,
+   "BID:THROUGH": 42
+  },
+  "fills": 91,
+  "fills_by_side": {
+   "ASK": 46,
+   "BID": 45
+  },
+  "fills_on_crossed_arrival_orders": 9,
+  "max_base_exposure_at_mid": "898.10234140",
+  "max_drawdown": "6.9271386562",
+  "mean_reserved_quote": "251.1256",
+  "min_equity": "993.0728613438",
+  "notional_by_side": {
+   "ASK": "3038.0173740",
+   "BID": "3461.3841822"
+  },
+  "order_outcomes": {
+   "CANCELLED_PARTIAL": 1,
+   "CANCELLED_UNFILLED": 137,
+   "FILLED": 70
+  },
+  "planned_actions": {
+   "CANCEL": 14,
+   "KEEP": 957,
+   "PLACE": 230,
+   "REPLACE": 715
+  },
+  "quantity_by_side": {
+   "ASK": "1.19534",
+   "BID": "1.36180"
+  },
+  "quote_final": "570.1337902438",
+  "realized_pnl": "-6.40697614031801268757448072620",
+  "recycle_cycles": 10,
+  "risk_actions": {
+   "ALLOW": 338,
+   "HARD_STOP": 10
+  },
+  "turnover_over_initial_capital": "6.50",
+  "turnover_quote": "6499.4015562",
+  "unknown_queue_opportunities": 9,
+  "unrealized_at_mid": "-0.4885351158819873124255188492"
+ },
+ "guarded_canonical_sha256": "8653d10a9e41a9ed69f7ef92c7a4217326d3ebb117f9e9e68cb6ff58177822dc",
+ "maker_fee": "0.001",
+ "oracle": {
+  "base": "0.16646",
+  "base_matches": true,
+  "fees_match": true,
+  "quote_matches": true,
+  "realized_abs_diff": 3.53883892718489e-25
+ },
+ "projection_baseline": {
+  "bid_counts": {
+   "ACCEPT": 108
+  },
+  "bid_quantities": {
+   "accepted": "209857/50000",
+   "proposed": "209857/50000",
+   "removed": "0"
+  },
+  "interventions": [],
+  "maximum_N2": 997.7954633,
+  "maximum_R0": 0.9999742443286866,
+  "maximum_R1": 0.9999742443286866,
+  "maximum_R2": 0.9999742443286866,
+  "maximum_active_orders": 6,
+  "maximum_cancel_pending": 6,
+  "new_bids_on_non_preventable_cycles": [],
+  "non_preventable_cycles": [
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   80,
+   81,
+   82,
+   83
+  ],
+  "preventable_batch_violations": [
+   69,
+   79
+  ]
+ },
+ "projection_guarded": {
+  "bid_counts": {
+   "ACCEPT": 100,
+   "DROP": 20,
+   "TRIM": 12
+  },
+  "bid_quantities": {
+   "accepted": "21431/5000",
+   "proposed": "94107/20000",
+   "removed": "8383/20000"
+  },
+  "interventions": [
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   241,
+   243,
+   247,
+   249,
+   253,
+   255,
+   259,
+   261,
+   265,
+   271
+  ],
+  "maximum_N2": 898.1023414,
+  "maximum_R0": 0.8999854862265554,
+  "maximum_R1": 0.8999987887541264,
+  "maximum_R2": 0.8999987887541264,
+  "maximum_active_orders": 6,
+  "maximum_cancel_pending": 6,
+  "new_bids_on_non_preventable_cycles": [],
+  "non_preventable_cycles": [],
+  "preventable_batch_violations": []
+ },
+ "stop": null,
+ "summaries": {
+  "baseline": {
+   "commands": {
+    "CANCEL_ASK": 100,
+    "CANCEL_BID": 105,
+    "PLACE_ASK": 104,
+    "PLACE_BID": 108
+   },
+   "crossed_arrivals": 6,
+   "cycles": 348,
+   "equity_at_mid": {
+    "final": "992.8222394436",
+    "initial": "1000",
+    "max": "1000.000",
+    "max_drawdown": "7.2000190564",
+    "min": "992.7999809436"
+   },
+   "executed_cycles": 348,
+   "fills": {
+    "by_cause": {
+     "ASK:THROUGH": 46,
+     "BID:AMBIGUOUS": 3,
+     "BID:AT_PRICE": 1,
+     "BID:THROUGH": 43
+    },
+    "by_side": {
+     "ASK": {
+      "fills": 46,
+      "notional": "3263.0351619",
+      "quantity": "1.28387",
+      "vwap": "2541.5620"
+     },
+     "BID": {
+      "fills": 47,
+      "notional": "3561.0640445",
+      "quantity": "1.40102",
+      "vwap": "2541.7653"
+     }
+    },
+    "on_crossed_arrival_orders": 9,
+    "total": 93
+   },
+   "final_accounting": {
+    "average_cost": "2543.805532042759236651912891",
+    "base_quantity": "0.11715",
+    "fees_paid_quote": "6.8240992064",
+    "quote_quantity": "695.1470181936",
+    "realized_pnl": "-6.84616372759075542622840423606",
+    "symbol": "ETH/USDT"
+   },
+   "final_mark_mid": "2540.975",
+   "final_unrealized_at_mid": "-0.3315968288092445737715951806",
+   "max_base_exposure_at_mid": "997.79546330",
+   "mean_reserved_quote": "256.4678",
+   "mean_stock_cost": "310.1287",
+   "oracle": {
+    "base": "0.11715",
+    "base_matches": true,
+    "fees_match": true,
+    "quote_matches": true,
+    "realized_abs_diff": 5.335496021453905e-25
+   },
+   "orders": {
+    "arrival_to_terminal_ms": {
+     "max": 40054,
+     "n": 212,
+     "p50": 3051
+    },
+    "outcomes": {
+     "CANCELLED_PARTIAL": 1,
+     "CANCELLED_UNFILLED": 140,
+     "FILLED": 71
+    },
+    "placed": 212
+   },
+   "paper_own_events": {
+    "CANCEL_ARRIVAL": 205,
+    "CANCEL_EFFECTIVE": 205,
+    "ORDER_ACK": 212,
+    "PLACE_ARRIVAL": 212
+   },
+   "planned_actions": {
+    "CANCEL": 16,
+    "KEEP": 1032,
+    "PLACE": 223,
+    "REPLACE": 713
+   },
+   "recycle_cycles_buy_sell_buy": 10,
+   "responses": {
+    "CANCEL_CONFIRMED": 141,
+    "CANCEL_REJECTED:order_already_filled": 64,
+    "FILL_RECEIVED": 93,
+    "ORDER_ACCEPTED": 212
+   },
+   "risk_actions": {
+    "ALLOW": 333,
+    "DEGRADE": 5,
+    "HARD_STOP": 10
+   },
+   "risk_reason_sets": {
+    "-": 333,
+    "HARD_STOP_LATCHED,MANUAL_KILL_SWITCH,PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 4,
+    "HARD_STOP_LATCHED,MANUAL_KILL_SWITCH,RECONCILIATION_UNAVAILABLE,PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 6,
+    "MAX_INVENTORY_EXCEEDED": 5
+   },
+   "stop": null,
+   "unknown_queue_opportunities": 9
+  },
+  "guarded": {
+   "commands": {
+    "CANCEL_ASK": 93,
+    "CANCEL_BID": 109,
+    "PLACE_ASK": 96,
+    "PLACE_BID": 112
+   },
+   "crossed_arrivals": 6,
+   "cycles": 348,
+   "equity_at_mid": {
+    "final": "993.1044887438",
+    "initial": "1000",
+    "max": "1000.000",
+    "max_drawdown": "6.9271386562",
+    "min": "993.0728613438"
+   },
+   "executed_cycles": 348,
+   "fills": {
+    "by_cause": {
+     "ASK:THROUGH": 46,
+     "BID:AMBIGUOUS": 2,
+     "BID:AT_PRICE": 1,
+     "BID:THROUGH": 42
+    },
+    "by_side": {
+     "ASK": {
+      "fills": 46,
+      "notional": "3038.0173740",
+      "quantity": "1.19534",
+      "vwap": "2541.5508"
+     },
+     "BID": {
+      "fills": 45,
+      "notional": "3461.3841822",
+      "quantity": "1.36180",
+      "vwap": "2541.7713"
+     }
+    },
+    "on_crossed_arrival_orders": 9,
+    "total": 91
+   },
+   "final_accounting": {
+    "average_cost": "2543.909849909179306214258794",
+    "base_quantity": "0.16646",
+    "fees_paid_quote": "6.4994015562",
+    "quote_quantity": "570.1337902438",
+    "realized_pnl": "-6.40697614031801268757448072620",
+    "symbol": "ETH/USDT"
+   },
+   "final_mark_mid": "2540.975",
+   "final_unrealized_at_mid": "-0.4885351158819873124255188492",
+   "max_base_exposure_at_mid": "898.10234140",
+   "mean_reserved_quote": "251.1256",
+   "mean_stock_cost": "377.0724",
+   "oracle": {
+    "base": "0.16646",
+    "base_matches": true,
+    "fees_match": true,
+    "quote_matches": true,
+    "realized_abs_diff": 3.53883892718489e-25
+   },
+   "orders": {
+    "arrival_to_terminal_ms": {
+     "max": 40054,
+     "n": 208,
+     "p50": 3050
+    },
+    "outcomes": {
+     "CANCELLED_PARTIAL": 1,
+     "CANCELLED_UNFILLED": 137,
+     "FILLED": 70
+    },
+    "placed": 208
+   },
+   "paper_own_events": {
+    "CANCEL_ARRIVAL": 202,
+    "CANCEL_EFFECTIVE": 202,
+    "ORDER_ACK": 208,
+    "PLACE_ARRIVAL": 208
+   },
+   "planned_actions": {
+    "CANCEL": 14,
+    "KEEP": 957,
+    "PLACE": 230,
+    "REPLACE": 715
+   },
+   "recycle_cycles_buy_sell_buy": 10,
+   "responses": {
+    "CANCEL_CONFIRMED": 138,
+    "CANCEL_REJECTED:order_already_filled": 64,
+    "FILL_RECEIVED": 91,
+    "ORDER_ACCEPTED": 208
+   },
+   "risk_actions": {
+    "ALLOW": 338,
+    "HARD_STOP": 10
+   },
+   "risk_reason_sets": {
+    "-": 338,
+    "HARD_STOP_LATCHED,MANUAL_KILL_SWITCH,PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 4,
+    "HARD_STOP_LATCHED,MANUAL_KILL_SWITCH,RECONCILIATION_UNAVAILABLE,PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 6
+   },
+   "stop": null,
+   "unknown_queue_opportunities": 9
+  }
+ },
+ "unique_fill_ids": true
+}

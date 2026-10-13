@@ -1,0 +1,141 @@
+........................................................................ [  5%]
+........................................................................ [ 10%]
+..................................................... [ 14%]
+..................................................................................... [ 20%]
+.........................................F.............................. [ 25%]
+........................... [ 27%]
+..................... [ 28%]
+......................................................................... [ 33%]
+................................ [ 36%]
+.................................. [ 38%]
+..................................................................................................... [ 45%]
+........................................................F........ [ 50%]
+......................................................... [ 54%]
+..................................................................... [ 59%]
+................................ [ 61%]
+.............................................. [ 64%]
+........................................................................ [ 70%]
+.......................................................... [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_capital_snapshot_is_built_exactly_once_per_cycle ____________
+
+    def test_capital_snapshot_is_built_exactly_once_per_cycle():
+        accounting_state = make_accounting_state()
+        fee_schedule = make_fee_schedule()
+    
+        instrument_constraints = InstrumentConstraints(
+            tick_size=0.01,
+            minimum_order_notional=0.0,
+        )
+    
+        execution_constraints = ExecutionConstraints(
+            quote_constraints=instrument_constraints,
+            amount_step=0.1,
+            minimum_amount=0.1,
+        )
+    
+        order_store = OrderStore()
+        clock = SimulatedClock(start_time_ms=1000)
+        event_queue = EventQueue()
+    
+        paper_exchange = create_paper_exchange(
+            clock=clock,
+            event_queue=event_queue,
+            execution_constraints={
+                SYMBOL: execution_constraints,
+            },
+            execution_session_id="single-snapshot-test",
+        )
+    
+        with patch(
+            "integration.integration_files.paper_decision_cycle.build_capital_cycle_snapshot",
+            wraps=build_capital_cycle_snapshot,
+        ) as snapshot_builder:
+            run_paper_decision_cycle(
+                market_state=make_market_state(),
+                accounting_state=accounting_state,
+                order_store=order_store,
+                fee_schedule=fee_schedule,
+                quote_config=make_quote_config(),
+                instrument_constraints=instrument_constraints,
+                execution_constraints=execution_constraints,
+                inventory_config=make_inventory_config(),
+                id_generator=ClientOrderIdGenerator("single-snapshot"),
+                audit_trail=AuditTrail(),
+                paper_exchange=paper_exchange,
+                latency_config=PaperLatencyConfig(
+                    place_arrival_ms=40,
+                    place_ack_ms=70,
+                    cancel_arrival_ms=30,
+                    cancel_effective_ms=60,
+                ),
+                decision_id="single-snapshot-1",
+                processed_at_ms=5000,
+            )
+    
+>       snapshot_builder.assert_called_once_with(
+            accounting_state,
+            order_store,
+            fee_schedule,
+        )
+
+integration\integration_tests\test_paper_decision_cycle.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\stark_runtime\py3.14.7-sqlite3.54.0\Lib\unittest\mock.py:998: in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='build_capital_cycle_snapshot' id='2914605315952'>
+args = (AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, rea..._store.OrderStore object at 0x000002A69C22E9F0>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')))
+kwargs = {}
+
+    def assert_called_with(self, /, *args, **kwargs):
+        """assert that the last call was made with the specified arguments.
+    
+        Raises an AssertionError if the args and keyword args passed in are
+        different to the last call to the mock."""
+        if self.call_args is None:
+            expected = self._format_mock_call_signature(args, kwargs)
+            actual = 'not called.'
+            error_message = ('expected call not found.\nExpected: %s\n  Actual: %s'
+                    % (expected, actual))
+            raise AssertionError(error_message)
+    
+        def _error_message():
+            msg = self._format_mock_failure_message(args, kwargs)
+            return msg
+        expected = self._call_matcher(_Call((args, kwargs), two=True))
+        actual = self._call_matcher(self.call_args)
+        if actual != expected:
+            cause = expected if isinstance(expected, Exception) else None
+>           raise AssertionError(_error_message()) from cause
+E           AssertionError: expected call not found.
+E           Expected: build_capital_cycle_snapshot(AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, realized_pnl=Decimal('0'), fees_paid_quote=Decimal('0')), <oms.oms_files.order_store.OrderStore object at 0x000002A69C22E9F0>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')))
+E             Actual: build_capital_cycle_snapshot(AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, realized_pnl=Decimal('0'), fees_paid_quote=Decimal('0')), <oms.oms_files.order_store.OrderStore object at 0x000002A69C22E9F0>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')), active_orders=())
+
+..\stark_runtime\py3.14.7-sqlite3.54.0\Lib\unittest\mock.py:986: AssertionError
+___ test_paper_public_signatures_add_only_trailing_optional_risk_parameters ___
+
+    def test_paper_public_signatures_add_only_trailing_optional_risk_parameters():
+        for function in (run_paper_decision_cycle, run_paper_closed_loop_step):
+            parameters = inspect.signature(function).parameters
+            trailing = ("risk_session", "risk_control", "before_route")
+            names = tuple(parameters)
+>           assert names[-1] == "health_inputs"
+E           AssertionError: assert 'projected_inventory_guard' == 'health_inputs'
+E             
+E             - health_inputs
+E             + projected_inventory_guard
+
+integration\integration_tests\test_risk_session_state.py:79: AssertionError
+=========================== short test summary info ===========================
+FAILED integration/integration_tests/test_paper_decision_cycle.py::test_capital_snapshot_is_built_exactly_once_per_cycle
+FAILED integration/integration_tests/test_risk_session_state.py::test_paper_public_signatures_add_only_trailing_optional_risk_parameters
+2 failed, 1400 passed, 687 subtests passed in 30.16s
