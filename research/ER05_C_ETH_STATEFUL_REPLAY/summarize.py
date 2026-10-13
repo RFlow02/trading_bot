@@ -18,6 +18,7 @@ def summarize(trace):
     places = {c["id"]: c for c in commands if c["type"] == "PLACE"}
     arrival = {e["client_order_id"]: e["at_ms"] for e in own if e["event"] == "PLACE_ARRIVAL"}
     cancelled = {r["client_order_id"]: c["cycle"] for c in cycles for r in c["responses"] if r["type"] == "CANCEL_CONFIRMED"}
+    rejected = {r["client_order_id"] for c in cycles for r in c["responses"] if r["type"] == "ORDER_REJECTED"}  # ER05-D3
     effective = {e["client_order_id"]: e["at_ms"] for e in own if e["event"] == "CANCEL_EFFECTIVE"}
     filled = {}
     for f in fills:
@@ -28,6 +29,9 @@ def summarize(trace):
         if qty_filled == D(places[cid]["qty"]):
             outcome["FILLED"] += 1
             end = max(f["exchange_ms"] for f in filled[cid])
+        elif cid in rejected:
+            outcome["REJECTED"] += 1
+            end = None
         elif cid in cancelled:
             outcome["CANCELLED_PARTIAL" if qty_filled else "CANCELLED_UNFILLED"] += 1
             end = effective.get(cid)

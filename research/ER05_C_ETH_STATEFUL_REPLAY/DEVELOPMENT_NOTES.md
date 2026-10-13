@@ -35,3 +35,11 @@ formula o reason code è stato modificato.
 - **Aggiunta successiva (ER05-D1).** `replay.run()` accetta un override opzionale delle fee (`fees=` / `--fees`), usato
   per il replay a maker fee zero di ER05-D1. Con il default la traccia ER05-C pubblicata si riproduce byte per byte
   (`461cee69…` / `1a38781e…`, verificato in `ER05_D1_ZERO_FEE_PROJECTED_RISK/results/DETERMINISM.json`).
+- **Aggiunte successive (ER05-D3).**
+  - Con `projected_inventory_guard=False` il replay usa l'entry point research-only
+    `run_historical_unguarded_paper_closed_loop_step`, perché la guardia non ha più un opt-out pubblico.
+  - `run()` accetta un `place_arrival_policy` opzionale. Quando è passato, l'header lo registra e ogni PLACE_ARRIVAL
+    riporta la valutazione Paper.
+  - `summarize()` conta l'esito `REJECTED`.
+  - Senza argomenti le tracce C, D1 e D2 si riproducono byte per byte
+    (`ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/DETERMINISM.json`).

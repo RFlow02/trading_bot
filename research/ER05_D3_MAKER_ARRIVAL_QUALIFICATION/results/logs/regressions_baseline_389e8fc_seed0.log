@@ -1,0 +1,646 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+..................................................... [ 10%]
+..................................................................................... [ 14%]
+.........................................F.............................. [ 18%]
+........................... [ 20%]
+..................... [ 21%]
+......................................................................... [ 24%]
+................................ [ 26%]
+.................................. [ 28%]
+..................................................................................................... [ 33%]
+........................................................F........ [ 37%]
+......................................................... [ 40%]
+..................................................................... [ 43%]
+................................ [ 45%]
+.............................................. [ 47%]
+........................................................................ [ 51%]
+.......................................................... [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+.............................................................................................. [ 74%]
+............................. [ 76%]
+................................................................ [ 79%]
+............................ [ 81%]
+............................................ [ 83%]
+.................................F............F...................................... [ 87%]
+.......................................... [ 90%]
+...................... [ 91%]
+....................... [ 92%]
+.................................. [ 94%]
+....................................... [ 96%]
+.............................EEEFEEEEEEEE.................. [ 99%]
+..........                                                               [100%]
+=================================== ERRORS ====================================
+____________ ERROR at setup of test_inputs_seed_and_clock_verified ____________
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+_________ ERROR at setup of test_replay_runs_to_the_end_without_stop __________
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+_______ ERROR at setup of test_admission_and_market_snapshot_are_causal _______
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+____ ERROR at setup of test_local_time_and_frontier_advance_monotonically _____
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+______ ERROR at setup of test_fills_are_native_unique_and_after_arrival _______
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+____ ERROR at setup of test_unknown_queue_opportunities_never_become_fills ____
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+____ ERROR at setup of test_accounting_reconciles_with_independent_oracle _____
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+_____ ERROR at setup of test_capital_reservations_consistent_every_cycle ______
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+_____ ERROR at setup of test_drain_places_nothing_and_ends_flat_in_orders _____
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+_____________ ERROR at setup of test_ask_never_exceeds_owned_base _____________
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+__________ ERROR at setup of test_replay_is_deterministic_in_process __________
+
+    @pytest.fixture(scope="module")
+    def trace():
+>       return er.run()
+               ^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+research\ER05_C_ETH_STATEFUL_REPLAY\replay.py:318: in run
+    summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+================================== FAILURES ===================================
+____________ test_capital_snapshot_is_built_exactly_once_per_cycle ____________
+
+    def test_capital_snapshot_is_built_exactly_once_per_cycle():
+        accounting_state = make_accounting_state()
+        fee_schedule = make_fee_schedule()
+    
+        instrument_constraints = InstrumentConstraints(
+            tick_size=0.01,
+            minimum_order_notional=0.0,
+        )
+    
+        execution_constraints = ExecutionConstraints(
+            quote_constraints=instrument_constraints,
+            amount_step=0.1,
+            minimum_amount=0.1,
+        )
+    
+        order_store = OrderStore()
+        clock = SimulatedClock(start_time_ms=1000)
+        event_queue = EventQueue()
+    
+        paper_exchange = create_paper_exchange(
+            clock=clock,
+            event_queue=event_queue,
+            execution_constraints={
+                SYMBOL: execution_constraints,
+            },
+            execution_session_id="single-snapshot-test",
+        )
+    
+        with patch(
+            "integration.integration_files.paper_decision_cycle.build_capital_cycle_snapshot",
+            wraps=build_capital_cycle_snapshot,
+        ) as snapshot_builder:
+            run_paper_decision_cycle(
+                market_state=make_market_state(),
+                accounting_state=accounting_state,
+                order_store=order_store,
+                fee_schedule=fee_schedule,
+                quote_config=make_quote_config(),
+                instrument_constraints=instrument_constraints,
+                execution_constraints=execution_constraints,
+                inventory_config=make_inventory_config(),
+                id_generator=ClientOrderIdGenerator("single-snapshot"),
+                audit_trail=AuditTrail(),
+                paper_exchange=paper_exchange,
+                latency_config=PaperLatencyConfig(
+                    place_arrival_ms=40,
+                    place_ack_ms=70,
+                    cancel_arrival_ms=30,
+                    cancel_effective_ms=60,
+                ),
+                decision_id="single-snapshot-1",
+                processed_at_ms=5000,
+            )
+    
+>       snapshot_builder.assert_called_once_with(
+            accounting_state,
+            order_store,
+            fee_schedule,
+        )
+
+integration\integration_tests\test_paper_decision_cycle.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\unittest\mock.py:998: in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='build_capital_cycle_snapshot' id='1694510881760'>
+args = (AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, rea..._store.OrderStore object at 0x0000018A8929E210>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')))
+kwargs = {}
+
+    def assert_called_with(self, /, *args, **kwargs):
+        """assert that the last call was made with the specified arguments.
+    
+        Raises an AssertionError if the args and keyword args passed in are
+        different to the last call to the mock."""
+        if self.call_args is None:
+            expected = self._format_mock_call_signature(args, kwargs)
+            actual = 'not called.'
+            error_message = ('expected call not found.\nExpected: %s\n  Actual: %s'
+                    % (expected, actual))
+            raise AssertionError(error_message)
+    
+        def _error_message():
+            msg = self._format_mock_failure_message(args, kwargs)
+            return msg
+        expected = self._call_matcher(_Call((args, kwargs), two=True))
+        actual = self._call_matcher(self.call_args)
+        if actual != expected:
+            cause = expected if isinstance(expected, Exception) else None
+>           raise AssertionError(_error_message()) from cause
+E           AssertionError: expected call not found.
+E           Expected: build_capital_cycle_snapshot(AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, realized_pnl=Decimal('0'), fees_paid_quote=Decimal('0')), <oms.oms_files.order_store.OrderStore object at 0x0000018A8929E210>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')))
+E             Actual: build_capital_cycle_snapshot(AccountingState(symbol='BTC/USDT', base_quantity=Decimal('0'), quote_quantity=Decimal('1000'), average_cost=None, realized_pnl=Decimal('0'), fees_paid_quote=Decimal('0')), <oms.oms_files.order_store.OrderStore object at 0x0000018A8929E210>, FeeSchedule(maker_rate=Decimal('0.001'), taker_rate=Decimal('0.002')), active_orders=())
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\unittest\mock.py:986: AssertionError
+___ test_paper_public_signatures_add_only_trailing_optional_risk_parameters ___
+
+    def test_paper_public_signatures_add_only_trailing_optional_risk_parameters():
+        for function in (run_paper_decision_cycle, run_paper_closed_loop_step):
+            parameters = inspect.signature(function).parameters
+            trailing = ("risk_session", "risk_control", "before_route")
+            names = tuple(parameters)
+>           assert names[-1] == "health_inputs"
+E           AssertionError: assert 'projected_inventory_guard' == 'health_inputs'
+E             
+E             - health_inputs
+E             + projected_inventory_guard
+
+integration\integration_tests\test_risk_session_state.py:79: AssertionError
+_ FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (function='run_paper_closed_loop_step') _
+
+self = <recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests testMethod=test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries>
+
+    def test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries(self):
+        for function in (feedback_module.run_paper_feedback_cycle, run_paper_closed_loop_step):
+            with self.subTest(function=function.__name__):
+                parameters = inspect.signature(function).parameters
+                names = tuple(parameters)
+                # Preserve all legacy and Clock parameters; only the closed loop adds Health.
+                if function is run_paper_closed_loop_step:
+>                   self.assertEqual(names[-1], "health_inputs")
+E                   AssertionError: 'projected_inventory_guard' != 'health_inputs'
+E                   - projected_inventory_guard
+E                   + health_inputs
+
+recovery\recovery_tests\test_feedback_batch_journal.py:553: AssertionError
+_ RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook _
+
+self = <recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests testMethod=test_supervised_signature_intentionally_omits_delegate_journal_hook>
+
+    def test_supervised_signature_intentionally_omits_delegate_journal_hook(self):
+        supervised = inspect.signature(RecoveryCoordinator.run_paper_step)
+        delegated = inspect.signature(coordinator_module._paper_closed_loop.run_paper_closed_loop_step)
+        parameters = dict(supervised.parameters)
+        parameters.pop("self")
+        # Integration retains its optional legacy hook. Supervision must not
+        # accept caller-supplied write-ahead callbacks, including None.
+        hooks = {"before_route", "before_apply_feedback"}
+        for name in hooks:
+            self.assertNotIn(name, parameters)
+            self.assertIs(delegated.parameters[name].default, None)
+        # D1.3.3B: the supervised refusal boundary does not accept the optional Clock context either.
+        self.assertNotIn("feedback_clock", parameters)
+        self.assertIs(delegated.parameters["feedback_clock"].kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIs(delegated.parameters["feedback_clock"].default, None)
+        # Raw caller Health cannot bypass the active session's owned evidence.
+        self.assertNotIn("health_inputs", parameters)
+        self.assertIs(delegated.parameters["health_inputs"].kind, inspect.Parameter.KEYWORD_ONLY)
+        self.assertIs(delegated.parameters["health_inputs"].default, None)
+>       self.assertEqual(set(parameters), set(delegated.parameters) - hooks - {"feedback_clock", "health_inputs"})
+E       AssertionError: Items in the second set but not the first:
+E       'projected_inventory_guard'
+
+recovery\recovery_tests\test_recovery_coordinator.py:179: AssertionError
+_ RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded _
+
+self = <recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests testMethod=test_observation_reports_the_library_actually_loaded>
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows loader evidence")
+    def test_observation_reports_the_library_actually_loaded(self):
+        observed = observe_runtime()
+        self.assertEqual(observed.sqlite_version, sqlite3.sqlite_version)
+        self.assertEqual(len(observed.loaded_sqlite_paths), 1)
+        self.assertEqual(Path(observed.loaded_sqlite_paths[0]).name.lower(), "sqlite3.dll")
+        self.assertEqual(observed.file_sha256["loaded_sqlite"], attestation.sha256_file(observed.loaded_sqlite_paths[0]))
+        qualified = (Path(sys.base_prefix) / attestation.MANIFEST_NAME).is_file()
+        if qualified and not sys.flags.no_user_site:
+            self.skipTest("dedicated runtime launched without -s")
+        if qualified:
+>           self.assertEqual(attest_runtime(repository=REPO)["sqlite"], QUALIFIED_SQLITE["version"])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+recovery\recovery_tests\test_runtime_attestation.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+repository = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/base389')
+
+    def attest_runtime(*, repository=None):
+        """Raise unless this process is the qualified dedicated runtime; return the evidence otherwise."""
+        repository = Path(repository or Path(__file__).resolve().parents[2])
+        path = Path(sys.base_prefix) / MANIFEST_NAME
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            manifest = None
+        facts = observe_runtime()
+        reasons = evaluate_attestation(facts, manifest, repository=repository)
+        if reasons:
+            error = RuntimeAttestationError(",".join(reasons))
+            error.facts = facts
+>           raise error
+E           recovery.recovery_files.runtime_attestation.RuntimeAttestationError: RUNTIME_IMPORT_PATH_OUTSIDE_RUNTIME
+
+recovery\recovery_files\runtime_attestation.py:147: RuntimeAttestationError
+_________________ test_market_snapshot_ignores_future_frames __________________
+
+    def test_market_snapshot_ignores_future_frames():
+>       summary = json.loads((er.SHADOW / "summary.json").read_text(encoding="utf-8"))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+research\ER05_C_ETH_STATEFUL_REPLAY\test_replay.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/flavi/AppData/Local/Temp/claude/C--Users-flavi-Documents-Python-Progetti-trading-bot/0fa9cc26-803a-483a-8453-3a4a42fcb9d2/scratchpad/stark_evidence/d1_4b6/public_shadow/summary.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\flavi\\AppData\\Local\\Temp\\claude\\C--Users-flavi-Documents-Python-Progetti-trading-bot\\0fa9cc26-803a-483a-8453-3a4a42fcb9d2\\scratchpad\\stark_evidence\\d1_4b6\\public_shadow\\summary.json'
+
+C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\pathlib\__init__.py:771: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED integration/integration_tests/test_paper_decision_cycle.py::test_capital_snapshot_is_built_exactly_once_per_cycle
+FAILED integration/integration_tests/test_risk_session_state.py::test_paper_public_signatures_add_only_trailing_optional_risk_parameters
+SUBFAILED(function='run_paper_closed_loop_step') recovery/recovery_tests/test_feedback_batch_journal.py::FeedbackBatchJournalTests::test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries
+FAILED recovery/recovery_tests/test_recovery_coordinator.py::RecoveryCoordinatorTests::test_supervised_signature_intentionally_omits_delegate_journal_hook
+FAILED recovery/recovery_tests/test_runtime_attestation.py::RuntimeAttestationTests::test_observation_reports_the_library_actually_loaded
+FAILED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base
+ERROR research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process
+6 failed, 1886 passed, 11 errors, 4587 subtests passed in 212.80s (0:03:32)
+exit=1

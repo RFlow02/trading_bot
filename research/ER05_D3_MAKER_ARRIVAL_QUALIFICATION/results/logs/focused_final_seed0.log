@@ -1,0 +1,178 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe
+rootdir: C:\Users\flavi\Documents\Python\Progetti\trading_bot
+collecting ... collected 62 items
+
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_crossed_and_locked_buy_and_sell_rejected_before_any_fill 
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_crossed_and_locked_buy_and_sell_rejected_before_any_fill PASSED [  1%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_equal_timestamp_visible_and_later_update_is_a_race_not_a_reject PASSED [  3%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_historical_policy_keeps_frozen_crossed_rest_and_trade_through_fill PASSED [  4%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented 
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented PASSED [  6%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_newer_opposite_level_is_crossing_evidence_and_empty_newer_level_is_not PASSED [  8%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_passive_bid_and_ask_are_accepted_and_rest PASSED [  9%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_policy_is_explicit_validated_and_historical_by_default PASSED [ 11%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants 
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants PASSED [ 12%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_projected_guard_stays_active_in_maker_only_runs PASSED [ 14%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_reject_lifecycle_reserves_accounting_audit_and_risk_observation PASSED [ 16%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_three_rejects_trigger_existing_reject_burst_veto PASSED [ 17%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_valid_keep_cancel_partial_and_cancel_race_flows_are_unchanged 
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_valid_keep_cancel_partial_and_cancel_race_flows_are_unchanged PASSED [ 19%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_historical_entry_point_is_explicit_and_unguarded PASSED [ 20%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_incoherent_second_read_refused_before_quote_oms_or_paper_effects PASSED [ 22%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_paths_are_guarded_by_default_with_and_without_risk 
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_paths_are_guarded_by_default_with_and_without_risk PASSED [ 24%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_signatures_have_no_guard_opt_out PASSED [ 25%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_snapshot_call_shape_and_single_coherent_tuple 
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_snapshot_call_shape_and_single_coherent_tuple PASSED [ 27%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_supervised_recovery_delegates_to_guarded_entry_point_only PASSED [ 29%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_adapters.py::test_enabled_risk_hard_ratio_binds_before_strategic_ratio PASSED [ 30%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_adapters.py::test_enabled_risk_notional_binds_and_disabled_caps_do_not_bind PASSED [ 32%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_adapters.py::test_independent_candidate_counterexamples_are_preserved PASSED [ 33%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_capital_snapshot_mismatch_refused_before_id_or_audit PASSED [ 35%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_decimal_context_and_precision_contract PASSED [ 37%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_default_closed_loop_single_snapshot_strategy_and_risk_caps PASSED [ 38%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_existing_breach_blocks_buy_preserves_ask_keep_cancel_ids PASSED [ 40%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_funding_veto_and_cooldown_precede_projected_sizing PASSED [ 41%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_independent_exhaustive_grid_oracle_and_all_fill_subsets PASSED [ 43%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_missing_mark_zero_equity_equality_limits_and_invalid_data PASSED [ 45%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_native_feedback_cancel_race_and_pooled_recycling_reused PASSED [ 46%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_notional_fee_minimum_grid_and_reference_agreement PASSED [ 48%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_pending_partial_cancel_and_current_cancel_count_once PASSED [ 50%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_replace_has_no_new_place_until_terminal_confirmation PASSED [ 51%]
+research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_three_bid_batch_is_trimmed_dropped_and_grid_maximal PASSED [ 53%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_bounds_ratio_exactly_and_is_maximal_on_grid PASSED [ 54%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_and_cancel_pending_bids_are_counted_and_never_removed PASSED [ 56%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_exposure_over_limit_is_flagged_non_preventable_without_fake_cancel PASSED [ 58%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_higher_fee_reduces_new_bid_room PASSED [ 59%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_notional_limit_can_bind_before_ratio PASSED [ 61%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_new_bid_below_minimum_after_trim_is_dropped PASSED [ 62%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_projection_uses_partial_remainder_counts_cancelling_bids_and_ignores_asks PASSED [ 64%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_first_potential_breach_precedes_realized_breach_and_current_check_is_blind PASSED [ 66%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_breach_fills_come_from_bids_placed_at_first_potential_breach PASSED [ 67%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_cancel_requested_before_breach_cannot_prevent_fills PASSED [ 69%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_acts_only_on_new_bids_and_bounds_every_preventable_batch PASSED [ 70%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_zero_fee_replay_has_the_same_first_potential_and_realized_breach PASSED [ 72%]
+research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_fee_comparison_is_exact_and_reproducible PASSED [ 74%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified PASSED [ 75%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop PASSED [ 77%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal PASSED [ 79%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames PASSED [ 80%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically PASSED [ 82%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival PASSED [ 83%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills PASSED [ 85%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle PASSED [ 87%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle PASSED [ 88%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders PASSED [ 90%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base PASSED [ 91%]
+research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process PASSED [ 93%]
+integration/integration_tests/test_paper_decision_cycle.py::test_capital_snapshot_is_built_exactly_once_per_cycle PASSED [ 95%]
+integration/integration_tests/test_risk_session_state.py::test_paper_public_signatures_add_only_trailing_optional_risk_parameters PASSED [ 96%]
+recovery/recovery_tests/test_feedback_batch_journal.py::FeedbackBatchJournalTests::test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries 
+recovery/recovery_tests/test_feedback_batch_journal.py::FeedbackBatchJournalTests::test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries PASSED [ 98%]
+recovery/recovery_tests/test_recovery_coordinator.py::RecoveryCoordinatorTests::test_supervised_signature_intentionally_omits_delegate_journal_hook PASSED [100%]
+
+=================================== PASSES ====================================
+_ PaperArrivalTests.test_crossed_and_locked_buy_and_sell_rejected_before_any_fill _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED[bid-cross] [  1%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_crossed_and_locked_buy_and_sell_rejected_before_any_fill SUBPASSED[bid-lock] [  1%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_crossed_and_locked_buy_and_sell_rejected_before_any_fill SUBPASSED[ask-cross] [  1%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_crossed_and_locked_buy_and_sell_rejected_before_any_fill SUBPASSED[ask-lock] [  1%]
+_ PaperArrivalTests.test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED[TOP_UNAVAILABLE] [  6%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented SUBPASSED[TOP_STALE] [  6%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented SUBPASSED[SAME_MS_OPPOSITE_LEVEL_CONFLICT] [  6%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented SUBPASSED[CROSSING_TOP_LEVEL_REMOVED_AFTER_TOP] [  6%]
+___________ PaperArrivalTests.test_rejected_paper_order_invariants ____________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED[{'exchange_order_id': 'x'}] [ 12%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants SUBPASSED[{'arrival_at_ms': None}] [ 12%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants SUBPASSED[{'filled_quantity': 0.5}] [ 12%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants SUBPASSED[{'cancel_submitted_at_ms': 1}] [ 12%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants SUBPASSED[{'queue_initialized': True}] [ 12%]
+_ ClosedLoopRejectTests.test_valid_keep_cancel_partial_and_cancel_race_flows_are_unchanged _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED[recycled] [ 19%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_valid_keep_cancel_partial_and_cancel_race_flows_are_unchanged SUBPASSED[cancel_race] [ 19%]
+_ FrozenContractRepairTests.test_public_paths_are_guarded_by_default_with_and_without_risk _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(function='run_paper_decision_cycle', risk=False) [ 24%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_paths_are_guarded_by_default_with_and_without_risk SUBPASSED(function='run_paper_closed_loop_step', risk=False) [ 24%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_paths_are_guarded_by_default_with_and_without_risk SUBPASSED(function='run_paper_decision_cycle', risk=True) [ 24%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_paths_are_guarded_by_default_with_and_without_risk SUBPASSED(function='run_paper_closed_loop_step', risk=True) [ 24%]
+_ FrozenContractRepairTests.test_snapshot_call_shape_and_single_coherent_tuple _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(risk=False) [ 27%]
+research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_snapshot_call_shape_and_single_coherent_tuple SUBPASSED(risk=True) [ 27%]
+_ FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(function='run_paper_feedback_cycle') [ 98%]
+recovery/recovery_tests/test_feedback_batch_journal.py::FeedbackBatchJournalTests::test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries SUBPASSED(function='run_paper_closed_loop_step') [ 98%]
+=========================== short test summary info ===========================
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_crossed_and_locked_buy_and_sell_rejected_before_any_fill
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_equal_timestamp_visible_and_later_update_is_a_race_not_a_reject
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_historical_policy_keeps_frozen_crossed_rest_and_trade_through_fill
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_missing_stale_and_ambiguous_evidence_is_recorded_not_invented
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_newer_opposite_level_is_crossing_evidence_and_empty_newer_level_is_not
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_passive_bid_and_ask_are_accepted_and_rest
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_policy_is_explicit_validated_and_historical_by_default
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::PaperArrivalTests::test_rejected_paper_order_invariants
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_projected_guard_stays_active_in_maker_only_runs
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_reject_lifecycle_reserves_accounting_audit_and_risk_observation
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_three_rejects_trigger_existing_reject_burst_veto
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_maker_arrival.py::ClosedLoopRejectTests::test_valid_keep_cancel_partial_and_cancel_race_flows_are_unchanged
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_historical_entry_point_is_explicit_and_unguarded
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_incoherent_second_read_refused_before_quote_oms_or_paper_effects
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_paths_are_guarded_by_default_with_and_without_risk
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_public_signatures_have_no_guard_opt_out
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_snapshot_call_shape_and_single_coherent_tuple
+PASSED research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/test_phase_a.py::FrozenContractRepairTests::test_supervised_recovery_delegates_to_guarded_entry_point_only
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_adapters.py::test_enabled_risk_hard_ratio_binds_before_strategic_ratio
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_adapters.py::test_enabled_risk_notional_binds_and_disabled_caps_do_not_bind
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_adapters.py::test_independent_candidate_counterexamples_are_preserved
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_capital_snapshot_mismatch_refused_before_id_or_audit
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_decimal_context_and_precision_contract
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_default_closed_loop_single_snapshot_strategy_and_risk_caps
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_existing_breach_blocks_buy_preserves_ask_keep_cancel_ids
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_funding_veto_and_cooldown_precede_projected_sizing
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_independent_exhaustive_grid_oracle_and_all_fill_subsets
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_missing_mark_zero_equity_equality_limits_and_invalid_data
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_native_feedback_cancel_race_and_pooled_recycling_reused
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_notional_fee_minimum_grid_and_reference_agreement
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_pending_partial_cancel_and_current_cancel_count_once
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_replace_has_no_new_place_until_terminal_confirmation
+PASSED research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py::ProjectedInventoryTests::test_three_bid_batch_is_trimmed_dropped_and_grid_maximal
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_bounds_ratio_exactly_and_is_maximal_on_grid
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_and_cancel_pending_bids_are_counted_and_never_removed
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_resting_exposure_over_limit_is_flagged_non_preventable_without_fake_cancel
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_higher_fee_reduces_new_bid_room
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_notional_limit_can_bind_before_ratio
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_new_bid_below_minimum_after_trim_is_dropped
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_projection_uses_partial_remainder_counts_cancelling_bids_and_ignores_asks
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_first_potential_breach_precedes_realized_breach_and_current_check_is_blind
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_breach_fills_come_from_bids_placed_at_first_potential_breach
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_cancel_requested_before_breach_cannot_prevent_fills
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_guard_acts_only_on_new_bids_and_bounds_every_preventable_batch
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_zero_fee_replay_has_the_same_first_potential_and_realized_breach
+PASSED research/ER05_D1_ZERO_FEE_PROJECTED_RISK/test_projected_risk.py::test_fee_comparison_is_exact_and_reproducible
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_inputs_seed_and_clock_verified
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_runs_to_the_end_without_stop
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_admission_and_market_snapshot_are_causal
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_market_snapshot_ignores_future_frames
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_local_time_and_frontier_advance_monotonically
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_fills_are_native_unique_and_after_arrival
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_unknown_queue_opportunities_never_become_fills
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_accounting_reconciles_with_independent_oracle
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_capital_reservations_consistent_every_cycle
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_drain_places_nothing_and_ends_flat_in_orders
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_ask_never_exceeds_owned_base
+PASSED research/ER05_C_ETH_STATEFUL_REPLAY/test_replay.py::test_replay_is_deterministic_in_process
+PASSED integration/integration_tests/test_paper_decision_cycle.py::test_capital_snapshot_is_built_exactly_once_per_cycle
+PASSED integration/integration_tests/test_risk_session_state.py::test_paper_public_signatures_add_only_trailing_optional_risk_parameters
+PASSED recovery/recovery_tests/test_feedback_batch_journal.py::FeedbackBatchJournalTests::test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries
+PASSED recovery/recovery_tests/test_recovery_coordinator.py::RecoveryCoordinatorTests::test_supervised_signature_intentionally_omits_delegate_journal_hook
+=================== 62 passed, 23 subtests passed in 26.09s ===================
+exit=0

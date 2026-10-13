@@ -17,6 +17,45 @@ class PaperOrderStatus(str, Enum):
     CANCEL_PENDING = "CANCEL_PENDING"
     REMOVED = "REMOVED"
     FILLED = "FILLED"
+    # ER05-D3 maker-only arrival: refused by the venue, never in the book.
+    REJECTED = "REJECTED"
+
+class PlaceArrivalPolicy(str, Enum):
+    """How a PLACE that arrives crossing the observed book is treated (explicit).
+
+    HISTORICAL_REST: frozen pre-ER05-D3 semantics, kept to reproduce archived
+    evidence: the order rests with an UNKNOWN queue and may later fill at its
+    own price when the market trades through it.
+    MAKER_ONLY_REJECT_CROSSED: post-only (LIMIT_MAKER-like) simulation. Positive
+    evidence of crossing at arrival rejects the order; when passivity cannot be
+    verified the order rests and the uncertainty is recorded, never invented.
+    """
+    HISTORICAL_REST = "HISTORICAL_REST"
+    MAKER_ONLY_REJECT_CROSSED = "MAKER_ONLY_REJECT_CROSSED"
+
+
+class MakerArrivalStatus(str, Enum):
+    PASSIVE = "PASSIVE"              # fresh, uncontradicted top: would not take liquidity
+    CROSSED = "CROSSED"              # positive evidence the order would take liquidity
+    UNVERIFIABLE = "UNVERIFIABLE"    # missing, stale or ambiguous evidence
+
+
+@dataclass(frozen=True)
+class MakerArrivalAssessment:
+    """Observation of one PLACE arrival against the book Paper knew at that time."""
+    client_order_id: str
+    symbol: str
+    side: str
+    price: float
+    arrival_at_ms: int
+    policy: PlaceArrivalPolicy
+    status: MakerArrivalStatus
+    reason: str
+    top_best_bid: float | None
+    top_best_ask: float | None
+    top_exchange_ms: int | None
+    rejected: bool
+
 
 class PaperEventType(str, Enum):
     PLACE_ARRIVAL = "PLACE_ARRIVAL"
@@ -158,6 +197,12 @@ class PaperOrder:
         if self.status is PaperOrderStatus.FILLED:
             if self.filled_quantity != self.quantity:
                 raise ValueError("FILLED order must have filled_quantity equal to quantity")
+
+        if self.status is PaperOrderStatus.REJECTED:
+            if self.exchange_order_id is not None or self.arrival_at_ms is None or self.cancel_submitted_at_ms is not None or self.cancel_arrival_at_ms is not None or self.cancel_effective_at_ms is not None:
+                raise ValueError("REJECTED requires an arrival without exchange identity or cancel lifecycle")
+            if self.filled_quantity != 0 or self.queue_initialized:
+                raise ValueError("REJECTED order cannot have fills or a queue")
         
 
         

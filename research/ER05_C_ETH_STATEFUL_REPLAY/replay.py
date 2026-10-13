@@ -313,8 +313,12 @@ def fill_oracle(fills, fees):
 # Replay
 # ---------------------------------------------------------------------------
 
-def run(latency=None, fees=None, *, projected_inventory_guard=False):
-    """fees: optional {'maker_rate', 'taker_rate'} override (ER05-D1); defaults reproduce ER05-C exactly."""
+def run(latency=None, fees=None, *, projected_inventory_guard=False, place_arrival_policy=None):
+    """fees: optional {'maker_rate', 'taker_rate'} override (ER05-D1); defaults reproduce ER05-C exactly.
+
+    place_arrival_policy: optional explicit PlaceArrivalPolicy (ER05-D3). None keeps the
+    PaperExchange default and the historical trace format byte for byte.
+    """
     params = dict(PARAMS, latency=dict(latency or PARAMS["latency"]), fees=dict(fees or PARAMS["fees"]))
     started = datetime.now(timezone.utc).isoformat()
     summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
@@ -352,6 +356,8 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
                                    amount_step=execution.amount_step, minimum_amount=execution.minimum_amount))
     if projected_inventory_guard:
         header["projected_inventory_guard"] = True
+    if place_arrival_policy is not None:
+        header["place_arrival_policy"] = place_arrival_policy.value
     cycles, stop = [], None
     if not inputs["pass"] or not seed["pass"]:
         stop = dict(reason="INPUT_OR_SEED_VERIFICATION_FAILED")
@@ -361,7 +367,8 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
     market0, _ = market_state_at(q, offsets, d0, top_rows, trades)
     session = start_risk_session(accounting, market0, risk_config(), RiskLatch(LatchPhase.NORMAL, None, (), None))
     paper = create_paper_exchange(SimulatedClock(initial_frontier), EventQueue(), {SYMBOL: execution}, "er05c",
-                                  max_book_age_ms=params["max_book_age_ms"])
+                                  max_book_age_ms=params["max_book_age_ms"],
+                                  **({} if place_arrival_policy is None else dict(place_arrival_policy=place_arrival_policy)))
     store, audit, ids, guard = OrderStore(), AuditTrail(), ClientOrderIdGenerator("er05c"), LocalTimeGuard()
     processed_fills, applied_fills = frozenset(), []
 
@@ -502,6 +509,11 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
                                  crossed_top=crossed)
                     if crossed:
                         crossed_ids.add(order.client_order_id)
+                    if place_arrival_policy is not None:
+                        assessed = next(a for a in reversed(paper.maker_arrival_assessments())
+                                        if a.client_order_id == order.client_order_id)
+                        entry["maker_arrival"] = dict(status=assessed.status.value, reason=assessed.reason,
+                                                      rejected=assessed.rejected)
                 own.append(entry)
         record["paper"] = dict(final_time_ms=advance.final_time_ms, market_events=market_counts, own_events=own)
         responses = []

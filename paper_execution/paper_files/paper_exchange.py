@@ -1,8 +1,11 @@
 from paper_execution.paper_files.clock import SimulatedClock
 from paper_execution.paper_files.event_queue import EventQueue, EVENT_PRIORITY
 from paper_execution.paper_files.paper_models import (
+    MakerArrivalAssessment,
+    MakerArrivalStatus,
     PaperOrder,
     PaperOrderStatus,
+    PlaceArrivalPolicy,
     PaperEventType,
     ScheduledEvent,
     AggressiveTradeEvent,
@@ -26,6 +29,7 @@ from decimal import Decimal, localcontext
 
 
 ACTIVE_STATUSES = (PaperOrderStatus.RESTING, PaperOrderStatus.CANCEL_PENDING)
+POST_ONLY_REJECT_REASON = "post_only_would_cross"
 
 
 class LevelKnowledge(Enum):
@@ -81,9 +85,15 @@ class PaperExchange:
     Failure: any error inside advance_to leaves a partially processed batch
     whose responses were not delivered, so the run is invalid: the exchange
     refuses every further advance_to (fail-stop, no partial recovery).
+
+    Arrival: every PLACE arrival is assessed against the book known at that
+    exchange time (maker_arrival_assessments). place_arrival_policy decides
+    whether a crossing arrival rests (HISTORICAL_REST, default, frozen
+    evidence) or is rejected and reported at its ACK time
+    (MAKER_ONLY_REJECT_CROSSED).
     """
 
-    def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None, execution_session_id: str | None = None,) -> None:
+    def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None, execution_session_id: str | None = None, *, place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST) -> None:
         if not isinstance(clock, SimulatedClock):
             raise ValueError("clock must be a SimulatedClock")
         if not isinstance(event_queue, EventQueue):
@@ -93,6 +103,10 @@ class PaperExchange:
         if execution_session_id is not None:
             if type(execution_session_id) is not str or not execution_session_id or execution_session_id != execution_session_id.strip():
                 raise ValueError("execution_session_id must be None or a non-empty string without surrounding whitespace")
+        if not isinstance(place_arrival_policy, PlaceArrivalPolicy):
+            raise ValueError("place_arrival_policy must be a PlaceArrivalPolicy")
+        self._place_arrival_policy = place_arrival_policy
+        self._maker_arrivals: list[MakerArrivalAssessment] = []
         
         self._max_book_age_ms = max_book_age_ms
 
@@ -121,6 +135,14 @@ class PaperExchange:
         self._response_recording_incomplete = False
         # client_order_id -> exchange ms of the top of book that emptied its queue
         self._empty_from_top_ms: dict[str, int] = {}
+
+    @property
+    def place_arrival_policy(self) -> PlaceArrivalPolicy:
+        return self._place_arrival_policy
+
+    def maker_arrival_assessments(self) -> tuple[MakerArrivalAssessment, ...]:
+        """Every PLACE arrival assessment, in processing order (observation only)."""
+        return tuple(self._maker_arrivals)
 
     @property
     def execution_session_id(self) -> str | None:
@@ -286,6 +308,15 @@ class PaperExchange:
             raise ValueError("PLACE_ARRIVAL must be processed at its scheduled time")
 
         now_ms = self._clock.now_ms()
+        assessment = self._assess_maker_arrival(order, now_ms)
+        self._maker_arrivals.append(assessment)
+        if assessment.rejected:
+            # Post-only: refused at arrival, so it never rests, queues or fills.
+            # The report reaches the OMS at the ACK time (_process_order_ack).
+            rejected_order = replace(order, status=PaperOrderStatus.REJECTED, arrival_at_ms=now_ms)
+            self._orders_by_client_id[event.client_order_id] = rejected_order
+            return rejected_order
+
         knowledge, displayed = self._level_knowledge(order, now_ms)
 
         queue_ahead_quantity = 0.0
@@ -304,6 +335,56 @@ class PaperExchange:
             self._empty_from_top_ms[order.client_order_id] = self._book_state.get_top_of_book(order.symbol).exchange_timestamp_ms
 
         return updated_order
+
+    # --- maker passivity at arrival -------------------------------------------------
+    #
+    # Evidence is only what Paper knows at the arrival's exchange time: market
+    # events of the same millisecond are processed first (EVENT_PRIORITY).
+    # The most recent information wins; same-ms contradictions are ambiguous.
+
+    def _assess_maker_arrival(self, order: PaperOrder, now_ms: int) -> MakerArrivalAssessment:
+        top = self._fresh_top_of_book(order.symbol, now_ms)
+        if top is None:
+            status = MakerArrivalStatus.UNVERIFIABLE
+            reason = "TOP_UNAVAILABLE" if self._book_state.get_top_of_book(order.symbol) is None else "TOP_STALE"
+        else:
+            status, reason = self._maker_arrival_evidence(order, top)
+        return MakerArrivalAssessment(
+            client_order_id=order.client_order_id, symbol=order.symbol, side=order.side, price=order.price,
+            arrival_at_ms=now_ms, policy=self._place_arrival_policy, status=status, reason=reason,
+            top_best_bid=None if top is None else top.best_bid, top_best_ask=None if top is None else top.best_ask,
+            top_exchange_ms=None if top is None else top.exchange_timestamp_ms,
+            rejected=(status is MakerArrivalStatus.CROSSED
+                      and self._place_arrival_policy is PlaceArrivalPolicy.MAKER_ONLY_REJECT_CROSSED),
+        )
+
+    def _maker_arrival_evidence(self, order: PaperOrder, top: TopOfBookUpdate) -> tuple[MakerArrivalStatus, str]:
+        opposite = "ASK" if order.side == "BID" else "BID"
+        touch = top.best_ask if order.side == "BID" else top.best_bid
+
+        def takeable(level: BookLevelUpdate) -> bool:
+            # Opposite-side liquidity at or through our price would match us.
+            if level.side != opposite:
+                return False
+            if same_price(level.price, order.price):
+                return True
+            return level.price < order.price if order.side == "BID" else level.price > order.price
+
+        levels = [level for level in self._book_state.levels(order.symbol) if takeable(level)]
+        newer = [level for level in levels if level.exchange_timestamp_ms > top.exchange_timestamp_ms]
+        crosses = self._crosses(order, top)
+
+        if any(level.displayed_quantity > 0 for level in newer):
+            if not crosses:
+                return MakerArrivalStatus.CROSSED, "NEWER_OPPOSITE_LEVEL"
+        elif crosses and any(same_price(level.price, touch) for level in newer):
+            # The crossing touch was emptied after the top; deeper liquidity is unknown.
+            return MakerArrivalStatus.UNVERIFIABLE, "CROSSING_TOP_LEVEL_REMOVED_AFTER_TOP"
+        if crosses:
+            return MakerArrivalStatus.CROSSED, "FRESH_TOP_LOCKED" if same_price(order.price, touch) else "FRESH_TOP_CROSSED"
+        if any(level.displayed_quantity > 0 and level.exchange_timestamp_ms == top.exchange_timestamp_ms for level in levels):
+            return MakerArrivalStatus.UNVERIFIABLE, "SAME_MS_OPPOSITE_LEVEL_CONFLICT"
+        return MakerArrivalStatus.PASSIVE, "FRESH_TOP_PASSIVE"
 
     # --- what we know about the level at our price --------------------------------
     #
@@ -449,6 +530,13 @@ class PaperExchange:
             raise ValueError("ORDER_ACK must be processed at its scheduled time")
         if order.acknowledged_at_ms is not None:
             raise ValueError("ORDER_ACK cannot be applied to an already acknowledged order")
+        if order.status is PaperOrderStatus.REJECTED:
+            # The arrival-time refusal reaches us when the ACK would have.
+            rejected_order = replace(order, acknowledged_at_ms=self._clock.now_ms())
+            self._begin_execution_response()
+            self._orders_by_client_id[event.client_order_id] = rejected_order
+            response = ExecutionResponse(response_type=ExecutionResponseType.ORDER_REJECTED, client_order_id=event.client_order_id, exchange_order_id=None, processed_at_ms=self._clock.now_ms(), reason=POST_ONLY_REJECT_REASON)
+            return self._record_execution_response(response)
 
         
 

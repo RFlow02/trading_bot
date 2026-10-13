@@ -1,0 +1,133 @@
+diff --git a/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py b/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py
+index cccf720..01c107a 100644
+--- a/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py
++++ b/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py
+@@ -23,7 +23,9 @@ from pathlib import Path
+ from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+ from integration.integration_files.capital_cycle_snapshot import build_capital_cycle_snapshot
+ from integration.integration_files.causal_clock import ClockQualification, CycleClock
+-from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
++from integration.integration_files.paper_closed_loop import (
++    run_historical_unguarded_paper_closed_loop_step, run_paper_closed_loop_step,
++)
+ from integration.integration_files.risk_session_state import start_risk_session
+ from market_data.market_files.market_state import MarketState
+ from market_data.market_files.mexc_feed_evidence import ReceiveClock
+@@ -311,8 +313,12 @@ def fill_oracle(fills, fees):
+ # Replay
+ # ---------------------------------------------------------------------------
+ 
+-def run(latency=None, fees=None, *, projected_inventory_guard=False):
+-    """fees: optional {'maker_rate', 'taker_rate'} override (ER05-D1); defaults reproduce ER05-C exactly."""
++def run(latency=None, fees=None, *, projected_inventory_guard=False, place_arrival_policy=None):
++    """fees: optional {'maker_rate', 'taker_rate'} override (ER05-D1); defaults reproduce ER05-C exactly.
++
++    place_arrival_policy: optional explicit PlaceArrivalPolicy (ER05-D3). None keeps the
++    PaperExchange default and the historical trace format byte for byte.
++    """
+     params = dict(PARAMS, latency=dict(latency or PARAMS["latency"]), fees=dict(fees or PARAMS["fees"]))
+     started = datetime.now(timezone.utc).isoformat()
+     summary = json.loads((SHADOW / "summary.json").read_text(encoding="utf-8"))
+@@ -350,6 +356,8 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
+                                    amount_step=execution.amount_step, minimum_amount=execution.minimum_amount))
+     if projected_inventory_guard:
+         header["projected_inventory_guard"] = True
++    if place_arrival_policy is not None:
++        header["place_arrival_policy"] = place_arrival_policy.value
+     cycles, stop = [], None
+     if not inputs["pass"] or not seed["pass"]:
+         stop = dict(reason="INPUT_OR_SEED_VERIFICATION_FAILED")
+@@ -359,7 +367,8 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
+     market0, _ = market_state_at(q, offsets, d0, top_rows, trades)
+     session = start_risk_session(accounting, market0, risk_config(), RiskLatch(LatchPhase.NORMAL, None, (), None))
+     paper = create_paper_exchange(SimulatedClock(initial_frontier), EventQueue(), {SYMBOL: execution}, "er05c",
+-                                  max_book_age_ms=params["max_book_age_ms"])
++                                  max_book_age_ms=params["max_book_age_ms"],
++                                  **({} if place_arrival_policy is None else dict(place_arrival_policy=place_arrival_policy)))
+     store, audit, ids, guard = OrderStore(), AuditTrail(), ClientOrderIdGenerator("er05c"), LocalTimeGuard()
+     processed_fills, applied_fills = frozenset(), []
+ 
+@@ -435,15 +444,18 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
+                             top_age_ms=market.local_timestamp_ms - market.ticker_received_ms,
+                             publication_ms=market.ticker_timestamp_ms),
+                 manual_kill=kill)
+-            step = run_paper_closed_loop_step(
++            # ER05-D3: the guard has no public opt-out; the historical C/D1 program
++            # is reproduced only through the explicit research-only entry point.
++            closed_loop_step = (run_paper_closed_loop_step if projected_inventory_guard
++                                else run_historical_unguarded_paper_closed_loop_step)
++            step = closed_loop_step(
+                 market_state=market, accounting_state=accounting, processed_fill_ids=processed_fills,
+                 order_store=store, fee_schedule=fees, quote_config=quote_config, instrument_constraints=instrument,
+                 execution_constraints=execution, inventory_config=inventory_config, id_generator=ids,
+                 audit_trail=audit, paper_exchange=paper, latency_config=clock.effective_latency,
+                 local_time_guard=guard, decision_id=f"er05c-{k}", decision_processed_at_ms=clock.decision_local_ms,
+                 feedback_processed_at_ms=q.local_ms(virtual_clock(offsets, decision_ns + params["feedback_budget_ms"] * NS)),
+-                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill),
+-                projected_inventory_guard=projected_inventory_guard)
++                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill))
+         except Exception as error:  # fail-stop: no retry, no rollback, partial trace preserved
+             record["error"] = f"{type(error).__name__}: {error}"
+             cycles.append(record)
+@@ -497,6 +509,11 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
+                                  crossed_top=crossed)
+                     if crossed:
+                         crossed_ids.add(order.client_order_id)
++                    if place_arrival_policy is not None:
++                        assessed = next(a for a in reversed(paper.maker_arrival_assessments())
++                                        if a.client_order_id == order.client_order_id)
++                        entry["maker_arrival"] = dict(status=assessed.status.value, reason=assessed.reason,
++                                                      rejected=assessed.rejected)
+                 own.append(entry)
+         record["paper"] = dict(final_time_ms=advance.final_time_ms, market_events=market_counts, own_events=own)
+         responses = []
+diff --git a/research/ER05_C_ETH_STATEFUL_REPLAY/summarize.py b/research/ER05_C_ETH_STATEFUL_REPLAY/summarize.py
+index 9915190..32ffb62 100644
+--- a/research/ER05_C_ETH_STATEFUL_REPLAY/summarize.py
++++ b/research/ER05_C_ETH_STATEFUL_REPLAY/summarize.py
+@@ -18,6 +18,7 @@ def summarize(trace):
+     places = {c["id"]: c for c in commands if c["type"] == "PLACE"}
+     arrival = {e["client_order_id"]: e["at_ms"] for e in own if e["event"] == "PLACE_ARRIVAL"}
+     cancelled = {r["client_order_id"]: c["cycle"] for c in cycles for r in c["responses"] if r["type"] == "CANCEL_CONFIRMED"}
++    rejected = {r["client_order_id"] for c in cycles for r in c["responses"] if r["type"] == "ORDER_REJECTED"}  # ER05-D3
+     effective = {e["client_order_id"]: e["at_ms"] for e in own if e["event"] == "CANCEL_EFFECTIVE"}
+     filled = {}
+     for f in fills:
+@@ -28,6 +29,9 @@ def summarize(trace):
+         if qty_filled == D(places[cid]["qty"]):
+             outcome["FILLED"] += 1
+             end = max(f["exchange_ms"] for f in filled[cid])
++        elif cid in rejected:
++            outcome["REJECTED"] += 1
++            end = None
+         elif cid in cancelled:
+             outcome["CANCELLED_PARTIAL" if qty_filled else "CANCELLED_UNFILLED"] += 1
+             end = effective.get(cid)
+diff --git a/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py b/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py
+index 1dae650..d953923 100644
+--- a/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py
++++ b/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py
+@@ -252,7 +252,10 @@ class ProjectedInventoryTests(unittest.TestCase):
+             if risk_enabled:kwargs.update(risk_session=rt['session'],risk_control=ControlInputs(False))
+             with patch.object(rt['store'],'active_orders',wraps=rt['store'].active_orders) as read:
+                 result=run_paper_closed_loop_step(**kwargs)
+-                self.assertEqual(read.call_count,1)
++                # ER05-D3: the Risk path shares one read; the legacy path keeps the
++                # frozen 3-argument snapshot call, so the guard tuple is its second
++                # (formerly OMS diff) read, verified against the snapshot.
++                self.assertEqual(read.call_count,1 if risk_enabled else 2)
+             actual=[x.order for x in result.decision_result.oms_result.prepared_commands]
+             self.assertTrue(actual)
+             self.assertTrue(all(o.side=='BID' for o in actual))
+@@ -261,8 +264,9 @@ class ProjectedInventoryTests(unittest.TestCase):
+             self.assertIsNotNone(result.decision_result.oms_result.projected_inventory)
+             self.assertTrue(all(x.plan.commands == () or x.plan.commands[0].desired_order.side=='BID'
+                                 for x in result.decision_result.oms_result.planned_actions))
+-        self.assertIs(inspect.signature(run_paper_decision_cycle).parameters['projected_inventory_guard'].default,True)
+-        self.assertIs(inspect.signature(run_paper_closed_loop_step).parameters['projected_inventory_guard'].default,True)
++        # ER05-D3: the default is no longer a parameter; the public entry points have no opt-out.
++        self.assertNotIn('projected_inventory_guard',inspect.signature(run_paper_decision_cycle).parameters)
++        self.assertNotIn('projected_inventory_guard',inspect.signature(run_paper_closed_loop_step).parameters)
+ 
+     def test_native_feedback_cancel_race_and_pooled_recycling_reused(self):
+         for rt in (b.recycled(),b.cancel_race()):

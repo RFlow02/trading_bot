@@ -1,0 +1,7296 @@
+{
+ "d2": [
+  {
+   "arrival_ms": 1791742008037,
+   "client_order_id": "er05c-00000001",
+   "crossed_top_flag": true,
+   "cycle": 3,
+   "price": "2541.0",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.95"
+   ]
+  },
+  {
+   "arrival_ms": 1791742008037,
+   "client_order_id": "er05c-00000002",
+   "crossed_top_flag": true,
+   "cycle": 3,
+   "price": "2541.01",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.95"
+   ]
+  },
+  {
+   "arrival_ms": 1791742008037,
+   "client_order_id": "er05c-00000003",
+   "crossed_top_flag": true,
+   "cycle": 3,
+   "price": "2541.02",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.95"
+   ]
+  },
+  {
+   "arrival_ms": 1791742011037,
+   "client_order_id": "er05c-00000004",
+   "crossed_top_flag": false,
+   "cycle": 6,
+   "price": "2540.89",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.87",
+    "2540.88"
+   ]
+  },
+  {
+   "arrival_ms": 1791742011037,
+   "client_order_id": "er05c-00000005",
+   "crossed_top_flag": false,
+   "cycle": 6,
+   "price": "2540.9",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.87",
+    "2540.88"
+   ]
+  },
+  {
+   "arrival_ms": 1791742011037,
+   "client_order_id": "er05c-00000006",
+   "crossed_top_flag": false,
+   "cycle": 6,
+   "price": "2540.91",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.87",
+    "2540.88"
+   ]
+  },
+  {
+   "arrival_ms": 1791742011037,
+   "client_order_id": "er05c-00000007",
+   "crossed_top_flag": false,
+   "cycle": 6,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.87",
+    "2540.88"
+   ]
+  },
+  {
+   "arrival_ms": 1791742011037,
+   "client_order_id": "er05c-00000008",
+   "crossed_top_flag": false,
+   "cycle": 6,
+   "price": "2540.85",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.87",
+    "2540.88"
+   ]
+  },
+  {
+   "arrival_ms": 1791742011037,
+   "client_order_id": "er05c-00000009",
+   "crossed_top_flag": false,
+   "cycle": 6,
+   "price": "2540.86",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.87",
+    "2540.88"
+   ]
+  },
+  {
+   "arrival_ms": 1791742017038,
+   "client_order_id": "er05c-00000010",
+   "crossed_top_flag": false,
+   "cycle": 12,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.5",
+    "2541.51"
+   ]
+  },
+  {
+   "arrival_ms": 1791742017038,
+   "client_order_id": "er05c-00000011",
+   "crossed_top_flag": false,
+   "cycle": 12,
+   "price": "2541.48",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.5",
+    "2541.51"
+   ]
+  },
+  {
+   "arrival_ms": 1791742017038,
+   "client_order_id": "er05c-00000012",
+   "crossed_top_flag": false,
+   "cycle": 12,
+   "price": "2541.49",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.5",
+    "2541.51"
+   ]
+  },
+  {
+   "arrival_ms": 1791742022039,
+   "client_order_id": "er05c-00000013",
+   "crossed_top_flag": false,
+   "cycle": 17,
+   "price": "2541.54",
+   "quantity": "0.00834",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.36",
+    "2541.44"
+   ]
+  },
+  {
+   "arrival_ms": 1791742022039,
+   "client_order_id": "er05c-00000014",
+   "crossed_top_flag": false,
+   "cycle": 17,
+   "price": "2541.59",
+   "quantity": "0.00834",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.36",
+    "2541.44"
+   ]
+  },
+  {
+   "arrival_ms": 1791742022039,
+   "client_order_id": "er05c-00000015",
+   "crossed_top_flag": false,
+   "cycle": 17,
+   "price": "2541.64",
+   "quantity": "0.00834",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.36",
+    "2541.44"
+   ]
+  },
+  {
+   "arrival_ms": 1791742023039,
+   "client_order_id": "er05c-00000016",
+   "crossed_top_flag": false,
+   "cycle": 18,
+   "price": "2541.21",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.36",
+    "2541.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742023039,
+   "client_order_id": "er05c-00000017",
+   "crossed_top_flag": false,
+   "cycle": 18,
+   "price": "2541.27",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.36",
+    "2541.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742023039,
+   "client_order_id": "er05c-00000018",
+   "crossed_top_flag": false,
+   "cycle": 18,
+   "price": "2541.33",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.36",
+    "2541.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742028039,
+   "client_order_id": "er05c-00000019",
+   "crossed_top_flag": false,
+   "cycle": 23,
+   "price": "2541.48",
+   "quantity": "0.00834",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742028039,
+   "client_order_id": "er05c-00000020",
+   "crossed_top_flag": false,
+   "cycle": 23,
+   "price": "2541.49",
+   "quantity": "0.00834",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742028039,
+   "client_order_id": "er05c-00000021",
+   "crossed_top_flag": false,
+   "cycle": 23,
+   "price": "2541.5",
+   "quantity": "0.00834",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742029039,
+   "client_order_id": "er05c-00000022",
+   "crossed_top_flag": false,
+   "cycle": 24,
+   "price": "2541.43",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742029039,
+   "client_order_id": "er05c-00000023",
+   "crossed_top_flag": false,
+   "cycle": 24,
+   "price": "2541.44",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742029039,
+   "client_order_id": "er05c-00000024",
+   "crossed_top_flag": false,
+   "cycle": 24,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742036040,
+   "client_order_id": "er05c-00000025",
+   "crossed_top_flag": false,
+   "cycle": 31,
+   "price": "2541.73",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742036040,
+   "client_order_id": "er05c-00000026",
+   "crossed_top_flag": false,
+   "cycle": 31,
+   "price": "2541.74",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742036040,
+   "client_order_id": "er05c-00000027",
+   "crossed_top_flag": false,
+   "cycle": 31,
+   "price": "2541.75",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742041040,
+   "client_order_id": "er05c-00000028",
+   "crossed_top_flag": false,
+   "cycle": 36,
+   "price": "2541.6",
+   "quantity": "0.0011",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742041040,
+   "client_order_id": "er05c-00000029",
+   "crossed_top_flag": false,
+   "cycle": 36,
+   "price": "2541.62",
+   "quantity": "0.0011",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742041040,
+   "client_order_id": "er05c-00000030",
+   "crossed_top_flag": false,
+   "cycle": 36,
+   "price": "2541.64",
+   "quantity": "0.0011",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000031",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000032",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.54",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000033",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.56",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742047041,
+   "client_order_id": "er05c-00000034",
+   "crossed_top_flag": false,
+   "cycle": 42,
+   "price": "2541.59",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.56",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742047041,
+   "client_order_id": "er05c-00000035",
+   "crossed_top_flag": false,
+   "cycle": 42,
+   "price": "2541.61",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.56",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742047041,
+   "client_order_id": "er05c-00000036",
+   "crossed_top_flag": false,
+   "cycle": 42,
+   "price": "2541.63",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.56",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742048041,
+   "client_order_id": "er05c-00000037",
+   "crossed_top_flag": false,
+   "cycle": 43,
+   "price": "2541.55",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742050041,
+   "client_order_id": "er05c-00000038",
+   "crossed_top_flag": false,
+   "cycle": 45,
+   "price": "2541.54",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742050041,
+   "client_order_id": "er05c-00000039",
+   "crossed_top_flag": false,
+   "cycle": 45,
+   "price": "2541.56",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742053042,
+   "client_order_id": "er05c-00000040",
+   "crossed_top_flag": false,
+   "cycle": 48,
+   "price": "2542.46",
+   "quantity": "0.01311",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742053042,
+   "client_order_id": "er05c-00000041",
+   "crossed_top_flag": false,
+   "cycle": 48,
+   "price": "2542.47",
+   "quantity": "0.01311",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742053042,
+   "client_order_id": "er05c-00000042",
+   "crossed_top_flag": false,
+   "cycle": 48,
+   "price": "2542.48",
+   "quantity": "0.01311",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742054042,
+   "client_order_id": "er05c-00000043",
+   "crossed_top_flag": false,
+   "cycle": 49,
+   "price": "2542.43",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742056042,
+   "client_order_id": "er05c-00000044",
+   "crossed_top_flag": false,
+   "cycle": 51,
+   "price": "2542.32",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742056042,
+   "client_order_id": "er05c-00000045",
+   "crossed_top_flag": false,
+   "cycle": 51,
+   "price": "2542.36",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742059042,
+   "client_order_id": "er05c-00000046",
+   "crossed_top_flag": false,
+   "cycle": 54,
+   "price": "2542.41",
+   "quantity": "0.02622",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742059042,
+   "client_order_id": "er05c-00000047",
+   "crossed_top_flag": false,
+   "cycle": 54,
+   "price": "2542.42",
+   "quantity": "0.02622",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742059042,
+   "client_order_id": "er05c-00000048",
+   "crossed_top_flag": false,
+   "cycle": 54,
+   "price": "2542.37",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742060042,
+   "client_order_id": "er05c-00000049",
+   "crossed_top_flag": false,
+   "cycle": 55,
+   "price": "2542.4",
+   "quantity": "0.02622",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742062043,
+   "client_order_id": "er05c-00000050",
+   "crossed_top_flag": false,
+   "cycle": 57,
+   "price": "2542.35",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000051",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.8",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000052",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.81",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000053",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.82",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000054",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.75",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000055",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.76",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000056",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.77",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000057",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.75",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000058",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.8",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000059",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.85",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000060",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.59",
+   "quantity": "0.01312",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000061",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.64",
+   "quantity": "0.02623",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742082045,
+   "client_order_id": "er05c-00000062",
+   "crossed_top_flag": false,
+   "cycle": 77,
+   "price": "2541.58",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.52",
+    "2541.56"
+   ]
+  },
+  {
+   "arrival_ms": 1791742082045,
+   "client_order_id": "er05c-00000063",
+   "crossed_top_flag": false,
+   "cycle": 77,
+   "price": "2541.62",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.52",
+    "2541.56"
+   ]
+  },
+  {
+   "arrival_ms": 1791742082045,
+   "client_order_id": "er05c-00000064",
+   "crossed_top_flag": false,
+   "cycle": 77,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.52",
+    "2541.56"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000065",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.92",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000066",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.93",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000067",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.86",
+   "quantity": "0.02795",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000068",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.87",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000069",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.88",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742087045,
+   "client_order_id": "er05c-00000070",
+   "crossed_top_flag": false,
+   "cycle": 82,
+   "price": "2541.91",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742091045,
+   "client_order_id": "er05c-00000071",
+   "crossed_top_flag": false,
+   "cycle": 86,
+   "price": "2541.98",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.96",
+    "2541.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742091045,
+   "client_order_id": "er05c-00000072",
+   "crossed_top_flag": false,
+   "cycle": 86,
+   "price": "2541.99",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.96",
+    "2541.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742091045,
+   "client_order_id": "er05c-00000073",
+   "crossed_top_flag": false,
+   "cycle": 86,
+   "price": "2542.0",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.96",
+    "2541.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742092046,
+   "client_order_id": "er05c-00000074",
+   "crossed_top_flag": false,
+   "cycle": 87,
+   "price": "2542.34",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.37",
+    "2542.38"
+   ]
+  },
+  {
+   "arrival_ms": 1791742092046,
+   "client_order_id": "er05c-00000075",
+   "crossed_top_flag": false,
+   "cycle": 87,
+   "price": "2542.35",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.37",
+    "2542.38"
+   ]
+  },
+  {
+   "arrival_ms": 1791742092046,
+   "client_order_id": "er05c-00000076",
+   "crossed_top_flag": false,
+   "cycle": 87,
+   "price": "2542.36",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.37",
+    "2542.38"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000077",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.1",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000078",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.11",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000079",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.12",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000080",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.05",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000081",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.06",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000082",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.07",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742108047,
+   "client_order_id": "er05c-00000083",
+   "crossed_top_flag": false,
+   "cycle": 103,
+   "price": "2542.28",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.31",
+    "2542.32"
+   ]
+  },
+  {
+   "arrival_ms": 1791742108047,
+   "client_order_id": "er05c-00000084",
+   "crossed_top_flag": false,
+   "cycle": 103,
+   "price": "2542.29",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.31",
+    "2542.32"
+   ]
+  },
+  {
+   "arrival_ms": 1791742108047,
+   "client_order_id": "er05c-00000085",
+   "crossed_top_flag": false,
+   "cycle": 103,
+   "price": "2542.3",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.31",
+    "2542.32"
+   ]
+  },
+  {
+   "arrival_ms": 1791742114048,
+   "client_order_id": "er05c-00000086",
+   "crossed_top_flag": false,
+   "cycle": 109,
+   "price": "2542.48",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.51",
+    "2542.52"
+   ]
+  },
+  {
+   "arrival_ms": 1791742114048,
+   "client_order_id": "er05c-00000087",
+   "crossed_top_flag": false,
+   "cycle": 109,
+   "price": "2542.49",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.51",
+    "2542.52"
+   ]
+  },
+  {
+   "arrival_ms": 1791742114048,
+   "client_order_id": "er05c-00000088",
+   "crossed_top_flag": false,
+   "cycle": 109,
+   "price": "2542.5",
+   "quantity": "0.03933",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2542.51",
+    "2542.52"
+   ]
+  },
+  {
+   "arrival_ms": 1791742127049,
+   "client_order_id": "er05c-00000089",
+   "crossed_top_flag": false,
+   "cycle": 122,
+   "price": "2541.7",
+   "quantity": "0.01007",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742127049,
+   "client_order_id": "er05c-00000090",
+   "crossed_top_flag": false,
+   "cycle": 122,
+   "price": "2541.71",
+   "quantity": "0.01007",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742127049,
+   "client_order_id": "er05c-00000091",
+   "crossed_top_flag": false,
+   "cycle": 122,
+   "price": "2541.72",
+   "quantity": "0.01007",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742128049,
+   "client_order_id": "er05c-00000092",
+   "crossed_top_flag": false,
+   "cycle": 123,
+   "price": "2541.65",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742128049,
+   "client_order_id": "er05c-00000093",
+   "crossed_top_flag": false,
+   "cycle": 123,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742128049,
+   "client_order_id": "er05c-00000094",
+   "crossed_top_flag": false,
+   "cycle": 123,
+   "price": "2541.67",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742132050,
+   "client_order_id": "er05c-00000095",
+   "crossed_top_flag": false,
+   "cycle": 127,
+   "price": "2541.66",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742132050,
+   "client_order_id": "er05c-00000096",
+   "crossed_top_flag": false,
+   "cycle": 127,
+   "price": "2541.77",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742132050,
+   "client_order_id": "er05c-00000097",
+   "crossed_top_flag": false,
+   "cycle": 127,
+   "price": "2541.88",
+   "quantity": "0.02925",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742133050,
+   "client_order_id": "er05c-00000098",
+   "crossed_top_flag": false,
+   "cycle": 128,
+   "price": "2541.21",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742133050,
+   "client_order_id": "er05c-00000099",
+   "crossed_top_flag": false,
+   "cycle": 128,
+   "price": "2541.32",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742133050,
+   "client_order_id": "er05c-00000100",
+   "crossed_top_flag": false,
+   "cycle": 128,
+   "price": "2541.43",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742138050,
+   "client_order_id": "er05c-00000101",
+   "crossed_top_flag": false,
+   "cycle": 133,
+   "price": "2541.62",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742138050,
+   "client_order_id": "er05c-00000102",
+   "crossed_top_flag": false,
+   "cycle": 133,
+   "price": "2541.63",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742138050,
+   "client_order_id": "er05c-00000103",
+   "crossed_top_flag": false,
+   "cycle": 133,
+   "price": "2541.64",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742139050,
+   "client_order_id": "er05c-00000104",
+   "crossed_top_flag": false,
+   "cycle": 134,
+   "price": "2541.57",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742139050,
+   "client_order_id": "er05c-00000105",
+   "crossed_top_flag": false,
+   "cycle": 134,
+   "price": "2541.58",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742139050,
+   "client_order_id": "er05c-00000106",
+   "crossed_top_flag": false,
+   "cycle": 134,
+   "price": "2541.59",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742144051,
+   "client_order_id": "er05c-00000107",
+   "crossed_top_flag": false,
+   "cycle": 139,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742144051,
+   "client_order_id": "er05c-00000108",
+   "crossed_top_flag": false,
+   "cycle": 139,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742145051,
+   "client_order_id": "er05c-00000109",
+   "crossed_top_flag": false,
+   "cycle": 140,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742145051,
+   "client_order_id": "er05c-00000110",
+   "crossed_top_flag": false,
+   "cycle": 140,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742145051,
+   "client_order_id": "er05c-00000111",
+   "crossed_top_flag": false,
+   "cycle": 140,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742146051,
+   "client_order_id": "er05c-00000112",
+   "crossed_top_flag": false,
+   "cycle": 141,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000113",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.59",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000114",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.6",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000115",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.61",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000116",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.54",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000117",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.55",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000118",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.56",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000119",
+   "crossed_top_flag": true,
+   "cycle": 173,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000120",
+   "crossed_top_flag": true,
+   "cycle": 173,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000121",
+   "crossed_top_flag": true,
+   "cycle": 173,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000122",
+   "crossed_top_flag": false,
+   "cycle": 173,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000123",
+   "crossed_top_flag": false,
+   "cycle": 173,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000124",
+   "crossed_top_flag": false,
+   "cycle": 173,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742181054,
+   "client_order_id": "er05c-00000125",
+   "crossed_top_flag": false,
+   "cycle": 176,
+   "price": "2541.69",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742181054,
+   "client_order_id": "er05c-00000126",
+   "crossed_top_flag": false,
+   "cycle": 176,
+   "price": "2541.7",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742181054,
+   "client_order_id": "er05c-00000127",
+   "crossed_top_flag": false,
+   "cycle": 176,
+   "price": "2541.71",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742184055,
+   "client_order_id": "er05c-00000128",
+   "crossed_top_flag": false,
+   "cycle": 179,
+   "price": "2541.64",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742184055,
+   "client_order_id": "er05c-00000129",
+   "crossed_top_flag": false,
+   "cycle": 179,
+   "price": "2541.65",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742184055,
+   "client_order_id": "er05c-00000130",
+   "crossed_top_flag": false,
+   "cycle": 179,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742190055,
+   "client_order_id": "er05c-00000131",
+   "crossed_top_flag": false,
+   "cycle": 185,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742190055,
+   "client_order_id": "er05c-00000132",
+   "crossed_top_flag": false,
+   "cycle": 185,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742190055,
+   "client_order_id": "er05c-00000133",
+   "crossed_top_flag": false,
+   "cycle": 185,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742191055,
+   "client_order_id": "er05c-00000134",
+   "crossed_top_flag": false,
+   "cycle": 186,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742191055,
+   "client_order_id": "er05c-00000135",
+   "crossed_top_flag": false,
+   "cycle": 186,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742191055,
+   "client_order_id": "er05c-00000136",
+   "crossed_top_flag": false,
+   "cycle": 186,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000137",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.66",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000138",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.67",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000139",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.68",
+   "quantity": "0.02926",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742213058,
+   "client_order_id": "er05c-00000140",
+   "crossed_top_flag": false,
+   "cycle": 208,
+   "price": "2541.61",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742213058,
+   "client_order_id": "er05c-00000141",
+   "crossed_top_flag": false,
+   "cycle": 208,
+   "price": "2541.62",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742213058,
+   "client_order_id": "er05c-00000142",
+   "crossed_top_flag": false,
+   "cycle": 208,
+   "price": "2541.63",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000143",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000144",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000145",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000146",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000147",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000148",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000149",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.04",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000150",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.05",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000151",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.06",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000152",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2540.99",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000153",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.0",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000154",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.01",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000155",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2541.0",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000156",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2541.01",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000157",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2541.02",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000158",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2540.95",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000159",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2540.96",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000160",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2540.97",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742248061,
+   "client_order_id": "er05c-00000161",
+   "crossed_top_flag": false,
+   "cycle": 243,
+   "price": "2540.94",
+   "quantity": "0.03019",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.96",
+    "2540.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742250061,
+   "client_order_id": "er05c-00000162",
+   "crossed_top_flag": false,
+   "cycle": 245,
+   "price": "2541.17",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742250061,
+   "client_order_id": "er05c-00000163",
+   "crossed_top_flag": false,
+   "cycle": 245,
+   "price": "2541.18",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742250061,
+   "client_order_id": "er05c-00000164",
+   "crossed_top_flag": false,
+   "cycle": 245,
+   "price": "2541.13",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742253062,
+   "client_order_id": "er05c-00000165",
+   "crossed_top_flag": false,
+   "cycle": 248,
+   "price": "2541.16",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742253062,
+   "client_order_id": "er05c-00000166",
+   "crossed_top_flag": false,
+   "cycle": 248,
+   "price": "2541.12",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742254062,
+   "client_order_id": "er05c-00000167",
+   "crossed_top_flag": false,
+   "cycle": 249,
+   "price": "2541.11",
+   "quantity": "0.03019",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742260062,
+   "client_order_id": "er05c-00000168",
+   "crossed_top_flag": false,
+   "cycle": 255,
+   "price": "2541.11",
+   "quantity": "0.03019",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742266063,
+   "client_order_id": "er05c-00000169",
+   "crossed_top_flag": false,
+   "cycle": 261,
+   "price": "2541.11",
+   "quantity": "0.03019",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742272064,
+   "client_order_id": "er05c-00000170",
+   "crossed_top_flag": false,
+   "cycle": 267,
+   "price": "2541.0",
+   "quantity": "0.03019",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000171",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.03",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000172",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.04",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000173",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.05",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000174",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2540.99",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000175",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.0",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742278064,
+   "client_order_id": "er05c-00000176",
+   "crossed_top_flag": false,
+   "cycle": 273,
+   "price": "2540.79",
+   "quantity": "0.0302",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000177",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000178",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000179",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000180",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.78",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000181",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.79",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000182",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.87",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000183",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.88",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000184",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742285065,
+   "client_order_id": "er05c-00000185",
+   "crossed_top_flag": false,
+   "cycle": 280,
+   "price": "2540.86",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742286065,
+   "client_order_id": "er05c-00000186",
+   "crossed_top_flag": false,
+   "cycle": 281,
+   "price": "2540.81",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742286065,
+   "client_order_id": "er05c-00000187",
+   "crossed_top_flag": false,
+   "cycle": 281,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000188",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000189",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.85",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000190",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.79",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000191",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.8",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000192",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000193",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000194",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.77",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000195",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.78",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742308067,
+   "client_order_id": "er05c-00000196",
+   "crossed_top_flag": false,
+   "cycle": 303,
+   "price": "2540.81",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742308067,
+   "client_order_id": "er05c-00000197",
+   "crossed_top_flag": false,
+   "cycle": 303,
+   "price": "2540.76",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742316068,
+   "client_order_id": "er05c-00000198",
+   "crossed_top_flag": false,
+   "cycle": 311,
+   "price": "2540.8",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.78",
+    "2540.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742316068,
+   "client_order_id": "er05c-00000199",
+   "crossed_top_flag": false,
+   "cycle": 311,
+   "price": "2540.75",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.78",
+    "2540.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000200",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000201",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000202",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.78",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742325069,
+   "client_order_id": "er05c-00000203",
+   "crossed_top_flag": false,
+   "cycle": 320,
+   "price": "2540.76",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742341070,
+   "client_order_id": "er05c-00000204",
+   "crossed_top_flag": false,
+   "cycle": 336,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742341070,
+   "client_order_id": "er05c-00000205",
+   "crossed_top_flag": false,
+   "cycle": 336,
+   "price": "2540.79",
+   "quantity": "0.03935",
+   "reason": null,
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": null,
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  }
+ ],
+ "d3": [
+  {
+   "arrival_ms": 1791742008037,
+   "client_order_id": "er05c-00000001",
+   "crossed_top_flag": true,
+   "cycle": 3,
+   "price": "2541.0",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_CROSSED",
+   "rejected": true,
+   "report": "ORDER_REJECTED",
+   "report_reason": "post_only_would_cross",
+   "side": "BID",
+   "status": "CROSSED",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.95"
+   ]
+  },
+  {
+   "arrival_ms": 1791742008037,
+   "client_order_id": "er05c-00000002",
+   "crossed_top_flag": true,
+   "cycle": 3,
+   "price": "2541.01",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_CROSSED",
+   "rejected": true,
+   "report": "ORDER_REJECTED",
+   "report_reason": "post_only_would_cross",
+   "side": "BID",
+   "status": "CROSSED",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.95"
+   ]
+  },
+  {
+   "arrival_ms": 1791742008037,
+   "client_order_id": "er05c-00000003",
+   "crossed_top_flag": true,
+   "cycle": 3,
+   "price": "2541.02",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_CROSSED",
+   "rejected": true,
+   "report": "ORDER_REJECTED",
+   "report_reason": "post_only_would_cross",
+   "side": "BID",
+   "status": "CROSSED",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.95"
+   ]
+  },
+  {
+   "arrival_ms": 1791742016038,
+   "client_order_id": "er05c-00000004",
+   "crossed_top_flag": false,
+   "cycle": 11,
+   "price": "2541.38",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.56",
+    "2541.57"
+   ]
+  },
+  {
+   "arrival_ms": 1791742016038,
+   "client_order_id": "er05c-00000005",
+   "crossed_top_flag": false,
+   "cycle": 11,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.56",
+    "2541.57"
+   ]
+  },
+  {
+   "arrival_ms": 1791742016038,
+   "client_order_id": "er05c-00000006",
+   "crossed_top_flag": false,
+   "cycle": 11,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.56",
+    "2541.57"
+   ]
+  },
+  {
+   "arrival_ms": 1791742020038,
+   "client_order_id": "er05c-00000007",
+   "crossed_top_flag": false,
+   "cycle": 15,
+   "price": "2541.6",
+   "quantity": "0.01311",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.55"
+   ]
+  },
+  {
+   "arrival_ms": 1791742020038,
+   "client_order_id": "er05c-00000008",
+   "crossed_top_flag": false,
+   "cycle": 15,
+   "price": "2541.69",
+   "quantity": "0.01311",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.55"
+   ]
+  },
+  {
+   "arrival_ms": 1791742020038,
+   "client_order_id": "er05c-00000009",
+   "crossed_top_flag": false,
+   "cycle": 15,
+   "price": "2541.78",
+   "quantity": "0.01311",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.55"
+   ]
+  },
+  {
+   "arrival_ms": 1791742020038,
+   "client_order_id": "er05c-00000010",
+   "crossed_top_flag": false,
+   "cycle": 15,
+   "price": "2541.41",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.55"
+   ]
+  },
+  {
+   "arrival_ms": 1791742022039,
+   "client_order_id": "er05c-00000011",
+   "crossed_top_flag": false,
+   "cycle": 17,
+   "price": "2541.38",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.36",
+    "2541.44"
+   ]
+  },
+  {
+   "arrival_ms": 1791742022039,
+   "client_order_id": "er05c-00000012",
+   "crossed_top_flag": false,
+   "cycle": 17,
+   "price": "2541.43",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.36",
+    "2541.44"
+   ]
+  },
+  {
+   "arrival_ms": 1791742026039,
+   "client_order_id": "er05c-00000013",
+   "crossed_top_flag": false,
+   "cycle": 21,
+   "price": "2541.49",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.47",
+    "2541.48"
+   ]
+  },
+  {
+   "arrival_ms": 1791742026039,
+   "client_order_id": "er05c-00000014",
+   "crossed_top_flag": false,
+   "cycle": 21,
+   "price": "2541.5",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.47",
+    "2541.48"
+   ]
+  },
+  {
+   "arrival_ms": 1791742026039,
+   "client_order_id": "er05c-00000015",
+   "crossed_top_flag": false,
+   "cycle": 21,
+   "price": "2541.51",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.47",
+    "2541.48"
+   ]
+  },
+  {
+   "arrival_ms": 1791742026039,
+   "client_order_id": "er05c-00000016",
+   "crossed_top_flag": false,
+   "cycle": 21,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.47",
+    "2541.48"
+   ]
+  },
+  {
+   "arrival_ms": 1791742026039,
+   "client_order_id": "er05c-00000017",
+   "crossed_top_flag": false,
+   "cycle": 21,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.47",
+    "2541.48"
+   ]
+  },
+  {
+   "arrival_ms": 1791742028039,
+   "client_order_id": "er05c-00000018",
+   "crossed_top_flag": false,
+   "cycle": 23,
+   "price": "2541.44",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742031039,
+   "client_order_id": "er05c-00000019",
+   "crossed_top_flag": false,
+   "cycle": 26,
+   "price": "2541.43",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742032040,
+   "client_order_id": "er05c-00000020",
+   "crossed_top_flag": false,
+   "cycle": 27,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.46",
+    "2541.47"
+   ]
+  },
+  {
+   "arrival_ms": 1791742034040,
+   "client_order_id": "er05c-00000021",
+   "crossed_top_flag": false,
+   "cycle": 29,
+   "price": "2541.79",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742034040,
+   "client_order_id": "er05c-00000022",
+   "crossed_top_flag": false,
+   "cycle": 29,
+   "price": "2541.8",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742036040,
+   "client_order_id": "er05c-00000023",
+   "crossed_top_flag": false,
+   "cycle": 31,
+   "price": "2541.8",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742036040,
+   "client_order_id": "er05c-00000024",
+   "crossed_top_flag": false,
+   "cycle": 31,
+   "price": "2541.74",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742036040,
+   "client_order_id": "er05c-00000025",
+   "crossed_top_flag": false,
+   "cycle": 31,
+   "price": "2541.75",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742037040,
+   "client_order_id": "er05c-00000026",
+   "crossed_top_flag": false,
+   "cycle": 32,
+   "price": "2541.73",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.76",
+    "2541.77"
+   ]
+  },
+  {
+   "arrival_ms": 1791742040040,
+   "client_order_id": "er05c-00000027",
+   "crossed_top_flag": false,
+   "cycle": 35,
+   "price": "2541.65",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742040040,
+   "client_order_id": "er05c-00000028",
+   "crossed_top_flag": false,
+   "cycle": 35,
+   "price": "2541.68",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000029",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.64",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000030",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000031",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.54",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742042041,
+   "client_order_id": "er05c-00000032",
+   "crossed_top_flag": false,
+   "cycle": 37,
+   "price": "2541.56",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.59"
+   ]
+  },
+  {
+   "arrival_ms": 1791742046041,
+   "client_order_id": "er05c-00000033",
+   "crossed_top_flag": false,
+   "cycle": 41,
+   "price": "2541.6",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742046041,
+   "client_order_id": "er05c-00000034",
+   "crossed_top_flag": false,
+   "cycle": 41,
+   "price": "2541.61",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742048041,
+   "client_order_id": "er05c-00000035",
+   "crossed_top_flag": false,
+   "cycle": 43,
+   "price": "2541.59",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742048041,
+   "client_order_id": "er05c-00000036",
+   "crossed_top_flag": false,
+   "cycle": 43,
+   "price": "2541.55",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742050041,
+   "client_order_id": "er05c-00000037",
+   "crossed_top_flag": false,
+   "cycle": 45,
+   "price": "2541.54",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742050041,
+   "client_order_id": "er05c-00000038",
+   "crossed_top_flag": false,
+   "cycle": 45,
+   "price": "2541.56",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742053042,
+   "client_order_id": "er05c-00000039",
+   "crossed_top_flag": false,
+   "cycle": 48,
+   "price": "2542.46",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742053042,
+   "client_order_id": "er05c-00000040",
+   "crossed_top_flag": false,
+   "cycle": 48,
+   "price": "2542.47",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742053042,
+   "client_order_id": "er05c-00000041",
+   "crossed_top_flag": false,
+   "cycle": 48,
+   "price": "2542.48",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742054042,
+   "client_order_id": "er05c-00000042",
+   "crossed_top_flag": false,
+   "cycle": 49,
+   "price": "2542.43",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.44",
+    "2542.45"
+   ]
+  },
+  {
+   "arrival_ms": 1791742056042,
+   "client_order_id": "er05c-00000043",
+   "crossed_top_flag": false,
+   "cycle": 51,
+   "price": "2542.32",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742056042,
+   "client_order_id": "er05c-00000044",
+   "crossed_top_flag": false,
+   "cycle": 51,
+   "price": "2542.36",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742059042,
+   "client_order_id": "er05c-00000045",
+   "crossed_top_flag": false,
+   "cycle": 54,
+   "price": "2542.41",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742059042,
+   "client_order_id": "er05c-00000046",
+   "crossed_top_flag": false,
+   "cycle": 54,
+   "price": "2542.42",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742059042,
+   "client_order_id": "er05c-00000047",
+   "crossed_top_flag": false,
+   "cycle": 54,
+   "price": "2542.37",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742060042,
+   "client_order_id": "er05c-00000048",
+   "crossed_top_flag": false,
+   "cycle": 55,
+   "price": "2542.4",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742062043,
+   "client_order_id": "er05c-00000049",
+   "crossed_top_flag": false,
+   "cycle": 57,
+   "price": "2542.35",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.38",
+    "2542.39"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000050",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.8",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000051",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.81",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000052",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.82",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000053",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.76",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742070043,
+   "client_order_id": "er05c-00000054",
+   "crossed_top_flag": false,
+   "cycle": 65,
+   "price": "2541.77",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.78",
+    "2541.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000055",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.75",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000056",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.8",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742076044,
+   "client_order_id": "er05c-00000057",
+   "crossed_top_flag": false,
+   "cycle": 71,
+   "price": "2541.85",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.72"
+   ]
+  },
+  {
+   "arrival_ms": 1791742082045,
+   "client_order_id": "er05c-00000058",
+   "crossed_top_flag": false,
+   "cycle": 77,
+   "price": "2541.58",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.52",
+    "2541.56"
+   ]
+  },
+  {
+   "arrival_ms": 1791742082045,
+   "client_order_id": "er05c-00000059",
+   "crossed_top_flag": false,
+   "cycle": 77,
+   "price": "2541.62",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.52",
+    "2541.56"
+   ]
+  },
+  {
+   "arrival_ms": 1791742082045,
+   "client_order_id": "er05c-00000060",
+   "crossed_top_flag": false,
+   "cycle": 77,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.52",
+    "2541.56"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000061",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.92",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000062",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.93",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000063",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.86",
+   "quantity": "0.02798",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000064",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.87",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742086045,
+   "client_order_id": "er05c-00000065",
+   "crossed_top_flag": false,
+   "cycle": 81,
+   "price": "2541.88",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742087045,
+   "client_order_id": "er05c-00000066",
+   "crossed_top_flag": false,
+   "cycle": 82,
+   "price": "2541.91",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.89",
+    "2541.9"
+   ]
+  },
+  {
+   "arrival_ms": 1791742091045,
+   "client_order_id": "er05c-00000067",
+   "crossed_top_flag": false,
+   "cycle": 86,
+   "price": "2541.98",
+   "quantity": "0.03932",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.96",
+    "2541.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742091045,
+   "client_order_id": "er05c-00000068",
+   "crossed_top_flag": false,
+   "cycle": 86,
+   "price": "2541.99",
+   "quantity": "0.03932",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.96",
+    "2541.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742091045,
+   "client_order_id": "er05c-00000069",
+   "crossed_top_flag": false,
+   "cycle": 86,
+   "price": "2542.0",
+   "quantity": "0.03932",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.96",
+    "2541.97"
+   ]
+  },
+  {
+   "arrival_ms": 1791742092046,
+   "client_order_id": "er05c-00000070",
+   "crossed_top_flag": false,
+   "cycle": 87,
+   "price": "2542.34",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.37",
+    "2542.38"
+   ]
+  },
+  {
+   "arrival_ms": 1791742092046,
+   "client_order_id": "er05c-00000071",
+   "crossed_top_flag": false,
+   "cycle": 87,
+   "price": "2542.35",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.37",
+    "2542.38"
+   ]
+  },
+  {
+   "arrival_ms": 1791742092046,
+   "client_order_id": "er05c-00000072",
+   "crossed_top_flag": false,
+   "cycle": 87,
+   "price": "2542.36",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.37",
+    "2542.38"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000073",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.1",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000074",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.11",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000075",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.12",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000076",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.05",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000077",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.06",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742102047,
+   "client_order_id": "er05c-00000078",
+   "crossed_top_flag": false,
+   "cycle": 97,
+   "price": "2542.07",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.08",
+    "2542.09"
+   ]
+  },
+  {
+   "arrival_ms": 1791742108047,
+   "client_order_id": "er05c-00000079",
+   "crossed_top_flag": false,
+   "cycle": 103,
+   "price": "2542.28",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.31",
+    "2542.32"
+   ]
+  },
+  {
+   "arrival_ms": 1791742108047,
+   "client_order_id": "er05c-00000080",
+   "crossed_top_flag": false,
+   "cycle": 103,
+   "price": "2542.29",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.31",
+    "2542.32"
+   ]
+  },
+  {
+   "arrival_ms": 1791742108047,
+   "client_order_id": "er05c-00000081",
+   "crossed_top_flag": false,
+   "cycle": 103,
+   "price": "2542.3",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.31",
+    "2542.32"
+   ]
+  },
+  {
+   "arrival_ms": 1791742114048,
+   "client_order_id": "er05c-00000082",
+   "crossed_top_flag": false,
+   "cycle": 109,
+   "price": "2542.48",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.51",
+    "2542.52"
+   ]
+  },
+  {
+   "arrival_ms": 1791742114048,
+   "client_order_id": "er05c-00000083",
+   "crossed_top_flag": false,
+   "cycle": 109,
+   "price": "2542.49",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.51",
+    "2542.52"
+   ]
+  },
+  {
+   "arrival_ms": 1791742114048,
+   "client_order_id": "er05c-00000084",
+   "crossed_top_flag": false,
+   "cycle": 109,
+   "price": "2542.5",
+   "quantity": "0.03933",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2542.51",
+    "2542.52"
+   ]
+  },
+  {
+   "arrival_ms": 1791742127049,
+   "client_order_id": "er05c-00000085",
+   "crossed_top_flag": false,
+   "cycle": 122,
+   "price": "2541.7",
+   "quantity": "0.01007",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742127049,
+   "client_order_id": "er05c-00000086",
+   "crossed_top_flag": false,
+   "cycle": 122,
+   "price": "2541.71",
+   "quantity": "0.01007",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742127049,
+   "client_order_id": "er05c-00000087",
+   "crossed_top_flag": false,
+   "cycle": 122,
+   "price": "2541.72",
+   "quantity": "0.01007",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742128049,
+   "client_order_id": "er05c-00000088",
+   "crossed_top_flag": false,
+   "cycle": 123,
+   "price": "2541.65",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742128049,
+   "client_order_id": "er05c-00000089",
+   "crossed_top_flag": false,
+   "cycle": 123,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742128049,
+   "client_order_id": "er05c-00000090",
+   "crossed_top_flag": false,
+   "cycle": 123,
+   "price": "2541.67",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.68",
+    "2541.69"
+   ]
+  },
+  {
+   "arrival_ms": 1791742132050,
+   "client_order_id": "er05c-00000091",
+   "crossed_top_flag": false,
+   "cycle": 127,
+   "price": "2541.66",
+   "quantity": "0.02926",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742132050,
+   "client_order_id": "er05c-00000092",
+   "crossed_top_flag": false,
+   "cycle": 127,
+   "price": "2541.77",
+   "quantity": "0.02926",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742132050,
+   "client_order_id": "er05c-00000093",
+   "crossed_top_flag": false,
+   "cycle": 127,
+   "price": "2541.88",
+   "quantity": "0.02926",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742133050,
+   "client_order_id": "er05c-00000094",
+   "crossed_top_flag": false,
+   "cycle": 128,
+   "price": "2541.21",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742133050,
+   "client_order_id": "er05c-00000095",
+   "crossed_top_flag": false,
+   "cycle": 128,
+   "price": "2541.32",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742133050,
+   "client_order_id": "er05c-00000096",
+   "crossed_top_flag": false,
+   "cycle": 128,
+   "price": "2541.43",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.49",
+    "2541.6"
+   ]
+  },
+  {
+   "arrival_ms": 1791742138050,
+   "client_order_id": "er05c-00000097",
+   "crossed_top_flag": false,
+   "cycle": 133,
+   "price": "2541.62",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742138050,
+   "client_order_id": "er05c-00000098",
+   "crossed_top_flag": false,
+   "cycle": 133,
+   "price": "2541.63",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742138050,
+   "client_order_id": "er05c-00000099",
+   "crossed_top_flag": false,
+   "cycle": 133,
+   "price": "2541.64",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742139050,
+   "client_order_id": "er05c-00000100",
+   "crossed_top_flag": false,
+   "cycle": 134,
+   "price": "2541.57",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742139050,
+   "client_order_id": "er05c-00000101",
+   "crossed_top_flag": false,
+   "cycle": 134,
+   "price": "2541.58",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742139050,
+   "client_order_id": "er05c-00000102",
+   "crossed_top_flag": false,
+   "cycle": 134,
+   "price": "2541.59",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.6",
+    "2541.61"
+   ]
+  },
+  {
+   "arrival_ms": 1791742144051,
+   "client_order_id": "er05c-00000103",
+   "crossed_top_flag": false,
+   "cycle": 139,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742144051,
+   "client_order_id": "er05c-00000104",
+   "crossed_top_flag": false,
+   "cycle": 139,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742145051,
+   "client_order_id": "er05c-00000105",
+   "crossed_top_flag": false,
+   "cycle": 140,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742145051,
+   "client_order_id": "er05c-00000106",
+   "crossed_top_flag": false,
+   "cycle": 140,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742145051,
+   "client_order_id": "er05c-00000107",
+   "crossed_top_flag": false,
+   "cycle": 140,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742146051,
+   "client_order_id": "er05c-00000108",
+   "crossed_top_flag": false,
+   "cycle": 141,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000109",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.59",
+   "quantity": "0.02926",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000110",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.6",
+   "quantity": "0.02926",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000111",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.61",
+   "quantity": "0.02926",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000112",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.54",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000113",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.55",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742172054,
+   "client_order_id": "er05c-00000114",
+   "crossed_top_flag": false,
+   "cycle": 167,
+   "price": "2541.56",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.57",
+    "2541.58"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000115",
+   "crossed_top_flag": true,
+   "cycle": 173,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_CROSSED",
+   "rejected": true,
+   "report": "ORDER_REJECTED",
+   "report_reason": "post_only_would_cross",
+   "side": "ASK",
+   "status": "CROSSED",
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000116",
+   "crossed_top_flag": true,
+   "cycle": 173,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_CROSSED",
+   "rejected": true,
+   "report": "ORDER_REJECTED",
+   "report_reason": "post_only_would_cross",
+   "side": "ASK",
+   "status": "CROSSED",
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000117",
+   "crossed_top_flag": true,
+   "cycle": 173,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_CROSSED",
+   "rejected": true,
+   "report": "ORDER_REJECTED",
+   "report_reason": "post_only_would_cross",
+   "side": "ASK",
+   "status": "CROSSED",
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000118",
+   "crossed_top_flag": false,
+   "cycle": 173,
+   "price": "2541.45",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000119",
+   "crossed_top_flag": false,
+   "cycle": 173,
+   "price": "2541.46",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742178054,
+   "client_order_id": "er05c-00000120",
+   "crossed_top_flag": false,
+   "cycle": 173,
+   "price": "2541.47",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.66",
+    "2541.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742184055,
+   "client_order_id": "er05c-00000121",
+   "crossed_top_flag": false,
+   "cycle": 179,
+   "price": "2541.64",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742184055,
+   "client_order_id": "er05c-00000122",
+   "crossed_top_flag": false,
+   "cycle": 179,
+   "price": "2541.65",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742184055,
+   "client_order_id": "er05c-00000123",
+   "crossed_top_flag": false,
+   "cycle": 179,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742186055,
+   "client_order_id": "er05c-00000124",
+   "crossed_top_flag": false,
+   "cycle": 181,
+   "price": "2541.69",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742186055,
+   "client_order_id": "er05c-00000125",
+   "crossed_top_flag": false,
+   "cycle": 181,
+   "price": "2541.7",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742186055,
+   "client_order_id": "er05c-00000126",
+   "crossed_top_flag": false,
+   "cycle": 181,
+   "price": "2541.71",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.67",
+    "2541.68"
+   ]
+  },
+  {
+   "arrival_ms": 1791742190055,
+   "client_order_id": "er05c-00000127",
+   "crossed_top_flag": false,
+   "cycle": 185,
+   "price": "2541.46",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742190055,
+   "client_order_id": "er05c-00000128",
+   "crossed_top_flag": false,
+   "cycle": 185,
+   "price": "2541.47",
+   "quantity": "0.02317",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742192056,
+   "client_order_id": "er05c-00000129",
+   "crossed_top_flag": false,
+   "cycle": 187,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742192056,
+   "client_order_id": "er05c-00000130",
+   "crossed_top_flag": false,
+   "cycle": 187,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742192056,
+   "client_order_id": "er05c-00000131",
+   "crossed_top_flag": false,
+   "cycle": 187,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742196056,
+   "client_order_id": "er05c-00000132",
+   "crossed_top_flag": false,
+   "cycle": 191,
+   "price": "2541.46",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742202057,
+   "client_order_id": "er05c-00000133",
+   "crossed_top_flag": false,
+   "cycle": 197,
+   "price": "2541.46",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742208057,
+   "client_order_id": "er05c-00000134",
+   "crossed_top_flag": false,
+   "cycle": 203,
+   "price": "2541.46",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000135",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.66",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000136",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.67",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000137",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.68",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742212058,
+   "client_order_id": "er05c-00000138",
+   "crossed_top_flag": false,
+   "cycle": 207,
+   "price": "2541.63",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742213058,
+   "client_order_id": "er05c-00000139",
+   "crossed_top_flag": false,
+   "cycle": 208,
+   "price": "2541.62",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742214058,
+   "client_order_id": "er05c-00000140",
+   "crossed_top_flag": false,
+   "cycle": 209,
+   "price": "2541.61",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.64",
+    "2541.65"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000141",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.5",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000142",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.51",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000143",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.52",
+   "quantity": "0.03934",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000144",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.46",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742220058,
+   "client_order_id": "er05c-00000145",
+   "crossed_top_flag": false,
+   "cycle": 215,
+   "price": "2541.47",
+   "quantity": "0.02317",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742226059,
+   "client_order_id": "er05c-00000146",
+   "crossed_top_flag": false,
+   "cycle": 221,
+   "price": "2541.46",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742232060,
+   "client_order_id": "er05c-00000147",
+   "crossed_top_flag": false,
+   "cycle": 227,
+   "price": "2541.46",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.48",
+    "2541.49"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000148",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.04",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000149",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.05",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000150",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.06",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000151",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.0",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742238060,
+   "client_order_id": "er05c-00000152",
+   "crossed_top_flag": false,
+   "cycle": 233,
+   "price": "2541.01",
+   "quantity": "0.02318",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.02",
+    "2541.03"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000153",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2541.0",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000154",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2541.01",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000155",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2541.02",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000156",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2540.96",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742244061,
+   "client_order_id": "er05c-00000157",
+   "crossed_top_flag": false,
+   "cycle": 239,
+   "price": "2540.97",
+   "quantity": "0.02318",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.98",
+    "2540.99"
+   ]
+  },
+  {
+   "arrival_ms": 1791742250061,
+   "client_order_id": "er05c-00000158",
+   "crossed_top_flag": false,
+   "cycle": 245,
+   "price": "2541.17",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742250061,
+   "client_order_id": "er05c-00000159",
+   "crossed_top_flag": false,
+   "cycle": 245,
+   "price": "2541.18",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742250061,
+   "client_order_id": "er05c-00000160",
+   "crossed_top_flag": false,
+   "cycle": 245,
+   "price": "2541.13",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742253062,
+   "client_order_id": "er05c-00000161",
+   "crossed_top_flag": false,
+   "cycle": 248,
+   "price": "2541.16",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742256062,
+   "client_order_id": "er05c-00000162",
+   "crossed_top_flag": false,
+   "cycle": 251,
+   "price": "2541.13",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742262063,
+   "client_order_id": "er05c-00000163",
+   "crossed_top_flag": false,
+   "cycle": 257,
+   "price": "2541.13",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742268063,
+   "client_order_id": "er05c-00000164",
+   "crossed_top_flag": false,
+   "cycle": 263,
+   "price": "2541.13",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.14",
+    "2541.15"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000165",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.03",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000166",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.04",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000167",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.05",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742274064,
+   "client_order_id": "er05c-00000168",
+   "crossed_top_flag": false,
+   "cycle": 269,
+   "price": "2541.0",
+   "quantity": "0.00702",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2541.01",
+    "2541.02"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000169",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000170",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000171",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742280064,
+   "client_order_id": "er05c-00000172",
+   "crossed_top_flag": false,
+   "cycle": 275,
+   "price": "2540.79",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.8",
+    "2540.81"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000173",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.87",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000174",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.88",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000175",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742284065,
+   "client_order_id": "er05c-00000176",
+   "crossed_top_flag": false,
+   "cycle": 279,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742285065,
+   "client_order_id": "er05c-00000177",
+   "crossed_top_flag": false,
+   "cycle": 280,
+   "price": "2540.86",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742286065,
+   "client_order_id": "er05c-00000178",
+   "crossed_top_flag": false,
+   "cycle": 281,
+   "price": "2540.81",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.84",
+    "2540.85"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000179",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000180",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.85",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000181",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.79",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742293066,
+   "client_order_id": "er05c-00000182",
+   "crossed_top_flag": false,
+   "cycle": 288,
+   "price": "2540.8",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.82",
+    "2540.83"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000183",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000184",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000185",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.77",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742306067,
+   "client_order_id": "er05c-00000186",
+   "crossed_top_flag": false,
+   "cycle": 301,
+   "price": "2540.78",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742308067,
+   "client_order_id": "er05c-00000187",
+   "crossed_top_flag": false,
+   "cycle": 303,
+   "price": "2540.81",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742308067,
+   "client_order_id": "er05c-00000188",
+   "crossed_top_flag": false,
+   "cycle": 303,
+   "price": "2540.77",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742312068,
+   "client_order_id": "er05c-00000189",
+   "crossed_top_flag": false,
+   "cycle": 307,
+   "price": "2540.76",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742316068,
+   "client_order_id": "er05c-00000190",
+   "crossed_top_flag": false,
+   "cycle": 311,
+   "price": "2540.8",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.78",
+    "2540.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742316068,
+   "client_order_id": "er05c-00000191",
+   "crossed_top_flag": false,
+   "cycle": 311,
+   "price": "2540.76",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.78",
+    "2540.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742318068,
+   "client_order_id": "er05c-00000192",
+   "crossed_top_flag": false,
+   "cycle": 313,
+   "price": "2540.75",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.78",
+    "2540.79"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000193",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.82",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000194",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.83",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000195",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.76",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742324069,
+   "client_order_id": "er05c-00000196",
+   "crossed_top_flag": false,
+   "cycle": 319,
+   "price": "2540.78",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742330069,
+   "client_order_id": "er05c-00000197",
+   "crossed_top_flag": false,
+   "cycle": 325,
+   "price": "2540.76",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742336070,
+   "client_order_id": "er05c-00000198",
+   "crossed_top_flag": false,
+   "cycle": 331,
+   "price": "2540.76",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742341070,
+   "client_order_id": "er05c-00000199",
+   "crossed_top_flag": false,
+   "cycle": 336,
+   "price": "2540.84",
+   "quantity": "0.03935",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  },
+  {
+   "arrival_ms": 1791742342071,
+   "client_order_id": "er05c-00000200",
+   "crossed_top_flag": false,
+   "cycle": 337,
+   "price": "2540.76",
+   "quantity": "0.00703",
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "report": "ORDER_ACCEPTED",
+   "report_reason": null,
+   "side": "BID",
+   "status": "PASSIVE",
+   "top_at_arrival": [
+    "2540.79",
+    "2540.8"
+   ]
+  }
+ ]
+}

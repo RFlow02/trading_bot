@@ -1,0 +1,80 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+..................................................... [ 10%]
+..................................................................................... [ 14%]
+........................................................................ [ 18%]
+........................... [ 19%]
+..................... [ 20%]
+......................................................................... [ 24%]
+................................ [ 26%]
+.................................. [ 28%]
+..................................................................................................... [ 33%]
+................................................................. [ 36%]
+......................................................... [ 39%]
+..................................................................... [ 43%]
+................................ [ 45%]
+.............................................. [ 47%]
+........................................................................ [ 51%]
+.......................................................... [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 69%]
+.............................................................................................. [ 74%]
+............................. [ 75%]
+................................................................ [ 78%]
+............................ [ 80%]
+............................................ [ 82%]
+..............................................F...................................... [ 87%]
+.......................................... [ 89%]
+...................... [ 90%]
+....................... [ 91%]
+.................................. [ 93%]
+....................................... [ 95%]
+........................................................... [ 98%]
+............................                        [100%]
+================================== FAILURES ===================================
+_ RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded _
+
+self = <recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests testMethod=test_observation_reports_the_library_actually_loaded>
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows loader evidence")
+    def test_observation_reports_the_library_actually_loaded(self):
+        observed = observe_runtime()
+        self.assertEqual(observed.sqlite_version, sqlite3.sqlite_version)
+        self.assertEqual(len(observed.loaded_sqlite_paths), 1)
+        self.assertEqual(Path(observed.loaded_sqlite_paths[0]).name.lower(), "sqlite3.dll")
+        self.assertEqual(observed.file_sha256["loaded_sqlite"], attestation.sha256_file(observed.loaded_sqlite_paths[0]))
+        qualified = (Path(sys.base_prefix) / attestation.MANIFEST_NAME).is_file()
+        if qualified and not sys.flags.no_user_site:
+            self.skipTest("dedicated runtime launched without -s")
+        if qualified:
+>           self.assertEqual(attest_runtime(repository=REPO)["sqlite"], QUALIFIED_SQLITE["version"])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+recovery\recovery_tests\test_runtime_attestation.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+repository = WindowsPath('C:/Users/flavi/Documents/Python/Progetti/trading_bot')
+
+    def attest_runtime(*, repository=None):
+        """Raise unless this process is the qualified dedicated runtime; return the evidence otherwise."""
+        repository = Path(repository or Path(__file__).resolve().parents[2])
+        path = Path(sys.base_prefix) / MANIFEST_NAME
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            manifest = None
+        facts = observe_runtime()
+        reasons = evaluate_attestation(facts, manifest, repository=repository)
+        if reasons:
+            error = RuntimeAttestationError(",".join(reasons))
+            error.facts = facts
+>           raise error
+E           recovery.recovery_files.runtime_attestation.RuntimeAttestationError: RUNTIME_IMPORT_PATH_OUTSIDE_RUNTIME
+
+recovery\recovery_files\runtime_attestation.py:147: RuntimeAttestationError
+=========================== short test summary info ===========================
+FAILED recovery/recovery_tests/test_runtime_attestation.py::RuntimeAttestationTests::test_observation_reports_the_library_actually_loaded
+1 failed, 1919 passed, 4609 subtests passed in 249.98s (0:04:09)
+exit=1

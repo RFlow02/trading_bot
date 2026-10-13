@@ -1,0 +1,732 @@
+{
+ "comparisons": {
+  "after_phase_a__vs_b3_historical": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "results/logs/full_phaseA_seed0.log",
+    "sha256": "ac6b9996a36a78797d19af0441a1cbde1ff87210f0f1cf38550d3a07de1b0bf6",
+    "tests": 3449
+   },
+   "new_negatives": [],
+   "reference": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/full_seed0_local.log",
+    "sha256": "fdeb95c0622a53fd17e81d71e2440223aac8f821c7fedd6286c9f3b51e0e83f1",
+    "tests": 3437
+   },
+   "resolved_negatives": [],
+   "rows": {
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  },
+  "after_phase_a__vs_baseline_389e8fc": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "results/logs/full_phaseA_seed0.log",
+    "sha256": "ac6b9996a36a78797d19af0441a1cbde1ff87210f0f1cf38550d3a07de1b0bf6",
+    "tests": 3449
+   },
+   "new_negatives": [],
+   "reference": {
+    "negatives": 12,
+    "outcome": "FAILED (failures=6, errors=6)",
+    "path": "results/logs/full_baseline_389e8fc_seed0.log",
+    "sha256": "ead66878bf3f3b75bdee6b5ca4f68c23f32f1e1cdc165fdaaee49d0a81c83dfe",
+    "tests": 3449
+   },
+   "resolved_negatives": [
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')",
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)",
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)",
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+   ],
+   "rows": {
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  },
+  "after_phase_b__vs_b3_historical": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "results/logs/full_phaseB_seed0.log",
+    "sha256": "d2362a194467d618776ddc0415903bea8109a37228a8406298dea6fde236704e",
+    "tests": 3449
+   },
+   "new_negatives": [],
+   "reference": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/full_seed0_local.log",
+    "sha256": "fdeb95c0622a53fd17e81d71e2440223aac8f821c7fedd6286c9f3b51e0e83f1",
+    "tests": 3437
+   },
+   "resolved_negatives": [],
+   "rows": {
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  },
+  "after_phase_b__vs_baseline_389e8fc": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "results/logs/full_phaseB_seed0.log",
+    "sha256": "d2362a194467d618776ddc0415903bea8109a37228a8406298dea6fde236704e",
+    "tests": 3449
+   },
+   "new_negatives": [],
+   "reference": {
+    "negatives": 12,
+    "outcome": "FAILED (failures=6, errors=6)",
+    "path": "results/logs/full_baseline_389e8fc_seed0.log",
+    "sha256": "ead66878bf3f3b75bdee6b5ca4f68c23f32f1e1cdc165fdaaee49d0a81c83dfe",
+    "tests": 3449
+   },
+   "resolved_negatives": [
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')",
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)",
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)",
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+   ],
+   "rows": {
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  },
+  "baseline_389e8fc__vs_b3_historical": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 12,
+    "outcome": "FAILED (failures=6, errors=6)",
+    "path": "results/logs/full_baseline_389e8fc_seed0.log",
+    "sha256": "ead66878bf3f3b75bdee6b5ca4f68c23f32f1e1cdc165fdaaee49d0a81c83dfe",
+    "tests": 3449
+   },
+   "new_negatives": [
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')",
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)",
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)",
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+   ],
+   "reference": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/full_seed0_local.log",
+    "sha256": "fdeb95c0622a53fd17e81d71e2440223aac8f821c7fedd6286c9f3b51e0e83f1",
+    "tests": 3437
+   },
+   "resolved_negatives": [],
+   "rows": {
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')": {
+     "full_traceback_identical": null,
+     "in_current": true,
+     "in_reference": false,
+     "kind_current": "FAIL",
+     "kind_reference": null
+    },
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)": {
+     "full_traceback_identical": null,
+     "in_current": true,
+     "in_reference": false,
+     "kind_current": "FAIL",
+     "kind_reference": null
+    },
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)": {
+     "full_traceback_identical": null,
+     "in_current": true,
+     "in_reference": false,
+     "kind_current": "FAIL",
+     "kind_reference": null
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)": {
+     "full_traceback_identical": null,
+     "in_current": true,
+     "in_reference": false,
+     "kind_current": "FAIL",
+     "kind_reference": null
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  },
+  "final_with_d3_runner_bridges__vs_b3_historical": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "results/logs/full_final_seed0.log",
+    "sha256": "1119e59c9d0d0e1cdbbda72f31e6d53f4c27e0ae78a64981d18c8b92eee5f3f2",
+    "tests": 3467
+   },
+   "new_negatives": [],
+   "reference": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/full_seed0_local.log",
+    "sha256": "fdeb95c0622a53fd17e81d71e2440223aac8f821c7fedd6286c9f3b51e0e83f1",
+    "tests": 3437
+   },
+   "resolved_negatives": [],
+   "rows": {
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  },
+  "final_with_d3_runner_bridges__vs_baseline_389e8fc": {
+   "changed_tracebacks": [],
+   "current": {
+    "negatives": 8,
+    "outcome": "FAILED (failures=2, errors=6)",
+    "path": "results/logs/full_final_seed0.log",
+    "sha256": "1119e59c9d0d0e1cdbbda72f31e6d53f4c27e0ae78a64981d18c8b92eee5f3f2",
+    "tests": 3467
+   },
+   "new_negatives": [],
+   "reference": {
+    "negatives": 12,
+    "outcome": "FAILED (failures=6, errors=6)",
+    "path": "results/logs/full_baseline_389e8fc_seed0.log",
+    "sha256": "ead66878bf3f3b75bdee6b5ca4f68c23f32f1e1cdc165fdaaee49d0a81c83dfe",
+    "tests": 3449
+   },
+   "resolved_negatives": [
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')",
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)",
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)",
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+   ],
+   "rows": {
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)": {
+     "full_traceback_identical": null,
+     "in_current": false,
+     "in_reference": true,
+     "kind_current": null,
+     "kind_reference": "FAIL"
+    },
+    "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "ERROR",
+     "kind_reference": "ERROR"
+    },
+    "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+     "full_traceback_identical": true,
+     "in_current": true,
+     "in_reference": true,
+     "kind_current": "FAIL",
+     "kind_reference": "FAIL"
+    }
+   }
+  }
+ },
+ "historical_b3_log": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/full_seed0_local.log",
+ "summary": {
+  "after_phase_a__vs_b3_historical": {
+   "changed": [],
+   "new": [],
+   "outcome": "FAILED (failures=2, errors=6)",
+   "resolved": 0,
+   "tests": 3449
+  },
+  "after_phase_a__vs_baseline_389e8fc": {
+   "changed": [],
+   "new": [],
+   "outcome": "FAILED (failures=2, errors=6)",
+   "resolved": 4,
+   "tests": 3449
+  },
+  "after_phase_b__vs_b3_historical": {
+   "changed": [],
+   "new": [],
+   "outcome": "FAILED (failures=2, errors=6)",
+   "resolved": 0,
+   "tests": 3449
+  },
+  "after_phase_b__vs_baseline_389e8fc": {
+   "changed": [],
+   "new": [],
+   "outcome": "FAILED (failures=2, errors=6)",
+   "resolved": 4,
+   "tests": 3449
+  },
+  "baseline_389e8fc__vs_b3_historical": {
+   "changed": [],
+   "new": [
+    "test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')",
+    "test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)",
+    "unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)",
+    "unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+   ],
+   "outcome": "FAILED (failures=6, errors=6)",
+   "resolved": 0,
+   "tests": 3449
+  },
+  "final_with_d3_runner_bridges__vs_b3_historical": {
+   "changed": [],
+   "new": [],
+   "outcome": "FAILED (failures=2, errors=6)",
+   "resolved": 0,
+   "tests": 3467
+  },
+  "final_with_d3_runner_bridges__vs_baseline_389e8fc": {
+   "changed": [],
+   "new": [],
+   "outcome": "FAILED (failures=2, errors=6)",
+   "resolved": 4,
+   "tests": 3467
+  }
+ }
+}

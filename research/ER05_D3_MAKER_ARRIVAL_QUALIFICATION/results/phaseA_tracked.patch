@@ -1,0 +1,245 @@
+diff --git a/integration/integration_files/paper_closed_loop.py b/integration/integration_files/paper_closed_loop.py
+index 423f205..909d2c2 100644
+--- a/integration/integration_files/paper_closed_loop.py
++++ b/integration/integration_files/paper_closed_loop.py
+@@ -1,9 +1,11 @@
+ from dataclasses import dataclass, replace
++from functools import partial
+ 
+ from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+ from integration.integration_files.causal_clock import CycleClock
+ from integration.integration_files.paper_decision_cycle import (
+     PaperDecisionCycleResult,
++    _run_paper_decision_cycle,
+     run_paper_decision_cycle,
+ )
+ from integration.integration_files.paper_feedback_cycle import (
+@@ -67,7 +69,6 @@ def run_paper_closed_loop_step(
+     *,
+     feedback_clock: CycleClock | None = None,
+     health_inputs: HealthInputs | None = None,
+-    projected_inventory_guard: bool = True,
+ ) -> PaperClosedLoopStepResult:
+     """Run one execution/accounting closed-loop step using shared runtime state.
+ 
+@@ -84,7 +85,38 @@ def run_paper_closed_loop_step(
+     With a private CycleClock, None means feedback is not observed yet; the
+     same existing route/feedback paths enforce its timing gates. This option
+     is not live authorization and supplies neither Health nor Recovery.
++    The ER05-D2 projected inventory guard is always active here.
+     """
++    return _run_paper_closed_loop_step(
++        market_state, accounting_state, processed_fill_ids, order_store, fee_schedule,
++        quote_config, instrument_constraints, execution_constraints, inventory_config,
++        id_generator, audit_trail, paper_exchange, latency_config, local_time_guard,
++        decision_id, decision_processed_at_ms, feedback_processed_at_ms, target_exchange_ms,
++        volatility_config, sizing_config, risk_session, risk_control, before_route,
++        before_apply_feedback, feedback_clock=feedback_clock, health_inputs=health_inputs,
++        projected_inventory_guard=True,
++    )
++
++
++def run_historical_unguarded_paper_closed_loop_step(**arguments) -> PaperClosedLoopStepResult:
++    """Research-only reproduction of pre-ER05-D2 programs (ER05-C/ER05-D1 baselines).
++
++    Same keyword arguments as run_paper_closed_loop_step, without the projected
++    inventory guard. Simulation, Recovery and supervised paths never call it;
++    it exists only so archived unguarded replays stay reproducible explicitly.
++    """
++    return _run_paper_closed_loop_step(**arguments, projected_inventory_guard=False)
++
++
++def _run_paper_closed_loop_step(
++    market_state, accounting_state, processed_fill_ids, order_store, fee_schedule,
++    quote_config, instrument_constraints, execution_constraints, inventory_config,
++    id_generator, audit_trail, paper_exchange, latency_config, local_time_guard,
++    decision_id, decision_processed_at_ms, feedback_processed_at_ms, target_exchange_ms,
++    volatility_config=None, sizing_config=None, risk_session=None, risk_control=None,
++    before_route=None, before_apply_feedback=None, *, feedback_clock=None,
++    health_inputs=None, projected_inventory_guard: bool,
++) -> PaperClosedLoopStepResult:
+     if type(projected_inventory_guard) is not bool:
+         raise ValueError("projected_inventory_guard must be bool")
+     if feedback_clock is not None:
+@@ -116,7 +148,10 @@ def run_paper_closed_loop_step(
+             feedback_clock.pre_route()
+         hook_kwargs = {"before_route": before_timed_route}
+     local_time_guard.accept(decision_processed_at_ms)
+-    decision_result = run_paper_decision_cycle(
++    # The guarded path keeps calling the public entry point by its module name.
++    decision_cycle = (run_paper_decision_cycle if projected_inventory_guard
++                      else partial(_run_paper_decision_cycle, projected_inventory_guard=False))
++    decision_result = decision_cycle(
+         market_state=market_state,
+         accounting_state=accounting_state,
+         order_store=order_store,
+@@ -133,7 +168,6 @@ def run_paper_closed_loop_step(
+         processed_at_ms=decision_processed_at_ms,
+         volatility_config=volatility_config,
+         sizing_config=sizing_config,
+-        **({"projected_inventory_guard": False} if not projected_inventory_guard else {}),
+         **risk_kwargs,
+         **hook_kwargs,
+         **({"health_inputs": health_inputs} if health_inputs is not None else {}),
+diff --git a/integration/integration_files/paper_decision_cycle.py b/integration/integration_files/paper_decision_cycle.py
+index 0475ccc..73f007d 100644
+--- a/integration/integration_files/paper_decision_cycle.py
++++ b/integration/integration_files/paper_decision_cycle.py
+@@ -10,6 +10,7 @@ from integration.integration_files.risk_gate import (
+     DesiredOrdersUnavailableError, RiskOmsCycleResult, run_risk_oms_cycle,
+ )
+ from integration.integration_files.risk_inputs_builder import build_health_inputs
++from accounting.accounting_files.balance_engine import calculate_available_balance
+ from integration.integration_files.risk_market_inputs import build_mark_price
+ from oms.oms_files.pre_trade_capital import ProjectedInventoryContext, ProjectedCapitalBudget
+ from integration.integration_files.risk_session_state import RiskSessionState, validate_risk_mode
+@@ -73,14 +74,13 @@ def run_paper_decision_cycle(
+     before_route=None,
+     *,
+     health_inputs: HealthInputs | None = None,
+-    projected_inventory_guard: bool = True,
+ ) -> PaperDecisionCycleResult:
+     """Route one decision; the caller owns MarketState freshness/health validation.
+ 
+     This function does not advance Paper time or consume execution responses.
+-    New BID PLACE commands are guarded by default before OMS preparation, using
+-    total Accounting, the single active tuple, venue grid and enabled limits.
+-    False is an explicit historical research opt-out, never an execution default.
++    New BID PLACE commands are always guarded before OMS preparation (ER05-D2),
++    using total Accounting, the captured active tuple, venue grid and enabled
++    limits. The public contract has no opt-out (ER05-D3).
+     Constraint provenance preflight is pure and precedes the capital snapshot.
+     Failures in preflight, the capital snapshot, quote generation or normalization are
+     recoverable and do not invalidate Paper. Once OMS preparation begins, any
+@@ -96,6 +96,24 @@ def run_paper_decision_cycle(
+     An optional synchronous before_route(prepared_commands, risk_result) runs
+     once, even for an empty batch, inside the post-preparation fail-stop boundary.
+     """
++    return _run_paper_decision_cycle(
++        market_state, accounting_state, order_store, fee_schedule, quote_config,
++        instrument_constraints, execution_constraints, inventory_config, id_generator,
++        audit_trail, paper_exchange, latency_config, decision_id, processed_at_ms,
++        volatility_config, sizing_config, risk_session, risk_control, before_route,
++        health_inputs=health_inputs, projected_inventory_guard=True,
++    )
++
++
++def _run_paper_decision_cycle(
++    market_state, accounting_state, order_store, fee_schedule, quote_config,
++    instrument_constraints, execution_constraints, inventory_config, id_generator,
++    audit_trail, paper_exchange, latency_config, decision_id, processed_at_ms,
++    volatility_config=None, sizing_config=None, risk_session=None, risk_control=None,
++    before_route=None, *, health_inputs=None, projected_inventory_guard: bool,
++) -> PaperDecisionCycleResult:
++    """Shared implementation; only the research-only historical closed-loop entry
++    point passes projected_inventory_guard=False (ER05-C/D1 reproduction)."""
+     if type(projected_inventory_guard) is not bool:
+         raise ValueError("projected_inventory_guard must be bool")
+     if health_inputs is not None:
+@@ -123,21 +141,23 @@ def run_paper_decision_cycle(
+     risk_enabled = validate_risk_mode(risk_session, risk_control)
+     if not isinstance(order_store, OrderStore):
+         raise ValueError("order_store must be an OrderStore")
+-    active_orders = order_store.active_orders(market_state.symbol)
+     if risk_enabled:
+         if paper_exchange.failed:
+             raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
+-        if not isinstance(order_store, OrderStore):
+-            raise ValueError("order_store must be an OrderStore")
++        active_orders = order_store.active_orders(market_state.symbol)
+         capital_snapshot = build_capital_cycle_snapshot(
+             accounting_state, order_store, fee_schedule, active_orders=active_orders,
+         )
+         reject_timestamps = tuple(order.updated_at_ms for order in order_store.rejected_since(market_state.symbol, 0))
+         audit_entries = audit_trail.entries()
+     else:
+-        capital_snapshot = build_capital_cycle_snapshot(
+-            accounting_state, order_store, fee_schedule, active_orders=active_orders,
+-        )
++        # Frozen legacy call shape: here the snapshot performs its own read.
++        capital_snapshot = build_capital_cycle_snapshot(accounting_state, order_store, fee_schedule)
++        if projected_inventory_guard:
++            # The guard's tuple replaces the legacy OMS diff read (same count),
++            # verified against the snapshot before any quote, ID or Paper effect.
++            active_orders = order_store.active_orders(market_state.symbol)
++            _require_snapshot_tuple(capital_snapshot, accounting_state, active_orders, fee_schedule)
+ 
+     quote_decision = desired_orders = quote_error = None
+     skip_quotes = risk_enabled and (
+@@ -237,3 +257,11 @@ def run_paper_decision_cycle(
+     except BaseException:
+         paper_exchange.invalidate_run()
+         raise
++
++
++def _require_snapshot_tuple(capital_snapshot, accounting_state, active_orders, fee_schedule):
++    """The guard tuple must reproduce the snapshot's reservations exactly."""
++    available = calculate_available_balance(accounting_state, active_orders, fee_schedule)
++    budget = capital_snapshot.pre_trade_capital_budget
++    if (available.base_quantity, available.quote_quantity) != (budget.base_quantity, budget.quote_quantity):
++        raise ValueError("projected inventory active orders differ from the capital snapshot")
+diff --git a/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py b/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py
+index cccf720..600a83e 100644
+--- a/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py
++++ b/research/ER05_C_ETH_STATEFUL_REPLAY/replay.py
+@@ -23,7 +23,9 @@ from pathlib import Path
+ from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
+ from integration.integration_files.capital_cycle_snapshot import build_capital_cycle_snapshot
+ from integration.integration_files.causal_clock import ClockQualification, CycleClock
+-from integration.integration_files.paper_closed_loop import run_paper_closed_loop_step
++from integration.integration_files.paper_closed_loop import (
++    run_historical_unguarded_paper_closed_loop_step, run_paper_closed_loop_step,
++)
+ from integration.integration_files.risk_session_state import start_risk_session
+ from market_data.market_files.market_state import MarketState
+ from market_data.market_files.mexc_feed_evidence import ReceiveClock
+@@ -435,15 +437,18 @@ def run(latency=None, fees=None, *, projected_inventory_guard=False):
+                             top_age_ms=market.local_timestamp_ms - market.ticker_received_ms,
+                             publication_ms=market.ticker_timestamp_ms),
+                 manual_kill=kill)
+-            step = run_paper_closed_loop_step(
++            # ER05-D3: the guard has no public opt-out; the historical C/D1 program
++            # is reproduced only through the explicit research-only entry point.
++            closed_loop_step = (run_paper_closed_loop_step if projected_inventory_guard
++                                else run_historical_unguarded_paper_closed_loop_step)
++            step = closed_loop_step(
+                 market_state=market, accounting_state=accounting, processed_fill_ids=processed_fills,
+                 order_store=store, fee_schedule=fees, quote_config=quote_config, instrument_constraints=instrument,
+                 execution_constraints=execution, inventory_config=inventory_config, id_generator=ids,
+                 audit_trail=audit, paper_exchange=paper, latency_config=clock.effective_latency,
+                 local_time_guard=guard, decision_id=f"er05c-{k}", decision_processed_at_ms=clock.decision_local_ms,
+                 feedback_processed_at_ms=q.local_ms(virtual_clock(offsets, decision_ns + params["feedback_budget_ms"] * NS)),
+-                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill),
+-                projected_inventory_guard=projected_inventory_guard)
++                target_exchange_ms=target, risk_session=session, risk_control=ControlInputs(kill))
+         except Exception as error:  # fail-stop: no retry, no rollback, partial trace preserved
+             record["error"] = f"{type(error).__name__}: {error}"
+             cycles.append(record)
+diff --git a/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py b/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py
+index 1dae650..d953923 100644
+--- a/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py
++++ b/research/ER05_D2_PROJECTED_INVENTORY_GUARD/test_integration.py
+@@ -252,7 +252,10 @@ class ProjectedInventoryTests(unittest.TestCase):
+             if risk_enabled:kwargs.update(risk_session=rt['session'],risk_control=ControlInputs(False))
+             with patch.object(rt['store'],'active_orders',wraps=rt['store'].active_orders) as read:
+                 result=run_paper_closed_loop_step(**kwargs)
+-                self.assertEqual(read.call_count,1)
++                # ER05-D3: the Risk path shares one read; the legacy path keeps the
++                # frozen 3-argument snapshot call, so the guard tuple is its second
++                # (formerly OMS diff) read, verified against the snapshot.
++                self.assertEqual(read.call_count,1 if risk_enabled else 2)
+             actual=[x.order for x in result.decision_result.oms_result.prepared_commands]
+             self.assertTrue(actual)
+             self.assertTrue(all(o.side=='BID' for o in actual))
+@@ -261,8 +264,9 @@ class ProjectedInventoryTests(unittest.TestCase):
+             self.assertIsNotNone(result.decision_result.oms_result.projected_inventory)
+             self.assertTrue(all(x.plan.commands == () or x.plan.commands[0].desired_order.side=='BID'
+                                 for x in result.decision_result.oms_result.planned_actions))
+-        self.assertIs(inspect.signature(run_paper_decision_cycle).parameters['projected_inventory_guard'].default,True)
+-        self.assertIs(inspect.signature(run_paper_closed_loop_step).parameters['projected_inventory_guard'].default,True)
++        # ER05-D3: the default is no longer a parameter; the public entry points have no opt-out.
++        self.assertNotIn('projected_inventory_guard',inspect.signature(run_paper_decision_cycle).parameters)
++        self.assertNotIn('projected_inventory_guard',inspect.signature(run_paper_closed_loop_step).parameters)
+ 
+     def test_native_feedback_cancel_race_and_pooled_recycling_reused(self):
+         for rt in (b.recycled(),b.cancel_race()):

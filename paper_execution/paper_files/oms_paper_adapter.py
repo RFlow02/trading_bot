@@ -16,7 +16,7 @@ from oms.oms_files.order_normalizer import ExecutionConstraints
 from paper_execution.paper_files.clock import SimulatedClock
 from paper_execution.paper_files.event_queue import EventQueue
 from paper_execution.paper_files.paper_exchange import PaperExchange
-from paper_execution.paper_files.paper_models import PaperOrder
+from paper_execution.paper_files.paper_models import PaperOrder, PlaceArrivalPolicy
 
 
 @dataclass(frozen=True)
@@ -51,11 +51,14 @@ def create_paper_exchange(
     execution_constraints: dict[str, ExecutionConstraints],
     execution_session_id: str,
     max_book_age_ms: int = 1000,
+    *,
+    place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
 ) -> PaperExchange:
     """Build Paper from the OMS constraints, so both sides share one lot grid.
 
     Each symbol's amount_step is copied from its ExecutionConstraints; symbol and
-    step validation stay in PaperExchange.
+    step validation stay in PaperExchange. place_arrival_policy is explicit
+    (ER05-D3); the default keeps the frozen historical arrival semantics.
     """
     if type(execution_session_id) is not str or not execution_session_id or execution_session_id != execution_session_id.strip():
         raise ValueError("execution_session_id must be a non-empty string without surrounding whitespace")
@@ -73,6 +76,7 @@ def create_paper_exchange(
             for symbol, constraints in execution_constraints.items()
         },
         execution_session_id=execution_session_id,
+        place_arrival_policy=place_arrival_policy,
     )
 
 def route_prepared_command(

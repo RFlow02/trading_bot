@@ -1,0 +1,3 @@
+* -text whitespace=cr-at-eol
+# Verbatim evidence: logs and patches keep the original bytes, including trailing spaces.
+results/** -text -whitespace

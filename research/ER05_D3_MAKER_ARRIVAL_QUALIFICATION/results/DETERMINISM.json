@@ -1,0 +1,70 @@
+{
+ "0": {
+  "er05c_d1_unguarded_baselines_reproduced": {
+   "after_phase_a": true,
+   "after_phase_b": true
+  },
+  "er05d2_guarded_programs": {
+   "after_phase_a_equal": true,
+   "after_phase_b_equal": true,
+   "committed_canonical_lf_sha256": {
+    "COMPARISON.json": "a395385cc032c752aa39c16760f1fff1e60471ffb63d9f171a04d602cd615221",
+    "PROJECTED_TRACE.json": "a6832b250f207297d755711cb79df7819b78e55efc280d69659d22555e9f9094",
+    "TRACE.json": "a5e28cf3d26d0f9a77c888eaa10aff70fd6eeb8be7dfc77a3e5bf5c7726587ac",
+    "TRACE.md": "08604f59c784ddf9691d6e616b4a012cf300e3535b2e105af42ee0578b70ebb5"
+   },
+   "reproduced_inside_qualify_maker_both_seeds": true
+  },
+  "maker_only": {
+   "all_bytes_equal_across_processes": true,
+   "canonical_lf_sha256": {
+    "COMPARISON.json": "cbf877d199011fc0421fd906c612c82b814eb837c7f191ec6484d83e6a1fbd1f",
+    "COMPARISON_TABLE.md": "f55e0520923c9e534cf8ffd4ed66502c63a7bb9c70ce9c30818ffb234486e098",
+    "MAKER_ARRIVALS.json": "50091a6fe4afb2bf1ae05223e4da0472e8bbea6cdb2b8f25bdc756bfe5b27abf",
+    "MAKER_ARRIVALS.md": "851082e1a1e47561dd55bae2f86ddeba937fa2304bad9f72c4a07b00a1799b3a",
+    "PROJECTED_TRACE.json": "193b11816d1452675400f8d02238997366c387bb755a0385ba2d28112d112e1a",
+    "TRACE.json": "0c5faf1e98d18dc5f72a91f9d6fdaebf2717144ecb475b5f53ddedf2ccf3315c",
+    "TRACE.md": "317479e4da543dccc61cd02a1b1b0c46d80b5b32d4e6d72e6e9c5051ef4f92de"
+   },
+   "hash_seeds": [
+    0,
+    12345
+   ],
+   "published_equals_seed0": true
+  }
+ },
+ "0_001": {
+  "er05c_d1_unguarded_baselines_reproduced": {
+   "after_phase_a": true,
+   "after_phase_b": true
+  },
+  "er05d2_guarded_programs": {
+   "after_phase_a_equal": true,
+   "after_phase_b_equal": true,
+   "committed_canonical_lf_sha256": {
+    "COMPARISON.json": "813f12ef69283d3780fd7f739330f2ce235712242311a72c17a77ed817d9df0c",
+    "PROJECTED_TRACE.json": "9b841ae3798e8f12272493e610ac92302e4a96aa1fcef1a73e9eaeab80312451",
+    "TRACE.json": "8653d10a9e41a9ed69f7ef92c7a4217326d3ebb117f9e9e68cb6ff58177822dc",
+    "TRACE.md": "ffafab81555c030a2582c35e956bfe6c5eb1a42b1f0bdafdf3a44d17c203da1a"
+   },
+   "reproduced_inside_qualify_maker_both_seeds": true
+  },
+  "maker_only": {
+   "all_bytes_equal_across_processes": true,
+   "canonical_lf_sha256": {
+    "COMPARISON.json": "baf3aec21fd849c2449e2ff5459ed21546ecf4e4784977a4fa5834643936efcb",
+    "COMPARISON_TABLE.md": "8f100c90c397e3bc517e4bbfdf4633bd588d2b835c8a45c7e861113b9f1529eb",
+    "MAKER_ARRIVALS.json": "c56b08dd1f7182db721b4931cf02d0d78e1d367b3995911bccd112fccbbc4c43",
+    "MAKER_ARRIVALS.md": "97c70a7fe61ffdb1dc6bf80902a7d9bbca3ef30790414253b06d9dac9d455065",
+    "PROJECTED_TRACE.json": "22f588a99c032e2819c860130e05501894076dee6f7fd0f1569ccdaccd83c90e",
+    "TRACE.json": "bdb9c9a8cbf8002cdff75880b3c5b1c393e503287088c9a1df0c2fde48b51ab3",
+    "TRACE.md": "f14100419b6b2d12950fa2f352ebb8a293fc8c288085e7d5cd0fe5dc5e2e91b9"
+   },
+   "hash_seeds": [
+    0,
+    12345
+   ],
+   "published_equals_seed0": true
+  }
+ }
+}
