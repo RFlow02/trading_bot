@@ -1,0 +1,45 @@
+{
+ "baseline_log": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_D3_MAKER_ARRIVAL_QUALIFICATION\\results\\logs\\full_final_seed0.log",
+ "baseline_log_sha256": "df1260a62e30550f83d0a8f82c2df4582c32a4dd6f3bd8f30c774fe62b5e1960",
+ "current_tests": 3467,
+ "errors": 6,
+ "failures": 2,
+ "full_tracebacks_identical": {
+  "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)": {
+   "identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)": {
+   "identical": true,
+   "kind": "FAIL"
+  },
+  "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)": {
+   "identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)": {
+   "identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)": {
+   "identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)": {
+   "identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)": {
+   "identical": true,
+   "kind": "ERROR"
+  },
+  "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)": {
+   "identical": true,
+   "kind": "FAIL"
+  }
+ },
+ "historical_tests": 3467,
+ "new_negative_tests": [],
+ "previous_head": "558ef966f833aba2b83a1c7087969e8d0778a45b",
+ "skips": 0
+}

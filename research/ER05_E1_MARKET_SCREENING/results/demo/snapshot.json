@@ -1,0 +1,791 @@
+{
+ "api_symbols": [
+  "SYNTHETIC01USDT",
+  "SYNTHETIC02USDT",
+  "SYNTHETIC03USDT",
+  "SYNTHETIC04USDT",
+  "SYNTHETIC05USDT",
+  "SYNTHETIC06USDT",
+  "SYNTHETIC07USDT",
+  "SYNTHETIC08USDT",
+  "SYNTHETIC09USDT",
+  "SYNTHETIC10USDT",
+  "SYNTHETIC11USDT",
+  "SYNTHETIC12USDT",
+  "SYNTHETIC13USDT",
+  "SYNTHETIC14USDT",
+  "SYNTHETIC15USDT",
+  "SYNTHETIC16USDT",
+  "SYNTHETIC17USDT",
+  "SYNTHETIC18USDT",
+  "SYNTHETIC19USDT",
+  "SYNTHETIC20USDT",
+  "SYNTHETIC21USDT",
+  "SYNTHETIC22USDT",
+  "SYNTHETIC23USDT",
+  "SYNTHETIC24USDT",
+  "SYNTHETIC25USDT"
+ ],
+ "errors": [],
+ "markets": {
+  "SYNTHETIC01/USDT": {
+   "active": true,
+   "id": "SYNTHETIC01USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC01/USDT"
+  },
+  "SYNTHETIC02/USDT": {
+   "active": true,
+   "id": "SYNTHETIC02USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC02/USDT"
+  },
+  "SYNTHETIC03/USDT": {
+   "active": true,
+   "id": "SYNTHETIC03USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC03/USDT"
+  },
+  "SYNTHETIC04/USDT": {
+   "active": true,
+   "id": "SYNTHETIC04USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC04/USDT"
+  },
+  "SYNTHETIC05/USDT": {
+   "active": true,
+   "id": "SYNTHETIC05USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC05/USDT"
+  },
+  "SYNTHETIC06/USDT": {
+   "active": true,
+   "id": "SYNTHETIC06USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC06/USDT"
+  },
+  "SYNTHETIC07/USDT": {
+   "active": true,
+   "id": "SYNTHETIC07USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC07/USDT"
+  },
+  "SYNTHETIC08/USDT": {
+   "active": true,
+   "id": "SYNTHETIC08USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC08/USDT"
+  },
+  "SYNTHETIC09/USDT": {
+   "active": true,
+   "id": "SYNTHETIC09USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC09/USDT"
+  },
+  "SYNTHETIC10/USDT": {
+   "active": true,
+   "id": "SYNTHETIC10USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC10/USDT"
+  },
+  "SYNTHETIC11/USDT": {
+   "active": true,
+   "id": "SYNTHETIC11USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC11/USDT"
+  },
+  "SYNTHETIC12/USDT": {
+   "active": true,
+   "id": "SYNTHETIC12USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC12/USDT"
+  },
+  "SYNTHETIC13/USDT": {
+   "active": true,
+   "id": "SYNTHETIC13USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC13/USDT"
+  },
+  "SYNTHETIC14/USDT": {
+   "active": true,
+   "id": "SYNTHETIC14USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC14/USDT"
+  },
+  "SYNTHETIC15/USDT": {
+   "active": true,
+   "id": "SYNTHETIC15USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC15/USDT"
+  },
+  "SYNTHETIC16/USDT": {
+   "active": true,
+   "id": "SYNTHETIC16USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC16/USDT"
+  },
+  "SYNTHETIC17/USDT": {
+   "active": true,
+   "id": "SYNTHETIC17USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC17/USDT"
+  },
+  "SYNTHETIC18/USDT": {
+   "active": true,
+   "id": "SYNTHETIC18USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC18/USDT"
+  },
+  "SYNTHETIC19/USDT": {
+   "active": true,
+   "id": "SYNTHETIC19USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC19/USDT"
+  },
+  "SYNTHETIC20/USDT": {
+   "active": true,
+   "id": "SYNTHETIC20USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC20/USDT"
+  },
+  "SYNTHETIC21/USDT": {
+   "active": true,
+   "id": "SYNTHETIC21USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC21/USDT"
+  },
+  "SYNTHETIC22/USDT": {
+   "active": false,
+   "id": "SYNTHETIC22USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC22/USDT"
+  },
+  "SYNTHETIC23/USDT": {
+   "active": true,
+   "id": "SYNTHETIC23USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": null,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC23/USDT"
+  },
+  "SYNTHETIC24/USDT": {
+   "active": true,
+   "id": "SYNTHETIC24USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 101.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 0.01
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC24/USDT"
+  },
+  "SYNTHETIC25/USDT": {
+   "active": true,
+   "id": "SYNTHETIC25USDT",
+   "info": {
+    "orderTypes": [
+     "LIMIT",
+     "LIMIT_MAKER"
+    ]
+   },
+   "limits": {
+    "amount": {
+     "min": 0.01
+    },
+    "cost": {
+     "min": 1.0
+    }
+   },
+   "precision": {
+    "amount": 0.01,
+    "price": 1.0
+   },
+   "quote": "USDT",
+   "spot": true,
+   "symbol": "SYNTHETIC25/USDT"
+  }
+ },
+ "observed_at_utc": "2026-10-13T00:00:00Z",
+ "precision_mode": "TICK_SIZE",
+ "provenance": {
+  "description": "Invented values for offline validation; these are not real MEXC pairs.",
+  "input_sha256": "2892c59f05f3f12be873ceb252932084eab678762473b05576ab42472c12268c",
+  "mode": "SYNTHETIC_FIXTURE"
+ },
+ "tickers": {
+  "SYNTHETIC01/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100001.0
+  },
+  "SYNTHETIC02/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100002.0
+  },
+  "SYNTHETIC03/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100003.0
+  },
+  "SYNTHETIC04/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100004.0
+  },
+  "SYNTHETIC05/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100005.0
+  },
+  "SYNTHETIC06/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100006.0
+  },
+  "SYNTHETIC07/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100007.0
+  },
+  "SYNTHETIC08/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100008.0
+  },
+  "SYNTHETIC09/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100009.0
+  },
+  "SYNTHETIC10/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100010.0
+  },
+  "SYNTHETIC11/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100011.0
+  },
+  "SYNTHETIC12/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100012.0
+  },
+  "SYNTHETIC13/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100013.0
+  },
+  "SYNTHETIC14/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100014.0
+  },
+  "SYNTHETIC15/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100015.0
+  },
+  "SYNTHETIC16/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100016.0
+  },
+  "SYNTHETIC17/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100017.0
+  },
+  "SYNTHETIC18/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100018.0
+  },
+  "SYNTHETIC19/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100019.0
+  },
+  "SYNTHETIC20/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100020.0
+  },
+  "SYNTHETIC21/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 99999.0
+  },
+  "SYNTHETIC22/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100022.0
+  },
+  "SYNTHETIC23/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100023.0
+  },
+  "SYNTHETIC24/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100024.0
+  },
+  "SYNTHETIC25/USDT": {
+   "ask": 100.05,
+   "bid": 99.95,
+   "quoteVolume": 100025.0
+  }
+ }
+}

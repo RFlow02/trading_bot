@@ -1,0 +1,21 @@
+{
+ "command": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "-B",
+  "-s",
+  "-m",
+  "pytest",
+  "-p",
+  "no:cacheprovider",
+  "-q",
+  "pair_selection/selector_tests",
+  "quote_engine/quote_tests",
+  "research/ER05_E1_MARKET_SCREENING/test_screen.py",
+  "--ignore=pair_selection/selector_tests/test_live_market_universe.py"
+ ],
+ "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+ "hash_seed": "0",
+ "exit_code": 0,
+ "elapsed_seconds": 7.073,
+ "live_calls": 0
+}

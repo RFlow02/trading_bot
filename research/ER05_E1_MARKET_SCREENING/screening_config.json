@@ -1,0 +1,28 @@
+{
+ "schema": "ER05_E1_V1",
+ "exchange": "mexc",
+ "market_type": "spot",
+ "quote_currency": "USDT",
+ "min_quote_volume_usdt": 100000,
+ "min_spread_bps": 3,
+ "max_spread_bps": 100,
+ "shortlist_count": 20,
+ "venue_check_budget_usdt": 300,
+ "request_timeout_ms": 15000,
+ "total_timeout_seconds": 75,
+ "strategy": {
+  "num_levels": 3,
+  "bid_k": 2.0,
+  "ask_k": 2.0,
+  "bid_step": 2.0,
+  "ask_step": 2.0,
+  "bid_target_notional": 300.0,
+  "ask_target_notional": 300.0,
+  "bid_size_decay": 1.0,
+  "ask_size_decay": 1.0,
+  "min_spread_bps": 0.0
+ },
+ "inventory_skew_k": 0,
+ "volatility_config": null,
+ "sizing_config": null
+}

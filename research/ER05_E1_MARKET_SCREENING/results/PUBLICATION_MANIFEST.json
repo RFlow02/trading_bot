@@ -1,0 +1,31 @@
+{
+ "base_head": "558ef966f833aba2b83a1c7087969e8d0778a45b",
+ "canonical_lf_files": {
+  "research/ER05_E1_MARKET_SCREENING/REPORT.md": "b1bec587ff8f69a9928d7afbf33fb5a077b4bfb7f2ed02a3368476e399f7d5ed",
+  "research/ER05_E1_MARKET_SCREENING/REPRODUCE.md": "48a50e6ef80fe2ec4b70f9f8c2a1f4f71396dc6b89f7ebc44e96c016be7544a0",
+  "research/ER05_E1_MARKET_SCREENING/SCREENING_CONFIG.md": "8b6cfb304ed7397f0d5d31b8e8395bf02877383e7f1bcee3fadb4e50eafbdc9f",
+  "research/ER05_E1_MARKET_SCREENING/STRATEGY_AWARE_RANKING_PLAN.md": "6434d97952ca51f3a9095eb7af7c521874052b167e6a464b3d4ba7007a107c4c",
+  "research/ER05_E1_MARKET_SCREENING/TEST_RESULTS.md": "4cb73773e0d7faab8bf1b3facbc9a871ee3b756d4613113dd3c8a5b1e7fd7e95",
+  "research/ER05_E1_MARKET_SCREENING/__init__.py": "ba65b169d3387b87fd6ca640ba44d55836d37e6bf63964237c7ed07710c5f707",
+  "research/ER05_E1_MARKET_SCREENING/fixtures/synthetic_snapshot.json": "2892c59f05f3f12be873ceb252932084eab678762473b05576ab42472c12268c",
+  "research/ER05_E1_MARKET_SCREENING/results/DETERMINISM.json": "0be1f01caf08ca592f57fed29ed19662ee98150873d35b2ccfa610713d217aa6",
+  "research/ER05_E1_MARKET_SCREENING/results/PRESERVATION_VERIFICATION.json": "6204c5ac3aa11b1eab348245ff9025f435c84e93e7190f4eb7521c4c567b4e65",
+  "research/ER05_E1_MARKET_SCREENING/results/SOURCE_BASELINE.json": "d3219815bf675c975d106fc1fcef43441b6d2dd53dd0f4e563580bbca9d5aea8",
+  "research/ER05_E1_MARKET_SCREENING/results/SOURCE_REFERENCES.json": "a85366c7a05ea4d7841c0a281c9caa7bcc5b035e5e534000cae968b5131c55d0",
+  "research/ER05_E1_MARKET_SCREENING/results/SUITE_COMPARISON.json": "f09af2e64e2ce2b40d24c76bb6f955a5916dd978aee36374bc40c9b226b563f8",
+  "research/ER05_E1_MARKET_SCREENING/results/demo/screening.json": "4dec6a6c9a8a499615c1da91935a251297e9393945d5f6ff4dbe10701cfbfe61",
+  "research/ER05_E1_MARKET_SCREENING/results/demo/screening.txt": "38fc32b4599653a303e190607a20fa7f79b9f65627bf1e6674a1e98e4560c61f",
+  "research/ER05_E1_MARKET_SCREENING/results/demo/shortlist.csv": "555e6f4cd9b402eb3026986da475d05d45da2761523641fe6932b52a33ec96ba",
+  "research/ER05_E1_MARKET_SCREENING/results/demo/snapshot.json": "eace895aab0564e3780905ddbbe8b9ec72c00551cd28a422909cdac308f0743e",
+  "research/ER05_E1_MARKET_SCREENING/results/focused_release_seed12345.json": "bee7ed8dffffd216c8b7507cecad20ce601bbae7ed7344ada3ae8ca4c6987cb5",
+  "research/ER05_E1_MARKET_SCREENING/results/focused_release_seed12345.log": "a8e7be2eefa454585ad17a270eb6df8b646c9685730deb58017daffa750e737a",
+  "research/ER05_E1_MARKET_SCREENING/results/full_seed0.json": "2ae41d6bfe8636694e9cf6dd3a9b9ffb8bd5ef238fd82fe244e601056811e546",
+  "research/ER05_E1_MARKET_SCREENING/results/full_seed0.log": "5d5b11454a5507e39eb0e729c964075c441eba11154aad9b9f90fd6ef0fbd686",
+  "research/ER05_E1_MARKET_SCREENING/results/regressions_release_seed0.json": "01f4741047078bbf65e1d0d657be28ef444a88694fef14a0f162905f8eca655d",
+  "research/ER05_E1_MARKET_SCREENING/results/regressions_release_seed0.log": "790bf10ec074d77fcf445ef03094310560cfac4e95640ccebb7dba64bf17da0e",
+  "research/ER05_E1_MARKET_SCREENING/run_screen.py": "e1ebd15ebb84a10927d47874fb35936b54312d7c4941854bb94258a76ea0c25b",
+  "research/ER05_E1_MARKET_SCREENING/screen.py": "8a024fe6807a3979ab48087d9bef1ce7aa3cec18dd47b3373ab925f01d979e2c",
+  "research/ER05_E1_MARKET_SCREENING/screening_config.json": "d9dffabbed2364435d3ae291909791abeadc4e39a3f2890581758e5b086f68e9",
+  "research/ER05_E1_MARKET_SCREENING/test_screen.py": "2c5cc08aac5778efdbb51600bfac87ec421c8d99219b7deb78fed84564d3f257"
+ }
+}

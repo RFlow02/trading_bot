@@ -1,0 +1,62 @@
+STARK ER05-E1 — pre-screen da snapshot
+Fonte: SYNTHETIC_FIXTURE
+Osservazione UTC: 2026-10-13T00:00:00Z | stato: COMPLETE
+Ranking preliminare: spread, volume, simbolo. Ranking economico: UNAVAILABLE.
+Controllo minimi venue: 300 USDT; target teorico: 100 USDT/livello.
+Inventario, capitale disponibile, fill e P&L: UNAVAILABLE.
+
+Mercati rimasti dopo ciascun gate:
+  total_markets: 25
+  spot_usdt: 25
+  active: 24
+  api_enabled: 24
+  limit_maker: 24
+  valid_top: 24
+  quote_volume: 23
+  spread_min: 23
+  spread_max: 23
+  venue_budget: 23
+  strategy_geometry: 21
+  shortlist: 20
+
+Prime coppie preliminari (PASS geometria = soli minimi/griglia; PARTIAL = livelli ridotti):
+ 1. SYNTHETIC25/USDT | spread 10.0000 bps | volume 100025.0 USDT | geometria PARTIAL | BID/ASK 1/1
+    BID 3.03 @ 99 (PASS); ASK 2.97 @ 101 (PASS)
+ 2. SYNTHETIC20/USDT | spread 10.0000 bps | volume 100020.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 3. SYNTHETIC19/USDT | spread 10.0000 bps | volume 100019.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 4. SYNTHETIC18/USDT | spread 10.0000 bps | volume 100018.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 5. SYNTHETIC17/USDT | spread 10.0000 bps | volume 100017.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 6. SYNTHETIC16/USDT | spread 10.0000 bps | volume 100016.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 7. SYNTHETIC15/USDT | spread 10.0000 bps | volume 100015.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 8. SYNTHETIC14/USDT | spread 10.0000 bps | volume 100014.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+ 9. SYNTHETIC13/USDT | spread 10.0000 bps | volume 100013.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+10. SYNTHETIC12/USDT | spread 10.0000 bps | volume 100012.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+11. SYNTHETIC11/USDT | spread 10.0000 bps | volume 100011.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+12. SYNTHETIC10/USDT | spread 10.0000 bps | volume 100010.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+13. SYNTHETIC09/USDT | spread 10.0000 bps | volume 100009.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+14. SYNTHETIC08/USDT | spread 10.0000 bps | volume 100008.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+15. SYNTHETIC07/USDT | spread 10.0000 bps | volume 100007.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+16. SYNTHETIC06/USDT | spread 10.0000 bps | volume 100006.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+17. SYNTHETIC05/USDT | spread 10.0000 bps | volume 100005.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+18. SYNTHETIC04/USDT | spread 10.0000 bps | volume 100004.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+19. SYNTHETIC03/USDT | spread 10.0000 bps | volume 100003.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)
+20. SYNTHETIC02/USDT | spread 10.0000 bps | volume 100002.0 USDT | geometria PASS | BID/ASK 3/3
+    BID 1 @ 99.9 (PASS); BID 1 @ 99.8 (PASS); BID 1 @ 99.7 (PASS); ASK 0.99 @ 100.1 (PASS); ASK 0.99 @ 100.2 (PASS); ASK 0.99 @ 100.3 (PASS)

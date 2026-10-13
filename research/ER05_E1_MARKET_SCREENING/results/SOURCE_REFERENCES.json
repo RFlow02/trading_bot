@@ -1,0 +1,12 @@
+{
+ "AGENTS.md": "609c0cdf08f81039e336605d1e744647cbafc578223b619ab4676d6957dbc3f9",
+ "market_data/market_files/mexc_client.py": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+ "oms/oms_files/order_normalizer.py": "1e4c1fc5c628a6a028c407ed0d0c126ec7bfd4657ac9318e72c142892cddbb47",
+ "pair_selection/selector_files/market_universe_updated.py": "3fdf3121d4f1357a4112aebb282384e851f9d18652fc996d1e804520566fe97a",
+ "pair_selection/selector_files/pair_metrics_updated.py": "561baca2b1cdbeed6a85a67775a914b87667ec7815497ded90651263c9d231cc",
+ "pair_selection/selector_files/pair_selector.py": "7fb3aa0fbb3c5df0607e1305568b25e0d61ba6eec8cf339b37bdbacaceaff73a",
+ "pair_selection/selector_tests/test_live_market_universe.py": "a25e4bfff6075a4b39776b9451568149566b8d363d7ccb9544c8f3d916877575",
+ "quote_engine/quote_files/quote_engine.py": "00f2c04e9e483db76b9be9bf1654ee42761a38f50b951ea4128ab6584ab03265",
+ "research/ER05_C_ETH_STATEFUL_REPLAY/replay.py": "15c7079f03849bda3c9b1f7113b67ae663fa4c4b9fc0136fbfee330b9ceeea7f",
+ "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/REPORT.md": "b4240e46ec2ed850ec56d84d640acbae9b927aa40558c1ec7fce896b62ae6f8c"
+}

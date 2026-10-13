@@ -1,0 +1,14 @@
+{
+ "all_files_byte_identical": true,
+ "hash_seeds": [
+  0,
+  12345
+ ],
+ "sha256": {
+  "screening.json": "4dec6a6c9a8a499615c1da91935a251297e9393945d5f6ff4dbe10701cfbfe61",
+  "screening.txt": "38fc32b4599653a303e190607a20fa7f79b9f65627bf1e6674a1e98e4560c61f",
+  "shortlist.csv": "555e6f4cd9b402eb3026986da475d05d45da2761523641fe6932b52a33ec96ba",
+  "snapshot.json": "eace895aab0564e3780905ddbbe8b9ec72c00551cd28a422909cdac308f0743e"
+ },
+ "synthetic_only": true
+}
