@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "checked_utc": "2026-10-13T14:15:43.867354+00:00",
+  "relative_links_checked": 34,
+  "missing_links": [],
+  "strategy_cases": 5,
+  "seed_values": [
+    0,
+    12345
+  ],
+  "targeted_regressions": 1348,
+  "regression_subtests": 687,
+  "full_tests": 3437,
+  "historical_failures": 2,
+  "historical_errors": 6,
+  "new_regressions": 0,
+  "recommendation": "READY_FOR_CAUSAL_REPLAY",
+  "newly_demonstrated_in_scope_gaps": [],
+  "production_changes": false,
+  "network_market_acquisition": false
+}

@@ -1,0 +1,26 @@
+{
+  "mode": "regressions",
+  "seed": "0",
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "quote_engine/quote_tests",
+    "oms/oms_tests",
+    "paper_execution/paper_tests",
+    "accounting/accounting_tests",
+    "integration/integration_tests",
+    "risk/risk_tests",
+    "-q",
+    "-ra"
+  ],
+  "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+  "exit_code": 0,
+  "elapsed_seconds": 15.214,
+  "finished_utc": "2026-10-13T13:41:40.789072+00:00",
+  "log": "regressions_seed0.log"
+}

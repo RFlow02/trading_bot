@@ -1,0 +1,11 @@
+{
+  "seeds": [
+    0,
+    12345
+  ],
+  "native_traces_equal_bytes": true,
+  "markdown_trace_equal_bytes": true,
+  "native_trace_sha256": "9433c8fbb6817828773e0d56d79293401a43fa10f08ae0e83ded5e9076486f60",
+  "scenarios": 4,
+  "steps": 21
+}

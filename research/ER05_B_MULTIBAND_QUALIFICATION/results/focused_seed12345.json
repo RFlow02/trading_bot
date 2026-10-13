@@ -1,0 +1,21 @@
+{
+  "mode": "focused",
+  "seed": "12345",
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py",
+    "-vv",
+    "-rA"
+  ],
+  "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+  "exit_code": 0,
+  "elapsed_seconds": 1.375,
+  "finished_utc": "2026-10-13T14:10:16.648931+00:00",
+  "log": "focused_seed12345.log"
+}

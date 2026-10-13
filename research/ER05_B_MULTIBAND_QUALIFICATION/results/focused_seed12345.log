@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe
+rootdir: C:\Users\flavi\Documents\Python\Progetti\trading_bot
+collecting ... collected 5 items
+
+research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t01_usdt_only_three_financed_bids_and_no_uncovered_ask PASSED [ 20%]
+research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t02_pooled_partial_buy_sell_buy_exact_cash_fees_ids_and_feedback PASSED [ 40%]
+research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t03_ladder_shared_trade_volume_priority_and_accounting[0.0-0.5-2.5-754.2545-.2455] PASSED [ 60%]
+research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t03_ladder_shared_trade_volume_priority_and_accounting[0.2-0.3-2.3-773.6739-.2261] PASSED [ 80%]
+research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t06_t08_multiband_keep_cancel_race_and_release_only_after_feedback PASSED [100%]
+
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t01_usdt_only_three_financed_bids_and_no_uncovered_ask
+PASSED research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t02_pooled_partial_buy_sell_buy_exact_cash_fees_ids_and_feedback
+PASSED research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t03_ladder_shared_trade_volume_priority_and_accounting[0.0-0.5-2.5-754.2545-.2455]
+PASSED research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t03_ladder_shared_trade_volume_priority_and_accounting[0.2-0.3-2.3-773.6739-.2261]
+PASSED research/ER05_B_MULTIBAND_QUALIFICATION/test_multiband_closed_loop.py::test_t06_t08_multiband_keep_cancel_race_and_release_only_after_feedback
+============================== 5 passed in 0.25s ==============================
