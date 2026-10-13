@@ -1,0 +1,154 @@
+{
+ "status": "PASS",
+ "utc": "2026-10-13T10:24:40.426522+00:00",
+ "manifest_entries": 754,
+ "mismatches": 0,
+ "preserved_files": 22344,
+ "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+ "executable": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+ "installed_class_pins": {
+  "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4",
+  "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+  "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c"
+ },
+ "sessions": {
+  "ER02E": {
+   "raw_path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\econ_research_02e\\capture\\capture.raw.jsonl",
+   "raw_sha256": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+   "session_id": "0d8d9047968b43e4801d47be42712741",
+   "Q0": {
+    "selection": {
+     "purpose": "SELECTION",
+     "anchor": {
+      "wall_ns": 1791828642979312700,
+      "monotonic_before_ns": 191972882133600,
+      "monotonic_after_ns": 191972882133900
+     },
+     "selected_index": 16,
+     "selected_sample": {
+      "request_started_wall_clock_ms": 1791828641812,
+      "request_started_monotonic_ns": 191971715348300,
+      "server_timestamp_ms": 1791828641834,
+      "response_received_wall_clock_ms": 1791828642087,
+      "response_received_monotonic_ns": 191971989962500
+     },
+     "interval_ms": [
+      1791828642675,
+      1791828643052
+     ],
+     "attempts": 20,
+     "valid": 20,
+     "rejected": 0,
+     "operational_bound_proven": false
+    },
+    "closure": {
+     "status": "CONSISTENT_OBSERVATION",
+     "before": {
+      "wall_ns": 1791830463037899900,
+      "monotonic_before_ns": 193792960945700,
+      "monotonic_after_ns": 193792960946700
+     },
+     "after": {
+      "wall_ns": 1791830463364847800,
+      "monotonic_before_ns": 193793287897000,
+      "monotonic_after_ns": 193793287897900
+     },
+     "server_time": 1791830463088,
+     "previous_interval_ms": [
+      1791830462571,
+      1791830463640
+     ],
+     "retroactive_validation": false
+    },
+    "records_checked": 84495,
+    "falsifications": 0,
+    "width_first_ms": 379,
+    "width_last_ms": 742,
+    "status": "VALID"
+   },
+   "source_quality": {
+    "invalid_snapshot": 0,
+    "timestamp_backwards": 0,
+    "receive_backwards": 0,
+    "nonce_nonincreasing": 0,
+    "lineage_changes": 0,
+    "lifecycle_recovery_or_gap": 0,
+    "heartbeat_gaps_gt1000": 0,
+    "snapshots": 8395,
+    "ticker_gap_max_ms": 300
+   },
+   "decisions": 17898,
+   "clock_pre_sha256": "4cfaf1d7c55faa3c9bb2ba7f8b367ebe6b0d7b669e355b27ed0c1c24d642b636",
+   "clock_post_sha256": "34b3af4dc14c924d22bf88c5e2453bb8bdaa6184d79b1a68e5ea3f95174d7758"
+  },
+  "ER03": {
+   "raw_path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\economic_research_03_run_20261013_072000Z\\capture\\capture.raw.jsonl",
+   "raw_sha256": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+   "session_id": "e0692d72adc943b98bd72d297fc2c2fe",
+   "Q0": {
+    "selection": {
+     "purpose": "SELECTION",
+     "anchor": {
+      "wall_ns": 1791875974372966700,
+      "monotonic_before_ns": 239305947256200,
+      "monotonic_after_ns": 239305947256400
+     },
+     "selected_index": 10,
+     "selected_sample": {
+      "request_started_wall_clock_ms": 1791875971431,
+      "request_started_monotonic_ns": 239303005655600,
+      "server_timestamp_ms": 1791875971520,
+      "response_received_wall_clock_ms": 1791875971703,
+      "response_received_monotonic_ns": 239303277547200
+     },
+     "interval_ms": [
+      1791875974138,
+      1791875974513
+     ],
+     "attempts": 20,
+     "valid": 20,
+     "rejected": 0,
+     "operational_bound_proven": false
+    },
+    "closure": {
+     "status": "CONSISTENT_OBSERVATION",
+     "before": {
+      "wall_ns": 1791877820298855100,
+      "monotonic_before_ns": 241151873144000,
+      "monotonic_after_ns": 241151873144800
+     },
+     "after": {
+      "wall_ns": 1791877820578443400,
+      "monotonic_before_ns": 241152152732600,
+      "monotonic_after_ns": 241152152733100
+     },
+     "server_time": 1791877820343,
+     "previous_interval_ms": [
+      1791877819879,
+      1791877820903
+     ],
+     "retroactive_validation": false
+    },
+    "records_checked": 99396,
+    "falsifications": 0,
+    "width_first_ms": 382,
+    "width_last_ms": 744,
+    "status": "VALID"
+   },
+   "source_quality": {
+    "invalid_snapshot": 0,
+    "timestamp_backwards": 0,
+    "receive_backwards": 0,
+    "nonce_nonincreasing": 0,
+    "lineage_changes": 0,
+    "lifecycle_recovery_or_gap": 0,
+    "heartbeat_gaps_gt1000": 0,
+    "snapshots": 10183,
+    "ticker_gap_max_ms": 300
+   },
+   "decisions": 17876,
+   "clock_pre_sha256": "b1c0b82a0f2667c2e5cc8b195bf5953288ce787094627dccbd9b0e4537de2698",
+   "clock_post_sha256": "87343fc271c45d8663a44513951c4bcf6309099fb828cbc8207835bfdb257907"
+  }
+ }
+}

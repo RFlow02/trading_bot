@@ -1,0 +1,12 @@
+{
+ "counts": {
+  "ACTIVE_SAME_MS_TRADE_INVALIDATION": 201,
+  "SAME_MS_EMPTY_REINITIALIZATION_DIFFERENCE": 18,
+  "ACTIVE_SAME_MS_SNAPSHOT_PROOF_INVALIDATION": 2,
+  "DIFFERENT_INITIAL_QUEUE_KNOWLEDGE": 12
+ },
+ "first_divergence_audit": true,
+ "scope": "Refines new diagnostic labels only; historical rows, statistics and frozen methods unchanged",
+ "overall_execution": "NOT_IDENTIFIABLE",
+ "recommendation": "PROCEED_TO_MICROPRICE_RESEARCH"
+}

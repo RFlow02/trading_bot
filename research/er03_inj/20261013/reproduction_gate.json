@@ -1,0 +1,78 @@
+{
+ "status": "PASS",
+ "exact_rows": 143096,
+ "sessions": [
+  {
+   "session": "ER02E",
+   "decisions": 17898,
+   "raw_sha256": "3904b10d3b2cd6692d33f45569b94e34f96d1f21f5670bcdf5ec3ca5bab30107",
+   "models": {
+    "BASELINE": {
+     "exact_rows": 17898,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 0,
+     "elapsed_seconds": 10.23356550000608
+    },
+    "CONTINUITY_V1": {
+     "exact_rows": 17898,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 0,
+     "elapsed_seconds": 18.083230899996124
+    },
+    "SNAPSHOT_CONSISTENT": {
+     "exact_rows": 17898,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 3,
+     "elapsed_seconds": 81.34666969999671
+    },
+    "SNAPSHOT_NATIVE_PRIORITY": {
+     "exact_rows": 17898,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 3,
+     "elapsed_seconds": 80.19796849999693
+    }
+   }
+  },
+  {
+   "session": "ER03",
+   "decisions": 17876,
+   "raw_sha256": "3dc35b1c5519e7bebfd97647b9381832ce4f03bd8c358e7a94c874b742bfcbc7",
+   "models": {
+    "BASELINE": {
+     "exact_rows": 17876,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 0,
+     "elapsed_seconds": 14.105318999994779
+    },
+    "CONTINUITY_V1": {
+     "exact_rows": 17876,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 0,
+     "elapsed_seconds": 23.73633690000861
+    },
+    "SNAPSHOT_CONSISTENT": {
+     "exact_rows": 17876,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 3,
+     "elapsed_seconds": 106.83593639999162
+    },
+    "SNAPSHOT_NATIVE_PRIORITY": {
+     "exact_rows": 17876,
+     "mismatches": 0,
+     "invariants_every_row": true,
+     "full_projection_checks": 3,
+     "elapsed_seconds": 116.41051309998147
+    }
+   }
+  }
+ ],
+ "statistics_exact": true,
+ "target_symbol": "INJ/USDT"
+}

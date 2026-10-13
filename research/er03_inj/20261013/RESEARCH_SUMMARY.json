@@ -1,0 +1,548 @@
+{
+  "format": "ER03_INJ_DOCUMENTATION_SUMMARY_V1",
+  "study": "ER03_INJ_TEMPORAL_IDENTIFIABILITY",
+  "analysis": "EXPLORATORY_KNOWN_ER03_CONTRAST",
+  "source_package": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER03_INJ_TEMPORAL_IDENTIFIABILITY_20261013",
+  "source_package_manifest_sha256": "29f332d3c03e24abf68bf9cbe11525883301ccad5c5fad3cd3b3050ad92a6659",
+  "recommendation": "PROCEED_TO_MICROPRICE_RESEARCH",
+  "sessions": {
+    "ER02E": {
+      "metrics": {
+        "SNAPSHOT_CONSISTENT": {
+          "decisions": 17898,
+          "maker_valid": 17863,
+          "fills": 2509,
+          "filled_decisions": 1721,
+          "full_orders": 1318,
+          "partial_orders": 403,
+          "dedup_events": 303,
+          "dedup_1s": {
+            "mean": -1.1327886744415805,
+            "n": 303,
+            "blocks": 29,
+            "ci95": [
+              -2.8291536354627866,
+              0.5349857469794
+            ],
+            "missing": 0
+          },
+          "dedup_5s": {
+            "mean": -0.9957098236272234,
+            "n": 303,
+            "blocks": 29,
+            "ci95": [
+              -3.010848321790416,
+              0.9044961163240232
+            ],
+            "missing": 0
+          },
+          "per_decision": {
+            "mean": -0.035770477148285976,
+            "ci95": [
+              -0.18525154588847767,
+              0.12093803763440998
+            ]
+          },
+          "native_classes": {
+            "TRADE_THROUGH": 1576,
+            "AT_PRICE_KNOWN": 933
+          },
+          "decision_blocks": 31,
+          "unknown_arrivals": 0,
+          "ambiguous_same_ms_arrivals": 0,
+          "h3_mixed_keys": 8,
+          "missing1s": 0,
+          "missing5s": 0
+        },
+        "SNAPSHOT_NATIVE_PRIORITY": {
+          "decisions": 17898,
+          "maker_valid": 17863,
+          "fills": 2509,
+          "filled_decisions": 1721,
+          "full_orders": 1318,
+          "partial_orders": 403,
+          "dedup_events": 303,
+          "dedup_1s": {
+            "mean": -1.1327886744415805,
+            "n": 303,
+            "blocks": 29,
+            "ci95": [
+              -2.8291536354627866,
+              0.5349857469794
+            ],
+            "missing": 0
+          },
+          "dedup_5s": {
+            "mean": -0.9957098236272234,
+            "n": 303,
+            "blocks": 29,
+            "ci95": [
+              -3.010848321790416,
+              0.9044961163240232
+            ],
+            "missing": 0
+          },
+          "per_decision": {
+            "mean": -0.035770477148285976,
+            "ci95": [
+              -0.18525154588847767,
+              0.12093803763440998
+            ]
+          },
+          "native_classes": {
+            "TRADE_THROUGH": 1576,
+            "AT_PRICE_KNOWN": 933
+          },
+          "decision_blocks": 31,
+          "unknown_arrivals": 0,
+          "ambiguous_same_ms_arrivals": 0,
+          "h3_mixed_keys": 8,
+          "missing1s": 0,
+          "missing5s": 0
+        }
+      },
+      "reconciliation": {
+        "common_dedup_events": 303,
+        "added_dedup_events": 0,
+        "removed_dedup_events": 0,
+        "common_decision_events": 2148,
+        "added_decision_events": 0,
+        "removed_decision_events": 0,
+        "changed_quantities_common_decision_events": 0,
+        "common_native_decision_sources": 2509,
+        "added_native_decision_sources": 0,
+        "removed_native_decision_sources": 0,
+        "changed_native_quantities": 0,
+        "common_event_max_markout_difference": 0,
+        "changed_orders": 0,
+        "primary_mechanisms": {},
+        "economically_changed_orders": 0,
+        "full_partial_transition_counts": {},
+        "qty_changes_orders": 0
+      },
+      "statistics": {
+        "per_decision": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 2000,
+          "blocks": 31
+        },
+        "v1": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 2000,
+          "blocks": 29,
+          "common_event_block_reattributions": 0
+        },
+        "v5": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 2000,
+          "blocks": 29,
+          "common_event_block_reattributions": 0
+        }
+      },
+      "exact_decomposition": {
+        "v1": {
+          "delta": {
+            "value": 0.0,
+            "exact_numerator": "0",
+            "exact_denominator": "1"
+          },
+          "parts": {
+            "added_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "removed_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "common_event_renormalization": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "direct_quantity_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "direct_cause_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            }
+          },
+          "exact_rational_residual": "0",
+          "common": 303,
+          "added": 0,
+          "removed": 0
+        },
+        "v5": {
+          "delta": {
+            "value": 0.0,
+            "exact_numerator": "0",
+            "exact_denominator": "1"
+          },
+          "parts": {
+            "added_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "removed_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "common_event_renormalization": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "direct_quantity_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "direct_cause_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            }
+          },
+          "exact_rational_residual": "0",
+          "common": 303,
+          "added": 0,
+          "removed": 0
+        },
+        "per_decision": {
+          "delta": {
+            "value": 0.0,
+            "exact_numerator": "0",
+            "exact_denominator": "1"
+          },
+          "parts": {
+            "added_decision_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "removed_decision_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "changed_quantities_common_decision_events": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            }
+          },
+          "exact_rational_residual": "0",
+          "historical_float_delta": 0.0
+        }
+      },
+      "same_ms_episode_count": 0,
+      "same_ms_trade_records": 0
+    },
+    "ER03": {
+      "metrics": {
+        "SNAPSHOT_CONSISTENT": {
+          "decisions": 17876,
+          "maker_valid": 17824,
+          "fills": 4684,
+          "filled_decisions": 2893,
+          "full_orders": 1972,
+          "partial_orders": 921,
+          "dedup_events": 715,
+          "dedup_1s": {
+            "mean": -0.8498876669293907,
+            "n": 715,
+            "blocks": 31,
+            "ci95": [
+              -1.6856071691620815,
+              -0.07167870856438165
+            ],
+            "missing": 0
+          },
+          "dedup_5s": {
+            "mean": -1.249663810728967,
+            "n": 715,
+            "blocks": 31,
+            "ci95": [
+              -2.2375175884787186,
+              -0.12631849675388318
+            ],
+            "missing": 0
+          },
+          "per_decision": {
+            "mean": -0.17999482546430887,
+            "ci95": [
+              -0.3355127916150075,
+              -0.023908835608173133
+            ]
+          },
+          "native_classes": {
+            "TRADE_THROUGH": 3064,
+            "AT_PRICE_KNOWN": 1620
+          },
+          "decision_blocks": 31,
+          "unknown_arrivals": 14,
+          "ambiguous_same_ms_arrivals": 12,
+          "h3_mixed_keys": 17,
+          "missing1s": 0,
+          "missing5s": 0
+        },
+        "SNAPSHOT_NATIVE_PRIORITY": {
+          "decisions": 17876,
+          "maker_valid": 17824,
+          "fills": 4888,
+          "filled_decisions": 2934,
+          "full_orders": 2072,
+          "partial_orders": 862,
+          "dedup_events": 741,
+          "dedup_1s": {
+            "mean": -0.7379815059400486,
+            "n": 741,
+            "blocks": 31,
+            "ci95": [
+              -1.5601672779856046,
+              0.02977656339373771
+            ],
+            "missing": 0
+          },
+          "dedup_5s": {
+            "mean": -1.1127537006918522,
+            "n": 741,
+            "blocks": 31,
+            "ci95": [
+              -2.0821546265457984,
+              0.016387170871802997
+            ],
+            "missing": 0
+          },
+          "per_decision": {
+            "mean": -0.1743861881852778,
+            "ci95": [
+              -0.3313569892473155,
+              -0.016476523887991465
+            ]
+          },
+          "native_classes": {
+            "TRADE_THROUGH": 3015,
+            "AT_PRICE_KNOWN": 1873
+          },
+          "decision_blocks": 31,
+          "unknown_arrivals": 2,
+          "ambiguous_same_ms_arrivals": 0,
+          "h3_mixed_keys": 20,
+          "missing1s": 0,
+          "missing5s": 0
+        }
+      },
+      "reconciliation": {
+        "common_dedup_events": 712,
+        "added_dedup_events": 29,
+        "removed_dedup_events": 3,
+        "common_decision_events": 3997,
+        "added_decision_events": 215,
+        "removed_decision_events": 48,
+        "changed_quantities_common_decision_events": 32,
+        "common_native_decision_sources": 4635,
+        "added_native_decision_sources": 253,
+        "removed_native_decision_sources": 49,
+        "changed_native_quantities": 18,
+        "common_event_max_markout_difference": 0,
+        "changed_orders": 233,
+        "primary_mechanisms": {
+          "ACTIVE_SAME_MS_KNOWLEDGE_INVALIDATION": 221,
+          "DIFFERENT_INITIAL_QUEUE_KNOWLEDGE": 12
+        },
+        "economically_changed_orders": 215,
+        "full_partial_transition_counts": {
+          "NO_FILL->PARTIAL": 36,
+          "PARTIAL->PARTIAL": 65,
+          "PARTIAL->FULL": 95,
+          "NO_FILL->NO_FILL": 12,
+          "FULL->FULL": 20,
+          "NO_FILL->FULL": 5
+        },
+        "qty_changes_orders": 198
+      },
+      "statistics": {
+        "per_decision": {
+          "mean": 0.005608637279031041,
+          "ci95": [
+            -0.0037419471287358976,
+            0.015699865591394014
+          ],
+          "ci": [
+            -0.0037419471287358976,
+            0.015699865591394014
+          ],
+          "valid_draws": 2000,
+          "blocks": 31
+        },
+        "v1": {
+          "mean": 0.11190616098934203,
+          "ci95": [
+            0.05577389497609064,
+            0.17033450632359304
+          ],
+          "ci": [
+            0.05577389497609064,
+            0.17033450632359304
+          ],
+          "valid_draws": 2000,
+          "blocks": 31,
+          "common_event_block_reattributions": 0
+        },
+        "v5": {
+          "mean": 0.13691011003711484,
+          "ci95": [
+            0.03622764127720246,
+            0.225185214700516
+          ],
+          "ci": [
+            0.03622764127720246,
+            0.225185214700516
+          ],
+          "valid_draws": 2000,
+          "blocks": 31,
+          "common_event_block_reattributions": 0
+        }
+      },
+      "exact_decomposition": {
+        "v1": {
+          "delta": {
+            "value": 0.11190616098934199,
+            "exact_numerator": "11401838977801582298053261286249",
+            "exact_denominator": "101887500000000000000000000000000"
+          },
+          "parts": {
+            "added_events": {
+              "value": 0.07032069054899825,
+              "exact_numerator": "10855756603501605718939455167",
+              "exact_denominator": "154375000000000000000000000000"
+            },
+            "removed_events": {
+              "value": 0.012192663295287485,
+              "exact_numerator": "87177542561305519",
+              "exact_denominator": "7150000000000000000"
+            },
+            "common_event_renormalization": {
+              "value": 0.02939280714505625,
+              "exact_numerator": "2994759637991918877803220876029",
+              "exact_denominator": "101887500000000000000000000000000"
+            },
+            "direct_quantity_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "direct_cause_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            }
+          },
+          "exact_rational_residual": "0",
+          "common": 712,
+          "added": 29,
+          "removed": 3
+        },
+        "v5": {
+          "delta": {
+            "value": 0.13691011003711478,
+            "exact_numerator": "11159543069125225360665703959637",
+            "exact_denominator": "81510000000000000000000000000000"
+          },
+          "parts": {
+            "added_events": {
+              "value": 0.10313985986476164,
+              "exact_numerator": "152853272319576751083060105961",
+              "exact_denominator": "1482000000000000000000000000000"
+            },
+            "removed_events": {
+              "value": -0.010444061120614646,
+              "exact_numerator": "-42428998302497",
+              "exact_denominator": "4062500000000000"
+            },
+            "common_event_renormalization": {
+              "value": 0.04421431129296778,
+              "exact_numerator": "600651418914967309849566355297",
+              "exact_denominator": "13585000000000000000000000000000"
+            },
+            "direct_quantity_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            },
+            "direct_cause_effect_on_same_dedup_identity": {
+              "value": 0.0,
+              "exact_numerator": "0",
+              "exact_denominator": "1"
+            }
+          },
+          "exact_rational_residual": "0",
+          "common": 712,
+          "added": 29,
+          "removed": 3
+        },
+        "per_decision": {
+          "delta": {
+            "value": 0.005608637279031041,
+            "exact_numerator": "80207999999967114175197347554938501",
+            "exact_denominator": "14300800000000000000000000000000000000"
+          },
+          "parts": {
+            "added_decision_events": {
+              "value": 0.002103658536583662,
+              "exact_numerator": "30083999999975633691302427554938501",
+              "exact_denominator": "14300800000000000000000000000000000000"
+            },
+            "removed_decision_events": {
+              "value": 0.004246755426269642,
+              "exact_numerator": "37957499999998053245337",
+              "exact_denominator": "8938000000000000000000000"
+            },
+            "changed_quantities_common_decision_events": {
+              "value": -0.000741776683822262,
+              "exact_numerator": "-265200000000135117716107",
+              "exact_denominator": "357520000000000000000000000"
+            }
+          },
+          "exact_rational_residual": "0",
+          "historical_float_delta": 0.005608637279031041
+        }
+      },
+      "same_ms_episode_count": 296,
+      "same_ms_trade_records": 524
+    }
+  }
+}

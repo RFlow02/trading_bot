@@ -1,0 +1,19 @@
+{
+ "utc": "2026-10-13T10:33:38.488377+00:00",
+ "registration": "EXPLORATORY_KNOWN_ER03_CONTRAST; frozen before new diagnostic analysis",
+ "finite_model_set": [
+  "SNAPSHOT_CONSISTENT",
+  "SNAPSHOT_NATIVE_PRIORITY"
+ ],
+ "new_market_ordering_scenarios": false,
+ "files": {
+  "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER03_INJ_TEMPORAL_IDENTIFIABILITY_20261013\\PROTOCOL.md": "3d78b7c726d0b78cc724b9ef34fdba96380c2257175d622a3ab64ed6dfa35a31",
+  "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER03_INJ_TEMPORAL_IDENTIFIABILITY_20261013\\support.py": "2cfda63a242fbb9cc5812bd229d1614adf3e04fede915411761865dfe7a86711",
+  "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER03_INJ_TEMPORAL_IDENTIFIABILITY_20261013\\native_replay.py": "3ceaad1df6d82c86cf9b6bc81c84921dcdcc46be45c83696015bf27e7b287889",
+  "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER03_INJ_TEMPORAL_IDENTIFIABILITY_20261013\\diagnostic.py": "df91d428621dd3a29a14e2a0fc1dd9a484841acc7e9e4cd0dcb96b5ea9ada50a",
+  "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER03_INJ_TEMPORAL_IDENTIFIABILITY_20261013\\test_diagnostic.py": "33db17d70872820e28ccc1c0fec962ebe609c83e7b3b67f409ddcee7f50ea43a"
+ },
+ "historical_freeze_sha256": "870f0b5e0f88f1ae4ba07376981af55b64f0cce931996e40d4d734e09a472d76",
+ "baseline_gate_sha256": "087dde44ec66833b8498824a0ddbbfdb89e0aad47f37a74cdfa4ca9a844f207b",
+ "synthetic_tests_passed": 14
+}
