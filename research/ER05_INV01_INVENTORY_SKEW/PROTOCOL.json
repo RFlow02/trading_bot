@@ -1,0 +1,192 @@
+{
+ "protocol_id": "ER05-INV01-SKEW-01",
+ "baseline_commit": "78b2e8c053b28bbbf47d54699b1330de23a20c6b",
+ "input_manifest_sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327",
+ "cohort": [
+  "APR/USDT",
+  "PAID/USDT",
+  "SMART/USDT"
+ ],
+ "cohort_rule": "Primary: APR/USDT and PAID/USDT (clearest accumulation in E3B-4). Secondary: SMART/USDT (fragmented ASK sizing; cheap to run, reported separately, not part of the decision). ETH/USDT not run: full session takes about 64 minutes; estimate and expected information gain are reported for a separate decision.",
+ "session": {
+  "anchor_local_ns": 6728911208900,
+  "first_publication_exchange_ns": 1791966486606000000,
+  "anchor_rule": "local anchor = receipt (monotonic_after) of archive frame 1; exchange anchor = its sendTime + scenario anchor_offset; unit rate (drift 0). Explicit scenario fiction, as in ER05-E3B-3; not a measured offset.",
+  "clock_expires_local_ns": 13935313740000,
+  "first_decision_offset_ms": 5000,
+  "last_decision_offset_ms": 7201000,
+  "last_decision_rule": "last archive receipt minus 5000 ms (drain 2000 ms + largest anchor offset 2000 ms + 1000 ms), floored to the cadence grid. Full session; no outcome-based window.",
+  "cadence_ms": 1000,
+  "drain_ms": 2000,
+  "final_decision": "manual kill switch at the last decision (existing Risk path cancels resting orders), then drain",
+  "catalog_end_exchange_ms": 1791973691606,
+  "catalog_end_receive_ns": 13935313740000
+ },
+ "timing_scenarios": {
+  "T1000": {
+   "anchor_offset_ns": 1000000000,
+   "outbound_ns": 150000000,
+   "feedback_delay_exchange_ns": 500000000,
+   "cancel_effective_delay_ns": 50000000,
+   "processing_ns": 5000000,
+   "role": "baseline: identical to ER05-E3B-3 PROTOCOL.json"
+  },
+  "T500": {
+   "anchor_offset_ns": 500000000,
+   "outbound_ns": 150000000,
+   "feedback_delay_exchange_ns": 500000000,
+   "cancel_effective_delay_ns": 50000000,
+   "processing_ns": 5000000,
+   "role": "sensitivity: anchor offset halved"
+  },
+  "T2000": {
+   "anchor_offset_ns": 2000000000,
+   "outbound_ns": 150000000,
+   "feedback_delay_exchange_ns": 500000000,
+   "cancel_effective_delay_ns": 50000000,
+   "processing_ns": 5000000,
+   "role": "sensitivity: anchor offset doubled"
+  }
+ },
+ "timing_rationale": "The anchor offset sets how far the venue clock runs ahead of the agent's information (staleness of every observation and the venue time of each decision). A factor-2 bracket around the E3B-3 fiction, chosen before any E3B-4 outcome; not derived from REST RTT, feed percentiles or E2A outcomes. Other delays unchanged to isolate one mechanism. If the existing visibility gate falsifies a scenario (publication later than scenario venue time at receipt), the scenario is reported FAIL/NOT_EVALUABLE and never adjusted. No scenario is the 'true' latency; T1000 is the primary only because it is the qualified E3B-3 baseline.",
+ "fee_scenarios": {
+  "F0000": {
+   "maker_rate": "0",
+   "taker_rate": "0.002",
+   "role": "primary hypothesis: maker 0.0000%; matches public venue metadata of the capture, NOT account-verified eligibility"
+  },
+  "F0010": {
+   "maker_rate": "0.001",
+   "taker_rate": "0.002",
+   "role": "stress: maker 0.1000%"
+  }
+ },
+ "fee_rule": "Separate simulations from identical initial state; zero-fee results are never derived by adding back commissions. Taker rate is declared but never charged to a maker-only fill; it is used only for the separately labelled liquidation estimate.",
+ "runs": {
+  "SKEW_030": {
+   "timing": "T1000",
+   "fees": "F0000"
+  }
+ },
+ "comparisons": {
+  "skew": [
+   "E3B4:PRIMARY",
+   "SKEW_030"
+  ],
+  "markets": "APR, PAID primary; SMART secondary"
+ },
+ "determinism": "SKEW_030 for APR and PAID re-run in a separate process with PYTHONHASHSEED=12345; TRACE, SUMMARY and ORDERS byte-identical",
+ "caps": {
+  "max_events": 6000000,
+  "max_pending_events": 30000,
+  "max_responses": 200000,
+  "max_decisions": 7300,
+  "max_catalog_events": 8000000
+ },
+ "policy": {
+  "description": "Frozen multiband policy of ER05-C/E3B-3; no KAMA, no tuning",
+  "quote": {
+   "num_levels": 3,
+   "bid_k": 2.0,
+   "ask_k": 2.0,
+   "bid_step": 2.0,
+   "ask_step": 2.0,
+   "bid_target_notional": 300.0,
+   "ask_target_notional": 300.0,
+   "bid_size_decay": 1.0,
+   "ask_size_decay": 1.0,
+   "min_spread_bps": 0.0
+  },
+  "inventory": {
+   "target_base_ratio": 0.5,
+   "k_skew_strength": 0.3,
+   "min_base_ratio": 0.0,
+   "max_base_ratio": 0.9
+  },
+  "capital": {
+   "base": "0",
+   "quote": "1000"
+  },
+  "risk": "research.ER05_C_ETH_STATEFUL_REPLAY.replay.risk_config (B3 protocol)",
+  "place_arrival_policy": "MAKER_ONLY_REJECT_CROSSED",
+  "projected_inventory_guard": "always on (public guarded decision cycle)"
+ },
+ "analysis": {
+  "reference_price": "venue owned-book top (OWNED_TOP_PUBLICATION_PROXY) of the run symbol: mid at a fill = last top with event time strictly before the trade execution time; future mid at t+h = last top with event time <= t+h. Unavailable when t+h exceeds the last catalog book event or no top exists; never filled with final/zero values.",
+  "equity_marks": "mark at each decision = agent view mid (causal); final mark = agent view mid at the last decision; venue mid at drain end reported separately",
+  "markout_horizons_s": [
+   1,
+   5,
+   30
+  ],
+  "markout_definitions": {
+   "sign": "s = +1 for BID fills (bought), -1 for ASK fills (sold)",
+   "execution_markout": "s * (mid(t+h) - price)",
+   "mid_movement": "s * (mid(t+h) - mid(t))",
+   "spread_capture": "s * (mid(t) - price)",
+   "net_execution": "execution_markout - fee per unit"
+  },
+  "markout_statistics": "per fill and quantity-weighted mean, median, quantiles 5/25/75/95, unfavourable share; per native-trade clusters; 300 s block bootstrap of the quantity-weighted mean, 2000 resamples, seed 20261015, descriptive only",
+  "pnl_decomposition": "equity change at final mark = sum over fills s*q*(mid_final - price) - fees = spread capture + inventory mark movement - fees; reconciled with Accounting realized + unrealized",
+  "liquidation": "residual base sold into the venue owned book bids at drain end with taker_rate; NOT_EVALUABLE if visible bids are insufficient; never frictionless",
+  "inventory_cycles": "BUY->SELL->BUY automaton of ER05-C plus FIFO lot matching as an analytical convention (Accounting keeps average cost)",
+  "execution_failure": "for every native trade during the session: distance from our best active order on the side it hits, unknown-queue opportunities, Risk reasons, maker rejections, capital and quote distance from the touch at each decision",
+  "fill_count_threshold_for_distributions": "markout distributions are reported for any fill count; a market supports distributional statements only with >= 30 fills on >= 20 distinct native trades in PRIMARY",
+  "near_max_ratio_threshold": 0.85,
+  "entry_vs_excess": "fills classified by inventory ratio before application: ENTRY ratio < 0.25, BALANCED 0.25-0.75, EXCESS > 0.75 (ratio = base*fill price / (base*fill price + quote) from the owner accounting before the fill); quote distance from touch of the first BID/ASK level reported by the same ratio buckets at each decision",
+  "episode_segments": "equity change in four equal consecutive segments of the session (prespecified quarters)",
+  "primary_endpoints": [
+   "final residual base exposure at mid",
+   "decisions with base ratio >= 0.85",
+   "mean base ratio",
+   "max drawdown",
+   "total P&L",
+   "P&L per traded notional",
+   "execution markout 5 s",
+   "fills and active order coverage"
+  ]
+ },
+ "decision_rules": {
+  "per_market": {
+   "A": "accumulation improved: final residual exposure at mid lower AND decisions with ratio >= 0.85 not higher",
+   "R": "risk improved: max drawdown lower",
+   "E": "economics not worse: total P&L >= baseline",
+   "F": "no new failure: no Risk HARD_STOP before the final kill, no Risk reason code absent from baseline, fills >= 50% of baseline"
+  },
+  "PROMISING": "A, R, E and F hold for both APR and PAID",
+  "NOT_PROMISING": "A fails for both APR and PAID, or both E and R fail for both APR and PAID",
+  "MIXED": "any other combination with both runs completed and audited",
+  "NOT_EVALUABLE": "a primary run fails, an audit fails, or a baseline hash does not match",
+  "note": "Labels concern the exploratory, in-sample hypothesis on one acquisition; they do not establish profitability or production readiness."
+ },
+ "restrictions": "Single variable (k_skew_strength). No other parameter, timing, fee, Risk limit, matching or data change. No grid search or post-hoc selection. No real orders, private API or acquisition. E3B-4 evidence untouched.",
+ "derived_from": {
+  "protocol": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json",
+  "protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+  "declared_differences": [
+   "policy.inventory.k_skew_strength"
+  ],
+  "catalog": "reuses the E3B-4 venue catalog (built under the parent protocol); identical session, timing, fees, caps and data"
+ },
+ "hypothesis": "Zero inventory skew contributes to the base accumulation observed in E3B-4 on APR and PAID. A moderate existing skew (k_skew_strength 0.30) may reduce excess accumulation and drawdown while keeping quoting activity. With zero initial base and target ratio 0.5 the same skew makes the initial BID closer to the mid (bid_k 2 -> 1.4) and the ASK farther (2 -> 2.6): this early-entry effect is examined separately. Not assumed beneficial; 0.30 is an exploratory candidate, not an estimated optimum.",
+ "baseline": {
+  "scenario": "E3B-4 PRIMARY (k_skew_strength 0.0, T1000, maker 0), reused unchanged; not re-run",
+  "runs": {
+   "APR": {
+    "run_dir": "stark_evidence/er05_e3b4/runs_seed0/PRIMARY/APR",
+    "summary_sha256": "ae43c5a95ce9ca6fbf35c9de35ad21d231f75f14aa6dfd1f3f8870de1cf34c68",
+    "trace_sha256": "a6abbc6f7e1dc85500321792bb126a3f7eb1e4ef9f24d194b8b51c884e8e113e"
+   },
+   "PAID": {
+    "run_dir": "stark_evidence/er05_e3b4/runs_seed0/PRIMARY/PAID",
+    "summary_sha256": "807d41a408dcf5517c9c70c7f53eb3afd0ed8af7a46119ed1fc6cfda27c49075",
+    "trace_sha256": "8d155e8b89094f4efe755cab90aa69314113b24f27a990970241df3ec89c39ab"
+   },
+   "SMART": {
+    "run_dir": "stark_evidence/er05_e3b4/runs_seed0/PRIMARY/SMART",
+    "summary_sha256": "061c71b52bb45fdb6e2804832dabf5c28369353f9ba7e73cf37dd0cb6f0c9d8d",
+    "trace_sha256": "95738e9dca0973c1b915c684a104a7c2bb965d14e0e83efccf9b9668821ae5e6"
+   }
+  }
+ }
+}

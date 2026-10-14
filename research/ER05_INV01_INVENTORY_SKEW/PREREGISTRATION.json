@@ -1,0 +1,7 @@
+{
+ "protocol_file": "PROTOCOL.json",
+ "protocol_sha256": "23868d81dbd96b6acf1e6bebc13c20c385e64c45422f7767504e6f80ed45c36d",
+ "parent_protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+ "baseline_commit": "78b2e8c053b28bbbf47d54699b1330de23a20c6b",
+ "frozen_before": "any ER05-INV-01 economic run; prior executions were skew unit/integration tests (no session outcome) and a byte-exact re-run of the E3B-4 reproduction window to show the runner change preserves E3B-4 behavior"
+}

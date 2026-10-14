@@ -1,0 +1,621 @@
+{
+ "note": "Inputs and recorded skew-0 quote decisions copied from E3B-4 PRIMARY traces at fixed decision indices 100/3600/6900/7100.",
+ "decisions": [
+  {
+   "source": "E3B-4 PRIMARY APR decision #100",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 845.0,
+    "best_ask": 0.05323,
+    "best_bid": 0.05271,
+    "bid_depth": null,
+    "bid_quantity": 1305.37,
+    "buy_volume_5s": null,
+    "depth_received_ms": 6832901,
+    "depth_timestamp_ms": 1791966590607,
+    "local_timestamp_ms": 6832911,
+    "sell_volume_5s": null,
+    "symbol": "APR/USDT",
+    "ticker_received_ms": 6832901,
+    "ticker_timestamp_ms": 1791966590607,
+    "trade_received_ms": 6829015,
+    "trade_timestamp_ms": 1791966586620,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 0.0,
+    "quote_quantity": 1000.0,
+    "symbol": "APR/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 0.0,
+    "bid_notional": 1000.0,
+    "symbol": "APR/USDT"
+   },
+   "tick": 1e-05,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [],
+    "bids": [
+     {
+      "distance_bps": 98.16877477817756,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.05245,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 196.33754955635382,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.05193,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 294.50632433453006,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.05141,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.05297,
+    "should_quote": true,
+    "spread_bps": 98.16877477817626,
+    "symbol": "APR/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY APR decision #3600",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 633.0,
+    "best_ask": 0.05216,
+    "best_bid": 0.05164,
+    "bid_depth": null,
+    "bid_quantity": 372.0,
+    "buy_volume_5s": null,
+    "depth_received_ms": 10332857,
+    "depth_timestamp_ms": 1791970090507,
+    "local_timestamp_ms": 10332911,
+    "sell_volume_5s": null,
+    "symbol": "APR/USDT",
+    "ticker_received_ms": 10332857,
+    "ticker_timestamp_ms": 1791970090507,
+    "trade_received_ms": 10282551,
+    "trade_timestamp_ms": 1791970040119,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 0.0,
+    "quote_quantity": 1000.0,
+    "symbol": "APR/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 0.0,
+    "bid_notional": 1000.0,
+    "symbol": "APR/USDT"
+   },
+   "tick": 1e-05,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [],
+    "bids": [
+     {
+      "distance_bps": 100.19267822736025,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.05138,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 200.3853564547205,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.05086,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 300.5780346820807,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.05034,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.0519,
+    "should_quote": true,
+    "spread_bps": 100.19267822736025,
+    "symbol": "APR/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY APR decision #6900",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 600.19,
+    "best_ask": 0.05053,
+    "best_bid": 0.04997,
+    "bid_depth": null,
+    "bid_quantity": 838.88,
+    "buy_volume_5s": null,
+    "depth_received_ms": 13632904,
+    "depth_timestamp_ms": 1791973390506,
+    "local_timestamp_ms": 13632911,
+    "sell_volume_5s": null,
+    "symbol": "APR/USDT",
+    "ticker_received_ms": 13632904,
+    "ticker_timestamp_ms": 1791973390506,
+    "trade_received_ms": 13625505,
+    "trade_timestamp_ms": 1791973383080,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 6450.06,
+    "quote_quantity": 687.6721749,
+    "symbol": "APR/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 6450.06,
+    "bid_notional": 687.6721749,
+    "symbol": "APR/USDT"
+   },
+   "tick": 1e-05,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [
+     {
+      "distance_bps": 111.44278606965133,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.05081,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 222.88557213930267,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.05137,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 334.328358208954,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.05193,
+      "side": "ASK"
+     }
+    ],
+    "bids": [
+     {
+      "distance_bps": 111.44278606965271,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.04969,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 222.88557213930406,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.04913,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 334.32835820895536,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.04857,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.05025,
+    "should_quote": true,
+    "spread_bps": 111.44278606965133,
+    "symbol": "APR/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY APR decision #7100",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 158.84,
+    "best_ask": 0.04632,
+    "best_bid": 0.04591,
+    "bid_depth": null,
+    "bid_quantity": 572.64,
+    "buy_volume_5s": null,
+    "depth_received_ms": 13832806,
+    "depth_timestamp_ms": 1791973590406,
+    "local_timestamp_ms": 13832911,
+    "sell_volume_5s": null,
+    "symbol": "APR/USDT",
+    "ticker_received_ms": 13832807,
+    "ticker_timestamp_ms": 1791973590406,
+    "trade_received_ms": 13826708,
+    "trade_timestamp_ms": 1791973584268,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 16923.86,
+    "quote_quantity": 198.4856114,
+    "symbol": "APR/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 16923.86,
+    "bid_notional": 198.4856114,
+    "symbol": "APR/USDT"
+   },
+   "tick": 1e-05,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [
+     {
+      "distance_bps": 89.99241027865091,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.04653,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 178.90057465033053,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.04694,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 267.8087390220102,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.04735,
+      "side": "ASK"
+     }
+    ],
+    "bids": [
+     {
+      "distance_bps": 89.99241027865241,
+      "level": 1,
+      "notional": 66.16187046666667,
+      "price": 0.0457,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 178.90057465033203,
+      "level": 2,
+      "notional": 66.16187046666667,
+      "price": 0.04529,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 267.8087390220102,
+      "level": 3,
+      "notional": 66.16187046666667,
+      "price": 0.04488,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.046115,
+    "should_quote": true,
+    "spread_bps": 88.90816437167963,
+    "symbol": "APR/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY PAID decision #100",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 428.98,
+    "best_ask": 0.005082,
+    "best_bid": 0.005043,
+    "bid_depth": null,
+    "bid_quantity": 1319.07,
+    "buy_volume_5s": null,
+    "depth_received_ms": 6832815,
+    "depth_timestamp_ms": 1791966590522,
+    "local_timestamp_ms": 6832911,
+    "sell_volume_5s": null,
+    "symbol": "PAID/USDT",
+    "ticker_received_ms": 6832816,
+    "ticker_timestamp_ms": 1791966590522,
+    "trade_received_ms": 6807112,
+    "trade_timestamp_ms": 1791966564800,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 0.0,
+    "quote_quantity": 1000.0,
+    "symbol": "PAID/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 0.0,
+    "bid_notional": 1000.0,
+    "symbol": "PAID/USDT"
+   },
+   "tick": 1e-06,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [],
+    "bids": [
+     {
+      "distance_bps": 78.02469135802392,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.005023,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 155.06172839506092,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.004984,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 232.09876543209788,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.004945,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.005062499999999999,
+    "should_quote": true,
+    "spread_bps": 77.037037037037,
+    "symbol": "PAID/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY PAID decision #3600",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 358.63,
+    "best_ask": 0.004846,
+    "best_bid": 0.004791,
+    "bid_depth": null,
+    "bid_quantity": 3217.28,
+    "buy_volume_5s": null,
+    "depth_received_ms": 10332867,
+    "depth_timestamp_ms": 1791970090523,
+    "local_timestamp_ms": 10332911,
+    "sell_volume_5s": null,
+    "symbol": "PAID/USDT",
+    "ticker_received_ms": 10332867,
+    "ticker_timestamp_ms": 1791970090523,
+    "trade_received_ms": 10326892,
+    "trade_timestamp_ms": 1791970084513,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 50868.5,
+    "quote_quantity": 747.68639458,
+    "symbol": "PAID/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 50868.5,
+    "bid_notional": 747.68639458,
+    "symbol": "PAID/USDT"
+   },
+   "tick": 1e-06,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [
+     {
+      "distance_bps": 115.18107294801285,
+      "level": 1,
+      "notional": 81.70328908333332,
+      "price": 0.004874,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 229.3244785721705,
+      "level": 2,
+      "notional": 81.70328908333332,
+      "price": 0.004929,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 343.46788419632634,
+      "level": 3,
+      "notional": 81.70328908333332,
+      "price": 0.004984,
+      "side": "ASK"
+     }
+    ],
+    "bids": [
+     {
+      "distance_bps": 115.18107294801285,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.004763,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 229.32447857216872,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.004708,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 343.46788419632634,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.004653,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.0048185,
+    "should_quote": true,
+    "spread_bps": 114.14340562415585,
+    "symbol": "PAID/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY PAID decision #6900",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 31361.07,
+    "best_ask": 0.004782,
+    "best_bid": 0.004733,
+    "bid_depth": null,
+    "bid_quantity": 427.93,
+    "buy_volume_5s": null,
+    "depth_received_ms": 13632832,
+    "depth_timestamp_ms": 1791973390423,
+    "local_timestamp_ms": 13632911,
+    "sell_volume_5s": null,
+    "symbol": "PAID/USDT",
+    "ticker_received_ms": 13632833,
+    "ticker_timestamp_ms": 1791973390423,
+    "trade_received_ms": 13628143,
+    "trade_timestamp_ms": 1791973385704,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 625.55,
+    "quote_quantity": 983.51272713,
+    "symbol": "PAID/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 625.55,
+    "bid_notional": 983.51272713,
+    "symbol": "PAID/USDT"
+   },
+   "tick": 1e-06,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [],
+    "bids": [
+     {
+      "distance_bps": 104.0462427745648,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.004708,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 207.04151339989414,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.004659,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 310.03678402522166,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.00461,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.0047575,
+    "should_quote": true,
+    "spread_bps": 102.99527062532752,
+    "symbol": "PAID/USDT"
+   }
+  },
+  {
+   "source": "E3B-4 PRIMARY PAID decision #7100",
+   "market": {
+    "ask_depth": null,
+    "ask_quantity": 9017.23,
+    "best_ask": 0.004572,
+    "best_bid": 0.004541,
+    "bid_depth": null,
+    "bid_quantity": 2202.15,
+    "buy_volume_5s": null,
+    "depth_received_ms": 13832818,
+    "depth_timestamp_ms": 1791973590423,
+    "local_timestamp_ms": 13832911,
+    "sell_volume_5s": null,
+    "symbol": "PAID/USDT",
+    "ticker_received_ms": 13832819,
+    "ticker_timestamp_ms": 1791973590423,
+    "trade_received_ms": 13826528,
+    "trade_timestamp_ms": 1791973584113,
+    "volatility_bps": null,
+    "volatility_updated_ms": null
+   },
+   "total_inventory": {
+    "base_quantity": 59278.01,
+    "quote_quantity": 709.96987405,
+    "symbol": "PAID/USDT"
+   },
+   "executable_capacity": {
+    "ask_base_quantity": 59278.01,
+    "bid_notional": 709.96987405,
+    "symbol": "PAID/USDT"
+   },
+   "tick": 1e-06,
+   "min_notional": 1.0,
+   "quote_decision": {
+    "asks": [
+     {
+      "distance_bps": 69.13200921760185,
+      "level": 1,
+      "notional": 90.03341752166666,
+      "price": 0.004588,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 137.1666849555581,
+      "level": 2,
+      "notional": 90.03341752166666,
+      "price": 0.004619,
+      "side": "ASK"
+     },
+     {
+      "distance_bps": 205.2013606935144,
+      "level": 3,
+      "notional": 90.03341752166666,
+      "price": 0.00465,
+      "side": "ASK"
+     }
+    ],
+    "bids": [
+     {
+      "distance_bps": 69.13200921759994,
+      "level": 1,
+      "notional": 100.0,
+      "price": 0.004525,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 137.1666849555581,
+      "level": 2,
+      "notional": 100.0,
+      "price": 0.004494,
+      "side": "BID"
+     },
+     {
+      "distance_bps": 205.2013606935144,
+      "level": 3,
+      "notional": 100.0,
+      "price": 0.004463,
+      "side": "BID"
+     }
+    ],
+    "reason": "quote_generated",
+    "reference_price": 0.0045565,
+    "should_quote": true,
+    "spread_bps": 68.03467573795628,
+    "symbol": "PAID/USDT"
+   }
+  }
+ ]
+}

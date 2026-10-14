@@ -1,0 +1,247 @@
+{
+ "decision": "NOT_PROMISING",
+ "markets": {
+  "APR": {
+   "audits": [
+    "PASS",
+    "PASS"
+   ],
+   "comparison": {
+    "commands": {
+     "a": {
+      "CANCEL_ASK": 717,
+      "CANCEL_BID": 4878,
+      "PLACE_ASK": 724,
+      "PLACE_BID": 4880
+     },
+     "b": {
+      "CANCEL_ASK": 770,
+      "CANCEL_BID": 4462,
+      "PLACE_ASK": 775,
+      "PLACE_BID": 4464
+     }
+    },
+    "common_decision_cutoffs": 7197,
+    "common_fills_by_trade_price_quantity": 3,
+    "decomposition": {
+     "a": {
+      "equity_change": "-25.43853545",
+      "fees": "0.0",
+      "inventory_movement": "-31.58395145",
+      "spread_capture": "6.145416"
+     },
+     "b": {
+      "equity_change": "-46.19063525",
+      "fees": "0.0",
+      "inventory_movement": "-53.76080415",
+      "spread_capture": "7.5701689"
+     },
+     "b_minus_a": {
+      "equity_change": "-20.7520998",
+      "fees": "0.0",
+      "inventory_movement": "-22.1768527",
+      "spread_capture": "1.4247529"
+     }
+    },
+    "fills": [
+     55,
+     81
+    ],
+    "first_divergent_accounting_cutoff": 13349911208900,
+    "first_divergent_command_cutoff": 6733911208900,
+    "first_divergent_fill_index": 0,
+    "max_exposure": [
+     "876.66381405",
+     "861.106251"
+    ],
+    "mean_reserved_quote": [
+     "226.2811294997",
+     "229.7147707227"
+    ],
+    "risk": [
+     {
+      "ALLOW": 7019,
+      "HARD_STOP": 1,
+      "VETO_NEW_ORDERS": 177
+     },
+     {
+      "ALLOW": 7019,
+      "HARD_STOP": 1,
+      "VETO_NEW_ORDERS": 177
+     }
+    ]
+   },
+   "evaluation": {
+    "A_accumulation_improved": false,
+    "E_pnl_not_worse": false,
+    "F_no_new_failure": true,
+    "R_drawdown_improved": false,
+    "extra_hard_stops": 0,
+    "new_risk_reasons": []
+   },
+   "role": "primary",
+   "status": "COMPLETE"
+  },
+  "PAID": {
+   "audits": [
+    "PASS",
+    "PASS"
+   ],
+   "comparison": {
+    "commands": {
+     "a": {
+      "CANCEL_ASK": 6096,
+      "CANCEL_BID": 7550,
+      "PLACE_ASK": 6102,
+      "PLACE_BID": 7555
+     },
+     "b": {
+      "CANCEL_ASK": 6708,
+      "CANCEL_BID": 7459,
+      "PLACE_ASK": 6712,
+      "PLACE_BID": 7465
+     }
+    },
+    "common_decision_cutoffs": 7197,
+    "common_fills_by_trade_price_quantity": 4,
+    "decomposition": {
+     "a": {
+      "equity_change": "-19.06699046",
+      "fees": "0.0",
+      "inventory_movement": "-25.595530775",
+      "spread_capture": "6.528540315"
+     },
+     "b": {
+      "equity_change": "-25.77140108",
+      "fees": "0.0",
+      "inventory_movement": "-31.14136112",
+      "spread_capture": "5.36996004"
+     },
+     "b_minus_a": {
+      "equity_change": "-6.70441062",
+      "fees": "0.0",
+      "inventory_movement": "-5.545830345",
+      "spread_capture": "-1.158580275"
+     }
+    },
+    "fills": [
+     42,
+     49
+    ],
+    "first_divergent_accounting_cutoff": 7412911208900,
+    "first_divergent_command_cutoff": 6733911208900,
+    "first_divergent_fill_index": 0,
+    "max_exposure": [
+     "298.741993235",
+     "382.611164"
+    ],
+    "mean_reserved_quote": [
+     "194.5632173704",
+     "195.6326832533"
+    ],
+    "risk": [
+     {
+      "ALLOW": 7196,
+      "HARD_STOP": 1
+     },
+     {
+      "ALLOW": 7196,
+      "HARD_STOP": 1
+     }
+    ]
+   },
+   "evaluation": {
+    "A_accumulation_improved": false,
+    "E_pnl_not_worse": false,
+    "F_no_new_failure": true,
+    "R_drawdown_improved": false,
+    "extra_hard_stops": 0,
+    "new_risk_reasons": []
+   },
+   "role": "primary",
+   "status": "COMPLETE"
+  },
+  "SMART": {
+   "audits": [
+    "PASS",
+    "PASS"
+   ],
+   "comparison": {
+    "commands": {
+     "a": {
+      "CANCEL_ASK": 5208,
+      "CANCEL_BID": 6572,
+      "PLACE_ASK": 5292,
+      "PLACE_BID": 6723
+     },
+     "b": {
+      "CANCEL_ASK": 5293,
+      "CANCEL_BID": 6512,
+      "PLACE_ASK": 5374,
+      "PLACE_BID": 6675
+     }
+    },
+    "common_decision_cutoffs": 7195,
+    "common_fills_by_trade_price_quantity": 90,
+    "decomposition": {
+     "a": {
+      "equity_change": "-3.95140398",
+      "fees": "0.0",
+      "inventory_movement": "-4.309208765",
+      "spread_capture": "0.357804785"
+     },
+     "b": {
+      "equity_change": "-4.16661048",
+      "fees": "0.0",
+      "inventory_movement": "-4.54684084",
+      "spread_capture": "0.38023036"
+     },
+     "b_minus_a": {
+      "equity_change": "-0.2152065",
+      "fees": "0.0",
+      "inventory_movement": "-0.237632075",
+      "spread_capture": "0.022425575"
+     }
+    },
+    "fills": [
+     169,
+     188
+    ],
+    "first_divergent_accounting_cutoff": 7363911208900,
+    "first_divergent_command_cutoff": 6735911208900,
+    "first_divergent_fill_index": 0,
+    "max_exposure": [
+     "376.193658365",
+     "397.229628285"
+    ],
+    "mean_reserved_quote": [
+     "187.5753787278",
+     "186.8154717907"
+    ],
+    "risk": [
+     {
+      "ALLOW": 6685,
+      "HARD_STOP": 1,
+      "VETO_NEW_ORDERS": 509
+     },
+     {
+      "ALLOW": 6686,
+      "HARD_STOP": 1,
+      "VETO_NEW_ORDERS": 508
+     }
+    ]
+   },
+   "evaluation": {
+    "A_accumulation_improved": false,
+    "E_pnl_not_worse": false,
+    "F_no_new_failure": true,
+    "R_drawdown_improved": false,
+    "extra_hard_stops": 0,
+    "new_risk_reasons": []
+   },
+   "role": "secondary",
+   "status": "COMPLETE"
+  }
+ },
+ "protocol_sha256": "23868d81dbd96b6acf1e6bebc13c20c385e64c45422f7767504e6f80ed45c36d"
+}

@@ -77,6 +77,43 @@ def load_protocol(path):
     return data, hashlib.sha256(raw).hexdigest()
 
 
+EXECUTION_SECTIONS = ('input_manifest_sha256', 'session', 'timing_scenarios', 'fee_scenarios', 'caps', 'policy')
+
+
+def leaf_differences(a, b, prefix=''):
+    """Dotted paths whose values differ between two JSON documents."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for key in sorted(set(a) | set(b)):
+            out += leaf_differences(a.get(key), b.get(key), f'{prefix}.{key}' if prefix else key)
+        return out
+    return [] if a == b else [prefix]
+
+
+def catalog_protocol_sha(data, protocol_sha, parent_path=None):
+    """Protocol hash a venue catalog must carry. A derived protocol may reuse its
+    parent's catalog only when it names the parent by SHA256, its cohort is a subset
+    of the parent's, and every execution-relevant difference is declared exactly."""
+    derived = data.get('derived_from')
+    if derived is None:
+        if parent_path is not None:
+            raise ValueError('parent protocol given for a non-derived protocol')
+        return protocol_sha
+    if parent_path is None:
+        raise ValueError('derived protocol requires --parent-protocol')
+    raw = Path(parent_path).read_bytes()
+    parent_sha = hashlib.sha256(raw).hexdigest()
+    if parent_sha != derived['protocol_sha256']:
+        raise ValueError('parent protocol hash mismatch')
+    parent = json.loads(raw)
+    if not set(data['cohort']) <= set(parent['cohort']):
+        raise ValueError('derived cohort outside the parent cohort')
+    actual = sorted(d for key in EXECUTION_SECTIONS for d in leaf_differences(parent.get(key), data.get(key), key))
+    if actual != sorted(derived['declared_differences']):
+        raise ValueError(f'undeclared execution differences: {actual}')
+    return parent_sha
+
+
 def scenario_of(data, name):
     timing = data['timing_scenarios'][data['runs'][name]['timing']]
     common = data['session']
@@ -129,7 +166,7 @@ def cmd_run(args):
     output.mkdir(parents=True, exist_ok=False)
     catalog_dir = Path(args.catalog).resolve()
     catalog = json.loads((catalog_dir / 'CATALOG.json').read_text(encoding='utf-8'))
-    if catalog['protocol_sha256'] != protocol_sha:
+    if catalog['protocol_sha256'] != catalog_protocol_sha(data, protocol_sha, getattr(args, 'parent_protocol', None)):
         raise ValueError('catalog built under a different protocol')
     scenario = scenario_of(data, args.scenario)
     first, last, drain = session_bounds(data, run['timing'])
@@ -217,6 +254,7 @@ def main(argv=None):
     r = sub.add_parser('run')
     for name in ('--protocol', '--input', '--catalog', '--scenario', '--symbol', '--output'):
         r.add_argument(name, required=True)
+    r.add_argument('--parent-protocol', default=None, help='parent protocol of a derived protocol (reuses its catalog)')
     args = parser.parse_args(argv)
     (cmd_catalog if args.command == 'catalog' else cmd_run)(args)
 

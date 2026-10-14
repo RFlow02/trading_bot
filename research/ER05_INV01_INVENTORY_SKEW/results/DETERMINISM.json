@@ -1,0 +1,44 @@
+{
+ "baseline": "E3B-4 PRIMARY baseline determinism: APR/PAID/SMART PASS in ER05-E3B-4 results/DETERMINISM.json",
+ "markets": {
+  "APR": {
+   "files": {
+    "ORDERS.json": {
+     "equal": true,
+     "sha256": "c007eae5157fb1bb3e93b2d1b4675ac2ce51bb5567e749b0431d8ad7bddc729a"
+    },
+    "SUMMARY.json": {
+     "equal": true,
+     "sha256": "7db3bbb17dad7a570589b0e4cf6213cc640dc79540159109b7575cba6577bfc4"
+    },
+    "TRACE.jsonl.gz": {
+     "equal": true,
+     "sha256": "7a4918fe682c87d9aa4e3ebf76ab52390028ba8f4be94d454735dc329b168300"
+    }
+   },
+   "status": "PASS"
+  },
+  "PAID": {
+   "files": {
+    "ORDERS.json": {
+     "equal": true,
+     "sha256": "38cb0a9644cee5dc1d63d2db35dc57613020b7ad93c0e39caea1f907e9798608"
+    },
+    "SUMMARY.json": {
+     "equal": true,
+     "sha256": "83bc013ebf8801c45ac24542714a4b146aab77d8c316f0675b4410490019706f"
+    },
+    "TRACE.jsonl.gz": {
+     "equal": true,
+     "sha256": "473cae980ec1e71348a5757df3c2fed5ce88daf0fe781be89389de15b3b0639e"
+    }
+   },
+   "status": "PASS"
+  },
+  "SMART": {
+   "reason": "secondary market; determinism repetition not preregistered",
+   "status": "NOT_RUN"
+  }
+ },
+ "rule": "PROTOCOL.json: SKEW_030 for APR and PAID re-run with PYTHONHASHSEED=12345 in separate processes"
+}

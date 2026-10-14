@@ -1,0 +1,4 @@
+{"audits": ["PASS", "PASS"], "evaluation": {"A_accumulation_improved": false, "E_pnl_not_worse": false, "F_no_new_failure": true, "R_drawdown_improved": false, "extra_hard_stops": 0, "new_risk_reasons": []}, "market": "APR"}
+{"audits": ["PASS", "PASS"], "evaluation": {"A_accumulation_improved": false, "E_pnl_not_worse": false, "F_no_new_failure": true, "R_drawdown_improved": false, "extra_hard_stops": 0, "new_risk_reasons": []}, "market": "PAID"}
+{"audits": ["PASS", "PASS"], "evaluation": {"A_accumulation_improved": false, "E_pnl_not_worse": false, "F_no_new_failure": true, "R_drawdown_improved": false, "extra_hard_stops": 0, "new_risk_reasons": []}, "market": "SMART"}
+{"decision": "NOT_PROMISING"}
