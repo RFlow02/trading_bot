@@ -1,0 +1,497 @@
+{
+ "d1_4b6_receive_to_available_ms": {
+  "APPLIED|ACTIVE": {
+   "n": 3463,
+   "p100": 61.338,
+   "p50": 2.567,
+   "p99": 4.107
+  },
+  "APPLIED|VALIDATING": {
+   "n": 1,
+   "p100": 124.466,
+   "p50": 124.466,
+   "p99": 124.466
+  },
+  "OBSERVED|ACTIVE": {
+   "n": 3929,
+   "p100": 1.759,
+   "p50": 0.139,
+   "p99": 0.291
+  },
+  "OBSERVED|BOOTSTRAPPING": {
+   "n": 46,
+   "p100": 4007.23,
+   "p50": 2119.807,
+   "p99": 4007.23
+  },
+  "SUPERSEDED_BY_SNAPSHOT|VALIDATING": {
+   "n": 39,
+   "p100": 4022.016,
+   "p50": 2121.204,
+   "p99": 4022.016
+  }
+ },
+ "e2a_native_frames": {
+  "depth_version_gaps_after_first": {},
+  "frames": {
+   "APRUSDT|publicAggreBookTicker": 72064,
+   "APRUSDT|publicAggreDeals": 491,
+   "APRUSDT|publicAggreDepths": 48961,
+   "ETHUSDT|publicAggreBookTicker": 72059,
+   "ETHUSDT|publicAggreDeals": 5963,
+   "ETHUSDT|publicAggreDepths": 71295,
+   "PAIDUSDT|publicAggreBookTicker": 72061,
+   "PAIDUSDT|publicAggreDeals": 395,
+   "PAIDUSDT|publicAggreDepths": 68907,
+   "SMARTUSDT|publicAggreBookTicker": 72059,
+   "SMARTUSDT|publicAggreDeals": 1648,
+   "SMARTUSDT|publicAggreDepths": 47152
+  },
+  "local_wall_minus_send_ms": {
+   "APRUSDT|publicAggreBookTicker": {
+    "p0": -595.2,
+    "p1": -589.0,
+    "p100": 388.6,
+    "p50": -521.7,
+    "p99": -326.3
+   },
+   "APRUSDT|publicAggreDeals": {
+    "p0": -591.3,
+    "p1": -589.1,
+    "p100": -258.2,
+    "p50": -487.6,
+    "p99": -371.5
+   },
+   "APRUSDT|publicAggreDepths": {
+    "p0": -595.4,
+    "p1": -589.9,
+    "p100": 388.4,
+    "p50": -518.4,
+    "p99": -326.0
+   },
+   "ETHUSDT|publicAggreBookTicker": {
+    "p0": -591.1,
+    "p1": -582.9,
+    "p100": 394.3,
+    "p50": -516.1,
+    "p99": -320.6
+   },
+   "ETHUSDT|publicAggreDeals": {
+    "p0": -587.9,
+    "p1": -583.5,
+    "p100": 98.5,
+    "p50": -510.7,
+    "p99": -293.4
+   },
+   "ETHUSDT|publicAggreDepths": {
+    "p0": -593.5,
+    "p1": -585.3,
+    "p100": 391.9,
+    "p50": -518.2,
+    "p99": -321.6
+   },
+   "PAIDUSDT|publicAggreBookTicker": {
+    "p0": -597.5,
+    "p1": -592.4,
+    "p100": 372.1,
+    "p50": -522.6,
+    "p99": -330.6
+   },
+   "PAIDUSDT|publicAggreDeals": {
+    "p0": -594.0,
+    "p1": -591.9,
+    "p100": -198.2,
+    "p50": -523.3,
+    "p99": -328.1
+   },
+   "PAIDUSDT|publicAggreDepths": {
+    "p0": -597.8,
+    "p1": -593.3,
+    "p100": 371.9,
+    "p50": -525.2,
+    "p99": -328.6
+   },
+   "SMARTUSDT|publicAggreBookTicker": {
+    "p0": -596.0,
+    "p1": -586.1,
+    "p100": 380.9,
+    "p50": -518.2,
+    "p99": -326.3
+   },
+   "SMARTUSDT|publicAggreDeals": {
+    "p0": -587.4,
+    "p1": -579.0,
+    "p100": 187.6,
+    "p50": -541.2,
+    "p99": -270.7
+   },
+   "SMARTUSDT|publicAggreDepths": {
+    "p0": -596.6,
+    "p1": -586.4,
+    "p100": 380.6,
+    "p50": -524.3,
+    "p99": -306.8
+   }
+  },
+  "lower_envelope_drift_ms_per_5min_bucket": {
+   "APRUSDT": [
+    0.0,
+    5.4,
+    9.8,
+    14.8,
+    18.6,
+    22.9,
+    27.1,
+    32.6,
+    37.1,
+    42.2,
+    46.7,
+    51.6,
+    56.4,
+    60.3,
+    65.6,
+    70.1,
+    74.8,
+    79.5,
+    83.9,
+    88.6,
+    92.3,
+    98.2,
+    102.5,
+    107.1,
+    111.7
+   ],
+   "ETHUSDT": [
+    0.0,
+    8.5,
+    11.0,
+    13.2,
+    20.9,
+    25.6,
+    29.9,
+    29.6,
+    35.6,
+    43.8,
+    45.5,
+    54.2,
+    59.1,
+    60.0,
+    68.6,
+    72.1,
+    77.1,
+    81.3,
+    84.0,
+    87.6,
+    91.0,
+    96.8,
+    102.0,
+    108.9,
+    114.7
+   ],
+   "PAIDUSDT": [
+    0.0,
+    3.9,
+    9.4,
+    13.8,
+    18.2,
+    21.6,
+    27.1,
+    31.8,
+    36.6,
+    41.2,
+    44.9,
+    50.1,
+    55.3,
+    60.4,
+    64.1,
+    69.4,
+    74.3,
+    79.0,
+    83.6,
+    88.1,
+    92.4,
+    97.4,
+    101.4,
+    106.4,
+    111.3
+   ],
+   "SMARTUSDT": [
+    0.0,
+    7.0,
+    8.9,
+    15.6,
+    23.2,
+    26.4,
+    30.0,
+    33.4,
+    37.3,
+    44.1,
+    47.2,
+    52.6,
+    57.1,
+    65.0,
+    66.8,
+    74.1,
+    75.7,
+    78.8,
+    87.7,
+    89.6,
+    97.4,
+    99.3,
+    102.9,
+    110.5,
+    113.2
+   ]
+  },
+  "max_receive_silence_ms": {
+   "APRUSDT|publicAggreBookTicker": 551.8,
+   "APRUSDT|publicAggreDeals": 57716.3,
+   "APRUSDT|publicAggreDepths": 10110.6,
+   "ETHUSDT|publicAggreBookTicker": 552.4,
+   "ETHUSDT|publicAggreDeals": 8505.7,
+   "ETHUSDT|publicAggreDepths": 552.4,
+   "PAIDUSDT|publicAggreBookTicker": 552.1,
+   "PAIDUSDT|publicAggreDeals": 60597.9,
+   "PAIDUSDT|publicAggreDepths": 804.5,
+   "SMARTUSDT|publicAggreBookTicker": 552.1,
+   "SMARTUSDT|publicAggreDeals": 214291.4,
+   "SMARTUSDT|publicAggreDepths": 5500.2
+  },
+  "publication_minus_trade_time_ms": {
+   "APRUSDT": {
+    "p0": 2,
+    "p100": 104,
+    "p50": 66,
+    "p99": 102
+   },
+   "ETHUSDT": {
+    "p0": 2,
+    "p100": 118,
+    "p50": 96,
+    "p99": 99
+   },
+   "PAIDUSDT": {
+    "p0": 3,
+    "p100": 113,
+    "p50": 28,
+    "p99": 102
+   },
+   "SMARTUSDT": {
+    "p0": 2,
+    "p100": 105,
+    "p50": 54,
+    "p99": 102
+   }
+  },
+  "send_time_regressions": {},
+  "ticker_frames_identical_to_previous": {
+   "APRUSDT": 23102,
+   "ETHUSDT": 764,
+   "PAIDUSDT": 3154,
+   "SMARTUSDT": 24906
+  },
+  "ticker_version_vs_latest_depth_version": {
+   "APRUSDT": {
+    "equal": 72036,
+    "ticker_ahead": 26
+   },
+   "ETHUSDT": {
+    "equal": 69170,
+    "ticker_ahead": 2889
+   },
+   "PAIDUSDT": {
+    "equal": 63980,
+    "ticker_ahead": 8080
+   },
+   "SMARTUSDT": {
+    "equal": 71375,
+    "ticker_ahead": 678
+   }
+  },
+  "trade_id_conflicts": {},
+  "trade_id_duplicates_same_content": {},
+  "trade_id_examples": {
+   "APRUSDT": "738970479657734144X0_738970479657734145X0",
+   "ETHUSDT": "738970314356019200X0_738970314356019201X0",
+   "PAIDUSDT": "738970417091301376X0_738970417091301377X0",
+   "SMARTUSDT": "738970799255285760X1_738970797384577024X1"
+  },
+  "trade_time_after_publication": {},
+  "trades": {
+   "APRUSDT": 854,
+   "ETHUSDT": 18314,
+   "PAIDUSDT": 718,
+   "SMARTUSDT": 3625
+  },
+  "unique_trade_ids": {
+   "APRUSDT": 854,
+   "ETHUSDT": 18314,
+   "PAIDUSDT": 718,
+   "SMARTUSDT": 3625
+  }
+ },
+ "e2a_rest_clock": {
+  "depth_offset_intervals_intersect": false,
+  "requests": [
+   {
+    "offset_interval_ms": [
+     -2772.5,
+     -2617.1
+    ],
+    "rtt_ms": 155.3,
+    "server_before_request": true,
+    "server_ms": 1791966480597,
+    "url": "/api/v3/exchangeInfo"
+   },
+   {
+    "offset_interval_ms": [
+     -322545.4,
+     -322503.4
+    ],
+    "rtt_ms": 42.0,
+    "server_before_request": true,
+    "server_ms": 1791966162215,
+    "url": "/api/v3/defaultSymbols"
+   },
+   {
+    "offset_interval_ms": [
+     545.0,
+     808.1
+    ],
+    "rtt_ms": 263.2,
+    "server_before_request": false,
+    "server_ms": 1791966489594,
+    "url": "/api/v3/depth?symbol=PAIDUSDT&limit=2000"
+   },
+   {
+    "offset_interval_ms": [
+     329.8,
+     598.0
+    ],
+    "rtt_ms": 268.2,
+    "server_before_request": false,
+    "server_ms": 1791966490394,
+    "url": "/api/v3/depth?symbol=APRUSDT&limit=2000"
+   },
+   {
+    "offset_interval_ms": [
+     277.3,
+     763.2
+    ],
+    "rtt_ms": 485.9,
+    "server_before_request": false,
+    "server_ms": 1791966491568,
+    "url": "/api/v3/depth?symbol=ETHUSDT&limit=2000"
+   },
+   {
+    "offset_interval_ms": [
+     185.5,
+     443.1
+    ],
+    "rtt_ms": 257.6,
+    "server_before_request": false,
+    "server_ms": 1791966492613,
+    "url": "/api/v3/depth?symbol=SMARTUSDT&limit=2000"
+   }
+  ]
+ },
+ "e2a_venue_metadata": {
+  "APR/USDT": {
+   "maker": 0.0,
+   "order_types": [
+    "LIMIT",
+    "MARKET",
+    "LIMIT_MAKER"
+   ],
+   "precision": {
+    "amount": 0.01,
+    "price": 1e-05
+   },
+   "taker": 0.0008
+  },
+  "ETH/USDT": {
+   "maker": 0.0,
+   "order_types": [
+    "LIMIT",
+    "MARKET",
+    "LIMIT_MAKER"
+   ],
+   "precision": {
+    "amount": 1e-05,
+    "price": 0.01
+   },
+   "taker": 0.0005
+  },
+  "PAID/USDT": {
+   "maker": 0.0,
+   "order_types": [
+    "LIMIT",
+    "MARKET",
+    "LIMIT_MAKER"
+   ],
+   "precision": {
+    "amount": 0.01,
+    "price": 1e-06
+   },
+   "taker": 0.0008
+  },
+  "SMART/USDT": {
+   "maker": 0.0,
+   "order_types": [
+    "LIMIT",
+    "MARKET",
+    "LIMIT_MAKER"
+   ],
+   "precision": {
+    "amount": 0.01,
+    "price": 1e-06
+   },
+   "taker": 0.0008
+  }
+ },
+ "er05_d3_frontier_lag": {
+  "compensation_ms": {
+   "p0": 2442,
+   "p100": 2512,
+   "p50": 2478
+  },
+  "decision_lower_bound_minus_fill_exchange_ms": {
+   "p0": 1362,
+   "p100": 1962,
+   "p50": 1948,
+   "p90": 1961
+  },
+  "exchange_interval_width_ms": {
+   "p0": 378,
+   "p100": 447,
+   "p50": 412
+  },
+  "fills": 83,
+  "params": {
+   "cadence_ms": 1000,
+   "latency": {
+    "cancel_arrival_ms": 30,
+    "cancel_effective_ms": 60,
+    "place_ack_ms": 20,
+    "place_arrival_ms": 10
+   },
+   "publication_delay_ms": 1000
+  }
+ },
+ "inputs": {
+  "d1_frames_sha256": "24da5a664dcde946df4b80bb25812dd964121849152567f2ecc4b1d357054ecd",
+  "d3_trace_sha256": "0c5faf1e98d18dc5f72a91f9d6fdaebf2717144ecb475b5f53ddedf2ccf3315c",
+  "e2a_frames_sha256": "ef10a391b25fb800fc375661c1f4f5c5ed7846562a94133d956694ea77b51c6b",
+  "e2a_manifest_sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327"
+ },
+ "mexc_rest_rtt": {
+  "rtt_ms": {
+   "p0": 265.6,
+   "p10": 284.1,
+   "p100": 914.7,
+   "p50": 298.4,
+   "p90": 323.3
+  },
+  "valid_samples": 567
+ }
+}
