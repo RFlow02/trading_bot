@@ -1,0 +1,15 @@
+{"audit": "PASS", "fills": 55, "market": "APR", "pnl": "-25.43853545", "scenario": "PRIMARY"}
+{"audit": "PASS", "fills": 42, "market": "PAID", "pnl": "-19.06699046", "scenario": "PRIMARY"}
+{"audit": "PASS", "fills": 169, "market": "SMART", "pnl": "-3.95140398", "scenario": "PRIMARY"}
+{"audit": "PASS", "fills": 1686, "market": "ETH", "pnl": "-16.4071866", "scenario": "PRIMARY"}
+{"audit": "PASS", "fills": 55, "market": "APR", "pnl": "-26.6570108787", "scenario": "FEE_STRESS"}
+{"audit": "PASS", "fills": 42, "market": "PAID", "pnl": "-19.9909300429", "scenario": "FEE_STRESS"}
+{"audit": "PASS", "fills": 169, "market": "SMART", "pnl": "-4.8851765332", "scenario": "FEE_STRESS"}
+{"audit": "PASS", "fills": 800, "market": "ETH", "pnl": "-50.3868131806", "scenario": "FEE_STRESS"}
+{"audit": "PASS", "fills": 71, "market": "APR", "pnl": "-38.3805443", "scenario": "TIMING_FAST"}
+{"audit": "PASS", "fills": 36, "market": "PAID", "pnl": "-13.75875204", "scenario": "TIMING_FAST"}
+{"audit": "PASS", "fills": 207, "market": "SMART", "pnl": "-3.62591143", "scenario": "TIMING_FAST"}
+{"audit": "PASS", "fills": 58, "market": "APR", "pnl": "-65.0363174", "scenario": "TIMING_SLOW"}
+{"audit": "PASS", "fills": 28, "market": "PAID", "pnl": "-7.23676875", "scenario": "TIMING_SLOW"}
+{"audit": "PASS", "fills": 252, "market": "SMART", "pnl": "-7.52843461", "scenario": "TIMING_SLOW"}
+{"analysed": 14, "protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a", "runs": 16}

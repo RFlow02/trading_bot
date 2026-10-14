@@ -1,0 +1,438 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe
+rootdir: C:\Users\flavi\Documents\Python\Progetti\trading_bot
+collecting ... collected 205 items
+
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_active_coverage_is_an_interval_union PASSED [  0%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_active_order_reach_respects_arrival_and_cancel_ties PASSED [  0%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_decomposition_is_exact_with_partial_close_residual_and_fees PASSED [  1%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_distribution_bootstrap_drawdown_and_empty PASSED [  1%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_ledger_zero_and_nonzero_fees_and_negative_refusal PASSED [  2%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_liquidation_requires_visible_depth_and_charges_taker PASSED [  2%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_markout_signs_ties_and_missing_prices PASSED [  3%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_no_ask_reason_precedence PASSED [  3%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_recycling_fifo_partial_and_unfinished PASSED [  4%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_clean_synthetic_run_passes PASSED [  4%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_duplicate_native_trade_id_is_refused PASSED [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected 
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected PASSED [  5%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_callback_default_result_and_economic_owner_state_unchanged PASSED [  6%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_same_ms_trade_causes_are_attributed_without_reconstructing_matching PASSED [  6%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_callback_exception_is_existing_fail_stop_after_owner_mutation PASSED [  7%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_noncallable_observer_is_pure_preflight_failure PASSED [  7%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_initial_three_funded_bids_no_unfunded_asks_and_pending_keep PASSED [  8%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_pooled_buy_sell_buy_partial_fees_cash_cost_and_native_identity PASSED [  8%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_feedback_barrier_not_rounded_to_next_decision_or_public_feed_frontier PASSED [  9%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_long_cadence_keeps_declared_feedback_time_without_added_lag PASSED [  9%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_shared_trade_volume_hits_multiple_levels_in_owner_priority PASSED [ 10%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_unknown_queue_at_price_does_not_invent_fill PASSED [ 10%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_maker_crossing_arrival_rejected_without_fill PASSED [ 11%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_race_before_at_after_effective_time[85-True] PASSED [ 11%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_race_before_at_after_effective_time[90-True] PASSED [ 12%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_race_before_at_after_effective_time[91-False] PASSED [ 12%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_full_fill_wins_cancel_race_and_late_cancel_rejection_preserves_accounting PASSED [ 13%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_sub_ms_feedback_processing_gate_has_no_early_application_or_hidden_lag PASSED [ 13%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_reserves_until_actual_feedback_and_replace_only_after_confirmation PASSED [ 14%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_partial_keep_preserves_queue_and_does_not_duplicate_reservations PASSED [ 14%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_projected_inventory_guard_caps_resident_and_new_buy_exposure PASSED [ 15%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_risk_staleness_veto_keeps_original_depth_semantics PASSED [ 15%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_risk_terminal_latch_does_not_resume_after_kill PASSED [ 16%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_route_failure_preserves_partial_state_and_is_terminal PASSED [ 16%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_duplicate_trade_id_fails_owner_and_cannot_resume PASSED [ 17%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[available] PASSED [ 17%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[cutoff] PASSED [ 18%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[symbol] PASSED [ 18%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[lineage] PASSED [ 19%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[receipt] PASSED [ 19%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_clock_expiration_has_no_fallback_or_route PASSED [ 20%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_venue_lineage_mismatch_does_not_share_trade_namespace PASSED [ 20%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_feedback_before_associated_publication_falsifies_scenario PASSED [ 20%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_trade_before_arrival_and_same_ms_arrival_never_matches PASSED [ 21%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_conservative_bilateral_clock_and_sub_ms_arrival_rounding PASSED [ 21%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_future_venue_changes_do_not_change_earlier_quote_or_reservations PASSED [ 22%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_duplicate_fill_is_idempotent_in_public_oms_and_accounting PASSED [ 22%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_forged_fill_before_arrival_is_rejected_by_integration_boundary PASSED [ 23%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_forged_cancel_effective_before_request_is_rejected PASSED [ 23%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_scenario_replacement_cannot_rebind_old_order_feedback PASSED [ 24%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_low_capital_and_fee_reservations_cannot_overspend_on_multilevel_print PASSED [ 24%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_execution_after_publication_is_rejected_without_time_repair PASSED [ 25%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_venue_history_before_clock_anchor_is_processed_before_first_order PASSED [ 25%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_events] PASSED [ 26%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_pending_events] PASSED [ 26%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_responses] PASSED [ 27%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_decisions] PASSED [ 27%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cross_process_determinism_and_different_hash_seeds PASSED [ 28%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_sealed_native_source_owned_l2_to_quotes_risk_oms_paper_accounting PASSED [ 28%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_native_future_payload_changes_do_not_change_earlier_agent_view_or_decision PASSED [ 29%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_agent_bootstrap_and_delayed_frame_availability_not_promoted_to_pass PASSED [ 29%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_out_of_order_publication_is_not_exchange_sorted_on_agent_path PASSED [ 30%]
+research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_protocol_is_explicit_and_horizon_bounded PASSED [ 30%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[SYNTHX/BTC-deals] PASSED [ 31%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[SYNTHX/BTC-depth] PASSED [ 31%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[SYNTHX/BTC-bookTicker] PASSED [ 32%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[RENAMED/DAI-deals] PASSED [ 32%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[RENAMED/DAI-depth] PASSED [ 33%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[RENAMED/DAI-bookTicker] PASSED [ 33%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_universe_is_explicit_not_a_cohort_default PASSED [ 34%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[venue] PASSED [ 34%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[type] PASSED [ 35%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[precision_mode] PASSED [ 35%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[spot] PASSED [ 36%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[contract] PASSED [ 36%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[alias] PASSED [ 37%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[native_id] PASSED [ 37%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[base_id] PASSED [ 38%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[symbol] PASSED [ 38%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[price_precision] PASSED [ 39%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[amount_precision] PASSED [ 39%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[extra] PASSED [ 40%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[missing] PASSED [ 40%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[duplicate] PASSED [ 40%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[delimiter] PASSED [ 41%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[subscriptions] PASSED [ 41%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_native_id_collision_is_not_resolved_by_guessing PASSED [ 42%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_namespace_copies_metadata_and_is_read_only PASSED [ 42%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_market_and_subscription_capacity_are_explicit_independent_bounds PASSED [ 43%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_multisymbol_local_sequences_and_gap_do_not_corrupt_peer PASSED [ 43%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_independent_source_lineages_are_scoped_to_symbol[replacement-A-1] PASSED [ 44%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_independent_source_lineages_are_scoped_to_symbol[source-A-2] PASSED [ 44%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_trade_id_collisions_between_symbols_do_not_deduplicate_each_other PASSED [ 45%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_unknown_symbols_cannot_allocate_an_owner_or_audit_scope PASSED [ 45%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_source_sequence_failure_and_capacity_failure_are_local PASSED [ 46%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_shared_transport_failure_remains_shared_in_existing_owner PASSED [ 46%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_full_synthetic_bundle_pipeline_dynamic_metadata_no_live PASSED [ 47%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_seed_unknown_ambiguous_and_capacity_are_rejected PASSED [ 47%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_count_acceptance_is_from_manifest_bound_acquisition_not_a_fixed_cohort PASSED [ 48%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_native_id_is_authoritative_metadata_not_an_asset_concatenation PASSED [ 48%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_identifier_and_metadata_byte_budgets_are_configurable PASSED [ 49%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_decoder_item_and_owned_level_capacity_fail_closed PASSED [ 49%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_opaque_field_overrides_cannot_exceed_namespace_memory_budget[override0] PASSED [ 50%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_opaque_field_overrides_cannot_exceed_namespace_memory_budget[override1] PASSED [ 50%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-APR/USDT] PASSED [ 51%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-PAID/USDT] PASSED [ 51%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-SMART/USDT] PASSED [ 52%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-ETH/USDT] PASSED [ 52%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-APR/USDT] PASSED [ 53%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-PAID/USDT] PASSED [ 53%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-SMART/USDT] PASSED [ 54%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-ETH/USDT] PASSED [ 54%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-APR/USDT] PASSED [ 55%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-PAID/USDT] PASSED [ 55%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-SMART/USDT] PASSED [ 56%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-ETH/USDT] PASSED [ 56%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_eth_differential_equals_frozen_decode[deals] PASSED [ 57%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_eth_differential_equals_frozen_decode[depth] PASSED [ 57%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_eth_differential_equals_frozen_decode[bookTicker] PASSED [ 58%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@BTCUSDT\x1a\x07BTCUSDT(\x88\x0e0\xd0\x0f\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1] PASSED [ 58%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13\x19\n\x17\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e] PASSED [ 59%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x01 \xd1\x0f*\x11synthetic-trade-1] PASSED [ 59%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x03 \xec\x0e*\x11synthetic-trade-1] PASSED [ 60%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1] PASSED [ 60%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13(\n&\n\x03NaN\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1] PASSED [ 60%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xca\x13'\n\x0b\n\x062484.0\x12\x010\x12\x0b\n\x062483.0\x12\x012"\x03102*\x031000\xba\x0e] PASSED [ 61%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n4spot@public.aggre.bookTicker.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xda\x13\x1c\n\x042485\x12\x012\x1a\x062484.0"\x012*\x031020\xba\x0e] PASSED [ 61%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13.\n,\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1\x08\x07] PASSED [ 62%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\x80] PASSED [ 62%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_frozen_scope_still_rejects_apr PASSED [ 63%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_descriptor_tamper_rejected PASSED [ 63%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_reader_preserves_repeated_payload_and_trade_identity PASSED [ 64%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[hash] PASSED [ 64%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[sequence] PASSED [ 65%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[lineage] PASSED [ 65%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[regression] PASSED [ 66%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[duplicate_flag] PASSED [ 66%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_exchange_reordered_publications_keep_local_sequence PASSED [ 67%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_peek_metadata_failure_is_terminal_even_after_parser_exhaustion[json] PASSED [ 67%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_peek_metadata_failure_is_terminal_even_after_parser_exhaustion[clock] PASSED [ 68%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_identity_multiplicity_and_same_fingerprint_distinct_ids PASSED [ 68%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_identity_decimal_formatting_does_not_invent_conflict PASSED [ 69%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_bootstrap_active_then_missing_depth_invalid_sticky PASSED [ 69%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_overlap_and_backwards_close_window[102-102] PASSED [ 70%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_overlap_and_backwards_close_window[101-101] PASSED [ 70%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_overlap_and_backwards_close_window[101-103] PASSED [ 71%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_bootstrap_seed_barrier_no_backdated_availability PASSED [ 71%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_bootstrap_resource_cap_unqualified_not_silent_eviction PASSED [ 72%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_missing_future_seed_does_not_leak_archive_absence_to_prefix PASSED [ 72%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_fresh_source_and_owner_can_start_separate_lineage PASSED [ 73%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_qualification_blocks_network_calls PASSED [ 73%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_disconnect_cannot_reuse_active_lineage PASSED [ 74%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_equal_version_top_matches_exactly_and_ahead_is_pending PASSED [ 74%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_manifest_and_source_verification_fail_before_frames PASSED [ 75%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[none] PASSED [ 75%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[source] PASSED [ 76%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[ccxt] PASSED [ 76%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[schema] PASSED [ 77%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[universe] PASSED [ 77%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_original_projection_lower_bound_is_not_order_upper_bound PASSED [ 78%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_original_projection_drift_invalidates_even_nonanticipating_claim PASSED [ 78%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_rolling_window_can_drop_largest_visible_publication PASSED [ 79%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0--100000] PASSED [ 79%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0--101] PASSED [ 80%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0-0] PASSED [ 80%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0-73] PASSED [ 80%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0-100000] PASSED [ 81%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1--100000] PASSED [ 81%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1--101] PASSED [ 82%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1-0] PASSED [ 82%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1-73] PASSED [ 83%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1-100000] PASSED [ 83%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300--100000] PASSED [ 84%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300--101] PASSED [ 84%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300-0] PASSED [ 85%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300-73] PASSED [ 85%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300-100000] PASSED [ 86%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000--100000] PASSED [ 86%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000--101] PASSED [ 87%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000-0] PASSED [ 87%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000-73] PASSED [ 88%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000-100000] PASSED [ 88%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[1] PASSED [ 89%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[16] PASSED [ 89%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[50000] PASSED [ 90%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[999999] PASSED [ 90%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_bound_violation_is_explicit_failure PASSED [ 91%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_missing_timestamp_or_censorship_never_complete[availability] PASSED [ 91%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_missing_timestamp_or_censorship_never_complete[publication] PASSED [ 92%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_missing_timestamp_or_censorship_never_complete[both] PASSED [ 92%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_trade_execution_before_publication_is_not_available_early PASSED [ 93%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_future_clock_parameters_and_expiry_unqualify PASSED [ 93%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_fills_and_feedback_never_before_conservative_arrival PASSED [ 94%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_feedback_horizon_missing_guarantee_blocks PASSED [ 94%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_equal_timestamp_is_causally_admissible_without_fifo_claim PASSED [ 95%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[12345-0] PASSED [ 95%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[0-98765] PASSED [ 96%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[6789--500] PASSED [ 96%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[200-200] PASSED [ 97%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_prefix_independence_future_mutation_not_visible PASSED [ 97%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_prefix_independence_includes_invalid_future_payload PASSED [ 98%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_delayed_reordered_publication_and_exact_availability PASSED [ 98%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_agent_prefix_does_not_resume_after_source_parser_failure PASSED [ 99%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_frame_time_semantics_depth_execution_unknown PASSED [ 99%]
+research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_process_hash_seed_determinism PASSED [100%]
+
+=================================== PASSES ====================================
+________ AuditFalsificationTests.test_each_injected_defect_is_detected ________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED[fill_trade_id_in_native_archive] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[fill_side_opposes_taker] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[trade_at_or_through_order_price] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[fill_after_order_arrival] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[filled_order_passive_at_arrival] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[feedback_barrier_recomputed] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[fills_per_trade_within_trade_volume] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[decision_inventory_equals_available_fills] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[view_receipt_not_future] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[arrival_after_decision_plus_outbound] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[paper_fills_equal_applied_fills] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[final_accounting_equals_applied_ledger] [  5%]
+research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected SUBPASSED[drained] [  5%]
+________ test_full_synthetic_bundle_pipeline_dynamic_metadata_no_live _________
+---------------------------- Captured stdout call -----------------------------
+{"counts":{"opaque_fields":0,"raw_frames":8,"trade_observations":2},"e3b_1":"PASS","e3b_2":"NOT_EVALUABLE_FROM_E2A","problems":{},"top_comparisons":{"NEW":2,"top_equal":2}}
+=========================== short test summary info ===========================
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_active_coverage_is_an_interval_union
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_active_order_reach_respects_arrival_and_cancel_ties
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_decomposition_is_exact_with_partial_close_residual_and_fees
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_distribution_bootstrap_drawdown_and_empty
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_ledger_zero_and_nonzero_fees_and_negative_refusal
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_liquidation_requires_visible_depth_and_charges_taker
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_markout_signs_ties_and_missing_prices
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_no_ask_reason_precedence
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::EconomicsTests::test_recycling_fifo_partial_and_unfinished
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_clean_synthetic_run_passes
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_duplicate_native_trade_id_is_refused
+PASSED research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/test_economics.py::AuditFalsificationTests::test_each_injected_defect_is_detected
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_callback_default_result_and_economic_owner_state_unchanged
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_same_ms_trade_causes_are_attributed_without_reconstructing_matching
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_callback_exception_is_existing_fail_stop_after_owner_mutation
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_callback.py::test_noncallable_observer_is_pure_preflight_failure
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_initial_three_funded_bids_no_unfunded_asks_and_pending_keep
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_pooled_buy_sell_buy_partial_fees_cash_cost_and_native_identity
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_feedback_barrier_not_rounded_to_next_decision_or_public_feed_frontier
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_long_cadence_keeps_declared_feedback_time_without_added_lag
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_shared_trade_volume_hits_multiple_levels_in_owner_priority
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_unknown_queue_at_price_does_not_invent_fill
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_maker_crossing_arrival_rejected_without_fill
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_race_before_at_after_effective_time[85-True]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_race_before_at_after_effective_time[90-True]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_race_before_at_after_effective_time[91-False]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_full_fill_wins_cancel_race_and_late_cancel_rejection_preserves_accounting
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_sub_ms_feedback_processing_gate_has_no_early_application_or_hidden_lag
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cancel_reserves_until_actual_feedback_and_replace_only_after_confirmation
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_partial_keep_preserves_queue_and_does_not_duplicate_reservations
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_projected_inventory_guard_caps_resident_and_new_buy_exposure
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_risk_staleness_veto_keeps_original_depth_semantics
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_risk_terminal_latch_does_not_resume_after_kill
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_route_failure_preserves_partial_state_and_is_terminal
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_duplicate_trade_id_fails_owner_and_cannot_resume
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[available]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[cutoff]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[symbol]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[lineage]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_lookahead_and_lineage_mismatch_fail_closed[receipt]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_clock_expiration_has_no_fallback_or_route
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_venue_lineage_mismatch_does_not_share_trade_namespace
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_feedback_before_associated_publication_falsifies_scenario
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_trade_before_arrival_and_same_ms_arrival_never_matches
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_conservative_bilateral_clock_and_sub_ms_arrival_rounding
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_future_venue_changes_do_not_change_earlier_quote_or_reservations
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_duplicate_fill_is_idempotent_in_public_oms_and_accounting
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_forged_fill_before_arrival_is_rejected_by_integration_boundary
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_forged_cancel_effective_before_request_is_rejected
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_scenario_replacement_cannot_rebind_old_order_feedback
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_low_capital_and_fee_reservations_cannot_overspend_on_multilevel_print
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_execution_after_publication_is_rejected_without_time_repair
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_venue_history_before_clock_anchor_is_processed_before_first_order
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_events]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_pending_events]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_responses]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_bounded_resources_stop_without_silent_eviction[max_decisions]
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_driver.py::test_cross_process_determinism_and_different_hash_seeds
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_sealed_native_source_owned_l2_to_quotes_risk_oms_paper_accounting
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_native_future_payload_changes_do_not_change_earlier_agent_view_or_decision
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_agent_bootstrap_and_delayed_frame_availability_not_promoted_to_pass
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_out_of_order_publication_is_not_exchange_sorted_on_agent_path
+PASSED research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/test_native.py::test_protocol_is_explicit_and_horizon_bounded
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[SYNTHX/BTC-deals]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[SYNTHX/BTC-depth]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[SYNTHX/BTC-bookTicker]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[RENAMED/DAI-deals]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[RENAMED/DAI-depth]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_non_cohort_symbols_and_quote_currencies_resolve_from_metadata[RENAMED/DAI-bookTicker]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_universe_is_explicit_not_a_cohort_default
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[venue]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[type]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[precision_mode]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[spot]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[contract]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[alias]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[native_id]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[base_id]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[symbol]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[price_precision]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[amount_precision]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[extra]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[missing]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[duplicate]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[delimiter]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_incoherent_metadata_and_plans_are_rejected[subscriptions]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_native_id_collision_is_not_resolved_by_guessing
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_namespace_copies_metadata_and_is_read_only
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_market_and_subscription_capacity_are_explicit_independent_bounds
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_multisymbol_local_sequences_and_gap_do_not_corrupt_peer
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_independent_source_lineages_are_scoped_to_symbol[replacement-A-1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_independent_source_lineages_are_scoped_to_symbol[source-A-2]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_trade_id_collisions_between_symbols_do_not_deduplicate_each_other
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_unknown_symbols_cannot_allocate_an_owner_or_audit_scope
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_source_sequence_failure_and_capacity_failure_are_local
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_shared_transport_failure_remains_shared_in_existing_owner
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_full_synthetic_bundle_pipeline_dynamic_metadata_no_live
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_seed_unknown_ambiguous_and_capacity_are_rejected
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_count_acceptance_is_from_manifest_bound_acquisition_not_a_fixed_cohort
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_native_id_is_authoritative_metadata_not_an_asset_concatenation
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_identifier_and_metadata_byte_budgets_are_configurable
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_decoder_item_and_owned_level_capacity_fail_closed
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_opaque_field_overrides_cannot_exceed_namespace_memory_budget[override0]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_market_agnostic.py::test_opaque_field_overrides_cannot_exceed_namespace_memory_budget[override1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-APR/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-PAID/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-SMART/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[deals-ETH/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-APR/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-PAID/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-SMART/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[depth-ETH/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-APR/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-PAID/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-SMART/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_four_symbol_native_scope_and_original_sha[bookTicker-ETH/USDT]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_eth_differential_equals_frozen_decode[deals]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_eth_differential_equals_frozen_decode[depth]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_eth_differential_equals_frozen_decode[bookTicker]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@BTCUSDT\x1a\x07BTCUSDT(\x88\x0e0\xd0\x0f\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13\x19\n\x17\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x01 \xd1\x0f*\x11synthetic-trade-1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x03 \xec\x0e*\x11synthetic-trade-1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e\xd2\x13,\n*\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13(\n&\n\x03NaN\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xca\x13'\n\x0b\n\x062484.0\x12\x010\x12\x0b\n\x062483.0\x12\x012"\x03102*\x031000\xba\x0e]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n4spot@public.aggre.bookTicker.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xda\x13\x1c\n\x042485\x12\x012\x1a\x062484.0"\x012*\x031020\xba\x0e]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\n/spot@public.aggre.deals.v3.api.pb@100ms@ETHUSDT\x1a\x07ETHUSDT(\x88\x0e0\xd0\x0f\xd2\x13.\n,\n\x072483.34\x12\x070.00422\x18\x01 \xec\x0e*\x11synthetic-trade-1\x08\x07]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_scoped_decoder_retains_strict_rejections[\x80]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_frozen_scope_still_rejects_apr
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_descriptor_tamper_rejected
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_reader_preserves_repeated_payload_and_trade_identity
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[hash]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[sequence]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[lineage]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[regression]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_source_faults_fail_closed[duplicate_flag]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_exchange_reordered_publications_keep_local_sequence
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_peek_metadata_failure_is_terminal_even_after_parser_exhaustion[json]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_peek_metadata_failure_is_terminal_even_after_parser_exhaustion[clock]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_identity_multiplicity_and_same_fingerprint_distinct_ids
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_identity_decimal_formatting_does_not_invent_conflict
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_bootstrap_active_then_missing_depth_invalid_sticky
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_overlap_and_backwards_close_window[102-102]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_overlap_and_backwards_close_window[101-101]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_owner_overlap_and_backwards_close_window[101-103]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_bootstrap_seed_barrier_no_backdated_availability
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_bootstrap_resource_cap_unqualified_not_silent_eviction
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_missing_future_seed_does_not_leak_archive_absence_to_prefix
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_fresh_source_and_owner_can_start_separate_lineage
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_qualification_blocks_network_calls
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_disconnect_cannot_reuse_active_lineage
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_equal_version_top_matches_exactly_and_ahead_is_pending
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_manifest_and_source_verification_fail_before_frames
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[none]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[source]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[ccxt]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[schema]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_native.py::test_capture_provenance_pins_are_required[universe]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_original_projection_lower_bound_is_not_order_upper_bound
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_original_projection_drift_invalidates_even_nonanticipating_claim
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_rolling_window_can_drop_largest_visible_publication
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0--100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0--101]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0-0]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0-73]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[0-100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1--100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1--101]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1-0]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1-73]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[1-100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300--100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300--101]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300-0]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300-73]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[300-100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000--100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000--101]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000-0]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000-73]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_both_offset_signs_and_variable_latency_no_early_order[10000-100000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[1]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[16]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[50000]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_progressive_drift_and_silent_period_bounds[999999]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_bound_violation_is_explicit_failure
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_missing_timestamp_or_censorship_never_complete[availability]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_missing_timestamp_or_censorship_never_complete[publication]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_missing_timestamp_or_censorship_never_complete[both]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_trade_execution_before_publication_is_not_available_early
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_future_clock_parameters_and_expiry_unqualify
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_fills_and_feedback_never_before_conservative_arrival
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_feedback_horizon_missing_guarantee_blocks
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_equal_timestamp_is_causally_admissible_without_fifo_claim
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[12345-0]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[0-98765]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[6789--500]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_coherent_time_translation[200-200]
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_prefix_independence_future_mutation_not_visible
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_prefix_independence_includes_invalid_future_payload
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_delayed_reordered_publication_and_exact_availability
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_agent_prefix_does_not_resume_after_source_parser_failure
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_frame_time_semantics_depth_execution_unknown
+PASSED research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/test_temporal.py::test_process_hash_seed_determinism
+================== 205 passed, 13 subtests passed in 14.55s ===================

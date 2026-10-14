@@ -1,0 +1,62 @@
+{
+ "analysis_outputs": "derived analyses are deterministic functions of these files (tested); not recomputed for seed 12345",
+ "markets": {
+  "APR": {
+   "files": {
+    "ORDERS.json": {
+     "equal": true,
+     "sha256": "d5c910eb88cefb12d622d3aa957759f0544452103e281d491d92bb697f0104d2"
+    },
+    "SUMMARY.json": {
+     "equal": true,
+     "sha256": "ae43c5a95ce9ca6fbf35c9de35ad21d231f75f14aa6dfd1f3f8870de1cf34c68"
+    },
+    "TRACE.jsonl.gz": {
+     "equal": true,
+     "sha256": "fc9049229c13c1ffe45249612e187ba866e1cc55f8b5f448ba9fe8d6629d6ce4"
+    }
+   },
+   "status": "PASS"
+  },
+  "ETH": {
+   "reason": "repetition interrupted on user request at session cutoff ~4287 s of 7201 s; partial trace preserved, no comparison made",
+   "status": "PENDING_NOT_EVALUABLE"
+  },
+  "PAID": {
+   "files": {
+    "ORDERS.json": {
+     "equal": true,
+     "sha256": "deb655534e849996057048ace84bb280facd227df6d7a554c238943878478d96"
+    },
+    "SUMMARY.json": {
+     "equal": true,
+     "sha256": "807d41a408dcf5517c9c70c7f53eb3afd0ed8af7a46119ed1fc6cfda27c49075"
+    },
+    "TRACE.jsonl.gz": {
+     "equal": true,
+     "sha256": "237ab884c0ae2cacb87e37e7216a0bd416c88d93335585cd1ee15fd2532fc2a0"
+    }
+   },
+   "status": "PASS"
+  },
+  "SMART": {
+   "files": {
+    "ORDERS.json": {
+     "equal": true,
+     "sha256": "e83ddd123aca79ba6b4a75001666372ca24cf6d01076d50ddc7d5ba5ac6d9f9e"
+    },
+    "SUMMARY.json": {
+     "equal": true,
+     "sha256": "061c71b52bb45fdb6e2804832dabf5c28369353f9ba7e73cf37dd0cb6f0c9d8d"
+    },
+    "TRACE.jsonl.gz": {
+     "equal": true,
+     "sha256": "e7014bc5b1226bb64e6d15e3d8a69691e40ce3a64561236e28990287e94c497e"
+    }
+   },
+   "status": "PASS"
+  }
+ },
+ "overall": "PARTIAL: PENDING/NOT_EVALUABLE for ETH",
+ "rule": "PROTOCOL.json determinism: PRIMARY x 4 markets re-run with PYTHONHASHSEED=12345 in separate processes; byte equality of TRACE.jsonl.gz, SUMMARY.json, ORDERS.json"
+}

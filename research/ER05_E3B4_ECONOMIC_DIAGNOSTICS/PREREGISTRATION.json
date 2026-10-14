@@ -1,0 +1,7 @@
+{
+ "protocol_file": "PROTOCOL.json",
+ "protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+ "frozen_before": "any ER05-E3B4 economic run; the only prior execution is the byte-exact reproduction of the already published ER05-E3B-3 ETH 300 s window (no new outcome)",
+ "phase1_review": "independent audit PASS on the reproduction run (results/PHASE1_REVIEW.json)",
+ "baseline_commit": "b98bbe8d763f0edb97365e650a450d69ce06528b"
+}

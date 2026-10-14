@@ -1,0 +1,2 @@
+exit=127 elapsed=1155
+INTERRUPTED_BY_USER_REQUEST 2026-10-14T22:44 at session cutoff ~4287 s of 7201 s: determinism repetition of PRIMARY ETH not completed (PENDING/NOT_EVALUABLE). Partial TRACE.jsonl.gz kept as-is (gzip without trailer).

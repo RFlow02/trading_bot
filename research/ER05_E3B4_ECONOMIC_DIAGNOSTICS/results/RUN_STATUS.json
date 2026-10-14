@@ -1,0 +1,82 @@
+{
+ "FEE_STRESS:APR": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "FEE_STRESS:ETH": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "FEE_STRESS:PAID": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "FEE_STRESS:SMART": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "PRIMARY:APR": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "PRIMARY:ETH": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "PRIMARY:PAID": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "PRIMARY:SMART": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "TIMING_FAST:APR": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "TIMING_FAST:ETH": {
+  "audit": null,
+  "error": null,
+  "run": "MISSING"
+ },
+ "TIMING_FAST:PAID": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "TIMING_FAST:SMART": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "TIMING_SLOW:APR": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "TIMING_SLOW:ETH": {
+  "audit": null,
+  "error": null,
+  "run": "MISSING"
+ },
+ "TIMING_SLOW:PAID": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ },
+ "TIMING_SLOW:SMART": {
+  "audit": "PASS",
+  "error": null,
+  "run": "PASS"
+ }
+}

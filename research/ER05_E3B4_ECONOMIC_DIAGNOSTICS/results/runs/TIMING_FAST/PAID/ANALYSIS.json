@@ -1,0 +1,407 @@
+{
+ "adverse_selection": {
+  "1": {
+   "available": 36,
+   "block_bootstrap_execution_bps": {
+    "blocks": 10,
+    "p025": -155.5511616665202,
+    "p975": 24.209453131306198,
+    "resamples": 2000
+   },
+   "cluster_execution_bps": {
+    "mean": -48.40702179644299,
+    "median": 5.354465624330691,
+    "n": 34,
+    "p05": -284.6219201359388,
+    "p25": -75.63368765331153,
+    "p75": 21.74363222199213,
+    "p95": 94.8509485094851,
+    "unfavourable_share": 0.4411764705882353
+   },
+   "execution_bps": {
+    "mean": -79.05229625044143,
+    "median": -73.78472222222223,
+    "n": 36,
+    "p05": -284.6219201359388,
+    "p25": -180.334907685702,
+    "p75": 5.295488244016099,
+    "p95": 49.55714888232813,
+    "unfavourable_share": 0.7044535317761689
+   },
+   "execution_quote_total": "-5.35715718",
+   "movement_bps": {
+    "mean": -150.13155915637108,
+    "median": -50.382910116888354,
+    "n": 36,
+    "p05": -395.01932159725203,
+    "p25": -390.82412914188615,
+    "p75": -39.186613005719124,
+    "p95": -3.224419604471195,
+    "unfavourable_share": 0.9936038241624073
+   },
+   "native_trade_clusters": 34,
+   "net_bps": {
+    "mean": -79.05229625044143,
+    "median": -73.78472222222223,
+    "n": 36,
+    "p05": -284.6219201359388,
+    "p25": -180.334907685702,
+    "p75": 5.295488244016099,
+    "p95": 49.55714888232813,
+    "unfavourable_share": 0.7044535317761689
+   },
+   "unavailable": 0
+  },
+  "30": {
+   "available": 35,
+   "block_bootstrap_execution_bps": {
+    "blocks": 9,
+    "p025": -201.184891650975,
+    "p975": -19.772407613598357,
+    "resamples": 2000
+   },
+   "cluster_execution_bps": {
+    "mean": -83.6769740300202,
+    "median": -54.82918599746942,
+    "n": 33,
+    "p05": -329.2268479184367,
+    "p25": -119.35763888888889,
+    "p75": 25.751957148743305,
+    "p95": 74.00458619970816,
+    "unfavourable_share": 0.6666666666666666
+   },
+   "execution_bps": {
+    "mean": -130.27170017137698,
+    "median": -119.35763888888889,
+    "n": 35,
+    "p05": -329.2268479184367,
+    "p25": -225.41863460712753,
+    "p75": -23.559648747055043,
+    "p95": 25.751957148743305,
+    "unfavourable_share": 0.9115927256232126
+   },
+   "execution_quote_total": "-8.728317415",
+   "movement_bps": {
+    "mean": -201.36358328855314,
+    "median": -143.3994095318431,
+    "n": 35,
+    "p05": -440.10304851867755,
+    "p25": -435.42905692438404,
+    "p75": -68.52075775896816,
+    "p95": -29.270332427346855,
+    "unfavourable_share": 0.9898085024429636
+   },
+   "native_trade_clusters": 33,
+   "net_bps": {
+    "mean": -130.27170017137698,
+    "median": -119.35763888888889,
+    "n": 35,
+    "p05": -329.2268479184367,
+    "p25": -225.41863460712753,
+    "p75": -23.559648747055043,
+    "p95": 25.751957148743305,
+    "unfavourable_share": 0.9115927256232126
+   },
+   "unavailable": 1
+  },
+  "5": {
+   "available": 36,
+   "block_bootstrap_execution_bps": {
+    "blocks": 10,
+    "p025": -194.87191356675388,
+    "p975": 21.787613284049147,
+    "resamples": 2000
+   },
+   "cluster_execution_bps": {
+    "mean": -59.22129921434885,
+    "median": 1.0708931248661384,
+    "n": 34,
+    "p05": -332.4129141886151,
+    "p25": -122.61284722222223,
+    "p75": 24.164032268423803,
+    "p95": 70.95205437787239,
+    "unfavourable_share": 0.47058823529411764
+   },
+   "execution_bps": {
+    "mean": -103.32641471763016,
+    "median": -59.28045789043336,
+    "n": 36,
+    "p05": -332.4129141886151,
+    "p25": -228.63890081580078,
+    "p75": -15.047291487532243,
+    "p95": 53.774778574441164,
+    "unfavourable_share": 0.7624214498331277
+   },
+   "execution_quote_total": "-7.002147575",
+   "movement_bps": {
+    "mean": -174.4056776235598,
+    "median": -73.559048770657,
+    "n": 36,
+    "p05": -443.3233147273508,
+    "p25": -438.61512319456244,
+    "p75": -34.95022241050625,
+    "p95": -30.094582975064487,
+    "unfavourable_share": 0.9899237587808369
+   },
+   "native_trade_clusters": 34,
+   "net_bps": {
+    "mean": -103.32641471763016,
+    "median": -59.28045789043336,
+    "n": 36,
+    "p05": -332.4129141886151,
+    "p25": -228.63890081580078,
+    "p75": -15.047291487532243,
+    "p95": 53.774778574441164,
+    "unfavourable_share": 0.7624214498331277
+   },
+   "unavailable": 0
+  },
+  "spread_capture_bps": {
+   "mean": 71.07926290592964,
+   "median": 45.34461910519951,
+   "n": 36,
+   "p05": -30.381944444444443,
+   "p25": 15.047291487532243,
+   "p75": 106.20220900594732,
+   "p95": 214.68441391155002,
+   "unfavourable_share": 0.22878361718426957
+  }
+ },
+ "audit": {
+  "agent_ticker_comparisons": 7136,
+  "agent_ticker_matches": 7136,
+  "decisions": 7197,
+  "distinct_fill_trades": 34,
+  "examples": [],
+  "failures": {},
+  "fees": "0",
+  "fills": 36,
+  "native_trades": 718,
+  "scenario": "TIMING_FAST",
+  "status": "PASS",
+  "symbol": "PAID/USDT"
+ },
+ "counts": {
+  "decisions": 7197,
+  "events": 796502,
+  "responses": 26436
+ },
+ "economics": {
+  "fees_paid": "0.0",
+  "final_equity_at_mid": "986.24124796",
+  "final_mark_agent_mid": "0.004571",
+  "final_mark_venue_mid": "0.0045565",
+  "gross_before_fees": "-13.75875204",
+  "initial_equity": "1000.0",
+  "liquidation_pnl": "-18.2084784107",
+  "liquidation_status": "conditional: immediate sale into reconstructed visible bids at drain end, taker 1/500",
+  "liquidation_value": "981.7915215893",
+  "market_drift_bps": "-951.2",
+  "max_drawdown": "15.89916336",
+  "notional_by_side": {
+   "ASK": "180.29482539",
+   "BID": "497.37773241"
+  },
+  "realized_pnl": "-7.1140446613",
+  "residual_base": "3317919/50",
+  "residual_exposure_at_mid": "303.32415498",
+  "residual_quote": "682.91709298",
+  "return_pct": "-1.375875204",
+  "session_mid_first_last": [
+   "0.0050515",
+   "0.004571"
+  ],
+  "total_pnl": "-13.75875204",
+  "turnover_over_capital": "0.6776725578",
+  "turnover_quote": "677.6725578",
+  "unrealized_pnl": "-6.6447073787"
+ },
+ "execution": {
+  "active_order_time_share": {
+   "ASK": "0.5432",
+   "BID": "0.7541"
+  },
+  "commands": {
+   "CANCEL_ASK": 5634,
+   "CANCEL_BID": 7562,
+   "PLACE_ASK": 5638,
+   "PLACE_BID": 7566
+  },
+  "distinct_native_trades": 34,
+  "fill_300s_blocks": 8,
+  "fill_latency_from_arrival_ms": {
+   "mean": 6196.111111111111,
+   "median": 1289.0,
+   "n": 36,
+   "p05": 11.0,
+   "p25": 991.0,
+   "p75": 5955.0,
+   "p95": 67370.0,
+   "unfavourable_share": 0.0
+  },
+  "fill_latency_from_decision_ms": {
+   "mean": 6346.111111111111,
+   "median": 1439.0,
+   "n": 36,
+   "p05": 161.0,
+   "p25": 1141.0,
+   "p75": 6105.0,
+   "p95": 67520.0,
+   "unfavourable_share": 0.0
+  },
+  "fill_time_span_s": [
+   1522,
+   7192
+  ],
+  "fills": 36,
+  "fills_by_level": {
+   "1": 27,
+   "2": 6,
+   "3": 3
+  },
+  "fills_by_matching": {
+   "THROUGH": 36
+  },
+  "fills_by_side": {
+   "ASK": 16,
+   "BID": 20
+  },
+  "maker_arrivals": {
+   "CROSSED": 1,
+   "PASSIVE": 13203
+  },
+  "maker_assessment_of_filled_orders": {
+   "PASSIVE": 36
+  },
+  "mean_resting_notional": {
+   "ASK": "83.8591993719",
+   "BID": "199.8746410296"
+  },
+  "not_reached_distance_bps": {
+   "mean": -59.82855744174911,
+   "median": -48.17342432757928,
+   "n": 378,
+   "p05": -153.65448504983388,
+   "p25": -77.51937984496124,
+   "p75": -26.993355481727576,
+   "p95": -10.410160316468874,
+   "unfavourable_share": 1.0
+  },
+  "orders_partially_filled": 11,
+  "orders_placed": 13204,
+  "orders_with_fills": 18,
+  "partial_fill_frequency": "0.6111111111",
+  "planned_actions": {
+   "KEEP:desired_matches_actual": 12190,
+   "PLACE:insufficient_available_balance": 4,
+   "PLACE:place_required": 13204,
+   "PLACE:recent_reject_cooldown": 13,
+   "REPLACE:replace_cancel_required": 13196
+  },
+  "quote_distance_behind_touch_bps": {
+   "ASK": {
+    "mean": 33.83908635803388,
+    "median": 30.98213363626975,
+    "n": 5673,
+    "p05": 10.660980810234541,
+    "p25": 23.931252039595343,
+    "p75": 41.283930230157914,
+    "p95": 62.53908692933083,
+    "unfavourable_share": 0.0
+   },
+   "BID": {
+    "mean": 36.33222741587803,
+    "median": 33.68337626312661,
+    "n": 7196,
+    "p05": 12.509121234233294,
+    "p25": 25.575447570332482,
+    "p75": 46.51162790697674,
+    "p95": 63.34752053845393,
+    "unfavourable_share": 0.0
+   }
+  },
+  "session_native_trades": 718,
+  "session_trade_reach": {
+   "ASK:NOT_REACHED": 139,
+   "ASK:NO_ACTIVE_ORDER": 170,
+   "ASK:THROUGH": 14,
+   "BID:AT_PRICE": 1,
+   "BID:NOT_REACHED": 239,
+   "BID:NO_ACTIVE_ORDER": 122,
+   "BID:THROUGH": 33
+  },
+  "unknown_queue_opportunities": 2
+ },
+ "inventory": {
+  "agent_censored_cutoffs": 0,
+  "decisions": 7197,
+  "decisions_holding_base": 5674,
+  "decisions_without_ask_quotes": {
+   "NO_BASE_INVENTORY": 1523,
+   "RISK_HARD_STOP_LATCHED": 1
+  },
+  "fifo_holding_ms": {
+   "mean": 3806552.3913043477,
+   "median": 3955298.0,
+   "n": 23,
+   "p05": 2070234.0,
+   "p25": 3419071.0,
+   "p75": 4528740.0,
+   "p95": 4949478.0,
+   "unfavourable_share": 0.0
+  },
+  "fifo_round_trip_pnl": "-7.96823802",
+  "fifo_round_trip_quantity": "38235.19",
+  "fifo_round_trips": 23,
+  "max_base": "68034.27",
+  "max_exposure_at_mid": "312.957642",
+  "max_inventory_ratio": "0.3166911488",
+  "max_reserved_quote": "299.99999568",
+  "mean_inventory_ratio": "0.1241874062",
+  "mean_reserved_quote": "194.6475791799",
+  "mean_reserved_share_of_quote": "0.2265820352",
+  "min_available_quote": "375.25327738",
+  "projected_inventory": {
+   "NO_INTERVENTION": 7197
+  },
+  "recycle_cycles": 2,
+  "risk_actions": {
+   "ALLOW": 7196,
+   "HARD_STOP": 1
+  },
+  "risk_reasons": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1
+  },
+  "unfinished_lots": 13,
+  "unfinished_quantity": "66358.38"
+ },
+ "reconciliation": {
+  "decomposition": {
+   "equity_change": "-13.75875204",
+   "fees": "0.0",
+   "gross_before_fees": "-13.75875204",
+   "inventory_movement": "-18.57559863",
+   "residual": "0.0",
+   "spread_capture": "4.81684659"
+  },
+  "decomposition_exact": true,
+  "equity_change_minus_realized_unrealized": "-0.0",
+  "explanation": "Accounting average cost and realized P&L use the documented Decimal division boundary; cash/base/fees are exact",
+  "fills_without_reference_mid": 0,
+  "ledger_equals_accounting": true
+ },
+ "run": {
+  "fees": "F0000",
+  "timing": "T500"
+ },
+ "run_hashes": {
+  "orders_sha256": "cd2114825a406d105c0af889dbeb56c76a2c3459b1eb0370bdd92632ac1cd4ed",
+  "summary_sha256": "a6fd1f3efc05c2be3a82d62c7db55f4f8f8582d9ffbe545f403f4961d8e8da07",
+  "trace_sha256": "ab9a715d9c8b8597daf8019e63aefa076d497780d0ea66e763d18a7915962953"
+ },
+ "scenario": "TIMING_FAST",
+ "status": "PASS",
+ "symbol": "PAID/USDT"
+}

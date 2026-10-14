@@ -1,0 +1,33 @@
+{
+ "baseline_targeted_tests": "193 passed (E3B-2 + E3B-3 packages, seed 0)",
+ "independent_audit": {
+  "agent_ticker_comparisons": 280,
+  "agent_ticker_matches": 280,
+  "decisions": 295,
+  "distinct_fill_trades": 47,
+  "examples": [],
+  "failures": {},
+  "fees": "55242277629/10000000000",
+  "fills": 81,
+  "native_trades": 18314,
+  "scenario": "REPRO",
+  "status": "PASS",
+  "symbol": "ETH/USDT"
+ },
+ "reproduction": {
+  "accounting_equal": true,
+  "counts": {
+   "decisions": 295,
+   "events": 122600,
+   "responses": 682
+  },
+  "counts_equal": true,
+  "fills": [
+   81,
+   81
+  ],
+  "protocol": "results/PROTOCOL_REPRO.json",
+  "reference": "ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/native/window_300000/market_3"
+ },
+ "verdict": "PASS: no causal, attribution or accounting defect; proceed under declared assumptions"
+}
