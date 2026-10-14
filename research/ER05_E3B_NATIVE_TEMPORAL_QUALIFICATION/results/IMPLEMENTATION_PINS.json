@@ -1,0 +1,14 @@
+{
+ "code_sha256": {
+  "__init__.py": "036bc24becf5656e256836abd7a66ac6fda2165ad06e10a61e496e6c93f44f72",
+  "books.py": "ac07a4f5fcb360648fa55c7ebec65b61914cc00fab5697a015033fbc33cc0fdd",
+  "native_decoder.py": "bc9d15851020cbf0c1e20a32d81bbf31330638efaf0ba4c360d467bae33e756f",
+  "qualify.py": "020880a0b2fbb5f9f01d606fb1613f8c1b348262f1612b78af75519304d13714",
+  "source.py": "6f303fbb3e693365986011c328908860c97a0e60991868c0254c382cdbf5dfea",
+  "temporal.py": "1a981428feaa1867e512f0e4b5eb6192530fa27d1d122605aac0ee1b83de6f81",
+  "test_native.py": "e5edd00fd19df5d91444df96d59b131d3758011616de23c02c897b8f3bd7bf3b",
+  "test_temporal.py": "742c538c26f290ba07bc187ebdcfe6e2b96499d0bceaa48e5a535c92f62b2b15"
+ },
+ "descriptor_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+ "initial_head": "51b7a5fb4d8919aee48c8a4c3ba48a3e55d79c91"
+}

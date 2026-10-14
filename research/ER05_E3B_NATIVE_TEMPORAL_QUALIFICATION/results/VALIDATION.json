@@ -1,0 +1,178 @@
+{
+ "canonical_cross_process": {
+  "bytes": 23698,
+  "files_equal": true,
+  "seeds": [
+   "0",
+   "12345"
+  ],
+  "sha256": "accf8fa35b7180e730ee05ed12a72a4f50ab0b9581446e1bede6dc05845dc086",
+  "status": "PASS"
+ },
+ "e3b_2_contract": "PASS_CONDITIONAL",
+ "e3b_2_e2a_physical_scheduling": "NOT_EVALUABLE",
+ "economic_driver": false,
+ "requests": 0,
+ "runs": {
+  "dataset_final_verified_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION.qualify",
+    "--input",
+    "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER05_E3B_PHASE12_20261014\\dataset_final_verified_seed0"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 244.855,
+   "exit_code": 0,
+   "hash_seed": "0",
+   "log_file": "dataset_release_seed0.log",
+   "requests": 0
+  },
+  "dataset_final_verified_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION.qualify",
+    "--input",
+    "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\ER05_E3B_PHASE12_20261014\\dataset_final_verified_seed12345"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 247.247,
+   "exit_code": 0,
+   "hash_seed": "12345",
+   "log_file": "dataset_release_seed12345.log",
+   "requests": 0
+  },
+  "full_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "run_tests.py"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 482.483,
+   "exit_code": 1,
+   "hash_seed": "0",
+   "log_file": "full_seed0.log",
+   "requests": 0
+  },
+  "regressions_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "market_data/market_tests/test_mexc_d1_decoder.py",
+    "market_data/market_tests/test_book_adoption.py",
+    "integration/integration_tests/test_causal_clock.py",
+    "integration/integration_tests/test_clock_discipline.py",
+    "research/ER05_E2A_TEMPORAL_ACQUISITION/test_capture.py",
+    "research/ER05_E3A_MICROSTRUCTURE_QUALIFICATION/test_qualification.py"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 20.043,
+   "exit_code": 0,
+   "hash_seed": "0",
+   "log_file": "regressions_seed0.log",
+   "requests": 0
+  },
+  "regressions_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "market_data/market_tests/test_mexc_d1_decoder.py",
+    "market_data/market_tests/test_book_adoption.py",
+    "integration/integration_tests/test_causal_clock.py",
+    "integration/integration_tests/test_clock_discipline.py",
+    "research/ER05_E2A_TEMPORAL_ACQUISITION/test_capture.py",
+    "research/ER05_E3A_MICROSTRUCTURE_QUALIFICATION/test_qualification.py"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 20.541,
+   "exit_code": 0,
+   "hash_seed": "12345",
+   "log_file": "regressions_seed12345.log",
+   "requests": 0
+  },
+  "targeted_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 5.943,
+   "exit_code": 0,
+   "hash_seed": "0",
+   "log_file": "targeted_seed0.log",
+   "requests": 0
+  },
+  "targeted_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 5.652,
+   "exit_code": 0,
+   "hash_seed": "12345",
+   "log_file": "targeted_seed12345.log",
+   "requests": 0
+  }
+ },
+ "test_counts": {
+  "full": 3467,
+  "historical_error": 6,
+  "historical_fail": 2,
+  "new": 101,
+  "regression_subtests": 99,
+  "regressions": 152
+ }
+}

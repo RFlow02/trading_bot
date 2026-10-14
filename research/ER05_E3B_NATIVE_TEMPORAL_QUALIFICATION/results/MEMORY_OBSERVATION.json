@@ -1,0 +1,15 @@
+{
+ "observed_processes": [
+  {
+   "Id": 38592,
+   "PeakWorkingSet64": 172748800,
+   "WorkingSet64": 159752192
+  },
+  {
+   "Id": 20020,
+   "PeakWorkingSet64": 172883968,
+   "WorkingSet64": 159793152
+  }
+ ],
+ "scope": "Intermediate OS peak working sets of preceding complete offline passes; descriptive, not a deterministic resource bound"
+}

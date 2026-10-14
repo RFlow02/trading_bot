@@ -1,0 +1,95 @@
+{
+ "acceptance": {
+  "comparable_top_mismatches": 0,
+  "native_depth_gaps": 0,
+  "native_trade_observations": 23511,
+  "owned_rejections": 0,
+  "raw_frames": 533055
+ },
+ "declaration": "Counts fixed by user mandate; zero-error criteria from architecture review. Resource limits are technical bounds, no economic tuning. Temporal scenarios remain explicit hypotheses, never fitted to E2A.",
+ "frozen_decoder_sha256": "4e960e93661e5b4a915a505f9000707d2ce4fb477225c03d714c43629dec7a4a",
+ "initial_head": "51b7a5fb4d8919aee48c8a4c3ba48a3e55d79c91",
+ "input_provenance": {
+  "acquisition_head": "545678713eb6e0c3c55358cd74886eaa513bb707",
+  "ccxt_version": "4.5.78",
+  "descriptor_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+  "files": {
+   "SUMMARY.json": {
+    "bytes": 7297,
+    "sha256": "43bc4d9279f270c18b2bedcd56d7719e824d1eceac87f0b41b869300ef54a8ed"
+   },
+   "config.json": {
+    "bytes": 347,
+    "sha256": "dd3caf60271cc58565f5bb28f46e9531add9b7281a33022a2d420f6d19fe54c7"
+   },
+   "frames.ndjson": {
+    "bytes": 402762756,
+    "sha256": "ef10a391b25fb800fc375661c1f4f5c5ed7846562a94133d956694ea77b51c6b"
+   },
+   "health.ndjson": {
+    "bytes": 12242674,
+    "sha256": "3886e104b1d638db87734b3248e42ed27db7272e51ffdcfaa494bf24d161392d"
+   },
+   "intent.json": {
+    "bytes": 2319,
+    "sha256": "023cc18526262a94326568fc4fdef82322f54d47a009edcd27213a1d25c9f5d0"
+   },
+   "market.raw.jsonl": {
+    "bytes": 1010169136,
+    "sha256": "056b48b0d07af284a362297a13924c6e9f208d015016ec90f989d05b358e350c"
+   },
+   "market.summary.json": {
+    "bytes": 3360,
+    "sha256": "8a077dd6bc626ebc383770929286187955bdb3c493e9006481260a5bf8425fdc"
+   },
+   "market_metadata.json": {
+    "bytes": 6309,
+    "sha256": "c718f1a8e6d1e7a07f97445a2abe693bb0d7c9ba7614f0e13df942bd36257f62"
+   },
+   "public_rest.ndjson": {
+    "bytes": 3586849,
+    "sha256": "0310229ce5f53354f8fd02a12ebaf81a6d79b9e0edbb6c2275f09a774477631d"
+   },
+   "reference_descriptor.pb": {
+    "bytes": 8080,
+    "sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c"
+   },
+   "reference_schema_manifest.json": {
+    "bytes": 5603,
+    "sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991"
+   }
+  },
+  "installed_source_pins": {
+   "client": "338bba38c5f506be26dc68b056408147f7aa40e72c0cd800038e7edb020c9e5c",
+   "exchange": "a65c5c2fd4091a28317da3c7608af6731f6d60c8901a90f68405f6582875e49a",
+   "mexc": "f49a33f43b7e1eeb18f9ae21af30460aa8870cb0a9715759e6fbd1349edb27a4"
+  },
+  "manifest_sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327",
+  "schema_commit": "0c9c4f35dd0fadc3a46a350e909a93379d81e811",
+  "source_sha256": {
+   "common/mexc_book_protocol.py": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+   "market_data/market_files/book_integrity.py": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+   "market_data/market_files/mexc_client.py": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+   "market_data/market_files/mexc_feed_evidence.py": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762",
+   "market_data/market_files/mexc_frame_tap.py": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af",
+   "market_data/market_files/mexc_schema/descriptor.pb": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+   "market_data/market_files/mexc_schema/manifest.json": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991",
+   "market_data/market_files/mexc_stream_supervisor.py": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+   "market_data/market_files/validated_mexc.py": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+   "replay/replay_files/raw_market_models.py": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814",
+   "replay/replay_files/raw_market_recorder.py": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e",
+   "replay/replay_files/validated_market_models.py": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+   "replay/replay_files/validated_market_recorder.py": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+   "research/ER05_E2A_TEMPORAL_ACQUISITION/capture.py": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715",
+   "research/run_mexc_validated_capture.py": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710"
+  },
+  "symbols": [
+   "APR/USDT",
+   "PAID/USDT",
+   "SMART/USDT",
+   "ETH/USDT"
+  ]
+ },
+ "preserved_live_clock_sha256": "48482306b7874b3373952bf59ccc9a88f7580c75fecf8123f0a601a0946ed2ed",
+ "reference_input": "stark_evidence/er05_e2a/run_20261014_102759"
+}

@@ -1,0 +1,17 @@
+{
+ "changed_or_missing_files": [],
+ "declaration": "All preexisting contents preserved, including unrelated user changes and every E2A file. New package is the only repository addition.",
+ "excluded": [
+  ".git",
+  ".venv",
+  "__pycache__"
+ ],
+ "preexisting_files_checked": 26699,
+ "scope": [
+  "trading_bot",
+  "stark_evidence",
+  "stark_runtime",
+  "stark_consent_registry"
+ ],
+ "status": "PASS"
+}
