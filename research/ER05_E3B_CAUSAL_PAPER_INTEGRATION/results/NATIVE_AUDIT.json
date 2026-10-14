@@ -1,0 +1,179 @@
+{
+ "window_15000\\market_0\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 24666,
+  "duration_ms": 15000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "APR/USDT",
+  "trace_sha256": "4f828dbe013a2bc73433a067113e0c33cff515cf1ef7e7fea558f0a0d12fca59",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_15000\\market_1\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 26158,
+  "duration_ms": 15000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "PAID/USDT",
+  "trace_sha256": "20daa85b52bc3640f9827533e51b7c1b285d46ec51dae6616cedeec7ddc5ef21",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_15000\\market_2\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 22192,
+  "duration_ms": 15000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "SMART/USDT",
+  "trace_sha256": "02951bf0abb0891e356d2426816627962a722c18473ff7bb52abdfdb1a00f2b1",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_15000\\market_3\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 19741,
+  "duration_ms": 15000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1,
+   "REJECT_BURST": 1
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "ETH/USDT",
+  "trace_sha256": "08df2484686dcb1aa2addb8cc2f6e896d1b123aafda0bf01e817562374a80c5a",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_300000\\market_0\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 403336,
+  "duration_ms": 300000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1,
+   "STALE_DEPTH": 6
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "APR/USDT",
+  "trace_sha256": "b2b445330c7a213c4fc1a6305c5288c7564a3354aa9d6e0f73838502bff8ca6b",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_300000\\market_1\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 581197,
+  "duration_ms": 300000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "PAID/USDT",
+  "trace_sha256": "b0a199059c2de2e95a7fa11eff8ee4aa266749eba5a9fa5b87fb8705011abb13",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_300000\\market_2\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 568992,
+  "duration_ms": 300000,
+  "fill_sides": {},
+  "filled_order_maker_statuses": {},
+  "fills": 0,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1,
+   "STALE_DEPTH": 17
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "SMART/USDT",
+  "trace_sha256": "043ff3642fe997f88aa7df34d59777f6617242f18350fda594b364e71ce60959",
+  "unique_native_trade_causes": 0,
+  "zero_added_feedback_lag": true
+ },
+ "window_300000\\market_3\\TRACE.json.gz": {
+  "account_oracle": "PASS",
+  "compressed_bytes": 716182,
+  "duration_ms": 300000,
+  "fill_sides": {
+   "ASK": 40,
+   "BID": 41
+  },
+  "filled_order_maker_statuses": {
+   "PASSIVE": 81
+  },
+  "fills": 81,
+  "physical_execution": "NOT_EVALUABLE",
+  "prefix_only": true,
+  "risk_reason_counts": {
+   "HARD_STOP_LATCHED": 1,
+   "MANUAL_KILL_SWITCH": 1,
+   "PROPOSED_ORDER_NOTIONAL_UNAVAILABLE": 1,
+   "REJECT_BURST": 11
+  },
+  "shared_print_volume": true,
+  "status": "PASS",
+  "symbol": "ETH/USDT",
+  "trace_sha256": "c8f4ea6e8187834d40e09c9b69ac124568851c74b349aa30a618dfc550e7fa15",
+  "unique_native_trade_causes": 47,
+  "zero_added_feedback_lag": true
+ }
+}

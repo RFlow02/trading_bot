@@ -573,13 +573,22 @@ class PaperExchange:
 
         raise ValueError("unsupported paper event type")
 
-    def advance_to(self, target_ms: int) -> AdvanceResult:
+    def advance_to(self, target_ms: int, *, on_event=None) -> AdvanceResult:
+        """Advance the existing matcher; optionally observe each processed event.
+
+        on_event(event, responses) runs synchronously after owner mutation, once
+        per event, including empty response tuples. It is an observation hook,
+        not permission to mutate/re-enter Paper. Exceptions invalidate the run
+        through the ordinary fail-stop boundary. None preserves the old path.
+        """
         self._ensure_running()
+        if on_event is not None and not callable(on_event):
+            raise ValueError("on_event must be callable or None")
         if type(target_ms) is not int or target_ms < self._clock.now_ms():
             raise ValueError("target_ms must be an integer greater than or equal to current_time_ms")
 
         try:
-            return self._advance_to(target_ms)
+            return self._advance_to(target_ms, on_event=on_event)
         except BaseException:
             self._failed = True
             raise
@@ -593,7 +602,7 @@ class PaperExchange:
         if event.event_type in MARKET_EVENTS and self._last_processed_key is not None and key < self._last_processed_key:
             raise ValueError("causality violation: market event queued after later events at the same exchange time were processed")
 
-    def _advance_to(self, target_ms: int) -> AdvanceResult:
+    def _advance_to(self, target_ms: int, *, on_event=None) -> AdvanceResult:
         processed_events: list[ScheduledEvent] = []
         execution_responses: list[ExecutionResponse] = []
 
@@ -626,6 +635,10 @@ class PaperExchange:
             self._last_processed_key = key if self._last_processed_key is None else max(self._last_processed_key, key)
             processed_events.append(event)
             execution_responses.extend(responses)
+            if on_event is not None:
+                # Observe exact event/response attribution after owner mutation.
+                # Exceptions use the same advance_to fail-stop boundary.
+                on_event(event, responses)
 
     def get_order(self, client_order_id: str) -> PaperOrder | None:
         return self._orders_by_client_id.get(client_order_id)

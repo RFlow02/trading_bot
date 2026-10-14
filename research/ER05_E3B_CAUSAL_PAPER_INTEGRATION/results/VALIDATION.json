@@ -1,0 +1,187 @@
+{
+ "commands": {
+  "full_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "run_tests.py"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 407.509,
+   "exit_code": 1,
+   "hash_seed": "0"
+  },
+  "native_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E3B_CAUSAL_PAPER_INTEGRATION.cli",
+    "--input",
+    "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759",
+    "--protocol",
+    "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/PROTOCOL.json",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\E3B_CAUSAL_PAPER_20261014\\native_seed0"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 127.653,
+   "exit_code": 0,
+   "hash_seed": "0"
+  },
+  "native_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E3B_CAUSAL_PAPER_INTEGRATION.cli",
+    "--input",
+    "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759",
+    "--protocol",
+    "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/PROTOCOL.json",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\E3B_CAUSAL_PAPER_20261014\\native_seed12345"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 133.542,
+   "exit_code": 0,
+   "hash_seed": "12345"
+  },
+  "regressions_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "integration/integration_tests/test_paper_closed_loop.py",
+    "integration/integration_tests/test_paper_decision_cycle.py",
+    "integration/integration_tests/test_paper_feedback_cycle.py",
+    "integration/integration_tests/test_risk_paper_closed_loop.py",
+    "integration/integration_tests/test_er05d3_frozen_contracts.py",
+    "paper_execution/paper_tests",
+    "research/ER05_B_MULTIBAND_QUALIFICATION",
+    "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 8.119,
+   "exit_code": 0,
+   "hash_seed": "0"
+  },
+  "targeted_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 12.309,
+   "exit_code": 0,
+   "hash_seed": "0"
+  },
+  "targeted_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 12.01,
+   "exit_code": 0,
+   "hash_seed": "12345"
+  }
+ },
+ "determinism": {
+  "CATALOG.json": "4457c094c20adcda91e5aa2b8cbbb248f943444d67571f54b734498e8a7cfa31",
+  "SYNTHETIC_TRACE.json": "cf8b04361da0638c5de8795c64563ac53ec3fa8bce7fc8026122f50cc5b4f964",
+  "VALIDATION.json": "7680dd69909ac0a47667306272c7f77b2c443e9d9cbf862330984533fe7c4407",
+  "window_15000/market_0/TRACE.json.gz": "4f828dbe013a2bc73433a067113e0c33cff515cf1ef7e7fea558f0a0d12fca59",
+  "window_15000/market_1/TRACE.json.gz": "20daa85b52bc3640f9827533e51b7c1b285d46ec51dae6616cedeec7ddc5ef21",
+  "window_15000/market_2/TRACE.json.gz": "02951bf0abb0891e356d2426816627962a722c18473ff7bb52abdfdb1a00f2b1",
+  "window_15000/market_3/TRACE.json.gz": "08df2484686dcb1aa2addb8cc2f6e896d1b123aafda0bf01e817562374a80c5a",
+  "window_300000/market_0/TRACE.json.gz": "b2b445330c7a213c4fc1a6305c5288c7564a3354aa9d6e0f73838502bff8ca6b",
+  "window_300000/market_1/TRACE.json.gz": "b0a199059c2de2e95a7fa11eff8ee4aa266749eba5a9fa5b87fb8705011abb13",
+  "window_300000/market_2/TRACE.json.gz": "043ff3642fe997f88aa7df34d59777f6617242f18350fda594b364e71ce60959",
+  "window_300000/market_3/TRACE.json.gz": "c8f4ea6e8187834d40e09c9b69ac124568851c74b349aa30a618dfc550e7fa15"
+ },
+ "forensic_only_followup": "Added failure snapshot serialization after native runs; successful-run path and scenarios unchanged; final targeted tests rerun.",
+ "physical_execution": "NOT_EVALUABLE",
+ "readiness": "READY_FOR_E3B4_CONDITIONAL_DIAGNOSTIC",
+ "stage_a": "PASS",
+ "stage_b": "PASS",
+ "suite_comparison": {
+  "baseline": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\results\\generalization\\full_seed0.log",
+  "baseline_negative_count": 8,
+  "changed_tracebacks": [],
+  "current_negative_count": 8,
+  "identical_complete_tracebacks": true,
+  "identical_names": true,
+  "negatives": [
+   {
+    "kind": "ERROR",
+    "test": "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+   },
+   {
+    "kind": "ERROR",
+    "test": "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+   },
+   {
+    "kind": "ERROR",
+    "test": "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+   },
+   {
+    "kind": "ERROR",
+    "test": "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+   },
+   {
+    "kind": "ERROR",
+    "test": "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+   },
+   {
+    "kind": "ERROR",
+    "test": "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+   },
+   {
+    "kind": "FAIL",
+    "test": "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+   },
+   {
+    "kind": "FAIL",
+    "test": "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+   }
+  ],
+  "new": [],
+  "normalization": "universal newline conversion only",
+  "removed": []
+ }
+}

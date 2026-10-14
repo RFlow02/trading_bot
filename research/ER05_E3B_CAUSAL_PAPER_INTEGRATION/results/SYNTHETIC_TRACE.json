@@ -1,0 +1,6545 @@
+{
+ "accounting": {
+  "average_cost": "96.0960",
+  "base_quantity": "0.21",
+  "fees_paid_quote": "0.022160",
+  "quote_quantity": "979.897840",
+  "realized_pnl": "0.078000",
+  "symbol": "SYNTHX/BTC"
+ },
+ "counts": {
+  "decisions": 5,
+  "events": 29,
+  "responses": 13
+ },
+ "ending_orders": [
+  {
+   "acknowledged_at_ms": 20,
+   "arrival_at_ms": 20,
+   "cancel_arrival_at_ms": null,
+   "cancel_effective_at_ms": null,
+   "cancel_submitted_at_ms": null,
+   "client_order_id": "synthetic-00000001",
+   "exchange_order_id": "paper-exchange-00000001",
+   "filled_quantity": 0.0,
+   "price": 88.0,
+   "quantity": 1.13,
+   "queue_ahead_quantity": 0.01,
+   "queue_initialized": true,
+   "side": "BID",
+   "status": "RESTING",
+   "submitted_at_ms": 10,
+   "symbol": "SYNTHX/BTC"
+  },
+  {
+   "acknowledged_at_ms": 20,
+   "arrival_at_ms": 20,
+   "cancel_arrival_at_ms": null,
+   "cancel_effective_at_ms": null,
+   "cancel_submitted_at_ms": null,
+   "client_order_id": "synthetic-00000002",
+   "exchange_order_id": "paper-exchange-00000002",
+   "filled_quantity": 0.0,
+   "price": 92.0,
+   "quantity": 1.08,
+   "queue_ahead_quantity": 0.02,
+   "queue_initialized": true,
+   "side": "BID",
+   "status": "RESTING",
+   "submitted_at_ms": 10,
+   "symbol": "SYNTHX/BTC"
+  },
+  {
+   "acknowledged_at_ms": 20,
+   "arrival_at_ms": 20,
+   "cancel_arrival_at_ms": null,
+   "cancel_effective_at_ms": null,
+   "cancel_submitted_at_ms": null,
+   "client_order_id": "synthetic-00000003",
+   "exchange_order_id": "paper-exchange-00000003",
+   "filled_quantity": 0.22,
+   "price": 96.0,
+   "quantity": 1.04,
+   "queue_ahead_quantity": 0.0,
+   "queue_initialized": true,
+   "side": "BID",
+   "status": "RESTING",
+   "submitted_at_ms": 10,
+   "symbol": "SYNTHX/BTC"
+  },
+  {
+   "acknowledged_at_ms": 90,
+   "arrival_at_ms": 90,
+   "cancel_arrival_at_ms": 230,
+   "cancel_effective_at_ms": 250,
+   "cancel_submitted_at_ms": 220,
+   "client_order_id": "synthetic-00000004",
+   "exchange_order_id": "paper-exchange-00000004",
+   "filled_quantity": 0.01,
+   "price": 104.0,
+   "quantity": 0.03,
+   "queue_ahead_quantity": 0.0,
+   "queue_initialized": true,
+   "side": "ASK",
+   "status": "REMOVED",
+   "submitted_at_ms": 80,
+   "symbol": "SYNTHX/BTC"
+  },
+  {
+   "acknowledged_at_ms": 90,
+   "arrival_at_ms": 90,
+   "cancel_arrival_at_ms": 230,
+   "cancel_effective_at_ms": 250,
+   "cancel_submitted_at_ms": 220,
+   "client_order_id": "synthetic-00000005",
+   "exchange_order_id": "paper-exchange-00000005",
+   "filled_quantity": 0.0,
+   "price": 108.0,
+   "quantity": 0.03,
+   "queue_ahead_quantity": 0.01,
+   "queue_initialized": true,
+   "side": "ASK",
+   "status": "REMOVED",
+   "submitted_at_ms": 80,
+   "symbol": "SYNTHX/BTC"
+  },
+  {
+   "acknowledged_at_ms": 90,
+   "arrival_at_ms": 90,
+   "cancel_arrival_at_ms": 230,
+   "cancel_effective_at_ms": 250,
+   "cancel_submitted_at_ms": 220,
+   "client_order_id": "synthetic-00000006",
+   "exchange_order_id": "paper-exchange-00000006",
+   "filled_quantity": 0.0,
+   "price": 112.0,
+   "quantity": 0.03,
+   "queue_ahead_quantity": 0.01,
+   "queue_initialized": true,
+   "side": "ASK",
+   "status": "REMOVED",
+   "submitted_at_ms": 80,
+   "symbol": "SYNTHX/BTC"
+  }
+ ],
+ "failure": null,
+ "fill_ids": [
+  "paper:synthetic:fill-00000001",
+  "paper:synthetic:fill-00000002",
+  "paper:synthetic:fill-00000003",
+  "paper:synthetic:fill-00000004"
+ ],
+ "lineage": [
+  "SYNTHX/BTC",
+  "synthetic-source",
+  7
+ ],
+ "maker_arrivals": [
+  {
+   "arrival_at_ms": 20,
+   "client_order_id": "synthetic-00000001",
+   "policy": "MAKER_ONLY_REJECT_CROSSED",
+   "price": 88.0,
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "side": "BID",
+   "status": "PASSIVE",
+   "symbol": "SYNTHX/BTC",
+   "top_best_ask": 102.0,
+   "top_best_bid": 98.0,
+   "top_exchange_ms": 0
+  },
+  {
+   "arrival_at_ms": 20,
+   "client_order_id": "synthetic-00000002",
+   "policy": "MAKER_ONLY_REJECT_CROSSED",
+   "price": 92.0,
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "side": "BID",
+   "status": "PASSIVE",
+   "symbol": "SYNTHX/BTC",
+   "top_best_ask": 102.0,
+   "top_best_bid": 98.0,
+   "top_exchange_ms": 0
+  },
+  {
+   "arrival_at_ms": 20,
+   "client_order_id": "synthetic-00000003",
+   "policy": "MAKER_ONLY_REJECT_CROSSED",
+   "price": 96.0,
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "side": "BID",
+   "status": "PASSIVE",
+   "symbol": "SYNTHX/BTC",
+   "top_best_ask": 102.0,
+   "top_best_bid": 98.0,
+   "top_exchange_ms": 0
+  },
+  {
+   "arrival_at_ms": 90,
+   "client_order_id": "synthetic-00000004",
+   "policy": "MAKER_ONLY_REJECT_CROSSED",
+   "price": 104.0,
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "symbol": "SYNTHX/BTC",
+   "top_best_ask": 102.0,
+   "top_best_bid": 98.0,
+   "top_exchange_ms": 0
+  },
+  {
+   "arrival_at_ms": 90,
+   "client_order_id": "synthetic-00000005",
+   "policy": "MAKER_ONLY_REJECT_CROSSED",
+   "price": 108.0,
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "symbol": "SYNTHX/BTC",
+   "top_best_ask": 102.0,
+   "top_best_bid": 98.0,
+   "top_exchange_ms": 0
+  },
+  {
+   "arrival_at_ms": 90,
+   "client_order_id": "synthetic-00000006",
+   "policy": "MAKER_ONLY_REJECT_CROSSED",
+   "price": 112.0,
+   "reason": "FRESH_TOP_PASSIVE",
+   "rejected": false,
+   "side": "ASK",
+   "status": "PASSIVE",
+   "symbol": "SYNTHX/BTC",
+   "top_best_ask": 102.0,
+   "top_best_bid": 98.0,
+   "top_exchange_ms": 0
+  }
+ ],
+ "oracle": {
+  "average": "96.096",
+  "base": "21/100",
+  "fees": "277/12500",
+  "quote": "12248723/12500",
+  "rational_average": "12012/125",
+  "rational_realized": "39/500",
+  "realized": "0.078"
+ },
+ "pending_feedback": 3,
+ "pending_order_events": 0,
+ "scenario": {
+  "cancel_effective_delay_ns": 20000000,
+  "clock": {
+   "anchor_exchange_lower_ns": 0,
+   "anchor_exchange_upper_ns": 0,
+   "anchor_local_ns": 0,
+   "declared_local_ns": 0,
+   "drift_ppm": 0,
+   "expires_local_ns": 10000000000,
+   "ref": "SYNTHETIC_CLOCK_TRUTH"
+  },
+  "latency": {
+   "declared_local_ns": 0,
+   "feedback_delay_exchange_ns": 40000000,
+   "feedback_processing_local_ns": 0,
+   "outbound_lower_ns": 10000000,
+   "outbound_upper_ns": 10000000,
+   "ref": "SYNTHETIC_LATENCY_NOT_ESTIMATED"
+  },
+  "max_decisions": 1000,
+  "max_events": 10000,
+  "max_pending_events": 2000,
+  "max_responses": 1000,
+  "processing_ns": 0,
+  "ref": "SYNTHETIC_PROTOCOL"
+ },
+ "status": "PASS",
+ "symbol": "SYNTHX/BTC",
+ "trace": [
+  {
+   "accounting": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "arrival_interval_ns": [
+    20000000,
+    20000000
+   ],
+   "conservative_wait_ns": 0,
+   "cutoff_local_ns": 10000000,
+   "decision": {
+    "capital_snapshot": {
+     "available_inventory": {
+      "base_quantity": 0.0,
+      "quote_quantity": 1000.0,
+      "symbol": "SYNTHX/BTC"
+     },
+     "executable_capacity": {
+      "ask_base_quantity": 0.0,
+      "bid_notional": 999.000999000999,
+      "symbol": "SYNTHX/BTC"
+     },
+     "pre_trade_capital_budget": {
+      "base_quantity": "0",
+      "maker_fee_rate": "0.001",
+      "quote_quantity": "1000",
+      "symbol": "SYNTHX/BTC"
+     },
+     "total_inventory": {
+      "base_quantity": 0.0,
+      "quote_quantity": 1000.0,
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "desired_orders": {
+     "orders": [
+      {
+       "price": 96.0,
+       "quantity": 1.04,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 92.0,
+       "quantity": 1.08,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 88.0,
+       "quantity": 1.13,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      }
+     ],
+     "symbol": "SYNTHX/BTC"
+    },
+    "oms_result": {
+     "planned_actions": [
+      {
+       "action": {
+        "action_type": "PLACE",
+        "actual_order": null,
+        "desired_order": {
+         "price": 88.0,
+         "quantity": 1.13,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": null,
+          "command_type": "PLACE",
+          "desired_order": {
+           "price": 88.0,
+           "quantity": 1.13,
+           "side": "BID",
+           "symbol": "SYNTHX/BTC"
+          }
+         }
+        ],
+        "reason": "place_required",
+        "status": "READY"
+       }
+      },
+      {
+       "action": {
+        "action_type": "PLACE",
+        "actual_order": null,
+        "desired_order": {
+         "price": 92.0,
+         "quantity": 1.08,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": null,
+          "command_type": "PLACE",
+          "desired_order": {
+           "price": 92.0,
+           "quantity": 1.08,
+           "side": "BID",
+           "symbol": "SYNTHX/BTC"
+          }
+         }
+        ],
+        "reason": "place_required",
+        "status": "READY"
+       }
+      },
+      {
+       "action": {
+        "action_type": "PLACE",
+        "actual_order": null,
+        "desired_order": {
+         "price": 96.0,
+         "quantity": 1.04,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": null,
+          "command_type": "PLACE",
+          "desired_order": {
+           "price": 96.0,
+           "quantity": 1.04,
+           "side": "BID",
+           "symbol": "SYNTHX/BTC"
+          }
+         }
+        ],
+        "reason": "place_required",
+        "status": "READY"
+       }
+      }
+     ],
+     "prepared_commands": [
+      {
+       "command": {
+        "actual_order": null,
+        "command_type": "PLACE",
+        "desired_order": {
+         "price": 88.0,
+         "quantity": 1.13,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "order": {
+        "cancel_pending": false,
+        "client_order_id": "synthetic-00000001",
+        "created_at_ms": 10,
+        "exchange_order_id": null,
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 1.13,
+        "price": 88.0,
+        "side": "BID",
+        "status": "PENDING_NEW",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 10
+       }
+      },
+      {
+       "command": {
+        "actual_order": null,
+        "command_type": "PLACE",
+        "desired_order": {
+         "price": 92.0,
+         "quantity": 1.08,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "order": {
+        "cancel_pending": false,
+        "client_order_id": "synthetic-00000002",
+        "created_at_ms": 10,
+        "exchange_order_id": null,
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 1.08,
+        "price": 92.0,
+        "side": "BID",
+        "status": "PENDING_NEW",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 10
+       }
+      },
+      {
+       "command": {
+        "actual_order": null,
+        "command_type": "PLACE",
+        "desired_order": {
+         "price": 96.0,
+         "quantity": 1.04,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "order": {
+        "cancel_pending": false,
+        "client_order_id": "synthetic-00000003",
+        "created_at_ms": 10,
+        "exchange_order_id": null,
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 1.04,
+        "price": 96.0,
+        "side": "BID",
+        "status": "PENDING_NEW",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 10
+       }
+      }
+     ],
+     "projected_inventory": null
+    },
+    "quote_decision": {
+     "asks": [],
+     "bids": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 100.0,
+       "price": 96.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 100.0,
+       "price": 92.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 100.0,
+       "price": 88.0,
+       "side": "BID"
+      }
+     ],
+     "reason": "quote_generated",
+     "reference_price": 100.0,
+     "should_quote": true,
+     "spread_bps": 400.0,
+     "symbol": "SYNTHX/BTC"
+    },
+    "risk_result": {
+     "decision_id": "decision-00000001",
+     "effective_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "oms_result": {
+      "planned_actions": [
+       {
+        "action": {
+         "action_type": "PLACE",
+         "actual_order": null,
+         "desired_order": {
+          "price": 88.0,
+          "quantity": 1.13,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": null,
+           "command_type": "PLACE",
+           "desired_order": {
+            "price": 88.0,
+            "quantity": 1.13,
+            "side": "BID",
+            "symbol": "SYNTHX/BTC"
+           }
+          }
+         ],
+         "reason": "place_required",
+         "status": "READY"
+        }
+       },
+       {
+        "action": {
+         "action_type": "PLACE",
+         "actual_order": null,
+         "desired_order": {
+          "price": 92.0,
+          "quantity": 1.08,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": null,
+           "command_type": "PLACE",
+           "desired_order": {
+            "price": 92.0,
+            "quantity": 1.08,
+            "side": "BID",
+            "symbol": "SYNTHX/BTC"
+           }
+          }
+         ],
+         "reason": "place_required",
+         "status": "READY"
+        }
+       },
+       {
+        "action": {
+         "action_type": "PLACE",
+         "actual_order": null,
+         "desired_order": {
+          "price": 96.0,
+          "quantity": 1.04,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": null,
+           "command_type": "PLACE",
+           "desired_order": {
+            "price": 96.0,
+            "quantity": 1.04,
+            "side": "BID",
+            "symbol": "SYNTHX/BTC"
+           }
+          }
+         ],
+         "reason": "place_required",
+         "status": "READY"
+        }
+       }
+      ],
+      "prepared_commands": [
+       {
+        "command": {
+         "actual_order": null,
+         "command_type": "PLACE",
+         "desired_order": {
+          "price": 88.0,
+          "quantity": 1.13,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000001",
+         "created_at_ms": 10,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.13,
+         "price": 88.0,
+         "side": "BID",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 10
+        }
+       },
+       {
+        "command": {
+         "actual_order": null,
+         "command_type": "PLACE",
+         "desired_order": {
+          "price": 92.0,
+          "quantity": 1.08,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000002",
+         "created_at_ms": 10,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.08,
+         "price": 92.0,
+         "side": "BID",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 10
+        }
+       },
+       {
+        "command": {
+         "actual_order": null,
+         "command_type": "PLACE",
+         "desired_order": {
+          "price": 96.0,
+          "quantity": 1.04,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000003",
+         "created_at_ms": 10,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.04,
+         "price": 96.0,
+         "side": "BID",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 10
+        }
+       }
+      ],
+      "projected_inventory": null
+     },
+     "original_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "place_gate": null,
+     "risk_decision": {
+      "action": 0,
+      "blocked_sides": [],
+      "cancel_all": false,
+      "cancel_resting": false,
+      "evaluated_at_ms": 10,
+      "evaluation": [
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_INVENTORY_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MIN_INVENTORY_BREACHED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ORDER_NOTIONAL_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ACTIVE_ORDERS_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CAPITAL_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "REJECT_BURST",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "PENDING_NEW_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CANCEL_PENDING_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_REALIZED_LOSS_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_DRAWDOWN_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MANUAL_KILL_SWITCH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "INVALID_BOOK",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TICKER",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_DEPTH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TRADES",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_YET_OBSERVED"
+        ],
+        "unavailable_signal": "TRADE_AGE_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CLOCK_REGRESSION",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STREAM_FAILURE",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "STREAM_HEALTH_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "RECONCILIATION_MISMATCH",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "RECONCILIATION_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "EXCHANGE_CLOCK_ANOMALY",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "EXCHANGE_CLOCK_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_SPREAD",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       }
+      ],
+      "next_latch": {
+       "last_evaluated_at_ms": 10,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "primary_reason": null,
+      "reason_codes": [],
+      "spec_version": "RISK_ENGINE_V1",
+      "symbol": "SYNTHX/BTC",
+      "unavailable_signals": [
+       "TRADE_AGE_UNAVAILABLE",
+       "STREAM_HEALTH_UNAVAILABLE",
+       "RECONCILIATION_UNAVAILABLE",
+       "EXCHANGE_CLOCK_UNAVAILABLE"
+      ]
+     },
+     "risk_error": null,
+     "risk_inputs": {
+      "control": {
+       "manual_kill_switch": false
+      },
+      "evaluated_at_ms": 10,
+      "health": {
+       "exchange_clock_skew": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "reconciliation": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "stream_health": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       }
+      },
+      "latch": {
+       "last_evaluated_at_ms": null,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "market": {
+       "book_valid": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": true
+       },
+       "depth_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "spread_bps": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "400.00"
+       },
+       "ticker_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "trade_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_bps": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       }
+      },
+      "orders": {
+       "active_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "0",
+         "BID": "0"
+        }
+       },
+       "active_order_count": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "max_proposed_order_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "0",
+         "BID": "99.840"
+        }
+       },
+       "oldest_cancel_pending_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "oldest_pending_new_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "recent_reject_timestamps_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": []
+       }
+      },
+      "position": {
+       "base_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0"
+       },
+       "mark_price": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "100.0"
+       },
+       "quote_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000"
+       }
+      },
+      "session": {
+       "baseline_equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "baseline_realized_pnl": "0",
+       "equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "realized_pnl": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0"
+       }
+      },
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "routed_orders": [
+     {
+      "acknowledged_at_ms": null,
+      "arrival_at_ms": null,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": null,
+      "client_order_id": "synthetic-00000001",
+      "exchange_order_id": null,
+      "filled_quantity": 0.0,
+      "price": 88.0,
+      "quantity": 1.13,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": false,
+      "side": "BID",
+      "status": "PENDING_ARRIVAL",
+      "submitted_at_ms": 10,
+      "symbol": "SYNTHX/BTC"
+     },
+     {
+      "acknowledged_at_ms": null,
+      "arrival_at_ms": null,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": null,
+      "client_order_id": "synthetic-00000002",
+      "exchange_order_id": null,
+      "filled_quantity": 0.0,
+      "price": 92.0,
+      "quantity": 1.08,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": false,
+      "side": "BID",
+      "status": "PENDING_ARRIVAL",
+      "submitted_at_ms": 10,
+      "symbol": "SYNTHX/BTC"
+     },
+     {
+      "acknowledged_at_ms": null,
+      "arrival_at_ms": null,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": null,
+      "client_order_id": "synthetic-00000003",
+      "exchange_order_id": null,
+      "filled_quantity": 0.0,
+      "price": 96.0,
+      "quantity": 1.04,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": false,
+      "side": "BID",
+      "status": "PENDING_ARRIVAL",
+      "submitted_at_ms": 10,
+      "symbol": "SYNTHX/BTC"
+     }
+    ]
+   },
+   "kind": "DECISION",
+   "scheduled_arrival_ns": 20000000,
+   "view": {
+    "cutoff_local_ns": 10000000,
+    "last_available_local_ns": 10000000,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "market": {
+     "ask_depth": null,
+     "ask_quantity": 1.0,
+     "best_ask": 102.0,
+     "best_bid": 98.0,
+     "bid_depth": null,
+     "bid_quantity": 1.0,
+     "buy_volume_5s": null,
+     "depth_received_ms": 10,
+     "depth_timestamp_ms": 10,
+     "local_timestamp_ms": 10,
+     "sell_volume_5s": null,
+     "symbol": "SYNTHX/BTC",
+     "ticker_received_ms": 10,
+     "ticker_timestamp_ms": 10,
+     "trade_received_ms": null,
+     "trade_timestamp_ms": null,
+     "volatility_bps": null,
+     "volatility_updated_ms": null
+    },
+    "prefix_sha256": "synthetic-prefix"
+   }
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000001",
+    "event_type": "PLACE_ARRIVAL",
+    "scheduled_at_ms": 20,
+    "sequence_id": 8,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000002",
+    "event_type": "PLACE_ARRIVAL",
+    "scheduled_at_ms": 20,
+    "sequence_id": 10,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000003",
+    "event_type": "PLACE_ARRIVAL",
+    "scheduled_at_ms": 20,
+    "sequence_id": 12,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000001",
+    "event_type": "ORDER_ACK",
+    "scheduled_at_ms": 20,
+    "sequence_id": 9,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000002",
+    "event_type": "ORDER_ACK",
+    "scheduled_at_ms": 20,
+    "sequence_id": 11,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000003",
+    "event_type": "ORDER_ACK",
+    "scheduled_at_ms": 20,
+    "sequence_id": 13,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": null,
+    "event_type": "MARKET_TRADE",
+    "scheduled_at_ms": 30,
+    "sequence_id": 14,
+    "top_of_book": null,
+    "trade": {
+     "exchange_timestamp_ms": 30,
+     "price": 96.0,
+     "quantity": 0.07,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-partial-1"
+    }
+   },
+   "kind": "VENUE",
+   "provenance": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 30,
+     "price": 96.0,
+     "quantity": 0.07,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-partial-1"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 30000000,
+    "receipt_sequence": 20
+   }
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": null,
+    "event_type": "MARKET_TRADE",
+    "scheduled_at_ms": 35,
+    "sequence_id": 15,
+    "top_of_book": null,
+    "trade": {
+     "exchange_timestamp_ms": 35,
+     "price": 96.0,
+     "quantity": 0.1,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-partial-2"
+    }
+   },
+   "kind": "VENUE",
+   "provenance": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 35,
+     "price": 96.0,
+     "quantity": 0.1,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-partial-2"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 35000000,
+    "receipt_sequence": 20
+   }
+  },
+  {
+   "accounting": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "arrival_interval_ns": [
+    50000000,
+    50000000
+   ],
+   "conservative_wait_ns": 0,
+   "cutoff_local_ns": 40000000,
+   "decision": {
+    "capital_snapshot": {
+     "available_inventory": {
+      "base_quantity": 0.0,
+      "quote_quantity": 701.06136,
+      "symbol": "SYNTHX/BTC"
+     },
+     "executable_capacity": {
+      "ask_base_quantity": 0.0,
+      "bid_notional": 999.000999000999,
+      "symbol": "SYNTHX/BTC"
+     },
+     "pre_trade_capital_budget": {
+      "base_quantity": "0",
+      "maker_fee_rate": "0.001",
+      "quote_quantity": "701.061360",
+      "symbol": "SYNTHX/BTC"
+     },
+     "total_inventory": {
+      "base_quantity": 0.0,
+      "quote_quantity": 1000.0,
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "desired_orders": {
+     "orders": [
+      {
+       "price": 96.0,
+       "quantity": 1.04,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 92.0,
+       "quantity": 1.08,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 88.0,
+       "quantity": 1.13,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      }
+     ],
+     "symbol": "SYNTHX/BTC"
+    },
+    "oms_result": {
+     "planned_actions": [
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000001",
+         "created_at_ms": 10,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.13,
+         "price": 88.0,
+         "side": "BID",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 10
+        },
+        "desired_order": {
+         "price": 88.0,
+         "quantity": 1.13,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000002",
+         "created_at_ms": 10,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.08,
+         "price": 92.0,
+         "side": "BID",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 10
+        },
+        "desired_order": {
+         "price": 92.0,
+         "quantity": 1.08,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000003",
+         "created_at_ms": 10,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.04,
+         "price": 96.0,
+         "side": "BID",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 10
+        },
+        "desired_order": {
+         "price": 96.0,
+         "quantity": 1.04,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      }
+     ],
+     "prepared_commands": [],
+     "projected_inventory": null
+    },
+    "quote_decision": {
+     "asks": [],
+     "bids": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 100.0,
+       "price": 96.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 100.0,
+       "price": 92.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 100.0,
+       "price": 88.0,
+       "side": "BID"
+      }
+     ],
+     "reason": "quote_generated",
+     "reference_price": 100.0,
+     "should_quote": true,
+     "spread_bps": 400.0,
+     "symbol": "SYNTHX/BTC"
+    },
+    "risk_result": {
+     "decision_id": "decision-00000002",
+     "effective_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "oms_result": {
+      "planned_actions": [
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000001",
+          "created_at_ms": 10,
+          "exchange_order_id": null,
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.13,
+          "price": 88.0,
+          "side": "BID",
+          "status": "PENDING_NEW",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 10
+         },
+         "desired_order": {
+          "price": 88.0,
+          "quantity": 1.13,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000002",
+          "created_at_ms": 10,
+          "exchange_order_id": null,
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.08,
+          "price": 92.0,
+          "side": "BID",
+          "status": "PENDING_NEW",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 10
+         },
+         "desired_order": {
+          "price": 92.0,
+          "quantity": 1.08,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000003",
+          "created_at_ms": 10,
+          "exchange_order_id": null,
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.04,
+          "price": 96.0,
+          "side": "BID",
+          "status": "PENDING_NEW",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 10
+         },
+         "desired_order": {
+          "price": 96.0,
+          "quantity": 1.04,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       }
+      ],
+      "prepared_commands": [],
+      "projected_inventory": null
+     },
+     "original_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "place_gate": null,
+     "risk_decision": {
+      "action": 0,
+      "blocked_sides": [],
+      "cancel_all": false,
+      "cancel_resting": false,
+      "evaluated_at_ms": 40,
+      "evaluation": [
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_INVENTORY_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MIN_INVENTORY_BREACHED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ORDER_NOTIONAL_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ACTIVE_ORDERS_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CAPITAL_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "REJECT_BURST",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "PENDING_NEW_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CANCEL_PENDING_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_REALIZED_LOSS_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_DRAWDOWN_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MANUAL_KILL_SWITCH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "INVALID_BOOK",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TICKER",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_DEPTH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TRADES",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_YET_OBSERVED"
+        ],
+        "unavailable_signal": "TRADE_AGE_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CLOCK_REGRESSION",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STREAM_FAILURE",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "STREAM_HEALTH_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "RECONCILIATION_MISMATCH",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "RECONCILIATION_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "EXCHANGE_CLOCK_ANOMALY",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "EXCHANGE_CLOCK_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_SPREAD",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       }
+      ],
+      "next_latch": {
+       "last_evaluated_at_ms": 40,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "primary_reason": null,
+      "reason_codes": [],
+      "spec_version": "RISK_ENGINE_V1",
+      "symbol": "SYNTHX/BTC",
+      "unavailable_signals": [
+       "TRADE_AGE_UNAVAILABLE",
+       "STREAM_HEALTH_UNAVAILABLE",
+       "RECONCILIATION_UNAVAILABLE",
+       "EXCHANGE_CLOCK_UNAVAILABLE"
+      ]
+     },
+     "risk_error": null,
+     "risk_inputs": {
+      "control": {
+       "manual_kill_switch": false
+      },
+      "evaluated_at_ms": 40,
+      "health": {
+       "exchange_clock_skew": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "reconciliation": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "stream_health": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       }
+      },
+      "latch": {
+       "last_evaluated_at_ms": 10,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "market": {
+       "book_valid": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": true
+       },
+       "depth_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "spread_bps": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "400.00"
+       },
+       "ticker_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "trade_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_bps": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       }
+      },
+      "orders": {
+       "active_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "0",
+         "BID": "298.640"
+        }
+       },
+       "active_order_count": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 3
+       },
+       "max_proposed_order_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "0",
+         "BID": "99.840"
+        }
+       },
+       "oldest_cancel_pending_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "oldest_pending_new_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 30
+       },
+       "recent_reject_timestamps_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": []
+       }
+      },
+      "position": {
+       "base_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0"
+       },
+       "mark_price": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "100.0"
+       },
+       "quote_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000"
+       }
+      },
+      "session": {
+       "baseline_equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "baseline_realized_pnl": "0",
+       "equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "realized_pnl": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0"
+       }
+      },
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "routed_orders": []
+   },
+   "kind": "DECISION",
+   "scheduled_arrival_ns": 50000000,
+   "view": {
+    "cutoff_local_ns": 40000000,
+    "last_available_local_ns": 40000000,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "market": {
+     "ask_depth": null,
+     "ask_quantity": 1.0,
+     "best_ask": 102.0,
+     "best_bid": 98.0,
+     "bid_depth": null,
+     "bid_quantity": 1.0,
+     "buy_volume_5s": null,
+     "depth_received_ms": 40,
+     "depth_timestamp_ms": 40,
+     "local_timestamp_ms": 40,
+     "sell_volume_5s": null,
+     "symbol": "SYNTHX/BTC",
+     "ticker_received_ms": 40,
+     "ticker_timestamp_ms": 40,
+     "trade_received_ms": null,
+     "trade_timestamp_ms": null,
+     "volatility_bps": null,
+     "volatility_updated_ms": null
+    },
+    "prefix_sha256": "synthetic-prefix"
+   }
+  },
+  {
+   "accounting_after": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": null,
+   "applied_local_ns": 60000000,
+   "available_local_ns": 60000000,
+   "cause": null,
+   "generated_exchange_ns": 20000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 20000000,
+   "receive_barrier_local_ns": 60000000,
+   "response": {
+    "client_order_id": "synthetic-00000001",
+    "exchange_order_id": "paper-exchange-00000001",
+    "exchange_timestamp_ms": null,
+    "fill_id": null,
+    "fill_price": null,
+    "fill_quantity": null,
+    "processed_at_ms": 20,
+    "reason": null,
+    "response_type": "ORDER_ACCEPTED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": null,
+   "applied_local_ns": 60000000,
+   "available_local_ns": 60000000,
+   "cause": null,
+   "generated_exchange_ns": 20000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 20000000,
+   "receive_barrier_local_ns": 60000000,
+   "response": {
+    "client_order_id": "synthetic-00000002",
+    "exchange_order_id": "paper-exchange-00000002",
+    "exchange_timestamp_ms": null,
+    "fill_id": null,
+    "fill_price": null,
+    "fill_quantity": null,
+    "processed_at_ms": 20,
+    "reason": null,
+    "response_type": "ORDER_ACCEPTED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": null,
+   "applied_local_ns": 60000000,
+   "available_local_ns": 60000000,
+   "cause": null,
+   "generated_exchange_ns": 20000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 20000000,
+   "receive_barrier_local_ns": 60000000,
+   "response": {
+    "client_order_id": "synthetic-00000003",
+    "exchange_order_id": "paper-exchange-00000003",
+    "exchange_timestamp_ms": null,
+    "fill_id": null,
+    "fill_price": null,
+    "fill_quantity": null,
+    "processed_at_ms": 20,
+    "reason": null,
+    "response_type": "ORDER_ACCEPTED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.02",
+    "fees_paid_quote": "0.001920",
+    "quote_quantity": "998.078080",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": null,
+    "base_quantity": "0",
+    "fees_paid_quote": "0",
+    "quote_quantity": "1000",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": "paper:synthetic:fill-00000001",
+   "applied_local_ns": 70000000,
+   "available_local_ns": 70000000,
+   "cause": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 30,
+     "price": 96.0,
+     "quantity": 0.07,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-partial-1"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 30000000,
+    "receipt_sequence": 20
+   },
+   "generated_exchange_ns": 30000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 30000000,
+   "receive_barrier_local_ns": 70000000,
+   "response": {
+    "client_order_id": "synthetic-00000003",
+    "exchange_order_id": "paper-exchange-00000003",
+    "exchange_timestamp_ms": 30,
+    "fill_id": "paper:synthetic:fill-00000001",
+    "fill_price": 96.0,
+    "fill_quantity": 0.02,
+    "processed_at_ms": 30,
+    "reason": null,
+    "response_type": "FILL_RECEIVED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.02",
+    "fees_paid_quote": "0.001920",
+    "quote_quantity": "998.078080",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": "paper:synthetic:fill-00000002",
+   "applied_local_ns": 75000000,
+   "available_local_ns": 75000000,
+   "cause": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 35,
+     "price": 96.0,
+     "quantity": 0.1,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-partial-2"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 35000000,
+    "receipt_sequence": 20
+   },
+   "generated_exchange_ns": 35000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 35000000,
+   "receive_barrier_local_ns": 75000000,
+   "response": {
+    "client_order_id": "synthetic-00000003",
+    "exchange_order_id": "paper-exchange-00000003",
+    "exchange_timestamp_ms": 35,
+    "fill_id": "paper:synthetic:fill-00000002",
+    "fill_price": 96.0,
+    "fill_quantity": 0.1,
+    "processed_at_ms": 35,
+    "reason": null,
+    "response_type": "FILL_RECEIVED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "arrival_interval_ns": [
+    90000000,
+    90000000
+   ],
+   "conservative_wait_ns": 0,
+   "cutoff_local_ns": 80000000,
+   "decision": {
+    "capital_snapshot": {
+     "available_inventory": {
+      "base_quantity": 0.12,
+      "quote_quantity": 701.06136,
+      "symbol": "SYNTHX/BTC"
+     },
+     "executable_capacity": {
+      "ask_base_quantity": 0.12,
+      "bid_notional": 987.480999000999,
+      "symbol": "SYNTHX/BTC"
+     },
+     "pre_trade_capital_budget": {
+      "base_quantity": "0.12",
+      "maker_fee_rate": "0.001",
+      "quote_quantity": "701.061360",
+      "symbol": "SYNTHX/BTC"
+     },
+     "total_inventory": {
+      "base_quantity": 0.12,
+      "quote_quantity": 988.46848,
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "desired_orders": {
+     "orders": [
+      {
+       "price": 96.0,
+       "quantity": 1.04,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 92.0,
+       "quantity": 1.08,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 88.0,
+       "quantity": 1.13,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 104.0,
+       "quantity": 0.03,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 108.0,
+       "quantity": 0.03,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 112.0,
+       "quantity": 0.03,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      }
+     ],
+     "symbol": "SYNTHX/BTC"
+    },
+    "oms_result": {
+     "planned_actions": [
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000001",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000001",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.13,
+         "price": 88.0,
+         "side": "BID",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 60
+        },
+        "desired_order": {
+         "price": 88.0,
+         "quantity": 1.13,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000002",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000002",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.08,
+         "price": 92.0,
+         "side": "BID",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 60
+        },
+        "desired_order": {
+         "price": 92.0,
+         "quantity": 1.08,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000003",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000003",
+         "filled_quantity": 0.12,
+         "last_exchange_event_ms": 35,
+         "original_quantity": 1.04,
+         "price": 96.0,
+         "side": "BID",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 75
+        },
+        "desired_order": {
+         "price": 96.0,
+         "quantity": 1.04,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "PLACE",
+        "actual_order": null,
+        "desired_order": {
+         "price": 104.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": null,
+          "command_type": "PLACE",
+          "desired_order": {
+           "price": 104.0,
+           "quantity": 0.03,
+           "side": "ASK",
+           "symbol": "SYNTHX/BTC"
+          }
+         }
+        ],
+        "reason": "place_required",
+        "status": "READY"
+       }
+      },
+      {
+       "action": {
+        "action_type": "PLACE",
+        "actual_order": null,
+        "desired_order": {
+         "price": 108.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": null,
+          "command_type": "PLACE",
+          "desired_order": {
+           "price": 108.0,
+           "quantity": 0.03,
+           "side": "ASK",
+           "symbol": "SYNTHX/BTC"
+          }
+         }
+        ],
+        "reason": "place_required",
+        "status": "READY"
+       }
+      },
+      {
+       "action": {
+        "action_type": "PLACE",
+        "actual_order": null,
+        "desired_order": {
+         "price": 112.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": null,
+          "command_type": "PLACE",
+          "desired_order": {
+           "price": 112.0,
+           "quantity": 0.03,
+           "side": "ASK",
+           "symbol": "SYNTHX/BTC"
+          }
+         }
+        ],
+        "reason": "place_required",
+        "status": "READY"
+       }
+      }
+     ],
+     "prepared_commands": [
+      {
+       "command": {
+        "actual_order": null,
+        "command_type": "PLACE",
+        "desired_order": {
+         "price": 104.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "order": {
+        "cancel_pending": false,
+        "client_order_id": "synthetic-00000004",
+        "created_at_ms": 80,
+        "exchange_order_id": null,
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 0.03,
+        "price": 104.0,
+        "side": "ASK",
+        "status": "PENDING_NEW",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 80
+       }
+      },
+      {
+       "command": {
+        "actual_order": null,
+        "command_type": "PLACE",
+        "desired_order": {
+         "price": 108.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "order": {
+        "cancel_pending": false,
+        "client_order_id": "synthetic-00000005",
+        "created_at_ms": 80,
+        "exchange_order_id": null,
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 0.03,
+        "price": 108.0,
+        "side": "ASK",
+        "status": "PENDING_NEW",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 80
+       }
+      },
+      {
+       "command": {
+        "actual_order": null,
+        "command_type": "PLACE",
+        "desired_order": {
+         "price": 112.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "order": {
+        "cancel_pending": false,
+        "client_order_id": "synthetic-00000006",
+        "created_at_ms": 80,
+        "exchange_order_id": null,
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 0.03,
+        "price": 112.0,
+        "side": "ASK",
+        "status": "PENDING_NEW",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 80
+       }
+      }
+     ],
+     "projected_inventory": null
+    },
+    "quote_decision": {
+     "asks": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 4.0,
+       "price": 104.0,
+       "side": "ASK"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 4.0,
+       "price": 108.0,
+       "side": "ASK"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 4.0,
+       "price": 112.0,
+       "side": "ASK"
+      }
+     ],
+     "bids": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 100.0,
+       "price": 96.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 100.0,
+       "price": 92.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 100.0,
+       "price": 88.0,
+       "side": "BID"
+      }
+     ],
+     "reason": "quote_generated",
+     "reference_price": 100.0,
+     "should_quote": true,
+     "spread_bps": 400.0,
+     "symbol": "SYNTHX/BTC"
+    },
+    "risk_result": {
+     "decision_id": "decision-00000003",
+     "effective_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 104.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 108.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 112.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "oms_result": {
+      "planned_actions": [
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000001",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000001",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.13,
+          "price": 88.0,
+          "side": "BID",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 60
+         },
+         "desired_order": {
+          "price": 88.0,
+          "quantity": 1.13,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000002",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000002",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.08,
+          "price": 92.0,
+          "side": "BID",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 60
+         },
+         "desired_order": {
+          "price": 92.0,
+          "quantity": 1.08,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000003",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000003",
+          "filled_quantity": 0.12,
+          "last_exchange_event_ms": 35,
+          "original_quantity": 1.04,
+          "price": 96.0,
+          "side": "BID",
+          "status": "PARTIAL",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 75
+         },
+         "desired_order": {
+          "price": 96.0,
+          "quantity": 1.04,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "PLACE",
+         "actual_order": null,
+         "desired_order": {
+          "price": 104.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": null,
+           "command_type": "PLACE",
+           "desired_order": {
+            "price": 104.0,
+            "quantity": 0.03,
+            "side": "ASK",
+            "symbol": "SYNTHX/BTC"
+           }
+          }
+         ],
+         "reason": "place_required",
+         "status": "READY"
+        }
+       },
+       {
+        "action": {
+         "action_type": "PLACE",
+         "actual_order": null,
+         "desired_order": {
+          "price": 108.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": null,
+           "command_type": "PLACE",
+           "desired_order": {
+            "price": 108.0,
+            "quantity": 0.03,
+            "side": "ASK",
+            "symbol": "SYNTHX/BTC"
+           }
+          }
+         ],
+         "reason": "place_required",
+         "status": "READY"
+        }
+       },
+       {
+        "action": {
+         "action_type": "PLACE",
+         "actual_order": null,
+         "desired_order": {
+          "price": 112.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": null,
+           "command_type": "PLACE",
+           "desired_order": {
+            "price": 112.0,
+            "quantity": 0.03,
+            "side": "ASK",
+            "symbol": "SYNTHX/BTC"
+           }
+          }
+         ],
+         "reason": "place_required",
+         "status": "READY"
+        }
+       }
+      ],
+      "prepared_commands": [
+       {
+        "command": {
+         "actual_order": null,
+         "command_type": "PLACE",
+         "desired_order": {
+          "price": 104.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000004",
+         "created_at_ms": 80,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 104.0,
+         "side": "ASK",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 80
+        }
+       },
+       {
+        "command": {
+         "actual_order": null,
+         "command_type": "PLACE",
+         "desired_order": {
+          "price": 108.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000005",
+         "created_at_ms": 80,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 108.0,
+         "side": "ASK",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 80
+        }
+       },
+       {
+        "command": {
+         "actual_order": null,
+         "command_type": "PLACE",
+         "desired_order": {
+          "price": 112.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000006",
+         "created_at_ms": 80,
+         "exchange_order_id": null,
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 112.0,
+         "side": "ASK",
+         "status": "PENDING_NEW",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 80
+        }
+       }
+      ],
+      "projected_inventory": null
+     },
+     "original_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 104.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 108.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 112.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "place_gate": null,
+     "risk_decision": {
+      "action": 0,
+      "blocked_sides": [],
+      "cancel_all": false,
+      "cancel_resting": false,
+      "evaluated_at_ms": 80,
+      "evaluation": [
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_INVENTORY_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MIN_INVENTORY_BREACHED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ORDER_NOTIONAL_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ACTIVE_ORDERS_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CAPITAL_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "REJECT_BURST",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "PENDING_NEW_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CANCEL_PENDING_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_REALIZED_LOSS_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_DRAWDOWN_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MANUAL_KILL_SWITCH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "INVALID_BOOK",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TICKER",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_DEPTH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TRADES",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_YET_OBSERVED"
+        ],
+        "unavailable_signal": "TRADE_AGE_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CLOCK_REGRESSION",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STREAM_FAILURE",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "STREAM_HEALTH_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "RECONCILIATION_MISMATCH",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "RECONCILIATION_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "EXCHANGE_CLOCK_ANOMALY",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "EXCHANGE_CLOCK_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_SPREAD",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       }
+      ],
+      "next_latch": {
+       "last_evaluated_at_ms": 80,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "primary_reason": null,
+      "reason_codes": [],
+      "spec_version": "RISK_ENGINE_V1",
+      "symbol": "SYNTHX/BTC",
+      "unavailable_signals": [
+       "TRADE_AGE_UNAVAILABLE",
+       "STREAM_HEALTH_UNAVAILABLE",
+       "RECONCILIATION_UNAVAILABLE",
+       "EXCHANGE_CLOCK_UNAVAILABLE"
+      ]
+     },
+     "risk_error": null,
+     "risk_inputs": {
+      "control": {
+       "manual_kill_switch": false
+      },
+      "evaluated_at_ms": 80,
+      "health": {
+       "exchange_clock_skew": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "reconciliation": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "stream_health": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       }
+      },
+      "latch": {
+       "last_evaluated_at_ms": 40,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "market": {
+       "book_valid": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": true
+       },
+       "depth_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "spread_bps": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "400.00"
+       },
+       "ticker_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "trade_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_bps": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       }
+      },
+      "orders": {
+       "active_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "0",
+         "BID": "287.120"
+        }
+       },
+       "active_order_count": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 3
+       },
+       "max_proposed_order_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "3.360",
+         "BID": "99.840"
+        }
+       },
+       "oldest_cancel_pending_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "oldest_pending_new_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "recent_reject_timestamps_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": []
+       }
+      },
+      "position": {
+       "base_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0.12"
+       },
+       "mark_price": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "100.0"
+       },
+       "quote_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "988.468480"
+       }
+      },
+      "session": {
+       "baseline_equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "baseline_realized_pnl": "0",
+       "equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.468480"
+       },
+       "realized_pnl": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0"
+       }
+      },
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "routed_orders": [
+     {
+      "acknowledged_at_ms": null,
+      "arrival_at_ms": null,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": null,
+      "client_order_id": "synthetic-00000004",
+      "exchange_order_id": null,
+      "filled_quantity": 0.0,
+      "price": 104.0,
+      "quantity": 0.03,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": false,
+      "side": "ASK",
+      "status": "PENDING_ARRIVAL",
+      "submitted_at_ms": 80,
+      "symbol": "SYNTHX/BTC"
+     },
+     {
+      "acknowledged_at_ms": null,
+      "arrival_at_ms": null,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": null,
+      "client_order_id": "synthetic-00000005",
+      "exchange_order_id": null,
+      "filled_quantity": 0.0,
+      "price": 108.0,
+      "quantity": 0.03,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": false,
+      "side": "ASK",
+      "status": "PENDING_ARRIVAL",
+      "submitted_at_ms": 80,
+      "symbol": "SYNTHX/BTC"
+     },
+     {
+      "acknowledged_at_ms": null,
+      "arrival_at_ms": null,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": null,
+      "client_order_id": "synthetic-00000006",
+      "exchange_order_id": null,
+      "filled_quantity": 0.0,
+      "price": 112.0,
+      "quantity": 0.03,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": false,
+      "side": "ASK",
+      "status": "PENDING_ARRIVAL",
+      "submitted_at_ms": 80,
+      "symbol": "SYNTHX/BTC"
+     }
+    ]
+   },
+   "kind": "DECISION",
+   "scheduled_arrival_ns": 90000000,
+   "view": {
+    "cutoff_local_ns": 80000000,
+    "last_available_local_ns": 80000000,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "market": {
+     "ask_depth": null,
+     "ask_quantity": 1.0,
+     "best_ask": 102.0,
+     "best_bid": 98.0,
+     "bid_depth": null,
+     "bid_quantity": 1.0,
+     "buy_volume_5s": null,
+     "depth_received_ms": 80,
+     "depth_timestamp_ms": 80,
+     "local_timestamp_ms": 80,
+     "sell_volume_5s": null,
+     "symbol": "SYNTHX/BTC",
+     "ticker_received_ms": 80,
+     "ticker_timestamp_ms": 80,
+     "trade_received_ms": null,
+     "trade_timestamp_ms": null,
+     "volatility_bps": null,
+     "volatility_updated_ms": null
+    },
+    "prefix_sha256": "synthetic-prefix"
+   }
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000004",
+    "event_type": "PLACE_ARRIVAL",
+    "scheduled_at_ms": 90,
+    "sequence_id": 16,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000005",
+    "event_type": "PLACE_ARRIVAL",
+    "scheduled_at_ms": 90,
+    "sequence_id": 18,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000006",
+    "event_type": "PLACE_ARRIVAL",
+    "scheduled_at_ms": 90,
+    "sequence_id": 20,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000004",
+    "event_type": "ORDER_ACK",
+    "scheduled_at_ms": 90,
+    "sequence_id": 17,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000005",
+    "event_type": "ORDER_ACK",
+    "scheduled_at_ms": 90,
+    "sequence_id": 19,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000006",
+    "event_type": "ORDER_ACK",
+    "scheduled_at_ms": 90,
+    "sequence_id": 21,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": null,
+    "event_type": "MARKET_TRADE",
+    "scheduled_at_ms": 100,
+    "sequence_id": 22,
+    "top_of_book": null,
+    "trade": {
+     "exchange_timestamp_ms": 100,
+     "price": 104.0,
+     "quantity": 0.02,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "BUY",
+     "trade_id": "sell-partial"
+    }
+   },
+   "kind": "VENUE",
+   "provenance": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 100,
+     "price": 104.0,
+     "quantity": 0.02,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "BUY",
+     "trade_id": "sell-partial"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 100000000,
+    "receipt_sequence": 20
+   }
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": null,
+   "applied_local_ns": 130000000,
+   "available_local_ns": 130000000,
+   "cause": null,
+   "generated_exchange_ns": 90000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 90000000,
+   "receive_barrier_local_ns": 130000000,
+   "response": {
+    "client_order_id": "synthetic-00000004",
+    "exchange_order_id": "paper-exchange-00000004",
+    "exchange_timestamp_ms": null,
+    "fill_id": null,
+    "fill_price": null,
+    "fill_quantity": null,
+    "processed_at_ms": 90,
+    "reason": null,
+    "response_type": "ORDER_ACCEPTED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": null,
+   "applied_local_ns": 130000000,
+   "available_local_ns": 130000000,
+   "cause": null,
+   "generated_exchange_ns": 90000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 90000000,
+   "receive_barrier_local_ns": 130000000,
+   "response": {
+    "client_order_id": "synthetic-00000005",
+    "exchange_order_id": "paper-exchange-00000005",
+    "exchange_timestamp_ms": null,
+    "fill_id": null,
+    "fill_price": null,
+    "fill_quantity": null,
+    "processed_at_ms": 90,
+    "reason": null,
+    "response_type": "ORDER_ACCEPTED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": null,
+   "applied_local_ns": 130000000,
+   "available_local_ns": 130000000,
+   "cause": null,
+   "generated_exchange_ns": 90000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 90000000,
+   "receive_barrier_local_ns": 130000000,
+   "response": {
+    "client_order_id": "synthetic-00000006",
+    "exchange_order_id": "paper-exchange-00000006",
+    "exchange_timestamp_ms": null,
+    "fill_id": null,
+    "fill_price": null,
+    "fill_quantity": null,
+    "processed_at_ms": 90,
+    "reason": null,
+    "response_type": "ORDER_ACCEPTED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.11",
+    "fees_paid_quote": "0.012560",
+    "quote_quantity": "989.507440",
+    "realized_pnl": "0.078000",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.12",
+    "fees_paid_quote": "0.011520",
+    "quote_quantity": "988.468480",
+    "realized_pnl": "0",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": "paper:synthetic:fill-00000003",
+   "applied_local_ns": 140000000,
+   "available_local_ns": 140000000,
+   "cause": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 100,
+     "price": 104.0,
+     "quantity": 0.02,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "BUY",
+     "trade_id": "sell-partial"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 100000000,
+    "receipt_sequence": 20
+   },
+   "generated_exchange_ns": 100000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 100000000,
+   "receive_barrier_local_ns": 140000000,
+   "response": {
+    "client_order_id": "synthetic-00000004",
+    "exchange_order_id": "paper-exchange-00000004",
+    "exchange_timestamp_ms": 100,
+    "fill_id": "paper:synthetic:fill-00000003",
+    "fill_price": 104.0,
+    "fill_quantity": 0.01,
+    "processed_at_ms": 100,
+    "reason": null,
+    "response_type": "FILL_RECEIVED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.11",
+    "fees_paid_quote": "0.012560",
+    "quote_quantity": "989.507440",
+    "realized_pnl": "0.078000",
+    "symbol": "SYNTHX/BTC"
+   },
+   "arrival_interval_ns": [
+    160000000,
+    160000000
+   ],
+   "conservative_wait_ns": 0,
+   "cutoff_local_ns": 150000000,
+   "decision": {
+    "capital_snapshot": {
+     "available_inventory": {
+      "base_quantity": 0.03,
+      "quote_quantity": 702.10032,
+      "symbol": "SYNTHX/BTC"
+     },
+     "executable_capacity": {
+      "ask_base_quantity": 0.11,
+      "bid_notional": 988.518921078921,
+      "symbol": "SYNTHX/BTC"
+     },
+     "pre_trade_capital_budget": {
+      "base_quantity": "0.03",
+      "maker_fee_rate": "0.001",
+      "quote_quantity": "702.100320",
+      "symbol": "SYNTHX/BTC"
+     },
+     "total_inventory": {
+      "base_quantity": 0.11,
+      "quote_quantity": 989.50744,
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "desired_orders": {
+     "orders": [
+      {
+       "price": 96.0,
+       "quantity": 1.04,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 92.0,
+       "quantity": 1.08,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 88.0,
+       "quantity": 1.13,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 104.0,
+       "quantity": 0.03,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 108.0,
+       "quantity": 0.03,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 112.0,
+       "quantity": 0.03,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      }
+     ],
+     "symbol": "SYNTHX/BTC"
+    },
+    "oms_result": {
+     "planned_actions": [
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000005",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000005",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 108.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 130
+        },
+        "desired_order": {
+         "price": 108.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000006",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000006",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 112.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 130
+        },
+        "desired_order": {
+         "price": 112.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000001",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000001",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.13,
+         "price": 88.0,
+         "side": "BID",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 60
+        },
+        "desired_order": {
+         "price": 88.0,
+         "quantity": 1.13,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000002",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000002",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.08,
+         "price": 92.0,
+         "side": "BID",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 60
+        },
+        "desired_order": {
+         "price": 92.0,
+         "quantity": 1.08,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000004",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000004",
+         "filled_quantity": 0.01,
+         "last_exchange_event_ms": 100,
+         "original_quantity": 0.03,
+         "price": 104.0,
+         "side": "ASK",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 140
+        },
+        "desired_order": {
+         "price": 104.0,
+         "quantity": 0.03,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000003",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000003",
+         "filled_quantity": 0.12,
+         "last_exchange_event_ms": 35,
+         "original_quantity": 1.04,
+         "price": 96.0,
+         "side": "BID",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 75
+        },
+        "desired_order": {
+         "price": 96.0,
+         "quantity": 1.04,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      }
+     ],
+     "prepared_commands": [],
+     "projected_inventory": null
+    },
+    "quote_decision": {
+     "asks": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 3.6666666666666665,
+       "price": 104.0,
+       "side": "ASK"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 3.6666666666666665,
+       "price": 108.0,
+       "side": "ASK"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 3.6666666666666665,
+       "price": 112.0,
+       "side": "ASK"
+      }
+     ],
+     "bids": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 100.0,
+       "price": 96.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 100.0,
+       "price": 92.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 100.0,
+       "price": 88.0,
+       "side": "BID"
+      }
+     ],
+     "reason": "quote_generated",
+     "reference_price": 100.0,
+     "should_quote": true,
+     "spread_bps": 400.0,
+     "symbol": "SYNTHX/BTC"
+    },
+    "risk_result": {
+     "decision_id": "decision-00000004",
+     "effective_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 104.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 108.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 112.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "oms_result": {
+      "planned_actions": [
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000005",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000005",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 0.03,
+          "price": 108.0,
+          "side": "ASK",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 130
+         },
+         "desired_order": {
+          "price": 108.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000006",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000006",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 0.03,
+          "price": 112.0,
+          "side": "ASK",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 130
+         },
+         "desired_order": {
+          "price": 112.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000001",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000001",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.13,
+          "price": 88.0,
+          "side": "BID",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 60
+         },
+         "desired_order": {
+          "price": 88.0,
+          "quantity": 1.13,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000002",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000002",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.08,
+          "price": 92.0,
+          "side": "BID",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 60
+         },
+         "desired_order": {
+          "price": 92.0,
+          "quantity": 1.08,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000004",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000004",
+          "filled_quantity": 0.01,
+          "last_exchange_event_ms": 100,
+          "original_quantity": 0.03,
+          "price": 104.0,
+          "side": "ASK",
+          "status": "PARTIAL",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 140
+         },
+         "desired_order": {
+          "price": 104.0,
+          "quantity": 0.03,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000003",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000003",
+          "filled_quantity": 0.12,
+          "last_exchange_event_ms": 35,
+          "original_quantity": 1.04,
+          "price": 96.0,
+          "side": "BID",
+          "status": "PARTIAL",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 75
+         },
+         "desired_order": {
+          "price": 96.0,
+          "quantity": 1.04,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       }
+      ],
+      "prepared_commands": [],
+      "projected_inventory": null
+     },
+     "original_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 104.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 108.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 112.0,
+        "quantity": 0.03,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "place_gate": null,
+     "risk_decision": {
+      "action": 0,
+      "blocked_sides": [],
+      "cancel_all": false,
+      "cancel_resting": false,
+      "evaluated_at_ms": 150,
+      "evaluation": [
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_INVENTORY_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MIN_INVENTORY_BREACHED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ORDER_NOTIONAL_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ACTIVE_ORDERS_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CAPITAL_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "REJECT_BURST",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "PENDING_NEW_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CANCEL_PENDING_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_REALIZED_LOSS_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_DRAWDOWN_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MANUAL_KILL_SWITCH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "INVALID_BOOK",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TICKER",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_DEPTH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TRADES",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_YET_OBSERVED"
+        ],
+        "unavailable_signal": "TRADE_AGE_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CLOCK_REGRESSION",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STREAM_FAILURE",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "STREAM_HEALTH_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "RECONCILIATION_MISMATCH",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "RECONCILIATION_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "EXCHANGE_CLOCK_ANOMALY",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "EXCHANGE_CLOCK_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_SPREAD",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       }
+      ],
+      "next_latch": {
+       "last_evaluated_at_ms": 150,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "primary_reason": null,
+      "reason_codes": [],
+      "spec_version": "RISK_ENGINE_V1",
+      "symbol": "SYNTHX/BTC",
+      "unavailable_signals": [
+       "TRADE_AGE_UNAVAILABLE",
+       "STREAM_HEALTH_UNAVAILABLE",
+       "RECONCILIATION_UNAVAILABLE",
+       "EXCHANGE_CLOCK_UNAVAILABLE"
+      ]
+     },
+     "risk_error": null,
+     "risk_inputs": {
+      "control": {
+       "manual_kill_switch": false
+      },
+      "evaluated_at_ms": 150,
+      "health": {
+       "exchange_clock_skew": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "reconciliation": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "stream_health": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       }
+      },
+      "latch": {
+       "last_evaluated_at_ms": 80,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "market": {
+       "book_valid": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": true
+       },
+       "depth_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "spread_bps": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "400.00"
+       },
+       "ticker_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "trade_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_bps": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       }
+      },
+      "orders": {
+       "active_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "8.680",
+         "BID": "287.120"
+        }
+       },
+       "active_order_count": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 6
+       },
+       "max_proposed_order_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "3.360",
+         "BID": "99.840"
+        }
+       },
+       "oldest_cancel_pending_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "oldest_pending_new_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "recent_reject_timestamps_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": []
+       }
+      },
+      "position": {
+       "base_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0.11"
+       },
+       "mark_price": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "100.0"
+       },
+       "quote_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "989.507440"
+       }
+      },
+      "session": {
+       "baseline_equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "baseline_realized_pnl": "0",
+       "equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.507440"
+       },
+       "realized_pnl": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0.078000"
+       }
+      },
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "routed_orders": []
+   },
+   "kind": "DECISION",
+   "scheduled_arrival_ns": 160000000,
+   "view": {
+    "cutoff_local_ns": 150000000,
+    "last_available_local_ns": 150000000,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "market": {
+     "ask_depth": null,
+     "ask_quantity": 1.0,
+     "best_ask": 102.0,
+     "best_bid": 98.0,
+     "bid_depth": null,
+     "bid_quantity": 1.0,
+     "buy_volume_5s": null,
+     "depth_received_ms": 150,
+     "depth_timestamp_ms": 150,
+     "local_timestamp_ms": 150,
+     "sell_volume_5s": null,
+     "symbol": "SYNTHX/BTC",
+     "ticker_received_ms": 150,
+     "ticker_timestamp_ms": 150,
+     "trade_received_ms": null,
+     "trade_timestamp_ms": null,
+     "volatility_bps": null,
+     "volatility_updated_ms": null
+    },
+    "prefix_sha256": "synthetic-prefix"
+   }
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": null,
+    "event_type": "MARKET_TRADE",
+    "scheduled_at_ms": 170,
+    "sequence_id": 23,
+    "top_of_book": null,
+    "trade": {
+     "exchange_timestamp_ms": 170,
+     "price": 92.0,
+     "quantity": 0.1,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-again"
+    }
+   },
+   "kind": "VENUE",
+   "provenance": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 170,
+     "price": 92.0,
+     "quantity": 0.1,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-again"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 170000000,
+    "receipt_sequence": 20
+   }
+  },
+  {
+   "accounting_after": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.21",
+    "fees_paid_quote": "0.022160",
+    "quote_quantity": "979.897840",
+    "realized_pnl": "0.078000",
+    "symbol": "SYNTHX/BTC"
+   },
+   "accounting_before": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.11",
+    "fees_paid_quote": "0.012560",
+    "quote_quantity": "989.507440",
+    "realized_pnl": "0.078000",
+    "symbol": "SYNTHX/BTC"
+   },
+   "added_feedback_lag_ns": 0,
+   "applied_fill_id": "paper:synthetic:fill-00000004",
+   "applied_local_ns": 210000000,
+   "available_local_ns": 210000000,
+   "cause": {
+    "depth_version": null,
+    "event": {
+     "exchange_timestamp_ms": 170,
+     "price": 92.0,
+     "quantity": 0.1,
+     "symbol": "SYNTHX/BTC",
+     "taker_side": "SELL",
+     "trade_id": "buy-again"
+    },
+    "item_index": 0,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "original_receive_ns": null,
+    "payload_sha256": null,
+    "prefix_sha256": null,
+    "provenance": "SYNTHETIC_INPUT",
+    "publication_exchange_ns": 170000000,
+    "receipt_sequence": 20
+   },
+   "generated_exchange_ns": 170000000,
+   "kind": "FEEDBACK",
+   "lineage": [
+    "SYNTHX/BTC",
+    "synthetic-source",
+    7
+   ],
+   "publication_exchange_ns": 170000000,
+   "receive_barrier_local_ns": 210000000,
+   "response": {
+    "client_order_id": "synthetic-00000003",
+    "exchange_order_id": "paper-exchange-00000003",
+    "exchange_timestamp_ms": 170,
+    "fill_id": "paper:synthetic:fill-00000004",
+    "fill_price": 96.0,
+    "fill_quantity": 0.1,
+    "processed_at_ms": 170,
+    "reason": null,
+    "response_type": "FILL_RECEIVED"
+   },
+   "scenario_ref": "SYNTHETIC_PROTOCOL"
+  },
+  {
+   "accounting": {
+    "average_cost": "96.0960",
+    "base_quantity": "0.21",
+    "fees_paid_quote": "0.022160",
+    "quote_quantity": "979.897840",
+    "realized_pnl": "0.078000",
+    "symbol": "SYNTHX/BTC"
+   },
+   "arrival_interval_ns": [
+    230000000,
+    230000000
+   ],
+   "conservative_wait_ns": 0,
+   "cutoff_local_ns": 220000000,
+   "decision": {
+    "capital_snapshot": {
+     "available_inventory": {
+      "base_quantity": 0.13,
+      "quote_quantity": 702.10032,
+      "symbol": "SYNTHX/BTC"
+     },
+     "executable_capacity": {
+      "ask_base_quantity": 0.21,
+      "bid_notional": 978.918921078921,
+      "symbol": "SYNTHX/BTC"
+     },
+     "pre_trade_capital_budget": {
+      "base_quantity": "0.13",
+      "maker_fee_rate": "0.001",
+      "quote_quantity": "702.100320",
+      "symbol": "SYNTHX/BTC"
+     },
+     "total_inventory": {
+      "base_quantity": 0.21,
+      "quote_quantity": 979.89784,
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "desired_orders": {
+     "orders": [
+      {
+       "price": 96.0,
+       "quantity": 1.04,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 92.0,
+       "quantity": 1.08,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 88.0,
+       "quantity": 1.13,
+       "side": "BID",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 104.0,
+       "quantity": 0.06,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 108.0,
+       "quantity": 0.06,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      },
+      {
+       "price": 112.0,
+       "quantity": 0.06,
+       "side": "ASK",
+       "symbol": "SYNTHX/BTC"
+      }
+     ],
+     "symbol": "SYNTHX/BTC"
+    },
+    "oms_result": {
+     "planned_actions": [
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000001",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000001",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.13,
+         "price": 88.0,
+         "side": "BID",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 60
+        },
+        "desired_order": {
+         "price": 88.0,
+         "quantity": 1.13,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000002",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000002",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 1.08,
+         "price": 92.0,
+         "side": "BID",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 60
+        },
+        "desired_order": {
+         "price": 92.0,
+         "quantity": 1.08,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "KEEP",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000003",
+         "created_at_ms": 10,
+         "exchange_order_id": "paper-exchange-00000003",
+         "filled_quantity": 0.22,
+         "last_exchange_event_ms": 170,
+         "original_quantity": 1.04,
+         "price": 96.0,
+         "side": "BID",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 210
+        },
+        "desired_order": {
+         "price": 96.0,
+         "quantity": 1.04,
+         "side": "BID",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [],
+        "reason": "desired_matches_actual",
+        "status": "NOOP"
+       }
+      },
+      {
+       "action": {
+        "action_type": "REPLACE",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000004",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000004",
+         "filled_quantity": 0.01,
+         "last_exchange_event_ms": 100,
+         "original_quantity": 0.03,
+         "price": 104.0,
+         "side": "ASK",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 140
+        },
+        "desired_order": {
+         "price": 104.0,
+         "quantity": 0.06,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": {
+           "cancel_pending": false,
+           "client_order_id": "synthetic-00000004",
+           "created_at_ms": 80,
+           "exchange_order_id": "paper-exchange-00000004",
+           "filled_quantity": 0.01,
+           "last_exchange_event_ms": 100,
+           "original_quantity": 0.03,
+           "price": 104.0,
+           "side": "ASK",
+           "status": "PARTIAL",
+           "symbol": "SYNTHX/BTC",
+           "updated_at_ms": 140
+          },
+          "command_type": "CANCEL",
+          "desired_order": null
+         }
+        ],
+        "reason": "replace_cancel_required",
+        "status": "READY"
+       }
+      },
+      {
+       "action": {
+        "action_type": "REPLACE",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000005",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000005",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 108.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 130
+        },
+        "desired_order": {
+         "price": 108.0,
+         "quantity": 0.06,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": {
+           "cancel_pending": false,
+           "client_order_id": "synthetic-00000005",
+           "created_at_ms": 80,
+           "exchange_order_id": "paper-exchange-00000005",
+           "filled_quantity": 0.0,
+           "last_exchange_event_ms": null,
+           "original_quantity": 0.03,
+           "price": 108.0,
+           "side": "ASK",
+           "status": "OPEN",
+           "symbol": "SYNTHX/BTC",
+           "updated_at_ms": 130
+          },
+          "command_type": "CANCEL",
+          "desired_order": null
+         }
+        ],
+        "reason": "replace_cancel_required",
+        "status": "READY"
+       }
+      },
+      {
+       "action": {
+        "action_type": "REPLACE",
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000006",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000006",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 112.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 130
+        },
+        "desired_order": {
+         "price": 112.0,
+         "quantity": 0.06,
+         "side": "ASK",
+         "symbol": "SYNTHX/BTC"
+        }
+       },
+       "plan": {
+        "commands": [
+         {
+          "actual_order": {
+           "cancel_pending": false,
+           "client_order_id": "synthetic-00000006",
+           "created_at_ms": 80,
+           "exchange_order_id": "paper-exchange-00000006",
+           "filled_quantity": 0.0,
+           "last_exchange_event_ms": null,
+           "original_quantity": 0.03,
+           "price": 112.0,
+           "side": "ASK",
+           "status": "OPEN",
+           "symbol": "SYNTHX/BTC",
+           "updated_at_ms": 130
+          },
+          "command_type": "CANCEL",
+          "desired_order": null
+         }
+        ],
+        "reason": "replace_cancel_required",
+        "status": "READY"
+       }
+      }
+     ],
+     "prepared_commands": [
+      {
+       "command": {
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000004",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000004",
+         "filled_quantity": 0.01,
+         "last_exchange_event_ms": 100,
+         "original_quantity": 0.03,
+         "price": 104.0,
+         "side": "ASK",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 140
+        },
+        "command_type": "CANCEL",
+        "desired_order": null
+       },
+       "order": {
+        "cancel_pending": true,
+        "client_order_id": "synthetic-00000004",
+        "created_at_ms": 80,
+        "exchange_order_id": "paper-exchange-00000004",
+        "filled_quantity": 0.01,
+        "last_exchange_event_ms": 100,
+        "original_quantity": 0.03,
+        "price": 104.0,
+        "side": "ASK",
+        "status": "PARTIAL",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 220
+       }
+      },
+      {
+       "command": {
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000005",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000005",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 108.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 130
+        },
+        "command_type": "CANCEL",
+        "desired_order": null
+       },
+       "order": {
+        "cancel_pending": true,
+        "client_order_id": "synthetic-00000005",
+        "created_at_ms": 80,
+        "exchange_order_id": "paper-exchange-00000005",
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 0.03,
+        "price": 108.0,
+        "side": "ASK",
+        "status": "OPEN",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 220
+       }
+      },
+      {
+       "command": {
+        "actual_order": {
+         "cancel_pending": false,
+         "client_order_id": "synthetic-00000006",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000006",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 112.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 130
+        },
+        "command_type": "CANCEL",
+        "desired_order": null
+       },
+       "order": {
+        "cancel_pending": true,
+        "client_order_id": "synthetic-00000006",
+        "created_at_ms": 80,
+        "exchange_order_id": "paper-exchange-00000006",
+        "filled_quantity": 0.0,
+        "last_exchange_event_ms": null,
+        "original_quantity": 0.03,
+        "price": 112.0,
+        "side": "ASK",
+        "status": "OPEN",
+        "symbol": "SYNTHX/BTC",
+        "updated_at_ms": 220
+       }
+      }
+     ],
+     "projected_inventory": null
+    },
+    "quote_decision": {
+     "asks": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 7.0,
+       "price": 104.0,
+       "side": "ASK"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 7.0,
+       "price": 108.0,
+       "side": "ASK"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 7.0,
+       "price": 112.0,
+       "side": "ASK"
+      }
+     ],
+     "bids": [
+      {
+       "distance_bps": 400.0,
+       "level": 1,
+       "notional": 100.0,
+       "price": 96.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 800.0,
+       "level": 2,
+       "notional": 100.0,
+       "price": 92.0,
+       "side": "BID"
+      },
+      {
+       "distance_bps": 1200.0,
+       "level": 3,
+       "notional": 100.0,
+       "price": 88.0,
+       "side": "BID"
+      }
+     ],
+     "reason": "quote_generated",
+     "reference_price": 100.0,
+     "should_quote": true,
+     "spread_bps": 400.0,
+     "symbol": "SYNTHX/BTC"
+    },
+    "risk_result": {
+     "decision_id": "decision-00000005",
+     "effective_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 104.0,
+        "quantity": 0.06,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 108.0,
+        "quantity": 0.06,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 112.0,
+        "quantity": 0.06,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "oms_result": {
+      "planned_actions": [
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000001",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000001",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.13,
+          "price": 88.0,
+          "side": "BID",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 60
+         },
+         "desired_order": {
+          "price": 88.0,
+          "quantity": 1.13,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000002",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000002",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 1.08,
+          "price": 92.0,
+          "side": "BID",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 60
+         },
+         "desired_order": {
+          "price": 92.0,
+          "quantity": 1.08,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "KEEP",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000003",
+          "created_at_ms": 10,
+          "exchange_order_id": "paper-exchange-00000003",
+          "filled_quantity": 0.22,
+          "last_exchange_event_ms": 170,
+          "original_quantity": 1.04,
+          "price": 96.0,
+          "side": "BID",
+          "status": "PARTIAL",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 210
+         },
+         "desired_order": {
+          "price": 96.0,
+          "quantity": 1.04,
+          "side": "BID",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [],
+         "reason": "desired_matches_actual",
+         "status": "NOOP"
+        }
+       },
+       {
+        "action": {
+         "action_type": "REPLACE",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000004",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000004",
+          "filled_quantity": 0.01,
+          "last_exchange_event_ms": 100,
+          "original_quantity": 0.03,
+          "price": 104.0,
+          "side": "ASK",
+          "status": "PARTIAL",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 140
+         },
+         "desired_order": {
+          "price": 104.0,
+          "quantity": 0.06,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": {
+            "cancel_pending": false,
+            "client_order_id": "synthetic-00000004",
+            "created_at_ms": 80,
+            "exchange_order_id": "paper-exchange-00000004",
+            "filled_quantity": 0.01,
+            "last_exchange_event_ms": 100,
+            "original_quantity": 0.03,
+            "price": 104.0,
+            "side": "ASK",
+            "status": "PARTIAL",
+            "symbol": "SYNTHX/BTC",
+            "updated_at_ms": 140
+           },
+           "command_type": "CANCEL",
+           "desired_order": null
+          }
+         ],
+         "reason": "replace_cancel_required",
+         "status": "READY"
+        }
+       },
+       {
+        "action": {
+         "action_type": "REPLACE",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000005",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000005",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 0.03,
+          "price": 108.0,
+          "side": "ASK",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 130
+         },
+         "desired_order": {
+          "price": 108.0,
+          "quantity": 0.06,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": {
+            "cancel_pending": false,
+            "client_order_id": "synthetic-00000005",
+            "created_at_ms": 80,
+            "exchange_order_id": "paper-exchange-00000005",
+            "filled_quantity": 0.0,
+            "last_exchange_event_ms": null,
+            "original_quantity": 0.03,
+            "price": 108.0,
+            "side": "ASK",
+            "status": "OPEN",
+            "symbol": "SYNTHX/BTC",
+            "updated_at_ms": 130
+           },
+           "command_type": "CANCEL",
+           "desired_order": null
+          }
+         ],
+         "reason": "replace_cancel_required",
+         "status": "READY"
+        }
+       },
+       {
+        "action": {
+         "action_type": "REPLACE",
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000006",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000006",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 0.03,
+          "price": 112.0,
+          "side": "ASK",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 130
+         },
+         "desired_order": {
+          "price": 112.0,
+          "quantity": 0.06,
+          "side": "ASK",
+          "symbol": "SYNTHX/BTC"
+         }
+        },
+        "plan": {
+         "commands": [
+          {
+           "actual_order": {
+            "cancel_pending": false,
+            "client_order_id": "synthetic-00000006",
+            "created_at_ms": 80,
+            "exchange_order_id": "paper-exchange-00000006",
+            "filled_quantity": 0.0,
+            "last_exchange_event_ms": null,
+            "original_quantity": 0.03,
+            "price": 112.0,
+            "side": "ASK",
+            "status": "OPEN",
+            "symbol": "SYNTHX/BTC",
+            "updated_at_ms": 130
+           },
+           "command_type": "CANCEL",
+           "desired_order": null
+          }
+         ],
+         "reason": "replace_cancel_required",
+         "status": "READY"
+        }
+       }
+      ],
+      "prepared_commands": [
+       {
+        "command": {
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000004",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000004",
+          "filled_quantity": 0.01,
+          "last_exchange_event_ms": 100,
+          "original_quantity": 0.03,
+          "price": 104.0,
+          "side": "ASK",
+          "status": "PARTIAL",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 140
+         },
+         "command_type": "CANCEL",
+         "desired_order": null
+        },
+        "order": {
+         "cancel_pending": true,
+         "client_order_id": "synthetic-00000004",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000004",
+         "filled_quantity": 0.01,
+         "last_exchange_event_ms": 100,
+         "original_quantity": 0.03,
+         "price": 104.0,
+         "side": "ASK",
+         "status": "PARTIAL",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 220
+        }
+       },
+       {
+        "command": {
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000005",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000005",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 0.03,
+          "price": 108.0,
+          "side": "ASK",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 130
+         },
+         "command_type": "CANCEL",
+         "desired_order": null
+        },
+        "order": {
+         "cancel_pending": true,
+         "client_order_id": "synthetic-00000005",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000005",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 108.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 220
+        }
+       },
+       {
+        "command": {
+         "actual_order": {
+          "cancel_pending": false,
+          "client_order_id": "synthetic-00000006",
+          "created_at_ms": 80,
+          "exchange_order_id": "paper-exchange-00000006",
+          "filled_quantity": 0.0,
+          "last_exchange_event_ms": null,
+          "original_quantity": 0.03,
+          "price": 112.0,
+          "side": "ASK",
+          "status": "OPEN",
+          "symbol": "SYNTHX/BTC",
+          "updated_at_ms": 130
+         },
+         "command_type": "CANCEL",
+         "desired_order": null
+        },
+        "order": {
+         "cancel_pending": true,
+         "client_order_id": "synthetic-00000006",
+         "created_at_ms": 80,
+         "exchange_order_id": "paper-exchange-00000006",
+         "filled_quantity": 0.0,
+         "last_exchange_event_ms": null,
+         "original_quantity": 0.03,
+         "price": 112.0,
+         "side": "ASK",
+         "status": "OPEN",
+         "symbol": "SYNTHX/BTC",
+         "updated_at_ms": 220
+        }
+       }
+      ],
+      "projected_inventory": null
+     },
+     "original_desired_orders": {
+      "orders": [
+       {
+        "price": 96.0,
+        "quantity": 1.04,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 92.0,
+        "quantity": 1.08,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 88.0,
+        "quantity": 1.13,
+        "side": "BID",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 104.0,
+        "quantity": 0.06,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 108.0,
+        "quantity": 0.06,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       },
+       {
+        "price": 112.0,
+        "quantity": 0.06,
+        "side": "ASK",
+        "symbol": "SYNTHX/BTC"
+       }
+      ],
+      "symbol": "SYNTHX/BTC"
+     },
+     "place_gate": null,
+     "risk_decision": {
+      "action": 0,
+      "blocked_sides": [],
+      "cancel_all": false,
+      "cancel_resting": false,
+      "evaluated_at_ms": 220,
+      "evaluation": [
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_INVENTORY_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MIN_INVENTORY_BREACHED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ORDER_NOTIONAL_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MAX_ACTIVE_ORDERS_EXCEEDED",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CAPITAL_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "REJECT_BURST",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "PENDING_NEW_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CANCEL_PENDING_TIMEOUT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_REALIZED_LOSS_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "SESSION_DRAWDOWN_LIMIT",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "MANUAL_KILL_SWITCH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "INVALID_BOOK",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TICKER",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_DEPTH",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STALE_TRADES",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_YET_OBSERVED"
+        ],
+        "unavailable_signal": "TRADE_AGE_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "CLOCK_REGRESSION",
+        "status": "PASS",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "STREAM_FAILURE",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "STREAM_HEALTH_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "RECONCILIATION_MISMATCH",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "RECONCILIATION_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "EXCHANGE_CLOCK_ANOMALY",
+        "status": "NOT_EVALUABLE",
+        "unavailable_causes": [
+         "NOT_WIRED"
+        ],
+        "unavailable_signal": "EXCHANGE_CLOCK_UNAVAILABLE"
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_SPREAD",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       },
+       {
+        "action": 0,
+        "blocked_sides": [],
+        "cancel_resting": false,
+        "reason_code": null,
+        "rule_code": "ABNORMAL_VOLATILITY",
+        "status": "DISABLED",
+        "unavailable_causes": [],
+        "unavailable_signal": null
+       }
+      ],
+      "next_latch": {
+       "last_evaluated_at_ms": 220,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "primary_reason": null,
+      "reason_codes": [],
+      "spec_version": "RISK_ENGINE_V1",
+      "symbol": "SYNTHX/BTC",
+      "unavailable_signals": [
+       "TRADE_AGE_UNAVAILABLE",
+       "STREAM_HEALTH_UNAVAILABLE",
+       "RECONCILIATION_UNAVAILABLE",
+       "EXCHANGE_CLOCK_UNAVAILABLE"
+      ]
+     },
+     "risk_error": null,
+     "risk_inputs": {
+      "control": {
+       "manual_kill_switch": false
+      },
+      "evaluated_at_ms": 220,
+      "health": {
+       "exchange_clock_skew": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "reconciliation": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       },
+       "stream_health": {
+        "cause": "NOT_WIRED",
+        "state": "UNAVAILABLE"
+       }
+      },
+      "latch": {
+       "last_evaluated_at_ms": 150,
+       "phase": "NORMAL",
+       "trigger_codes": [],
+       "triggered_at_ms": null
+      },
+      "market": {
+       "book_valid": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": true
+       },
+       "depth_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "spread_bps": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "400.00"
+       },
+       "ticker_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 0
+       },
+       "trade_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_age_ms": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       },
+       "volatility_bps": {
+        "cause": "NOT_YET_OBSERVED",
+        "status": "UNAVAILABLE",
+        "value": null
+       }
+      },
+      "orders": {
+       "active_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "8.680",
+         "BID": "277.520"
+        }
+       },
+       "active_order_count": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": 6
+       },
+       "max_proposed_order_notional_by_side": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": {
+         "ASK": "6.720",
+         "BID": "99.840"
+        }
+       },
+       "oldest_cancel_pending_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "oldest_pending_new_age_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": null
+       },
+       "recent_reject_timestamps_ms": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": []
+       }
+      },
+      "position": {
+       "base_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0.21"
+       },
+       "mark_price": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "100.0"
+       },
+       "quote_quantity": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "979.897840"
+       }
+      },
+      "session": {
+       "baseline_equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.0"
+       },
+       "baseline_realized_pnl": "0",
+       "equity_quote": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "1000.897840"
+       },
+       "realized_pnl": {
+        "cause": null,
+        "status": "AVAILABLE",
+        "value": "0.078000"
+       }
+      },
+      "symbol": "SYNTHX/BTC"
+     }
+    },
+    "routed_orders": [
+     {
+      "acknowledged_at_ms": 90,
+      "arrival_at_ms": 90,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": 220,
+      "client_order_id": "synthetic-00000004",
+      "exchange_order_id": "paper-exchange-00000004",
+      "filled_quantity": 0.01,
+      "price": 104.0,
+      "quantity": 0.03,
+      "queue_ahead_quantity": 0.0,
+      "queue_initialized": true,
+      "side": "ASK",
+      "status": "CANCEL_PENDING",
+      "submitted_at_ms": 80,
+      "symbol": "SYNTHX/BTC"
+     },
+     {
+      "acknowledged_at_ms": 90,
+      "arrival_at_ms": 90,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": 220,
+      "client_order_id": "synthetic-00000005",
+      "exchange_order_id": "paper-exchange-00000005",
+      "filled_quantity": 0.0,
+      "price": 108.0,
+      "quantity": 0.03,
+      "queue_ahead_quantity": 0.01,
+      "queue_initialized": true,
+      "side": "ASK",
+      "status": "CANCEL_PENDING",
+      "submitted_at_ms": 80,
+      "symbol": "SYNTHX/BTC"
+     },
+     {
+      "acknowledged_at_ms": 90,
+      "arrival_at_ms": 90,
+      "cancel_arrival_at_ms": null,
+      "cancel_effective_at_ms": null,
+      "cancel_submitted_at_ms": 220,
+      "client_order_id": "synthetic-00000006",
+      "exchange_order_id": "paper-exchange-00000006",
+      "filled_quantity": 0.0,
+      "price": 112.0,
+      "quantity": 0.03,
+      "queue_ahead_quantity": 0.01,
+      "queue_initialized": true,
+      "side": "ASK",
+      "status": "CANCEL_PENDING",
+      "submitted_at_ms": 80,
+      "symbol": "SYNTHX/BTC"
+     }
+    ]
+   },
+   "kind": "DECISION",
+   "scheduled_arrival_ns": 230000000,
+   "view": {
+    "cutoff_local_ns": 220000000,
+    "last_available_local_ns": 220000000,
+    "lineage": [
+     "SYNTHX/BTC",
+     "synthetic-source",
+     7
+    ],
+    "market": {
+     "ask_depth": null,
+     "ask_quantity": 1.0,
+     "best_ask": 102.0,
+     "best_bid": 98.0,
+     "bid_depth": null,
+     "bid_quantity": 1.0,
+     "buy_volume_5s": null,
+     "depth_received_ms": 220,
+     "depth_timestamp_ms": 220,
+     "local_timestamp_ms": 220,
+     "sell_volume_5s": null,
+     "symbol": "SYNTHX/BTC",
+     "ticker_received_ms": 220,
+     "ticker_timestamp_ms": 220,
+     "trade_received_ms": null,
+     "trade_timestamp_ms": null,
+     "volatility_bps": null,
+     "volatility_updated_ms": null
+    },
+    "prefix_sha256": "synthetic-prefix"
+   }
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000004",
+    "event_type": "CANCEL_ARRIVAL",
+    "scheduled_at_ms": 230,
+    "sequence_id": 24,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000005",
+    "event_type": "CANCEL_ARRIVAL",
+    "scheduled_at_ms": 230,
+    "sequence_id": 26,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000006",
+    "event_type": "CANCEL_ARRIVAL",
+    "scheduled_at_ms": 230,
+    "sequence_id": 28,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000004",
+    "event_type": "CANCEL_EFFECTIVE",
+    "scheduled_at_ms": 250,
+    "sequence_id": 25,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000005",
+    "event_type": "CANCEL_EFFECTIVE",
+    "scheduled_at_ms": 250,
+    "sequence_id": 27,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  },
+  {
+   "event": {
+    "book_update": null,
+    "client_order_id": "synthetic-00000006",
+    "event_type": "CANCEL_EFFECTIVE",
+    "scheduled_at_ms": 250,
+    "sequence_id": 29,
+    "top_of_book": null,
+    "trade": null
+   },
+   "kind": "VENUE",
+   "provenance": null
+  }
+ ],
+ "unmodeled_opportunities": []
+}

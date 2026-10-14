@@ -1,0 +1,25 @@
+{
+ "recorded_utc": "2026-10-14T18:48:50.353256+00:00",
+ "protocol_sha256": "90aade2acea825d93cd8d8a80d3116cec8bd8d0926df428d2b23d616c1c93996",
+ "gate": {
+  "command": [
+   "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+   "-X",
+   "utf8",
+   "-B",
+   "-s",
+   "-m",
+   "pytest",
+   "-p",
+   "no:cacheprovider",
+   "-q",
+   "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION"
+  ],
+  "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+  "hash_seed": "0",
+  "exit_code": 0,
+  "elapsed_seconds": 12.253
+ },
+ "first_native_outcome_observed": false,
+ "hypothesis": "explicit unit-rate clock and latencies; not estimated from RTT/percentiles/outcomes"
+}

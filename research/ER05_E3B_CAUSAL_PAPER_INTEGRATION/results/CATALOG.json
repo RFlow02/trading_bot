@@ -1,0 +1,309 @@
+{
+ "counts": {
+  "archive_frames_checked": 533055,
+  "archive_trade_ids_checked": 23511,
+  "bootstrap_depth_not_emitted": 139,
+  "catalog_events": 187782,
+  "initial_active_snapshots": 4,
+  "window_captured_trades": 761
+ },
+ "first_receive_ns": 6728911208900,
+ "last_receive_ns": 13935313740000,
+ "limitations": {
+  "FIFO": "NOT_EVALUABLE",
+  "individual_depth_execution": "NOT_EVALUABLE",
+  "physical_clock_and_latency": "NOT_EVALUABLE",
+  "right_censorship": "archive EOF does not attest a trade watermark",
+  "trade_completeness": "NOT_EVALUABLE"
+ },
+ "lineages": {
+  "APR/USDT": [
+   "APR/USDT",
+   "19d44040ad5a4fc38793a8b70fefa07f",
+   1
+  ],
+  "ETH/USDT": [
+   "ETH/USDT",
+   "19d44040ad5a4fc38793a8b70fefa07f",
+   1
+  ],
+  "PAID/USDT": [
+   "PAID/USDT",
+   "19d44040ad5a4fc38793a8b70fefa07f",
+   1
+  ],
+  "SMART/USDT": [
+   "SMART/USDT",
+   "19d44040ad5a4fc38793a8b70fefa07f",
+   1
+  ]
+ },
+ "owned": {
+  "symbols": {
+   "APR/USDT": {
+    "active_end_receive_ns": null,
+    "active_start_receive_ns": 6733215783000,
+    "apply_barrier_receive_ns": 7030801643900,
+    "counts": {
+     "active_applied": 2200,
+     "applied": 2201,
+     "max_ask_levels": 219,
+     "max_bid_levels": 59,
+     "max_buffer_frames": 32,
+     "seeded": 1,
+     "superseded_by_cache_selection": 31,
+     "wire_depth_frames": 2232
+    },
+    "failure": null,
+    "lineage": 1,
+    "native_classifications": {
+     "CONTIGUOUS": 2200,
+     "FIRST_OBSERVATION": 1
+    },
+    "nonce": 2110791937,
+    "state": "ACTIVE",
+    "status": "PASS",
+    "usable": true
+   },
+   "ETH/USDT": {
+    "active_end_receive_ns": null,
+    "active_start_receive_ns": 6734194897100,
+    "apply_barrier_receive_ns": 7030904632100,
+    "counts": {
+     "active_applied": 2938,
+     "applied": 2939,
+     "max_ask_levels": 2018,
+     "max_bid_levels": 2047,
+     "max_buffer_frames": 49,
+     "seeded": 1,
+     "superseded_by_cache_selection": 45,
+     "wire_depth_frames": 2984
+    },
+    "failure": null,
+    "lineage": 1,
+    "native_classifications": {
+     "CONTIGUOUS": 2938,
+     "FIRST_OBSERVATION": 1
+    },
+    "nonce": 63636627048,
+    "state": "ACTIVE",
+    "status": "PASS",
+    "usable": true
+   },
+   "PAID/USDT": {
+    "active_end_receive_ns": null,
+    "active_start_receive_ns": 6732019127300,
+    "apply_barrier_receive_ns": 7030816436500,
+    "counts": {
+     "active_applied": 2988,
+     "applied": 2989,
+     "max_ask_levels": 171,
+     "max_bid_levels": 111,
+     "max_buffer_frames": 30,
+     "seeded": 1,
+     "superseded_by_cache_selection": 28,
+     "wire_depth_frames": 3017
+    },
+    "failure": null,
+    "lineage": 1,
+    "native_classifications": {
+     "CONTIGUOUS": 2988,
+     "FIRST_OBSERVATION": 1
+    },
+    "nonce": 333572439,
+    "state": "ACTIVE",
+    "status": "PASS",
+    "usable": true
+   },
+   "SMART/USDT": {
+    "active_end_receive_ns": null,
+    "active_start_receive_ns": 6735408505600,
+    "apply_barrier_receive_ns": 7030717184100,
+    "counts": {
+     "active_applied": 2086,
+     "applied": 2087,
+     "max_ask_levels": 330,
+     "max_bid_levels": 100,
+     "max_buffer_frames": 31,
+     "seeded": 1,
+     "superseded_by_cache_selection": 26,
+     "wire_depth_frames": 2113
+    },
+    "failure": null,
+    "lineage": 1,
+    "native_classifications": {
+     "CONTIGUOUS": 2086,
+     "FIRST_OBSERVATION": 1
+    },
+    "nonce": 1018845453,
+    "state": "ACTIVE",
+    "status": "PASS",
+    "usable": true
+   }
+  },
+  "transitions": [
+   {
+    "apply_barrier_receive_ns": 6732019127300,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 333521125,
+    "previous": "BOOTSTRAPPING",
+    "reason": null,
+    "receipt_sequence": 213,
+    "recovery_attempts": 0,
+    "state": "VALIDATING",
+    "symbol": "PAID/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6732019127300,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 333521152,
+    "previous": "VALIDATING",
+    "reason": null,
+    "receipt_sequence": 213,
+    "recovery_attempts": 0,
+    "state": "ACTIVE",
+    "symbol": "PAID/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6733096051100,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 2110778483,
+    "previous": "BOOTSTRAPPING",
+    "reason": null,
+    "receipt_sequence": 284,
+    "recovery_attempts": 0,
+    "state": "VALIDATING",
+    "symbol": "APR/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6733215783000,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 2110778494,
+    "previous": "VALIDATING",
+    "reason": null,
+    "receipt_sequence": 291,
+    "recovery_attempts": 0,
+    "state": "ACTIVE",
+    "symbol": "APR/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6734194897100,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 63636466678,
+    "previous": "BOOTSTRAPPING",
+    "reason": null,
+    "receipt_sequence": 365,
+    "recovery_attempts": 0,
+    "state": "VALIDATING",
+    "symbol": "ETH/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6734194897100,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 63636466764,
+    "previous": "VALIDATING",
+    "reason": null,
+    "receipt_sequence": 365,
+    "recovery_attempts": 0,
+    "state": "ACTIVE",
+    "symbol": "ETH/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6735408505600,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 1018839747,
+    "previous": "BOOTSTRAPPING",
+    "reason": null,
+    "receipt_sequence": 464,
+    "recovery_attempts": 0,
+    "state": "VALIDATING",
+    "symbol": "SMART/USDT",
+    "transport_generation": 1
+   },
+   {
+    "apply_barrier_receive_ns": 6735408505600,
+    "book_lineage_id": 1,
+    "channels": [
+     "depth"
+    ],
+    "fault_kind": null,
+    "nonce": 1018839752,
+    "previous": "VALIDATING",
+    "reason": null,
+    "receipt_sequence": 464,
+    "recovery_attempts": 0,
+    "state": "ACTIVE",
+    "symbol": "SMART/USDT",
+    "transport_generation": 1
+   }
+  ]
+ },
+ "seeds": {
+  "APR/USDT": {
+   "ask_ceiling": "7020.0",
+   "bid_floor": "0.0266",
+   "finished_ns": 6732946889600,
+   "line": 4,
+   "requested_depth": 2000,
+   "started_ns": 6732678662800
+  },
+  "ETH/USDT": {
+   "ask_ceiling": "2698.75",
+   "bid_floor": "2067.86",
+   "finished_ns": 6734173419300,
+   "line": 5,
+   "requested_depth": 2000,
+   "started_ns": 6733687509300
+  },
+  "PAID/USDT": {
+   "ask_ceiling": "100.0",
+   "bid_floor": "0.00004",
+   "finished_ns": 6731931733000,
+   "line": 3,
+   "requested_depth": 2000,
+   "started_ns": 6731668550200
+  },
+  "SMART/USDT": {
+   "ask_ceiling": "200000000.0",
+   "bid_floor": "0.000154",
+   "finished_ns": 6735310175100,
+   "line": 6,
+   "requested_depth": 2000,
+   "started_ns": 6735052587500
+  }
+ }
+}

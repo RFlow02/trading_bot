@@ -1,0 +1,59 @@
+{
+  "protocol_id": "ER05-E3B-3-CONDITIONAL-01",
+  "baseline": "d22eb2ca1e056821c5417a6658509ba2066281c8",
+  "input_manifest_sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327",
+  "clock": {
+    "anchor_local_ns": 6728911208900,
+    "anchor_exchange_lower_ns": 1791966487606000000,
+    "anchor_exchange_upper_ns": 1791966487606000000,
+    "drift_ppm": 0,
+    "expires_local_ns": 7088911208900,
+    "declared_local_ns": 6728911208900,
+    "ref": "PROTOCOL.json:fictional-first-publication-plus-1000ms-unit-rate"
+  },
+  "latency": {
+    "outbound_lower_ns": 150000000,
+    "outbound_upper_ns": 150000000,
+    "feedback_delay_exchange_ns": 500000000,
+    "feedback_processing_local_ns": 0,
+    "declared_local_ns": 6728911208900,
+    "ref": "PROTOCOL.json:fixed-hypotheses-not-RTT-or-feed-percentiles"
+  },
+  "cancel_effective_delay_ns": 50000000,
+  "processing_ns": 5000000,
+  "max_events": 500000,
+  "max_pending_events": 30000,
+  "max_responses": 20000,
+  "max_decisions": 400,
+  "max_catalog_events": 1000000,
+  "first_decision_offset_ms": 5000,
+  "cadence_ms": 1000,
+  "windows_ms": [15000, 300000],
+  "drain_ms": 2000,
+  "quote": {
+    "num_levels": 3,
+    "bid_k": 2.0,
+    "ask_k": 2.0,
+    "bid_step": 2.0,
+    "ask_step": 2.0,
+    "bid_target_notional": 300.0,
+    "ask_target_notional": 300.0,
+    "bid_size_decay": 1.0,
+    "ask_size_decay": 1.0,
+    "min_spread_bps": 0.0
+  },
+  "inventory": {
+    "target_base_ratio": 0.5,
+    "k_skew_strength": 0.0,
+    "min_base_ratio": 0.0,
+    "max_base_ratio": 0.9
+  },
+  "fees": {"maker_rate": "0.001", "taker_rate": "0.002"},
+  "capital": {"base": "0", "quote": "1000"},
+  "scenario_truth": "NOT_EVALUABLE",
+  "book_event_time": "depth publication proxy; first ACTIVE owned snapshot initializes finite observed levels",
+  "trade_completeness": "NOT_EVALUABLE; captured trades only; no imputation",
+  "tie_order": "Paper EVENT_PRIORITY; original receipt sequence then item index; trade before same-ms arrival and cancel effective",
+  "feedback_publication_gate": "reject scenario if feedback precedes associated trade publication; never extend rho to fit data",
+  "scope": "all compatible symbols in verified acquisition metadata; one account per symbol/run; no comparative economics"
+}

@@ -1,0 +1,71 @@
+{
+ "accounting": {
+  "average_cost": null,
+  "base_quantity": "0",
+  "fees_paid_quote": "0",
+  "quote_quantity": "1000",
+  "realized_pnl": "0",
+  "symbol": "APR/USDT"
+ },
+ "agent_censorship": [],
+ "agent_frames_admitted": 22507,
+ "agent_prefix_sha256": "ba402086cf093f7d8c109a0dfcd30251fad87d94b28f8212a013c491102a0245",
+ "counts": {
+  "decisions": 296,
+  "events": 18445,
+  "responses": 590
+ },
+ "duration_ms": 300000,
+ "failure": null,
+ "fill_ids": [],
+ "lineage": [
+  "APR/USDT",
+  "19d44040ad5a4fc38793a8b70fefa07f",
+  1
+ ],
+ "maker_arrival_counts": {
+  "PASSIVE": 295
+ },
+ "max_added_feedback_lag_ns": 0,
+ "oracle_status": "PASS",
+ "pending_feedback": 0,
+ "pending_order_events": 0,
+ "physical_execution_qualification": "NOT_EVALUABLE",
+ "risk_action_counts": {
+  "ALLOW": 289,
+  "HARD_STOP": 1,
+  "VETO_NEW_ORDERS": 6
+ },
+ "scenario": {
+  "cancel_effective_delay_ns": 50000000,
+  "clock": {
+   "anchor_exchange_lower_ns": 1791966487606000000,
+   "anchor_exchange_upper_ns": 1791966487606000000,
+   "anchor_local_ns": 6728911208900,
+   "declared_local_ns": 6728911208900,
+   "drift_ppm": 0,
+   "expires_local_ns": 7088911208900,
+   "ref": "PROTOCOL.json:fictional-first-publication-plus-1000ms-unit-rate"
+  },
+  "latency": {
+   "declared_local_ns": 6728911208900,
+   "feedback_delay_exchange_ns": 500000000,
+   "feedback_processing_local_ns": 0,
+   "outbound_lower_ns": 150000000,
+   "outbound_upper_ns": 150000000,
+   "ref": "PROTOCOL.json:fixed-hypotheses-not-RTT-or-feed-percentiles"
+  },
+  "max_decisions": 400,
+  "max_events": 500000,
+  "max_pending_events": 30000,
+  "max_responses": 20000,
+  "processing_ns": 5000000,
+  "ref": "ER05-E3B-3-CONDITIONAL-01"
+ },
+ "status": "PASS",
+ "symbol": "APR/USDT",
+ "trace_sha256": "b2b445330c7a213c4fc1a6305c5288c7564a3354aa9d6e0f73838502bff8ca6b",
+ "trade_feed_completeness": "NOT_EVALUABLE",
+ "unknown_queue_opportunities": 0,
+ "venue_owned_proxy": "conditional publication; finite initial seed and original deltas"
+}

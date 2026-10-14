@@ -1,0 +1,45 @@
+{
+ "baseline": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\results\\generalization\\full_seed0.log",
+ "baseline_negative_count": 8,
+ "changed_tracebacks": [],
+ "current_negative_count": 8,
+ "identical_complete_tracebacks": true,
+ "identical_names": true,
+ "negatives": [
+  {
+   "kind": "ERROR",
+   "test": "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+  },
+  {
+   "kind": "ERROR",
+   "test": "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+  },
+  {
+   "kind": "ERROR",
+   "test": "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+  },
+  {
+   "kind": "ERROR",
+   "test": "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+  },
+  {
+   "kind": "ERROR",
+   "test": "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+  },
+  {
+   "kind": "ERROR",
+   "test": "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+  },
+  {
+   "kind": "FAIL",
+   "test": "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+  },
+  {
+   "kind": "FAIL",
+   "test": "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+  }
+ ],
+ "new": [],
+ "normalization": "universal newline conversion only",
+ "removed": []
+}
