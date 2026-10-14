@@ -1,0 +1,66 @@
+{
+ "at_price_prints": {
+  "FILLED": 1,
+  "QUEUE_AHEAD": 1,
+  "UNKNOWN_QUEUE": 2
+ },
+ "at_price_rows": [
+  {
+   "client_order_id": "E3B4-fbb6568087f3-00004319",
+   "fill_quantity": null,
+   "initialized_after": true,
+   "initialized_before": true,
+   "print_quantity": 387.69,
+   "queue_ahead_after": 0.0,
+   "queue_ahead_before": 387.69,
+   "time_ms": 1791973209828,
+   "trade_id": "738998506823315457X2_738998505845981185X1"
+  },
+  {
+   "client_order_id": "E3B4-fbb6568087f3-00004938",
+   "fill_quantity": null,
+   "initialized_after": false,
+   "initialized_before": false,
+   "print_quantity": 104.68,
+   "queue_ahead_after": 0.0,
+   "queue_ahead_before": 0.0,
+   "time_ms": 1791973423168,
+   "trade_id": "738999401627758593X2_738999106587832320X1"
+  },
+  {
+   "client_order_id": "E3B4-fbb6568087f3-00005372",
+   "fill_quantity": null,
+   "initialized_after": false,
+   "initialized_before": false,
+   "print_quantity": 1169.05,
+   "queue_ahead_after": 0.0,
+   "queue_ahead_before": 0.0,
+   "time_ms": 1791973576337,
+   "trade_id": "739000044073431040X2_739000043972837376X1"
+  },
+  {
+   "client_order_id": "E3B4-fbb6568087f3-00005422",
+   "fill_quantity": 498.82,
+   "initialized_after": true,
+   "initialized_before": true,
+   "print_quantity": 498.82,
+   "queue_ahead_after": 0.0,
+   "queue_ahead_before": 0.0,
+   "time_ms": 1791973596624,
+   "trade_id": "739000129146486784X7_739000129075191808X1"
+  }
+ ],
+ "checks": {
+  "fills_identical": true,
+  "final_orders_identical": true,
+  "maker_arrivals_identical": true,
+  "unmodeled_identical": true
+ },
+ "instrument": "PASS",
+ "queue_ahead_over_print_median": 1.0,
+ "queue_at_arrival": {
+  "KNOWN": 515,
+  "UNKNOWN": 5084
+ },
+ "queue_known_empty_at_arrival": 294
+}

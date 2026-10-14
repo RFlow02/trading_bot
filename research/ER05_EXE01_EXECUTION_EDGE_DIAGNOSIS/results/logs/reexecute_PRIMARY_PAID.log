@@ -1,0 +1,2 @@
+{"at_price_prints": {"UNKNOWN_QUEUE": 2}, "checks": {"fills_identical": true, "final_orders_identical": true, "maker_arrivals_identical": true, "unmodeled_identical": true}, "instrument": "PASS", "queue_ahead_over_print_median": null, "queue_at_arrival": {"KNOWN": 1993, "UNKNOWN": 11658}, "queue_known_empty_at_arrival": 1170, "seconds": 771.5}
+exit=0 elapsed=776

@@ -1,0 +1,20 @@
+{"events": 847, "fills": 55, "invariants": true, "market": "APR", "run": "PRIMARY", "seconds": 3.0}
+{"events": 718, "fills": 42, "invariants": true, "market": "PAID", "run": "PRIMARY", "seconds": 4.2}
+{"events": 3625, "fills": 169, "invariants": true, "market": "SMART", "run": "PRIMARY", "seconds": 5.3}
+{"events": 18294, "fills": 1686, "invariants": true, "market": "ETH", "run": "PRIMARY", "seconds": 19.1}
+{"events": 847, "fills": 71, "invariants": true, "market": "APR", "run": "TIMING_FAST", "seconds": 3.0}
+{"events": 718, "fills": 36, "invariants": true, "market": "PAID", "run": "TIMING_FAST", "seconds": 4.1}
+{"events": 3625, "fills": 207, "invariants": true, "market": "SMART", "run": "TIMING_FAST", "seconds": 5.4}
+{"events": 18293, "fills": 1880, "invariants": true, "market": "ETH", "run": "TIMING_FAST", "seconds": 19.2}
+{"events": 848, "fills": 58, "invariants": true, "market": "APR", "run": "TIMING_SLOW", "seconds": 2.9}
+{"events": 718, "fills": 28, "invariants": true, "market": "PAID", "run": "TIMING_SLOW", "seconds": 4.0}
+{"events": 3625, "fills": 252, "invariants": true, "market": "SMART", "run": "TIMING_SLOW", "seconds": 5.4}
+{"events": 18294, "fills": 1574, "invariants": true, "market": "ETH", "run": "TIMING_SLOW", "seconds": 19.2}
+{"events": 847, "fills": 55, "invariants": true, "market": "APR", "run": "FEE_STRESS", "seconds": 3.0}
+{"events": 718, "fills": 42, "invariants": true, "market": "PAID", "run": "FEE_STRESS", "seconds": 4.2}
+{"events": 3625, "fills": 169, "invariants": true, "market": "SMART", "run": "FEE_STRESS", "seconds": 5.1}
+{"events": 18294, "fills": 800, "invariants": true, "market": "ETH", "run": "FEE_STRESS", "seconds": 16.1}
+
+real	2m6.945s
+user	0m0.000s
+sys	0m0.000s

@@ -1,0 +1,165 @@
+{
+ "protocol_id": "ER05-EXE01-EXECUTION-EDGE-01",
+ "frozen_before_outcomes": "Written after reading the matching code and the aggregate E3B-4/INV-01 results already published, before computing any EXE-01 classification, decomposition, opportunity, bootstrap or hypothesis outcome. Thresholds and the decision table below are not revised after outcomes; any deviation is reported as a deviation.",
+ "baseline_commit": "7b34088d552aac5120d419b5d766ec6c1cab1c23",
+ "reference_commit_e3b4": "78b2e8c053b28bbbf47d54699b1330de23a20c6b",
+ "parent_protocol": {"path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json", "sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"},
+ "evidence": {
+  "root": "stark_evidence/er05_e3b4",
+  "dataset": "stark_evidence/er05_e2a/run_20261014_102759",
+  "catalog_json_sha256": "6fb9444a2dcc93f36a9bdd27306de5645d3101ecc3788ab5ff688ae1965540c9",
+  "rule": "Existing completed PYTHONHASHSEED=0 runs only (runs_seed0). No historical evidence regenerated, no dataset substituted, no new acquisition. Every input file is checked against the SHA256 below before use; a mismatch stops the analysis.",
+  "runs": {
+   "PRIMARY": {
+    "APR": {"summary": "ae43c5a95ce9ca6fbf35c9de35ad21d231f75f14aa6dfd1f3f8870de1cf34c68", "orders": "d5c910eb88cefb12d622d3aa957759f0544452103e281d491d92bb697f0104d2", "trace": "fc9049229c13c1ffe45249612e187ba866e1cc55f8b5f448ba9fe8d6629d6ce4"},
+    "PAID": {"summary": "807d41a408dcf5517c9c70c7f53eb3afd0ed8af7a46119ed1fc6cfda27c49075", "orders": "deb655534e849996057048ace84bb280facd227df6d7a554c238943878478d96", "trace": "237ab884c0ae2cacb87e37e7216a0bd416c88d93335585cd1ee15fd2532fc2a0"},
+    "SMART": {"summary": "061c71b52bb45fdb6e2804832dabf5c28369353f9ba7e73cf37dd0cb6f0c9d8d", "orders": "e83ddd123aca79ba6b4a75001666372ca24cf6d01076d50ddc7d5ba5ac6d9f9e", "trace": "e7014bc5b1226bb64e6d15e3d8a69691e40ce3a64561236e28990287e94c497e"},
+    "ETH": {"summary": "26b48b7721830972603ebb4512175bb99cee0d33fec8098836ab6e9236afe240", "orders": "fb1d73823bfbbaee9d1cbbe4f625eaf42ddfdb01217c735051a002252666f77a", "trace": "6a2ae90019a7228abc1fa544c4bb397a7c10bf7cf81e1fad4ba1a2955093ded8"}
+   },
+   "TIMING_FAST": {
+    "APR": {"summary": "b46ea7fde9f087ba489dd8e7278ae363d534249a1c466fe32701999bc69793ee", "orders": "be6b9c7d0bde23ea5bc6393f3236922221d716bb456a6e9c4467e66e6dc8fc9c", "trace": "08fd93bd46ef8536a2ddacf808abb2354f428f4880f116a710f2a834b811aadb"},
+    "PAID": {"summary": "a6fd1f3efc05c2be3a82d62c7db55f4f8f8582d9ffbe545f403f4961d8e8da07", "orders": "cd2114825a406d105c0af889dbeb56c76a2c3459b1eb0370bdd92632ac1cd4ed", "trace": "f66c01004529fae3cd0e1c3367681de24d3aac6bd39beeade7e89991aec7f9ce"},
+    "SMART": {"summary": "909530907e6d4d8d833a73bc2479de99fa425af1cf582fd26092824a0095a1b2", "orders": "408b19d0413862face1e9492b87ac15509a8b0083df9090ab35a2466a06429b6", "trace": "c7b2abc8813358c6ecd109b1a7c00ad7009d7478ace9751f297b927a958f358d"},
+    "ETH": {"summary": "bdb47f5df288571a95f5e2174b6e1767653f9a22ad45577e7987077e2c90acef", "orders": "260e254e2b0a69d4b9bc9e5856bfdcd2cc154bdadc867dcb461ab0e24a373f8b", "trace": "b807befe78870b0fd4b481a53122291cbabfc7cc0f7c8be8995fce8abc83afd7"}
+   },
+   "TIMING_SLOW": {
+    "APR": {"summary": "0b8950d1409933a199562262edd7446ada40ec9f7aea242dabf9bda27059ce6a", "orders": "ce15f3fab25540a6700bb8433ad29bfad12061c636757ca01c1ceff572c4b722", "trace": "2c37607e33d7818b6c1016ffe3ccb973c5ad0cf99bffe38c7eeb542bf0662d10"},
+    "PAID": {"summary": "7d5f9a11574f91eff93794fdd41f3b807618628d48c546464279c6851c6d49bf", "orders": "c9e88bc648cf5f3eab9b9249d3572241d27f623ad653eaee3486f5f633f08673", "trace": "3b1e7d1eee4a54eb2778a2c5134c4737c31c10fdf6201bce7d8e5a013e2860d5"},
+    "SMART": {"summary": "33eee552cb21da07f8096bdff99fb3d94b1a647793536099de369a4a7297fd7c", "orders": "1d4abe0a93d771d9a2eb7583d414675ce403bdb8326e9fde52a3360926f6133c", "trace": "6f088b0221b06a1f67a5caa488840720a7693514cd2b7772fec73b8674aa2884"},
+    "ETH": {"summary": "19b432f01f67f3c6b1c29e8dfc5906a712e5ef11e42d2ea1b0d729c9f458a3c0", "orders": "4b66ff36062cb161f5348ec46b8576de3c1620a67f5ac26cc5aafaf29765d50f", "trace": "90744861cca2ed88ed1a9dd31da2c7182e65a837cb1c349370098fcdc5fa922f"}
+   },
+   "FEE_STRESS": {
+    "APR": {"summary": "1d100ea85ee149e4fb3284cc72ef78323ef6a83284b14933b1cc63b04753f24c", "orders": "43a8add456c19aa3ad6aed876b7f595ced10b2b875938145e0536de5e489f910", "trace": "9ff6a6d3ea2d31974891084f33461e60d036215fa3d9dbdbc377d1600aa3dbb6"},
+    "PAID": {"summary": "138e0ac2ee2c4c87c8b359c30294352fab15f15472ab6008778fed8be571e108", "orders": "a3d5695a1957035e72962414b32bfbe9d0f7db72931a43a85227f2e224ff907d", "trace": "0de9b1d7e078991cafb371c703576b4b0464080c55e846e3496924119eae4bed"},
+    "SMART": {"summary": "df0f6cf6f72426986460c44874196b81bc5c335aea3cb065f728d746e350bee2", "orders": "946731922bac5aab2931835b7faad7b8e8c76aca8096bad5051fb5697abf4110", "trace": "e81a3a76142ca7350094f88446361dd7034ca83f61edb8765ff9972d1a36d590"},
+    "ETH": {"summary": "b20d51ecead1313ffd9a4d73b20d23514a61e89f280945069b0d6a3f051c58ec", "orders": "9891ea8f930cb31580536047ed49b964e3cb3f7f6b15db2dfe88154c0fc5bc32", "trace": "c4a2b27b602483518d18ac7f85869410b6628aa4dd452634c2efe1b3985f474b"}
+   }
+  },
+  "roles": {
+   "PRIMARY": "primary diagnosis (maker fee 0, T1000)",
+   "TIMING_FAST": "timing-scenario dependence only (T500); the ETH run completed after the E3B-4 commit and is analysed here for the first time",
+   "TIMING_SLOW": "timing-scenario dependence only (T2000); same note for ETH",
+   "FEE_STRESS": "fee component of the break-even analysis only"
+  }
+ },
+ "cohort": ["APR/USDT", "PAID/USDT", "SMART/USDT", "ETH/USDT"],
+ "cohort_rule": "Fixed empirical cohort of the sealed E2A acquisition, not a whitelist; all four analysed, none dropped after outcomes.",
+ "matching_audit": {
+  "scope": "paper_execution/paper_files/paper_exchange.py at the baseline commit, read-only. Executable minimal examples are characterisation tests of the current behaviour; they never change it.",
+  "open_loop_reexecution": "Optional instrument: the unmodified PaperExchange re-driven by the recorded venue catalog and the recorded PLACE/CANCEL times of ORDERS.json (no agent, OMS, Risk or Accounting). Used only if its fills, unmodelled opportunities and maker assessments reproduce the original run exactly; it then supplies queue knowledge at arrival, queue ahead at at-price prints and model-visible passive crosses. Any mismatch is reported FAIL for the instrument and its outputs are not used."
+ },
+ "definitions": {
+  "reference_price": "Same as E3B-4: owned-book top (OWNED_TOP_PUBLICATION_PROXY) of the run symbol. m_before(t) = mid of the last top strictly before t; m_at(t) = mid of the last top with time <= t, None beyond the last catalog book event.",
+  "sign": "s = +1 BID (we buy), -1 ASK (we sell)",
+  "fill_class": {
+   "THROUGH": "native print strictly through our price (BID: print < price; ASK: print > price)",
+   "AT_PRICE": "native print equal to our price (requires an initialised queue in the model)"
+  },
+  "fill_decomposition": {
+   "A_quote_edge": "s*q*(m_at(arrival_ms) - price): how favourable the resting quote was relative to the market when it became live",
+   "B_execution_selection": "s*q*(m_before(fill_ms) - m_at(arrival_ms)): market movement between arrival and the event that triggered the fill",
+   "C_post_fill_5s": "s*q*(m_at(min(fill_ms + 5000, end)) - m_before(fill_ms)): short-horizon post-fill movement",
+   "D_holding": "s*q*(final_mark - m_at(min(fill_ms + 5000, end))): later revaluation of that fill's inventory to the final mark",
+   "identity": "sum(A+B+C+D) + initial_base*(final_mark - initial_mark) - fees = equity change (exact, Fraction). final_mark/initial_mark as in E3B-4 (agent view mid at last/first decision).",
+   "notes": "A+B = E3B-4 spread capture; C+D = E3B-4 inventory movement. B is where trade-through selection shows up; C is post-fill adverse selection; D is drift while holding. None of the four is by itself a simulator defect."
+  },
+  "per_fill_fields": ["symbol", "side", "fill_id", "native trade id", "class", "level", "decision/submission/arrival/fill times", "age at fill", "quote price", "touch and mid at arrival", "distance from touch at arrival (bps, positive = behind)", "mid before fill", "print price and through-depth", "inventory ratio before fill", "markouts 1/5/30 s at our price", "A/B/C/D in quote and bps of notional"],
+  "opportunity_classes": {
+   "unit": "every native trade with exchange time in [first decision exchange ms, run end exchange ms]; hit side = BID for taker SELL, ASK for taker BUY; best active order = best-priced order of ours on the hit side resting at the trade time (arrival < t <= end, as E3B-4)",
+   "FILLED_THROUGH": "trade id in our fills, print strictly through the filled order",
+   "FILLED_AT_PRICE": "trade id in our fills, print at the filled order price",
+   "AT_PRICE_UNKNOWN_QUEUE": "trade id recorded by Paper as an unmodelled unknown-queue opportunity",
+   "AT_PRICE_QUEUE_AHEAD": "best active order at the print price, no fill, not unmodelled: the model's known queue ahead absorbed the print",
+   "THROUGH_NOT_FILLED": "best active order strictly crossed but no fill (expected only when better-priced orders of ours exhausted the print or the order was already complete); reported with its reason",
+   "NOT_REACHED": "best active order not reached (distance in bps reported)",
+   "NO_ACTIVE_ORDER": "no resting order of ours on the hit side; cause assigned in this priority: IN_FLIGHT (an accepted order of that side submitted <= t < arrival: cancel/replace or first-placement gap) > MAKER_REJECTED (latest decision's order of that side refused at arrival) > NOT_PLACED:<OMS plan reason> (latest decision desired the side but the OMS did not place it: reject cooldown, Risk veto, projected-inventory guard, balance) > NO_DESIRED:<cause> (latest decision desired no order on that side: NO_BASE_INVENTORY, BASE_BELOW_MIN_NOTIONAL, BASE_BELOW_THREE_LEVEL_MINIMUM_INFERRED, RISK_<reason>, INVENTORY_MAX_RATIO, QUOTE_ENGINE_<reason>) > FILLED_NOT_REPLACED > BEFORE_FIRST_ORDER > OTHER. Latest decision = last DECISION with exchange time <= t."
+  },
+  "lifecycle_causes": ["IN_FLIGHT", "MAKER_REJECTED", "NOT_PLACED:recent_reject_cooldown", "NOT_PLACED:risk_veto:REJECT_BURST"],
+  "opportunity_markout": "For reached events (FILLED_*, AT_PRICE_*, THROUGH_NOT_FILLED) at our best order price p: s*(m_at(t+h) - p)/p*1e4 bps for h in 1, 5, 30 s; weight = min(print quantity, order remaining quantity at session level is unknown, so order quantity) * p. This is SELECTION EVIDENCE for the event, never realised or counterfactual P&L.",
+  "passive_cross": "A resting order (accepted, not rejected) whose opposite owned top reaches its price while it is active (BID: best_ask <= price; ASK: best_bid >= price) at a top time in (arrival, end]. In a real venue the order that set that top would have traded against ours; Paper sets the queue UNKNOWN and fills only on a later through print. Classes: CROSSED_THEN_FILLED (a fill at or after the first cross), CROSSED_NEVER_FILLED. Markout from the first cross time at our price, as above. Selection evidence only.",
+  "breakeven": "gap_bps = -total_pnl / turnover * 1e4. Decomposed into A, B, C, D, fees per unit of turnover; compared with the median owned-top half-spread (bps) as the structural ceiling of quote edge at the touch. Each statement labelled STATIC_ARITHMETIC (fixed trace), MODEL_ASSUMPTION (could change the trace), CAUSAL_REPLAY_REQUIRED or REAL_EXECUTION_REQUIRED."
+ },
+ "sensitivity_dimensions": {
+  "class": ["THROUGH", "AT_PRICE"],
+  "queue_evidence": "for fills: queue known/unknown at arrival (open-loop instrument, if it reproduces); for events: AT_PRICE_UNKNOWN_QUEUE vs AT_PRICE_QUEUE_AHEAD",
+  "age_at_fill_ms": [[0, 500], [500, 2000], [2000, null]],
+  "distance_from_touch_at_arrival_bps": {"INSIDE": "< 0", "AT_TOUCH": "= 0", "NEAR": "(0, 10]", "DEEP": "> 10"},
+  "side": ["BID", "ASK"],
+  "trend_vs_side": "sign of s*(m_before(fill) - m_at(fill - 300 s)): ADVERSE (< 0), NEUTRAL (= 0), FAVOURABLE (> 0)",
+  "volatility_tercile": "per market terciles of |m_before(t) - m_at(t - 300 s)| / m in bps over all session trades",
+  "timing": ["TIMING_FAST", "PRIMARY", "TIMING_SLOW"]
+ },
+ "statistics": {
+  "bootstrap": "300 s time blocks, 2000 resamples, seed 20261015, notional-weighted means; difference of two groups resamples the union of blocks jointly",
+  "evaluable_group": ">= 30 events on >= 3 distinct 300 s blocks; otherwise descriptive only, NOT_EVALUABLE for inference",
+  "matched_comparison": "within market x side x 300 s block, difference of notional-weighted means of two groups, averaged with weight min(n_a, n_b); reported with the number of matched cells",
+  "no_invented_probabilities": "No fill probability is assigned to any unfilled event. No P&L is computed for events that were not fills."
+ },
+ "hypotheses": {
+  "H1_inventory_accumulation": {
+   "SUPPORTED": "in APR or PAID: BID fill notional >= 2 x ASK fill notional AND total_pnl < 0 AND (C+D) < 0 with |C+D| >= 0.5 |total_pnl|",
+   "NOT_SUPPORTED": "neither APR nor PAID meets all conditions",
+   "falsification": "replay with an explicit accumulation control on fresh, preregistered sessions; loss must fall without the accumulation pattern"
+  },
+  "H2_initial_portfolio_asymmetry": {
+   "SUPPORTED": "in >= 2 of APR, PAID, SMART: first fill is a BID AND >= 25% of ASK-side session trades meet NO_ACTIVE_ORDER caused by NO_DESIRED:NO_BASE_INVENTORY or NO_DESIRED:BASE_BELOW_*",
+   "NOT_SUPPORTED": "otherwise",
+   "falsification": "same session, balanced initial capital (50% base at the first mid), all else frozen"
+  },
+  "H3_quote_placement": {
+   "SUPPORTED": "in every market with an evaluable fill group: notional-weighted mean B per unit (bps) < 0 with bootstrap 95% upper bound < 0 AND >= 60% of fill notional has B < 0",
+   "NOT_SUPPORTED": "in every evaluable market the B interval contains or exceeds 0",
+   "NOT_EVALUABLE": "no evaluable market",
+   "falsification": "compare B of fills at level 1 vs deeper levels, and AT_PRICE vs THROUGH reached events, on independent sessions"
+  },
+  "H4_order_lifecycle": {
+   "SUPPORTED": "in at least one market, lifecycle causes account for >= 10% of hit-side session trades",
+   "NOT_SUPPORTED": "otherwise",
+   "falsification": "lifecycle-gap trades must show reach and markout comparable to covered trades; replay with fewer cancel/replace operations (separately authorised)"
+  },
+  "H5_execution_model_selection": {
+   "condition_i": "THROUGH share of fills >= 0.8 in every market with >= 30 fills",
+   "condition_ii_pessimistic": "in at least one market with evaluable groups, 5 s markout of AT_PRICE_UNKNOWN_QUEUE + AT_PRICE_QUEUE_AHEAD events minus that of FILLED_THROUGH events > 0 with bootstrap 95% lower bound > 0",
+   "condition_iii_optimistic": "in at least one market, CROSSED_NEVER_FILLED orders >= 10% of filled orders AND their 5 s markout at our price has a bootstrap 95% upper bound < 0",
+   "SUPPORTED": "condition_i AND (condition_ii OR condition_iii); direction reported",
+   "NOT_SUPPORTED": "condition_i false, or both comparisons evaluable in every market with >= 30 fills and neither condition holds",
+   "NOT_EVALUABLE": "otherwise",
+   "falsification": "real maker execution evidence at the touch (queue position, at-price fills) or a venue feed with order-level data"
+  },
+  "H6_no_sufficient_edge": {
+   "statistic": "notional-weighted 5 s markout at our price over ALL reached events (filled or not), a fill-model-agnostic event set",
+   "SUPPORTED": "in every market with an evaluable reached-event group the bootstrap 95% upper bound < 0",
+   "NOT_SUPPORTED": "in at least one market the bootstrap 95% lower bound > 0",
+   "NOT_EVALUABLE": "otherwise",
+   "falsification": "an evaluable positive reached-event markout on independent sessions, and real execution evidence that at-price fills occur"
+  }
+ },
+ "invariants": [
+  "inputs match the SHA256 above",
+  "trace fills == Paper FILL_RECEIVED responses (ids, quantities, prices)",
+  "every fill's native trade exists in the catalog with identical price, quantity and taker side",
+  "fill price == order price; class consistent with side",
+  "order active at the fill time (arrival < t <= end)",
+  "sum of our fill quantities per native trade <= print quantity",
+  "every unknown-queue opportunity: print at our order price, order active, no fill on that trade",
+  "per-fill A+B+C+D identity reproduces the equity change exactly",
+  "independent ledger reproduces final Accounting cash, base and fees; turnover and total P&L equal the E3B-4 ANALYSIS values"
+ ],
+ "decision_table": {
+  "order": "first matching row wins",
+  "rows": [
+   ["any invariant FAIL", "REQUIRE_MODEL_CORRECTION"],
+   ["H5 SUPPORTED with condition_ii (model pessimistic) and the static bound sum(min(print, order) * p * markout difference) of omitted at-price events >= 50% of |total_pnl| in a market with total_pnl < 0", "PRIORITIZE_EXECUTION_VALIDATION"],
+   ["H6 SUPPORTED", "REQUIRE_INDEPENDENT_MARKET_DATA"],
+   ["H4 SUPPORTED and lifecycle-gap trades of some market have an evaluable 5 s markout at the touch-side reference with 95% lower bound > 0", "PRIORITIZE_ORDER_LIFECYCLE_EXPERIMENT"],
+   ["H1 SUPPORTED", "PRIORITIZE_INVENTORY_POLICY_EXPERIMENT"],
+   ["otherwise", "REQUIRE_INDEPENDENT_MARKET_DATA"]
+  ],
+  "rationale": "A demonstrated model defect invalidates everything downstream. A material, favourable omission by the fill model would make policy work on this simulator premature. If no edge exists even in the fill-model-agnostic event set, neither inventory nor lifecycle tuning on the same single session can create one; the cheapest discriminating step is passive public data from independent sessions and regimes. Lifecycle and inventory experiments follow only when the evidence points there."
+ },
+ "efficiency": {
+  "new_replays": "none planned; the open-loop Paper re-execution is a measurement instrument (no agent/OMS), launched only after its runtime on the smallest market is measured; ETH only if the estimate is <= 45 min",
+  "determinism": "the historical PENDING ETH determinism item of E3B-4 stays PENDING; it is not repeated here"
+ },
+ "restrictions": "No real orders, credentials, private endpoints, network, new acquisition, matching/Quote/OMS/Risk/Accounting change, strategy change, INV-02, parameter tuning or outcome-based selection. Reports are descriptive and in-sample on one two-hour acquisition."
+}

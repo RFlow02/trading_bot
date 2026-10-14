@@ -1,0 +1,8 @@
+{
+ "check": "diagnose.py over the 16 existing runs executed twice in separate processes, PYTHONHASHSEED=0 (results/) and PYTHONHASHSEED=12345 (scratch copy); every file under results/runs compared byte by byte",
+ "files_compared": 40,
+ "files_differing": 0,
+ "status": "PASS",
+ "history": "A first comparison found 5 DIAGNOSIS.json differing in the last float digit of the matched side x block difference (summation over a hash-ordered set). Fixed by iterating the cells in sorted order before the final results; no value changed beyond the 16th significant digit.",
+ "scope": "Deterministic analysis outputs only. The E3B-4 ETH replay determinism item remains PENDING as accepted in E3B-4; it was not repeated."
+}

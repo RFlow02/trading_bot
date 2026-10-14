@@ -1,0 +1,42 @@
+{
+ "at_price_prints": {
+  "UNKNOWN_QUEUE": 2
+ },
+ "at_price_rows": [
+  {
+   "client_order_id": "E3B4-97b9fb0e375c-00002680",
+   "fill_quantity": null,
+   "initialized_after": false,
+   "initialized_before": false,
+   "print_quantity": 221.64,
+   "queue_ahead_after": 0.0,
+   "queue_ahead_before": 0.0,
+   "time_ms": 1791968014279,
+   "trade_id": "738976715102990336X1_738976714897428480X1"
+  },
+  {
+   "client_order_id": "E3B4-97b9fb0e375c-00012932",
+   "fill_quantity": null,
+   "initialized_after": false,
+   "initialized_before": false,
+   "print_quantity": 933.0,
+   "queue_ahead_after": 0.0,
+   "queue_ahead_before": 0.0,
+   "time_ms": 1791973416211,
+   "trade_id": "738999372452102146X14_738999244920107008X1"
+  }
+ ],
+ "checks": {
+  "fills_identical": true,
+  "final_orders_identical": true,
+  "maker_arrivals_identical": true,
+  "unmodeled_identical": true
+ },
+ "instrument": "PASS",
+ "queue_ahead_over_print_median": null,
+ "queue_at_arrival": {
+  "KNOWN": 1993,
+  "UNKNOWN": 11658
+ },
+ "queue_known_empty_at_arrival": 1170
+}
