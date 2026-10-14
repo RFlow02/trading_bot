@@ -1,0 +1,58 @@
+{
+ "baseline": "research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\results\\full_seed0.log",
+ "baseline_sha256": "0b04113de76e9db605da1d9b0a8b0b7f253b315c2a0b789745216f5b93cdf9e4",
+ "current_sha256": "257fd82bb97fe088eb8c7cd6614f2dec15d3f5aaf2c9949399bc8f9eaa87260b",
+ "new_failures": 0,
+ "normalization": "Universal newline only",
+ "suite_green": false,
+ "tracebacks": [
+  {
+   "complete_traceback_equal": true,
+   "kind": "ERROR",
+   "name": "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+   "traceback_sha256": "075e64aaec778107519bf2c445bb22fe605498216c9ab73d89e18777738412b8"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "ERROR",
+   "name": "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+   "traceback_sha256": "ceda4b8e7b10be583c83bb979f7ebed23c34fb13fa4ba41dbcd4e66c2f2cad0b"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "ERROR",
+   "name": "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+   "traceback_sha256": "fac59030f15c849efd32048cf498b5213d63c1d5d4912f2c87aeab7aaadd32ab"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "ERROR",
+   "name": "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+   "traceback_sha256": "afb3e7f19e4d5536a2355e9f696260f61d056e6a30c027d4c6561c023424a138"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "ERROR",
+   "name": "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+   "traceback_sha256": "ca0ab202cdf580d2c157acbcf49b42ddbaf5591df3585c06bf5ba35e1f6fba03"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "ERROR",
+   "name": "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+   "traceback_sha256": "97133c831437740f7d53329096f03dc10e5d643f2c4a530f160dbbe3ead00c80"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "FAIL",
+   "name": "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+   "traceback_sha256": "0d8ee4941945f7afecfaa9756c14f56ae5fabb777bb810efc00a020cc926ba6a"
+  },
+  {
+   "complete_traceback_equal": true,
+   "kind": "FAIL",
+   "name": "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)",
+   "traceback_sha256": "8ac0eaf697a2cecd37aaf41fc6d596855c40484803241b91305e26a1ae79152d"
+  }
+ ]
+}

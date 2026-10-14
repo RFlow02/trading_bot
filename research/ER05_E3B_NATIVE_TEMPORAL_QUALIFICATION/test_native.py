@@ -8,7 +8,7 @@ import pytest
 
 from market_data.market_files.mexc_d1_decoder import MexcD1Decoder, MexcDecodeError, DecodeLimits
 from market_data.market_tests.test_mexc_d1_decoder import wrapper, deal, depth, ticker, field
-from .native_decoder import NativeDecoder, SYMBOLS
+from .fixtures import fixture_decoder, fixture_universe, metadata, COHORT_SYMBOLS as SYMBOLS
 from .source import NativeSource, SourceError, iter_frames, verify_inputs
 from .books import AuditIndex, OwnedL2
 
@@ -40,7 +40,7 @@ def rows(path, payloads, *, source='fixture', generation=1, times=None):
 @pytest.mark.parametrize('kind', ('deals', 'depth', 'bookTicker'))
 def test_four_symbol_native_scope_and_original_sha(symbol, kind):
     payload = raw(kind, symbol=symbol.replace('/', ''))
-    decoded = NativeDecoder().decode(payload, receive_wall_ms=2100, receive_monotonic_ns=5000)
+    decoded = fixture_decoder().decode(payload, receive_wall_ms=2100, receive_monotonic_ns=5000)
     assert decoded.symbol == symbol.replace('/', '')
     assert decoded.raw_sha256 == hashlib.sha256(payload).hexdigest()
 
@@ -49,7 +49,7 @@ def test_four_symbol_native_scope_and_original_sha(symbol, kind):
 def test_eth_differential_equals_frozen_decode(kind):
     payload = raw(kind)
     args = dict(receive_wall_ms=2100, receive_monotonic_ns=5000)
-    assert NativeDecoder().decode(payload, **args) == MexcD1Decoder().decode(payload, **args)
+    assert fixture_decoder().decode(payload, **args) == MexcD1Decoder().decode(payload, **args)
 
 
 @pytest.mark.parametrize('payload', (
@@ -60,7 +60,7 @@ def test_eth_differential_equals_frozen_decode(kind):
 ))
 def test_scoped_decoder_retains_strict_rejections(payload):
     with pytest.raises(MexcDecodeError):
-        NativeDecoder().decode(payload, receive_wall_ms=0, receive_monotonic_ns=0)
+        fixture_decoder().decode(payload, receive_wall_ms=0, receive_monotonic_ns=0)
 
 
 def test_frozen_scope_still_rejects_apr():
@@ -74,19 +74,19 @@ def test_descriptor_tamper_rejected(tmp_path):
     (tmp_path / 'descriptor.pb').write_bytes((directory / 'descriptor.pb').read_bytes() + b'broken')
     (tmp_path / 'manifest.json').write_bytes((directory / 'manifest.json').read_bytes())
     with pytest.raises(MexcDecodeError):
-        NativeDecoder(schema_directory=tmp_path)
+        fixture_decoder(schema_directory=tmp_path)
 
 
 def test_reader_preserves_repeated_payload_and_trade_identity(tmp_path):
     path = tmp_path / 'frames.ndjson'
     rows(path, [raw(), raw()])
-    frames = list(iter_frames(path, NativeDecoder()))
+    frames = list(iter_frames(path, fixture_decoder()))
     assert len(frames) == 2
     assert frames[0].envelope.trades == frames[1].envelope.trades
     assert frames[0].prefix_sha256 != frames[1].prefix_sha256
     assert frames[0].receipt.frame == frames[1].receipt.frame
     with pytest.raises(SourceError, match='bounded NDJSON line rejected'):
-        list(iter_frames(path, NativeDecoder(limits=DecodeLimits(max_frame_bytes=8))))
+        list(iter_frames(path, fixture_decoder(limits=DecodeLimits(max_frame_bytes=8))))
 
 
 @pytest.mark.parametrize('mutation', ('hash', 'sequence', 'lineage', 'regression', 'duplicate_flag'))
@@ -99,13 +99,13 @@ def test_source_faults_fail_closed(tmp_path, mutation):
     if mutation == 'regression': records[1]['receipt']['clock']['monotonic_before_ns'] = 0
     if mutation == 'duplicate_flag': records[1]['duplicate_payload_within_last_1024'] = True
     path.write_text(''.join(json.dumps(r) + '\n' for r in records), encoding='utf-8')
-    with pytest.raises(SourceError): list(iter_frames(path, NativeDecoder()))
+    with pytest.raises(SourceError): list(iter_frames(path, fixture_decoder()))
 
 
 def test_exchange_reordered_publications_keep_local_sequence(tmp_path):
     path = tmp_path / 'frames.ndjson'
     rows(path, [raw(send=2100), raw(send=2000)])
-    result = list(iter_frames(path, NativeDecoder()))
+    result = list(iter_frames(path, fixture_decoder()))
     assert [f.envelope.send_time_ms for f in result] == [2100, 2000]
     assert [f.receipt.sequence for f in result] == [1, 2]
 
@@ -119,7 +119,7 @@ def test_peek_metadata_failure_is_terminal_even_after_parser_exhaustion(tmp_path
     else:
         records.append(dict(receipt=dict(clock={})))
         path.write_text(''.join(json.dumps(r)+'\n' for r in records), encoding='utf-8')
-    reader = iter_frames(path, NativeDecoder())
+    reader = iter_frames(path, fixture_decoder())
     assert next(reader).receipt.sequence == 1
     with pytest.raises((ValueError, KeyError, TypeError)): next(reader)
     assert reader.failure
@@ -127,8 +127,8 @@ def test_peek_metadata_failure_is_terminal_even_after_parser_exhaustion(tmp_path
 
 
 def test_identity_multiplicity_and_same_fingerprint_distinct_ids(tmp_path):
-    index = AuditIndex(tmp_path / 'new.sqlite')
-    decoder = NativeDecoder()
+    index = AuditIndex(tmp_path / 'new.sqlite', fixture_universe())
+    decoder = fixture_decoder()
     def trade(identity, quantity='1'):
         return decoder.decode(raw(body=deal(trade_id=identity, quantity=quantity)), receive_wall_ms=0, receive_monotonic_ns=0).trades[0]
     assert index.trade('ETH/USDT', trade('a')) == 'NEW'
@@ -141,8 +141,8 @@ def test_identity_multiplicity_and_same_fingerprint_distinct_ids(tmp_path):
 
 
 def test_identity_decimal_formatting_does_not_invent_conflict(tmp_path):
-    index = AuditIndex(tmp_path / 'new.sqlite')
-    decoder = NativeDecoder()
+    index = AuditIndex(tmp_path / 'new.sqlite', fixture_universe())
+    decoder = fixture_decoder()
     a = decoder.decode(raw(body=deal(trade_id='a', quantity='1.00')), receive_wall_ms=0, receive_monotonic_ns=0).trades[0]
     b = decoder.decode(raw(body=deal(trade_id='a', quantity='1')), receive_wall_ms=0, receive_monotonic_ns=0).trades[0]
     assert index.trade('ETH/USDT', a) == 'NEW'
@@ -153,14 +153,14 @@ def test_identity_decimal_formatting_does_not_invent_conflict(tmp_path):
 
 def owner(tmp_path, *, finish=0, max_buffer=256, seed_nonce=100):
     seed = dict(snapshot=dict(bids=[[2483., 2.]], asks=[[2484., 2.]], nonce=seed_nonce), finished_ns=finish)
-    index = AuditIndex(tmp_path / 'audit.sqlite')
+    index = AuditIndex(tmp_path / 'audit.sqlite', fixture_universe())
     return OwnedL2({'ETH/USDT': seed}, index, max_buffer=max_buffer), index
 
 
 def wire_depth(head, tail=None, **kwargs):
     payload = raw('depth', body=depth(head=str(head), tail=str(head if tail is None else tail),
                                   asks=kwargs.pop('asks', (('2484', '2'),)), **kwargs))
-    return NativeDecoder().decode(payload, receive_wall_ms=0, receive_monotonic_ns=0).depth
+    return fixture_decoder().decode(payload, receive_wall_ms=0, receive_monotonic_ns=0).depth
 
 
 def test_owner_bootstrap_active_then_missing_depth_invalid_sticky(tmp_path):
@@ -208,7 +208,7 @@ def test_bootstrap_resource_cap_unqualified_not_silent_eviction(tmp_path):
 
 def test_missing_future_seed_does_not_leak_archive_absence_to_prefix(tmp_path):
     books, index = owner(tmp_path, finish=100)
-    missing_index = AuditIndex(tmp_path / 'missing.sqlite')
+    missing_index = AuditIndex(tmp_path / 'missing.sqlite', fixture_universe())
     missing = OwnedL2({}, missing_index)
     for seq in (1,2):
         books.push('ETH/USDT', wire_depth(100+seq), seq, seq)
@@ -223,8 +223,8 @@ def test_fresh_source_and_owner_can_start_separate_lineage(tmp_path):
     original_path, new_path = tmp_path / 'old', tmp_path / 'new'
     rows(original_path, [raw()], generation=1)
     rows(new_path, [raw()], generation=2, source='fresh')
-    old = next(iter_frames(original_path, NativeDecoder()))
-    new = next(iter_frames(new_path, NativeDecoder()))
+    old = next(iter_frames(original_path, fixture_decoder()))
+    new = next(iter_frames(new_path, fixture_decoder()))
     assert old.receipt.source_id != new.receipt.source_id
     assert new.receipt.transport_generation == 2
     # No merging is performed; each reader has its own sequence starting at 1.
@@ -252,7 +252,7 @@ def test_disconnect_cannot_reuse_active_lineage(tmp_path):
 
 def test_equal_version_top_matches_exactly_and_ahead_is_pending(tmp_path):
     books, index = owner(tmp_path)
-    decoded = NativeDecoder().decode(raw('bookTicker', body=ticker(version='102')), receive_wall_ms=0, receive_monotonic_ns=0)
+    decoded = fixture_decoder().decode(raw('bookTicker', body=ticker(version='102')), receive_wall_ms=0, receive_monotonic_ns=0)
     assert index.ticker('ETH/USDT', decoded.book_ticker, 1) is None
     books.push('ETH/USDT', wire_depth(101), 2, 2)
     books.push('ETH/USDT', wire_depth(102), 3, 3)
@@ -305,7 +305,7 @@ def test_capture_provenance_pins_are_required(tmp_path, fault):
     if fault == 'schema': schema['commit'] = 'unreviewed'
     if fault == 'universe': config['symbols'] = ['BTC/USDT']
     for name, value in (('intent.json',intent), ('config.json',config),
-                         ('reference_schema_manifest.json',schema), ('market_metadata.json',{})):
+                         ('reference_schema_manifest.json',schema), ('market_metadata.json',metadata(SYMBOLS))):
         (tmp_path/name).write_text(json.dumps(value), encoding='utf-8')
     (tmp_path/'reference_descriptor.pb').write_bytes((schema_dir/'descriptor.pb').read_bytes())
     seal_fixture(tmp_path)

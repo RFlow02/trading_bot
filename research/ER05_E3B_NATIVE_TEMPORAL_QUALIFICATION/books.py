@@ -17,7 +17,7 @@ from market_data.market_files.book_integrity import (
 from market_data.market_files.mexc_d1_decoder import WireNumber, exact_float
 from market_data.market_files.mexc_feed_evidence import ReceiveClock
 from market_data.market_files.validated_mexc import ValidatedMexc
-from .native_decoder import SYMBOLS
+from .markets import MarketUniverse
 from .source import SourceError, ndjson
 
 
@@ -31,11 +31,16 @@ def decimal_identity(value):
 
 
 class AuditIndex:
-    def __init__(self, path):
+    def __init__(self, path, universe):
+        if type(universe) is not MarketUniverse:
+            raise SourceError('verified market universe required for audit index')
+        self.universe = universe
+        self.lineages = {}
+        self.scope_failures = {}
         if Path(path).exists():
             raise SourceError('audit index requires a new file')
         self.db = sqlite3.connect(path)
-        self.db.execute('PRAGMA cache_size=-2048')
+        self.db.execute(f'PRAGMA cache_size=-{universe.limits.sqlite_cache_kib}')
         self.db.execute('PRAGMA temp_store=FILE')
         self.db.execute('CREATE TABLE ids(symbol TEXT,id TEXT,content TEXT,n INT,PRIMARY KEY(symbol,id))')
         self.db.execute('CREATE TABLE fingerprints(symbol TEXT,content TEXT,n INT,PRIMARY KEY(symbol,content))')
@@ -46,6 +51,7 @@ class AuditIndex:
         self.examples = []
 
     def trade(self, symbol, trade):
+        self.require_scope(symbol)
         content = canonical([trade.exchange_timestamp_ms, trade.trade_type,
                              decimal_identity(trade.price.value), decimal_identity(trade.quantity.value)])
         row = self.db.execute('SELECT content,n FROM ids WHERE symbol=? AND id=?', (symbol, trade.trade_id)).fetchone()
@@ -59,15 +65,17 @@ class AuditIndex:
         return result
 
     def compare(self, symbol, version, expected, actual, sequence):
+        self.require_scope(symbol)
         # Decimal numerical equality, including 372 vs 372.0; never a tolerance.
         equal = [Decimal(x) for x in json.loads(expected)] == [Decimal(x) for x in json.loads(actual)]
         self.counts['top_equal' if equal else 'top_mismatch'] += 1
-        if not equal and len(self.examples) < 20:
+        if not equal and len(self.examples) < self.universe.limits.max_examples:
             self.examples.append(dict(symbol=symbol, version=version, sequence=sequence,
                                       owned=json.loads(actual), ticker=json.loads(expected)))
         return equal
 
     def add_top(self, symbol, version, top, sequence, available_ns):
+        self.require_scope(symbol)
         text, version = canonical(top), str(version)
         self.db.execute('INSERT INTO tops VALUES(?,?,?,?,?)', (symbol, version, text, sequence, available_ns))
         for expected, seq in self.db.execute('SELECT top,seq FROM pending_tickers WHERE symbol=? AND version=?', (symbol, version)):
@@ -76,6 +84,7 @@ class AuditIndex:
         self.db.execute('DELETE FROM pending_tickers WHERE symbol=? AND version=?', (symbol, version))
 
     def ticker(self, symbol, ticker, sequence):
+        self.require_scope(symbol)
         top = [str(ticker.bid.price.value), str(ticker.bid.quantity.value),
                str(ticker.ask.price.value), str(ticker.ask.quantity.value)]
         text, version = canonical(top), str(ticker.version)
@@ -89,27 +98,46 @@ class AuditIndex:
     def result(self):
         identities = {s: dict(unique_ids=self.db.execute('SELECT COUNT(*) FROM ids WHERE symbol=?', (s,)).fetchone()[0],
             observations=self.db.execute('SELECT COALESCE(SUM(n),0) FROM ids WHERE symbol=?', (s,)).fetchone()[0],
-            fingerprints=self.db.execute('SELECT COUNT(*) FROM fingerprints WHERE symbol=?', (s,)).fetchone()[0]) for s in SYMBOLS}
-        unresolved = {s: self.db.execute('SELECT COUNT(*) FROM pending_tickers WHERE symbol=?', (s,)).fetchone()[0] for s in SYMBOLS}
+            fingerprints=self.db.execute('SELECT COUNT(*) FROM fingerprints WHERE symbol=?', (s,)).fetchone()[0]) for s in self.universe.symbols}
+        unresolved = {s: self.db.execute('SELECT COUNT(*) FROM pending_tickers WHERE symbol=?', (s,)).fetchone()[0] for s in self.universe.symbols}
         return dict(counts=dict(sorted(self.counts.items())), identity=identities,
                     unresolved_tickers=unresolved, mismatch_examples=self.examples)
+
+    def bind_frame(self, frame):
+        symbol = self.require_scope(frame.symbol)
+        if self.universe.resolve(frame.envelope.symbol) != symbol:
+            raise SourceError('frame namespace differs from verified metadata')
+        previous = self.lineages.get(symbol)
+        if previous is not None and previous != frame.lineage_key:
+            self.scope_failures[symbol] = 'SOURCE_LINEAGE_CHANGED_REQUIRES_FRESH_OWNER'
+            raise SourceError('SOURCE_LINEAGE_CHANGED_REQUIRES_FRESH_OWNER')
+        self.lineages[symbol] = frame.lineage_key
+
+    def require_scope(self, symbol):
+        self.universe.require(symbol)
+        if symbol in self.scope_failures:
+            raise SourceError(self.scope_failures[symbol])
+        return symbol
 
     def close(self):
         self.db.commit()
         self.db.close()
 
 
-def load_seeds(dataset, exchange):
-    candidates = {s: [] for s in SYMBOLS}
-    for line, row in ndjson(Path(dataset) / 'public_rest.ndjson'):
+def load_seeds(dataset, exchange, universe):
+    candidates = {s: [] for s in universe.symbols}
+    for line, row in ndjson(Path(dataset) / 'public_rest.ndjson', universe.limits.max_line_bytes):
         parsed = urlsplit(row['url'])
         if parsed.path != '/api/v3/depth':
             continue
         params = parse_qs(parsed.query)
-        symbol = next((s for s in SYMBOLS if s.replace('/', '') == params.get('symbol', [None])[0]), None)
+        native = params.get('symbol', [])
+        symbol = universe.resolve(native[0]) if len(native) == 1 else None
         if (symbol is None or parsed.scheme != 'https' or parsed.hostname != 'api.mexc.com'
                 or row['method'] != 'GET' or row['outcome'] != 'RECEIVED' or params.get('limit') != ['2000']):
             raise SourceError('REST seed outside public acquisition contract')
+        if candidates[symbol]:
+            raise SourceError('multiple seeds require an explicitly separate source/owner lineage')
         start, finish = ReceiveClock(**row['started']), ReceiveClock(**row['finished'])
         if start.monotonic_after_ns > finish.monotonic_before_ns:
             raise SourceError('REST response precedes request')
@@ -123,6 +151,8 @@ def load_seeds(dataset, exchange):
         snapshot['nonce'] = exchange.safe_integer(row['response'], 'lastUpdateId')
         if structure_reason(snapshot):
             raise SourceError('owned seed structure rejected')
+        if any(len(snapshot[side]) > universe.limits.max_owned_levels_per_side for side in ('bids','asks')):
+            raise SourceError('RESOURCE_SEED_LEVEL_CAP')
         candidates[symbol].append(dict(snapshot=snapshot, finished_ns=finish.monotonic_after_ns,
             started_ns=start.monotonic_before_ns, line=line, requested_depth=2000,
             bid_floor=str(Decimal(str(snapshot['bids'][-1][0]))),
@@ -131,29 +161,39 @@ def load_seeds(dataset, exchange):
 
 
 class OwnedL2:
-    def __init__(self, seeds, index, *, exchange=None, max_buffer=256, max_levels=10000):
+    def __init__(self, seeds, index, *, exchange=None, max_buffer=None, max_levels=None):
+        self.universe = index.universe
+        if any(symbol not in self.universe.symbol_ids for symbol in seeds):
+            raise SourceError('seed symbol outside verified acquisition universe')
+        max_buffer = self.universe.limits.max_bootstrap_frames_per_symbol if max_buffer is None else max_buffer
+        max_levels = self.universe.limits.max_owned_levels_per_side if max_levels is None else max_levels
         for cap in (max_buffer, max_levels):
             if type(cap) is not int or cap < 1:
                 raise SourceError('explicit positive owner resource cap required')
+        if (max_buffer > self.universe.limits.max_bootstrap_frames_per_symbol
+                or max_levels > self.universe.limits.max_owned_levels_per_side):
+            raise SourceError('owner limits exceed declared source capacity')
         self.exchange = exchange or ValidatedMexc(supervisor=BookSupervisor())
         self.exchange.book_supervisor.attach_transport(object())
         self.seeds, self.index = seeds, index
         self.max_buffer, self.max_levels = max_buffer, max_levels
-        self.buffers = {s: [] for s in SYMBOLS}
-        self.stats = {s: Counter() for s in SYMBOLS}
+        self.buffers = {s: [] for s in self.universe.symbols}
+        self.buffer_bytes = {s: 0 for s in self.universe.symbols}
+        self.stats = {s: Counter() for s in self.universe.symbols}
         self.failures, self.seeded = {}, set()
         self.transitions = []
         self.current_sequence = self.current_receive_ns = 0
         self.exchange.book_supervisor.listeners.append(self._transition)
         self.active_start, self.active_end = {}, {}
         self.apply_barriers = {}
+        self.symbol_sequences, self.receipt_sequences, self.received_at = {}, {}, {}
 
     def _transition(self, event):
         # Host profiling clock/object IDs are never historical timestamps.
         clean = {k: v for k, v in event.items() if k != 'monotonic_ns'}
         clean.update(receipt_sequence=self.current_sequence,
                      apply_barrier_receive_ns=self.current_receive_ns)
-        if len(self.transitions) < 64:
+        if len(self.transitions) < self.universe.limits.max_transitions:
             self.transitions.append(clean)
         if event['state'] == 'ACTIVE':
             self.active_start[event['symbol']] = self.current_receive_ns
@@ -161,9 +201,36 @@ class OwnedL2:
             self.active_end[event['symbol']] = self.current_receive_ns
 
     def invalidate_transport(self, reason):
+        for symbol in self.universe.symbols:
+            self.exchange.book_supervisor.register(symbol)
         self.exchange.book_supervisor.invalidate(None, FaultKind.TRANSPORT, reason)
-        for symbol in SYMBOLS:
+        for symbol in self.universe.symbols:
             self.failures[symbol] = reason
+
+    def push_frame(self, frame):
+        """Consume every received frame; isolate market-local sequences/lineages.
+
+        Shared physical transport failure is still handled by invalidate_transport.
+        A symbol's replacement source cannot reseed/reuse this owner or audit IDs.
+        """
+        symbol = self.universe.require(frame.symbol)
+        self.current_sequence = frame.receipt.sequence
+        self.current_receive_ns = frame.receipt.clock.monotonic_after_ns
+        if symbol not in self.failures:
+            try:
+                self.index.bind_frame(frame)
+                if (frame.symbol_sequence != self.symbol_sequences.get(symbol, 0) + 1
+                        or frame.receipt.sequence <= self.receipt_sequences.get(symbol, 0)
+                        or frame.receipt.clock.monotonic_before_ns < self.received_at.get(symbol, 0)):
+                    raise SourceError('MARKET_LOCAL_RECEIPT_SEQUENCE_OR_CLOCK_REJECTED')
+                self.symbol_sequences[symbol] = frame.symbol_sequence
+                self.receipt_sequences[symbol] = frame.receipt.sequence
+                self.received_at[symbol] = frame.receipt.clock.monotonic_after_ns
+            except SourceError as error:
+                self._fail(symbol, error)
+                return
+        if frame.envelope.depth:
+            self.push(symbol, frame.envelope.depth, self.current_receive_ns, self.current_sequence)
 
     def _fail(self, symbol, error):
         reason = error.reason if isinstance(error, BookIntegrityError) else str(error)
@@ -195,6 +262,7 @@ class OwnedL2:
             self._fail(symbol, error)
 
     def push(self, symbol, depth, receive_ns, sequence):
+        self.universe.require(symbol)
         self.current_sequence, self.current_receive_ns = sequence, receive_ns
         stats = self.stats[symbol]
         stats['wire_depth_frames'] += 1
@@ -211,10 +279,12 @@ class OwnedL2:
         if symbol not in self.seeded:
             buffer, seed = self.buffers[symbol], self.seeds.get(symbol)
             buffer.append((data, sequence, receive_ns))
+            self.buffer_bytes[symbol] += len(canonical(data).encode('utf-8'))
             stats['max_buffer_frames'] = max(stats['max_buffer_frames'], len(buffer))
-            if len(buffer) > self.max_buffer:
+            if (len(buffer) > self.max_buffer or self.buffer_bytes[symbol] > self.universe.limits.max_bootstrap_bytes_per_symbol):
                 self._fail(symbol, SourceError('RESOURCE_BOOTSTRAP_BUFFER_CAP'))
                 buffer.clear()
+                self.buffer_bytes[symbol] = 0
                 return
             if seed is None:
                 # Archive absence is future knowledge; a prefix stays bootstrapping
@@ -240,14 +310,17 @@ class OwnedL2:
                         break
                     self._apply(symbol, *pending)
                 buffer.clear()
+                self.buffer_bytes[symbol] = 0
             except (BookIntegrityError, ValueError) as error:
                 self._fail(symbol, error)
                 buffer.clear()
+                self.buffer_bytes[symbol] = 0
         else:
             self._apply(symbol, data, sequence, receive_ns)
 
     def view(self, symbol):
         """Prefix-only owned state. No historical availability or total-depth claim."""
+        self.universe.require(symbol)
         status = self.exchange.book_supervisor.register(symbol)
         return dict(state=status.state.value, usable=status.state is BookValidity.ACTIVE,
                     nonce=status.nonce, lineage=status.book_lineage_id,
@@ -260,4 +333,4 @@ class OwnedL2:
                 'FAIL' if s in self.failures else 'PASS' if self.stats[s]['active_applied'] else 'NOT_EVALUABLE',
             active_start_receive_ns=self.active_start.get(s), active_end_receive_ns=self.active_end.get(s),
             native_classifications={kind: count for (symbol, kind), count in self.exchange.book_supervisor.native_counts.items() if symbol == s})
-            for s in SYMBOLS}, transitions=self.transitions)
+            for s in self.universe.symbols}, transitions=self.transitions)

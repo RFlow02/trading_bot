@@ -12,7 +12,7 @@ from market_data.market_files.mexc_feed_evidence import ReceiveClock
 from .temporal import (Observation, AvailablePrefix, ClockScenario, LatencyScenario,
     visibility, order_window, feedback_window, proposed_projection, observation)
 from .source import iter_frames
-from .native_decoder import NativeDecoder
+from .fixtures import fixture_decoder
 from .test_native import raw, rows
 
 
@@ -161,7 +161,7 @@ def test_coherent_time_translation(local_shift, exchange_shift):
 def prefix_fixture(path, future_send=4000, future_symbol='ETHUSDT'):
     rows(path, [raw(send=2000), raw(send=2001), raw(send=future_send, symbol=future_symbol)],
          times=[1000000, 2000000, 1000000000])
-    return AvailablePrefix(iter_frames(path, NativeDecoder()), processing_ns=100, processing_ref='fixed-synthetic-processing')
+    return AvailablePrefix(iter_frames(path, fixture_decoder()), processing_ns=100, processing_ref='fixed-synthetic-processing')
 
 
 def test_prefix_independence_future_mutation_not_visible(tmp_path):
@@ -179,7 +179,7 @@ def test_prefix_independence_includes_invalid_future_payload(tmp_path):
     a = prefix_fixture(tmp_path / 'a')
     records = rows(tmp_path / 'b', [raw(send=2000), raw(send=2001), b'\x80'],
                    times=[1000000, 2000000, 1000000000])
-    b = AvailablePrefix(iter_frames(tmp_path / 'b', NativeDecoder()), processing_ns=100,
+    b = AvailablePrefix(iter_frames(tmp_path / 'b', fixture_decoder()), processing_ns=100,
                         processing_ref='fixed-synthetic-processing')
     assert [f.envelope for f in a.advance(3000000)] == [f.envelope for f in b.advance(3000000)]
     assert a.visible_digest == b.visible_digest
@@ -190,7 +190,7 @@ def test_prefix_independence_includes_invalid_future_payload(tmp_path):
 def test_delayed_reordered_publication_and_exact_availability(tmp_path):
     path = tmp_path / 'frame'
     rows(path, [raw(send=3000), raw(send=2000)], times=[1000000, 2000000])
-    agent = AvailablePrefix(iter_frames(path, NativeDecoder()), processing_ns=100, processing_ref='declared')
+    agent = AvailablePrefix(iter_frames(path, fixture_decoder()), processing_ns=100, processing_ref='declared')
     assert list(agent.advance(1000000)) == []
     assert len(list(agent.advance(1000101))) == 1
     assert len(list(agent.advance(2000101))) == 1
@@ -203,7 +203,7 @@ def test_agent_prefix_does_not_resume_after_source_parser_failure(tmp_path):
     path = tmp_path / 'frames'
     rows(path, [raw()])
     with path.open('ab') as stream: stream.write(b'{broken-json}\n')
-    agent = AvailablePrefix(iter_frames(path, NativeDecoder()), processing_ns=0, processing_ref='declared')
+    agent = AvailablePrefix(iter_frames(path, fixture_decoder()), processing_ns=0, processing_ref='declared')
     with pytest.raises(ValueError): list(agent.advance(2000000))
     assert agent.failure
     with pytest.raises(ValueError, match='input prefix rejected'): list(agent.advance(3000000))
@@ -212,7 +212,7 @@ def test_agent_prefix_does_not_resume_after_source_parser_failure(tmp_path):
 def test_frame_time_semantics_depth_execution_unknown(tmp_path):
     path = tmp_path / 'frame'
     rows(path, [raw('depth'), raw()])
-    frames = list(iter_frames(path, NativeDecoder()))
+    frames = list(iter_frames(path, fixture_decoder()))
     depth_observation = observation(frames[0])
     assert depth_observation.execution_exchange_ns is None
     assert depth_observation.available_local_ns is None

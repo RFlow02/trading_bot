@@ -1,0 +1,18 @@
+{
+ "acquisition_manifest_sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327",
+ "code_sha256": {
+  "__init__.py": "036bc24becf5656e256836abd7a66ac6fda2165ad06e10a61e496e6c93f44f72",
+  "books.py": "312be75c207d66afe01ac315e03fa0a834093c5615d823bc06cb71ff82131482",
+  "fixtures.py": "34ea6c22d945674ae7e39a65e4253256efc8445a5ad7532f726b11fc36906c5e",
+  "markets.py": "378914872620493ae3c2a37f4c5af9b41f171d5c8813ccb6a0f1923cb4dc0803",
+  "native_decoder.py": "8b7db394fd245bae0fbf3047ac9c4a6b1a8bff9afdb6afcc1ec167b95c18579a",
+  "qualify.py": "8bbf90d4abba7efbc088e5f595b8d383338248fe9deda536142960f836ddb3c6",
+  "source.py": "48ce29bede48fce5aa9412de72ead35f684b7c11da78dc19efac8a0a2aecdbc4",
+  "temporal.py": "1a981428feaa1867e512f0e4b5eb6192530fa27d1d122605aac0ee1b83de6f81",
+  "test_market_agnostic.py": "ef432d21b6fcd4817da9ae0735572bffec61f94d6631ce08934b0d84964cbe92",
+  "test_native.py": "5c1477645b9d787264e7319527dbbdb6859e627677597df86c62d48b55990ffb",
+  "test_temporal.py": "40e42090f91ea426c2df208909d573323231064eb617dc6eda99aa7fede3228c"
+ },
+ "frozen_decoder_sha256": "4e960e93661e5b4a915a505f9000707d2ce4fb477225c03d714c43629dec7a4a",
+ "limits_sha256": "658fa8d547a2c2bd29a4591c734c9abd0c0ea1c9a9b58e7dbdd94cd33707a363"
+}

@@ -1,5 +1,9 @@
 # Riproduzione offline e interfaccia successiva
 
+Le API della sorgente sono ora market-agnostic. Per constructor, limiti e
+compatibilità vedere [GENERALIZATION.md](GENERALIZATION.md); i comandi E2A
+seguenti restano validi e producono la stessa evidenza canonica.
+
 Dalla root di `trading_bot`, con il runtime già pinned. Ogni output di acquisizione
 qualificata richiede una directory nuova e separata dall'input.
 
@@ -42,8 +46,9 @@ La suite generale conserva gli otto negativi storici: vedere TEST_RESULTS e
 2. `AvailablePrefix(iter(source), processing_ns=..., processing_ref=...)` espone
    solo `.advance(decision_local_ns)`. I parametri devono essere dichiarati prima
    della run; i dati E2A non identificano il processing originale.
-3. Il chiamante passa **solo quei frame** a `OwnedL2.push(...)`, con `load_seeds`
-   e un AuditIndex separato su disco. `view(symbol)` dà validità, nonce, lineage
+3. Il chiamante passa **tutti e soltanto quei frame** a `OwnedL2.push_frame(...)`,
+   con `load_seeds(input, exchange, source.universe)` e
+   `AuditIndex(nuovo_path, source.universe)` separato su disco. `view(symbol)` dà validità, nonce, lineage
    e barriera di ricezione del book. Il book rimane nell'owner esistente
    `exchange.orderbooks[symbol]`. ACTIVE e seed ricevuto sono necessari; i tempi
    di disponibilità vanno costruiti dallo scenario, mai dal profiling host.

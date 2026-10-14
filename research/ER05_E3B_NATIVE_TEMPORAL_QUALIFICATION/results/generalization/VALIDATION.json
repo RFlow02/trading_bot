@@ -1,0 +1,158 @@
+{
+ "context_determinism": {
+  "files_equal": true,
+  "sha256": "01693de709c732b53843897d6801abeeb0f525d9abdbdf37897abbf8fbe55416",
+  "status": "PASS"
+ },
+ "e2a_qualification": {
+  "byte_identical_to_historical": true,
+  "exact_top_comparisons": 288071,
+  "historical_reference": "research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\results\\QUALIFICATION.json",
+  "raw_frames": 533055,
+  "seeds": [
+   "0",
+   "12345"
+  ],
+  "sha256": "accf8fa35b7180e730ee05ed12a72a4f50ab0b9581446e1bede6dc05845dc086",
+  "status": "PASS",
+  "trades": 23511
+ },
+ "economic_driver": false,
+ "empirical_scope": [
+  "APR/USDT",
+  "PAID/USDT",
+  "SMART/USDT",
+  "ETH/USDT"
+ ],
+ "full_suite_tests": 3467,
+ "historical_errors": 6,
+ "historical_failures": 2,
+ "initial_head": "353abcc3e66b361365bbf5241586e10f847514b0",
+ "live_requests": 0,
+ "new_failures": 0,
+ "new_test_count": 41,
+ "other_real_mexc_markets": "NOT_TESTED",
+ "pair_selector_unchanged": true,
+ "regression_subtests": 99,
+ "regression_tests": 152,
+ "retained_test_count": 101,
+ "runs": {
+  "dataset_verified_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION.qualify",
+    "--input",
+    "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\E3B_MARKET_AGNOSTIC_20261014\\dataset_verified_seed0"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 252.816,
+   "exit_code": 0,
+   "hash_seed": "0"
+  },
+  "dataset_verified_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "research.ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION.qualify",
+    "--input",
+    "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\outputs\\E3B_MARKET_AGNOSTIC_20261014\\dataset_verified_seed12345"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 251.608,
+   "exit_code": 0,
+   "hash_seed": "12345"
+  },
+  "full_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "run_tests.py"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 502.179,
+   "exit_code": 1,
+   "hash_seed": "0"
+  },
+  "regressions_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "market_data/market_tests/test_mexc_d1_decoder.py",
+    "market_data/market_tests/test_book_adoption.py",
+    "integration/integration_tests/test_causal_clock.py",
+    "integration/integration_tests/test_clock_discipline.py",
+    "research/ER05_E2A_TEMPORAL_ACQUISITION/test_capture.py",
+    "research/ER05_E3A_MICROSTRUCTURE_QUALIFICATION/test_qualification.py"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 21.193,
+   "exit_code": 0,
+   "hash_seed": "0"
+  },
+  "targeted_seed0": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 5.974,
+   "exit_code": 0,
+   "hash_seed": "0"
+  },
+  "targeted_seed12345": {
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-X",
+    "utf8",
+    "-B",
+    "-s",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION"
+   ],
+   "cwd": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot",
+   "elapsed_seconds": 6.333,
+   "exit_code": 0,
+   "hash_seed": "12345"
+  }
+ },
+ "source_generalized": true,
+ "synthetic_namespace_tests": "PASS",
+ "total_package_tests": 142
+}

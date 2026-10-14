@@ -1,0 +1,17 @@
+{
+  "max_markets": 10,
+  "max_subscriptions": 30,
+  "max_metadata_bytes": 8388608,
+  "max_line_bytes": 16777216,
+  "max_frame_bytes": 1048576,
+  "max_decoder_items": 4096,
+  "max_numeric_characters": 128,
+  "max_identifier_bytes": 128,
+  "max_bootstrap_frames_per_symbol": 256,
+  "max_bootstrap_bytes_per_symbol": 8388608,
+  "max_owned_levels_per_side": 10000,
+  "sqlite_cache_kib": 2048,
+  "max_examples": 20,
+  "max_transitions": 64,
+  "max_diagnostic_5min_buckets": 256
+}

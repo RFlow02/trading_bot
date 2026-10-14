@@ -1,0 +1,24 @@
+{
+ "authorized_existing_changes": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\README.md",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\REPORT.md",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\REPRODUCE.md",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\books.py",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\native_decoder.py",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\qualify.py",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\source.py",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\test_native.py",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION\\test_temporal.py"
+ ],
+ "exclusions": [
+  ".git",
+  ".venv",
+  "__pycache__"
+ ],
+ "historical_results_and_input_freeze_unchanged": true,
+ "preexisting_files_checked": 26726,
+ "production_owners_and_datasets_unchanged": true,
+ "status": "PASS",
+ "temporal_model_unchanged": true,
+ "unexpected_changes": []
+}

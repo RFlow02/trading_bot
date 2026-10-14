@@ -1,5 +1,9 @@
 # STARK — ER05-E3B: qualificazione delle fasi 1–2
 
+> Questo report fotografa la fase originale, commit 353abcc. La limitazione del
+> codice alle quattro coppie è stata rimossa: vedere [GENERALIZATION.md](GENERALIZATION.md).
+> Il cohort e l'evidenza E2A originali restano integralmente riproducibili.
+
 Base: `51b7a5fb4d8919aee48c8a4c3ba48a3e55d79c91`, branch master.
 Mandato: implementare sorgente nativa e modello temporale, fermandosi prima del
 driver economico. Commit e push autorizzati dall'utente nel messaggio di consegna.

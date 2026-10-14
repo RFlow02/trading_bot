@@ -1,0 +1,11 @@
+NATIVE_OFFLINE frames=50000
+NATIVE_OFFLINE frames=100000
+NATIVE_OFFLINE frames=150000
+NATIVE_OFFLINE frames=200000
+NATIVE_OFFLINE frames=250000
+NATIVE_OFFLINE frames=300000
+NATIVE_OFFLINE frames=350000
+NATIVE_OFFLINE frames=400000
+NATIVE_OFFLINE frames=450000
+NATIVE_OFFLINE frames=500000
+{"counts":{"opaque_fields":7167,"raw_frames":533055,"trade_observations":23511},"e3b_1":"PASS","e3b_2":"NOT_EVALUABLE_FROM_E2A","problems":{},"top_comparisons":{"NEW":23511,"compared_after_later_depth":11677,"ticker_not_comparable_on_receipt":11849,"top_equal":288071}}
