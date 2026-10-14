@@ -1,0 +1,31 @@
+{
+  "canonical_config_sha256": "c1912e2129e41cf4e1a1b7a58485740d74fcfa9b4168b0419291c3b960d6aa85",
+  "config_source_sha256": "0b46533e0e8907d76044a9b12587f846bd62cc6c0333293c34b0321a2d619178",
+  "declaration": "OWNER_AUDIT.md declared criteria before descriptive results; identity correction changed no threshold or reference parameter",
+  "format": "ER05_E3A_REFERENCE_FREEZE_V1",
+  "identity_addendum": "IDENTITY_CONTRACT_ADDENDUM.md",
+  "reference": {
+    "ask_k": 2.0,
+    "ask_step": 2.0,
+    "ask_target_notional": 300.0,
+    "bid_k": 2.0,
+    "bid_step": 2.0,
+    "bid_target_notional": 300.0,
+    "capital_base": "0",
+    "capital_quote_usdt": "1000",
+    "inventory": "POOLED",
+    "latency_ms": {
+      "cancel_arrival_ms": 30,
+      "cancel_effective_ms": 60,
+      "place_ack_ms": 20,
+      "place_arrival_ms": 10
+    },
+    "maker_fee_scenarios": [
+      "0",
+      "0.001"
+    ],
+    "num_levels": 3,
+    "place_arrival_policy": "MAKER_ONLY_REJECT_CROSSED",
+    "projected_inventory_guard": true
+  }
+}

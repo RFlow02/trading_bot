@@ -1,0 +1,24 @@
+{
+  "format": "ER05_E3A_CONFIG_V1",
+  "symbols": ["APR/USDT", "PAID/USDT", "SMART/USDT", "ETH/USDT"],
+  "fresh_book_ms": 1000,
+  "fresh_ticker_ms": 1000,
+  "health_stale_ms": 5000,
+  "wall_monotonic_diagnostic_tolerance_ns": 5000000,
+  "spread_histogram_edges_bps": [0, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000],
+  "sqlite_cache_kib": 2048,
+  "max_frame_bytes": 1048576,
+  "max_bootstrap_buffer_frames_per_symbol": 10000,
+  "max_owned_book_levels_per_side": 65536,
+  "max_examples": 10,
+  "reference": {
+    "num_levels": 3, "bid_k": 2.0, "ask_k": 2.0,
+    "bid_step": 2.0, "ask_step": 2.0,
+    "bid_target_notional": 300.0, "ask_target_notional": 300.0,
+    "capital_quote_usdt": "1000", "capital_base": "0",
+    "inventory": "POOLED", "projected_inventory_guard": true,
+    "place_arrival_policy": "MAKER_ONLY_REJECT_CROSSED",
+    "maker_fee_scenarios": ["0", "0.001"],
+    "latency_ms": {"place_arrival_ms": 10, "place_ack_ms": 20, "cancel_arrival_ms": 30, "cancel_effective_ms": 60}
+  }
+}

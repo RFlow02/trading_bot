@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "book_integrity": "PASS",
+    "causal_reader": "NOT_EVALUABLE",
+    "clock_projection": "NOT_EVALUABLE",
+    "duplicate_records": "PASS",
+    "feed_completeness": "NOT_EVALUABLE",
+    "fifo": "NOT_EVALUABLE",
+    "manifest": "PASS",
+    "normalized_binding": "PASS",
+    "normalized_timing": "PASS",
+    "reference_band": "FAIL",
+    "session_counts": "PASS",
+    "sources": "PASS",
+    "trade_completeness": "NOT_EVALUABLE",
+    "trade_identity_deduplication": "NOT_EVALUABLE",
+    "wire_integrity": "PASS"
+  },
+  "completed": true,
+  "determinism": {
+    "all_identical": true,
+    "audit_sha256": "1b181aba7f28b58b02b943b2132b7d9f24fffc739b5d9be1b82707e3d5f6e9be",
+    "byte_identical_files": 14,
+    "seeds": [
+      0,
+      12345
+    ]
+  },
+  "focused_regressions": {
+    "included_e3a_fixture_count_at_execution": 28,
+    "passed": 159,
+    "subtests_passed": 75
+  },
+  "format": "ER05_E3A_VALIDATION_V1",
+  "gate": "BLOCKED",
+  "general_suite": {
+    "baseline_errors": 6,
+    "baseline_failures": 2,
+    "baseline_total": 3467,
+    "final_errors": 6,
+    "final_failures": 2,
+    "final_total": 3467,
+    "identical_historical_negative_tracebacks": true,
+    "new_negative_tests": 0,
+    "suite_green": false
+  },
+  "input_and_frozen_owners_preserved": true,
+  "live_requests": 0,
+  "new_fixture_tests": {
+    "seed_0": {
+      "failed": 0,
+      "passed": 29
+    },
+    "seed_12345": {
+      "failed": 0,
+      "passed": 29
+    }
+  },
+  "orders": 0,
+  "primary_evidence": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\er05_e3a\\run_20261014_102759_audit_03",
+  "replication_evidence": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\er05_e3a\\run_20261014_102759_audit_04",
+  "stateful_replay_windows": 0
+}
