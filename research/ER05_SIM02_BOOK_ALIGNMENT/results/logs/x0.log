@@ -1,0 +1,8 @@
+{"market": "APR", "x0_prints": 232, "x0_consumed": 0.0, "standard_consumed": 0.7105691056910569, "rule": true}
+{"market": "PAID", "x0_prints": 163, "x0_consumed": 0.0, "standard_consumed": 0.8954954954954955, "rule": true}
+{"market": "SMART", "x0_prints": 0, "x0_consumed": null, "standard_consumed": 0.9768275862068966, "rule": null}
+{"market": "ETH", "x0_prints": 15942, "x0_consumed": 0.11102747459540835, "standard_consumed": 0.8909090909090909, "rule": true}
+
+real	1m3.292s
+user	0m0.000s
+sys	0m0.015s

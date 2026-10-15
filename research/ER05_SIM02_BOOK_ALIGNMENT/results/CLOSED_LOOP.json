@@ -1,0 +1,788 @@
+{
+ "markets": {
+  "APR": {
+   "corrected": {
+    "B_bps": {
+     "blocks": 3,
+     "ci95": [
+      -49.140404196256696,
+      -1.0002000400080016
+     ],
+     "evaluable": true,
+     "mean": -44.92258208849326,
+     "n": 55
+    },
+    "active_share": {
+     "ASK": "0.0485",
+     "BID": "0.8198"
+    },
+    "decomposition_bps": {
+     "A": 95.57813380853783,
+     "B": -44.92258208849326,
+     "C": -88.48611332214313,
+     "D": -171.854681540052,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 14,
+    "fills": 55,
+    "fills_by_side": {
+     "ASK": 9,
+     "BID": 46
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 209.68524314215057,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-24.6639502448",
+    "maker_arrivals": {
+     "CROSSED": 5,
+     "PASSIVE": 5599
+    },
+    "markout_5s": {
+     "blocks": 3,
+     "ci95": [
+      -49.42237717057053,
+      -16.003200640128025
+     ],
+     "evaluable": true,
+     "mean": -37.830561602098555,
+     "n": 55
+    },
+    "max_drawdown": "59.09346535",
+    "max_inventory_ratio": "0.8999309915",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 1.14760428141582,
+      "n": 9
+     },
+     "n": 9
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 0.8192815838242088,
+      "n": 11
+     },
+     "n": 11,
+     "resting_deterioration": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 65.31037901488675,
+      "n": 11
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "-3.60268572",
+    "residual_exposure": "777.07996045",
+    "status": "PASS",
+    "through_share": 0.9818181818181818,
+    "total_pnl": "-25.43853545",
+    "turnover": "1213.1771921",
+    "unrealized": "-21.83584973"
+   },
+   "original": {
+    "B_bps": {
+     "blocks": 3,
+     "ci95": [
+      -49.140404196256696,
+      -1.0002000400080016
+     ],
+     "evaluable": true,
+     "mean": -44.92258208849326,
+     "n": 55
+    },
+    "active_share": {
+     "ASK": "0.0485",
+     "BID": "0.8198"
+    },
+    "decomposition_bps": {
+     "A": 95.57813380853783,
+     "B": -44.92258208849326,
+     "C": -88.48611332214313,
+     "D": -171.854681540052,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 14,
+    "fills": 55,
+    "fills_by_side": {
+     "ASK": 9,
+     "BID": 46
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 209.68524314215057,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-24.6639502448",
+    "maker_arrivals": {
+     "CROSSED": 5,
+     "PASSIVE": 5599
+    },
+    "markout_5s": {
+     "blocks": 3,
+     "ci95": [
+      -49.42237717057053,
+      -16.003200640128025
+     ],
+     "evaluable": true,
+     "mean": -37.830561602098555,
+     "n": 55
+    },
+    "max_drawdown": "59.09346535",
+    "max_inventory_ratio": "0.8999309915",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 1.14760428141582,
+      "n": 9
+     },
+     "n": 9
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 0.8192815838242088,
+      "n": 11
+     },
+     "n": 11,
+     "resting_deterioration": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 65.31037901488675,
+      "n": 11
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "-3.60268572",
+    "residual_exposure": "777.07996045",
+    "status": "PASS",
+    "through_share": 0.9818181818181818,
+    "total_pnl": "-25.43853545",
+    "turnover": "1213.1771921",
+    "unrealized": "-21.83584973"
+   }
+  },
+  "ETH": {
+   "corrected": {
+    "B_bps": {
+     "blocks": 21,
+     "ci95": [
+      -0.7971803681067969,
+      -0.30777399237523706
+     ],
+     "evaluable": true,
+     "mean": -0.525763074599587,
+     "n": 284
+    },
+    "active_share": {
+     "ASK": "0.5583",
+     "BID": "0.6231"
+    },
+    "decomposition_bps": {
+     "A": 0.09727199109383532,
+     "B": -0.5257630745995869,
+     "C": -1.3552464182309947,
+     "D": -3.656898520656699,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 275,
+    "fills": 284,
+    "fills_by_side": {
+     "ASK": 135,
+     "BID": 149
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 5.440636022393446,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-7.4532425192",
+    "maker_arrivals": {
+     "CROSSED": 1109,
+     "PASSIVE": 6780
+    },
+    "markout_5s": {
+     "blocks": 21,
+     "ci95": [
+      -2.236417920812337,
+      -1.3377057048828291
+     ],
+     "evaluable": true,
+     "mean": -1.7837375017367463,
+     "n": 284
+    },
+    "max_drawdown": "8.9197458",
+    "max_inventory_ratio": "0.9000199669",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 10,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -3.4281302753559886,
+      "n": 14
+     },
+     "n": 14
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 12,
+      "ci95": [
+       -3.6031451121927502,
+       -1.7652897032249908
+      ],
+      "evaluable": true,
+      "mean": -2.76308164049886,
+      "n": 63
+     },
+     "n": 63,
+     "resting_deterioration": {
+      "blocks": 12,
+      "ci95": [
+       0.2166418136941522,
+       0.8512207730225102
+      ],
+      "evaluable": true,
+      "mean": 0.5154426095959322,
+      "n": 63
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "-5.9698119011",
+    "residual_exposure": "659.56852865",
+    "status": "PASS",
+    "through_share": 0.9859154929577465,
+    "total_pnl": "-6.13278905",
+    "turnover": "11272.1913849",
+    "unrealized": "-0.1629771489"
+   },
+   "original": {
+    "B_bps": {
+     "blocks": 25,
+     "ci95": [
+      -1.1229574837612741,
+      -0.9445357060472848
+     ],
+     "evaluable": true,
+     "mean": -1.030168720450132,
+     "n": 1686
+    },
+    "active_share": {
+     "ASK": "0.5091",
+     "BID": "0.5833"
+    },
+    "decomposition_bps": {
+     "A": 0.14059636439590925,
+     "B": -1.030168720450132,
+     "C": -0.4925812381676334,
+     "D": -0.42124971059378835,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 1660,
+    "fills": 1686,
+    "fills_by_side": {
+     "ASK": 881,
+     "BID": 805
+    },
+    "fills_from_consecutive_x0": 1502,
+    "gap_bps": 1.8034033048156444,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-18.1793701992",
+    "maker_arrivals": {
+     "CROSSED": 1140,
+     "PASSIVE": 6818
+    },
+    "markout_5s": {
+     "blocks": 25,
+     "ci95": [
+      -1.671302713792543,
+      -1.143574596899312
+     ],
+     "evaluable": true,
+     "mean": -1.3821535942218561,
+     "n": 1686
+    },
+    "max_drawdown": "16.8239389",
+    "max_inventory_ratio": "0.900004719",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 16,
+      "ci95": [
+       -1.9133333061613498,
+       -1.1798093249475305
+      ],
+      "evaluable": true,
+      "mean": -1.4648256979987275,
+      "n": 123
+     },
+     "n": 123
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 19,
+      "ci95": [
+       -1.8365294597681723,
+       -0.9209501135093044
+      ],
+      "evaluable": true,
+      "mean": -1.383329821597654,
+      "n": 387
+     },
+     "n": 387,
+     "resting_deterioration": {
+      "blocks": 19,
+      "ci95": [
+       1.012262217190642,
+       1.2847464892718536
+      ],
+      "evaluable": true,
+      "mean": 1.1562296886347474,
+      "n": 387
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "-16.0386036286",
+    "residual_exposure": "885.2084199",
+    "status": "PASS",
+    "through_share": 0.9691577698695136,
+    "total_pnl": "-16.4071866",
+    "turnover": "90979.0203677",
+    "unrealized": "-0.3685829714"
+   }
+  },
+  "PAID": {
+   "corrected": {
+    "B_bps": {
+     "blocks": 12,
+     "ci95": [
+      -81.3619389120372,
+      -2.383400955530581
+     ],
+     "evaluable": true,
+     "mean": -39.56509129747698,
+     "n": 42
+    },
+    "active_share": {
+     "ASK": "0.5407",
+     "BID": "0.7522"
+    },
+    "decomposition_bps": {
+     "A": 110.22490970952046,
+     "B": -39.56509129747698,
+     "C": -140.86719533576263,
+     "D": -136.15882724481028,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 34,
+    "fills": 42,
+    "fills_by_side": {
+     "ASK": 17,
+     "BID": 25
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 206.36620416852944,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-22.9081493356",
+    "maker_arrivals": {
+     "CROSSED": 6,
+     "PASSIVE": 13651
+    },
+    "markout_5s": {
+     "blocks": 12,
+     "ci95": [
+      -169.89819729076282,
+      25.584707605614692
+     ],
+     "evaluable": true,
+     "mean": -70.20737692371914,
+     "n": 42
+    },
+    "max_drawdown": "21.85862245",
+    "max_inventory_ratio": "0.304139008",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -26.74904058157631,
+      "n": 4
+     },
+     "n": 4
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -26.74904058157631,
+      "n": 4
+     },
+     "n": 4,
+     "resting_deterioration": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 2.8540376291067027,
+      "n": 4
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "-13.9256776997",
+    "residual_exposure": "263.29929052",
+    "status": "PASS",
+    "through_share": 1.0,
+    "total_pnl": "-19.06699046",
+    "turnover": "923.93958288",
+    "unrealized": "-5.1413127603"
+   },
+   "original": {
+    "B_bps": {
+     "blocks": 12,
+     "ci95": [
+      -81.3619389120372,
+      -2.383400955530581
+     ],
+     "evaluable": true,
+     "mean": -39.56509129747698,
+     "n": 42
+    },
+    "active_share": {
+     "ASK": "0.5407",
+     "BID": "0.7522"
+    },
+    "decomposition_bps": {
+     "A": 110.22490970952046,
+     "B": -39.56509129747698,
+     "C": -140.86719533576263,
+     "D": -136.15882724481028,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 34,
+    "fills": 42,
+    "fills_by_side": {
+     "ASK": 17,
+     "BID": 25
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 206.36620416852944,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-22.9081493356",
+    "maker_arrivals": {
+     "CROSSED": 6,
+     "PASSIVE": 13651
+    },
+    "markout_5s": {
+     "blocks": 12,
+     "ci95": [
+      -169.89819729076282,
+      25.584707605614692
+     ],
+     "evaluable": true,
+     "mean": -70.20737692371914,
+     "n": 42
+    },
+    "max_drawdown": "21.85862245",
+    "max_inventory_ratio": "0.304139008",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -26.74904058157631,
+      "n": 4
+     },
+     "n": 4
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -26.74904058157631,
+      "n": 4
+     },
+     "n": 4,
+     "resting_deterioration": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 2.8540376291067027,
+      "n": 4
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "-13.9256776997",
+    "residual_exposure": "263.29929052",
+    "status": "PASS",
+    "through_share": 1.0,
+    "total_pnl": "-19.06699046",
+    "turnover": "923.93958288",
+    "unrealized": "-5.1413127603"
+   }
+  },
+  "SMART": {
+   "corrected": {
+    "B_bps": {
+     "blocks": 13,
+     "ci95": [
+      -10.331424348466049,
+      -0.3286939026239202
+     ],
+     "evaluable": true,
+     "mean": -3.1523032990342554,
+     "n": 169
+    },
+    "active_share": {
+     "ASK": "0.5722",
+     "BID": "0.7453"
+    },
+    "decomposition_bps": {
+     "A": 6.9841227691377386,
+     "B": -3.152303299034256,
+     "C": -20.132244930070836,
+     "D": -26.016131890735466,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 132,
+    "fills": 169,
+    "fills_by_side": {
+     "ASK": 67,
+     "BID": 102
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 42.31655735070282,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-7.9046770918",
+    "maker_arrivals": {
+     "CROSSED": 222,
+     "PASSIVE": 11793
+    },
+    "markout_5s": {
+     "blocks": 13,
+     "ci95": [
+      -34.32577358291607,
+      4.03659109533674
+     ],
+     "evaluable": true,
+     "mean": -16.300425459967354,
+     "n": 169
+    },
+    "max_drawdown": "6.63659867",
+    "max_inventory_ratio": "0.3764113246",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 3,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 7.944609002272246,
+      "n": 3
+     },
+     "n": 3
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 5,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 6.916747054214629,
+      "n": 5
+     },
+     "n": 5,
+     "resting_deterioration": {
+      "blocks": 5,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 16.80191921768713,
+      "n": 5
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "0.1129836584",
+    "residual_exposure": "352.28424096",
+    "status": "PASS",
+    "through_share": 0.9349112426035503,
+    "total_pnl": "-3.95140398",
+    "turnover": "933.7725532",
+    "unrealized": "-4.0643876384"
+   },
+   "original": {
+    "B_bps": {
+     "blocks": 13,
+     "ci95": [
+      -10.331424348466049,
+      -0.3286939026239202
+     ],
+     "evaluable": true,
+     "mean": -3.1523032990342554,
+     "n": 169
+    },
+    "active_share": {
+     "ASK": "0.5722",
+     "BID": "0.7453"
+    },
+    "decomposition_bps": {
+     "A": 6.9841227691377386,
+     "B": -3.152303299034256,
+     "C": -20.132244930070836,
+     "D": -26.016131890735466,
+     "fees": 0.0
+    },
+    "fifo_round_trips": 132,
+    "fills": 169,
+    "fills_by_side": {
+     "ASK": 67,
+     "BID": 102
+    },
+    "fills_from_consecutive_x0": 0,
+    "gap_bps": 42.31655735070282,
+    "invariants": {
+     "decomposition_exact": true,
+     "fill_inside_active_interval": true,
+     "fill_matches_native_trade": true,
+     "fill_price_equals_order_price": true,
+     "fills_per_trade_within_print": true,
+     "ledger_equals_accounting": true,
+     "trace_fills_equal_paper_responses": true,
+     "unmodeled_at_price_active_unfilled": true
+    },
+    "liquidation_pnl": "-7.9046770918",
+    "maker_arrivals": {
+     "CROSSED": 222,
+     "PASSIVE": 11793
+    },
+    "markout_5s": {
+     "blocks": 13,
+     "ci95": [
+      -34.32577358291607,
+      4.03659109533674
+     ],
+     "evaluable": true,
+     "mean": -16.300425459967354,
+     "n": 169
+    },
+    "max_drawdown": "6.63659867",
+    "max_inventory_ratio": "0.3764113246",
+    "rca_best_conditions": {
+     "markout_5s": {
+      "blocks": 3,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 7.944609002272246,
+      "n": 3
+     },
+     "n": 3
+    },
+    "rca_fresh_fills": {
+     "markout_5s": {
+      "blocks": 5,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 6.916747054214629,
+      "n": 5
+     },
+     "n": 5,
+     "resting_deterioration": {
+      "blocks": 5,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 16.80191921768713,
+      "n": 5
+     }
+    },
+    "rca_invariants": {
+     "orders_not_placed_in_trace": 0
+    },
+    "realized": "0.1129836584",
+    "residual_exposure": "352.28424096",
+    "status": "PASS",
+    "through_share": 0.9349112426035503,
+    "total_pnl": "-3.95140398",
+    "turnover": "933.7725532",
+    "unrealized": "-4.0643876384"
+   }
+  }
+ },
+ "venue_stream": "EXCLUDE_CONSECUTIVE_X0"
+}

@@ -1,0 +1,22 @@
+{
+ "markets": {
+  "APR": {
+   "events": 433864,
+   "identical": true
+  },
+  "ETH": {
+   "events": 2871113,
+   "identical": true
+  },
+  "PAID": {
+   "events": 743781,
+   "identical": true
+  },
+  "SMART": {
+   "events": 263248,
+   "identical": true
+  }
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "status": "PASS"
+}

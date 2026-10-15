@@ -1,0 +1,441 @@
+{
+ "markets": {
+  "APR": {
+   "curve": {
+    "0": {
+     "counts": {
+      "AT_TOUCH": 250,
+      "BEYOND_TOUCH": 244,
+      "INSIDE_SPREAD": 341,
+      "OPPOSITE_SIDE": 12
+     },
+     "inconsistent_share": 0.4167650531286895,
+     "inside_share": 0.4025974025974026,
+     "opposite_share": 0.014167650531286895
+    },
+    "100": {
+     "counts": {
+      "AT_TOUCH": 115,
+      "BEYOND_TOUCH": 76,
+      "INSIDE_SPREAD": 614,
+      "OPPOSITE_SIDE": 42
+     },
+     "inconsistent_share": 0.7744982290436836,
+     "inside_share": 0.7249114521841794,
+     "opposite_share": 0.049586776859504134
+    },
+    "125": {
+     "counts": {
+      "AT_TOUCH": 80,
+      "BEYOND_TOUCH": 80,
+      "INSIDE_SPREAD": 648,
+      "OPPOSITE_SIDE": 39
+     },
+     "inconsistent_share": 0.8110979929161747,
+     "inside_share": 0.7650531286894924,
+     "opposite_share": 0.04604486422668241
+    },
+    "150": {
+     "counts": {
+      "AT_TOUCH": 73,
+      "BEYOND_TOUCH": 82,
+      "INSIDE_SPREAD": 644,
+      "OPPOSITE_SIDE": 48
+     },
+     "inconsistent_share": 0.8170011806375442,
+     "inside_share": 0.7603305785123967,
+     "opposite_share": 0.05667060212514758
+    },
+    "200": {
+     "counts": {
+      "AT_TOUCH": 59,
+      "BEYOND_TOUCH": 79,
+      "INSIDE_SPREAD": 665,
+      "OPPOSITE_SIDE": 44
+     },
+     "inconsistent_share": 0.8370720188902007,
+     "inside_share": 0.7851239669421488,
+     "opposite_share": 0.05194805194805195
+    },
+    "25": {
+     "counts": {
+      "AT_TOUCH": 252,
+      "BEYOND_TOUCH": 197,
+      "INSIDE_SPREAD": 377,
+      "OPPOSITE_SIDE": 21
+     },
+     "inconsistent_share": 0.46989374262101535,
+     "inside_share": 0.44510035419126326,
+     "opposite_share": 0.024793388429752067
+    },
+    "300": {
+     "counts": {
+      "AT_TOUCH": 43,
+      "BEYOND_TOUCH": 73,
+      "INSIDE_SPREAD": 689,
+      "OPPOSITE_SIDE": 42
+     },
+     "inconsistent_share": 0.8630460448642266,
+     "inside_share": 0.8134592680047226,
+     "opposite_share": 0.049586776859504134
+    },
+    "50": {
+     "counts": {
+      "AT_TOUCH": 226,
+      "BEYOND_TOUCH": 154,
+      "INSIDE_SPREAD": 442,
+      "OPPOSITE_SIDE": 25
+     },
+     "inconsistent_share": 0.551357733175915,
+     "inside_share": 0.5218417945690673,
+     "opposite_share": 0.0295159386068477
+    },
+    "75": {
+     "counts": {
+      "AT_TOUCH": 170,
+      "BEYOND_TOUCH": 98,
+      "INSIDE_SPREAD": 541,
+      "OPPOSITE_SIDE": 38
+     },
+     "inconsistent_share": 0.6835891381345927,
+     "inside_share": 0.6387249114521841,
+     "opposite_share": 0.0448642266824085
+    }
+   },
+   "delta_star": 0,
+   "delta_star_kind": "EDGE",
+   "lag_identified": false,
+   "prints": 847,
+   "symbol": "APR/USDT",
+   "tops": 120953
+  },
+  "ETH": {
+   "curve": {
+    "0": {
+     "counts": {
+      "AT_TOUCH": 7533,
+      "BEYOND_TOUCH": 771,
+      "INSIDE_SPREAD": 3869,
+      "OPPOSITE_SIDE": 6134
+     },
+     "inconsistent_share": 0.5464030152400721,
+     "inside_share": 0.2113399246189982,
+     "opposite_share": 0.3350630906210739
+    },
+    "100": {
+     "counts": {
+      "AT_TOUCH": 6881,
+      "BEYOND_TOUCH": 676,
+      "INSIDE_SPREAD": 3674,
+      "OPPOSITE_SIDE": 7076
+     },
+     "inconsistent_share": 0.5872070792592997,
+     "inside_share": 0.20068826132080625,
+     "opposite_share": 0.38651881793849346
+    },
+    "125": {
+     "counts": {
+      "AT_TOUCH": 6819,
+      "BEYOND_TOUCH": 691,
+      "INSIDE_SPREAD": 3601,
+      "OPPOSITE_SIDE": 7196
+     },
+     "inconsistent_share": 0.5897744032337358,
+     "inside_share": 0.19670071557327798,
+     "opposite_share": 0.39307368766045775
+    },
+    "150": {
+     "counts": {
+      "AT_TOUCH": 6758,
+      "BEYOND_TOUCH": 738,
+      "INSIDE_SPREAD": 3440,
+      "OPPOSITE_SIDE": 7371
+     },
+     "inconsistent_share": 0.5905391380346315,
+     "inside_share": 0.18790626536297592,
+     "opposite_share": 0.40263287267165565
+    },
+    "200": {
+     "counts": {
+      "AT_TOUCH": 6425,
+      "BEYOND_TOUCH": 1243,
+      "INSIDE_SPREAD": 3004,
+      "OPPOSITE_SIDE": 7635
+     },
+     "inconsistent_share": 0.5811438247664827,
+     "inside_share": 0.16409023870650571,
+     "opposite_share": 0.41705358605997706
+    },
+    "25": {
+     "counts": {
+      "AT_TOUCH": 7530,
+      "BEYOND_TOUCH": 640,
+      "INSIDE_SPREAD": 3973,
+      "OPPOSITE_SIDE": 6164
+     },
+     "inconsistent_share": 0.5537226197629322,
+     "inside_share": 0.21702081171136722,
+     "opposite_share": 0.33670180805156497
+    },
+    "300": {
+     "counts": {
+      "AT_TOUCH": 6146,
+      "BEYOND_TOUCH": 1701,
+      "INSIDE_SPREAD": 2546,
+      "OPPOSITE_SIDE": 7914
+     },
+     "inconsistent_share": 0.5713661440978861,
+     "inside_share": 0.13907248593434204,
+     "opposite_share": 0.432293658163544
+    },
+    "50": {
+     "counts": {
+      "AT_TOUCH": 7439,
+      "BEYOND_TOUCH": 413,
+      "INSIDE_SPREAD": 4169,
+      "OPPOSITE_SIDE": 6286
+     },
+     "inconsistent_share": 0.5710930245261375,
+     "inside_share": 0.22772709892390888,
+     "opposite_share": 0.34336592560222867
+    },
+    "75": {
+     "counts": {
+      "AT_TOUCH": 7321,
+      "BEYOND_TOUCH": 321,
+      "INSIDE_SPREAD": 4205,
+      "OPPOSITE_SIDE": 6460
+     },
+     "inconsistent_share": 0.582564046539575,
+     "inside_share": 0.22969355984049816,
+     "opposite_share": 0.35287048669907684
+    }
+   },
+   "delta_star": 0,
+   "delta_star_kind": "EDGE",
+   "lag_identified": false,
+   "prints": 18307,
+   "symbol": "ETH/USDT",
+   "tops": 143266
+  },
+  "PAID": {
+   "curve": {
+    "0": {
+     "counts": {
+      "AT_TOUCH": 311,
+      "BEYOND_TOUCH": 214,
+      "INSIDE_SPREAD": 190,
+      "OPPOSITE_SIDE": 3
+     },
+     "inconsistent_share": 0.26880222841225626,
+     "inside_share": 0.2646239554317549,
+     "opposite_share": 0.004178272980501393
+    },
+    "100": {
+     "counts": {
+      "AT_TOUCH": 241,
+      "BEYOND_TOUCH": 42,
+      "INSIDE_SPREAD": 355,
+      "OPPOSITE_SIDE": 80
+     },
+     "inconsistent_share": 0.6058495821727019,
+     "inside_share": 0.49442896935933145,
+     "opposite_share": 0.11142061281337047
+    },
+    "125": {
+     "counts": {
+      "AT_TOUCH": 235,
+      "BEYOND_TOUCH": 77,
+      "INSIDE_SPREAD": 324,
+      "OPPOSITE_SIDE": 82
+     },
+     "inconsistent_share": 0.5654596100278552,
+     "inside_share": 0.45125348189415043,
+     "opposite_share": 0.11420612813370473
+    },
+    "150": {
+     "counts": {
+      "AT_TOUCH": 227,
+      "BEYOND_TOUCH": 87,
+      "INSIDE_SPREAD": 322,
+      "OPPOSITE_SIDE": 82
+     },
+     "inconsistent_share": 0.5626740947075209,
+     "inside_share": 0.44846796657381616,
+     "opposite_share": 0.11420612813370473
+    },
+    "200": {
+     "counts": {
+      "AT_TOUCH": 221,
+      "BEYOND_TOUCH": 101,
+      "INSIDE_SPREAD": 314,
+      "OPPOSITE_SIDE": 82
+     },
+     "inconsistent_share": 0.5515320334261838,
+     "inside_share": 0.4373259052924791,
+     "opposite_share": 0.11420612813370473
+    },
+    "25": {
+     "counts": {
+      "AT_TOUCH": 285,
+      "BEYOND_TOUCH": 127,
+      "INSIDE_SPREAD": 252,
+      "OPPOSITE_SIDE": 54
+     },
+     "inconsistent_share": 0.42618384401114207,
+     "inside_share": 0.35097493036211697,
+     "opposite_share": 0.07520891364902507
+    },
+    "300": {
+     "counts": {
+      "AT_TOUCH": 196,
+      "BEYOND_TOUCH": 143,
+      "INSIDE_SPREAD": 301,
+      "OPPOSITE_SIDE": 78
+     },
+     "inconsistent_share": 0.5278551532033426,
+     "inside_share": 0.4192200557103064,
+     "opposite_share": 0.10863509749303621
+    },
+    "50": {
+     "counts": {
+      "AT_TOUCH": 280,
+      "BEYOND_TOUCH": 92,
+      "INSIDE_SPREAD": 282,
+      "OPPOSITE_SIDE": 64
+     },
+     "inconsistent_share": 0.4818941504178273,
+     "inside_share": 0.39275766016713093,
+     "opposite_share": 0.08913649025069638
+    },
+    "75": {
+     "counts": {
+      "AT_TOUCH": 265,
+      "BEYOND_TOUCH": 73,
+      "INSIDE_SPREAD": 313,
+      "OPPOSITE_SIDE": 67
+     },
+     "inconsistent_share": 0.5292479108635098,
+     "inside_share": 0.435933147632312,
+     "opposite_share": 0.09331476323119778
+    }
+   },
+   "delta_star": 0,
+   "delta_star_kind": "EDGE",
+   "lag_identified": false,
+   "prints": 718,
+   "symbol": "PAID/USDT",
+   "tops": 140899
+  },
+  "SMART": {
+   "curve": {
+    "0": {
+     "counts": {
+      "AT_TOUCH": 1739,
+      "BEYOND_TOUCH": 1826,
+      "INSIDE_SPREAD": 49,
+      "OPPOSITE_SIDE": 11
+     },
+     "inconsistent_share": 0.016551724137931035,
+     "inside_share": 0.013517241379310345,
+     "opposite_share": 0.0030344827586206895
+    },
+    "100": {
+     "counts": {
+      "AT_TOUCH": 636,
+      "BEYOND_TOUCH": 116,
+      "INSIDE_SPREAD": 248,
+      "OPPOSITE_SIDE": 2625
+     },
+     "inconsistent_share": 0.7925517241379311,
+     "inside_share": 0.06841379310344828,
+     "opposite_share": 0.7241379310344828
+    },
+    "125": {
+     "counts": {
+      "AT_TOUCH": 557,
+      "BEYOND_TOUCH": 58,
+      "INSIDE_SPREAD": 273,
+      "OPPOSITE_SIDE": 2737
+     },
+     "inconsistent_share": 0.8303448275862069,
+     "inside_share": 0.07531034482758621,
+     "opposite_share": 0.7550344827586207
+    },
+    "150": {
+     "counts": {
+      "AT_TOUCH": 530,
+      "BEYOND_TOUCH": 71,
+      "INSIDE_SPREAD": 275,
+      "OPPOSITE_SIDE": 2749
+     },
+     "inconsistent_share": 0.8342068965517241,
+     "inside_share": 0.07586206896551724,
+     "opposite_share": 0.7583448275862069
+    },
+    "200": {
+     "counts": {
+      "AT_TOUCH": 496,
+      "BEYOND_TOUCH": 79,
+      "INSIDE_SPREAD": 288,
+      "OPPOSITE_SIDE": 2762
+     },
+     "inconsistent_share": 0.8413793103448276,
+     "inside_share": 0.07944827586206897,
+     "opposite_share": 0.7619310344827587
+    },
+    "25": {
+     "counts": {
+      "AT_TOUCH": 1539,
+      "BEYOND_TOUCH": 1493,
+      "INSIDE_SPREAD": 75,
+      "OPPOSITE_SIDE": 518
+     },
+     "inconsistent_share": 0.16358620689655173,
+     "inside_share": 0.020689655172413793,
+     "opposite_share": 0.14289655172413793
+    },
+    "300": {
+     "counts": {
+      "AT_TOUCH": 441,
+      "BEYOND_TOUCH": 92,
+      "INSIDE_SPREAD": 299,
+      "OPPOSITE_SIDE": 2793
+     },
+     "inconsistent_share": 0.8529655172413793,
+     "inside_share": 0.08248275862068966,
+     "opposite_share": 0.7704827586206896
+    },
+    "50": {
+     "counts": {
+      "AT_TOUCH": 1251,
+      "BEYOND_TOUCH": 995,
+      "INSIDE_SPREAD": 141,
+      "OPPOSITE_SIDE": 1238
+     },
+     "inconsistent_share": 0.38041379310344825,
+     "inside_share": 0.03889655172413793,
+     "opposite_share": 0.34151724137931033
+    },
+    "75": {
+     "counts": {
+      "AT_TOUCH": 934,
+      "BEYOND_TOUCH": 573,
+      "INSIDE_SPREAD": 188,
+      "OPPOSITE_SIDE": 1930
+     },
+     "inconsistent_share": 0.5842758620689655,
+     "inside_share": 0.05186206896551724,
+     "opposite_share": 0.5324137931034483
+    }
+   },
+   "delta_star": 0,
+   "delta_star_kind": "EDGE",
+   "lag_identified": false,
+   "prints": 3625,
+   "symbol": "SMART/USDT",
+   "tops": 119159
+  }
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641"
+}

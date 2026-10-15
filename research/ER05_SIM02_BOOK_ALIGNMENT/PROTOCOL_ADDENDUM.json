@@ -1,0 +1,25 @@
+{
+ "addendum_id": "ER05-SIM02-ADDENDUM-01-CONSECUTIVE-X0-PRINTS",
+ "parent_protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "why": "Unplanned finding while computing the preregistered alignment curve: shifting the book in either direction does not reduce print/book inconsistency; the residual inconsistency is concentrated in a distinct class of native prints. This addendum is frozen BEFORE any Paper re-execution or closed-loop replay that excludes them.",
+ "already_observed_before_freezing": {
+  "alignment_curve": "OPPOSITE_SIDE share minimal at delta 0 in all four markets (grid 0..300 ms; exploratory negative shifts -300..+10 ms also minimal at or near 0). The book publication time is already the best alignment available; uniform shifting is not a correction.",
+  "consecutive_x0_definition": "native trade_id of the form <a>X0_<b>X0 with b = a + 1 (two consecutive order ids, suffix X0)",
+  "prevalence": "ETH 15942 of 18307 prints (92.5% of notional); APR 232 of 847; PAID 163 of 718; SMART 0",
+  "side_label": "ETH consecutive-X0 prints at a touch: 6053 at the labelled side, 6086 at the opposite side (label uninformative); standard prints 1472 vs 43",
+  "visible_liquidity": "depth level at the print price drops by >= the print quantity within 300 ms: standard prints ETH 89.1%, PAID 89.5%, APR 71.1%; consecutive-X0 prints ETH 11.1% (51.7% no update, 23.9% no visible level at that price), APR and PAID 100% no visible level at that price",
+  "fills": "EXE-01 PRIMARY: ETH 1502 of 1686 fills (82282 of 90979 USDT notional) came from consecutive-X0 prints, sum A+B+C+D -19.99 USDT; the 184 fills from standard prints +3.58 USDT. APR, PAID, SMART: no fill from consecutive-X0 prints."
+ },
+ "interpretation_to_test": "Consecutive-X0 prints are executions between two simultaneously created orders that do not consume the visible order book (self-matched / wash / off-book crossing). A resting order of ours could not have been executed by them. Paper, which treats every native print as taker flow against the book, therefore creates fills that could not exist. Their taker side is uninformative.",
+ "correction": {
+  "rule": "EXCLUDE_CONSECUTIVE_X0: remove consecutive-X0 prints from the venue stream fed to Paper. Causal (known from the print itself), market-agnostic, no parameter. The agent is unaffected (it does not use prints for quoting). Book alignment stays at delta 0 (the original publication time).",
+  "adoption_rule": "Adopted as the research venue default if, in every market with >= 30 prints of each kind, the consecutive-X0 consumption rate is <= 0.5 x the standard rate (already met by the observations above; re-verified by the committed code). Adoption never depends on the P&L effect.",
+  "not_a_claim": "This does not identify who trades consecutive-X0 prints nor prove they are wash trades; it shows that they do not interact with the visible book in the captured data."
+ },
+ "measurements": {
+  "open_loop": "EXE-01 instrument with the same recorded orders, stream without consecutive-X0 prints, all four markets: fill-set change, maker status change, fill quality (5 s markout, spread capture).",
+  "closed_loop": "E3B-4 PRIMARY configuration (T1000, F0000, frozen strategy, same catalog and agent) with the venue stream excluding consecutive-X0 prints, all four markets; outputs in stark_evidence/er05_sim02/runs_x0ex (outside the repository). Analysed with E3B-4 economics and EXE-01 decomposition: P&L, fills, A/B/C/D per turnover, 5 s markout, through share.",
+  "re_evaluation": "Prior conclusions depending on ETH fills (EXE-01 H6, RCA-01 H2/H6, RCA-01 classification) are re-stated as conditional on the corrected stream; historical results are annotated, never rewritten.",
+  "preregistered_alignment_runs": "The parent protocol's delta 50 and 100 open-loop runs are still executed and reported; with delta_star = 0 (EDGE) the parent rule evaluates delta 100, which the curve shows to be worse aligned, so its verdict measures sensitivity to a mis-alignment, not a correction."
+ }
+}

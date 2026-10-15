@@ -1,0 +1,47 @@
+{
+ "delta_ms": 50,
+ "exclude_consecutive_x0": false,
+ "fill_classes": {
+  "THROUGH": 42
+ },
+ "fills": {
+  "change": 0.0,
+  "common": 42,
+  "lost": 0,
+  "new": 0,
+  "original": 42,
+  "replayed": 42
+ },
+ "maker_status": {
+  "CROSSED": 6,
+  "PASSIVE": 13651
+ },
+ "maker_status_changed_share": 0.0,
+ "maker_status_original": {
+  "CROSSED": 6,
+  "PASSIVE": 13651
+ },
+ "passive": {
+  "crossed_never_filled": 20,
+  "crossed_then_filled": 2
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "quality": {
+  "markout_5s_bps": -70.49138510440783,
+  "notional": 923.9395828800001,
+  "spread_capture_bps": -15.886767297322738
+ },
+ "quality_original_reference": {
+  "markout_5s_bps": -70.20737692371914,
+  "notional": 923.9395828800001,
+  "spread_capture_bps": 70.65981841204348
+ },
+ "queue_at_arrival": {
+  "KNOWN": 1993,
+  "UNKNOWN": 11658
+ },
+ "recorded_commands_skipped": {},
+ "symbol": "PAID/USDT",
+ "unmodeled": 2,
+ "unmodeled_original": 2
+}

@@ -1,0 +1,25 @@
+{
+ "addendum_id": "ER05-SIM02-ADDENDUM-02-BRACKET-AND-PRIORITY-TEST",
+ "parent_protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "supersedes_in_part": {"addendum_01_sha256": "241b59d9f8c0b50f14cabddef34e257e9b8ab80d119cb709e992e876dab927e1", "item": "correction.adoption_rule"},
+ "why": "Review question from the user: excluding consecutive-X0 prints removes exactly the ETH fills that carry the losses, and the P&L split was seen before addendum 01 was frozen. The consumption test is internal to the same feed and does not prove that an X0 print could not have executed a better-priced resting order of ours (if one leg is book-routed, price priority would have matched us first). Frozen before computing any priority-test outcome; the closed-loop and open-loop runs were already executing when this was written and their numbers had not been inspected beyond completion status and fill counts (ETH closed loop: 284 fills).",
+ "change_of_status": {
+  "exclusion": "EXCLUDE_CONSECUTIVE_X0 is NOT adopted as a research default. Both venue streams are reported as a BRACKET: ORIGINAL (every print may execute us: upper bound of fills) and X0_EXCLUDED (no consecutive-X0 print may execute us: lower bound). Any economics that differs between the two is NOT_IDENTIFIED by E2A and is reported as an interval, never as the corrected value.",
+  "illusion_guard": "No sentence may present the X0_EXCLUDED result as the true or corrected ETH economics, and a favourable X0_EXCLUDED P&L is never evidence of edge (small sample at the favourable end of the bracket)."
+ },
+ "priority_test": {
+  "question": "For each simulated fill, did the native print that produced it behave like a book-routed order that would also have executed a better-priced resting order of ours?",
+  "population": "every EXE-01 PRIMARY fill of the four markets (original stream), grouped by print kind X0 / STANDARD",
+  "state": "visible depth and owned top just before the print (Paper processing order); window W = 300 ms after the print",
+  "classes": {
+   "BYPASS": "visible levels on the side our order rests on exist at prices strictly better for the counterparty than the print price (BID fills: visible bids > print price; ASK fills: visible asks < print price) and none of them decreases within W: the print did not respect price priority against visible liquidity, so it would not have reached our order either -> fill IMPLAUSIBLE",
+   "CONSUMED_BETTER": "such better visible levels exist and at least one decreases within W -> fill PLAUSIBLE",
+   "CONSUMED_AT_PRICE": "no better visible level; the visible level at the print price drops by >= the print quantity within W -> fill PLAUSIBLE",
+   "UNDETERMINED": "no better visible level and the level at the print price is absent, unchanged or not updated within W"
+  },
+  "placebo": "the same classification evaluated 2000 ms before each print (same prices, no print) gives the base rate of spontaneous decreases; reported next to CONSUMED rates",
+  "informativeness": "the test is INFORMATIVE only if STANDARD fills have BYPASS share <= 0.20 and the placebo decrease rate is below the STANDARD CONSUMED rate; otherwise NOT_INFORMATIVE and only the bracket is reported",
+  "reporting": "counts and EXE-01 A+B+C+D (static, fixed trace) per class and kind. A static 'plausible-only' sum is shown as a third descriptive figure inside the bracket, never as a corrected P&L (closed-loop dynamics would differ)."
+ },
+ "independent_evidence_required": "Not available in E2A: a parallel non-aggregated trade stream or REST trades for the same window, MEXC documentation of tradeId suffixes / self-trade markers, or real execution evidence. Recommended for the next capture."
+}

@@ -1,0 +1,37 @@
+{
+ "location": "stark_evidence/er05_sim02/runs_x0ex/PRIMARY (outside the repository)",
+ "runs": {
+  "APR": {
+   "ORDERS.json": "313b36e5eabc8ccdfa6296d8f59bb8390a2cf21f92e0640bbd30edf95b331c10",
+   "SUMMARY.json": "b34f7624d339c5fdc543c9e68f1038c7108d32b3736079b88e5307a41c4f1f4c",
+   "TRACE.jsonl.gz": "55c4693888d1d7d4718ffdf4d66994ff37e6c4591808e06d08dcb3e4213a5372",
+   "fills": 55,
+   "status": "PASS",
+   "venue_stream": "EXCLUDE_CONSECUTIVE_X0 (ER05-SIM02 ADDENDUM-01), book alignment delta 0"
+  },
+  "ETH": {
+   "ORDERS.json": "1dbec632b604b72c70a9e5d3ecdf3b2bfa80af088cbc65a239eb1e728b99f3d0",
+   "SUMMARY.json": "a3f7390a5e793df499dea2c0779ca655c90772d4c0a58dbcb8d889625d8b84d1",
+   "TRACE.jsonl.gz": "6cc4c7275395f399ae2095af4b5f01a7294fe41d1a70481f2f9bc1a9dee940e9",
+   "fills": 284,
+   "status": "PASS",
+   "venue_stream": "EXCLUDE_CONSECUTIVE_X0 (ER05-SIM02 ADDENDUM-01), book alignment delta 0"
+  },
+  "PAID": {
+   "ORDERS.json": "b2d3caf49feaa74ee6ede921045e0a9b59946efeedc61915754a680092606a4d",
+   "SUMMARY.json": "fdbf38d6adc12563cdb8f106f5a239b73435a91c28f19f428191ca4bf18297e1",
+   "TRACE.jsonl.gz": "465ae040c04b76cd522f4e2a4dc3e4c56231a4ae2ee08514c000565ade6f57e9",
+   "fills": 42,
+   "status": "PASS",
+   "venue_stream": "EXCLUDE_CONSECUTIVE_X0 (ER05-SIM02 ADDENDUM-01), book alignment delta 0"
+  },
+  "SMART": {
+   "ORDERS.json": "2abb7822e5c37794adbcc112049647b9cb21bd6872786d83014d1d6897a04199",
+   "SUMMARY.json": "eabba0ac7a909906e5babdf76ba1174c24c837afbca0c03f3c9dc10395e5df57",
+   "TRACE.jsonl.gz": "32efa5662d6657232560edccd5cd9b15c0cf0d5122f6aa072caef4807115454d",
+   "fills": 169,
+   "status": "PASS",
+   "venue_stream": "EXCLUDE_CONSECUTIVE_X0 (ER05-SIM02 ADDENDUM-01), book alignment delta 0"
+  }
+ }
+}

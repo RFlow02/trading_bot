@@ -1,0 +1,8 @@
+{
+ "check": "align validate, curve, x0, priority and analyze_closed executed again with PYTHONHASHSEED=12345 into a scratch directory; outputs compared byte by byte with results/ (PYTHONHASHSEED=0)",
+ "files": ["VALIDATION.json", "CURVE.json", "X0_EVIDENCE.json", "PRIORITY.json", "CLOSED_LOOP.json"],
+ "files_differing": 0,
+ "status": "PASS",
+ "closed_loop_runner": "On APR, PAID and SMART (no consecutive-X0 fill) the SIM-02 closed-loop runner reproduces the E3B-4 PRIMARY economics exactly (fills, P&L, decomposition): independent check of its composition.",
+ "not_repeated": "Open-loop and closed-loop replays (30-45 min each for ETH) were run once; their outputs are recorded with SHA256 in CLOSED_LOOP_RUNS.json and results/runs."
+}

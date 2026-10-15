@@ -1,0 +1,184 @@
+{
+ "addendum_sha256": "241b59d9f8c0b50f14cabddef34e257e9b8ab80d119cb709e992e876dab927e1",
+ "exclusion_adopted": true,
+ "markets": {
+  "APR": {
+   "STANDARD": {
+    "consumed_rate": 0.7105691056910569,
+    "consumption": {
+     "CONSUMED_GE_PRINT": 437,
+     "DROP_LT_PRINT": 8,
+     "NO_DROP": 18,
+     "NO_VISIBLE_LEVEL_AT_PRICE": 152
+    },
+    "notional_share": 0.900035311494482,
+    "position": {
+     "AT_TOUCH": 250,
+     "BEYOND_TOUCH": 244,
+     "INSIDE_SPREAD": 109,
+     "OPPOSITE_SIDE": 12
+    },
+    "prints": 615
+   },
+   "X0": {
+    "consumed_rate": 0.0,
+    "consumption": {
+     "NO_VISIBLE_LEVEL_AT_PRICE": 232
+    },
+    "notional_share": 0.09996468850551804,
+    "position": {
+     "INSIDE_SPREAD": 232
+    },
+    "prints": 232
+   },
+   "adoption_rule_met": true,
+   "exe01_fills": {
+    "STANDARD": {
+     "abcd_quote": -25.43853545,
+     "fills": 55,
+     "notional": 1213.1771920999997
+    },
+    "X0": {
+     "abcd_quote": 0.0,
+     "fills": 0,
+     "notional": 0.0
+    }
+   }
+  },
+  "ETH": {
+   "STANDARD": {
+    "consumed_rate": 0.8909090909090909,
+    "consumption": {
+     "CONSUMED_GE_PRINT": 2107,
+     "DROP_LT_PRINT": 14,
+     "NO_DROP": 83,
+     "NO_VISIBLE_LEVEL_AT_PRICE": 161
+    },
+    "notional_share": 0.07505753238310517,
+    "position": {
+     "AT_TOUCH": 1472,
+     "BEYOND_TOUCH": 766,
+     "INSIDE_SPREAD": 84,
+     "OPPOSITE_SIDE": 43
+    },
+    "prints": 2365
+   },
+   "X0": {
+    "consumed_rate": 0.11102747459540835,
+    "consumption": {
+     "CONSUMED_GE_PRINT": 1770,
+     "DROP_LT_PRINT": 504,
+     "NO_DROP": 1616,
+     "NO_UPDATE_IN_WINDOW": 8244,
+     "NO_VISIBLE_LEVEL_AT_PRICE": 3808
+    },
+    "notional_share": 0.9249424676168947,
+    "position": {
+     "AT_TOUCH": 6053,
+     "BEYOND_TOUCH": 5,
+     "INSIDE_SPREAD": 3785,
+     "NO_TOP": 13,
+     "OPPOSITE_SIDE": 6086
+    },
+    "prints": 15942
+   },
+   "adoption_rule_met": true,
+   "exe01_fills": {
+    "STANDARD": {
+     "abcd_quote": 3.582454399999999,
+     "fills": 184,
+     "notional": 8697.1659605
+    },
+    "X0": {
+     "abcd_quote": -19.98964100000002,
+     "fills": 1502,
+     "notional": 82281.85440719998
+    }
+   }
+  },
+  "PAID": {
+   "STANDARD": {
+    "consumed_rate": 0.8954954954954955,
+    "consumption": {
+     "CONSUMED_GE_PRINT": 497,
+     "DROP_LT_PRINT": 7,
+     "NO_DROP": 8,
+     "NO_VISIBLE_LEVEL_AT_PRICE": 43
+    },
+    "notional_share": 0.8392951617397904,
+    "position": {
+     "AT_TOUCH": 311,
+     "BEYOND_TOUCH": 214,
+     "INSIDE_SPREAD": 28,
+     "OPPOSITE_SIDE": 2
+    },
+    "prints": 555
+   },
+   "X0": {
+    "consumed_rate": 0.0,
+    "consumption": {
+     "NO_VISIBLE_LEVEL_AT_PRICE": 163
+    },
+    "notional_share": 0.1607048382602096,
+    "position": {
+     "INSIDE_SPREAD": 162,
+     "OPPOSITE_SIDE": 1
+    },
+    "prints": 163
+   },
+   "adoption_rule_met": true,
+   "exe01_fills": {
+    "STANDARD": {
+     "abcd_quote": -19.066990460000007,
+     "fills": 42,
+     "notional": 923.9395828800001
+    },
+    "X0": {
+     "abcd_quote": 0.0,
+     "fills": 0,
+     "notional": 0.0
+    }
+   }
+  },
+  "SMART": {
+   "STANDARD": {
+    "consumed_rate": 0.9768275862068966,
+    "consumption": {
+     "CONSUMED_GE_PRINT": 3541,
+     "DROP_LT_PRINT": 15,
+     "NO_DROP": 15,
+     "NO_VISIBLE_LEVEL_AT_PRICE": 54
+    },
+    "notional_share": 1.0,
+    "position": {
+     "AT_TOUCH": 1739,
+     "BEYOND_TOUCH": 1826,
+     "INSIDE_SPREAD": 49,
+     "OPPOSITE_SIDE": 11
+    },
+    "prints": 3625
+   },
+   "X0": {
+    "consumed_rate": null,
+    "consumption": {},
+    "notional_share": 0.0,
+    "position": {},
+    "prints": 0
+   },
+   "adoption_rule_met": null,
+   "exe01_fills": {
+    "STANDARD": {
+     "abcd_quote": -3.95140398,
+     "fills": 169,
+     "notional": 933.7725531999997
+    },
+    "X0": {
+     "abcd_quote": 0.0,
+     "fills": 0,
+     "notional": 0.0
+    }
+   }
+  }
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641"
+}

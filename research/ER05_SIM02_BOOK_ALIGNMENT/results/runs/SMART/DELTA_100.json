@@ -1,0 +1,52 @@
+{
+ "delta_ms": 100,
+ "exclude_consecutive_x0": false,
+ "fill_classes": {
+  "AT_PRICE": 18,
+  "THROUGH": 219
+ },
+ "fills": {
+  "change": 0.5207100591715976,
+  "common": 159,
+  "lost": 10,
+  "new": 78,
+  "original": 169,
+  "replayed": 237
+ },
+ "maker_status": {
+  "CROSSED": 222,
+  "PASSIVE": 11440
+ },
+ "maker_status_changed_share": 0.032542655014565124,
+ "maker_status_original": {
+  "CROSSED": 222,
+  "PASSIVE": 11793
+ },
+ "passive": {
+  "crossed_never_filled": 217,
+  "crossed_then_filled": 69
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "quality": {
+  "markout_5s_bps": -2.1290043475278613,
+  "notional": 2090.5610902900003,
+  "spread_capture_bps": -10.096643024706816
+ },
+ "quality_original_reference": {
+  "markout_5s_bps": -16.300425459967357,
+  "notional": 933.7725531999997,
+  "spread_capture_bps": 3.831819470103483
+ },
+ "queue_at_arrival": {
+  "KNOWN": 1116,
+  "UNKNOWN": 10324
+ },
+ "recorded_commands_skipped": {
+  "CANCEL_OF_SKIPPED_PLACE": 345,
+  "PLACE_SAME_PRICE_STILL_LIVE": 353,
+  "REJECTED": 23
+ },
+ "symbol": "SMART/USDT",
+ "unmodeled": 63,
+ "unmodeled_original": 48
+}

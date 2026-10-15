@@ -1,0 +1,8 @@
+{"market": "APR", "original": {"fills": 55, "pnl": "-25.43853545"}, "corrected": {"fills": 55, "pnl": "-25.43853545", "x0_fills": 0}}
+{"market": "PAID", "original": {"fills": 42, "pnl": "-19.06699046"}, "corrected": {"fills": 42, "pnl": "-19.06699046", "x0_fills": 0}}
+{"market": "SMART", "original": {"fills": 169, "pnl": "-3.95140398"}, "corrected": {"fills": 169, "pnl": "-3.95140398", "x0_fills": 0}}
+{"market": "ETH", "original": {"fills": 1686, "pnl": "-16.4071866"}, "corrected": {"fills": 284, "pnl": "-6.13278905", "x0_fills": 0}}
+
+real	4m55.900s
+user	0m0.015s
+sys	0m0.000s

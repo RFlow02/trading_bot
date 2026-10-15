@@ -1,0 +1,8 @@
+{"market": "APR", "informative": true, "classes": {"STANDARD": {"CONSUMED_AT_PRICE": 17, "UNDETERMINED": 6, "CONSUMED_BETTER": 32}}}
+{"market": "PAID", "informative": true, "classes": {"STANDARD": {"CONSUMED_BETTER": 32, "CONSUMED_AT_PRICE": 10}}}
+{"market": "SMART", "informative": true, "classes": {"STANDARD": {"CONSUMED_BETTER": 133, "CONSUMED_AT_PRICE": 34, "UNDETERMINED": 2}}}
+{"market": "ETH", "informative": true, "classes": {"X0": {"UNDETERMINED": 1375, "CONSUMED_AT_PRICE": 127}, "STANDARD": {"CONSUMED_AT_PRICE": 60, "CONSUMED_BETTER": 115, "UNDETERMINED": 6, "BYPASS": 3}}}
+
+real	0m54.976s
+user	0m0.000s
+sys	0m0.015s

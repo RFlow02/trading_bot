@@ -1,0 +1,53 @@
+{
+ "protocol_id": "ER05-SIM02-BOOK-ALIGNMENT-01",
+ "status_of_evidence": "Retrospective sensitivity study on the single E2A acquisition, frozen before computing any SIM-02 outcome. Follows SIM-01 (REQUIRES_MODEL_CORRECTION: the published book lags native trades). Not an execution validation.",
+ "baseline_commit": "0424b21edb898b7dbb27f019dbcf6f456ea84cd2",
+ "references": {
+  "sim01_protocol": {"path": "research/ER05_SIM01_SIMULATOR_CONSISTENCY/PROTOCOL.json", "sha256": "7af1e44eb012c922b7601cbc1a1bae9d2487c053d3b3cfd799d120a9947ddb0c"},
+  "exe01_protocol": {"path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/PROTOCOL.json", "sha256": "16b5d6fb8e9b62b4790863085d902a70936205dcb31b2c046b939118acd76f66"},
+  "e3b4_protocol": {"path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json", "sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"}
+ },
+ "question": "If the venue book seen by Paper were time-aligned with native trade execution, would the simulated fills, maker rejects, passive crosses and fill quality of the existing E3B-4 PRIMARY orders change materially?",
+ "alignment_model": {
+  "definition": "book alignment delta (ms): every depth level and top event of the catalog is given the exchange time publication - delta (state assumed effective delta ms before its publication); native trades keep their execution time. Uniform per run. Event time <= publication is preserved, so the existing VenueObservation contract holds. delta = 0 reproduces the original catalog exactly.",
+  "agent": "unchanged: the agent's information comes from original receipts (AvailablePrefix); alignment acts on the venue side only",
+  "grid_ms": [0, 25, 50, 75, 100, 125, 150, 200, 300],
+  "alignment_metric": "share of native prints, against the Paper top (latest top of either provenance with aligned time < print time), classified OPPOSITE_SIDE (strongest staleness signature) and INSIDE_SPREAD, as in SIM-01 A1",
+  "delta_star": "per market: grid value minimising the OPPOSITE_SIDE share (ties: smaller delta). Over-alignment raises inconsistency again, so an interior minimum identifies the lag; a minimum at the grid edge is reported as EDGE (not identified).",
+  "identification_note": "Only exchange-domain timestamps are used; no clock scenario is involved. delta_star is a data-alignment estimate, not a fit to P&L."
+ },
+ "sensitivity_runs": {
+  "instrument": "EXE-01 open-loop re-execution logic (unmodified PaperExchange, recorded PLACE/CANCEL times of PRIMARY ORDERS.json, no agent/OMS/Risk/Accounting) fed by the aligned catalog stream",
+  "validation": "the aligned stream at delta = 0 must equal the original catalog_events stream event by event for all four markets (checked without Paper); otherwise the generator is FAIL and no sensitivity result is reported",
+  "deltas": "50 and 100 ms for every market, plus delta_star when it differs from both; ETH runs ~30 min each, executed in parallel",
+  "metrics": {
+   "fill_set": "fills matched to the original by (client_order_id, trade_id): common, lost, new; FILL_SET_CHANGE = (lost + new) / original fills",
+   "maker_status": "share of arrivals whose maker status (PASSIVE/CROSSED/UNVERIFIABLE) differs from the original",
+   "unmodeled": "unknown-queue opportunities count",
+   "queue_at_arrival": "KNOWN / UNKNOWN counts",
+   "passive_crosses": "accepted orders whose aligned opposite owned top reaches their price while active and that receive no fill afterwards (EXE-01 definition, aligned tops)",
+   "fill_quality": "notional-weighted 5 s markout at our price and spread capture at fill, both against the aligned owned-top mid; for delta = 0 these equal EXE-01",
+   "note": "Open loop: the same orders are replayed whatever their fills, so no closed-loop P&L is computed; inventory, Risk and later orders would change in a closed loop."
+  }
+ },
+ "verdicts": {
+  "per_market": {
+   "LAG_IDENTIFIED": "interior delta_star with OPPOSITE_SIDE share at delta_star <= 0.5 x share at delta 0",
+   "ROBUST": "at delta_star (or 100 ms when delta_star is EDGE): FILL_SET_CHANGE <= 0.10 AND maker-status change <= 0.02 of arrivals AND |5 s markout change| <= 0.25 x |original 5 s markout|",
+   "SENSITIVE": "otherwise"
+  },
+  "overall": {
+   "order": "first matching row wins",
+   "rows": [
+    ["generator validation FAIL", "NOT_EVALUABLE"],
+    ["any market SENSITIVE", "ADOPT_ALIGNED_BOOK_AS_RESEARCH_DEFAULT"],
+    ["otherwise", "KEEP_AS_DOCUMENTED_BIAS"]
+   ],
+   "meaning": "ADOPT: future research replays use delta_star (per market) as the primary venue book timing and delta 0 as a sensitivity; published E3B-4/EXE-01/RCA-01 numbers are annotated, never rewritten. KEEP: alignment changes little; the lag stays a documented bias."
+  }
+ },
+ "reliability_card": "A consolidated card of what the simulator can and cannot be trusted for, per output and market type, combining EXE-01 (passive crosses, unknown queue, trade-through quantity), SIM-01 (impact, trade/depth consistency, reject sources) and SIM-02 (book alignment), with sign and static magnitude of each bias. No bias is offset against another to produce a corrected P&L.",
+ "software": "Research-only. A reusable aligned_catalog_events(path, symbol, end_ms, delta_ms) generator is provided for future runners (default 0 = original behaviour). No change to PaperExchange, catalog, E3B-4 runner, OMS, Quote Engine, Risk, Accounting, evidence or strategy.",
+ "resources": "Alignment curve: one streaming read per market (< 2 min total). Open-loop runs: up to 3 per market, in parallel; ETH ~30 min each; disk negligible (no catalog copy).",
+ "restrictions": "No real orders, no network, no acquisition, no tuning against P&L, no rewriting of historical results."
+}

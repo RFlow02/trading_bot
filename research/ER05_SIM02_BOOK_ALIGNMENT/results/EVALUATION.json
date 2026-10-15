@@ -1,0 +1,43 @@
+{
+ "markets": {
+  "APR": {
+   "chosen_delta": 100,
+   "fill_set_change": 0.01818181818181818,
+   "lag_identified": false,
+   "maker_status_changed_share": 0.00035688793718772306,
+   "markout_change_bps": -0.2083375272037742,
+   "original_markout_bps": -37.83056160209857,
+   "verdict": "ROBUST"
+  },
+  "ETH": {
+   "chosen_delta": 100,
+   "fill_set_change": 0.09311981020166074,
+   "lag_identified": false,
+   "maker_status_changed_share": 0.019602915305353102,
+   "markout_change_bps": 0.0016725226523806036,
+   "original_markout_bps": -1.3821535942218572,
+   "verdict": "ROBUST"
+  },
+  "PAID": {
+   "chosen_delta": 100,
+   "fill_set_change": 0.0,
+   "lag_identified": false,
+   "maker_status_changed_share": 0.0,
+   "markout_change_bps": -0.8827827220667217,
+   "original_markout_bps": -70.20737692371914,
+   "verdict": "ROBUST"
+  },
+  "SMART": {
+   "chosen_delta": 100,
+   "fill_set_change": 0.5207100591715976,
+   "lag_identified": false,
+   "maker_status_changed_share": 0.032542655014565124,
+   "markout_change_bps": 14.171421112439496,
+   "original_markout_bps": -16.300425459967357,
+   "verdict": "SENSITIVE"
+  }
+ },
+ "overall": "ADOPT_ALIGNED_BOOK_AS_RESEARCH_DEFAULT",
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "validation": "PASS"
+}

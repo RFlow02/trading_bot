@@ -1,0 +1,48 @@
+{
+ "delta_ms": 0,
+ "exclude_consecutive_x0": true,
+ "fill_classes": {
+  "AT_PRICE": 11,
+  "THROUGH": 158
+ },
+ "fills": {
+  "change": 0.0,
+  "common": 169,
+  "lost": 0,
+  "new": 0,
+  "original": 169,
+  "replayed": 169
+ },
+ "maker_status": {
+  "CROSSED": 222,
+  "PASSIVE": 11793
+ },
+ "maker_status_changed_share": 0.0,
+ "maker_status_original": {
+  "CROSSED": 222,
+  "PASSIVE": 11793
+ },
+ "passive": {
+  "crossed_never_filled": 275,
+  "crossed_then_filled": 12
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641",
+ "quality": {
+  "markout_5s_bps": -16.300425459967357,
+  "notional": 933.7725531999997,
+  "spread_capture_bps": 3.831819470103483
+ },
+ "quality_original_reference": {
+  "markout_5s_bps": -16.300425459967357,
+  "notional": 933.7725531999997,
+  "spread_capture_bps": 3.831819470103483
+ },
+ "queue_at_arrival": {
+  "KNOWN": 1165,
+  "UNKNOWN": 10628
+ },
+ "recorded_commands_skipped": {},
+ "symbol": "SMART/USDT",
+ "unmodeled": 48,
+ "unmodeled_original": 48
+}

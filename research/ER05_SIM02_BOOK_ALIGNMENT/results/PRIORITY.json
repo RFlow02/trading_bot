@@ -1,0 +1,175 @@
+{
+ "addendum_02_sha256": "0fbb287b09703c08da0b0e2e58eb2d2261d8ce016f9ceecab238d31588c01ca8",
+ "markets": {
+  "APR": {
+   "informative": true,
+   "placebo": {
+    "STANDARD": {
+     "BYPASS": 9,
+     "CONSUMED_BETTER": 45,
+     "UNDETERMINED": 1
+    },
+    "X0": {}
+   },
+   "placebo_standard_consumed_share": 0.8181818181818182,
+   "standard_bypass_share": 0.0,
+   "standard_consumed_share": 0.8909090909090909,
+   "static_abcd_quote": {
+    "all": -25.438535449999996,
+    "plausible_only": -22.069093999999996,
+    "standard_only": -25.438535449999996
+   },
+   "table": {
+    "STANDARD": {
+     "CONSUMED_AT_PRICE": {
+      "abcd_quote": -3.9423880999999987,
+      "fills": 17,
+      "notional": 299.0016474
+     },
+     "CONSUMED_BETTER": {
+      "abcd_quote": -18.126705899999997,
+      "fills": 32,
+      "notional": 820.0555243000001
+     },
+     "UNDETERMINED": {
+      "abcd_quote": -3.36944145,
+      "fills": 6,
+      "notional": 94.1200204
+     }
+    }
+   }
+  },
+  "ETH": {
+   "informative": true,
+   "placebo": {
+    "STANDARD": {
+     "BYPASS": 132,
+     "CONSUMED_BETTER": 50,
+     "UNDETERMINED": 2
+    },
+    "X0": {
+     "BYPASS": 859,
+     "CONSUMED_AT_PRICE": 5,
+     "CONSUMED_BETTER": 613,
+     "UNDETERMINED": 25
+    }
+   },
+   "placebo_standard_consumed_share": 0.2717391304347826,
+   "standard_bypass_share": 0.016304347826086956,
+   "standard_consumed_share": 0.9510869565217391,
+   "static_abcd_quote": {
+    "all": -16.407186600000035,
+    "plausible_only": 4.343333900000002,
+    "standard_only": 3.5824544000000014
+   },
+   "table": {
+    "STANDARD": {
+     "BYPASS": {
+      "abcd_quote": 0.80358405,
+      "fills": 3,
+      "notional": 299.99832960000003
+     },
+     "CONSUMED_AT_PRICE": {
+      "abcd_quote": 2.4619729000000006,
+      "fills": 60,
+      "notional": 2179.032730399999
+     },
+     "CONSUMED_BETTER": {
+      "abcd_quote": 0.27159110000000064,
+      "fills": 115,
+      "notional": 6107.1859087
+     },
+     "UNDETERMINED": {
+      "abcd_quote": 0.04530634999999999,
+      "fills": 6,
+      "notional": 110.9489918
+     }
+    },
+    "X0": {
+     "CONSUMED_AT_PRICE": {
+      "abcd_quote": 1.6097699000000008,
+      "fills": 127,
+      "notional": 5298.1935632
+     },
+     "UNDETERMINED": {
+      "abcd_quote": -21.599410900000038,
+      "fills": 1375,
+      "notional": 76983.66084399991
+     }
+    }
+   }
+  },
+  "PAID": {
+   "informative": true,
+   "placebo": {
+    "STANDARD": {
+     "BYPASS": 16,
+     "CONSUMED_BETTER": 22,
+     "UNDETERMINED": 4
+    },
+    "X0": {}
+   },
+   "placebo_standard_consumed_share": 0.5238095238095238,
+   "standard_bypass_share": 0.0,
+   "standard_consumed_share": 1.0,
+   "static_abcd_quote": {
+    "all": -19.06699046,
+    "plausible_only": -19.06699046,
+    "standard_only": -19.06699046
+   },
+   "table": {
+    "STANDARD": {
+     "CONSUMED_AT_PRICE": {
+      "abcd_quote": 0.89363126,
+      "fills": 10,
+      "notional": 171.39868002000003
+     },
+     "CONSUMED_BETTER": {
+      "abcd_quote": -19.96062172,
+      "fills": 32,
+      "notional": 752.54090286
+     }
+    }
+   }
+  },
+  "SMART": {
+   "informative": true,
+   "placebo": {
+    "STANDARD": {
+     "BYPASS": 127,
+     "CONSUMED_BETTER": 38,
+     "UNDETERMINED": 4
+    },
+    "X0": {}
+   },
+   "placebo_standard_consumed_share": 0.22485207100591717,
+   "standard_bypass_share": 0.0,
+   "standard_consumed_share": 0.9881656804733728,
+   "static_abcd_quote": {
+    "all": -3.9514039799999994,
+    "plausible_only": -3.985157359999999,
+    "standard_only": -3.9514039799999994
+   },
+   "table": {
+    "STANDARD": {
+     "CONSUMED_AT_PRICE": {
+      "abcd_quote": 0.20294675999999998,
+      "fills": 34,
+      "notional": 201.62016306000004
+     },
+     "CONSUMED_BETTER": {
+      "abcd_quote": -4.188104119999999,
+      "fills": 133,
+      "notional": 725.7596985600003
+     },
+     "UNDETERMINED": {
+      "abcd_quote": 0.03375338,
+      "fills": 2,
+      "notional": 6.39269158
+     }
+    }
+   }
+  }
+ },
+ "protocol_sha256": "8a47b9067576ccd8bd3624dbee433432961109b4c71805e099aad08b11d15641"
+}

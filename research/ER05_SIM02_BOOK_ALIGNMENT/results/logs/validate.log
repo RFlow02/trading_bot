@@ -1,0 +1,8 @@
+{"market": "APR", "events": 433864, "identical": true}
+{"market": "PAID", "events": 743781, "identical": true}
+{"market": "SMART", "events": 263248, "identical": true}
+{"market": "ETH", "events": 2871113, "identical": true}
+
+real	1m7.370s
+user	0m0.015s
+sys	0m0.015s
