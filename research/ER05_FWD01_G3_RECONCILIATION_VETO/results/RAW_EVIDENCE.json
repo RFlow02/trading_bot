@@ -1,0 +1,9 @@
+{
+ "bytes": 1295459915,
+ "files": 1247,
+ "manifest": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\fwd01_g3_reconciliation_veto_20261016.MANIFEST.json",
+ "manifest_sha256": "c694166def50a5452a443775857ae966cbcc740cddf93f006fcc6cd63d2410ea",
+ "root": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\fwd01_g3_reconciliation_veto_20261016",
+ "schema": "STARK_FWD_MANIFEST_V1",
+ "verified": true
+}

@@ -32,7 +32,12 @@ def profile_config(*, pending_new_ms, cancel_pending_ms):
     for name, value in (('pending_new_timeout',pending_new_ms),('cancel_pending_timeout',cancel_pending_ms)):
         if type(value) is not int or value < getattr(base,name).limit:
             raise ValueError('FWD deadline must be a derived integer at least the B3 limit')
-    changes = {name:replace(getattr(base,name),unavailable_policy=UnavailablePolicy.HARD_STOP) for name in HEALTH_RULES}
+    # Timed Recovery admits only independently verified pending CANCELs under
+    # native VETO/NORMAL, with CANCEL-only routing and a valid native deadline.
+    # All other non-OK reconciliation causes remain terminal at preflight.
+    # B3 itself uses RECORD_ONLY: this is still a fifth canonical B3 difference.
+    changes = {name:replace(getattr(base,name),unavailable_policy=(UnavailablePolicy.VETO_NEW_ORDERS
+               if name == 'reconciliation_mismatch' else UnavailablePolicy.HARD_STOP)) for name in HEALTH_RULES}
     return replace(base, **changes,
         pending_new_timeout=replace(base.pending_new_timeout,limit=pending_new_ms),
         cancel_pending_timeout=replace(base.cancel_pending_timeout,limit=cancel_pending_ms))

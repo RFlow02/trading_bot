@@ -1,0 +1,15 @@
+# Scoped G3 change
+
+Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`; isolated branch/worktree. Commit and push to master were explicitly authorized by the user's final direct instruction. The separate `long-run-bounded-memory` worktree at `bbc4887` is untouched.
+
+`research/ER05_FWD01_ENGINEERING_CONSOLIDATION/safety.py:profile_config` changes only reconciliation_mismatch.unavailable_policy from HARD_STOP to VETO_NEW_ORDERS. Stream and exchange-clock UNAVAILABLE remain HARD_STOP. BAD reconciliation retains HARD_STOP. The strict existing validator recomputes the entire expected profile and rejects stale HARD_STOP/RECORD_ONLY plans and every unauthorized leaf. The profile name remains FWD_L_SAFETY_V1 as requested; new plan/configuration hashes distinguish it from the historical declaration. Existing journal GENESIS binds its actual old/new Risk configuration, so old journal restore does not reinterpret that configuration through today's plan validator.
+
+All other policies, fail_action values, thresholds, timeout derivation, economic settings, maker-only arrival, projected inventory guard, cadence 1000 ms, route 65 ms, feedback 120 ms, loop guard 250 ms, Paper latencies and checkpoint v3 stay unchanged. Native Risk Engine, Health adapter, FreshSession, latch, journal, owner histories and v3 algorithm are not edited. The real B3 diff remains five leaves, with reconciliation explicitly RECORD_ONLY → VETO_NEW_ORDERS; see HYPOTHESIS_VERIFICATION.md and the generated declaration.
+
+The existing profile/fixture tests now assert the requested changed behavior. New tests compare old/new terminal admission, mutate each continuity precondition and verify real confirmations with no PLACE under the reconciliation veto. Input faults are inserted only in tests; no production bypass is added.
+
+The qualification harness runs churn/fills with a declared 20-opening plan through its full drain, rather than truncating a 1800-opening plan at 20 calls. Flat still exercises 1800 openings plus drain. Completion-after-COMMIT remains an explicit negative case. Additional result counters describe native responses/restricted cycles and measure native finish separately (halt, snapshot, adapter/evidence close, before offline verification); unchanged V2 execution evidence remains authoritative. These result counters are offline measurements, not a new execution-evidence schema.
+
+`summarize.py --results-only --report-directory ... --baseline-ref ...` publishes fresh source-bound machine summaries into this directory. Historical consolidation reports/results remain preserved. The complete campaign still runs 1800/2700/9000 resource workloads, the full suite, 28 differential trajectories, 42 legacy cases, eight WAL crash boundaries and a 300-second historical ETH economic replay. New reports do not reclassify the historical HARD_STOP failure as a pass.
+
+Raw logs stay outside Git and are sealed with the existing STARK_FWD_MANIFEST_V1 format. No dependencies, public acquisition, real/live Paper session, private endpoint, real order, protocol edit or long-run v4 work is part of this change.

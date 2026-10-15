@@ -75,7 +75,7 @@ class FwdProfileTests(unittest.TestCase):
                 ('exchange_clock_skew','EXCHANGE_CLOCK_ANOMALY',RiskAction.VETO_NEW_ORDERS))
         for field,code,bad_action in fields:
             for state,expected in ((HealthState.OK,RiskAction.ALLOW),(HealthState.BAD,bad_action),
-                                   (HealthState.UNAVAILABLE,RiskAction.HARD_STOP)):
+                                   (HealthState.UNAVAILABLE,RiskAction.VETO_NEW_ORDERS if field=='reconciliation' else RiskAction.HARD_STOP)):
                 value=replace(source,health=replace(source.health,**{field:HealthSignal(state,'TEST' if state is not HealthState.OK else None)}))
                 verdict=evaluate_risk(value,config)
                 with self.subTest(field=field,state=state):
@@ -108,7 +108,7 @@ class CheckpointWiringTests(unittest.TestCase):
         for scenario in ('churn','route_fault','feedback_fault','completion_fault'):
             with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as tmp, offline_only():
                 value=run(Path(tmp)/'fixture',json.loads(_venue_market()),scenario=scenario,limit=12)
-                self.assertEqual(value['summary']['stop_reason'],'CYCLE_FAILED')
+                self.assertEqual(value['summary']['stop_reason'],'FIXTURE_LIMIT' if scenario=='churn' else 'CYCLE_FAILED')
                 self.assertEqual(value['evidence']['status'],'QUALIFIED_EVIDENCE')
                 self.assertEqual(value['journal_report']['L2']['status'],
                     'INCOMPLETE_CYCLE_EVIDENCE' if scenario=='completion_fault' else 'EXACT')
@@ -117,7 +117,13 @@ class CheckpointWiringTests(unittest.TestCase):
                 self.assertFalse(value['journal_report']['valid_for_economics'])
                 failures=[r['payload'] for r in read_evidence(
                     Path(tmp)/'fixture/trial_evidence.ndjson') if r['kind']=='CYCLE_FAILED']
-                if scenario=='churn':self.assertIn('RECONCILIATION_UNAVAILABLE',failures[0]['risk']['reasons'])
+                if scenario=='churn':
+                    self.assertEqual(failures,[])
+                    cycles=[r['payload'] for r in read_evidence(Path(tmp)/'fixture/trial_evidence.ndjson') if r['kind']=='CYCLE']
+                    restricted=[c for c in cycles if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
+                    self.assertTrue(restricted)
+                    self.assertTrue(all(c['risk']['action']=='VETO_NEW_ORDERS' for c in restricted))
+                    self.assertFalse(any(i[0]=='PLACE' for c in restricted for i in c['intents']))
                 if scenario=='route_fault':self.assertEqual(value['violations']['synthetic_D_to_route_ms'],[5])
                 if scenario=='feedback_fault':self.assertEqual(value['violations']['synthetic_D_to_feedback_ms'],[5])
 
