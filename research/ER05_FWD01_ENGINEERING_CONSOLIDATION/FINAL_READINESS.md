@@ -1,0 +1,11 @@
+# Final readiness: BLOCKED
+
+Baseline `3a3d37a6ea2c8443958ecf95d0a693506918d7c2`. Review `G3_HEALTH_QUALIFICATION.md`, `G4_TIMING_QUALIFICATION.md`, `G2_RESIDUALS_DISPOSITION.md`, `G8_REQUALIFICATION_REPORT.md`, measured `PERFORMANCE_RESULTS.md` and `results/SUMMARY.json` with its source/raw evidence hashes.
+
+Implemented: explicit FWD_L_SAFETY_V1 with only the five authorized Risk deviations; strict profile validation; actual checkpoint-v3 runner forwarding, GENESIS declaration and binding; offline v3 reader compatibility; a separate long finite clock fixture; and the timed_fills harness observer correction. Frozen E3B-4 economics, protocols, native Risk/OMS/Paper/Accounting transitions, v1/v2 defaults, v3 algorithm and independent halt/restart replay are preserved.
+
+Measured and retained: representative native workloads with reconciliation, negative controls without retirement, 1800/2700/9000 resource horizons, CPU/RSS/GC/windows/terminal peaks, native route/feedback faults, full suite, 28 differential trajectories, 42 legacy scenarios, eight crash cuts and a byte-identical historical economic subset. Exact successes and native stops are distinguished in the machine-readable summary. Eight historical Windows pin problems remain separate.
+
+The requested profile safely stops on verified pending CANCEL unavailability; current native continuity cannot progress under its HARD_STOP latch. A declared one-cadence arming reserve allows the nominal 1800 scheduled openings while preserving the strict native cutoff and 1820-slot forecast; it does not resolve the pending-cancel conflict during churn/drain. Slower arming remains bounded and can miss the count target rather than extending itself. Full-history diagnostics, broader fill/reject volume, enforced resource budgets and missing real-time/economic evidence remain limitations. These are concrete blockers, not a reason to change thresholds or fabricate a successful session.
+
+No new RiskInputs representation, evidence schema, structural owner history change, dependency, public acquisition, live Paper trial or real order is introduced. The direct user instruction authorizes commit/push of this reviewed offline work only. Further contract changes require the decisions in `REMAINING_BLOCKERS.md` before implementation. Do not start FWD-01A automatically.

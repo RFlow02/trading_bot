@@ -355,7 +355,8 @@ class _FreshPaperSession:
             self.initial_time = initial_exchange_ms
             self.journal = DurableJournal(self.path)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
-                fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy, **self.owners())
+                fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy,
+                checkpoint_version=checkpoint_version, **self.owners())
             _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
                      "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:

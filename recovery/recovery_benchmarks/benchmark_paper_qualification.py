@@ -224,8 +224,10 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                             started=perf_counter_ns()
                             signal=session._reconciliation_health()
                             recon.append((perf_counter_ns()-started)/1e6)
-                            # Only the churn profile may meet an expected, still unreconciled CANCEL.
-                            assert signal.state is HealthState.OK or (kind=='timed_churn'
+                            # Fill-driven replacement also creates native verified pending CANCELs.
+                            # This harness observation never authorizes the owner's next cycle.
+                            assert signal.state is HealthState.OK or (kind in ('timed_fills','timed_churn')
+                                and signal.state is HealthState.UNAVAILABLE
                                 and signal.cause=='RECONCILIATION_CANCEL_PENDING'),signal.cause
                         sample['reconciliation_repeated_ms']=recon
                         sample['reconciliation_cause']=signal.cause

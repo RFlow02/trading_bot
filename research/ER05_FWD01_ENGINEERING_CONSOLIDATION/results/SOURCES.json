@@ -1,0 +1,460 @@
+{
+ "baseline": "3a3d37a6ea2c8443958ecf95d0a693506918d7c2",
+ "capture_source_checkout_bytes": {
+  "files": [
+   {
+    "before_sha256": "085f69f1e07608e447d8238f3ac841aa1b1d05431f6eb4126c7c705800069d6a",
+    "checkout_eol_restored": true,
+    "expected_sha256": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+    "file": "common/mexc_book_protocol.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "eb0cba56d0ee4fdd301a13937cfda6c97820b7f063633fef00b6249b97a05988",
+    "checkout_eol_restored": true,
+    "expected_sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+    "file": "market_data/market_files/book_integrity.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+    "checkout_eol_restored": false,
+    "expected_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+    "file": "market_data/market_files/mexc_client.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "b4f1dfb5fd4162b39187e154f0632e6657324095bd546569434419416e2387c5",
+    "checkout_eol_restored": true,
+    "expected_sha256": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762",
+    "file": "market_data/market_files/mexc_feed_evidence.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "919e92808d5f2b93228bcc3424477a8cce1dc9e9f7143aee9ae1ef6604509c63",
+    "checkout_eol_restored": true,
+    "expected_sha256": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af",
+    "file": "market_data/market_files/mexc_frame_tap.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+    "checkout_eol_restored": false,
+    "expected_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+    "file": "market_data/market_files/mexc_schema/descriptor.pb",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "d46ee332959e44adb7bfb062d0c6895d214d2977a4341582b09ecf126c3623f4",
+    "checkout_eol_restored": true,
+    "expected_sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991",
+    "file": "market_data/market_files/mexc_schema/manifest.json",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "940c0bde4e8293d76978cd4cc69bc11edba28f790dc4303476d526bbca3494f9",
+    "checkout_eol_restored": true,
+    "expected_sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+    "file": "market_data/market_files/mexc_stream_supervisor.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+    "checkout_eol_restored": false,
+    "expected_sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+    "file": "market_data/market_files/validated_mexc.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814",
+    "checkout_eol_restored": false,
+    "expected_sha256": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814",
+    "file": "replay/replay_files/raw_market_models.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e",
+    "checkout_eol_restored": false,
+    "expected_sha256": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e",
+    "file": "replay/replay_files/raw_market_recorder.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "5d9294224897cb6ddfe047bbbc89f8891e505aa9d22c321375f6f51e3df0ea53",
+    "checkout_eol_restored": true,
+    "expected_sha256": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+    "file": "replay/replay_files/validated_market_models.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "48473654e172f3b322e07facf33d9d373ebc046e1e13fdd35bdc4279cfef253a",
+    "checkout_eol_restored": true,
+    "expected_sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+    "file": "replay/replay_files/validated_market_recorder.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "b4f1dd3d0f835152e9364bdd26ba393523cf3ad712089e188b2c8bb51ad02937",
+    "checkout_eol_restored": true,
+    "expected_sha256": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715",
+    "file": "research/ER05_E2A_TEMPORAL_ACQUISITION/capture.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "8cc86cf4971f74d0dbc0abb857dd8b82a768101cb00a455d5833d0ca2e627517",
+    "checkout_eol_restored": true,
+    "expected_sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710",
+    "file": "research/run_mexc_validated_capture.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation_baseline"
+   },
+   {
+    "before_sha256": "085f69f1e07608e447d8238f3ac841aa1b1d05431f6eb4126c7c705800069d6a",
+    "checkout_eol_restored": true,
+    "expected_sha256": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+    "file": "common/mexc_book_protocol.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "eb0cba56d0ee4fdd301a13937cfda6c97820b7f063633fef00b6249b97a05988",
+    "checkout_eol_restored": true,
+    "expected_sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+    "file": "market_data/market_files/book_integrity.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+    "checkout_eol_restored": false,
+    "expected_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+    "file": "market_data/market_files/mexc_client.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "b4f1dfb5fd4162b39187e154f0632e6657324095bd546569434419416e2387c5",
+    "checkout_eol_restored": true,
+    "expected_sha256": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762",
+    "file": "market_data/market_files/mexc_feed_evidence.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "919e92808d5f2b93228bcc3424477a8cce1dc9e9f7143aee9ae1ef6604509c63",
+    "checkout_eol_restored": true,
+    "expected_sha256": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af",
+    "file": "market_data/market_files/mexc_frame_tap.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+    "checkout_eol_restored": false,
+    "expected_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+    "file": "market_data/market_files/mexc_schema/descriptor.pb",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "d46ee332959e44adb7bfb062d0c6895d214d2977a4341582b09ecf126c3623f4",
+    "checkout_eol_restored": true,
+    "expected_sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991",
+    "file": "market_data/market_files/mexc_schema/manifest.json",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "940c0bde4e8293d76978cd4cc69bc11edba28f790dc4303476d526bbca3494f9",
+    "checkout_eol_restored": true,
+    "expected_sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+    "file": "market_data/market_files/mexc_stream_supervisor.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+    "checkout_eol_restored": false,
+    "expected_sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+    "file": "market_data/market_files/validated_mexc.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814",
+    "checkout_eol_restored": false,
+    "expected_sha256": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814",
+    "file": "replay/replay_files/raw_market_models.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e",
+    "checkout_eol_restored": false,
+    "expected_sha256": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e",
+    "file": "replay/replay_files/raw_market_recorder.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "5d9294224897cb6ddfe047bbbc89f8891e505aa9d22c321375f6f51e3df0ea53",
+    "checkout_eol_restored": true,
+    "expected_sha256": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+    "file": "replay/replay_files/validated_market_models.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "48473654e172f3b322e07facf33d9d373ebc046e1e13fdd35bdc4279cfef253a",
+    "checkout_eol_restored": true,
+    "expected_sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+    "file": "replay/replay_files/validated_market_recorder.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "b4f1dd3d0f835152e9364bdd26ba393523cf3ad712089e188b2c8bb51ad02937",
+    "checkout_eol_restored": true,
+    "expected_sha256": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715",
+    "file": "research/ER05_E2A_TEMPORAL_ACQUISITION/capture.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   },
+   {
+    "before_sha256": "8cc86cf4971f74d0dbc0abb857dd8b82a768101cb00a455d5833d0ca2e627517",
+    "checkout_eol_restored": true,
+    "expected_sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710",
+    "file": "research/run_mexc_validated_capture.py",
+    "repository": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\fwd01_consolidation"
+   }
+  ],
+  "only_checkout_eol": true
+ },
+ "files": {
+  "common/mexc_book_protocol.py": {
+   "baseline_lf_sha256": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+   "baseline_sha256": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+   "byte_identical": true,
+   "candidate_lf_sha256": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715",
+   "candidate_sha256": "7dcec1c0edfa0d981a9f67fb96532a4034c013a0ca9fdac3d3d7a97ec1bca715"
+  },
+  "integration/integration_files/risk_inputs_builder.py": {
+   "baseline_lf_sha256": "4d61369913c4019095b74969cc234b98627ad3822bed0a0ae9911929ff470106",
+   "baseline_sha256": "50bb5e654f5f63c00c3f36e1067154eca05836326faf6db73284b5cbead7d299",
+   "byte_identical": true,
+   "candidate_lf_sha256": "4d61369913c4019095b74969cc234b98627ad3822bed0a0ae9911929ff470106",
+   "candidate_sha256": "50bb5e654f5f63c00c3f36e1067154eca05836326faf6db73284b5cbead7d299"
+  },
+  "market_data/market_files/book_integrity.py": {
+   "baseline_lf_sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+   "baseline_sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+   "byte_identical": true,
+   "candidate_lf_sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265",
+   "candidate_sha256": "febc5d2a9069710ff9ba0fc6f7f0bf6edcd5369314299a3cd51d74e971cce265"
+  },
+  "market_data/market_files/mexc_client.py": {
+   "baseline_lf_sha256": "4a39130c404de3d9d0092ca98da9de09a3d635a912ac0d79200ce891b775909f",
+   "baseline_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7",
+   "byte_identical": true,
+   "candidate_lf_sha256": "4a39130c404de3d9d0092ca98da9de09a3d635a912ac0d79200ce891b775909f",
+   "candidate_sha256": "4fe5c7fced2c1e95db74b28bac2c83791a34330ee4dd2aae34a7f43f1b9dd5b7"
+  },
+  "market_data/market_files/mexc_feed_evidence.py": {
+   "baseline_lf_sha256": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762",
+   "baseline_sha256": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762",
+   "byte_identical": true,
+   "candidate_lf_sha256": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762",
+   "candidate_sha256": "ac791dfe4daa8ab195b85763e80ba3d54ccf3cc3571f51db4d34a53eb1cf5762"
+  },
+  "market_data/market_files/mexc_frame_tap.py": {
+   "baseline_lf_sha256": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af",
+   "baseline_sha256": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af",
+   "byte_identical": true,
+   "candidate_lf_sha256": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af",
+   "candidate_sha256": "dca9e72732ae6459695c045c80ff45d1c8ffe14b66834d9f9adb1566a4aa43af"
+  },
+  "market_data/market_files/mexc_schema/descriptor.pb": {
+   "baseline_lf_sha256": "480cf628e90820596f92047a53a5db85ed6d1c55a3f0eedd7047fbc95287f3cf",
+   "baseline_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+   "byte_identical": true,
+   "candidate_lf_sha256": "480cf628e90820596f92047a53a5db85ed6d1c55a3f0eedd7047fbc95287f3cf",
+   "candidate_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c"
+  },
+  "market_data/market_files/mexc_schema/manifest.json": {
+   "baseline_lf_sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991",
+   "baseline_sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991",
+   "byte_identical": true,
+   "candidate_lf_sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991",
+   "candidate_sha256": "ff67481e6af0d9a8511979fd9516fb834c991317cd7e2e1c959b97d38104e991"
+  },
+  "market_data/market_files/mexc_stream_supervisor.py": {
+   "baseline_lf_sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+   "baseline_sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+   "byte_identical": true,
+   "candidate_lf_sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9",
+   "candidate_sha256": "e2a4098f1806f6ab50c56c89eb0899fafc6a55d080b12a578753355abd68d5a9"
+  },
+  "market_data/market_files/validated_mexc.py": {
+   "baseline_lf_sha256": "10527748ed565510a231f26dfe85bc2d5ab0999ed31008124ee0740e2bdcdbf7",
+   "baseline_sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee",
+   "byte_identical": true,
+   "candidate_lf_sha256": "10527748ed565510a231f26dfe85bc2d5ab0999ed31008124ee0740e2bdcdbf7",
+   "candidate_sha256": "f31a6fe78fe2baaee453067dfaa144e1bd2794b6c77dce8b33fe06b4b3232fee"
+  },
+  "recovery/recovery_benchmarks/benchmark_paper_qualification.py": {
+   "baseline_lf_sha256": "97bf28fbefeaf130aeb209baddb9adaeb766311354e3bcbf3cc95200058dfcfe",
+   "baseline_sha256": "abdcfe3791a329163cf2f704815d288bb9056c4b74725a4006bfe39cb6d34b8e",
+   "byte_identical": false,
+   "candidate_lf_sha256": "f81e341862df21b3b7de60c6eeeb08dbb272fd6b2a6347dc376c3ddbdfc657d5",
+   "candidate_sha256": "7a700c80bfa8676eb6a7f5bd4e09ee33e60e5dfba9c43517569aba70449b01c5"
+  },
+  "recovery/recovery_files/bounded_state.py": {
+   "baseline_lf_sha256": "ee5d88d004bbda0a7e3743f7d063f3c00e582147b05f4dd9219ab4ce5ae31279",
+   "baseline_sha256": "a004cd65bcf6a290c30d2dd795b9e28437debeb8583f25895e9ae28001956f8f",
+   "byte_identical": true,
+   "candidate_lf_sha256": "ee5d88d004bbda0a7e3743f7d063f3c00e582147b05f4dd9219ab4ce5ae31279",
+   "candidate_sha256": "a004cd65bcf6a290c30d2dd795b9e28437debeb8583f25895e9ae28001956f8f"
+  },
+  "recovery/recovery_files/checkpoint_v3.py": {
+   "baseline_lf_sha256": "25d53330439cf6393c026c4b30fdb524db4a6852aa39d1d79bbd6bff01f8d45c",
+   "baseline_sha256": "5e403614d5d2413be3914dee0fe487d462e4340f6a4858fac86ddbb13154ed0e",
+   "byte_identical": true,
+   "candidate_lf_sha256": "25d53330439cf6393c026c4b30fdb524db4a6852aa39d1d79bbd6bff01f8d45c",
+   "candidate_sha256": "5e403614d5d2413be3914dee0fe487d462e4340f6a4858fac86ddbb13154ed0e"
+  },
+  "recovery/recovery_files/fresh_session.py": {
+   "baseline_lf_sha256": "9ee27643c539cf6352123b42a2bc57bfe4db75f917532fb235885732e52211bd",
+   "baseline_sha256": "d2816835cc0ffbff7fada139355f362e912768e763f95e75d18c23f501bd335e",
+   "byte_identical": false,
+   "candidate_lf_sha256": "c53fa97030190dc60ed85c9da6106f16f1d04d689f5af50e782097f0b43bfaa0",
+   "candidate_sha256": "c56ad3eefb5c9a1e0c7eb384a8445cec627f60427eb2d1a2cd4fb95ccd7ea966"
+  },
+  "recovery/recovery_files/state_bridge.py": {
+   "baseline_lf_sha256": "e382ec43f41669359ad2d65ee72ebf5e4c368e78d5d5d253048e97124dbb1d8d",
+   "baseline_sha256": "4294f256a2e3da46016f5ff467bac6067c25c4387105db7bd0681962359492f9",
+   "byte_identical": false,
+   "candidate_lf_sha256": "72031e89982b153c423cf279f0fd6a56879626b2668c2ea8334c3cc892fbe33f",
+   "candidate_sha256": "cce0f094a4ced685ec8de455d7d001d45399c6a535df5e1cf7a4fabbcb0a633b"
+  },
+  "recovery/recovery_files/supervised_trial.py": {
+   "baseline_lf_sha256": "ce1c86d99aca79f6d435c7e5950b772f96b2868a6198ed3785c6c6cb003f2e59",
+   "baseline_sha256": "6550fc877ff5d527f474e8747529c1c13568c6929794c03e358e317d88ebe08e",
+   "byte_identical": true,
+   "candidate_lf_sha256": "ce1c86d99aca79f6d435c7e5950b772f96b2868a6198ed3785c6c6cb003f2e59",
+   "candidate_sha256": "6550fc877ff5d527f474e8747529c1c13568c6929794c03e358e317d88ebe08e"
+  },
+  "replay/replay_files/raw_market_models.py": {
+   "baseline_lf_sha256": "fd5aa382a39c4c8bb6ea5bfeb5da4cf6fa316797099643a53412f483396f9944",
+   "baseline_sha256": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814",
+   "byte_identical": true,
+   "candidate_lf_sha256": "fd5aa382a39c4c8bb6ea5bfeb5da4cf6fa316797099643a53412f483396f9944",
+   "candidate_sha256": "a20983aef52b13c8c9d04ffcb0167ddc0303ce6641d5754b4c5c292c8e058814"
+  },
+  "replay/replay_files/raw_market_recorder.py": {
+   "baseline_lf_sha256": "b27f53d65f8562cebed48dcf536ec13bde791eb5ffcaa43a61978fbae9422f7c",
+   "baseline_sha256": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e",
+   "byte_identical": true,
+   "candidate_lf_sha256": "b27f53d65f8562cebed48dcf536ec13bde791eb5ffcaa43a61978fbae9422f7c",
+   "candidate_sha256": "bd692f971d975edd14390f63b693b174d8034a8ff6ec4fecca687935d22ff90e"
+  },
+  "replay/replay_files/validated_market_models.py": {
+   "baseline_lf_sha256": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+   "baseline_sha256": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+   "byte_identical": true,
+   "candidate_lf_sha256": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785",
+   "candidate_sha256": "380a0c66dd44c54ad51c2d7ad1b1fa46a7ea555e87ae536a4a426b525570c785"
+  },
+  "replay/replay_files/validated_market_recorder.py": {
+   "baseline_lf_sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+   "baseline_sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+   "byte_identical": true,
+   "candidate_lf_sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa",
+   "candidate_sha256": "ed6cd31f0277bc6c62ff781cb69ccd2b2c0b8a5f3add63b5de7230efe8faccfa"
+  },
+  "research/ER05_E2A_TEMPORAL_ACQUISITION/capture.py": {
+   "baseline_lf_sha256": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715",
+   "baseline_sha256": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715",
+   "byte_identical": true,
+   "candidate_lf_sha256": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715",
+   "candidate_sha256": "d5782ead2f561c58351149dd678f8d990c3180a771ef5dab010b213f4f13e715"
+  },
+  "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json": {
+   "baseline_lf_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "baseline_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "byte_identical": true,
+   "candidate_lf_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "candidate_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/__init__.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "b417e240063c3145bff66a31401ad8767b1896e3825e6b29da4fb16b8380e5f0",
+   "candidate_sha256": "b417e240063c3145bff66a31401ad8767b1896e3825e6b29da4fb16b8380e5f0"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/audit_bench.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "13209fcc02190e2c82a4ec234a2a4c4c5e8d4f6ff2410d8724e5d614a2e984ca",
+   "candidate_sha256": "13209fcc02190e2c82a4ec234a2a4c4c5e8d4f6ff2410d8724e5d614a2e984ca"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/plan.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "d737a9473c43378842359a02899fdf0cb5123413c5daed09a2482b63b60b1ebb",
+   "candidate_sha256": "d737a9473c43378842359a02899fdf0cb5123413c5daed09a2482b63b60b1ebb"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/requalify.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "cb03d5183e0d34b700e0f7b47fd24cd7c57bfe13852fd6b5cad98fe876d27d18",
+   "candidate_sha256": "cb03d5183e0d34b700e0f7b47fd24cd7c57bfe13852fd6b5cad98fe876d27d18"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/safety.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "3dd405ce12f844ec98c3eb0d98028fc7583bfb387ef0fcf5c074aff5913b70c2",
+   "candidate_sha256": "3dd405ce12f844ec98c3eb0d98028fc7583bfb387ef0fcf5c074aff5913b70c2"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/summarize.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "e1cd7703f80b4661dd01d7886face9add264b9712dd3ceff9c6f8c1895c9471f",
+   "candidate_sha256": "e1cd7703f80b4661dd01d7886face9add264b9712dd3ceff9c6f8c1895c9471f"
+  },
+  "research/ER05_FWD01_ENGINEERING_CONSOLIDATION/timed_fixture.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "cb3a3a7789ae1cc2972ce1c4a0a6333a78ff55a1130bac4b0bcf808f46dad4fe",
+   "candidate_sha256": "cb3a3a7789ae1cc2972ce1c4a0a6333a78ff55a1130bac4b0bcf808f46dad4fe"
+  },
+  "research/ER05_FWD01_LIVE_PAPER_VALIDATION/PROTOCOL.json": {
+   "baseline_lf_sha256": "ba58baaf73bb7fac13b5c87713fbef9b5c113a18f6014e364f3175b84a08d891",
+   "baseline_sha256": "5a38244763b2f374810b7b7756ecc33ddde6718204a0fb17b050aaf83b75845f",
+   "byte_identical": true,
+   "candidate_lf_sha256": "ba58baaf73bb7fac13b5c87713fbef9b5c113a18f6014e364f3175b84a08d891",
+   "candidate_sha256": "5a38244763b2f374810b7b7756ecc33ddde6718204a0fb17b050aaf83b75845f"
+  },
+  "research/ER05_FWD01_LIVE_PAPER_VALIDATION/journal_report.py": {
+   "baseline_lf_sha256": "cd4a91a2cd21a066eab9597df3743502af45122484b490a1e905e426ff14f5d4",
+   "baseline_sha256": "23da77f8d9c1d14b7cbbb650a84ef79a6ce4d60acebb712afab0fa1ee3d1cd88",
+   "byte_identical": false,
+   "candidate_lf_sha256": "287341649e9a200dce9d68057a2374406eb70ade2d1cf24bdaf4047045ba5050",
+   "candidate_sha256": "a59007986508379593c2b9e3a81a469f2704b06413d99127f1133c910759d16e"
+  },
+  "research/research_tests/test_fwd_consolidation.py": {
+   "baseline_lf_sha256": null,
+   "baseline_sha256": null,
+   "byte_identical": false,
+   "candidate_lf_sha256": "bd6b757f91ea5c71bf4d1ba60e8588a57b37f898e64bc144fbe2e2141e5e99c1",
+   "candidate_sha256": "bd6b757f91ea5c71bf4d1ba60e8588a57b37f898e64bc144fbe2e2141e5e99c1"
+  },
+  "research/run_mexc_supervised_paper.py": {
+   "baseline_lf_sha256": "e5ed0572b61812f2ece9e3428194416255139c18674dfcf2827f7f8776eb4de4",
+   "baseline_sha256": "606f5ce94737707ffab28ebad34d001323445c462a2bf4890330934cf3858418",
+   "byte_identical": false,
+   "candidate_lf_sha256": "20a73aabe86698e0a2ec7c3c4412d5b113f76c1f2e8f478703294844dc9d13ad",
+   "candidate_sha256": "f7a37ded1610a30ecaee723cf2103820957af721c87be7857fcc56cc5e196336"
+  },
+  "research/run_mexc_validated_capture.py": {
+   "baseline_lf_sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710",
+   "baseline_sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710",
+   "byte_identical": true,
+   "candidate_lf_sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710",
+   "candidate_sha256": "2addc15fbbdb7f84cfb075060c12924b4fe13cab52b6dc60310b95a6122b6710"
+  }
+ },
+ "hash_scope": "Actual tested worktree bytes; LF-normalized hashes also identify code across core.autocrlf checkouts.",
+ "original_mandatory_inventory_sha256": "0e47261fcff9116af215760c945ae5fd90ae027a2f1ff02881156cba23b54844"
+}

@@ -14,7 +14,7 @@ from fractions import Fraction
 
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import DurableJournal, JournalRecord, read_only_journal_uri
-from recovery.recovery_files.state_bridge import _history, _restore_state, _state
+from recovery.recovery_files.state_bridge import _history, _restore_state, _state, _compact_mode
 from recovery.recovery_files.trial_evidence import read_evidence, verify_trial_evidence
 from recovery.recovery_files.execution_evidence import captured_events,native_replay
 from research.ER05_E3B4_ECONOMIC_DIAGNOSTICS import economics as econ
@@ -72,10 +72,19 @@ def report(run, expected_manifest, *, l3_mismatches=None, reference_dir=None):
         genesis, history, checkpoints, stage = _history(records[:index+1],reference,config)
         payload = checkpoints[-1][1]
         restored = _restore_state(payload['state'],genesis,history,config,reference.session_id,record.record_id,
-                                  payload['covered_sequence'],compact=payload['version']==2)
+                                  payload['covered_sequence'],compact=_compact_mode(payload['version']))
         state = _state(restored.order_store,restored.audit_trail,restored.accounting_state,
                        restored.processed_fill_ids,restored.risk_session,restored.id_generator,restored.local_time_guard)
-        cycle = cycles[record.correlation_id]
+        cycle = cycles.get(record.correlation_id)
+        if cycle is None:
+            # Completion can fail AFTER the checkpoint COMMIT. The journal is
+            # independently reconstructible, but no completed CYCLE diagnostics
+            # exist for it. Keep that distinction explicit, never invent a row
+            # or claim exact accounting-evidence coverage of the whole run.
+            result['L2']=dict(status='INCOMPLETE_CYCLE_EVIDENCE',checkpoints_with_cycle_evidence=len(verified_cycles),
+                checkpoint_without_completed_cycle=record.record_id,replayed_state_sha256=codec.digest(state))
+            result['invalid_reason']='CHECKPOINT_WITHOUT_COMPLETED_CYCLE_EVIDENCE'
+            return result
         account = state['accounting']
         for name in ('base_quantity','quote_quantity','realized_pnl','fees_paid_quote'):
             if Decimal(cycle['accounting'][name])!=Decimal(account[name]):

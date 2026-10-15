@@ -1,0 +1,9 @@
+{
+ "bytes": 1793377279,
+ "files": 1355,
+ "manifest": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\fwd01_consolidation_20261015.MANIFEST.json",
+ "manifest_sha256": "bc36993184438be3752baf30800c1c34001d8b073165b7405fbce8bc2619ef4c",
+ "root": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\fwd01_consolidation_20261015",
+ "schema": "STARK_FWD_MANIFEST_V1",
+ "verified": true
+}

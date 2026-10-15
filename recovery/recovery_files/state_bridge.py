@@ -182,7 +182,7 @@ def _state(store, audit, accounting, fills, risk_session, generator, guard):
 def record_session_genesis(
     journal, *, session_id, genesis_id, order_store, audit_trail, accounting_state,
     processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard, trial=None,
-    place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
+    place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST, checkpoint_version=2,
 ):
     """Record a new, initially empty OMS/audit/dedup session once.
 
@@ -204,6 +204,9 @@ def record_session_genesis(
     _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
     if place_arrival_policy is not PlaceArrivalPolicy.HISTORICAL_REST:
         configuration["place_arrival_policy"] = place_arrival_policy.value
+    _require(type(checkpoint_version) is int and checkpoint_version in (2, 3), "invalid genesis checkpoint version")
+    if checkpoint_version == 3:
+        configuration["checkpoint_version"] = 3
     if trial is not None:
         _require(type(trial) is dict, "trial contract must be a JSON object")
         configuration["trial"] = trial
@@ -227,8 +230,11 @@ def _genesis(records, reference, config):
     _require(configuration["risk_config"] == codec.config_payload(config), "verified RiskConfig differs from genesis")
     _require(codec.digest(configuration) == payload["configuration_fingerprint"], "configuration fingerprint mismatch")
     _require({"risk_config", "fee_schedule", "decimal_context"} <= set(configuration)
-             <= {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy"},
+             <= {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy", "checkpoint_version"},
              "unknown restoration configuration")
+    _require("checkpoint_version" not in configuration or
+             (type(configuration["checkpoint_version"]) is int and configuration["checkpoint_version"] == 3),
+             "invalid declared checkpoint version")
     PlaceArrivalPolicy(configuration.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value))
     _require("trial" not in configuration or type(configuration["trial"]) is dict, "invalid trial contract")
     state = payload["initial_state"]
@@ -366,6 +372,8 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             if type(version) is not int or version not in (1, 2, 3) or checkpoint_version not in (None, version):
                 raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
             checkpoint_version = version
+            _require(genesis["configuration"].get("checkpoint_version", version) == version,
+                     "checkpoint version differs from GENESIS")
             _require(payload["checkpoint_id"] == record.record_id and payload["session_id"] == record.session_id
                      and payload["last_completed_cycle_id"] == record.correlation_id == start["cycle_id"]
                      and type(payload["covered_sequence"]) is int and payload["covered_sequence"] == record.sequence - 1,
@@ -760,6 +768,8 @@ def record_state_checkpoint(
             checkpoints and checkpoints[-1][1]["version"] != payload_version) or (
             (payload_version == 3) != (bounded is not None)):
         raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
+    _require(genesis["configuration"].get("checkpoint_version", payload_version) == payload_version,
+             "checkpoint version differs from GENESIS")
     _require(stage == "CHECKPOINT" and type(completed_step) is PaperClosedLoopStepResult, "no completed pending cycle")
     start, prepared, feedback = history[-1]
     _require(completed_step.decision_result.risk_result is not None

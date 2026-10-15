@@ -89,6 +89,13 @@ def validate_paper_plan(plan):
     PlaceArrivalPolicy(plan["owner_inputs"].get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value))
     if type(plan["owner_inputs"].get("incremental_recovery", False)) is not bool:
         raise TrialContractError("incremental_recovery must be bool")
+    checkpoint = plan["owner_inputs"].get("checkpoint_version", 2)
+    if type(checkpoint) is not int or checkpoint not in (2, 3) or (
+            checkpoint == 3 and not plan["owner_inputs"].get("incremental_recovery", False)):
+        raise TrialContractError("checkpoint_version must be 2, or 3 with incremental_recovery")
+    if "safety_profile" in plan["owner_inputs"]:
+        from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import validate_profile
+        validate_profile(plan)
     if (config.pending_new_timeout.limit, config.cancel_pending_timeout.limit) != (
             timing.pending_new_timeout_ms, timing.cancel_pending_timeout_ms):
         raise TrialContractError("Risk deadlines must equal the declared trial timing")
@@ -126,7 +133,8 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
         market_data_source=source, health_policy=TimedHealthPolicy(**plan["health_policy"]),
         opening_window=window, venue=venue,
         place_arrival_policy=PlaceArrivalPolicy(values.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value)),
-        incremental_recovery=values.get("incremental_recovery", False)), execution
+        incremental_recovery=values.get("incremental_recovery", False),
+        checkpoint_version=values.get("checkpoint_version", 2)), execution
 
 
 def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms):
