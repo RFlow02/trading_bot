@@ -2,12 +2,89 @@ from oms.oms_files.order_models import (
     OrderState,
     OrderStatus,
 )
+from oms.oms_files.observed_containers import ObservedDict
+
+
+_ACTIVE_STATUSES = (
+    OrderStatus.PENDING_NEW,
+    OrderStatus.OPEN,
+    OrderStatus.PARTIAL,
+)
+_MISSING = object()
 
 
 class OrderStore:
+    """Authoritative order history plus operational indexes (G2).
+
+    orders_by_client_id keeps every order ever stored. The active and REJECTED
+    indexes follow every mutation of that mapping (including direct item
+    assignment); any entry they cannot classify exactly, or a replaced mapping,
+    disables them and queries fall back to the original full scans.
+    Index and change-tracking state lives in slots: it is derived observation,
+    not owner state, so vars(store) still shows only the two mappings.
+    """
+
+    __slots__ = ("_active_ids", "_rejected_ids", "_indexed", "_faulty_keys", "_changed_orders",
+                 "_changed_exchange_ids", "_observed_orders", "_observed_exchange_ids", "__dict__", "__weakref__")
+
     def __init__(self) -> None:
-        self.orders_by_client_id: dict[str, OrderState] = {}
-        self.client_id_by_exchange_id: dict[str, str] = {}
+        self._active_ids: dict[str, set[str]] = {}
+        self._rejected_ids: dict[str, set[str]] = {}
+        self._indexed: dict[str, tuple[str, str]] = {}
+        self._faulty_keys: set = set()
+        self._changed_orders: set = set()
+        self._changed_exchange_ids: set = set()
+        self._observed_orders = ObservedDict(self._order_changed)
+        self._observed_exchange_ids = ObservedDict(self._changed_exchange_ids.add)
+        self.orders_by_client_id: dict[str, OrderState] = self._observed_orders
+        self.client_id_by_exchange_id: dict[str, str] = self._observed_exchange_ids
+
+    def _order_changed(self, key) -> None:
+        self._changed_orders.add(key)
+        previous = self._indexed.pop(key, None)
+        if previous is not None:
+            symbol, bucket = previous
+            (self._active_ids if bucket == "ACTIVE" else self._rejected_ids)[symbol].discard(key)
+        self._faulty_keys.discard(key)
+        order = self._observed_orders.get(key, _MISSING)
+        if order is _MISSING:
+            return
+        try:
+            exact = (type(order) is OrderState and order.client_order_id == key
+                     and type(order.symbol) is str and isinstance(order.status, OrderStatus))
+        except Exception:
+            exact = False
+        if not exact:
+            self._faulty_keys.add(key)
+            return
+        if order.status in _ACTIVE_STATUSES:
+            bucket, index = "ACTIVE", self._active_ids
+        elif order.status is OrderStatus.REJECTED:
+            bucket, index = "REJECTED", self._rejected_ids
+        else:
+            return
+        index.setdefault(order.symbol, set()).add(key)
+        self._indexed[key] = (order.symbol, bucket)
+
+    @property
+    def index_usable(self) -> bool:
+        """True while both mappings are the observed originals with exact entries."""
+        return (not self._faulty_keys and self.orders_by_client_id is self._observed_orders
+                and self.client_id_by_exchange_id is self._observed_exchange_ids)
+
+    @property
+    def tracking_intact(self) -> bool:
+        """True while both mappings are the observed originals, so every
+        mutation made through them was recorded by drain_changed_keys()."""
+        return (self.orders_by_client_id is self._observed_orders
+                and self.client_id_by_exchange_id is self._observed_exchange_ids)
+
+    def drain_changed_keys(self) -> tuple[frozenset, frozenset]:
+        """Keys of both mappings mutated since the previous call (single consumer)."""
+        orders, exchange_ids = frozenset(self._changed_orders), frozenset(self._changed_exchange_ids)
+        self._changed_orders.clear()
+        self._changed_exchange_ids.clear()
+        return orders, exchange_ids
 
     def add(self, order: OrderState) -> None:
         if not isinstance(order, OrderState):
@@ -115,17 +192,14 @@ class OrderStore:
                 "symbol must be a non-empty string without surrounding whitespace"
             )
 
-        active_statuses = (
-            OrderStatus.PENDING_NEW,
-            OrderStatus.OPEN,
-            OrderStatus.PARTIAL,
-        )
-
-        orders = [
-            order
-            for order in self.orders_by_client_id.values()
-            if (order.symbol == symbol and order.status in active_statuses)
-        ]
+        if self.index_usable:
+            orders = [self._observed_orders[key] for key in self._active_ids.get(symbol, ())]
+        else:
+            orders = [
+                order
+                for order in self.orders_by_client_id.values()
+                if (order.symbol == symbol and order.status in _ACTIVE_STATUSES)
+            ]
 
         return tuple(
             sorted(
@@ -139,15 +213,19 @@ class OrderStore:
         if type(since_ms) is not int:
             raise ValueError("since_ms must be an integer")
 
-        orders = [
-            order
-            for order in self.orders_by_client_id.values()
-            if (
-                order.symbol == symbol
-                and order.status is OrderStatus.REJECTED
-                and order.updated_at_ms >= since_ms
-            )
-        ]
+        candidates = None
+        if self.index_usable:
+            try:
+                candidates = [self._observed_orders[key] for key in self._rejected_ids.get(symbol, ())]
+            except TypeError:  # unhashable symbol: the original scan decides
+                candidates = None
+        if candidates is None:
+            candidates = [
+                order
+                for order in self.orders_by_client_id.values()
+                if order.symbol == symbol and order.status is OrderStatus.REJECTED
+            ]
+        orders = [order for order in candidates if order.updated_at_ms >= since_ms]
 
         return tuple(
             sorted(

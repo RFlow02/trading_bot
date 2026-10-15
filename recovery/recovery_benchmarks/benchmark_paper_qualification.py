@@ -273,8 +273,12 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                     all_cycles.append(dict(checkpoint_before=index,end_to_end_ms=elapsed,event_loop_blocking_ms=lag[0],counts=dict(counts)))
                     if measure:
                         durations={key:value/1e6 for key,value in trace.ns.items()}
-                        durations['decision_quote_risk_oms_exclusive']=max(0,durations.get('decision_inclusive',0)-durations.get('routing_paper',0)-durations.get('prepared_hook_total',0))
-                        durations['feedback_accounting_exclusive']=max(0,durations.get('feedback_inclusive',0)-durations.get('feedback_hook_total',0))
+                        # G2: an exclusive stage is derived only from a measured inclusive stage;
+                        # uninstrumented runs (e.g. FWD-01 long_2000) previously reported a fabricated 0.
+                        if 'decision_inclusive' in durations:
+                            durations['decision_quote_risk_oms_exclusive']=max(0,durations['decision_inclusive']-durations.get('routing_paper',0)-durations.get('prepared_hook_total',0))
+                        if 'feedback_inclusive' in durations:
+                            durations['feedback_accounting_exclusive']=max(0,durations['feedback_inclusive']-durations.get('feedback_hook_total',0))
                         durations.update(end_to_end=elapsed,event_loop_blocking=lag[0])
                         for endpoint in ('route_ready','route_end','feedback','completion'):
                             if endpoint in trace.points:

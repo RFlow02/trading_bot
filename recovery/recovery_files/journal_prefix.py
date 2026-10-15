@@ -62,3 +62,91 @@ class VerifiedJournalPrefix:
         self.records += (record,)
         self.payload_bytes += len(record.payload_json.encode('utf-8'))
         self._seal()
+
+
+class _RecordWindow:
+    """Absolute-index view of a bounded prefix: GENESIS plus the retained suffix.
+
+    Indexing a record that is no longer retained raises IndexError, so a caller
+    that would need the whole journal fails instead of reading partial data.
+    """
+
+    def __init__(self, prefix):
+        self._prefix = prefix
+
+    def __len__(self):
+        return self._prefix.count
+
+    def __bool__(self):
+        return self._prefix.count > 0
+
+    def __iter__(self):
+        raise TypeError('a bounded record window cannot be iterated as a full journal')
+
+    def __getitem__(self, index):
+        if type(index) is not int:
+            raise TypeError('record window supports integer indexes only')
+        count = self._prefix.count
+        if index < 0:
+            index += count
+        if index == 0:
+            return self._prefix.genesis
+        offset = index - self._prefix.base
+        if not 0 <= offset < len(self._prefix.retained) or index >= count:
+            raise IndexError('record is not retained by the bounded prefix')
+        return self._prefix.retained[offset]
+
+
+class BoundedJournalPrefix(VerifiedJournalPrefix):
+    """v3 online prefix (G2): retains GENESIS, the records not yet scanned, the
+    last record and every record ID, never every payload.
+
+    Same seal/check/COMMIT read-back discipline as the full verified prefix.
+    The payload budget applies to the retained records. Open, halt and offline
+    inspection still read and verify the whole journal independently.
+    """
+
+    SCHEMA = 'STARK_BOUNDED_JOURNAL_PREFIX_V1'
+
+    def __init__(self, journal, records):
+        if not records:
+            raise JournalIntegrityError('bounded prefix requires a verified GENESIS')
+        self.genesis = records[0]
+        self.count = len(records)
+        self.base = 1
+        self.retained = list(records[1:])
+        self.record_ids = {record.record_id for record in records}
+        self.state = None  # bounded owner verification state, set by its owner
+        super().__init__(journal, records)
+        self.records = None  # never retained: a full read must use read_records()
+        self.payload_bytes = sum(len(record.payload_json.encode('utf-8')) for record in self.retained)
+        self.check_capacity(0)
+
+    @property
+    def last(self):
+        return self.window()[-1]
+
+    def window(self):
+        return _RecordWindow(self)
+
+    def committed(self, record):
+        connection = self.journal._require_connection()
+        if (connection.total_changes != self.changes + 1 or record.sequence != self.count + 1
+                or connection.execute('PRAGMA data_version').fetchone() != self.version):
+            raise JournalIntegrityError('unexpected incremental append coverage')
+        row = connection.execute('SELECT sequence,session_id,record_id,event_type,correlation_id,payload_json,schema_version '
+                                 'FROM journal_records WHERE sequence=?', (record.sequence,)).fetchone()
+        if row is None or JournalRecord(*row) != record:
+            raise JournalIntegrityError('incremental COMMIT observation differs')
+        self.retained.append(record)
+        self.count += 1
+        self.record_ids.add(record.record_id)
+        self.payload_bytes += len(record.payload_json.encode('utf-8'))
+        self._seal()
+
+    def trim(self):
+        """Forget scanned payloads, keeping only the last record (cursor anchor)."""
+        if self.count > 1:
+            self.base = self.count - 1
+            self.retained = self.retained[-1:]
+            self.payload_bytes = len(self.retained[0].payload_json.encode('utf-8'))

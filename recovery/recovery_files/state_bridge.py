@@ -21,6 +21,7 @@ from recovery.recovery_files.durable_journal import (
     DurableJournal, JournalCompatibilityError, JournalRecord, VerifiedMemo, _canonical_payload, _validate_text, record_key,
 )
 from recovery.recovery_files import state_codec as codec
+from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.prepared_batch_journal import _order
 from risk.risk_files.risk_config import RiskConfig
@@ -125,19 +126,25 @@ _RECORD_DIGESTS = VerifiedMemo(32 * 1024 * 1024)
 
 
 class _PrefixDigest:
-    """Stream the exact v1 canonical root; each checked row is hashed once."""
+    """Stream the exact v1 canonical root; each checked row is hashed once.
 
-    def __init__(self):
+    memo=False (bounded v3 cursor): every row is seen once, so the shared
+    memo would only retain memory."""
+
+    def __init__(self, memo=True):
         self._hash = hashlib.sha256(b'{"records":[')
         self._count = 0
+        self._memo = memo
 
     def add(self, item):
         if self._count:
             self._hash.update(b',')
-        self._hash.update(_RECORD_CANONICAL.get(record_key(item), lambda: _canonical_payload(dict(
+        compute = lambda: _canonical_payload(dict(
             sequence=item.sequence, session_id=item.session_id, record_id=item.record_id, event_type=item.event_type,
             correlation_id=item.correlation_id, payload_json=item.payload_json,
-            schema_version=item.schema_version)).encode("utf-8"), 2 * len(item.payload_json)))
+            schema_version=item.schema_version)).encode("utf-8")
+        self._hash.update(_RECORD_CANONICAL.get(record_key(item), compute, 2 * len(item.payload_json))
+                          if self._memo else compute())
         self._count += 1
 
     def digest(self):
@@ -234,21 +241,61 @@ def _genesis(records, reference, config):
     return payload
 
 
-def _history(records, reference, config, *, allow_pending=False, allow_incomplete=False, _cursor=None):
-    """Inspection may expose an unfinished tail, never skip structural checks."""
+def _v3_scan():
+    """Accumulators recomputed while scanning v3 checkpoints (counts, chains, deltas)."""
+    return dict(audit_count=0, audit_chain=v3.EMPTY_CHAIN, closed_count=0, closed_chain=v3.EMPTY_CHAIN, segments=[])
+
+
+def _scan_v3_checkpoint(state, scan):
+    """Validate one v3 delta against the running accumulators and fold it in."""
+    _require(type(state) is dict and set(state) == {"audit", "closed", "chains", "owners_sha256"}, "invalid v3 state schema")
+    _require(v3.is_chain(state["owners_sha256"]), "invalid owner witness")
+    delta, closed, chains = state["audit"], state["closed"], state["chains"]
+    _require(type(delta) is dict and set(delta) == {"from_entry", "to_entry", "entries"}
+             and type(delta["from_entry"]) is int and type(delta["to_entry"]) is int
+             and type(delta["entries"]) is list and delta["from_entry"] == scan["audit_count"]
+             and delta["to_entry"] == delta["from_entry"] + len(delta["entries"])
+             and all(type(entry) is dict for entry in delta["entries"]), "audit delta coverage mismatch")
+    _require(type(closed) is dict and set(closed) == {"from_record", "to_record", "records"}
+             and type(closed["from_record"]) is int and type(closed["to_record"]) is int
+             and type(closed["records"]) is list and closed["from_record"] == scan["closed_count"]
+             and closed["to_record"] == closed["from_record"] + len(closed["records"]), "closed delta coverage mismatch")
+    try:
+        for record in closed["records"]:
+            v3.validate_closed_record(record)
+        audit_chain = v3.chain_all(scan["audit_chain"], v3.AUDIT_DOMAIN, delta["entries"])
+        closed_chain = v3.chain_all(scan["closed_chain"], v3.CLOSED_DOMAIN, closed["records"])
+    except v3.CheckpointV3Error as error:
+        raise RecoveryStateError(str(error)) from error
+    _require(chains == dict(audit=audit_chain, closed=closed_chain), "v3 accumulator chain mismatch")
+    scan.update(audit_count=delta["to_entry"], audit_chain=audit_chain, closed_count=closed["to_record"],
+                closed_chain=closed_chain)
+    scan["segments"].append((delta["entries"], closed["records"]))
+
+
+def _history(records, reference, config, *, allow_pending=False, allow_incomplete=False, _cursor=None, _bounded=False):
+    """Inspection may expose an unfinished tail, never skip structural checks.
+
+    _bounded (v3 online cursor only): the cursor keeps the last cycle and
+    checkpoint plus counts and chains instead of every payload, and the
+    latest candidate is not expanded.
+    """
     genesis = _genesis(records, reference, config)
     completed, checkpoints, cycle_ids = [], [], set()
     previous_latch = codec.latch(genesis["initial_state"]["risk_session"]["latch"])
     previous_time = genesis["initial_state"]["last_local_ms"]
     stage, start, prepared, feedback = "START", None, None, None
     cycle_version = None
-    prefix, checkpoint_version, audit_entries = _PrefixDigest(), None, []
+    prefix, checkpoint_version, audit_entries = _PrefixDigest(memo=not _bounded), None, []
+    def memo(cache, record, compute):
+        return cache.get(record_key(record), compute, len(record.payload_json)) if not _bounded else compute()
+    scan = _v3_scan()
     offset = 0
     if _cursor:
         _require(_cursor['reference'] == reference and _cursor['configuration'] == codec.config_payload(config),
                  'incremental history binding differs')
         (offset, completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start, prepared,
-         feedback, cycle_version, prefix, checkpoint_version, audit_entries) = _cursor['state']
+         feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan) = _cursor['state']
         _require(offset <= len(records) and records[offset-1] == _cursor['last_record'], 'incremental prefix coverage differs')
     for index in range(offset, len(records)):
         record = records[index]
@@ -289,8 +336,7 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             _require(payload["risk"] is not None, "restoration requires explicit Risk-enabled history")
             decision = payload["risk"]["decision"]
             _require(decision["evaluated_at_ms"] == start["decision_processed_at_ms"], "Risk evaluation time mismatch")
-            next_latch = _RECORD_DECISIONS.get(record_key(record), lambda: codec.risk_decision(decision),
-                                               len(record.payload_json)).next_latch
+            next_latch = memo(_RECORD_DECISIONS, record, lambda: codec.risk_decision(decision)).next_latch
             phases = tuple(LatchPhase)
             _require(phases.index(next_latch.phase) >= phases.index(previous_latch.phase)
                      and next_latch.last_evaluated_at_ms == start["decision_processed_at_ms"], "incompatible RiskLatch progression")
@@ -317,7 +363,7 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             _require(set(payload) == {"version", "session_id", "checkpoint_id", "covered_sequence",
                 "last_completed_cycle_id", "configuration_fingerprint", "covered_prefix_sha256", "state", "state_sha256"}, "invalid checkpoint schema")
             version = payload["version"]
-            if type(version) is not int or version not in (1, 2) or checkpoint_version not in (None, version):
+            if type(version) is not int or version not in (1, 2, 3) or checkpoint_version not in (None, version):
                 raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
             checkpoint_version = version
             _require(payload["checkpoint_id"] == record.record_id and payload["session_id"] == record.session_id
@@ -326,8 +372,8 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                      "checkpoint identity or coverage mismatch")
             _require(payload["configuration_fingerprint"] == genesis["configuration_fingerprint"]
                      and payload["covered_prefix_sha256"] == prefix.digest()
-                     and payload["state_sha256"] == _RECORD_DIGESTS.get(record_key(record),
-                         lambda: codec.digest(payload["state"]), len(record.payload_json)), "checkpoint digest/configuration mismatch")
+                     and payload["state_sha256"] == memo(_RECORD_DIGESTS, record,
+                         lambda: codec.digest(payload["state"])), "checkpoint digest/configuration mismatch")
             if version == 2:
                 state = payload["state"]
                 _require(type(state) is dict and set(state) == {"audit", "owners_sha256"}, "invalid compact state schema")
@@ -339,6 +385,8 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                          and type(delta["entries"]) is list and delta["from_entry"] == len(audit_entries)
                          and delta["to_entry"] == delta["from_entry"] + len(delta["entries"]), "audit delta coverage mismatch")
                 audit_entries.extend(delta["entries"])
+            elif version == 3:
+                _scan_v3_checkpoint(payload["state"], scan)
             checkpoints.append((record, payload))
             stage = "START"
         prefix.add(record)
@@ -348,7 +396,20 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         _cursor.update(reference=reference, configuration=codec.config_payload(config), last_record=records[-1],
             prefix=prefix,
             state=(len(records), completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start,
-                   prepared, feedback, cycle_version, prefix, checkpoint_version, audit_entries))
+                   prepared, feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan))
+        if _bounded:
+            _require(checkpoint_version in (None, 3), "bounded history requires v3 checkpoints")
+            # Bounded memory: completed cycles and checkpoints are summarized by counts.
+            _cursor["completed_count"] = _cursor.get("completed_count", 0) + len(completed) - (1 if _cursor.get("kept_cycle") else 0)
+            _cursor["checkpoint_count"] = _cursor.get("checkpoint_count", 0) + len(checkpoints) - (1 if _cursor.get("kept_checkpoint") else 0)
+            _cursor["kept_cycle"], _cursor["kept_checkpoint"] = bool(completed), bool(checkpoints)
+            del completed[:-1], checkpoints[:-1], scan["segments"][:]
+            return genesis, completed, checkpoints, stage
+    if checkpoints and checkpoint_version == 3:
+        record, payload = checkpoints[-1]
+        entries = [entry for audit, _ in scan["segments"] for entry in audit]
+        checkpoints = checkpoints[:-1] + [(record, dict(payload, state=dict(payload["state"], audit=entries,
+                                                                               closed_segments=list(scan["segments"]))))]
     if checkpoints and checkpoint_version == 2:
         # Expand only the latest candidate, after validating each stored delta.
         record, payload = checkpoints[-1]
@@ -356,7 +417,26 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
     return genesis, completed, checkpoints, stage
 
 
+def _bounded_prefix(journal):
+    """The v3 bounded prefix of this journal, or None."""
+    from recovery.recovery_files.journal_prefix import BoundedJournalPrefix
+    prefix = journal._verified_prefix
+    return prefix if isinstance(prefix, BoundedJournalPrefix) else None
+
+
 def _verified_history(journal, reference, config, **kwargs):
+    bounded = _bounded_prefix(journal)
+    if bounded is not None:
+        try:
+            bounded.check()
+            records = bounded.window()
+            result = _history(records, reference, config, _cursor=bounded.history, _bounded=True, **kwargs)
+            bounded.trim()
+            return records, result
+        except BaseException:
+            bounded.history.clear()
+            journal.close()
+            raise
     records = journal.verified_records()
     cursor = None if journal._verified_prefix is None else journal._verified_prefix.history
     try:
@@ -406,12 +486,15 @@ def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_re
                  and 0 <= decision_processed_at_ms <= feedback_processed_at_ms, "invalid cycle time")
     else:
         _require(type(decision_processed_at_ms) is int and decision_processed_at_ms >= 0, "invalid cycle time")
-    _require(cycle_id not in {item[0]["cycle_id"] for item in history}, "cycle identity already completed")
+    bounded = _bounded_prefix(journal)
+    completed_ids = bounded.history["state"][3] if bounded is not None else {item[0]["cycle_id"] for item in history}
+    _require(cycle_id not in completed_ids, "cycle identity already completed")
     previous_time = (feedback_time(history[-1][0], history[-1][2]) if history
                      else genesis["initial_state"]["last_local_ms"])
     _require(previous_time is None or decision_processed_at_ms >= previous_time, "cycle time regression")
     identifiers = (start_record_id, intent_record_id, feedback_record_id)
-    _require(len(set(identifiers)) == 3 and not set(identifiers) & {item.record_id for item in records}, "cycle record IDs must be distinct and unused")
+    used_ids = bounded.record_ids if bounded is not None else {item.record_id for item in records}
+    _require(len(set(identifiers)) == 3 and not set(identifiers) & used_ids, "cycle record IDs must be distinct and unused")
     declared = (dict(feedback_processed_at_ms=feedback_processed_at_ms) if version == 1
                 else dict(clock_evidence))
     payload = dict(version=version, session_id=verified_genesis.session_id, cycle_id=cycle_id,
@@ -441,9 +524,72 @@ def _fill_registry(history, session_id):
     return tuple(registry[key][1] for key in sorted(registry))
 
 
+def _project_audit(encoded_entries, store, audit, generator, fills, accounting, fees, commands, responses,
+                   action_times, *, on_entry=None):
+    """Apply canonical audit entries with the frozen OMS/Accounting transitions.
+
+    Shared by the full replay and the incremental v3 checkpoints, so both verify
+    every entry against the journaled commands/responses identically. The caller
+    owns the Decimal context. on_entry(entry, applied) observes each applied entry.
+    """
+    command_index, response_index, pending_update, planned = 0, 0, None, []
+    for encoded in encoded_entries:
+        entry = codec.audit_entry(encoded)
+        _require(codec.audit_payload(entry) == encoded, "audit is not a complete canonical DTO")
+        applied = None
+        if pending_update is not None:
+            _require(entry.event_type is AuditEventType.ORDER_STATE_UPDATED
+                     and (entry.decision_id, entry.recorded_at_ms, entry.order_state) == pending_update,
+                     "missing or inconsistent audit state update")
+            pending_update = None
+        elif entry.event_type is AuditEventType.ACTION_PLANNED:
+            _require(not planned and (entry.decision_id, entry.recorded_at_ms) in action_times, "unbound action or unfinished plan")
+            planned = list(entry.plan.commands)
+        elif entry.event_type is AuditEventType.COMMAND_PREPARED:
+            _require(command_index < len(commands) and bool(planned), "extra or unplanned prepared command")
+            cycle, timestamp, command = commands[command_index]
+            expected = codec.prepared(command)
+            _require((entry.decision_id, entry.recorded_at_ms) == (cycle, timestamp)
+                     and codec.prepared_payload(entry.prepared_command) == command
+                     and entry.prepared_command.command == planned.pop(0), "prepared command/provenance mismatch")
+            if expected.command.command_type.value == "PLACE":
+                applied = prepare_place_command(expected.command, store, generator, timestamp)
+            else:
+                applied = prepare_cancel_command(expected.command, store, timestamp)
+            _require(codec.prepared_payload(applied) == command, "prepared state differs from frozen projection")
+            pending_update = (cycle, timestamp, applied.order)
+            command_index += 1
+        elif entry.event_type is AuditEventType.EXECUTION_RESPONSE_RECEIVED:
+            _require(not planned and response_index < len(responses)
+                     and entry.execution_response == responses[response_index]
+                     and entry.recorded_at_ms == entry.execution_response.processed_at_ms, "response omitted/reordered or remap mismatch")
+            _require(entry.decision_id == audit.resolve_response_decision_id(entry.execution_response), "wrong response origin")
+            applied = apply_execution_response(entry.execution_response, store, fills)
+            fills = applied.processed_fill_ids
+            accounting = apply_execution_result(accounting, applied, fees)
+            pending_update = (entry.decision_id, entry.recorded_at_ms, applied.order)
+            response_index += 1
+        else:
+            raise RecoveryStateError("unpaired audit state update")
+        audit.append(entry)
+        if on_entry is not None:
+            on_entry(entry, applied)
+    _require(pending_update is None and not planned and command_index == len(commands)
+             and response_index == len(responses), "incomplete audit application")
+    return fills, accounting
+
+
+def _compact_mode(version):
+    """Checkpoint payload version -> _restore_state mode (v1 full, v2 compact, v3 bounded)."""
+    return {1: False, 2: True, 3: 3}[version]
+
+
 def _restore_state(state, genesis, history, config, session_id, checkpoint_id, covered_sequence, *, compact=False,
                    _verified_previous=None):
     """Verify the acquired evidence with frozen transitions on NEW local owners."""
+    if compact == 3:
+        _require(_verified_previous is None, "v3 full replay never uses acceleration owners")
+        return _restore_state_v3(state, genesis, history, config, session_id, checkpoint_id, covered_sequence)
     keys = {"audit", "owners_sha256"} if compact else {
         "orders", "exchange_index", "audit", "accounting", "processed_fill_ids",
         "risk_session", "id_generator", "last_local_ms"}
@@ -490,48 +636,9 @@ def _restore_state(state, genesis, history, config, session_id, checkpoint_id, c
         else:
             previous_registry[response.fill_id] = (encoded, response)
     registry = tuple(previous_registry[key][1] for key in sorted(previous_registry))
-    command_index, response_index, pending_update, planned = 0, 0, None, []
     with localcontext(codec.arithmetic_context(configuration["decimal_context"])):
-        for encoded in state["audit"][audit_offset:]:
-            entry = codec.audit_entry(encoded)
-            _require(codec.audit_payload(entry) == encoded, "audit is not a complete canonical DTO")
-            if pending_update is not None:
-                _require(entry.event_type is AuditEventType.ORDER_STATE_UPDATED
-                         and (entry.decision_id, entry.recorded_at_ms, entry.order_state) == pending_update,
-                         "missing or inconsistent audit state update")
-                pending_update = None
-            elif entry.event_type is AuditEventType.ACTION_PLANNED:
-                _require(not planned and (entry.decision_id, entry.recorded_at_ms) in action_times, "unbound action or unfinished plan")
-                planned = list(entry.plan.commands)
-            elif entry.event_type is AuditEventType.COMMAND_PREPARED:
-                _require(command_index < len(commands) and bool(planned), "extra or unplanned prepared command")
-                cycle, timestamp, command = commands[command_index]
-                expected = codec.prepared(command)
-                _require((entry.decision_id, entry.recorded_at_ms) == (cycle, timestamp)
-                         and codec.prepared_payload(entry.prepared_command) == command
-                         and entry.prepared_command.command == planned.pop(0), "prepared command/provenance mismatch")
-                if expected.command.command_type.value == "PLACE":
-                    applied = prepare_place_command(expected.command, store, generator, timestamp)
-                else:
-                    applied = prepare_cancel_command(expected.command, store, timestamp)
-                _require(codec.prepared_payload(applied) == command, "prepared state differs from frozen projection")
-                pending_update = (cycle, timestamp, applied.order)
-                command_index += 1
-            elif entry.event_type is AuditEventType.EXECUTION_RESPONSE_RECEIVED:
-                _require(not planned and response_index < len(responses)
-                         and entry.execution_response == responses[response_index]
-                         and entry.recorded_at_ms == entry.execution_response.processed_at_ms, "response omitted/reordered or remap mismatch")
-                _require(entry.decision_id == audit.resolve_response_decision_id(entry.execution_response), "wrong response origin")
-                applied = apply_execution_response(entry.execution_response, store, fills)
-                fills = applied.processed_fill_ids
-                accounting = apply_execution_result(accounting, applied, fees)
-                pending_update = (entry.decision_id, entry.recorded_at_ms, applied.order)
-                response_index += 1
-            else:
-                raise RecoveryStateError("unpaired audit state update")
-            audit.append(entry)
-    _require(pending_update is None and not planned and command_index == len(commands)
-             and response_index == len(responses), "incomplete audit application")
+        fills, accounting = _project_audit(state["audit"][audit_offset:], store, audit, generator, fills, accounting,
+                                           fees, commands, responses, action_times)
     expected_session = dict(initial["risk_session"], latch=history[-1][1]["risk"]["decision"]["next_latch"])
     risk_session = codec.session(expected_session if compact else state["risk_session"], config)
     _require(codec.session_payload(risk_session) == expected_session, "Risk latch or original baseline mismatch")
@@ -542,6 +649,91 @@ def _restore_state(state, genesis, history, config, session_id, checkpoint_id, c
     return RestoredOwners(session_id, checkpoint_id, covered_sequence, store, audit, accounting,
                           fills, registry, risk_session, generator, guard,
                           PlaceArrivalPolicy(configuration.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value)))
+
+
+def _touched_ids(entry):
+    """Client IDs an applied audit entry can have mutated."""
+    if entry.prepared_command is not None:
+        return (entry.prepared_command.order.client_order_id,)
+    if entry.execution_response is not None:
+        return (entry.execution_response.client_order_id,)
+    if entry.order_state is not None:
+        return (entry.order_state.client_order_id,)
+    return ()
+
+
+def _fresh_owners(genesis):
+    initial, configuration = genesis["initial_state"], genesis["configuration"]
+    guard = LocalTimeGuard()
+    if initial["last_local_ms"] is not None:
+        guard.accept(initial["last_local_ms"])
+    return dict(store=OrderStore(), audit=AuditTrail(), guard=guard, fills=frozenset(),
+                accounting=codec.accounting(initial["accounting"]),
+                generator=ClientOrderIdGenerator(**initial["id_generator"]),
+                fees=FeeSchedule(**{name: Decimal(value) for name, value in configuration["fee_schedule"].items()}))
+
+
+def _cycle_inputs(start, batch, feedback, symbol):
+    local_feedback = feedback_time(start, feedback)
+    _require(batch["risk"]["decision"]["symbol"] == symbol, "Risk symbol mismatch")
+    commands = [(start["cycle_id"], start["decision_processed_at_ms"], value) for value in batch["commands"]]
+    responses = [replace(codec.response(value), processed_at_ms=local_feedback) for value in feedback["execution_responses"]]
+    return commands, responses, {(start["cycle_id"], start["decision_processed_at_ms"])}
+
+
+def _restore_state_v3(state, genesis, history, config, session_id, checkpoint_id, covered_sequence):
+    """Full v3 replay from GENESIS: every cycle's audit segment, then its closed delta.
+
+    Independent of any acceleration owner. Each RETIRE/REOPEN is checked against
+    the projected owners at its own checkpoint boundary; the final owners must
+    reproduce the stored v3 witness (working set, audit, closed and fill chains).
+    """
+    _require(set(state) == {"audit", "closed", "chains", "owners_sha256", "closed_segments"}, "invalid owner state schema")
+    segments = state["closed_segments"]
+    _require(len(segments) == len(history), "v3 checkpoint segments do not cover the history")
+    owners = _fresh_owners(genesis)
+    store, audit, guard, generator = owners["store"], owners["audit"], owners["guard"], owners["generator"]
+    fills, accounting, fees = owners["fills"], owners["accounting"], owners["fees"]
+    for start, _, feedback in history:
+        guard.accept(start["decision_processed_at_ms"])
+        guard.accept(feedback_time(start, feedback))
+    registry = {response.fill_id: response for response in _fill_registry(history, session_id)}
+    retired, closed_records, fill_chain, fill_count = {}, [], v3.EMPTY_CHAIN, 0
+    with localcontext(codec.arithmetic_context(genesis["configuration"]["decimal_context"])):
+        for (start, batch, feedback), (entries, records) in zip(history, segments):
+            commands, responses, action_times = _cycle_inputs(start, batch, feedback, accounting.symbol)
+            touched, new_fills = set(), []
+            def observe(entry, applied):
+                touched.update(_touched_ids(entry))
+                if applied is not None and getattr(applied, "applied_fill", None) is not None:
+                    new_fills.append(applied.applied_fill.fill_id)
+            fills, accounting = _project_audit(entries, store, audit, generator, fills, accounting, fees,
+                                               commands, responses, action_times, on_entry=observe)
+            try:
+                v3.apply_closed_records(store, retired, records, touched)
+                for fill_id in new_fills:
+                    fill_chain = v3.chain(fill_chain, v3.FILLS_DOMAIN, v3.fill_record(fill_id))
+            except v3.CheckpointV3Error as error:
+                raise RecoveryStateError(str(error)) from error
+            fill_count += len(new_fills)
+            closed_records += records
+    expected_session = dict(genesis["initial_state"]["risk_session"], latch=history[-1][1]["risk"]["decision"]["next_latch"])
+    risk_session = codec.session(expected_session, config)
+    _require(codec.session_payload(risk_session) == expected_session, "Risk latch or original baseline mismatch")
+    _require(set(registry) == set(fills) and fill_count == len(fills), "fill registry and OMS dedup disagree")
+    full = _state(store, audit, accounting, fills, risk_session, generator, guard)  # full owner invariants
+    working = set(store.orders_by_client_id) - set(retired)
+    orders, index = v3.working_set_view(store, working)
+    witness = v3.owners_witness(orders=orders, exchange_index=index, accounting=full["accounting"],
+        risk_session=full["risk_session"], id_generator=full["id_generator"], last_local_ms=full["last_local_ms"],
+        audit=(len(state["audit"]), v3.chain_all(v3.EMPTY_CHAIN, v3.AUDIT_DOMAIN, state["audit"])),
+        closed=(len(closed_records), v3.chain_all(v3.EMPTY_CHAIN, v3.CLOSED_DOMAIN, closed_records)),
+        fills=(fill_count, fill_chain))
+    _require(codec.digest(witness) == state["owners_sha256"], "snapshot owners/indices/accounting/IDs/clock disagree with frozen projection")
+    return RestoredOwners(session_id, checkpoint_id, covered_sequence, store, audit, accounting, fills,
+                          tuple(registry[key] for key in sorted(registry)), risk_session, generator, guard,
+                          PlaceArrivalPolicy(genesis["configuration"].get("place_arrival_policy",
+                                                                           PlaceArrivalPolicy.HISTORICAL_REST.value)))
 
 
 def record_state_checkpoint(
@@ -563,8 +755,10 @@ def record_state_checkpoint(
     """
     records, (genesis, history, checkpoints, stage) = _verified_history(
         journal, verified_genesis, verified_config, allow_pending=True)
-    if type(payload_version) is not int or payload_version not in (1, 2) or (
-            checkpoints and checkpoints[-1][1]["version"] != payload_version):
+    bounded = _bounded_prefix(journal)
+    if type(payload_version) is not int or payload_version not in (1, 2, 3) or (
+            checkpoints and checkpoints[-1][1]["version"] != payload_version) or (
+            (payload_version == 3) != (bounded is not None)):
         raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
     _require(stage == "CHECKPOINT" and type(completed_step) is PaperClosedLoopStepResult, "no completed pending cycle")
     start, prepared, feedback = history[-1]
@@ -578,6 +772,18 @@ def record_state_checkpoint(
              and risk_session is completed_step.next_risk_session, "completed Accounting/dedup/Risk snapshots were not carried")
     _require(codec.config_payload(risk_session.risk_config) == genesis["configuration"]["risk_config"]
              and codec.context_payload() == genesis["configuration"]["decimal_context"], "live configuration/context drift")
+    if bounded is not None:
+        # v3 (G2): the bounded owners advance by this cycle only; same bindings above.
+        _require(bounded.state is not None, "bounded checkpoint requires its verified owners")
+        state = bounded.state.checkpoint_state(history[-1], dict(order_store=order_store, audit_trail=audit_trail,
+            accounting_state=accounting_state, processed_fill_ids=processed_fill_ids, risk_session=risk_session,
+            id_generator=id_generator, local_time_guard=local_time_guard))
+        last = bounded.last
+        return journal.append(session_id=verified_genesis.session_id, record_id=checkpoint_id,
+            event_type="RECOVERY_STATE_CHECKPOINT", correlation_id=start["cycle_id"], payload=dict(version=3,
+                session_id=verified_genesis.session_id, checkpoint_id=checkpoint_id, covered_sequence=last.sequence,
+                last_completed_cycle_id=start["cycle_id"], configuration_fingerprint=genesis["configuration_fingerprint"],
+                covered_prefix_sha256=bounded.history["prefix"].digest(), state=state, state_sha256=codec.digest(state)))
     state = _state(order_store, audit_trail, accounting_state, processed_fill_ids, risk_session, id_generator, local_time_guard)
     acceleration = journal._verified_prefix
     restored = _restore_state(state, genesis, history, verified_config, verified_genesis.session_id,
@@ -623,7 +829,7 @@ def restore_owners(journal_path, verified_config: RiskConfig, *, verified_genesi
             raise RecoveryIncompleteError("no completed checkpoint; not an empty restored session")
         record, payload = checkpoints[-1]
         return _restore_state(payload["state"], genesis, history, verified_config, record.session_id,
-                              record.record_id, payload["covered_sequence"], compact=payload["version"] == 2)
+                              record.record_id, payload["covered_sequence"], compact=_compact_mode(payload["version"]))
     except RecoveryStateError:
         raise
     except (ValueError, TypeError, KeyError, IndexError, AttributeError) as error:

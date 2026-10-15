@@ -1,0 +1,189 @@
+{
+ "baseline_v2_2000": {
+  "cycles": 2000,
+  "note": "cProfile per-cycle times (inflated by profiling), 10 cycles per window",
+  "wall_seconds": 3844.37960629999,
+  "windows": {
+   "1000": {
+    "cycle": {
+     "cumulative_ms": {
+      "_restore_state": 542.395,
+      "_state": 444.407,
+      "append": 7.387,
+      "begin_recovery_cycle": 3.836,
+      "build_risk_inputs": 6.128,
+      "digest": 870.646,
+      "record_state_checkpoint": 1380.736,
+      "run_paper_decision_cycle": 9.564,
+      "run_paper_feedback_cycle": 1.551
+     },
+     "tottime_ms": 1404.00009
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 1728.637,
+      "_restore_state": 834.036,
+      "_state": 428.408,
+      "digest": 570.546,
+      "inspect_verified_prefix": 1361.873,
+      "reconcile_paper_state": 195.367
+     },
+     "tottime_ms": 1699.7732300000002
+    }
+   },
+   "200": {
+    "cycle": {
+     "cumulative_ms": {
+      "_restore_state": 84.823,
+      "_state": 53.66,
+      "append": 10.493,
+      "begin_recovery_cycle": 4.247,
+      "build_risk_inputs": 1.287,
+      "digest": 169.08,
+      "record_state_checkpoint": 234.259,
+      "run_paper_decision_cycle": 5.32,
+      "run_paper_feedback_cycle": 2.524
+     },
+     "tottime_ms": 247.10285000000002
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 303.876,
+      "_restore_state": 145.906,
+      "_state": 65.367,
+      "digest": 110.094,
+      "inspect_verified_prefix": 244.353,
+      "reconcile_paper_state": 33.079
+     },
+     "tottime_ms": 299.27562
+    }
+   },
+   "2000": {
+    "cycle": {
+     "cumulative_ms": {
+      "_restore_state": 1414.645,
+      "_state": 1224.199,
+      "append": 11.972,
+      "begin_recovery_cycle": 5.92,
+      "build_risk_inputs": 12.884,
+      "digest": 1973.083,
+      "record_state_checkpoint": 3399.557,
+      "run_paper_decision_cycle": 18.034,
+      "run_paper_feedback_cycle": 2.857
+     },
+     "tottime_ms": 3444.20537
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 4643.294,
+      "_restore_state": 2145.171,
+      "_state": 1296.422,
+      "digest": 1347.228,
+      "inspect_verified_prefix": 3517.609,
+      "reconcile_paper_state": 612.186
+     },
+     "tottime_ms": 4572.350270000001
+    }
+   }
+  }
+ },
+ "candidate_v3_9000": {
+  "cycles": 9000,
+  "note": "cProfile per-cycle times (inflated by profiling), 10 cycles per window",
+  "wall_seconds": 123.85496470000362,
+  "windows": {
+   "1000": {
+    "cycle": {
+     "cumulative_ms": {
+      "append": 9.529,
+      "begin_recovery_cycle": 3.014,
+      "build_risk_inputs": 0.224,
+      "checkpoint_state": 2.011,
+      "digest": 0.945,
+      "record_state_checkpoint": 6.589,
+      "run_paper_decision_cycle": 3.997,
+      "run_paper_feedback_cycle": 2.857
+     },
+     "tottime_ms": 16.51697
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 2.434,
+      "digest": 0.634,
+      "reconcile": 0.288
+     },
+     "tottime_ms": 2.4500200000000003
+    }
+   },
+   "200": {
+    "cycle": {
+     "cumulative_ms": {
+      "append": 8.804,
+      "begin_recovery_cycle": 2.969,
+      "build_risk_inputs": 0.243,
+      "checkpoint_state": 2.022,
+      "digest": 0.959,
+      "record_state_checkpoint": 6.413,
+      "run_paper_decision_cycle": 4.04,
+      "run_paper_feedback_cycle": 2.449
+     },
+     "tottime_ms": 15.916940000000002
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 2.413,
+      "digest": 0.625,
+      "reconcile": 0.285
+     },
+     "tottime_ms": 2.42962
+    }
+   },
+   "5000": {
+    "cycle": {
+     "cumulative_ms": {
+      "append": 10.237,
+      "begin_recovery_cycle": 3.12,
+      "build_risk_inputs": 0.243,
+      "checkpoint_state": 2.05,
+      "digest": 0.971,
+      "record_state_checkpoint": 6.634,
+      "run_paper_decision_cycle": 4.572,
+      "run_paper_feedback_cycle": 3.064
+     },
+     "tottime_ms": 17.43239
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 2.387,
+      "digest": 0.63,
+      "reconcile": 0.285
+     },
+     "tottime_ms": 2.4036900000000005
+    }
+   },
+   "9000": {
+    "cycle": {
+     "cumulative_ms": {
+      "append": 5.55,
+      "begin_recovery_cycle": 2.32,
+      "build_risk_inputs": 0.231,
+      "checkpoint_state": 2.019,
+      "digest": 0.919,
+      "record_state_checkpoint": 5.398,
+      "run_paper_decision_cycle": 3.257,
+      "run_paper_feedback_cycle": 1.476
+     },
+     "tottime_ms": 12.50173
+    },
+    "reconciliation": {
+     "cumulative_ms": {
+      "_reconciliation_health": 2.358,
+      "digest": 0.623,
+      "reconcile": 0.287
+     },
+     "tottime_ms": 2.37543
+    }
+   }
+  }
+ }
+}

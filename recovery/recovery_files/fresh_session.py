@@ -40,7 +40,8 @@ from recovery.recovery_files.prepared_batch_journal import make_journal_before_r
 from recovery.recovery_files.session_ownership import SessionLease
 from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract, trial_payload
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
-from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state
+from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state, _verified_history
+from recovery.recovery_files.bounded_state import BoundedOwners
 from recovery.recovery_files import state_codec as codec
 from risk.risk_files.risk_engine import evaluate_risk
 from risk.risk_files.risk_models import HealthInputs, HealthState, LatchPhase, RiskAction, RiskDecision, SignalStatus, UnavailablePolicy
@@ -68,6 +69,15 @@ class SessionSnapshot:
     quarantine_reason: str | None
     # PaperExchange's native diagnostic list, read-only: never fills, state or journal.
     unmodeled_fill_opportunities: tuple = ()
+
+
+@dataclass(frozen=True)
+class SessionProgress:
+    """G2: the cheap subset of SessionSnapshot a cycle loop needs (no owner serialization)."""
+    session_id: str
+    journal_path: str
+    completed_cycles: int
+    paper_time_ms: int
 
 
 @dataclass(frozen=True)
@@ -233,7 +243,7 @@ class _FreshPaperSession:
                  execution_constraints, inventory_config, latency_config,
                  volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None,
                  opening_window=None, venue=None, place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
-                 incremental_recovery=False):
+                 incremental_recovery=False, checkpoint_version=2):
         self.lease = self.journal = self.directory = None
         self.opening_window, self.venue, self.openings_closed = None, None, False
         self.timed_profile = None
@@ -246,6 +256,11 @@ class _FreshPaperSession:
         try:
             _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
             _require(type(incremental_recovery) is bool, "incremental_recovery must be bool")
+            # v3 bounded checkpoints (G2) are an explicit opt-in on the incremental path only.
+            _require(type(checkpoint_version) is int and checkpoint_version in (2, 3)
+                     and (checkpoint_version == 2 or incremental_recovery),
+                     "checkpoint_version must be 2, or 3 with incremental_recovery")
+            self.checkpoint_version = checkpoint_version
             _require(type(initial_exchange_ms) is int and initial_exchange_ms >= 0, "invalid initial exchange time")
             market = replace(market_state)
             validate_risk_mode(risk_session, risk_control)
@@ -345,7 +360,11 @@ class _FreshPaperSession:
                      "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
                 _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
-            if incremental_recovery:
+            if checkpoint_version == 3:
+                self.journal.enable_bounded_prefix()
+                self.journal._verified_prefix.state = BoundedOwners(self.genesis, json.loads(self.genesis.payload_json),
+                                                                     risk_session.risk_config)
+            elif incremental_recovery:
                 self.journal.enable_verified_prefix()
             self.lease.require_owned()
             self.lineage_link = register_session(self.lease.root, links, lineage_bytes, self.genesis)
@@ -620,6 +639,8 @@ class _FreshPaperSession:
         Genesis-only histories remain UNRESOLVED to the historical reconciler;
         the fresh case proves the *current empty owner graph* independently.
         """
+        if self.checkpoint_version == 3:
+            return self._bounded_reconciliation_health()
         rows = self.journal.verified_records()
         state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
         if self.completed_cycles == 0:
@@ -646,6 +667,40 @@ class _FreshPaperSession:
             return signal(HealthState.UNAVAILABLE, "RECONCILIATION_CANCEL_PENDING")
         return signal(HealthState.BAD if report.global_status is ComparisonStatus.MISMATCH else HealthState.UNAVAILABLE,
                       "RECONCILIATION_" + report.global_status.value)
+
+    def _bounded_reconciliation_health(self):
+        """v3 (G2): the same verdicts from the bounded owners, compared afresh every call.
+
+        Live owners are compared with the projection on everything that can have
+        changed, and Paper with the projection on every unsettled or changed order,
+        using the original comparison functions; see recovery_files.bounded_state.
+        """
+        prefix = self.journal._verified_prefix
+        if self.completed_cycles == 0:
+            prefix.check()
+            state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
+            coherent = (prefix.count == 1 and prefix.last == self.genesis and self.paper.orders_snapshot() == ()
+                and self.paper.execution_responses_snapshot() == () and self.paper.execution_evidence_complete
+                and not self.paper.failed and self.paper.current_time_ms == self.initial_time
+                and self.paper.event_queue.peek_next() is None
+                and json.loads(self.genesis.payload_json)["initial_state"] == state)
+            return signal(HealthState.OK if coherent else HealthState.BAD, "FRESH_OWNERS_VERIFIED" if coherent else "FRESH_OWNERS_DIFFER")
+        records, (_, _, checkpoints, stage) = _verified_history(self.journal, self.genesis, self.risk.risk_config,
+                                                                allow_incomplete=True)
+        if not checkpoints or stage != "START" or prefix.last != self.last_checkpoint:
+            return signal(HealthState.UNAVAILABLE, "RECONCILIATION_UNRESOLVED")
+        owners = prefix.state
+        if not owners.verify_live(self.owners()):
+            return signal(HealthState.BAD, "CURRENT_OWNERS_DIFFER")
+        status, pending, paper_session = owners.reconcile(self.paper, self.last_checkpoint, self.last_checkpoint.sequence - 1)
+        if paper_session != self.session_id:
+            return signal(HealthState.BAD, "RECONCILIATION_SESSION_DIFFERS")
+        if status is ComparisonStatus.MATCH:
+            return signal(HealthState.OK, "CURRENT_RECONCILIATION_MATCH")
+        if pending:
+            return signal(HealthState.UNAVAILABLE, "RECONCILIATION_CANCEL_PENDING")
+        return signal(HealthState.BAD if status is ComparisonStatus.MISMATCH else HealthState.UNAVAILABLE,
+                      "RECONCILIATION_" + status.value)
 
     def _skipped(self, reason, market_events):
         # Nothing was journaled, scheduled, routed or mutated: the verified-operational session is idle,
@@ -720,7 +775,7 @@ class _FreshPaperSession:
             self.lease.require_owned()
             self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
                 verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
-                completed_step=result, payload_version=2, **self.owners())
+                completed_step=result, payload_version=self.checkpoint_version, **self.owners())
             if clock is not None:
                 clock.check_completion()  # after durable carry/checkpoint, before publication
             self.completed_cycles += 1

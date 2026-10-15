@@ -104,13 +104,28 @@ def test_snapshot_identity_and_phase_order_for_open_partial_cancel_pending_and_e
 
 
 def test_complete_reject_and_audit_snapshots_are_acquired_before_risk_without_retention():
+    # G2 (authorized contract change): the audit snapshot is the indexed CANCEL
+    # provenance subset, acquired once; the complete audit only when the index
+    # cannot prove equivalence (test_g2_risk_audit_subset covers RiskInputs identity).
     values = runtime()
     rejected = order_snapshot("rejected", status=OrderStatus.REJECTED, exchange_order_id=None, created_at_ms=0, updated_at_ms=1)
     values["order_store"].add(rejected)
     read = values["order_store"].rejected_since
+    trail = values["audit_trail"]
     with patch.object(values["order_store"], "rejected_since", wraps=read) as rejects, \
-            patch.object(values["audit_trail"], "entries", wraps=values["audit_trail"].entries) as audit:
+            patch.object(trail, "latest_cancel_entries", wraps=trail.latest_cancel_entries) as indexed, \
+            patch.object(trail, "entries", wraps=trail.entries) as audit:
         result = decision(values)
     assert rejects.call_args_list[0].args == (SYMBOL, 0)
-    audit.assert_called_once_with()
+    indexed.assert_called_once_with(SYMBOL, ())
+    audit.assert_not_called()
     assert result.risk_result.risk_inputs.orders.recent_reject_timestamps_ms.value == (1,)
+
+
+def test_complete_audit_snapshot_is_acquired_when_the_index_cannot_prove_equivalence():
+    values = runtime()
+    trail = values["audit_trail"]
+    trail._entries.clear()  # any non-append mutation disables the provenance index
+    with patch.object(trail, "entries", wraps=trail.entries) as audit:
+        decision(values)
+    audit.assert_called_once_with()

@@ -149,7 +149,14 @@ def _run_paper_decision_cycle(
             accounting_state, order_store, fee_schedule, active_orders=active_orders,
         )
         reject_timestamps = tuple(order.updated_at_ms for order in order_store.rejected_since(market_state.symbol, 0))
-        audit_entries = audit_trail.entries()
+        # G2 (authorized contract change): Risk reads the audit only for the CANCEL
+        # provenance of cancel-pending orders and for prepared-command structure.
+        # The indexed subset yields identical RiskInputs; whenever the index cannot
+        # prove that, the complete audit snapshot is used as before.
+        audit_entries = audit_trail.latest_cancel_entries(
+            market_state.symbol, tuple(order.client_order_id for order in active_orders if order.cancel_pending))
+        if audit_entries is None:
+            audit_entries = audit_trail.entries()
     else:
         # Frozen legacy call shape: here the snapshot performs its own read.
         capital_snapshot = build_capital_cycle_snapshot(accounting_state, order_store, fee_schedule)

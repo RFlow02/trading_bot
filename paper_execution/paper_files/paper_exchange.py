@@ -21,6 +21,7 @@ from oms.oms_files.execution_response import (
 )
 
 from paper_execution.paper_files.book_state import PaperBookState
+from oms.oms_files.observed_containers import ObservedDict, ObservedList
 
 from dataclasses import replace, dataclass
 from enum import Enum
@@ -93,6 +94,9 @@ class PaperExchange:
     (MAKER_ONLY_REJECT_CROSSED).
     """
 
+    # G2 observation state is derived bookkeeping, kept out of vars(exchange).
+    __slots__ = ("_g2_changed_order_ids", "_g2_ledgers_intact", "_g2_observed", "__dict__", "__weakref__")
+
     def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None, execution_session_id: str | None = None, *, place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST) -> None:
         if not isinstance(clock, SimulatedClock):
             raise ValueError("clock must be a SimulatedClock")
@@ -106,7 +110,11 @@ class PaperExchange:
         if not isinstance(place_arrival_policy, PlaceArrivalPolicy):
             raise ValueError("place_arrival_policy must be a PlaceArrivalPolicy")
         self._place_arrival_policy = place_arrival_policy
-        self._maker_arrivals: list[MakerArrivalAssessment] = []
+        # G2 observation only: which retained orders changed, and whether the
+        # response/assessment ledgers stayed append-only. Never consulted by matching.
+        self._g2_changed_order_ids: set[str] = set()
+        self._g2_ledgers_intact = True
+        self._maker_arrivals: list[MakerArrivalAssessment] = ObservedList(self._g2_ledger_mutated, allow_append=True)
         
         self._max_book_age_ms = max_book_age_ms
 
@@ -122,7 +130,7 @@ class PaperExchange:
         self._clock = clock
         self._event_queue = event_queue
         self._book_state = PaperBookState()
-        self._orders_by_client_id: dict[str, PaperOrder] = {}
+        self._orders_by_client_id: dict[str, PaperOrder] = ObservedDict(self._g2_changed_order_ids.add)
         self._active_order_ids: set[str] = set()
         self._order_rank: dict[str, int] = {}
 
@@ -133,10 +141,43 @@ class PaperExchange:
         self._seen_trade_ids: set[tuple[str, str]] = set()  # trade ids are unique per symbol
         self._last_processed_key: tuple[int, int] | None = None
         self._failed = False
-        self._execution_responses: list[ExecutionResponse] = []
+        self._execution_responses: list[ExecutionResponse] = ObservedList(self._g2_ledger_mutated, allow_append=True)
+        self._g2_observed = (self._orders_by_client_id, self._execution_responses, self._maker_arrivals)
         self._response_recording_incomplete = False
         # client_order_id -> exchange ms of the top of book that emptied its queue
         self._empty_from_top_ms: dict[str, int] = {}
+
+    def _g2_ledger_mutated(self) -> None:
+        self._g2_ledgers_intact = False
+
+    def reconciliation_changes(self) -> tuple[frozenset[str], bool]:
+        """G2 incremental reconciliation (single consumer, observation only).
+
+        Returns the client IDs whose retained order changed since the previous
+        call, and whether every retained container is the original observed
+        object and the response/assessment ledgers were only appended to.
+        """
+        changed = frozenset(self._g2_changed_order_ids)
+        self._g2_changed_order_ids.clear()
+        intact = self._g2_ledgers_intact and all(a is b for a, b in zip(self._g2_observed, (
+            self._orders_by_client_id, self._execution_responses, self._maker_arrivals)))
+        return changed, intact
+
+    def retained_order_count(self) -> int:
+        return len(self._orders_by_client_id)
+
+    def execution_response_count(self) -> int:
+        return len(self._execution_responses)
+
+    def execution_responses_from(self, start: int) -> tuple[ExecutionResponse, ...]:
+        """Generated responses at positions >= start, in generation order."""
+        return tuple(self._execution_responses[start:])
+
+    def maker_arrival_count(self) -> int:
+        return len(self._maker_arrivals)
+
+    def maker_arrival_assessments_from(self, start: int) -> tuple[MakerArrivalAssessment, ...]:
+        return tuple(self._maker_arrivals[start:])
 
     @property
     def place_arrival_policy(self) -> PlaceArrivalPolicy:

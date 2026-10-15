@@ -17,7 +17,8 @@ from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.recovery_gate import RecoveryGate, RecoveryState, RecoveryTransitionError
 from recovery.recovery_files.fresh_session import (
-    _FreshPaperSession, FreshSessionError, SessionSnapshot, TimedCycleResult, TimedCycleSkipped, ShadowObservation,
+    _FreshPaperSession, FreshSessionError, SessionProgress, SessionSnapshot, TimedCycleResult, TimedCycleSkipped,
+    ShadowObservation,
 )
 from integration.integration_files.causal_clock import TimedProfile
 from market_data.market_files.mexc_causal_driver import MexcCausalDriver
@@ -65,6 +66,21 @@ class RecoveryCoordinator:
         """Immutable observations, never a mutable runtime or adoption authority."""
         return None if self.__session is None else self.__session.snapshot()
 
+    @property
+    def session_progress(self) -> SessionProgress | None:
+        """G2: identity, cycle count and Paper time without serializing the owners."""
+        session = self.__session
+        return None if session is None else SessionProgress(session.session_id, str(session.path),
+                                                            session.completed_cycles, session.paper.current_time_ms)
+
+    def paper_observation(self) -> tuple:
+        """G2: (retained Paper orders, unmodeled fill opportunities), the same tuples
+        session_snapshot carries, without serializing the owners. Read-only."""
+        session = self.__session
+        if session is None:
+            raise FreshSessionError("no owned fresh session")
+        return session.paper.orders_snapshot(), session.paper.unmodeled_fill_opportunities()
+
     def initialize_fresh_session(self, *, session_root, market_state: MarketState, initial_exchange_ms: int,
             accounting_state: AccountingState, risk_session: RiskSessionState, risk_control: ControlInputs,
             fee_schedule: FeeSchedule, quote_config: QuoteConfig, instrument_constraints: InstrumentConstraints,
@@ -74,7 +90,7 @@ class RecoveryCoordinator:
             market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None,
             opening_window: OpeningWindow | None = None, venue: VenueContract | None = None,
             place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
-            incremental_recovery: bool = False) -> SessionSnapshot:
+            incremental_recovery: bool = False, checkpoint_version: int = 2) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -91,7 +107,7 @@ class RecoveryCoordinator:
                 volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile,
                 market_data_source=market_data_source, health_policy=health_policy,
                 opening_window=opening_window, venue=venue, place_arrival_policy=place_arrival_policy,
-                incremental_recovery=incremental_recovery)
+                incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)

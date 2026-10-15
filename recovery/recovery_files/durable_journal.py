@@ -428,9 +428,21 @@ class DurableJournal:
         from recovery.recovery_files.journal_prefix import VerifiedJournalPrefix
         self._verified_prefix = VerifiedJournalPrefix(self, self.read_records())
 
+    def enable_bounded_prefix(self):
+        """v3 opt-in (G2): like enable_verified_prefix, but only a bounded window is
+        retained. verified_records() is then refused; read_records() stays the
+        independent full-scan API."""
+        if self._verified_prefix is not None:
+            raise JournalValidationError('verified prefix is already enabled')
+        from recovery.recovery_files.journal_prefix import BoundedJournalPrefix
+        self._verified_prefix = BoundedJournalPrefix(self, self.read_records())
+
     def verified_records(self):
         if self._verified_prefix is None:
             return self.read_records()
+        if self._verified_prefix.records is None:
+            self.close()
+            raise JournalIntegrityError('bounded prefix does not retain every record; use read_records()')
         try:
             self._verified_prefix.check()
             return self._verified_prefix.records

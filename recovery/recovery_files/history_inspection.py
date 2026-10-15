@@ -19,7 +19,7 @@ from recovery.recovery_files.durable_journal import (
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.state_bridge import (
     RecoveryIncompleteError, RecoveryStateError,
-    _fill_registry, _history, _require, _restore_state, _state,
+    _compact_mode, _fill_registry, _history, _require, _restore_state, _state,
     _verified_history,
     _verified_projection,
 )
@@ -149,7 +149,7 @@ def inspect_verified_prefix(journal, verified_config, *, verified_genesis):
         previous_time = feedback['final_time_ms']
     record, payload = checkpoints[-1]
     restored = _restore_state(payload['state'], genesis, history, verified_config, record.session_id,
-        record.record_id, payload['covered_sequence'], compact=payload['version'] == 2, _verified_previous=_verified_projection(prefix))
+        record.record_id, payload['covered_sequence'], compact=_compact_mode(payload["version"]), _verified_previous=_verified_projection(prefix))
     prefix.history['validated_cycles'] = len(history)
     snapshot = dict(owners=_state(restored.order_store, restored.audit_trail, restored.accounting_state,
         restored.processed_fill_ids, restored.risk_session, restored.id_generator, restored.local_time_guard),
@@ -309,7 +309,7 @@ def inspect_recovery_history(
             return RecoveryInspection(None, None, None, tail, TailStatus.NO_COMPLETE_CHECKPOINT, evidence)
         record, payload = checkpoint
         candidate = _restore_state(payload["state"], genesis, history[:len(checkpoints)], verified_config,
-            record.session_id, record.record_id, payload["covered_sequence"], compact=payload["version"] == 2)
+            record.session_id, record.record_id, payload["covered_sequence"], compact=_compact_mode(payload["version"]))
         snapshot = dict(owners=_state(candidate.order_store, candidate.audit_trail, candidate.accounting_state,
             candidate.processed_fill_ids, candidate.risk_session, candidate.id_generator, candidate.local_time_guard),
             fill_responses=[_response(response) for response in candidate.fill_responses],

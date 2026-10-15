@@ -291,7 +291,7 @@ class SupervisedTrial:
     def cycle(self, market, *, schedule):
         if not self.armed or self.stop_reason:
             raise TrialContractError("cycle requires an armed, running trial")
-        before = self.owner.session_snapshot
+        before = self.owner.session_progress  # G2: no owner serialization per cycle
         cycle_id = f"{before.session_id}:cycle:{before.completed_cycles}"
         if before.completed_cycles == 0:
             # Arming barrier before any START: the owned frontier may have fallen behind
@@ -338,7 +338,7 @@ class SupervisedTrial:
             self.stop_reason = "HARD_STOP"
         elif self.owner.drain_status()["complete"]:
             self.stop_reason = "DRAINED"
-        elif self.owner.session_snapshot.completed_cycles >= self.timing.max_trial_cycles:
+        elif self.owner.session_progress.completed_cycles >= self.timing.max_trial_cycles:
             self.stop_reason = "TRIAL_CYCLE_LIMIT"
         return self.stop_reason or "CONTINUE"
 
@@ -358,8 +358,7 @@ class SupervisedTrial:
             return dict(schema=DIAGNOSTICS_SCHEMA, status="DIAGNOSTIC_FAULT", fault=self.diagnostics_fault)
 
     def _collect_diagnostics(self, offered, result):
-        snapshot = self.owner.session_snapshot
-        opportunities = snapshot.unmodeled_fill_opportunities
+        paper_orders, opportunities = self.owner.paper_observation()  # same tuples as session_snapshot
         if type(opportunities) is not tuple or len(opportunities) < self.unmodeled_seen:
             raise TrialContractError("UNMODELED_OPPORTUNITIES_NOT_APPEND_ONLY")
         deferred = {id(item) for item in result.deferred_events}
@@ -367,7 +366,7 @@ class SupervisedTrial:
         admitted = {id(item.event): item for item in offered if id(item) not in deferred}
         if self.capture_first_sequence is None and offered:
             self.capture_first_sequence = min(item.provenance.receipt_sequence for item in offered)
-        orders = {order.client_order_id: order for order in snapshot.paper_orders}
+        orders = {order.client_order_id: order for order in paper_orders}
         first, new = self.unmodeled_seen, opportunities[self.unmodeled_seen:]
         recorded = []
         for index, opportunity in enumerate(new[:MAX_UNMODELED_PER_CYCLE], start=first):
@@ -384,18 +383,18 @@ class SupervisedTrial:
                 provenance_status="ADMITTED_THIS_CYCLE" if timed is not None else "NOT_FOUND_IN_THIS_CYCLE_ADMISSION",
                 level_age_at_arrival_ms=None, level_age_status=LEVEL_AGE_NOT_EXPOSED))
         rest = new[MAX_UNMODELED_PER_CYCLE:]
-        changed = [order for order in snapshot.paper_orders if order.status.value in ACTIVE_ORDER_STATUSES
+        changed = [order for order in paper_orders if order.status.value in ACTIVE_ORDER_STATUSES
                    or self.order_status.get(order.client_order_id) != order.status.value]
         views = [self._order_view(order) for order in changed[:MAX_ORDERS_PER_CYCLE]]
         diagnostics = dict(schema=DIAGNOSTICS_SCHEMA, status="RECORDED",
-            inputs_sha256=inputs_digest(tuple(admitted.values())), paper_orders_sha256=orders_digest(snapshot.paper_orders),
+            inputs_sha256=inputs_digest(tuple(admitted.values())), paper_orders_sha256=orders_digest(paper_orders),
             amount_step=repr(self.adapter.constraints.amount_step),
             capture_first_sequence=self.capture_first_sequence, base_latency=asdict(self.latency),
             unmodeled=dict(first_index=first, total=len(opportunities), recorded=recorded, truncated=len(rest),
                            truncated_available_quantity=str(sum((Decimal(repr(o.available_quantity)) for o in rest), Decimal(0)))),
             orders=views, orders_truncated=max(0, len(changed) - MAX_ORDERS_PER_CYCLE))
         self.unmodeled_seen = len(opportunities)
-        self.order_status = {order.client_order_id: order.status.value for order in snapshot.paper_orders}
+        self.order_status = {order.client_order_id: order.status.value for order in paper_orders}
         return diagnostics
 
     @staticmethod

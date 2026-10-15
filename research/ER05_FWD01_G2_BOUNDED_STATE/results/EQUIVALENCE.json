@@ -1,0 +1,77 @@
+{
+ "DETERMINISM_V3.json": {
+  "candidates": {
+   "stark_evidence\\g2_bounded_state_20261015\\final\\diff28_cand_v3_seed12345": {
+    "cases": 28,
+    "differences": [],
+    "journal_bytes_compared": true,
+    "mode": "v3",
+    "restore_equal": [
+     "True"
+    ],
+    "v3_shadow_mismatches": 0,
+    "verdict": "EQUIVALENT"
+   }
+  },
+  "reference": "stark_evidence\\g2_bounded_state_20261015\\final\\diff28_cand_v3"
+ },
+ "EQUIVALENCE_28.json": {
+  "candidates": {
+   "stark_evidence\\g2_bounded_state_20261015\\final\\diff28_cand_v2": {
+    "cases": 28,
+    "differences": [],
+    "journal_bytes_compared": true,
+    "mode": "v2",
+    "restore_equal": [
+     "True"
+    ],
+    "v3_shadow_mismatches": 0,
+    "verdict": "EQUIVALENT"
+   },
+   "stark_evidence\\g2_bounded_state_20261015\\final\\diff28_cand_v3": {
+    "cases": 28,
+    "differences": [],
+    "journal_bytes_compared": false,
+    "mode": "v3",
+    "restore_equal": [
+     "True"
+    ],
+    "v3_shadow_mismatches": 0,
+    "verdict": "EQUIVALENT"
+   }
+  },
+  "reference": "stark_evidence\\g2_bounded_state_20261015\\final\\diff28_base_v2"
+ },
+ "EQUIVALENCE_LONG_offline_fills.json": {
+  "candidates": {
+   "stark_evidence\\g2_bounded_state_20261015\\final\\difflong_v3_offline_fills": {
+    "cases": 1,
+    "differences": [],
+    "journal_bytes_compared": false,
+    "mode": "v3",
+    "restore_equal": [
+     "True"
+    ],
+    "v3_shadow_mismatches": 0,
+    "verdict": "EQUIVALENT"
+   }
+  },
+  "reference": "stark_evidence\\g2_bounded_state_20261015\\final\\difflong_v2_offline_fills"
+ },
+ "EQUIVALENCE_LONG_timed_churn.json": {
+  "candidates": {
+   "stark_evidence\\g2_bounded_state_20261015\\final\\difflong_v3_timed_churn": {
+    "cases": 1,
+    "differences": [],
+    "journal_bytes_compared": false,
+    "mode": "v3",
+    "restore_equal": [
+     "True"
+    ],
+    "v3_shadow_mismatches": 0,
+    "verdict": "EQUIVALENT"
+   }
+  },
+  "reference": "stark_evidence\\g2_bounded_state_20261015\\final\\difflong_v2_timed_churn"
+ }
+}
