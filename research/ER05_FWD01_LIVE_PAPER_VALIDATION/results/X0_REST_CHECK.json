@@ -1,0 +1,34 @@
+{
+ "comparison": {
+  "STANDARD:MATCH:side_SAME:rpi_False:best_True": 1,
+  "X0:MATCH:side_SAME:rpi_False:best_True": 138
+ },
+ "rest_fields": [
+  [
+   "id",
+   "isBestMatch",
+   "isBuyerMaker",
+   "isRpi",
+   "price",
+   "qty",
+   "quoteQty",
+   "time",
+   "tradeType"
+  ]
+ ],
+ "rest_ids": {
+  "NoneType": 201
+ },
+ "rest_rows": 201,
+ "rest_window_ms": [
+  1791723109621,
+  1791723242621
+ ],
+ "rest_window_seconds": 133.0,
+ "source": "public_shadow_final",
+ "source_sha256": {
+  "frames.ndjson": "924fb4cf51bf112392f25f101d860c7519c1485c9a6e7aa35337e912eaedafec",
+  "public_rest.ndjson": "ebb938762ebfbbbb3fcc81690be7c8c9b814b13ec34cb336d254f7a6fb68015a"
+ },
+ "stream_trades": 153
+}

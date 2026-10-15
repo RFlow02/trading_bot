@@ -1,0 +1,99 @@
+{
+ "all_within": false,
+ "candidate": {
+  "cadence_ms": 1000,
+  "cancel_pending_timeout_ms": 3000,
+  "feedback_budget_ms": 120,
+  "latency": {
+   "cancel_arrival_ms": 150,
+   "cancel_effective_ms": 200,
+   "place_ack_ms": 150,
+   "place_arrival_ms": 150
+  },
+  "max_step_ms": 1250,
+  "pending_new_timeout_ms": 3000,
+  "publication_delay_ms": 1000,
+  "routing_budget_ms": 65
+ },
+ "drift_ppm": 100,
+ "local_drift_ppm": 100,
+ "note": "Forecast from a declared Clock shape; not live evidence and not an authorization.",
+ "source_sha256": "7a84fab02291ab9eae25eaffea2c45f44f005b68d2c89d232fe4822d24eb4329",
+ "windows": [
+  {
+   "cancel_pending_deadline_candidate_ms": 3120,
+   "compensation_ms": [
+    2441,
+    2461
+   ],
+   "effective_cancel_ms": 2661,
+   "effective_place_ack_ms": 2611,
+   "exchange_interval_width_ms": 376,
+   "max_opening_cycles": 95,
+   "offset_s": 0,
+   "pending_new_deadline_candidate_ms": 3120,
+   "within_cancel_pending": false,
+   "within_pending_new": false
+  },
+  {
+   "cancel_pending_deadline_candidate_ms": 3120,
+   "compensation_ms": [
+    2621,
+    2641
+   ],
+   "effective_cancel_ms": 2841,
+   "effective_place_ack_ms": 2791,
+   "exchange_interval_width_ms": 556,
+   "max_opening_cycles": 95,
+   "offset_s": 900,
+   "pending_new_deadline_candidate_ms": 3120,
+   "within_cancel_pending": false,
+   "within_pending_new": false
+  },
+  {
+   "cancel_pending_deadline_candidate_ms": 4120,
+   "compensation_ms": [
+    2801,
+    2821
+   ],
+   "effective_cancel_ms": 3021,
+   "effective_place_ack_ms": 2971,
+   "exchange_interval_width_ms": 736,
+   "max_opening_cycles": 94,
+   "offset_s": 1800,
+   "pending_new_deadline_candidate_ms": 3120,
+   "within_cancel_pending": false,
+   "within_pending_new": false
+  },
+  {
+   "cancel_pending_deadline_candidate_ms": 4120,
+   "compensation_ms": [
+    2981,
+    3001
+   ],
+   "effective_cancel_ms": 3201,
+   "effective_place_ack_ms": 3151,
+   "exchange_interval_width_ms": 916,
+   "max_opening_cycles": 93,
+   "offset_s": 2700,
+   "pending_new_deadline_candidate_ms": 4120,
+   "within_cancel_pending": false,
+   "within_pending_new": false
+  },
+  {
+   "cancel_pending_deadline_candidate_ms": 4120,
+   "compensation_ms": [
+    3161,
+    3181
+   ],
+   "effective_cancel_ms": 3381,
+   "effective_place_ack_ms": 3331,
+   "exchange_interval_width_ms": 1096,
+   "max_opening_cycles": 93,
+   "offset_s": 3600,
+   "pending_new_deadline_candidate_ms": 4120,
+   "within_cancel_pending": false,
+   "within_pending_new": false
+  }
+ ]
+}

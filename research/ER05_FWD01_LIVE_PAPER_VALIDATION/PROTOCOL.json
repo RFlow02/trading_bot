@@ -1,0 +1,62 @@
+{
+ "protocol_id": "ER05-FWD01-FORWARD-VALIDATION-01",
+ "status": "DRAFT_FOR_FREEZE. Must be frozen (SHA256 recorded in a FREEZE.json committed before the first session of any track) after the user approves the track and, for track L, after gaps G1-G5 and G8 are closed and re-audited. No session of any kind is authorised by this file.",
+ "baseline_commit": "944138c9d0854d3f710a2ca38f61fdec4a2d415e",
+ "purpose": "Reduce the dominant uncertainty left by E3B-4/EXE-01/RCA-01/SIM-02: whether the negative simulated economics of the frozen strategy persist on prospective, independent sessions; and, for track L, whether the live software path operates safely and auditably for economically meaningful durations. Forward Paper P&L is never realised P&L; Paper fills are never real executions.",
+ "references": {
+  "e3b4_protocol": {"path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json", "sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"},
+  "sim02_reliability": "research/ER05_SIM02_BOOK_ALIGNMENT/RELIABILITY.md",
+  "readiness_audit": "research/ER05_FWD01_LIVE_PAPER_VALIDATION/READINESS_AUDIT.md",
+  "gap_analysis": "research/ER05_FWD01_LIVE_PAPER_VALIDATION/GAP_ANALYSIS.md"
+ },
+ "frozen_strategy": {
+  "source": "E3B-4 PROTOCOL.json policy section, verified by hash; this summary is not an executable specification",
+  "quote": {"num_levels": 3, "bid_k": 2.0, "ask_k": 2.0, "bid_step": 2.0, "ask_step": 2.0, "bid_target_notional": 300.0, "ask_target_notional": 300.0, "bid_size_decay": 1.0, "ask_size_decay": 1.0, "min_spread_bps": 0.0},
+  "inventory": {"target_base_ratio": 0.5, "k_skew_strength": 0.0, "min_base_ratio": 0.0, "max_base_ratio": 0.9},
+  "capital": {"base": "0", "quote": "1000"},
+  "fees_primary": {"maker_rate": "0", "taker_rate": "0.002", "status": "public metadata hypothesis, not account-verified"},
+  "risk": "research.ER05_C_ETH_STATEFUL_REPLAY.replay.risk_config() (B3); track L deviation allowed ONLY for pending_new/cancel_pending timeouts per GAP G4, declared in the frozen plan",
+  "arrival": "MAKER_ONLY_REJECT_CROSSED (track L requires G1)",
+  "projected_inventory_guard": "always on",
+  "forbidden": ["INV-02", "new inventory thresholds", "spread optimisation", "cooldown changes", "new quoting filters", "adaptive economic policy", "parameter changes between sessions"]
+ },
+ "tracks": {
+  "P_prospective_capture": {
+   "what": "Public temporal capture with the qualified E2A tool (research/ER05_E2A_TEMPORAL_ACQUISITION/capture.py --live), then the frozen offline pipeline (E3B-4 runner, EXE-01, RCA-01, SIM-02) unchanged",
+   "cohort": {"primary": "ETH/USDT", "secondary": ["APR/USDT", "PAID/USDT", "SMART/USDT"], "rule": "Same cohort as E2A for comparability; a secondary market not active at capture time is dropped by metadata only, before any outcome. Not a permanent whitelist."},
+   "sessions": "4 sessions of 7200 s on 4 different calendar days; start slots preregistered in FREEZE.json, rotating 00:00, 06:00, 12:00, 18:00 UTC; a failed or invalid session is re-run at the next occurrence of the SAME slot, never at an outcome-chosen time",
+   "secondary_trade_source": "optional GAP G9 sampler: GET /api/v3/trades ETHUSDT limit 1000 every 60 s in a separate bounded process",
+   "replays_per_session": ["PRIMARY T1000 ALL_PRINTS", "PRIMARY T1000 EXCLUDE_CONSECUTIVE_X0 (diagnostic bracket end, never default)", "TIMING_FAST T500 and TIMING_SLOW T2000 (sensitivity)"],
+   "measures": "operational capture health, market-data reliability, simulated economics, model uncertainty (METRICS_SPEC.md)",
+   "cannot_measure": "live software timing in closed loop; real fills"
+  },
+  "L_live_paper": {
+   "preconditions": ["G1 maker-only arrival plumbed and tested", "G2 per-cycle cost flat to >= 2000 checkpoints with equivalence proof", "G3 E3B-4 plan", "G4 timeout decision recorded", "G5 long-window forecast", "G8 offline requalification and execution-DISABLED public preflight", "separate one-shot consent per session (existing mechanism)"],
+   "FWD_01A": {"symbol": "ETH/USDT", "duration_s": 1800, "cadence_ms": 1000, "purpose": "operational qualification; economics secondary", "operator": "present for the whole session"},
+   "FWD_01B_L": {"sessions": ">= 4 of 1800-2700 s on different days at preregistered slots", "bound": "<= 2700 s per session (capacity GAP G10)"},
+   "FWD_01C": "offline reproduction of every qualified track-L session (REPRODUCE_PLAN.md)"
+  }
+ },
+ "session_validity": {
+  "invalid_for_economics_if": ["evidence chain not QUALIFIED_EVIDENCE", "any input hash mismatch", "feed fail-stop before 80% of the declared duration", "clock closure not CONSISTENT_OBSERVATION (track L)", "capture SUMMARY status not COMPLETE or recorder dropped/rejected events > 0 (track P)", "any unclassified offline reproduction mismatch (track L)"],
+  "rule": "Validity is decided before any economic metric of the session is computed; an invalid session is reported (operational evidence) and excluded from economics, whatever its P&L."
+ },
+ "unit_of_analysis": "the session. Fills, decisions and blocks inside a session are not independent; within-session uncertainty uses 300 s block bootstrap (seed 20261015) and is never pooled as if independent across sessions.",
+ "economic_decision": {
+  "evaluated_after": "4 valid ETH sessions (track P or L); never after each single session",
+  "per_session_quantities": ["P&L per turnover (bps) under ALL_PRINTS and EXCLUDE_CONSECUTIVE_X0", "notional-weighted 5 s markout at our price (bps) with block-bootstrap CI", "static optimistic bias band: passive-cross never-filled bound (EXE-01 definition) in USDT", "fee band: P&L recomputed at maker 0.001 (E3B-4 FEE_STRESS rate) as a separate replay"],
+  "ECONOMIC_FAILURE": "in >= 3 of 4 sessions total P&L < 0 under BOTH bracket ends, AND the median across sessions of the 5 s markout < 0 under both",
+  "CONDITIONAL_EVIDENCE": "in >= 3 of 4 sessions P&L minus the optimistic bias band > 0 under BOTH bracket ends at maker fee 0, AND the median 5 s markout >= 0 under both, AND no single session contributes > 50% of the summed P&L",
+  "INCONCLUSIVE": "otherwise; up to 4 further sessions at the next preregistered slots, then the same rules on all 8; still INCONCLUSIVE after 8 counts as NO_DEMONSTRATED_EDGE",
+  "stop_rule": "ECONOMIC_FAILURE or NO_DEMONSTRATED_EDGE -> stop developing the unchanged strategy (no parameter optimisation); any further work is a new, separately preregistered strategy hypothesis",
+  "never": ["declare profitability from Paper", "tune parameters between sessions", "pick sessions by outcome", "treat X0-excluded P&L as corrected P&L", "count fills as independent observations"]
+ },
+ "operational_success_FWD_01A": "independent of P&L; ACCEPTANCE_CRITERIA.md section 1",
+ "metric_classes": ["OBSERVED", "SIMULATED", "SCENARIO_DEPENDENT", "NOT_EVALUABLE"],
+ "resources": {
+  "track_P_per_session": "about 1.4 GB raw capture for 4 markets x 2 h (E2A measured: frames 0.40 GB + market.raw 1.01 GB), about 3 GB venue catalog, offline replays about 1.5 h CPU (ETH dominant), analyses minutes",
+  "track_L_per_session": "about 115 MB frames per 30 min ETH (measured rate 20.4 frames/s, 3.1 KB/frame), journal and trial evidence <= 64 MiB by plan, REST <= 64 requests",
+  "network": "public market data and public REST only; no private endpoint exists in either path"
+ },
+ "safety": "SAFETY_GATES.md; any gate failure stops the session and makes it invalid for economics"
+}
