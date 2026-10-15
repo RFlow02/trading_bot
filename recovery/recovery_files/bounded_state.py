@@ -16,17 +16,30 @@ the authority: halt, restart and offline inspection replay it in full
   pending Paper event; any later change on either side reopens it. Paper clock
   regression, a non-append ledger mutation or a replaced container falls back
   to the original full reconciliation.
+
+Long-run checkpoint v4 (journal given): the same logical v3 state, and the same
+checkpoint bytes apart from the version, with physical retirement. After each
+checkpoint COMMIT, retired orders leave live and projected owners, Paper and the
+reconciliation state; their history stays in the journal, reachable through its
+derived index. A response or fill for a retired order rehydrates it from the
+journal before OMS application. v4 never falls back to full in-memory history:
+where v3 would rebuild it, v4 fails closed. REJECTED orders stay in the OMS store
+because the Risk reject inputs read them (no RiskInputs deviation is introduced).
 """
+import json
 
 from decimal import localcontext
 import hashlib
 from types import SimpleNamespace
 
+from oms.oms_files.action_planner import CommandType
 from oms.oms_files.execution_response import ExecutionResponseType
+from oms.oms_files.order_models import OrderStatus
 from paper_execution.paper_files.paper_models import PaperEventType, PaperOrderStatus, PlaceArrivalPolicy
 from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import _canonical_payload
+from recovery.recovery_files.journal_index import fill_identity_sha256, payload_sha256
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.history_inspection import (
     HistoricalCandidate, RecoveryInspection, TailStatus, _feedback, _prepared,
@@ -46,6 +59,33 @@ _TERMINAL_PAPER = (PaperOrderStatus.FILLED, PaperOrderStatus.REMOVED, PaperOrder
 _CANCEL_EVENTS = (PaperEventType.CANCEL_ARRIVAL, PaperEventType.CANCEL_EFFECTIVE)
 
 
+def load_retired(lookup, record_at, client_id, before):
+    """(payload, OrderState, {CommandType: decision}) of a retired order from the indexed journal, or None.
+
+    lookup(kind, key, latest=..., before=...) reads index facts strictly before the
+    record `before` (the journal as it stood when that record was written: a replay
+    must not see later facts); record_at(sequence) reads one validated record. The
+    payload is the RETIRE record of its own v4 checkpoint and must match the index
+    hash; a later REOPEN means the order is not retired.
+    """
+    retire = lookup("RETIRE", client_id, latest=True, before=before)
+    if retire is None:
+        return None
+    reopen = lookup("REOPEN", client_id, latest=True, before=before)
+    _require(reopen is None or reopen[0] < retire[0], "index: a reopened order is not retired")
+    payload = json.loads(record_at(retire[0]).payload_json)
+    _require(payload.get("version") == 4, "index: retirement outside a v4 checkpoint")
+    found = [record["order"] for record in payload["state"]["closed"]["records"]
+             if record["kind"] == "RETIRE" and record["client_order_id"] == client_id]
+    _require(len(found) == 1 and payload_sha256(found[0]) == retire[2], "index: retired payload differs")
+    decisions = {}
+    for kind, command_type in (("PLACE", CommandType.PLACE), ("CANCEL", CommandType.CANCEL)):
+        row = lookup(kind, client_id, latest=True, before=before)
+        if row is not None:
+            decisions[command_type] = row[2]
+    return found[0], codec.order(found[0]), decisions
+
+
 def _identity(response, session_id):
     identity = dict(_response(response), session_id=session_id)
     identity.pop("processed_at_ms")
@@ -55,7 +95,12 @@ def _identity(response, session_id):
 class BoundedOwners:
     """Isolated v3 projection owners plus accumulators, advanced once per checkpoint."""
 
-    def __init__(self, genesis_record, genesis, config):
+    def __init__(self, genesis_record, genesis, config, *, journal=None):
+        # v4 (long-run): physical retirement backed by the indexed journal.
+        self.journal, self.physical = journal, journal is not None
+        _require(not self.physical or journal.indexed, "physical retirement requires an indexed journal")
+        self.fills_of = {}       # v4: client ID -> fill IDs resident for it
+        self.evictions = 0       # v4: orders physically retired so far
         owners = _fresh_owners(genesis)
         self.session_id = genesis_record.session_id
         self.genesis, self.config = genesis, config
@@ -94,7 +139,12 @@ class BoundedOwners:
                  and self.audit.append_only_intact and codec.digest(self._witness()) == self.witness_sha256,
                  "verified acceleration owners changed")
 
+    def _no_full_history(self):
+        if self.physical:
+            raise RecoveryStateError("v4 bounded owners keep no full history; fail closed instead of a full fallback")
+
     def _full_state(self):
+        self._no_full_history()
         session = codec.session(self.expected_session, self.config)
         return _state(self.store, self.audit, self.accounting, self.fills, session, self.generator, self.guard)
 
@@ -162,7 +212,101 @@ class BoundedOwners:
         return self.owners_equal(live)
 
     # -- checkpoint ----------------------------------------------------------------------------------
-    def checkpoint_state(self, cycle, live):
+    # -- v4: retired orders live in the journal ---------------------------------------------------------
+    def _load_retired(self, client_id, before):
+        return load_retired(self.journal.index_lookup, self.journal.record_at, client_id, before)
+
+    def _known_fill(self, response, before):
+        """Client ID that first journaled this fill ID before `before`, or None; identity must match."""
+        row = self.journal.index_lookup("FILL", response.fill_id, latest=False, before=before)
+        if row is None:
+            return None
+        _require(fill_identity_sha256(dict(_response(response)), self.session_id) == row[2],
+                 "incompatible global fill identity/ownership/payload")
+        return row[1]
+
+    def rehydrate(self, owners, responses, before, *, projection=False):
+        """Reinstate retired orders the responses refer to; return their already-processed fill IDs.
+
+        Used identically for the live owners (after the feedback COMMIT, before OMS
+        application) and for the projection (before projecting the cycle). An ID the
+        journal does not know is left alone: the OMS then refuses it exactly as with
+        full history. Rare path: never taken while Paper keeps every order it can
+        still report on.
+        """
+        store, audit, fills = owners["order_store"], owners["audit_trail"], owners["processed_fill_ids"]
+        known, seen = set(), set()
+        for response in responses:
+            client_id = response.client_order_id
+            if client_id not in seen:
+                seen.add(client_id)
+                order = store.get_by_client_id(client_id)
+                undecided = all((client_id, kind) not in audit._latest_prepared and (client_id, kind) not in audit._lr_decisions
+                                for kind in (CommandType.PLACE, CommandType.CANCEL))
+                if order is None or undecided or (projection and client_id not in self.working
+                                                  and client_id not in self.retired):
+                    loaded = self._load_retired(client_id, before)
+                    if loaded is not None:
+                        payload, restored, decisions = loaded
+                        if order is None:
+                            store.add(restored)
+                        else:
+                            _require(_order(order) == payload, "resident retired order differs from its journal payload")
+                        if projection:
+                            self.retired[client_id] = payload
+                        for command_type, decision in decisions.items():
+                            audit.restore_decision(client_id, command_type, decision)
+            if (response.response_type is ExecutionResponseType.FILL_RECEIVED and response.fill_id not in fills
+                    and response.fill_id not in known):
+                owner = self._known_fill(response, before)
+                if owner is not None:
+                    known.add(response.fill_id)
+                    if projection:
+                        self.fills_of.setdefault(owner, set()).add(response.fill_id)
+        return frozenset(known)
+
+    def evict_retired(self, live, paper):
+        """After the checkpoint COMMIT: physically drop every retired order everywhere.
+
+        Returns the fill IDs the live dedup set must forget. The projection witness
+        covers only the working set and cumulative chains, so it is unchanged.
+        """
+        if not self.physical:
+            return frozenset()
+        retired = sorted(self.retired)
+        state, store, live_store, live_audit = self.recon, self.store, live["order_store"], live["audit_trail"]
+        forgotten = set()
+        for client_id in retired:
+            order = store.get_by_client_id(client_id)
+            _require(client_id not in self.working and order is not None and v3.retirable(order),
+                     "eviction of a working or non-retirable order")
+            forgotten |= self.fills_of.pop(client_id, set())
+            if order.status is not OrderStatus.REJECTED:  # REJECTED stays: Risk reads reject timestamps
+                store.evict(client_id)
+                if live_store.get_by_client_id(client_id) is not None:
+                    live_store.evict(client_id)
+            for response in state.generated_by_id.pop(client_id, ()):
+                state.generated.pop(response.fill_id, None)
+            for mapping in (state.responses_by_id, state.paper_by_id, state.fills_by_id):
+                mapping.pop(client_id, None)
+            state.maker_rejected.discard(client_id)
+            state.unsettled.discard(client_id)
+            self.settled.discard(client_id)
+        _require(not forgotten & set(self.new_registry_ids), "eviction of a fill not yet reconciled")
+        for fill_id in forgotten:
+            del self.registry[fill_id]
+        self.fills = self.fills - forgotten
+        position = state.audit_offset  # entries the reconciliation already ingested
+        self.audit.discard_before(position, retired)
+        live_audit.discard_before(position, retired)
+        resident = [client_id for client_id in retired if paper.get_order(client_id) is not None]
+        paper.evict_settled(resident, responses_before=state.response_offset, makers_before=state.maker_offset)
+        self.retired.clear()
+        self.evictions += len(retired)
+        self.store.drain_changed_keys()
+        return frozenset(forgotten)
+
+    def checkpoint_state(self, cycle, live, feedback_sequence=None):
         """Advance the projection by one completed cycle and return the v3 state."""
         self._require_projection_unchanged()
         start, prepared, feedback = cycle
@@ -176,6 +320,7 @@ class BoundedOwners:
         if audit.append_only_intact:
             encoded = [codec.audit_payload(entry) for entry in audit.entries_from(count)]
         else:
+            self._no_full_history()
             full = _state(live["order_store"], audit, live["accounting_state"], live["processed_fill_ids"],
                           live["risk_session"], live["id_generator"], live["local_time_guard"])["audit"]
             _require(full[:count] == [codec.audit_payload(entry) for entry in self.audit.entries()],
@@ -184,13 +329,25 @@ class BoundedOwners:
         self.guard.accept(start["decision_processed_at_ms"])
         self.guard.accept(feedback_time(start, feedback))
         new_registry = {}
+        commands, responses, action_times = _cycle_inputs(start, prepared, feedback, symbol)
+        if self.physical:
+            _require(type(feedback_sequence) is int, "v4 checkpoint requires the feedback record sequence")
+            rehydrated = self.rehydrate(dict(order_store=self.store, audit_trail=self.audit, processed_fill_ids=self.fills),
+                                        responses, feedback_sequence, projection=True)
+            for fill_id in rehydrated:
+                self.registry[fill_id] = ("REHYDRATED_FROM_JOURNAL", None)
+            self.fills = self.fills | rehydrated
         for response in _fill_registry(((start, prepared, feedback),), self.session_id):
             identity = _identity(response, self.session_id)
             if response.fill_id in self.registry:
-                _require(self.registry[response.fill_id][0] == identity, "incompatible global fill identity/ownership/payload")
+                stored = self.registry[response.fill_id][0]
+                if stored == "REHYDRATED_FROM_JOURNAL":  # identity already checked against the index
+                    _require(self._known_fill(response, feedback_sequence) is not None,
+                             "incompatible global fill identity/ownership/payload")
+                else:
+                    _require(stored == identity, "incompatible global fill identity/ownership/payload")
             else:
                 new_registry[response.fill_id] = (identity, response)
-        commands, responses, action_times = _cycle_inputs(start, prepared, feedback, symbol)
         touched, new_fills = set(), []
 
         def observe(entry, applied):
@@ -203,6 +360,9 @@ class BoundedOwners:
                 self.accounting, self.fees, commands, responses, action_times, on_entry=observe)
         self.registry.update(new_registry)
         self.new_registry_ids.extend(sorted(new_registry))
+        if self.physical:
+            for fill_id, (_, response) in new_registry.items():
+                self.fills_of.setdefault(response.client_order_id, set()).add(fill_id)
         expected = dict(self.genesis["initial_state"]["risk_session"], latch=prepared["risk"]["decision"]["next_latch"])
         _require(codec.session_payload(codec.session(expected, self.config)) == expected,
                  "Risk latch or original baseline mismatch")
@@ -248,6 +408,7 @@ class BoundedOwners:
 
     # -- reconciliation ------------------------------------------------------------------------------
     def _legacy_inspection(self, checkpoint_record, covered_sequence):
+        self._no_full_history()
         snapshot = dict(owners=self._full_state(),
             fill_responses=[_response(self.registry[key][1]) for key in sorted(self.registry)],
             risk_config=codec.config_payload(self.config), last_confirmed_final_time_ms=self.last_final_time)
@@ -346,8 +507,10 @@ class BoundedOwners:
         aggregate = (tuple(checks) + tuple(check for order in orders for check in order.checks)
                      + tuple(check for value in responses for check in value.checks))
         status = _status(aggregate)
-        pending = verified_pending_cancels(SimpleNamespace(global_status=status, checks=tuple(checks),
-                                                           paper_responses=tuple(responses), orders=tuple(orders)))
+        report = SimpleNamespace(global_status=status, checks=tuple(checks), paper_responses=tuple(responses),
+                                 orders=tuple(orders), paper_execution_session_id=paper_session)
+        state.last_report = report  # observation only: the verdict's evidence for this call
+        pending = verified_pending_cancels(report)
         for client_id, (comparison, response_comparisons, local, historical, paper_order) in per_id.items():
             if (comparison is not None and comparison.status is ComparisonStatus.MATCH
                     and all(value.status is ComparisonStatus.MATCH for value in response_comparisons)

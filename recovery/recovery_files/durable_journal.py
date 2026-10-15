@@ -11,6 +11,8 @@ from pathlib import Path
 import sqlite3
 import threading
 
+from recovery.recovery_files.journal_index import INDEX_BY_SEQUENCE, INDEX_TABLE, INDEXED_SCHEMA_VERSION, rows_for
+
 
 SCHEMA_VERSION = 1
 NEW_JOURNAL_MODE = "WAL"  # Qualified with FULL on fixed SQLite; legacy files retain their mode.
@@ -187,6 +189,72 @@ def _validate_row(record: "JournalRecord") -> None:
         raise JournalValidationError("stored payload is not canonical")
 
 
+def iter_checked(connection: sqlite3.Connection, *, batch: int = 256):
+    """Stream the records _read_checked returns, with the same checks, retaining none.
+
+    Long-run D-LR-4: halt, restart and inspection of v4 journals read the archive
+    progressively. No verdict memo is filled, so nothing stays resident afterwards.
+    """
+    DurableJournal._check_schema(connection)
+    if connection.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+        raise JournalIntegrityError("SQLite integrity check failed")
+    cursor = connection.execute(
+        "SELECT sequence, session_id, record_id, event_type, correlation_id, "
+        "payload_json, schema_version FROM journal_records ORDER BY sequence")
+    previous = 0
+    while True:
+        rows = cursor.fetchmany(batch)
+        if not rows:
+            return
+        for row in rows:
+            record = JournalRecord(*row)
+            try:
+                if type(record.sequence) is not int or record.sequence <= previous:
+                    raise JournalValidationError("invalid persistent sequence")
+                _validate_row(record)
+            except (JournalValidationError, ValueError, TypeError, RecursionError, UnicodeError) as error:
+                raise JournalIntegrityError("invalid persisted journal record") from error
+            previous = record.sequence
+            yield record
+
+
+def schema_version(connection: sqlite3.Connection) -> int:
+    """1: legacy single table (v1-v3); 2: records plus the derived v4 index."""
+    DurableJournal._check_schema(connection)
+    return connection.execute("PRAGMA user_version").fetchone()[0]
+
+
+def index_lookup(connection, kind, key, *, latest=True, before=None):
+    """(sequence, client_order_id, value) of the latest/earliest index fact, or None."""
+    sql = "SELECT sequence, client_order_id, value FROM journal_index WHERE kind=? AND key=?"
+    arguments = [kind, key]
+    if before is not None:
+        sql += " AND sequence<?"
+        arguments.append(before)
+    sql += " ORDER BY sequence " + ("DESC" if latest else "ASC") + " LIMIT 1"
+    return connection.execute(sql, arguments).fetchone()
+
+
+def fetch_record(connection, sequence):
+    """One validated record by sequence; a missing row is an integrity failure."""
+    row = connection.execute(
+        "SELECT sequence, session_id, record_id, event_type, correlation_id, payload_json, schema_version "
+        "FROM journal_records WHERE sequence=?", (sequence,)).fetchone()
+    if row is None:
+        raise JournalIntegrityError("indexed journal record is missing")
+    record = JournalRecord(*row)
+    try:
+        _validate_row(record)
+    except (JournalValidationError, ValueError, TypeError, RecursionError, UnicodeError) as error:
+        raise JournalIntegrityError("invalid persisted journal record") from error
+    return record
+
+
+def index_rows_at(connection, sequence):
+    return sorted(connection.execute("SELECT kind, key, client_order_id, value FROM journal_index WHERE sequence=?",
+                                     (sequence,)).fetchall())
+
+
 def read_only_journal_uri(path):
     """Read a serially owned WAL archive without creating empty sidecars.
 
@@ -211,11 +279,15 @@ class DurableJournal:
     Storage/integrity failures close this instance; no automatic retry occurs.
     """
 
-    def __init__(self, path: str | os.PathLike[str], *, storage_mode: str | None = None) -> None:
+    def __init__(self, path: str | os.PathLike[str], *, storage_mode: str | None = None, indexed: bool = False) -> None:
         if hasattr(self, "_connection"):
             raise JournalStorageError("journal is already initialized")
         self._connection: sqlite3.Connection | None = None
         self._verified_prefix = None
+        # Long-run v4: schema 2 adds the derived index, written in each record's transaction.
+        self.indexed, self.last_index_rows = False, 0
+        if type(indexed) is not bool:
+            raise JournalValidationError("indexed must be bool")
         if not isinstance(path, (str, os.PathLike)):
             raise JournalValidationError("an explicit persistent file path is required")
         file_path = os.fspath(path)
@@ -244,7 +316,13 @@ class DurableJournal:
                                          uri=True, isolation_level=None, timeout=1.0)
             self._connection = connection
             if exists:
-                self._read_checked(connection)
+                if indexed:
+                    raise JournalCompatibilityError("an existing journal keeps its schema; no implicit index migration")
+                if schema_version(connection) == INDEXED_SCHEMA_VERSION:
+                    for _ in iter_checked(connection):  # v4: validate streaming, retain nothing
+                        pass
+                else:
+                    self._read_checked(connection)
             current = connection.execute("PRAGMA journal_mode").fetchone()[0].upper()
             selected = current if exists else (storage_mode or NEW_JOURNAL_MODE)
             if selected not in ("DELETE", "WAL") or (exists and storage_mode is not None and storage_mode != current):
@@ -265,9 +343,14 @@ class DurableJournal:
             if not exists:
                 connection.execute("BEGIN IMMEDIATE")
                 connection.execute(_SCHEMA)
-                connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                if indexed:
+                    connection.execute(INDEX_TABLE)
+                    connection.execute(INDEX_BY_SEQUENCE)
+                connection.execute(f"PRAGMA user_version = {INDEXED_SCHEMA_VERSION if indexed else SCHEMA_VERSION}")
                 connection.execute("COMMIT")
-            self._read_checked(connection)
+            self.indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
+            if not self.indexed:
+                self._read_checked(connection)
         except (sqlite3.Error, OSError) as error:
             self.close()
             raise JournalStorageError("cannot open or initialize the journal") from error
@@ -282,13 +365,18 @@ class DurableJournal:
 
     @staticmethod
     def _check_schema(connection: sqlite3.Connection) -> None:
-        if connection.execute("PRAGMA user_version").fetchone() != (SCHEMA_VERSION,):
+        version = connection.execute("PRAGMA user_version").fetchone()
+        if version not in ((SCHEMA_VERSION,), (INDEXED_SCHEMA_VERSION,)):
             raise JournalCompatibilityError("unsupported journal schema version")
         objects = connection.execute(
             "SELECT type, name, tbl_name, sql FROM sqlite_master "
             "WHERE name NOT GLOB 'sqlite_*' ORDER BY name"
         ).fetchall()
-        if objects != [("table", "journal_records", "journal_records", _SCHEMA)]:
+        expected = [("table", "journal_records", "journal_records", _SCHEMA)]
+        if version == (INDEXED_SCHEMA_VERSION,):
+            expected = [("table", "journal_index", "journal_index", INDEX_TABLE),
+                        ("index", "journal_index_by_sequence", "journal_index", INDEX_BY_SEQUENCE)] + expected
+        if objects != expected:
             raise JournalCompatibilityError("unrecognized journal schema")
 
     @staticmethod
@@ -355,6 +443,12 @@ class DurableJournal:
             )
             record = JournalRecord(cursor.lastrowid, session_id, record_id, event_type,
                                    correlation_id, payload_json, SCHEMA_VERSION)
+            rows = rows_for(event_type, payload) if self.indexed else ()
+            if rows:
+                connection.executemany(
+                    "INSERT INTO journal_index (kind, key, sequence, client_order_id, value) VALUES (?, ?, ?, ?, ?)",
+                    [(kind, key, record.sequence, client, value) for kind, key, client, value in rows])
+            self.last_index_rows = len(rows)
             connection.execute("COMMIT")
             if self._verified_prefix is not None:
                 self._verified_prefix.committed(record)
@@ -404,6 +498,35 @@ class DurableJournal:
         except sqlite3.Error as error:
             self.close()
             raise JournalStorageError("checkpoint failed; reopen to inspect the outcome") from error
+
+    def index_lookup(self, kind, key, *, latest=True, before=None):
+        """Latest (or earliest) derived index fact for an opaque key, or None (v4 only)."""
+        if not self.indexed:
+            raise JournalCompatibilityError("journal has no derived index")
+        try:
+            return index_lookup(self._require_connection(), kind, key, latest=latest, before=before)
+        except sqlite3.Error as error:
+            self.close()
+            raise JournalStorageError("cannot read the journal index") from error
+
+    def record_at(self, sequence):
+        """One validated record by sequence (v4 rare path: rehydration of a retired order)."""
+        try:
+            return fetch_record(self._require_connection(), sequence)
+        except sqlite3.Error as error:
+            self.close()
+            raise JournalStorageError("cannot read the journal") from error
+
+    def existing_record_ids(self, record_ids):
+        """Which of these record IDs already exist (UNIQUE-indexed lookup, no full scan)."""
+        try:
+            connection = self._require_connection()
+            return {row[0] for row in connection.execute(
+                "SELECT record_id FROM journal_records WHERE record_id IN (%s)" % ",".join("?" * len(record_ids)),
+                tuple(record_ids)).fetchall()}
+        except sqlite3.Error as error:
+            self.close()
+            raise JournalStorageError("cannot read the journal") from error
 
     def read_records(self) -> tuple[JournalRecord, ...]:
         """Return immutable records in persistent sequence order after validation."""

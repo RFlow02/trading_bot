@@ -104,6 +104,18 @@ class OrderStore:
                 order.client_order_id
             )
 
+    def evict(self, client_order_id: str) -> OrderState:
+        """Long-run v4: physically forget a retired order whose history is durable.
+
+        Both mappings are updated through their observed containers, so change
+        tracking reports the key. A rehydration reinstates it with add().
+        """
+        order = self.orders_by_client_id[client_order_id]
+        if order.exchange_order_id is not None and self.client_id_by_exchange_id.get(order.exchange_order_id) == client_order_id:
+            del self.client_id_by_exchange_id[order.exchange_order_id]
+        del self.orders_by_client_id[client_order_id]
+        return order
+
     def get_by_client_id(
         self,
         client_order_id: str,

@@ -1,0 +1,272 @@
+"""Long-run D-LR-4: replay a journal from GENESIS without materializing its history.
+
+The archive is read progressively (iter_checked, fetchmany) on a read-only connection.
+Every record passes the same validation and the same history state machine as the
+full replay (state_bridge._history, in its bounded-cursor mode); each completed cycle
+is applied with the same frozen transitions (_project_audit, apply_closed_records),
+and its v3 witness is checked at EVERY checkpoint (the full replay checks the last).
+
+For a v4 (indexed) journal the replay owners retire orders physically exactly like
+the live session, rehydrate a retired order from the index when a later cycle refers
+to it, and the derived index is recomputed record by record and compared with the
+table (a missing, extra or different row fails closed). A v3 journal is replayed the
+same way without eviction: its owners keep every order, as v3 promises.
+
+Memory: one window of records plus the replay owners (the working set for v4).
+Time: O(history), as before; see BOUNDED_STATE_DESIGN.md B4 for restart segments.
+"""
+from contextlib import closing
+from dataclasses import dataclass
+from decimal import localcontext
+import json
+from pathlib import Path
+import sqlite3
+
+from oms.oms_files.execution_response import ExecutionResponseType
+from oms.oms_files.order_models import OrderStatus
+from recovery.recovery_files import checkpoint_v3 as v3
+from recovery.recovery_files import state_codec as codec
+from recovery.recovery_files.bounded_state import load_retired
+from recovery.recovery_files.durable_journal import (
+    fetch_record, index_lookup, index_rows_at, iter_checked, read_only_journal_uri, schema_version)
+from recovery.recovery_files.feedback_batch_journal import _response
+from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION, fill_identity_sha256, rows_for
+from recovery.recovery_files.state_bridge import (
+    RecoveryIncompleteError, RecoveryStateError, _cycle_inputs, _fill_registry, _fresh_owners, _genesis, _history,
+    _project_audit, _require, _touched_ids, cycle_identity_check, feedback_time)
+
+
+class _Window:
+    """Absolute-index view of GENESIS plus the records since the last scanned one."""
+
+    def __init__(self, genesis):
+        self.genesis, self.base, self.retained, self.count = genesis, 1, [], 1
+
+    def __len__(self):
+        return self.count
+
+    def __bool__(self):
+        return True
+
+    def __iter__(self):
+        raise TypeError("the streaming window is not iterable: history is never materialized")
+
+    def __getitem__(self, index):
+        if index < 0:
+            index += self.count
+        if index == 0:
+            return self.genesis
+        if not self.base <= index < self.count:
+            raise IndexError("record not retained by the streaming window")
+        return self.retained[index - self.base]
+
+    def append(self, record):
+        self.retained.append(record)
+        self.count += 1
+
+    def trim(self):
+        if self.count > 1:
+            self.base, self.retained = self.count - 1, self.retained[-1:]
+
+
+@dataclass(frozen=True)
+class StreamingReplay:
+    """Independently replayed owners; the working set (v4) or every order (v3)."""
+    session_id: str
+    checkpoint_record: object
+    checkpoint_version: int
+    order_store: object
+    audit_trail: object
+    accounting_state: object
+    processed_fill_ids: frozenset
+    risk_session: object
+    id_generator: object
+    local_time_guard: object
+    working: frozenset
+    witness_sha256: str
+    records: int
+    cycles: int
+    tail_records: tuple
+    indexed: bool
+    index_rows: int
+    evictions: int
+    max_resident_orders: int
+
+
+class _ReplayOwners:
+    def __init__(self, genesis, session_id, config, indexed, lookup, record_at):
+        owners = _fresh_owners(genesis)
+        self.genesis, self.session_id, self.config = genesis, session_id, config
+        self.indexed, self.lookup, self.record_at = indexed, lookup, record_at
+        self.store, self.audit, self.guard = owners["store"], owners["audit"], owners["guard"]
+        self.generator, self.fees = owners["generator"], owners["fees"]
+        self.accounting, self.fills = owners["accounting"], owners["fills"]
+        self.registry = {}            # resident fill ID -> global identity digest
+        self.fills_of = {}            # client ID -> resident fill IDs
+        self.retired = {}             # client ID -> payload (v3: every retired order; v4: this cycle only)
+        self.retired_resident = set()  # v4: retired REJECTED orders kept for the Risk reject inputs
+        self.fill_chain, self.fill_count = v3.EMPTY_CHAIN, 0
+        self.expected_session = genesis["initial_state"]["risk_session"]
+        self.evictions = self.max_resident = 0
+        self.witness_sha256 = None
+
+    def _rehydrate(self, responses, before):
+        seen = set()
+        for response in responses:
+            client_id = response.client_order_id
+            if client_id not in seen:
+                seen.add(client_id)
+                order = self.store.get_by_client_id(client_id)
+                if order is None or client_id in self.retired_resident:
+                    loaded = load_retired(self.lookup, self.record_at, client_id, before)
+                    if loaded is not None:
+                        payload, restored, decisions = loaded
+                        if order is None:
+                            self.store.add(restored)
+                        else:
+                            _require(v3._order(order) == payload, "resident retired order differs from its journal payload")
+                        self.retired[client_id] = payload
+                        self.retired_resident.discard(client_id)
+                        for command_type, decision in decisions.items():
+                            self.audit.restore_decision(client_id, command_type, decision)
+            if (response.response_type is ExecutionResponseType.FILL_RECEIVED and response.fill_id not in self.fills):
+                row = self.lookup("FILL", response.fill_id, latest=False, before=before)
+                if row is not None:
+                    self.fills = self.fills | {response.fill_id}
+                    self.registry[response.fill_id] = row[2]
+                    self.fills_of.setdefault(row[1], set()).add(response.fill_id)
+
+    def apply(self, cycle, state, feedback_sequence):
+        start, batch, feedback = cycle
+        self.guard.accept(start["decision_processed_at_ms"])
+        self.guard.accept(feedback_time(start, feedback))
+        commands, responses, action_times = _cycle_inputs(start, batch, feedback, self.accounting.symbol)
+        if self.indexed:
+            self._rehydrate(responses, feedback_sequence)
+        for response in _fill_registry((cycle,), self.session_id):
+            identity = fill_identity_sha256(_response(response), self.session_id)
+            if response.fill_id in self.registry:
+                _require(self.registry[response.fill_id] == identity, "incompatible global fill identity/ownership/payload")
+            else:
+                self.registry[response.fill_id] = identity
+        touched, new_fills = set(), []
+
+        def observe(entry, applied):
+            touched.update(_touched_ids(entry))
+            if applied is not None and getattr(applied, "applied_fill", None) is not None:
+                new_fills.append((applied.applied_fill.fill_id, applied.order.client_order_id))
+        records = state["closed"]["records"]
+        with localcontext(codec.arithmetic_context(self.genesis["configuration"]["decimal_context"])):
+            self.fills, self.accounting = _project_audit(state["audit"]["entries"], self.store, self.audit, self.generator,
+                self.fills, self.accounting, self.fees, commands, responses, action_times, on_entry=observe)
+            try:
+                v3.apply_closed_records(self.store, self.retired, records, touched)
+                for fill_id, client_id in new_fills:
+                    self.fill_chain = v3.chain(self.fill_chain, v3.FILLS_DOMAIN, v3.fill_record(fill_id))
+                    self.fills_of.setdefault(client_id, set()).add(fill_id)
+            except v3.CheckpointV3Error as error:
+                raise RecoveryStateError(str(error)) from error
+        self.fill_count += len(new_fills)
+        _require(set(self.registry) == set(self.fills), "fill registry and OMS dedup disagree")
+        self.expected_session = dict(self.genesis["initial_state"]["risk_session"], latch=batch["risk"]["decision"]["next_latch"])
+        _require(codec.session_payload(codec.session(self.expected_session, self.config)) == self.expected_session,
+                 "Risk latch or original baseline mismatch")
+        working = set(self.store.orders_by_client_id) - set(self.retired) - self.retired_resident
+        orders, index = v3.working_set_view(self.store, working)
+        chains = state["chains"]
+        witness = v3.owners_witness(orders=orders, exchange_index=index, accounting=codec.accounting_payload(self.accounting),
+            risk_session=self.expected_session,
+            id_generator=dict(prefix=self.generator.prefix, next_sequence=self.generator.next_sequence),
+            last_local_ms=self.guard.last_local_ms, audit=(state["audit"]["to_entry"], chains["audit"]),
+            closed=(state["closed"]["to_record"], chains["closed"]), fills=(self.fill_count, self.fill_chain))
+        self.witness_sha256 = codec.digest(witness)
+        _require(self.witness_sha256 == state["owners_sha256"],
+                 "snapshot owners/indices/accounting/IDs/clock disagree with frozen projection")
+        self.max_resident = max(self.max_resident, len(self.store.orders_by_client_id))
+        if self.indexed:
+            self._evict()
+        return frozenset(working)
+
+    def _evict(self):
+        retired, forgotten = sorted(self.retired), set()
+        for client_id in retired:
+            order = self.store.get_by_client_id(client_id)
+            if order.status is OrderStatus.REJECTED:
+                self.retired_resident.add(client_id)
+            else:
+                self.store.evict(client_id)
+            forgotten |= self.fills_of.pop(client_id, set())
+        for fill_id in forgotten:
+            del self.registry[fill_id]
+        self.fills = self.fills - forgotten
+        self.audit.discard_before(self.audit.entry_count(), retired)
+        self.store.drain_changed_keys()
+        self.evictions += len(retired)
+        self.retired.clear()
+
+
+def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256, allow_incomplete=False):
+    """Bounded, independent replay of one journal; the same verdicts as the full replay.
+
+    Returns StreamingReplay at the last complete checkpoint. An unresolved tail raises
+    RecoveryIncompleteError unless allow_incomplete (its records are then reported).
+    """
+    path = Path(journal_path)
+    if not path.is_file():
+        raise RecoveryIncompleteError("journal is absent")
+    try:
+        with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
+            indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
+
+            def lookup(kind, key, latest=True, before=None):
+                return index_lookup(connection, kind, key, latest=latest, before=before)
+            stream = iter_checked(connection, batch=batch)
+            first = next(stream, None)
+            _require(first is not None, "journal is empty")
+            window = _Window(first)
+            genesis = _genesis(window, verified_genesis, verified_config)
+            cursor = {"cycle_unique": cycle_identity_check(lookup)} if indexed else {}
+            owners = _ReplayOwners(genesis, verified_genesis.session_id, verified_config, indexed, lookup,
+                                   lambda sequence: fetch_record(connection, sequence))
+            index_rows = 0
+            if indexed:
+                _require(index_rows_at(connection, first.sequence) == [], "derived index differs from its record")
+            last_checkpoint = version = working = None
+            cycles = records = 1
+            pending = []
+            for record in stream:
+                records += 1
+                window.append(record)
+                pending.append(record)
+                if indexed:
+                    expected = sorted(rows_for(record.event_type, json.loads(record.payload_json)))
+                    _require(index_rows_at(connection, record.sequence) == expected, "derived index differs from its record")
+                    index_rows += len(expected)
+                if record.event_type != "RECOVERY_STATE_CHECKPOINT":
+                    continue
+                _, completed, checkpoints, _ = _history(window, verified_genesis, verified_config, _cursor=cursor, _bounded=True)
+                checkpoint, payload = checkpoints[-1]
+                _require(checkpoint == record and payload["version"] in (3, 4), "streaming replay requires v3 or v4 checkpoints")
+                _require(indexed == (payload["version"] == 4), "v4 checkpoints require the indexed journal schema")
+                working = owners.apply(completed[-1], payload["state"], record.sequence - 1)
+                last_checkpoint, version, cycles = record, payload["version"], cycles + 1
+                pending = []
+                window.trim()
+            tail = tuple(pending)
+            if tail:
+                _history(window, verified_genesis, verified_config, _cursor=cursor, _bounded=True, allow_incomplete=True)
+                if not allow_incomplete:
+                    raise RecoveryIncompleteError("unresolved journal tail")
+            if indexed:
+                _require(connection.execute("SELECT COUNT(*) FROM journal_index").fetchone()[0] == index_rows,
+                         "derived index has rows no record justifies")
+            if last_checkpoint is None:
+                raise RecoveryIncompleteError("no completed checkpoint; not an empty restored session")
+            return StreamingReplay(verified_genesis.session_id, last_checkpoint, version, owners.store, owners.audit,
+                owners.accounting, owners.fills, codec.session(owners.expected_session, verified_config), owners.generator,
+                owners.guard, working, owners.witness_sha256, records, cycles - 1, tail, indexed, index_rows,
+                owners.evictions, owners.max_resident)
+    except RecoveryStateError:
+        raise
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError, sqlite3.Error) as error:
+        raise RecoveryStateError("invalid restoration evidence") from error

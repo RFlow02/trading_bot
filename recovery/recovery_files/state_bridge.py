@@ -204,9 +204,9 @@ def record_session_genesis(
     _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
     if place_arrival_policy is not PlaceArrivalPolicy.HISTORICAL_REST:
         configuration["place_arrival_policy"] = place_arrival_policy.value
-    _require(type(checkpoint_version) is int and checkpoint_version in (2, 3), "invalid genesis checkpoint version")
-    if checkpoint_version == 3:
-        configuration["checkpoint_version"] = 3
+    _require(type(checkpoint_version) is int and checkpoint_version in (2, 3, 4), "invalid genesis checkpoint version")
+    if checkpoint_version in (3, 4):
+        configuration["checkpoint_version"] = checkpoint_version
     if trial is not None:
         _require(type(trial) is dict, "trial contract must be a JSON object")
         configuration["trial"] = trial
@@ -233,7 +233,7 @@ def _genesis(records, reference, config):
              <= {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy", "checkpoint_version"},
              "unknown restoration configuration")
     _require("checkpoint_version" not in configuration or
-             (type(configuration["checkpoint_version"]) is int and configuration["checkpoint_version"] == 3),
+             (type(configuration["checkpoint_version"]) is int and configuration["checkpoint_version"] in (3, 4)),
              "invalid declared checkpoint version")
     PlaceArrivalPolicy(configuration.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value))
     _require("trial" not in configuration or type(configuration["trial"]) is dict, "invalid trial contract")
@@ -297,7 +297,9 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         return cache.get(record_key(record), compute, len(record.payload_json)) if not _bounded else compute()
     scan = _v3_scan()
     offset = 0
-    if _cursor:
+    # v4: cycle identity uniqueness is asked of the verified journal index, not of a retained set.
+    cycle_unique = _cursor.get("cycle_unique") if _cursor is not None else None
+    if _cursor and "state" in _cursor:
         _require(_cursor['reference'] == reference and _cursor['configuration'] == codec.config_payload(config),
                  'incremental history binding differs')
         (offset, completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start, prepared,
@@ -318,8 +320,9 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                      "unknown or mixed cycle payload versions")
             cycle_version = version
             _require(set(payload) == (_START_V1 if version == 1 else _START_V2), "invalid cycle start schema")
-            _require(payload["cycle_id"] == record.correlation_id and payload["cycle_id"] not in cycle_ids
-                     and payload["session_id"] == record.session_id, "invalid or repeated cycle identity")
+            _require(payload["cycle_id"] == record.correlation_id and payload["session_id"] == record.session_id
+                     and (cycle_unique(payload["cycle_id"], record.sequence) if cycle_unique is not None
+                          else payload["cycle_id"] not in cycle_ids), "invalid or repeated cycle identity")
             for name in ("cycle_id", "intent_record_id", "feedback_record_id"):
                 _validate_text(payload[name], name)
             for name in ("decision_processed_at_ms",) + (("feedback_processed_at_ms",) if version == 1 else ()):
@@ -331,7 +334,8 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             _require(previous_time is None or payload["decision_processed_at_ms"] >= previous_time, "local clock regressed")
             if version == 1:
                 previous_time = payload["feedback_processed_at_ms"]
-            cycle_ids.add(payload["cycle_id"])
+            if cycle_unique is None:
+                cycle_ids.add(payload["cycle_id"])
             start, stage = payload, "PREPARED"
         elif stage == "PREPARED":
             _require(record.event_type == "OMS_PREPARED_BATCH" and record.record_id == start["intent_record_id"]
@@ -369,7 +373,7 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             _require(set(payload) == {"version", "session_id", "checkpoint_id", "covered_sequence",
                 "last_completed_cycle_id", "configuration_fingerprint", "covered_prefix_sha256", "state", "state_sha256"}, "invalid checkpoint schema")
             version = payload["version"]
-            if type(version) is not int or version not in (1, 2, 3) or checkpoint_version not in (None, version):
+            if type(version) is not int or version not in (1, 2, 3, 4) or checkpoint_version not in (None, version):
                 raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
             checkpoint_version = version
             _require(genesis["configuration"].get("checkpoint_version", version) == version,
@@ -393,7 +397,7 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                          and type(delta["entries"]) is list and delta["from_entry"] == len(audit_entries)
                          and delta["to_entry"] == delta["from_entry"] + len(delta["entries"]), "audit delta coverage mismatch")
                 audit_entries.extend(delta["entries"])
-            elif version == 3:
+            elif version in (3, 4):  # v4: the v3 state, physically bounded owners
                 _scan_v3_checkpoint(payload["state"], scan)
             checkpoints.append((record, payload))
             stage = "START"
@@ -406,14 +410,14 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             state=(len(records), completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start,
                    prepared, feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan))
         if _bounded:
-            _require(checkpoint_version in (None, 3), "bounded history requires v3 checkpoints")
+            _require(checkpoint_version in (None, 3, 4), "bounded history requires v3 or v4 checkpoints")
             # Bounded memory: completed cycles and checkpoints are summarized by counts.
             _cursor["completed_count"] = _cursor.get("completed_count", 0) + len(completed) - (1 if _cursor.get("kept_cycle") else 0)
             _cursor["checkpoint_count"] = _cursor.get("checkpoint_count", 0) + len(checkpoints) - (1 if _cursor.get("kept_checkpoint") else 0)
             _cursor["kept_cycle"], _cursor["kept_checkpoint"] = bool(completed), bool(checkpoints)
             del completed[:-1], checkpoints[:-1], scan["segments"][:]
             return genesis, completed, checkpoints, stage
-    if checkpoints and checkpoint_version == 3:
+    if checkpoints and checkpoint_version in (3, 4):
         record, payload = checkpoints[-1]
         entries = [entry for audit, _ in scan["segments"] for entry in audit]
         checkpoints = checkpoints[:-1] + [(record, dict(payload, state=dict(payload["state"], audit=entries,
@@ -423,6 +427,14 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         record, payload = checkpoints[-1]
         checkpoints = checkpoints[:-1] + [(record, dict(payload, state=dict(payload["state"], audit=audit_entries)))]
     return genesis, completed, checkpoints, stage
+
+
+def cycle_identity_check(connection_lookup):
+    """v4: a cycle ID is unique iff its only CYCLE index fact is this START record."""
+    def unique(cycle_id, sequence):
+        first, last = connection_lookup("CYCLE", cycle_id, latest=False), connection_lookup("CYCLE", cycle_id, latest=True)
+        return first is not None and first[0] == last[0] == sequence
+    return unique
 
 
 def _bounded_prefix(journal):
@@ -495,13 +507,17 @@ def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_re
     else:
         _require(type(decision_processed_at_ms) is int and decision_processed_at_ms >= 0, "invalid cycle time")
     bounded = _bounded_prefix(journal)
-    completed_ids = bounded.history["state"][3] if bounded is not None else {item[0]["cycle_id"] for item in history}
-    _require(cycle_id not in completed_ids, "cycle identity already completed")
+    if journal.indexed:  # v4: SQLite indexes answer, no retained identity sets
+        _require(journal.index_lookup("CYCLE", cycle_id) is None, "cycle identity already completed")
+    else:
+        completed_ids = bounded.history["state"][3] if bounded is not None else {item[0]["cycle_id"] for item in history}
+        _require(cycle_id not in completed_ids, "cycle identity already completed")
     previous_time = (feedback_time(history[-1][0], history[-1][2]) if history
                      else genesis["initial_state"]["last_local_ms"])
     _require(previous_time is None or decision_processed_at_ms >= previous_time, "cycle time regression")
     identifiers = (start_record_id, intent_record_id, feedback_record_id)
-    used_ids = bounded.record_ids if bounded is not None else {item.record_id for item in records}
+    used_ids = (journal.existing_record_ids(identifiers) if journal.indexed
+                else bounded.record_ids if bounded is not None else {item.record_id for item in records})
     _require(len(set(identifiers)) == 3 and not set(identifiers) & used_ids, "cycle record IDs must be distinct and unused")
     declared = (dict(feedback_processed_at_ms=feedback_processed_at_ms) if version == 1
                 else dict(clock_evidence))
@@ -589,7 +605,7 @@ def _project_audit(encoded_entries, store, audit, generator, fills, accounting, 
 
 def _compact_mode(version):
     """Checkpoint payload version -> _restore_state mode (v1 full, v2 compact, v3 bounded)."""
-    return {1: False, 2: True, 3: 3}[version]
+    return {1: False, 2: True, 3: 3, 4: 3}[version]  # v4 journals replay with the full v3 algorithm
 
 
 def _restore_state(state, genesis, history, config, session_id, checkpoint_id, covered_sequence, *, compact=False,
@@ -764,9 +780,9 @@ def record_state_checkpoint(
     records, (genesis, history, checkpoints, stage) = _verified_history(
         journal, verified_genesis, verified_config, allow_pending=True)
     bounded = _bounded_prefix(journal)
-    if type(payload_version) is not int or payload_version not in (1, 2, 3) or (
+    if type(payload_version) is not int or payload_version not in (1, 2, 3, 4) or (
             checkpoints and checkpoints[-1][1]["version"] != payload_version) or (
-            (payload_version == 3) != (bounded is not None)):
+            (payload_version in (3, 4)) != (bounded is not None)) or (payload_version == 4) != journal.indexed:
         raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
     _require(genesis["configuration"].get("checkpoint_version", payload_version) == payload_version,
              "checkpoint version differs from GENESIS")
@@ -785,12 +801,13 @@ def record_state_checkpoint(
     if bounded is not None:
         # v3 (G2): the bounded owners advance by this cycle only; same bindings above.
         _require(bounded.state is not None, "bounded checkpoint requires its verified owners")
+        last = bounded.last
+        _require(bounded.state.physical == (payload_version == 4), "v4 requires physically bounded owners")
         state = bounded.state.checkpoint_state(history[-1], dict(order_store=order_store, audit_trail=audit_trail,
             accounting_state=accounting_state, processed_fill_ids=processed_fill_ids, risk_session=risk_session,
-            id_generator=id_generator, local_time_guard=local_time_guard))
-        last = bounded.last
+            id_generator=id_generator, local_time_guard=local_time_guard), feedback_sequence=last.sequence)
         return journal.append(session_id=verified_genesis.session_id, record_id=checkpoint_id,
-            event_type="RECOVERY_STATE_CHECKPOINT", correlation_id=start["cycle_id"], payload=dict(version=3,
+            event_type="RECOVERY_STATE_CHECKPOINT", correlation_id=start["cycle_id"], payload=dict(version=payload_version,
                 session_id=verified_genesis.session_id, checkpoint_id=checkpoint_id, covered_sequence=last.sequence,
                 last_completed_cycle_id=start["cycle_id"], configuration_fingerprint=genesis["configuration_fingerprint"],
                 covered_prefix_sha256=bounded.history["prefix"].digest(), state=state, state_sha256=codec.digest(state)))

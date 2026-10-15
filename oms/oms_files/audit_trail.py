@@ -154,7 +154,8 @@ class AuditTrail:
     """
 
     __slots__ = ("_observed_entries", "_index_valid", "_prefix_mutated", "_latest_prepared", "_latest_cancel",
-                 "_all_prepared_well_formed", "__dict__", "__weakref__")
+                 "_all_prepared_well_formed", "_lr_base", "_lr_pinned", "_lr_last", "_lr_decisions",
+                 "__dict__", "__weakref__")
 
     def __init__(self) -> None:
         self._observed_entries = ObservedList(self._entries_mutated)
@@ -166,6 +167,13 @@ class AuditTrail:
         # (symbol, client_order_id) -> position of the latest COMMAND_PREPARED CANCEL
         self._latest_cancel: dict[tuple, int] = {}
         self._all_prepared_well_formed = True
+        # Long-run v4 bounded mode (discard_before): absolute position of the first
+        # retained entry, older entries still indexed for working orders, the last
+        # entry once discarded, and decision IDs rehydrated for retired orders.
+        self._lr_base = 0
+        self._lr_pinned: dict[int, AuditEntry] = {}
+        self._lr_last = None
+        self._lr_decisions: dict[tuple, str] = {}
 
     def _entries_mutated(self) -> None:
         self._index_valid = False
@@ -204,9 +212,8 @@ class AuditTrail:
                 "entry must be an AuditEntry"
             )
 
-        if self._entries:
-            last_entry = self._entries[-1]
-
+        last_entry = self._entries[-1] if self._entries else self._lr_last
+        if last_entry is not None:
             if entry.recorded_at_ms < last_entry.recorded_at_ms:
                 raise ValueError(
                     "recorded_at_ms cannot move backward"
@@ -215,21 +222,71 @@ class AuditTrail:
         if self._entries is self._observed_entries:
             list.append(self._observed_entries, entry)
             if self._index_valid:
-                self._index(entry, len(self._observed_entries) - 1)
+                self._index(entry, self._lr_base + len(self._observed_entries) - 1)
         else:
             self._entries.append(entry)
 
+    def _require_complete(self) -> None:
+        if self._lr_base:
+            raise ValueError(f"audit entries before position {self._lr_base} are not retained (bounded v4 audit)")
+
+    def _entry_at(self, position: int) -> AuditEntry:
+        if position >= self._lr_base:
+            return self._observed_entries[position - self._lr_base]
+        return self._lr_pinned[position]
+
     def entries(self) -> tuple[AuditEntry, ...]:
+        self._require_complete()
         return tuple(self._entries)
 
     def entry_count(self) -> int:
-        return len(self._entries)
+        return self._lr_base + len(self._entries)
 
     def entries_from(self, start: int) -> tuple[AuditEntry, ...]:
         """Entries at positions >= start, in order (an O(new) suffix read)."""
         if type(start) is not int or start < 0:
             raise ValueError("start must be a non-negative integer")
-        return tuple(self._entries[start:])
+        if start < self._lr_base:
+            raise ValueError(f"audit entries before position {self._lr_base} are not retained (bounded v4 audit)")
+        return tuple(self._entries[start - self._lr_base:])
+
+    def discard_before(self, position: int, retired_client_ids=()) -> None:
+        """Long-run v4: forget entries below position, already durable and chained.
+
+        Retired orders leave the latest-PREPARED/CANCEL indexes. An older entry still
+        indexed for a working order stays pinned, so every index query answers exactly
+        as before. Only the observed original list can be bounded (append-only intact).
+        """
+        if not (self.index_usable and self.append_only_intact):
+            raise ValueError("only an intact, indexed audit can be bounded")
+        if type(position) is not int or not self._lr_base <= position <= self.entry_count():
+            raise ValueError("discard position outside the retained audit")
+        for client_order_id in retired_client_ids:
+            for command_type in (CommandType.PLACE, CommandType.CANCEL):
+                index = self._latest_prepared.pop((client_order_id, command_type), None)
+                if index is not None and command_type is CommandType.CANCEL:
+                    symbol = self._entry_at(index).prepared_command.order.symbol
+                    self._latest_cancel.pop((symbol, client_order_id), None)
+                self._lr_decisions.pop((client_order_id, command_type), None)
+        keep = set(self._latest_prepared.values()) | set(self._latest_cancel.values())
+        pinned = {index: entry for index, entry in self._lr_pinned.items() if index in keep}
+        count = position - self._lr_base
+        if count:
+            entries = self._observed_entries
+            for offset in range(count):
+                if self._lr_base + offset in keep:
+                    pinned[self._lr_base + offset] = entries[offset]
+            self._lr_last = entries[-1]
+            list.__delitem__(entries, slice(0, count))  # sanctioned: not a prefix mutation
+            self._lr_base = position
+        self._lr_pinned = pinned
+
+    def restore_decision(self, client_order_id: str, command_type: CommandType, decision_id: str) -> None:
+        """Long-run v4 rehydration: the latest PREPARED decision of a retired order, from the journal."""
+        if type(client_order_id) is not str or type(command_type) is not CommandType or type(decision_id) is not str:
+            raise ValueError("explicit client ID, command type and decision ID required")
+        if (client_order_id, command_type) not in self._latest_prepared:
+            self._lr_decisions[(client_order_id, command_type)] = decision_id
 
     def latest_cancel_entries(self, symbol: str, client_order_ids) -> tuple[AuditEntry, ...] | None:
         """Latest COMMAND_PREPARED CANCEL entry of each ID, for the Risk order inputs (G2).
@@ -246,7 +303,7 @@ class AuditTrail:
                          if key in self._latest_cancel}
         except TypeError:
             return None
-        return tuple(self._observed_entries[position] for position in sorted(positions))
+        return tuple(self._entry_at(position) for position in sorted(positions))
 
     def entries_for_decision(
         self,
@@ -260,6 +317,7 @@ class AuditTrail:
             raise ValueError(
                 "decision_id cannot be empty"
             )
+        self._require_complete()
 
         return tuple(
             entry
@@ -297,11 +355,16 @@ class AuditTrail:
                 position = None
             else:
                 if position is None:
+                    rehydrated = self._lr_decisions.get((response.client_order_id, target_command_type))
+                    if rehydrated is not None:
+                        return rehydrated
                     raise ValueError(
                         "no matching prepared command for execution response"
                     )
             if position is not None:
-                return self._observed_entries[position].decision_id
+                return self._entry_at(position).decision_id
+
+        self._require_complete()
 
         for entry in reversed(self._entries):
             if entry.event_type is not AuditEventType.COMMAND_PREPARED:

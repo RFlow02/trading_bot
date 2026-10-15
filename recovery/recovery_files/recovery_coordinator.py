@@ -73,6 +73,12 @@ class RecoveryCoordinator:
         return None if session is None else SessionProgress(session.session_id, str(session.path),
                                                             session.completed_cycles, session.paper.current_time_ms)
 
+    @property
+    def checkpoint_version(self) -> int | None:
+        """The owned session's declared checkpoint version (v4 bounds the Paper history)."""
+        session = self.__session
+        return None if session is None else session.checkpoint_version
+
     def paper_observation(self) -> tuple:
         """G2: (retained Paper orders, unmodeled fill opportunities), the same tuples
         session_snapshot carries, without serializing the owners. Read-only."""
@@ -80,6 +86,27 @@ class RecoveryCoordinator:
         if session is None:
             raise FreshSessionError("no owned fresh session")
         return session.paper.orders_snapshot(), session.paper.unmodeled_fill_opportunities()
+
+    def enable_paper_evidence(self) -> None:
+        """Diagnostics V3: opt the owned Paper into change tracking before any order."""
+        session = self.__session
+        if session is None:
+            raise FreshSessionError("no owned fresh session")
+        session.paper.enable_evidence_tracking()
+
+    def paper_evidence(self, unmodeled_from: int) -> tuple:
+        """Diagnostics V3: (order changes since the previous call, unmodeled total,
+        opportunities from unmodeled_from, order lookup). Never copies retained history.
+        In a v4 session the opportunities already recorded are then forgotten."""
+        session = self.__session
+        if session is None:
+            raise FreshSessionError("no owned fresh session")
+        paper = session.paper
+        result = (paper.drain_evidence_changes(), paper.unmodeled_count(), paper.unmodeled_from(unmodeled_from),
+                  paper.get_order)
+        if session.checkpoint_version == 4:
+            paper.discard_unmodeled_before(unmodeled_from)
+        return result
 
     def initialize_fresh_session(self, *, session_root, market_state: MarketState, initial_exchange_ms: int,
             accounting_state: AccountingState, risk_session: RiskSessionState, risk_control: ControlInputs,

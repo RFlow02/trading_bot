@@ -95,7 +95,9 @@ class PaperExchange:
     """
 
     # G2 observation state is derived bookkeeping, kept out of vars(exchange).
-    __slots__ = ("_g2_changed_order_ids", "_g2_ledgers_intact", "_g2_observed", "__dict__", "__weakref__")
+    __slots__ = ("_g2_changed_order_ids", "_g2_ledgers_intact", "_g2_observed", "_lr_evidence_previous",
+                 "_lr_next_rank", "_lr_response_base", "_lr_maker_base", "_lr_unmodeled_base",
+                 "__dict__", "__weakref__")
 
     def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None, execution_session_id: str | None = None, *, place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST) -> None:
         if not isinstance(clock, SimulatedClock):
@@ -113,6 +115,13 @@ class PaperExchange:
         # G2 observation only: which retained orders changed, and whether the
         # response/assessment ledgers stayed append-only. Never consulted by matching.
         self._g2_changed_order_ids: set[str] = set()
+        # Long-run diagnostics V3 (opt-in, observation only): each order's value
+        # before its first write since the last drain. None while disabled.
+        self._lr_evidence_previous: dict[str, PaperOrder | None] | None = None
+        # Long-run v4 bounded retention: insertion rank counter (equal to the retained
+        # count while nothing is evicted) and absolute bases of the discarded ledger prefixes.
+        self._lr_next_rank = 0
+        self._lr_response_base = self._lr_maker_base = self._lr_unmodeled_base = 0
         self._g2_ledgers_intact = True
         self._maker_arrivals: list[MakerArrivalAssessment] = ObservedList(self._g2_ledger_mutated, allow_append=True)
         
@@ -163,21 +172,105 @@ class PaperExchange:
             self._orders_by_client_id, self._execution_responses, self._maker_arrivals)))
         return changed, intact
 
+    def enable_evidence_tracking(self) -> None:
+        """Opt in to diagnostics V3 change tracking, once, before any order exists."""
+        if self._lr_evidence_previous is not None or self._orders_by_client_id:
+            raise ValueError("evidence tracking must be enabled once, before any order")
+        self._lr_evidence_previous = {}
+
+    def drain_evidence_changes(self) -> dict[str, tuple[PaperOrder | None, PaperOrder]]:
+        """{client ID: (value before its first write since the last drain, current value)}.
+
+        Single consumer (diagnostics V3), observation only; never consulted by matching.
+        Every order write goes through _retain_order, so unchanged orders are absent.
+        """
+        if self._lr_evidence_previous is None:
+            raise ValueError("evidence tracking is not enabled")
+        previous, self._lr_evidence_previous = self._lr_evidence_previous, {}
+        changes = {}
+        for key, value in previous.items():
+            current = self._orders_by_client_id.get(key)
+            if current is None:
+                raise ValueError("evidence change refers to an order no longer retained")
+            changes[key] = (value, current)
+        return changes
+
+    def unmodeled_count(self) -> int:
+        return self._lr_unmodeled_base + len(self._unmodeled)
+
+    def unmodeled_from(self, start: int) -> tuple[UnmodeledFillOpportunity, ...]:
+        """Opportunities at positions >= start, in recording order."""
+        return tuple(self._unmodeled[self._from(start, self._lr_unmodeled_base):])
+
+    @staticmethod
+    def _from(start, base):
+        if type(start) is not int or start < base:
+            raise ValueError(f"ledger positions before {base} are not retained (bounded v4 Paper)")
+        return start - base
+
+    def _require_complete(self) -> None:
+        if self._lr_response_base or self._lr_maker_base or self._lr_unmodeled_base:
+            raise ValueError("Paper ledgers are bounded (v4); the journal holds their history")
+
+    def retained_execution_responses(self) -> tuple[ExecutionResponse, ...]:
+        """Responses still retained (all of them unless a v4 session bounded the ledger)."""
+        return tuple(self._execution_responses)
+
+    def retained_unmodeled(self) -> tuple[UnmodeledFillOpportunity, ...]:
+        return tuple(self._unmodeled)
+
+    def discard_unmodeled_before(self, position: int) -> None:
+        """Long-run v4: forget opportunities already recorded by the diagnostics."""
+        count = self._from(position, self._lr_unmodeled_base)
+        if position > self.unmodeled_count():
+            raise ValueError("discard position beyond the recorded opportunities")
+        del self._unmodeled[:count]
+        self._lr_unmodeled_base = position
+
+    def evict_settled(self, client_ids, *, responses_before: int, makers_before: int) -> None:
+        """Long-run v4: physically forget settled terminal orders and consumed ledger prefixes.
+
+        Only terminal orders without pending events may leave; matching never reads
+        them (it iterates the active index). The response/assessment ledgers are cut
+        at positions their single consumer (reconciliation) has already ingested. A
+        sanctioned cut is not a ledger mutation; the journal holds every response.
+        """
+        pending = {event.client_order_id for event in self._event_queue.pending_events()}
+        for key in client_ids:
+            order = self._orders_by_client_id.get(key)
+            if order is None or order.status not in (PaperOrderStatus.FILLED, PaperOrderStatus.REMOVED,
+                                                     PaperOrderStatus.REJECTED) or key in pending or (
+                    self._lr_evidence_previous is not None and key in self._lr_evidence_previous):
+                raise ValueError("only a settled terminal Paper order without pending events can be evicted")
+        for key in client_ids:
+            dict.__delitem__(self._orders_by_client_id, key)  # not an order change: the value is durable
+            self._g2_changed_order_ids.discard(key)
+            del self._order_rank[key]
+            self._empty_from_top_ms.pop(key, None)
+        for ledger, base_name, position in ((self._execution_responses, "_lr_response_base", responses_before),
+                                            (self._maker_arrivals, "_lr_maker_base", makers_before)):
+            base = getattr(self, base_name)
+            count = self._from(position, base)
+            if count > len(ledger):
+                raise ValueError("discard position beyond the ledger")
+            list.__delitem__(ledger, slice(0, count))
+            setattr(self, base_name, position)
+
     def retained_order_count(self) -> int:
         return len(self._orders_by_client_id)
 
     def execution_response_count(self) -> int:
-        return len(self._execution_responses)
+        return self._lr_response_base + len(self._execution_responses)
 
     def execution_responses_from(self, start: int) -> tuple[ExecutionResponse, ...]:
         """Generated responses at positions >= start, in generation order."""
-        return tuple(self._execution_responses[start:])
+        return tuple(self._execution_responses[self._from(start, self._lr_response_base):])
 
     def maker_arrival_count(self) -> int:
-        return len(self._maker_arrivals)
+        return self._lr_maker_base + len(self._maker_arrivals)
 
     def maker_arrival_assessments_from(self, start: int) -> tuple[MakerArrivalAssessment, ...]:
-        return tuple(self._maker_arrivals[start:])
+        return tuple(self._maker_arrivals[self._from(start, self._lr_maker_base):])
 
     @property
     def place_arrival_policy(self) -> PlaceArrivalPolicy:
@@ -186,8 +279,11 @@ class PaperExchange:
     def _retain_order(self, order):
         """Keep all evidence; index only orders that market events can affect."""
         key = order.client_order_id
+        if self._lr_evidence_previous is not None and key not in self._lr_evidence_previous:
+            self._lr_evidence_previous[key] = self._orders_by_client_id.get(key)
         if key not in self._orders_by_client_id:
-            self._order_rank[key] = len(self._orders_by_client_id)
+            self._order_rank[key] = self._lr_next_rank
+            self._lr_next_rank += 1
         self._orders_by_client_id[key] = order
         if order.status in ACTIVE_STATUSES:
             self._active_order_ids.add(key)
@@ -202,6 +298,7 @@ class PaperExchange:
 
     def maker_arrival_assessments(self) -> tuple[MakerArrivalAssessment, ...]:
         """Every PLACE arrival assessment, in processing order (observation only)."""
+        self._require_complete()
         return tuple(self._maker_arrivals)
 
     @property
@@ -220,6 +317,7 @@ class PaperExchange:
         response mutation/recording cannot attest missing responses' absence.
         Read under caller-owned serial access, including after fail-stop.
         """
+        self._require_complete()
         return tuple(self._execution_responses)
 
     @property
@@ -299,6 +397,7 @@ class PaperExchange:
             raise RuntimeError("PaperExchange stopped after an error: this run is invalid")
 
     def unmodeled_fill_opportunities(self) -> tuple[UnmodeledFillOpportunity, ...]:
+        self._require_complete()
         return tuple(self._unmodeled)
 
     def submit_place(self, client_order_id: str,  symbol: str,  side: str,  price: float,  quantity: float,  arrival_latency_ms: int,  ack_latency_ms: int,) -> PaperOrder:

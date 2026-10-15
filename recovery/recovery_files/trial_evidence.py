@@ -23,7 +23,8 @@ import sqlite3
 from contextlib import closing
 
 from recovery.recovery_files.durable_journal import DurableJournal, read_only_journal_uri
-from recovery.recovery_files.execution_evidence import (DIAGNOSTICS_SCHEMA, MAX_UNMODELED, captured_events, native_replay, digest)
+from recovery.recovery_files.execution_evidence import (DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS,
+                                                        MAX_UNMODELED, captured_events, native_replay, digest)
 
 SCHEMA = "STARK_TRIAL_EVIDENCE_V1"
 GENESIS_SHA = "0" * 64
@@ -171,8 +172,16 @@ def _verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_s
     diagnostics = "NOT_RECORDED" if declared is None else declared
     if declared is not None:
         problems += _diagnostic_problems(declared, cycles, by_cycle)
+        if declared == DIAGNOSTICS_SCHEMA_V3:
+            # The optional full digest is declared once; rows cannot silently add or drop it.
+            full = rows[0]["payload"].get("paper_orders_full_digest")
+            if type(full) is not bool:
+                problems.append("V3_FULL_DIGEST_DECLARATION_MISSING")
+            elif any(type(p.get("execution_diagnostics")) is dict and p["execution_diagnostics"].get("status") == "RECORDED"
+                     and ("paper_orders_sha256" in p["execution_diagnostics"]) != full for p in cycles):
+                problems.append("V3_FULL_DIGEST_DIFFERS_FROM_DECLARATION")
         if cycles:
-            if declared != DIAGNOSTICS_SCHEMA:
+            if declared not in DIAGNOSTICS_SCHEMAS:
                 problems.append("INSUFFICIENT_EVIDENCE: complete semantic proof not recorded by this schema")
             elif all(type(p.get("execution_diagnostics")) is dict and p["execution_diagnostics"].get("status") == "RECORDED"
                      for p in cycles):

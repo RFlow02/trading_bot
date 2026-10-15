@@ -52,7 +52,8 @@ class VerifiedJournalPrefix:
 
     def committed(self, record):
         connection = self.journal._require_connection()
-        if (connection.total_changes != self.changes + 1 or record.sequence != len(self.records) + 1
+        if (connection.total_changes != self.changes + 1 + self.journal.last_index_rows
+                or record.sequence != len(self.records) + 1
                 or connection.execute('PRAGMA data_version').fetchone() != self.version):
             raise JournalIntegrityError('unexpected incremental append coverage')
         row = connection.execute('SELECT sequence,session_id,record_id,event_type,correlation_id,payload_json,schema_version '
@@ -115,7 +116,7 @@ class BoundedJournalPrefix(VerifiedJournalPrefix):
         self.count = len(records)
         self.base = 1
         self.retained = list(records[1:])
-        self.record_ids = {record.record_id for record in records}
+        self.record_ids = set() if journal.indexed else {record.record_id for record in records}
         self.state = None  # bounded owner verification state, set by its owner
         super().__init__(journal, records)
         self.records = None  # never retained: a full read must use read_records()
@@ -131,7 +132,8 @@ class BoundedJournalPrefix(VerifiedJournalPrefix):
 
     def committed(self, record):
         connection = self.journal._require_connection()
-        if (connection.total_changes != self.changes + 1 or record.sequence != self.count + 1
+        if (connection.total_changes != self.changes + 1 + self.journal.last_index_rows
+                or record.sequence != self.count + 1
                 or connection.execute('PRAGMA data_version').fetchone() != self.version):
             raise JournalIntegrityError('unexpected incremental append coverage')
         row = connection.execute('SELECT sequence,session_id,record_id,event_type,correlation_id,payload_json,schema_version '
@@ -140,7 +142,8 @@ class BoundedJournalPrefix(VerifiedJournalPrefix):
             raise JournalIntegrityError('incremental COMMIT observation differs')
         self.retained.append(record)
         self.count += 1
-        self.record_ids.add(record.record_id)
+        if not self.journal.indexed:  # v4 asks SQLite's UNIQUE index instead of retaining every ID
+            self.record_ids.add(record.record_id)
         self.payload_bytes += len(record.payload_json.encode('utf-8'))
         self._seal()
 

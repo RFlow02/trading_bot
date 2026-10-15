@@ -10,6 +10,7 @@ from integration.integration_files.paper_decision_cycle import (
 )
 from integration.integration_files.paper_feedback_cycle import (
     PaperFeedbackCycleResult,
+    _run_paper_feedback_cycle,
     run_paper_feedback_cycle,
 )
 from integration.integration_files.risk_inputs_builder import build_health_inputs, require_timed_health_config
@@ -115,8 +116,10 @@ def _run_paper_closed_loop_step(
     decision_id, decision_processed_at_ms, feedback_processed_at_ms, target_exchange_ms,
     volatility_config=None, sizing_config=None, risk_session=None, risk_control=None,
     before_route=None, before_apply_feedback=None, *, feedback_clock=None,
-    health_inputs=None, projected_inventory_guard: bool,
+    health_inputs=None, projected_inventory_guard: bool, rehydrate_owners=None,
 ) -> PaperClosedLoopStepResult:
+    """Shared body. rehydrate_owners (long-run v4, internal only) is never part of
+    the public boundaries; see paper_feedback_cycle._run_paper_feedback_cycle."""
     if type(projected_inventory_guard) is not bool:
         raise ValueError("projected_inventory_guard must be bool")
     if feedback_clock is not None:
@@ -178,7 +181,8 @@ def _run_paper_closed_loop_step(
             replace(risk_session, latch=decision_result.risk_result.risk_decision.next_latch)
             if risk_enabled else None
         )
-        feedback_result = run_paper_feedback_cycle(
+        feedback_result = (run_paper_feedback_cycle if rehydrate_owners is None
+                           else partial(_run_paper_feedback_cycle, rehydrate_owners=rehydrate_owners))(
             paper_exchange=paper_exchange,
             target_exchange_ms=target_exchange_ms,
             local_processed_at_ms=feedback_processed_at_ms,

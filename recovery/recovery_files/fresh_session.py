@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from dataclasses import asdict, dataclass, replace
+from functools import partial
 import json
 import os
 import sqlite3
@@ -11,7 +12,8 @@ from uuid import uuid4
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.causal_clock import CycleClock, TimedMarketEvent, TimedProfile
-from integration.integration_files.paper_closed_loop import PaperClosedLoopStepResult, run_paper_closed_loop_step
+from integration.integration_files.paper_closed_loop import (PaperClosedLoopStepResult, _run_paper_closed_loop_step,
+                                                             run_paper_closed_loop_step)
 from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
 from integration.integration_files.risk_inputs_builder import build_risk_inputs, require_timed_health_config
 from integration.integration_files.risk_gate import RiskOmsCycleResult
@@ -32,7 +34,9 @@ from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
-from recovery.recovery_files.durable_journal import read_only_journal_uri, DurableJournal, JournalRecord, _canonical_payload
+from recovery.recovery_files.durable_journal import (read_only_journal_uri, DurableJournal, JournalRecord, _canonical_payload,
+                                                     fetch_record, schema_version)
+from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history, inspect_verified_prefix
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
@@ -40,7 +44,10 @@ from recovery.recovery_files.prepared_batch_journal import make_journal_before_r
 from recovery.recovery_files.session_ownership import SessionLease
 from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract, trial_payload
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
-from recovery.recovery_files.state_bridge import begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state, _verified_history
+from recovery.recovery_files.state_bridge import (begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state,
+                                                  _verified_history, cycle_identity_check, _genesis)
+from recovery.recovery_files.streaming_replay import replay_journal
+from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files.bounded_state import BoundedOwners
 from recovery.recovery_files import state_codec as codec
 from risk.risk_files.risk_engine import evaluate_risk
@@ -202,14 +209,30 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
                  "previous session identity differs")
         path = directory / "journal.sqlite3"
-        with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
-            rows = DurableJournal._read_checked(connection)
-        _require(bool(rows) and rows[0] == genesis and rows[-1] == last,
-                 "previous journal changed after clean halt")
-        inspection = inspect_recovery_history(path, config, verified_genesis=genesis)
-        _require(not inspection.tail_records, "previous session has an unresolved tail")
         payload = json.loads(genesis.payload_json)
-        owners = (payload["initial_state"] if len(rows) == 1 else inspection.candidate.read_snapshot()["owners"])
+        with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
+            indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
+            if indexed:  # v4: never materialize the history; ends and replay are streamed
+                final = connection.execute("SELECT MAX(sequence) FROM journal_records").fetchone()[0]
+                ends = (fetch_record(connection, 1), fetch_record(connection, final)) if final else ()
+                single = final == 1
+            else:
+                rows = DurableJournal._read_checked(connection)
+                ends, single = ((rows[0], rows[-1]) if rows else ()), len(rows) == 1
+        _require(bool(ends) and ends[0] == genesis and ends[1] == last, "previous journal changed after clean halt")
+        if indexed:
+            _genesis((genesis,), genesis, config)  # same RiskConfig/fingerprint checks as the full inspection
+            if single:
+                owners = payload["initial_state"]
+            else:
+                replay = replay_journal(path, config, verified_genesis=genesis)
+                owners = dict(orders=[dict(status=order.status.value) for order in replay.order_store.orders_by_client_id.values()],
+                              risk_session=codec.session_payload(replay.risk_session),
+                              accounting=codec.accounting_payload(replay.accounting_state))
+        else:
+            inspection = inspect_recovery_history(path, config, verified_genesis=genesis)
+            _require(not inspection.tail_records, "previous session has an unresolved tail")
+            owners = (payload["initial_state"] if single else inspection.candidate.read_snapshot()["owners"])
         _require(not any(value["status"] not in ("FILLED", "CANCELLED", "REJECTED") for value in owners["orders"])
                  and owners["risk_session"]["latch"]["phase"] == "NORMAL"
                  and codec.accounting(owners["accounting"]).base_quantity == 0, "prior exposure or HARD_STOP is unresolved")
@@ -257,9 +280,9 @@ class _FreshPaperSession:
             _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
             _require(type(incremental_recovery) is bool, "incremental_recovery must be bool")
             # v3 bounded checkpoints (G2) are an explicit opt-in on the incremental path only.
-            _require(type(checkpoint_version) is int and checkpoint_version in (2, 3)
+            _require(type(checkpoint_version) is int and checkpoint_version in (2, 3, 4)
                      and (checkpoint_version == 2 or incremental_recovery),
-                     "checkpoint_version must be 2, or 3 with incremental_recovery")
+                     "checkpoint_version must be 2, or 3/4 with incremental_recovery")
             self.checkpoint_version = checkpoint_version
             _require(type(initial_exchange_ms) is int and initial_exchange_ms >= 0, "invalid initial exchange time")
             market = replace(market_state)
@@ -353,7 +376,8 @@ class _FreshPaperSession:
                      and self.paper.execution_evidence_complete and self.paper.current_time_ms == initial_exchange_ms
                      and self.paper.event_queue.peek_next() is None, "Paper is not a coherent fresh instance")
             self.initial_time = initial_exchange_ms
-            self.journal = DurableJournal(self.path)
+            # v4 (long-run): indexed journal schema 2, physically bounded owners.
+            self.journal = DurableJournal(self.path, indexed=checkpoint_version == 4)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
                 fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy,
                 checkpoint_version=checkpoint_version, **self.owners())
@@ -361,10 +385,12 @@ class _FreshPaperSession:
                      "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
                 _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
-            if checkpoint_version == 3:
+            if checkpoint_version in (3, 4):
                 self.journal.enable_bounded_prefix()
                 self.journal._verified_prefix.state = BoundedOwners(self.genesis, json.loads(self.genesis.payload_json),
-                                                                     risk_session.risk_config)
+                    risk_session.risk_config, journal=self.journal if checkpoint_version == 4 else None)
+                if checkpoint_version == 4:
+                    self.journal._verified_prefix.history["cycle_unique"] = cycle_identity_check(self.journal.index_lookup)
             elif incremental_recovery:
                 self.journal.enable_verified_prefix()
             self.lease.require_owned()
@@ -509,7 +535,7 @@ class _FreshPaperSession:
             inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=decision_ms,
                 market_state=market, accounting_state=self.accounting,
                 active_orders=tuple(self.store.active_orders(self.accounting.symbol)), reject_timestamps_ms=(),
-                audit_entries=tuple(self.audit.entries()), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
+                audit_entries=self._risk_audit(), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
                 latch=self.risk.latch, control=risk_control, baseline_realized_pnl=self.risk.baseline_realized_pnl,
                 baseline_equity_quote=self.risk.baseline_equity_quote, health_inputs=health)
             denied = evaluate_risk(inputs, self.risk.risk_config)
@@ -583,7 +609,7 @@ class _FreshPaperSession:
         inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=at,
             market_state=replace(market, local_timestamp_ms=at), accounting_state=self.accounting,
             active_orders=tuple(self.store.active_orders(self.accounting.symbol)), reject_timestamps_ms=(),
-            audit_entries=tuple(self.audit.entries()), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
+            audit_entries=self._risk_audit(), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
             latch=self.risk.latch, control=control, baseline_realized_pnl=self.risk.baseline_realized_pnl,
             baseline_equity_quote=self.risk.baseline_equity_quote,
             health_inputs=HealthInputs(unavailable, unavailable, unavailable))
@@ -610,6 +636,7 @@ class _FreshPaperSession:
             and health.stream_health.cause not in ("FEED_BINDING_DIFFERS", "FEED_CLOCK_INCOHERENT",
                                                   "MARKET_BOOK_OBSERVATION_DIFFERS")
             and (source is None or not (source.failure or source.frame_buffer.failure or source._intentional_close))
+            and not self._evicted()  # v4: an empty store after eviction is not an empty history
             and not self.store.orders_by_client_id and not self.store.client_id_by_exchange_id
             and self.accounting.base_quantity == 0 and not self.fills
             and self.paper.orders_snapshot() == () and self.paper.execution_responses_snapshot() == ()
@@ -640,7 +667,7 @@ class _FreshPaperSession:
         Genesis-only histories remain UNRESOLVED to the historical reconciler;
         the fresh case proves the *current empty owner graph* independently.
         """
-        if self.checkpoint_version == 3:
+        if self.checkpoint_version in (3, 4):
             return self._bounded_reconciliation_health()
         rows = self.journal.verified_records()
         state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
@@ -761,12 +788,15 @@ class _FreshPaperSession:
                            else (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
             self.paper.event_queue.schedule(event.exchange_timestamp_ms, kind, None, now, **{field:event})
         fixed = self.fixed if clock is None else dict(self.fixed, latency_config=clock.effective_latency)
+        # v4: the guarded closed-loop body with the internal rehydration step (public signature unchanged).
+        step = (partial(_run_paper_closed_loop_step, projected_inventory_guard=True, rehydrate_owners=self._rehydrate)
+                if self.checkpoint_version == 4 else run_paper_closed_loop_step)
         if not openings:
             # Native QuoteEngine with zero side budgets: no levels, so OMS plans CANCELs only.
             fixed = dict(fixed, quote_config=replace(fixed["quote_config"], bid_target_notional=0.,
                                                      ask_target_notional=0.))
         try:
-            result = run_paper_closed_loop_step(market_state=market, risk_control=risk_control,
+            result = step(market_state=market, risk_control=risk_control,
                 paper_exchange=self.paper, decision_id=cycle_id, decision_processed_at_ms=decision_ms, **loop,
                 before_route=before_route, before_apply_feedback=before_feedback, **self.owners(), **fixed)
             # All three frozen result snapshots are carried BEFORE the checkpoint.
@@ -777,6 +807,9 @@ class _FreshPaperSession:
             self.last_checkpoint = record_state_checkpoint(self.journal, self.risk.risk_config,
                 verified_genesis=self.genesis, checkpoint_id=cycle_id + ":checkpoint",
                 completed_step=result, payload_version=self.checkpoint_version, **self.owners())
+            if self.checkpoint_version == 4:
+                # After the durable COMMIT: retired orders leave RAM everywhere (journal keeps them).
+                self.fills = self.fills - self.journal._verified_prefix.state.evict_retired(self.owners(), self.paper)
             if clock is not None:
                 clock.check_completion()  # after durable carry/checkpoint, before publication
             self.completed_cycles += 1
@@ -791,21 +824,88 @@ class _FreshPaperSession:
                 error.risk_decision = decision
             raise
 
+    def _rehydrate(self, advance_result):
+        """v4: after the feedback COMMIT, reinstate retired orders these responses refer to."""
+        prefix = self.journal._verified_prefix
+        return prefix.state.rehydrate(self.owners(), advance_result.execution_responses, prefix.count)
+
+    def _evicted(self):
+        """v4: some order left RAM, so an empty store no longer means an empty history."""
+        return (self.checkpoint_version == 4 and self.journal is not None and self.journal._verified_prefix is not None
+                and self.journal._verified_prefix.state.evictions > 0)
+
+    def _bounded(self):
+        """v4 once history actually left RAM (audit or Paper ledgers cut, or an order evicted)."""
+        paper = self.paper
+        return self._evicted() or (self.checkpoint_version == 4 and (self.audit._lr_base > 0 or paper is not None and (
+            paper._lr_response_base or paper._lr_maker_base or paper._lr_unmodeled_base)))
+
+    def _risk_audit(self):
+        """G2 D1 subset (identical RiskInputs): latest CANCEL entries of cancel-pending orders, else the full audit."""
+        active = self.store.active_orders(self.accounting.symbol)
+        entries = self.audit.latest_cancel_entries(self.accounting.symbol,
+                                                   tuple(order.client_order_id for order in active if order.cancel_pending))
+        return tuple(self.audit.entries()) if entries is None else entries
+
+    def _working_state(self):
+        """v4 snapshot state once orders were retired: the live working set as the v3 witness shows it,
+        plus resident orders, never the full history (which only the journal holds)."""
+        prefix = self.journal._verified_prefix
+        owners = prefix.state
+        orders, index = v3.working_set_view(self.store, owners.working)
+        return dict(schema="STARK_SESSION_SNAPSHOT_V4_WORKING_SET", working_set=dict(orders=orders, exchange_index=index),
+            resident_orders=sorted(self.store.orders_by_client_id), accounting=codec.accounting_payload(self.accounting),
+            processed_fill_ids=sorted(self.fills), risk_session=codec.session_payload(self.risk),
+            id_generator=dict(prefix=self.ids.prefix, next_sequence=self.ids.next_sequence),
+            last_local_ms=self.guard.last_local_ms, audit=dict(count=self.audit.entry_count(), chain=owners.audit_chain),
+            closed=dict(count=owners.closed[0], chain=owners.closed[1]), fills=dict(count=owners.fill_count, chain=owners.fill_chain),
+            evictions=owners.evictions)
+
     def snapshot(self):
+        if self._bounded():
+            return SessionSnapshot(self.session_id, str(self.path), self.completed_cycles,
+                _canonical_payload(self._working_state()), self.paper.orders_snapshot(),
+                self.paper.retained_execution_responses(), self.paper.current_time_ms, self.paper.failed,
+                self.paper.execution_evidence_complete, self.last_checkpoint, self.quarantine_reason,
+                self.paper.retained_unmodeled())
         state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
         return SessionSnapshot(self.session_id, str(self.path), self.completed_cycles, _canonical_payload(state),
             self.paper.orders_snapshot(), self.paper.execution_responses_snapshot(), self.paper.current_time_ms,
             self.paper.failed, self.paper.execution_evidence_complete, self.last_checkpoint, self.quarantine_reason,
             self.paper.unmodeled_fill_opportunities())
 
+    def _halt_v4(self):
+        """v4 clean halt: independent streaming replay, live owners equal to it, bounded reconciliation MATCH.
+
+        Retired orders were compared with Paper (all checks MATCH, both terminal, no
+        pending event) when they settled; the CLOSED chain binds them and the replay
+        re-verifies every RETIRE. The full-history comparison of v3 is not repeated.
+        """
+        replay = replay_journal(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        live = {key: v3._order(order) for key, order in self.store.orders_by_client_id.items()}
+        replayed = {key: v3._order(order) for key, order in replay.order_store.orders_by_client_id.items()}
+        _require(not replay.tail_records and replay.checkpoint_record == self.last_checkpoint
+                 and replay.witness_sha256 == self.journal._verified_prefix.state.witness_sha256
+                 and live == replayed and dict(self.store.client_id_by_exchange_id) == dict(replay.order_store.client_id_by_exchange_id)
+                 and codec.accounting_payload(self.accounting) == codec.accounting_payload(replay.accounting_state)
+                 and codec.session_payload(self.risk) == codec.session_payload(replay.risk_session)
+                 and self.fills == replay.processed_fill_ids and self.audit.entry_count() == replay.audit_trail.entry_count()
+                 and (self.ids.prefix, self.ids.next_sequence) == (replay.id_generator.prefix, replay.id_generator.next_sequence)
+                 and self.guard.last_local_ms == replay.local_time_guard.last_local_ms
+                 and self._bounded_reconciliation_health().state is HealthState.OK, "final evidence is not coherently covered")
+        return self.last_checkpoint
+
     def halt(self):
         """Certify only a clean, flat, NORMAL session; otherwise quarantine it."""
         try:
             self.require_operational()
-            rows = self.journal.read_records()
+            v4 = self.checkpoint_version == 4 and self.completed_cycles > 0 and self._bounded()
+            rows = None if v4 else self.journal.read_records()
             _require(not self.store.active_orders(self.accounting.symbol) and self.accounting.base_quantity == 0
                      and self.paper.event_queue.peek_next() is None, "active exposure cannot be silently abandoned")
-            if self.completed_cycles == 0:
+            if v4:
+                rows = (self._halt_v4(),)
+            elif self.completed_cycles == 0:
                 _require(rows == (self.genesis,) and self.paper.orders_snapshot() == ()
                          and self.paper.execution_responses_snapshot() == () and self.paper.current_time_ms == self.initial_time
                          and json.loads(self.genesis.payload_json)["initial_state"] == json.loads(self.snapshot().state_json),

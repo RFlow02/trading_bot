@@ -24,7 +24,9 @@ from integration.integration_files.venue_preflight import check_candidate
 from oms.oms_files.action_planner import CommandType
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
 from recovery.recovery_files.durable_journal import read_only_journal_uri
-from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA, inputs_digest, orders_digest
+from recovery.recovery_files.execution_evidence import (
+    DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS, OrdersDigestCache, inputs_digest, orders_chain_start,
+    orders_chain_step, orders_delta)
 from recovery.recovery_files.fresh_session import TimedCycleResult
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.trial_contract import LastTradeTracker, VenueContract
@@ -186,7 +188,7 @@ class MarketReadiness:
 
 class SupervisedTrial:
     def __init__(self, *, owner, adapter, tracker, venue, timing, qualification, evidence, clock,
-                 execution_enabled, header, latency=None):
+                 execution_enabled, header, latency=None, diagnostics=DIAGNOSTICS_SCHEMA, full_order_digest=False):
         if type(timing) is not TrialTiming:
             raise TrialContractError("explicit TrialTiming required")
         if execution_enabled is not False and not (type(execution_enabled) is dict and execution_enabled.get("consent_sha256")):
@@ -199,13 +201,28 @@ class SupervisedTrial:
         self.execution = execution_enabled
         self.armed, self.stop_reason, self.preflights, self.cycles, self.skips = False, None, 0, 0, {}
         self.arming_decision = None
+        if diagnostics not in DIAGNOSTICS_SCHEMAS or type(full_order_digest) is not bool or (
+                full_order_digest and diagnostics != DIAGNOSTICS_SCHEMA_V3):
+            raise TrialContractError("execution diagnostics must be V2, or V3 with an optional full order digest")
+        if getattr(owner, "checkpoint_version", None) == 4 and (diagnostics != DIAGNOSTICS_SCHEMA_V3 or full_order_digest):
+            # V2 (and the optional full digest) hash the complete Paper history, which v4 no longer keeps in RAM.
+            raise TrialContractError("checkpoint v4 requires execution diagnostics V3 without the full order digest")
         self.unmodeled_seen, self.order_status, self.diagnostics_fault = 0, {}, None
         self.capture_first_sequence = None
-        self.journal_path = owner.session_snapshot.journal_path
+        snapshot = owner.session_snapshot
+        self.journal_path = snapshot.journal_path
+        self.diagnostics, self.full_order_digest = diagnostics, full_order_digest
+        extra = {}
+        if diagnostics == DIAGNOSTICS_SCHEMA_V3:
+            # Change tracking starts before the first order; the chain is bound to the session.
+            owner.enable_paper_evidence()
+            self.orders_chain, self.orders_chain_index = orders_chain_start(snapshot.session_id), 0
+            self.active_orders = set()
+            extra = dict(paper_orders_full_digest=full_order_digest)
         evidence.append("TRIAL_HEADER", dict(header, execution=execution_enabled or "DISABLED",
-                                              execution_diagnostics=DIAGNOSTICS_SCHEMA,
+                                              execution_diagnostics=diagnostics, **extra,
                                               timing=asdict(timing), journal_path=self.journal_path,
-                                              session_id=owner.session_snapshot.session_id))
+                                              session_id=snapshot.session_id))
 
     # -- bounded backlog conversion right after genesis ------------------------------------------
     def convert_backlog(self, frames, *, bound_ms, timer=perf_counter_ns):
@@ -349,15 +366,96 @@ class SupervisedTrial:
         DIAGNOSTIC_FAULT, every later row says so too, and verification refuses
         the evidence. The owned session, journal and orders are never touched.
         """
+        schema = getattr(self, "diagnostics", DIAGNOSTICS_SCHEMA)
         if self.diagnostics_fault is not None:
-            return dict(schema=DIAGNOSTICS_SCHEMA, status="DIAGNOSTIC_FAULT_LATCHED", fault=self.diagnostics_fault)
+            return dict(schema=schema, status="DIAGNOSTIC_FAULT_LATCHED", fault=self.diagnostics_fault)
         try:
             return self._collect_diagnostics(offered, result)
         except BaseException as error:
             self.diagnostics_fault = f"{type(error).__name__}: {error}"
-            return dict(schema=DIAGNOSTICS_SCHEMA, status="DIAGNOSTIC_FAULT", fault=self.diagnostics_fault)
+            return dict(schema=schema, status="DIAGNOSTIC_FAULT", fault=self.diagnostics_fault)
+
+    def _orders_digest(self, orders):
+        """orders_digest(orders), byte-identical, re-encoding only changed orders (D-LR-1a)."""
+        cache = self.__dict__.get("_orders_digest_cache")
+        if cache is None:
+            cache = self.__dict__["_orders_digest_cache"] = OrdersDigestCache()
+        return cache.digest(orders)
+
+    def _admission(self, offered, result):
+        deferred = {id(item) for item in result.deferred_events}
+        # Identity, not equality: the very trade object PaperExchange processed in this cycle.
+        admitted = {id(item.event): item for item in offered if id(item) not in deferred}
+        if self.capture_first_sequence is None and offered:
+            self.capture_first_sequence = min(item.provenance.receipt_sequence for item in offered)
+        return admitted
+
+    def _opportunity(self, index, opportunity, order, admitted):
+        trade = opportunity.trade
+        timed = admitted.get(id(trade))
+        return dict(index=index, client_order_id=opportunity.client_order_id, reason=opportunity.reason,
+            queue_at_trade="UNKNOWN", certified_fill=False, available_quantity=repr(opportunity.available_quantity),
+            order=self._order_view(order),
+            trade=dict(trade_id=trade.trade_id, taker_side=trade.taker_side, price=repr(trade.price),
+                       quantity=repr(trade.quantity), exchange_timestamp_ms=trade.exchange_timestamp_ms),
+            received=None if timed is None else _clock(timed.received),
+            available=None if timed is None else _clock(timed.available),
+            provenance=None if timed is None or timed.provenance is None else asdict(timed.provenance),
+            provenance_status="ADMITTED_THIS_CYCLE" if timed is not None else "NOT_FOUND_IN_THIS_CYCLE_ADMISSION",
+            level_age_at_arrival_ms=None, level_age_status=LEVEL_AGE_NOT_EXPOSED)
+
+    def _collect_diagnostics_v3(self, offered, result):
+        """Same observations as V2 from what changed this cycle; Paper state as a delta chain.
+
+        The order views equal V2's (active, or status changed since the previous row)
+        because every Paper order write is tracked. paper_orders_chain_sha256 commits
+        the exact value delta; it is not, and never stands in for, paper_orders_sha256.
+        """
+        changes, total, new, order_of = self.owner.paper_evidence(self.unmodeled_seen)
+        if type(total) is not int or total < self.unmodeled_seen or len(new) != total - self.unmodeled_seen:
+            raise TrialContractError("UNMODELED_OPPORTUNITIES_NOT_APPEND_ONLY")
+        admitted = self._admission(offered, result)
+        first = self.unmodeled_seen
+        recorded = []
+        for index, opportunity in enumerate(new[:MAX_UNMODELED_PER_CYCLE], start=first):
+            order = order_of(opportunity.client_order_id)
+            if order is None:
+                raise TrialContractError("UNMODELED_ORDER_NOT_RETAINED")
+            recorded.append(self._opportunity(index, opportunity, order, admitted))
+        rest = new[MAX_UNMODELED_PER_CYCLE:]
+        texts, status_changed = orders_delta(changes)
+        active = set(self.active_orders)
+        for client_id, (_, current) in changes.items():
+            (active.add if current.status.value in ACTIVE_ORDER_STATUSES else active.discard)(client_id)
+        changed = []
+        for client_id in sorted(active | status_changed):
+            order = changes[client_id][1] if client_id in changes else order_of(client_id)
+            if order is None:
+                raise TrialContractError("ACTIVE_ORDER_NOT_RETAINED")
+            changed.append(order)
+        index = self.orders_chain_index + 1
+        chain = orders_chain_step(self.orders_chain, index, texts)
+        diagnostics = dict(schema=DIAGNOSTICS_SCHEMA_V3, status="RECORDED",
+            inputs_sha256=inputs_digest(tuple(admitted.values())), paper_orders_chain_sha256=chain,
+            paper_orders_delta_count=len(texts), amount_step=repr(self.adapter.constraints.amount_step),
+            capture_first_sequence=self.capture_first_sequence, base_latency=asdict(self.latency),
+            unmodeled=dict(first_index=first, total=total, recorded=recorded, truncated=len(rest),
+                           truncated_available_quantity=str(sum((Decimal(repr(o.available_quantity)) for o in rest), Decimal(0)))),
+            orders=[self._order_view(order) for order in changed[:MAX_ORDERS_PER_CYCLE]],
+            orders_truncated=max(0, len(changed) - MAX_ORDERS_PER_CYCLE))
+        if self.full_order_digest:
+            # Qualification only: the original full digest beside the chain, never in place of it.
+            diagnostics["paper_orders_sha256"] = self._orders_digest(self.owner.paper_observation()[0])
+        self.unmodeled_seen, self.active_orders = total, active
+        self.orders_chain, self.orders_chain_index = chain, index
+        return diagnostics
 
     def _collect_diagnostics(self, offered, result):
+        if getattr(self, "diagnostics", DIAGNOSTICS_SCHEMA) == DIAGNOSTICS_SCHEMA_V3:
+            return self._collect_diagnostics_v3(offered, result)
+        return self._collect_diagnostics_v2(offered, result)
+
+    def _collect_diagnostics_v2(self, offered, result):
         paper_orders, opportunities = self.owner.paper_observation()  # same tuples as session_snapshot
         if type(opportunities) is not tuple or len(opportunities) < self.unmodeled_seen:
             raise TrialContractError("UNMODELED_OPPORTUNITIES_NOT_APPEND_ONLY")
@@ -387,7 +485,7 @@ class SupervisedTrial:
                    or self.order_status.get(order.client_order_id) != order.status.value]
         views = [self._order_view(order) for order in changed[:MAX_ORDERS_PER_CYCLE]]
         diagnostics = dict(schema=DIAGNOSTICS_SCHEMA, status="RECORDED",
-            inputs_sha256=inputs_digest(tuple(admitted.values())), paper_orders_sha256=orders_digest(paper_orders),
+            inputs_sha256=inputs_digest(tuple(admitted.values())), paper_orders_sha256=self._orders_digest(paper_orders),
             amount_step=repr(self.adapter.constraints.amount_step),
             capture_first_sequence=self.capture_first_sequence, base_latency=asdict(self.latency),
             unmodeled=dict(first_index=first, total=len(opportunities), recorded=recorded, truncated=len(rest),

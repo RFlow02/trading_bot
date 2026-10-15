@@ -54,6 +54,8 @@ class Samples:
 
 
 class SupervisedTrialTests(unittest.TestCase):
+    diagnostics = dict()  # SupervisedTrial diagnostics options; the default is the V2 contract
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="stark-d14b7-")
         self.addCleanup(temporary.cleanup)
@@ -103,7 +105,7 @@ class SupervisedTrialTests(unittest.TestCase):
         self.trial = SupervisedTrial(owner=owner, adapter=self.adapter, tracker=self.tracker, venue=self.venue,
             timing=self.timing, qualification=self.q, evidence=TrialEvidence(self.evidence_path, max_bytes=1 << 22),
             clock=lambda: observation(self.now + 35), execution_enabled=consent, header=dict(test=True),
-            latency=values["latency_config"])
+            latency=values["latency_config"], **self.diagnostics)
         self.addCleanup(self.trial.evidence.close)
         self.with_trade = with_trade
 

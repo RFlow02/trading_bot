@@ -24,6 +24,10 @@ from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookL
 from recovery.recovery_files.feedback_batch_journal import _event_metadata, _response
 
 DIAGNOSTICS_SCHEMA = "STARK_EXECUTION_DIAGNOSTICS_V2"
+# Opt-in (long-run D-LR-1): Paper order state committed as a chain of exact value deltas.
+DIAGNOSTICS_SCHEMA_V3 = "STARK_EXECUTION_DIAGNOSTICS_V3"
+DIAGNOSTICS_SCHEMAS = (DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3)
+ORDERS_CHAIN_DOMAIN = b"STARK/EVIDENCE/PAPER_ORDERS/V3"
 MAX_UNMODELED = 64
 MAX_ORDERS = 16
 LEVEL_AGE_STATUS = "NOT_EXPOSED_BY_PAPER_EXCHANGE"
@@ -53,6 +57,67 @@ def inputs_digest(items):
 
 def orders_digest(orders):
     return digest([asdict(o) for o in orders])
+
+
+def order_json(order):
+    """Canonical JSON of one Paper order: exactly the element text inside orders_digest's list."""
+    return json.dumps(_exact(asdict(order)), allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+class OrdersDigestCache:
+    """orders_digest(orders), byte-identical, re-encoding only orders whose object changed.
+
+    json.dumps of a list with separators (",", ":") is "[" + ",".join(elements) + "]",
+    so caching each order's canonical text by client ID gives the same bytes. PaperOrder
+    is frozen with immutable fields: the same object always encodes the same text.
+    Still linear in the retained orders (join and SHA256); see diagnostics V3.
+    """
+
+    def __init__(self):
+        self._cache = {}
+
+    def digest(self, orders):
+        cache, fresh = self._cache, {}
+        for order in orders:
+            entry = cache.get(order.client_order_id)
+            if entry is None or entry[0] is not order:
+                entry = (order, order_json(order))
+            fresh[order.client_order_id] = entry
+        self._cache = fresh
+        return hashlib.sha256(("[" + ",".join(entry[1] for entry in fresh.values()) + "]").encode()).hexdigest()
+
+
+def orders_chain_start(session_id):
+    """V3 Paper-order delta chain origin, bound to the execution session."""
+    return hashlib.sha256(ORDERS_CHAIN_DOMAIN + b"\x00" + session_id.encode("utf-8")).hexdigest()
+
+
+def orders_chain_step(previous, index, delta_texts):
+    """C_k = SHA256(domain || 0x00 || C_(k-1) || u64(k) || u64(len) || canonical delta list).
+
+    delta_texts: order_json of every order whose canonical value changed in cycle k
+    (or is new), sorted by client ID. Never equal to, nor a substitute for, orders_digest.
+    """
+    data = ("[" + ",".join(delta_texts) + "]").encode("utf-8")
+    return hashlib.sha256(ORDERS_CHAIN_DOMAIN + b"\x00" + bytes.fromhex(previous) + index.to_bytes(8, "big")
+                          + len(data).to_bytes(8, "big") + data).hexdigest()
+
+
+def orders_delta(changes):
+    """Exact value delta from {client_id: (previous_or_None, current)}.
+
+    Returns (delta_texts sorted by client ID, status_changed_ids). A rewrite with an
+    identical canonical value is not a change; a new order always is.
+    """
+    texts, status_changed = [], set()
+    for client_id in sorted(changes):
+        previous, current = changes[client_id]
+        text = order_json(current)
+        if previous is None or order_json(previous) != text:
+            texts.append(text)
+        if previous is None or previous.status is not current.status:
+            status_changed.add(client_id)
+    return texts, status_changed
 
 
 def order_view(order):
@@ -220,7 +285,8 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
         proof = {r["payload"]["cycle_id"]: r["payload"].get("execution_diagnostics")
                  for r in evidence_rows or () if r["kind"] == "CYCLE"}
         first_sequences = [d.get("capture_first_sequence") for d in proof.values() if type(d) is dict
-                           and d.get("schema") == DIAGNOSTICS_SCHEMA and d.get("capture_first_sequence") is not None]
+                           and d.get("schema") in DIAGNOSTICS_SCHEMAS and d.get("capture_first_sequence") is not None]
+        chained = any(type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 for d in proof.values())
         first_sequence = min(first_sequences) if first_sequences else 1
         if any(type(v) is not int or v < 1 or v != first_sequence for v in first_sequences):
             return replay_result("NOT_FAITHFUL", ["CAPTURE_SCOPE_CHANGED"])
@@ -229,6 +295,10 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
             max_book_age_ms=1000, amount_steps={symbol: amount_step}, execution_session_id=genesis["session_id"],
             place_arrival_policy=PlaceArrivalPolicy(genesis['configuration'].get('place_arrival_policy',
                 PlaceArrivalPolicy.HISTORICAL_REST.value)))
+        if chained:
+            # V3: the native replay tracks every order write and recomputes the exact delta chain.
+            exchange.enable_evidence_tracking()
+            chain, chain_index = orders_chain_start(genesis["session_id"]), 0
         lifecycle = {(e["client_order_id"], e["event_type"]): e["scheduled_at_ms"] for p in feedback.values()
                      for e in p["processed_event_metadata"] if e["client_order_id"]}
         mismatches, missing, cycles, queue_at_arrival, seen, statuses = [], [], {}, {}, 0, {}
@@ -246,12 +316,14 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
                              and i.provenance.receipt_sequence >= first_sequence
                              and i.available.monotonic_after_ns <= start["decision_clock"]["monotonic_before_ns"])
             d = proof.get(key)
-            if type(d) is not dict or d.get("schema") != DIAGNOSTICS_SCHEMA or not all(
-                    name in d for name in ("inputs_sha256", "paper_orders_sha256", "capture_first_sequence", "base_latency")):
+            required = (("inputs_sha256", "paper_orders_chain_sha256", "paper_orders_delta_count")
+                        if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 else ("inputs_sha256", "paper_orders_sha256"))
+            if type(d) is not dict or d.get("schema") not in DIAGNOSTICS_SCHEMAS or not all(
+                    name in d for name in required + ("capture_first_sequence", "base_latency")):
                 missing.append(key + ": complete semantic input/state proof not recorded")
             elif inputs_digest(admitted) != d["inputs_sha256"]:
                 mismatches.append(key + ": semantic input digest differs")
-            if (type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA
+            if (type(d) is dict and d.get("schema") in DIAGNOSTICS_SCHEMAS
                     and Decimal(d["amount_step"]) != Decimal(str(amount_step))):
                 mismatches.append(key + ": declared amount grid differs")
             for item in admitted:
@@ -262,7 +334,7 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
                 exchange.event_queue.schedule(e.exchange_timestamp_ms, kind, None, previous, **{field: e})
             for command in prepared[key]["commands"]:
                 client = command["order"]["client_order_id"]
-                base = d.get("base_latency") if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA else None
+                base = d.get("base_latency") if type(d) is dict and d.get("schema") in DIAGNOSTICS_SCHEMAS else None
                 def latency(name, event):
                     return base[name] + start["compensation_ms"] if base is not None else lifecycle[(client, event)] - previous
                 if command["command_type"] == "PLACE":
@@ -289,6 +361,13 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
             orders = exchange.orders_snapshot()
             if type(d) is dict and "paper_orders_sha256" in d and orders_digest(orders) != d["paper_orders_sha256"]:
                 mismatches.append(key + ": complete Paper order state differs")
+            if chained:
+                chain_index += 1
+                texts, _ = orders_delta(exchange.drain_evidence_changes())
+                chain = orders_chain_step(chain, chain_index, texts)
+                if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 and (
+                        d.get("paper_orders_chain_sha256") != chain or d.get("paper_orders_delta_count") != len(texts)):
+                    mismatches.append(key + ": Paper order delta chain differs")
             opportunities = exchange.unmodeled_fill_opportunities()
             new = opportunities[seen:]
             by_identity = {id(i.event): i for i in admitted}
