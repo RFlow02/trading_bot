@@ -1,0 +1,84 @@
+{
+ "A": {
+  "depth_publication_interval_ms": {
+   "median": 100,
+   "p90": 200
+  },
+  "inside_or_opposite_vs_paper_top": 0.016551724137931035,
+  "no_update_share_of_existing_level": 0.0,
+  "paper_top_stale_share": 0.0,
+  "positions": {
+   "owned": {
+    "AT_TOUCH": 1739,
+    "BEYOND_TOUCH": 1826,
+    "INSIDE_SPREAD": 49,
+    "OPPOSITE_SIDE": 11
+   },
+   "paper": {
+    "AT_TOUCH": 1739,
+    "BEYOND_TOUCH": 1826,
+    "INSIDE_SPREAD": 49,
+    "OPPOSITE_SIDE": 11
+   },
+   "ticker": {
+    "AT_TOUCH": 1739,
+    "BEYOND_TOUCH": 1826,
+    "INSIDE_SPREAD": 49,
+    "OPPOSITE_SIDE": 11
+   }
+  },
+  "reflected": 3549,
+  "reflection": {
+   "LEVEL_ABSENT": 61,
+   "NOT_DECREASED": 15,
+   "REFLECTED": 3549
+  },
+  "reflection_lag_ms": {
+   "max": 105,
+   "median": 54,
+   "p10": 13,
+   "p90": 92
+  },
+  "trade_publication_delay_ms": {
+   "median": 54,
+   "p90": 92
+  },
+  "trades": 3625
+ },
+ "B": {
+  "C_of_shortened_fills_quote": "-0.253223905",
+  "arrivals_at_empty_level_share": 0.8406158967956721,
+  "fill_over_print_median": 1.0,
+  "fills": 169,
+  "notional": "933.7725532",
+  "order_over_level_at_arrival_median": 4.68602147423898,
+  "order_over_touch_median": 31.422024443921547,
+  "shift_bps_weighted_mean": 14.602300297548187,
+  "static_C_bias_bound_quote": "1.3635227231",
+  "sweep_shortened_fills": 142,
+  "sweep_shortened_notional_share": 0.638345943899607,
+  "whole_print_absorbed_share": 0.8698224852071006
+ },
+ "D": {
+  "arrivals": 12015,
+  "both_sources_fresh": 11677,
+  "disagree": 0,
+  "disagree_detail": {},
+  "disagree_share": 0.0,
+  "owned_vs_ticker_cross_mismatch": 0.0,
+  "paper_top_source": {
+   "OWNED": 8947,
+   "TICKER": 3068
+  },
+  "pickoff_fills": 6,
+  "pickoff_notional": "7.05137646",
+  "pickoff_pnl_quote": "-0.0140013",
+  "pickoff_share_of_abs_pnl": 0.003543373461905558,
+  "status": {
+   "CROSSED": 222,
+   "PASSIVE": 11793
+  },
+  "total_pnl_quote": "-3.95140398"
+ },
+ "symbol": "SMART/USDT"
+}

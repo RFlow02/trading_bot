@@ -1,0 +1,57 @@
+{
+ "protocol_id": "ER05-SIM01-SIMULATOR-CONSISTENCY-01",
+ "status_of_evidence": "Retrospective consistency audit of the offline simulator inputs and conventions on the single E2A acquisition. Frozen before computing any SIM-01 outcome. Not an execution validation: no real order exists to compare with.",
+ "baseline_commit": "cbe49f16722fdeb3d03d2411d5facfef97a7026c",
+ "scope": "Four candidate discrepancies left open by EXE-01/RCA-01: (A) book-vs-trade time alignment, (B) market impact of our orders, (C) trade-stream completeness, (D) maker-only reject coherence. EXE-01 measured biases (passive cross without print, unknown queue, trade-through quantity) are carried as known and not re-tested.",
+ "references": {
+  "exe01_protocol": {"path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/PROTOCOL.json", "sha256": "16b5d6fb8e9b62b4790863085d902a70936205dcb31b2c046b939118acd76f66"},
+  "e3b4_protocol": {"path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json", "sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"}
+ },
+ "data": {
+  "catalog": "stark_evidence/er05_e3b4/catalog (CATALOG.json sha256 6fb9444a2dcc93f36a9bdd27306de5645d3101ecc3788ab5ff688ae1965540c9), all provenances of the four symbols",
+  "runs": "PRIMARY of stark_evidence/er05_e3b4/runs_seed0, hashes as in the EXE-01 protocol",
+  "capture_summary": "stark_evidence/er05_e2a/run_20261014_102759/SUMMARY.json and market.summary.json (transport and recorder health only)",
+  "rule": "No replay, no acquisition, nothing rewritten; read-only."
+ },
+ "cohort": ["APR/USDT", "PAID/USDT", "SMART/USDT", "ETH/USDT"],
+ "clock_note": "Trade execution time, trade publication (sendTime) and depth/ticker publication are all exchange-domain (E) timestamps: their differences are identified without any clock scenario. Depth execution time is not observable (E3B-2): publication is a proxy.",
+ "audits": {
+  "A_book_trade_alignment": {
+   "A1_print_position": "For every native trade, the print price against the top Paper holds when it processes the trade (latest TopOfBookUpdate of either provenance with time < trade time, or same ms earlier in catalog order; trades have priority 0), and separately against the latest owned top and the latest ticker top. Classes for the hit side: AT_TOUCH (print = same-side touch), BEYOND_TOUCH (worse than the touch for the taker: sweep or stale book), INSIDE_SPREAD (strictly between bid and ask: stale or hidden), OPPOSITE_SIDE (at or through the opposite touch: stale book). Also STALE_TOP if the Paper top is older than 1000 ms (Paper's freshness bound).",
+   "A2_level_reflection": "For a print at price P on hit side H whose level (H, P) exists in the reconstructed depth just before the trade with quantity q0: the first depth update at (H, P) published within 2000 ms after the trade is REFLECTED if its quantity < q0 (or 0), NOT_DECREASED if >= q0; NO_UPDATE if none within 2000 ms. LEVEL_ABSENT if (H, P) is not in the depth before the trade. Reflection lag = update publication - trade execution (ms, E domain).",
+   "A3_publication": "trade publication delay = trade frame sendTime - execution time; depth publication interval = gaps between successive owned-top publication times",
+   "MATERIAL": "in any market: median reflection lag >= 150 ms (the declared order outbound latency, i.e. Paper's book is staler than our own modelled order travel) OR INSIDE_SPREAD + OPPOSITE_SIDE prints against the Paper top >= 5% of prints",
+   "MINOR": "both measured and below the thresholds in every market",
+   "NOT_EVALUABLE": "fewer than 30 REFLECTED prints in every market"
+  },
+  "B_impact": {
+   "B1_relative_size": "for each PRIMARY fill: fill quantity / print quantity; our order quantity / displayed quantity of the same-side touch level at the fill time; our order quantity / displayed quantity at our price at arrival (absent level = 0)",
+   "B2_sweep_absorption": "sweep = prints in the same exchange ms with the same taker side, catalog order. Removing our total filled quantity of that sweep from its deepest prints gives a counterfactual sweep end price; shift_bps = |counterfactual end - historical end| / our price * 1e4. A fill is SWEEP_SHORTENED if shift_bps > 0. STATIC arithmetic: the historical post-trade path is not re-simulated.",
+   "MATERIAL": "in any market with >= 30 fills: SWEEP_SHORTENED fills >= 25% of fill notional, OR median order quantity / touch-level quantity >= 1",
+   "MINOR": "otherwise, with evaluable data",
+   "sign": "SWEEP_SHORTENED makes simulated post-fill movement (C) too adverse for our fills: pessimistic for the simulated P&L of those fills"
+  },
+  "C_completeness": {
+   "transport": "PASS if the capture reports 0 transport recoveries, 0 dropped and 0 rejected events and COMPLETE status; else FAIL",
+   "content": "MATERIAL if A2 NO_UPDATE >= 10% of prints with a pre-existing level in any market (trade and depth streams inconsistent); otherwise NOT_EVALUABLE (absence of a print cannot be proven from E2A)"
+  },
+  "D_maker_reject_coherence": {
+   "D1_source_agreement": "for each PRIMARY PLACE arrival: crossing against the latest owned top and against the latest ticker top at or before arrival (same-ms market events precede arrival). DISAGREE if Paper's status (CROSSED vs PASSIVE) differs from what the other top source implies, among arrivals where both tops are within 1000 ms.",
+   "D2_immediate_pickoff": "accepted orders whose first fill occurs <= 100 ms after arrival: count, notional, EXE-01 A+B+C+D contribution",
+   "MATERIAL": "in any market: DISAGREE >= 10% of arrivals with both sources fresh, OR immediate pick-offs contribute >= 25% of |total P&L| in a market with total P&L < 0",
+   "MINOR": "otherwise"
+  }
+ },
+ "overall": {
+  "order": "first matching row wins",
+  "rows": [
+   ["C transport FAIL", "NOT_EVALUABLE"],
+   ["A MATERIAL or D MATERIAL or C content MATERIAL", "REQUIRES_MODEL_CORRECTION"],
+   ["otherwise", "FIT_WITH_DOCUMENTED_BIASES"]
+  ],
+  "note": "FIT_FOR_RELATIVE_COMPARISON is not available: EXE-01 already documented material known biases (passive crosses without print). B (impact) has a known sign and is reported as a bias, never a correction trigger, because correcting it requires an impact model that E2A cannot calibrate."
+ },
+ "statistics": "Descriptive counts, shares and quantiles per market; no bootstrap (these are data-consistency rates, not economic estimates). One acquisition, two hours.",
+ "resources": "Streaming read of the catalog (~4.3 M rows) once per market; EXE-01 analyse_run for PRIMARY fills; target < 10 min total. Targeted tests only.",
+ "restrictions": "Research only; no change to PaperExchange, Market Data, OMS, Quote Engine, Risk, Accounting, evidence or protocols. Any recommended correction is a separate, explicitly authorised task."
+}

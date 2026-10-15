@@ -1,0 +1,86 @@
+{
+ "A": {
+  "depth_publication_interval_ms": {
+   "median": 100,
+   "p90": 100
+  },
+  "inside_or_opposite_vs_paper_top": 0.5464030152400721,
+  "no_update_share_of_existing_level": 0.16104778074217801,
+  "paper_top_stale_share": 0.0,
+  "positions": {
+   "owned": {
+    "AT_TOUCH": 7525,
+    "BEYOND_TOUCH": 771,
+    "INSIDE_SPREAD": 3869,
+    "None": 13,
+    "OPPOSITE_SIDE": 6129
+   },
+   "paper": {
+    "AT_TOUCH": 7533,
+    "BEYOND_TOUCH": 771,
+    "INSIDE_SPREAD": 3869,
+    "OPPOSITE_SIDE": 6134
+   },
+   "ticker": {
+    "AT_TOUCH": 7533,
+    "BEYOND_TOUCH": 771,
+    "INSIDE_SPREAD": 3869,
+    "OPPOSITE_SIDE": 6134
+   }
+  },
+  "reflected": 4909,
+  "reflection": {
+   "LEVEL_ABSENT": 10061,
+   "NOT_DECREASED": 2009,
+   "NO_UPDATE": 1328,
+   "REFLECTED": 4909
+  },
+  "reflection_lag_ms": {
+   "max": 1998,
+   "median": 97,
+   "p10": 31,
+   "p90": 1097
+  },
+  "trade_publication_delay_ms": {
+   "median": 96,
+   "p90": 97
+  },
+  "trades": 18307
+ },
+ "B": {
+  "C_of_shortened_fills_quote": "-2.22608955",
+  "arrivals_at_empty_level_share": 0.62666499120382,
+  "fill_over_print_median": 0.4025563909774436,
+  "fills": 1686,
+  "notional": "90979.0203677",
+  "order_over_level_at_arrival_median": 0.059169325298357556,
+  "order_over_touch_median": 0.03079267349401318,
+  "shift_bps_weighted_mean": 0.2553883698119293,
+  "static_C_bias_bound_quote": "2.3234983699",
+  "sweep_shortened_fills": 889,
+  "sweep_shortened_notional_share": 0.34192944449030716,
+  "whole_print_absorbed_share": 0.32858837485172004
+ },
+ "D": {
+  "arrivals": 7958,
+  "both_sources_fresh": 7958,
+  "disagree": 0,
+  "disagree_detail": {},
+  "disagree_share": 0.0,
+  "owned_vs_ticker_cross_mismatch": 0.0,
+  "paper_top_source": {
+   "OWNED": 7781,
+   "TICKER": 177
+  },
+  "pickoff_fills": 4,
+  "pickoff_notional": "283.0039853",
+  "pickoff_pnl_quote": "-0.1853205",
+  "pickoff_share_of_abs_pnl": 0.011295080900707254,
+  "status": {
+   "CROSSED": 1140,
+   "PASSIVE": 6818
+  },
+  "total_pnl_quote": "-16.4071866"
+ },
+ "symbol": "ETH/USDT"
+}

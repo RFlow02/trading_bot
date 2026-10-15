@@ -1,0 +1,6 @@
+{
+ "check": "audit.py over the four PRIMARY markets executed twice in separate processes, PYTHONHASHSEED=0 (results/) and PYTHONHASHSEED=12345 (scratch copy); EVALUATION.json and every file under results/runs compared byte by byte",
+ "files_compared": 17,
+ "files_differing": 0,
+ "status": "PASS"
+}

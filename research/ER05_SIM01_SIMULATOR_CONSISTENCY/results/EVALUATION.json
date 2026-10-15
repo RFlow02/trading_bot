@@ -1,0 +1,75 @@
+{
+ "A": {
+  "markets": {
+   "APR": {
+    "evaluable": true,
+    "material": true
+   },
+   "ETH": {
+    "evaluable": true,
+    "material": true
+   },
+   "PAID": {
+    "evaluable": true,
+    "material": true
+   },
+   "SMART": {
+    "evaluable": true,
+    "material": false
+   }
+  },
+  "verdict": "MATERIAL"
+ },
+ "B": {
+  "markets": {
+   "APR": {
+    "evaluable": true,
+    "material": true
+   },
+   "ETH": {
+    "evaluable": true,
+    "material": true
+   },
+   "PAID": {
+    "evaluable": true,
+    "material": true
+   },
+   "SMART": {
+    "evaluable": true,
+    "material": true
+   }
+  },
+  "verdict": "MATERIAL"
+ },
+ "C": {
+  "capture": {
+   "breaker_trips": 0,
+   "dropped": 0,
+   "feed_completeness": "NOT_QUALIFIED",
+   "recovery_attempts": 0,
+   "rejected": 0,
+   "status": "COMPLETE"
+  },
+  "content": "MATERIAL",
+  "transport": "PASS"
+ },
+ "D": {
+  "markets": {
+   "APR": {
+    "material": false
+   },
+   "ETH": {
+    "material": false
+   },
+   "PAID": {
+    "material": false
+   },
+   "SMART": {
+    "material": false
+   }
+  },
+  "verdict": "MINOR"
+ },
+ "overall": "REQUIRES_MODEL_CORRECTION",
+ "protocol_sha256": "7af1e44eb012c922b7601cbc1a1bae9d2487c053d3b3cfd799d120a9947ddb0c"
+}

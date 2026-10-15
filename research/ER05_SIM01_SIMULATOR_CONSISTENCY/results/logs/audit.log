@@ -1,0 +1,9 @@
+{"arrivals": 5604, "fills": 55, "market": "APR", "seconds": 5.8, "trades": 847}
+{"arrivals": 13657, "fills": 42, "market": "PAID", "seconds": 12.7, "trades": 718}
+{"arrivals": 12015, "fills": 169, "market": "SMART", "seconds": 5.7, "trades": 3625}
+{"arrivals": 7958, "fills": 1686, "market": "ETH", "seconds": 28.1, "trades": 18307}
+{"A": "MATERIAL", "B": "MATERIAL", "C": ["PASS", "MATERIAL"], "D": "MINOR", "overall": "REQUIRES_MODEL_CORRECTION"}
+
+real	0m55.776s
+user	0m0.000s
+sys	0m0.015s
