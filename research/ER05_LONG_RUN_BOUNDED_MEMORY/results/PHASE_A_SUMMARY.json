@@ -1,0 +1,5135 @@
+{
+ "baseline": "595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9",
+ "combined_9000": {
+  "bench": {
+   "budget_exceedance_counts": {
+    "120": 6074,
+    "250": 2678,
+    "65": 7536
+   },
+   "completed": 9001,
+   "counts": {
+    "CANCEL": 12272,
+    "CANCEL_REJECTED": 12272,
+    "FILL_RECEIVED": 26998,
+    "ORDER_ACCEPTED": 20862,
+    "ORDER_REJECTED": 1227,
+    "PLACE": 22089,
+    "RISK_ALLOW": 8183,
+    "RISK_VETO_NEW_ORDERS": 818,
+    "full": 20862,
+    "partial": 6136,
+    "reason:order_already_filled": 12272,
+    "reason:post_only_would_cross": 1227
+   },
+   "cpu_s": 2087.75,
+   "error": null,
+   "frozen_policy_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "halt_error": "active exposure cannot be silently abandoned",
+   "halt_ms": 10035.6779,
+   "loop_ms": {
+    "max": 1600.73,
+    "mean": 221.64333860682146,
+    "n": 9001,
+    "p50": 183.5874,
+    "p95": 708.776,
+    "p99": 928.0321
+   },
+   "peak_rss_mib": 3369.4609375,
+   "profile": "combined",
+   "quarantine": "HALT_NOT_CLEAN",
+   "replay_equal": true,
+   "replay_ms": 120449.1639,
+   "requested": 9001,
+   "risk_reasons": {
+    "REJECT_BURST": 818
+   },
+   "settings": {
+    "checkpoint_version": 3,
+    "incremental_recovery": true,
+    "opening_cadence_ms": 1000,
+    "pending_workload_step_ms": null,
+    "reconciliation_observed_each_cycle": true,
+    "synthetic_reject_top": [
+     98.95,
+     99.0
+    ],
+    "synthetic_trade_prices": [
+     99.0,
+     101.0
+    ]
+   },
+   "timed_deadlines": "NOT_EVALUATED_UNTIMED",
+   "wall_s": 3466.302051400009,
+   "workload": "CONSTRUCTED_OFFLINE_E3B4_NOT_MARKET_EVIDENCE"
+  },
+  "bench_result_sha256": "e15aa08633c75b1456ca62cbbd8e2bfd7a08d6ef55d9a13de9abeb6d02dadd98",
+  "cprofile_top": {
+   "1000": [
+    {
+     "calls": 40671.44,
+     "cumtime_ms": 31.185892000000003,
+     "function": "execution_evidence.py:33:_exact",
+     "tottime_ms": 23.616144
+    },
+    {
+     "calls": 40674.44,
+     "cumtime_ms": 31.543846000000002,
+     "function": "dataclasses.py:1508:_asdict_inner",
+     "tottime_ms": 17.109492000000003
+    },
+    {
+     "calls": 101.28,
+     "cumtime_ms": 8.896728000000001,
+     "function": "encoder.py:207:iterencode",
+     "tottime_ms": 8.896728000000001
+    },
+    {
+     "calls": 39.0,
+     "cumtime_ms": 8.124538,
+     "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+     "tottime_ms": 8.124538
+    },
+    {
+     "calls": 14.16,
+     "cumtime_ms": 14.780566,
+     "function": "execution_response_handler.py:38:apply_execution_response",
+     "tottime_ms": 7.054896
+    },
+    {
+     "calls": 64455.84,
+     "cumtime_ms": 4.972092,
+     "function": "~:0:<built-in method builtins.isinstance>",
+     "tottime_ms": 4.931924
+    },
+    {
+     "calls": 2395.32,
+     "cumtime_ms": 7.722982000000001,
+     "function": "dataclasses.py:1454:fields",
+     "tottime_ms": 4.514882
+    },
+    {
+     "calls": 60371.16,
+     "cumtime_ms": 4.194698,
+     "function": "~:0:<method 'strip' of 'str' objects>",
+     "tottime_ms": 4.194698
+    },
+    {
+     "calls": 45833.32,
+     "cumtime_ms": 3.7237299999999998,
+     "function": "~:0:<built-in method builtins.getattr>",
+     "tottime_ms": 3.7237299999999998
+    },
+    {
+     "calls": 6.24,
+     "cumtime_ms": 4.611378,
+     "function": "order_state_machine.py:166:apply_fill_event",
+     "tottime_ms": 3.167644
+    },
+    {
+     "calls": 40682.44,
+     "cumtime_ms": 2.767128,
+     "function": "dataclasses.py:1469:<genexpr>",
+     "tottime_ms": 2.767128
+    },
+    {
+     "calls": 1477.12,
+     "cumtime_ms": 4.637084000000001,
+     "function": "durable_journal.py:76:_validate_json",
+     "tottime_ms": 2.338
+    },
+    {
+     "calls": 10210.68,
+     "cumtime_ms": 2.28093,
+     "function": "~:0:<method 'hex' of 'float' objects>",
+     "tottime_ms": 2.28093
+    },
+    {
+     "calls": 2392.32,
+     "cumtime_ms": 2.772718,
+     "function": "copy.py:110:deepcopy",
+     "tottime_ms": 1.8521900000000002
+    },
+    {
+     "calls": 1.0,
+     "cumtime_ms": 77.232538,
+     "function": "supervised_trial.py:360:_collect_diagnostics",
+     "tottime_ms": 1.623876
+    }
+   ],
+   "5000": [
+    {
+     "calls": 207576.08,
+     "cumtime_ms": 196.097088,
+     "function": "execution_evidence.py:33:_exact",
+     "tottime_ms": 157.09516200000002
+    },
+    {
+     "calls": 207579.08,
+     "cumtime_ms": 161.96916600000003,
+     "function": "dataclasses.py:1508:_asdict_inner",
+     "tottime_ms": 85.513232
+    },
+    {
+     "calls": 101.28,
+     "cumtime_ms": 43.918292,
+     "function": "encoder.py:207:iterencode",
+     "tottime_ms": 43.918292
+    },
+    {
+     "calls": 14.16,
+     "cumtime_ms": 75.273228,
+     "function": "execution_response_handler.py:38:apply_execution_response",
+     "tottime_ms": 37.0754
+    },
+    {
+     "calls": 12213.24,
+     "cumtime_ms": 39.625886,
+     "function": "dataclasses.py:1454:fields",
+     "tottime_ms": 23.52933
+    },
+    {
+     "calls": 310994.9,
+     "cumtime_ms": 22.789445999999998,
+     "function": "~:0:<built-in method builtins.isinstance>",
+     "tottime_ms": 22.747114
+    },
+    {
+     "calls": 305091.54,
+     "cumtime_ms": 21.18754,
+     "function": "~:0:<method 'strip' of 'str' objects>",
+     "tottime_ms": 21.18754
+    },
+    {
+     "calls": 222556.18,
+     "cumtime_ms": 20.774264000000002,
+     "function": "~:0:<built-in method builtins.getattr>",
+     "tottime_ms": 20.774264000000002
+    },
+    {
+     "calls": 6.24,
+     "cumtime_ms": 23.216676000000003,
+     "function": "order_state_machine.py:166:apply_fill_event",
+     "tottime_ms": 16.582364
+    },
+    {
+     "calls": 207587.08,
+     "cumtime_ms": 13.892088000000001,
+     "function": "dataclasses.py:1469:<genexpr>",
+     "tottime_ms": 13.892088000000001
+    },
+    {
+     "calls": 49482.36,
+     "cumtime_ms": 12.383522000000001,
+     "function": "~:0:<method 'hex' of 'float' objects>",
+     "tottime_ms": 12.383522000000001
+    },
+    {
+     "calls": 1.0,
+     "cumtime_ms": 438.50766000000004,
+     "function": "supervised_trial.py:360:_collect_diagnostics",
+     "tottime_ms": 9.486112
+    },
+    {
+     "calls": 39.0,
+     "cumtime_ms": 9.368436,
+     "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+     "tottime_ms": 9.368436
+    },
+    {
+     "calls": 12210.24,
+     "cumtime_ms": 13.935458,
+     "function": "copy.py:110:deepcopy",
+     "tottime_ms": 9.358044000000001
+    },
+    {
+     "calls": 37565.86,
+     "cumtime_ms": 7.001169999999999,
+     "function": "enum.py:187:__get__",
+     "tottime_ms": 5.3581140000000005
+    }
+   ],
+   "9000": [
+    {
+     "calls": 374480.72,
+     "cumtime_ms": 373.55409399999996,
+     "function": "execution_evidence.py:33:_exact",
+     "tottime_ms": 306.343296
+    },
+    {
+     "calls": 374483.72,
+     "cumtime_ms": 277.928092,
+     "function": "dataclasses.py:1508:_asdict_inner",
+     "tottime_ms": 145.66837
+    },
+    {
+     "calls": 99.04,
+     "cumtime_ms": 76.735776,
+     "function": "encoder.py:207:iterencode",
+     "tottime_ms": 76.735776
+    },
+    {
+     "calls": 14.0,
+     "cumtime_ms": 131.933556,
+     "function": "execution_response_handler.py:38:apply_execution_response",
+     "tottime_ms": 65.479134
+    },
+    {
+     "calls": 22031.16,
+     "cumtime_ms": 69.002874,
+     "function": "dataclasses.py:1454:fields",
+     "tottime_ms": 41.50764
+    },
+    {
+     "calls": 557517.78,
+     "cumtime_ms": 38.278086,
+     "function": "~:0:<built-in method builtins.isinstance>",
+     "tottime_ms": 38.236762000000006
+    },
+    {
+     "calls": 542289.64,
+     "cumtime_ms": 36.229436,
+     "function": "~:0:<method 'strip' of 'str' objects>",
+     "tottime_ms": 36.229436
+    },
+    {
+     "calls": 399269.64,
+     "cumtime_ms": 35.988326,
+     "function": "~:0:<built-in method builtins.getattr>",
+     "tottime_ms": 35.988326
+    },
+    {
+     "calls": 6.12,
+     "cumtime_ms": 40.956248,
+     "function": "order_state_machine.py:166:apply_fill_event",
+     "tottime_ms": 29.793196000000002
+    },
+    {
+     "calls": 374491.72,
+     "cumtime_ms": 23.679410000000004,
+     "function": "dataclasses.py:1469:<genexpr>",
+     "tottime_ms": 23.679410000000004
+    },
+    {
+     "calls": 88742.6,
+     "cumtime_ms": 21.859424,
+     "function": "~:0:<method 'hex' of 'float' objects>",
+     "tottime_ms": 21.859424
+    },
+    {
+     "calls": 1.0,
+     "cumtime_ms": 795.281276,
+     "function": "supervised_trial.py:360:_collect_diagnostics",
+     "tottime_ms": 17.163696
+    },
+    {
+     "calls": 22028.16,
+     "cumtime_ms": 23.493694,
+     "function": "copy.py:110:deepcopy",
+     "tottime_ms": 15.705908
+    },
+    {
+     "calls": 67013.98,
+     "cumtime_ms": 11.798014,
+     "function": "enum.py:187:__get__",
+     "tottime_ms": 9.107624000000001
+    },
+    {
+     "calls": 2.0,
+     "cumtime_ms": 464.235742,
+     "function": "execution_evidence.py:45:digest",
+     "tottime_ms": 8.956712
+    }
+   ]
+  },
+  "gc_collections": {
+   "0": 275225,
+   "1": 25021,
+   "2": 1169
+  },
+  "loop_windows": [
+   {
+    "diagnostic_ms": {
+     "max": 150.4654,
+     "mean": 16.2428819,
+     "n": 1000,
+     "p50": 12.7274,
+     "p95": 71.6804,
+     "p99": 79.7842
+    },
+    "fills": 3000,
+    "first": 0,
+    "gc2_count": 16,
+    "gc_max_ms": {
+     "0": 0.8099,
+     "1": 2.0016,
+     "2": 83.0053
+    },
+    "loop_ms": {
+     "max": 185.1211,
+     "mean": 33.0967548,
+     "n": 1000,
+     "p50": 29.56,
+     "p95": 93.3914,
+     "p99": 127.6594
+    },
+    "orders": 2457,
+    "over_120": 22,
+    "over_250": 0,
+    "rejects": 135,
+    "rss_mib": 204.8359375,
+    "working_set": 6
+   },
+   {
+    "diagnostic_ms": {
+     "max": 223.9247,
+     "mean": 50.5998018,
+     "n": 1000,
+     "p50": 43.2159,
+     "p95": 135.758,
+     "p99": 186.9709
+    },
+    "fills": 5988,
+    "first": 1000,
+    "gc2_count": 66,
+    "gc_max_ms": {
+     "0": 1.5842,
+     "1": 3.2853,
+     "2": 165.0461
+    },
+    "loop_ms": {
+     "max": 263.0998,
+     "mean": 72.55160219999999,
+     "n": 1000,
+     "p50": 64.2242,
+     "p95": 158.2831,
+     "p99": 211.1828
+    },
+    "orders": 4905,
+    "over_120": 67,
+    "over_250": 1,
+    "rejects": 273,
+    "rss_mib": 254.6796875,
+    "working_set": 6
+   },
+   {
+    "diagnostic_ms": {
+     "max": 392.3537,
+     "mean": 91.3743141,
+     "n": 1000,
+     "p50": 72.5635,
+     "p95": 255.4992,
+     "p99": 293.5357
+    },
+    "fills": 8998,
+    "first": 2000,
+    "gc2_count": 110,
+    "gc_max_ms": {
+     "0": 1.4871,
+     "1": 3.6205,
+     "2": 262.6213
+    },
+    "loop_ms": {
+     "max": 427.346,
+     "mean": 117.0660925,
+     "n": 1000,
+     "p50": 99.0015,
+     "p95": 277.5226,
+     "p99": 323.7793
+    },
+    "orders": 7365,
+    "over_120": 186,
+    "over_250": 76,
+    "rejects": 408,
+    "rss_mib": 311.41796875,
+    "working_set": 6
+   },
+   {
+    "diagnostic_ms": {
+     "max": 421.7229,
+     "mean": 134.1157677,
+     "n": 1000,
+     "p50": 102.3737,
+     "p95": 358.7549,
+     "p99": 381.9444
+    },
+    "fills": 11989,
+    "first": 3000,
+    "gc2_count": 136,
+    "gc_max_ms": {
+     "0": 1.6825,
+     "1": 4.6717,
+     "2": 285.0653
+    },
+    "loop_ms": {
+     "max": 461.3292,
+     "mean": 163.8334442,
+     "n": 1000,
+     "p50": 133.9668,
+     "p95": 386.5473,
+     "p99": 421.1223
+    },
+    "orders": 9810,
+    "over_120": 800,
+    "over_250": 136,
+    "rejects": 546,
+    "rss_mib": 361.70703125,
+    "working_set": 0
+   },
+   {
+    "diagnostic_ms": {
+     "max": 749.1493,
+     "mean": 191.9790323,
+     "n": 1000,
+     "p50": 135.5357,
+     "p95": 466.5143,
+     "p99": 541.0977
+    },
+    "fills": 14996,
+    "first": 4000,
+    "gc2_count": 151,
+    "gc_max_ms": {
+     "0": 1.9512,
+     "1": 6.5618,
+     "2": 384.1402
+    },
+    "loop_ms": {
+     "max": 908.7534,
+     "mean": 230.0533414,
+     "n": 1000,
+     "p50": 171.3374,
+     "p95": 518.7836,
+     "p99": 588.1165
+    },
+    "orders": 12273,
+    "over_120": 998,
+    "over_250": 195,
+    "rejects": 681,
+    "rss_mib": 425.57421875,
+    "working_set": 6
+   },
+   {
+    "diagnostic_ms": {
+     "max": 750.3352,
+     "mean": 235.4856484,
+     "n": 1000,
+     "p50": 172.847,
+     "p95": 593.7819,
+     "p99": 635.836
+    },
+    "fills": 17995,
+    "first": 5000,
+    "gc2_count": 162,
+    "gc_max_ms": {
+     "0": 2.9835,
+     "1": 5.8204,
+     "2": 498.7271
+    },
+    "loop_ms": {
+     "max": 792.7459,
+     "mean": 273.7079878,
+     "n": 1000,
+     "p50": 213.0524,
+     "p95": 635.5117,
+     "p99": 678.2907
+    },
+    "orders": 14724,
+    "over_120": 1000,
+    "over_250": 191,
+    "rejects": 819,
+    "rss_mib": 481.13671875,
+    "working_set": 0
+   },
+   {
+    "diagnostic_ms": {
+     "max": 819.1055,
+     "mean": 270.6463501,
+     "n": 1000,
+     "p50": 193.9061,
+     "p95": 673.5294,
+     "p99": 710.7546
+    },
+    "fills": 20994,
+    "first": 6000,
+    "gc2_count": 168,
+    "gc_max_ms": {
+     "0": 3.1425,
+     "1": 17.1868,
+     "2": 521.9159
+    },
+    "loop_ms": {
+     "max": 861.173,
+     "mean": 309.85796000000005,
+     "n": 1000,
+     "p50": 237.8359,
+     "p95": 712.4088,
+     "p99": 766.4831
+    },
+    "orders": 17181,
+    "over_120": 1000,
+    "over_250": 341,
+    "rejects": 954,
+    "rss_mib": 542.98828125,
+    "working_set": 6
+   },
+   {
+    "diagnostic_ms": {
+     "max": 849.6283,
+     "mean": 314.4007169,
+     "n": 1000,
+     "p50": 224.4381,
+     "p95": 790.1782,
+     "p99": 816.6648
+    },
+    "fills": 23998,
+    "first": 7000,
+    "gc2_count": 173,
+    "gc_max_ms": {
+     "0": 2.7309,
+     "1": 5.6293,
+     "2": 594.5783
+    },
+    "loop_ms": {
+     "max": 916.0305,
+     "mean": 357.8632895,
+     "n": 1000,
+     "p50": 272.5297,
+     "p95": 835.8765,
+     "p99": 873.5664
+    },
+    "orders": 19635,
+    "over_120": 1000,
+    "over_250": 778,
+    "rejects": 1092,
+    "rss_mib": 591.57421875,
+    "working_set": 0
+   },
+   {
+    "diagnostic_ms": {
+     "max": 1364.6792,
+     "mean": 384.0163603,
+     "n": 1000,
+     "p50": 256.691,
+     "p95": 904.0799,
+     "p99": 987.3273
+    },
+    "fills": 26992,
+    "first": 8000,
+    "gc2_count": 177,
+    "gc_max_ms": {
+     "0": 2.8044,
+     "1": 6.3706,
+     "2": 698.6807
+    },
+    "loop_ms": {
+     "max": 1600.73,
+     "mean": 436.62249479999997,
+     "n": 1000,
+     "p50": 310.2748,
+     "p95": 954.3587,
+     "p99": 1032.056
+    },
+    "orders": 22089,
+    "over_120": 1000,
+    "over_250": 959,
+    "rejects": 1227,
+    "rss_mib": 666.296875,
+    "working_set": 6
+   },
+   {
+    "diagnostic_ms": {
+     "max": 279.5043,
+     "mean": 279.5043,
+     "n": 1,
+     "p50": 279.5043,
+     "p95": 279.5043,
+     "p99": 279.5043
+    },
+    "fills": 26998,
+    "first": 9000,
+    "gc2_count": 10,
+    "gc_max_ms": {
+     "0": 11.9769,
+     "1": 4.9195,
+     "2": 1888.0352
+    },
+    "loop_ms": {
+     "max": 358.7236,
+     "mean": 358.7236,
+     "n": 1,
+     "p50": 358.7236,
+     "p95": 358.7236,
+     "p99": 358.7236
+    },
+    "orders": 22089,
+    "over_120": 1,
+    "over_250": 1,
+    "rejects": 1227,
+    "rss_mib": 688.37890625,
+    "working_set": 6
+   }
+  ],
+  "marks": {
+   "1000": {
+    "gc_generation_sizes": [
+     167,
+     0,
+     493295
+    ],
+    "gc_tracked_objects": 493390,
+    "inventory_ms": 50802.8669,
+    "journal_bytes": {
+     "-shm": 32768,
+     "-wal": 4157112,
+     "db": 35823616
+    },
+    "referrers": {
+     "oldest_live_audit_entry": {
+      "holders": {
+       "live.audit.entries": 1
+      }
+     },
+     "oldest_live_oms_order": {
+      "client_order_id": "7e1b962f7c7649f38ece4271b3c0b0db-00000001",
+      "holders": {
+       "AuditEntry": 2,
+       "live.store.orders_by_client_id": 1
+      },
+      "retired": true,
+      "status": "FILLED"
+     },
+     "oldest_paper_order": {
+      "client_order_id": "7e1b962f7c7649f38ece4271b3c0b0db-00000001",
+      "holders": {
+       "paper.orders_by_client_id": 1
+      },
+      "status": "FILLED"
+     },
+     "oldest_paper_response": {
+      "holders": {
+       "paper.execution_responses": 1,
+       "recon.paper_by_id[*]": 1
+      },
+      "type": "ORDER_ACCEPTED"
+     }
+    },
+    "restart_probe": {
+     "traced": {
+      "base_rss_mib": 139.94921875,
+      "end_rss_mib": 645.41796875,
+      "inspect_recovery_history_ms": 17564.4497,
+      "payload_bytes": 33985749,
+      "process_peak_mib": 1169.0625,
+      "read_records_ms": 3035.3584,
+      "records": 4001,
+      "restore_owners_ms": 12595.6845,
+      "traced_peak_mib": 525.0113611221313
+     },
+     "untraced": {
+      "base_rss_mib": 145.7890625,
+      "end_rss_mib": 447.9375,
+      "inspect_recovery_history_ms": 4711.892,
+      "payload_bytes": 33985749,
+      "process_peak_mib": 694.0234375,
+      "read_records_ms": 636.8502,
+      "records": 4001,
+      "restore_owners_ms": 3738.3007
+     }
+    },
+    "retained_exclusive": {
+     "diagnostics_v2": {
+      "mib": 0.049560546875,
+      "objects": 1
+     },
+     "journal_prefix": {
+      "mib": 0.8340044021606445,
+      "objects": 6909
+     },
+     "live_audit": {
+      "mib": 4.577162742614746,
+      "objects": 92411
+     },
+     "live_fills": {
+      "mib": 0.12520599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 0.7730369567871094,
+      "objects": 16004
+     },
+     "paper_exchange": {
+      "mib": 1.4181432723999023,
+      "objects": 29719
+     },
+     "session_rest": {
+      "mib": 0.016490936279296875,
+      "objects": 211
+     },
+     "v3_projection_owners": {
+      "mib": 7.8043212890625,
+      "objects": 200442
+     },
+     "v3_reconciliation_state": {
+      "mib": 3.2848968505859375,
+      "objects": 24535
+     },
+     "v3_registry_retired": {
+      "mib": 6.557547569274902,
+      "objects": 59163
+     }
+    },
+    "retained_standalone": {
+     "diagnostics_v2": {
+      "mib": 0.0496978759765625,
+      "objects": 4
+     },
+     "journal_prefix": {
+      "mib": 19.915359497070312,
+      "objects": 318736
+     },
+     "live_audit": {
+      "mib": 5.226352691650391,
+      "objects": 108262
+     },
+     "live_fills": {
+      "mib": 0.3912811279296875,
+      "objects": 3001
+     },
+     "live_oms_store": {
+      "mib": 0.7730369567871094,
+      "objects": 16004
+     },
+     "paper_exchange": {
+      "mib": 2.262211799621582,
+      "objects": 47750
+     },
+     "v3_projection_owners": {
+      "mib": 8.578207969665527,
+      "objects": 212183
+     },
+     "v3_reconciliation_state": {
+      "mib": 6.047931671142578,
+      "objects": 87326
+     },
+     "v3_registry_retired": {
+      "mib": 7.346549034118652,
+      "objects": 73022
+     }
+    },
+    "rss_mib": 233.8359375,
+    "sizes": {
+     "diag_order_status": 2457,
+     "live_active": 6,
+     "live_audit": 26735,
+     "live_audit_latest_cancel": 1364,
+     "live_audit_latest_prepared": 3821,
+     "live_exchange_index": 2322,
+     "live_fills": 3000,
+     "live_orders": 2457,
+     "live_rejected": 135,
+     "paper_active": 6,
+     "paper_empty_from_top": 295,
+     "paper_maker_arrivals": 2457,
+     "paper_orders": 2457,
+     "paper_queue": 0,
+     "paper_rank": 2457,
+     "paper_responses": 6821,
+     "paper_seen_trade_ids": 1998,
+     "paper_unmodeled": 0,
+     "prefix_record_ids": 4001,
+     "prefix_retained": 2,
+     "proj_audit": 26735,
+     "proj_fills": 3000,
+     "proj_orders": 2457,
+     "proj_registry": 3000,
+     "proj_retired": 2451,
+     "proj_settled": 2451,
+     "proj_working": 6,
+     "recon_fills_by_id": 2998,
+     "recon_generated": 2998,
+     "recon_maker_rejected": 135,
+     "recon_paper_by_id": 6813,
+     "recon_responses_by_id": 6813,
+     "recon_unsettled": 0
+    },
+    "top_types": [
+     [
+      "dict",
+      83558
+     ],
+     [
+      "tuple",
+      82368
+     ],
+     [
+      "function",
+      77177
+     ],
+     [
+      "AuditEntry",
+      53470
+     ],
+     [
+      "OrderState",
+      30975
+     ],
+     [
+      "ExecutionResponse",
+      23463
+     ],
+     [
+      "cell",
+      18456
+     ],
+     [
+      "list",
+      16360
+     ],
+     [
+      "DesiredOrder",
+      15816
+     ],
+     [
+      "Entry",
+      14150
+     ],
+     [
+      "ExecutionCommand",
+      11463
+     ],
+     [
+      "OrderAction",
+      10902
+     ],
+     [
+      "PlanResult",
+      10902
+     ],
+     [
+      "PreparedCommand",
+      7642
+     ],
+     [
+      "ReferenceType",
+      4375
+     ],
+     [
+      "getset_descriptor",
+      3293
+     ],
+     [
+      "type",
+      3075
+     ],
+     [
+      "PaperOrder",
+      2463
+     ],
+     [
+      "MakerArrivalAssessment",
+      2457
+     ],
+     [
+      "wrapper_descriptor",
+      2046
+     ],
+     [
+      "method_descriptor",
+      1929
+     ],
+     [
+      "builtin_function_or_method",
+      1699
+     ],
+     [
+      "frozenset",
+      1439
+     ],
+     [
+      "module",
+      1254
+     ],
+     [
+      "ModuleSpec",
+      1216
+     ],
+     [
+      "SourceFileLoader",
+      1103
+     ],
+     [
+      "member_descriptor",
+      1013
+     ],
+     [
+      "property",
+      899
+     ],
+     [
+      "Field",
+      847
+     ],
+     [
+      "set",
+      802
+     ]
+    ]
+   },
+   "5000": {
+    "gc_generation_sizes": [
+     113,
+     10,
+     1496452
+    ],
+    "gc_tracked_objects": 1496557,
+    "inventory_ms": 410591.2413,
+    "journal_bytes": {
+     "-shm": 32768,
+     "-wal": 4181832,
+     "db": 183689216
+    },
+    "referrers": {
+     "oldest_live_audit_entry": {
+      "holders": {
+       "live.audit.entries": 1
+      }
+     },
+     "oldest_live_oms_order": {
+      "client_order_id": "7e1b962f7c7649f38ece4271b3c0b0db-00000001",
+      "holders": {
+       "AuditEntry": 2,
+       "live.store.orders_by_client_id": 1
+      },
+      "retired": true,
+      "status": "FILLED"
+     },
+     "oldest_paper_order": {
+      "client_order_id": "7e1b962f7c7649f38ece4271b3c0b0db-00000001",
+      "holders": {
+       "paper.orders_by_client_id": 1
+      },
+      "status": "FILLED"
+     },
+     "oldest_paper_response": {
+      "holders": {
+       "paper.execution_responses": 1,
+       "recon.paper_by_id[*]": 1
+      },
+      "type": "ORDER_ACCEPTED"
+     }
+    },
+    "restart_probe": {
+     "traced": {
+      "base_rss_mib": 139.390625,
+      "end_rss_mib": 2254.15234375,
+      "inspect_recovery_history_ms": 132556.3655,
+      "payload_bytes": 170640124,
+      "process_peak_mib": 4631.53125,
+      "read_records_ms": 38793.1621,
+      "records": 20001,
+      "restore_owners_ms": 123626.1208,
+      "traced_peak_mib": 2147.201386451721
+     },
+     "untraced": {
+      "base_rss_mib": 139.41015625,
+      "end_rss_mib": 1110.27734375,
+      "inspect_recovery_history_ms": 48502.2162,
+      "payload_bytes": 170640124,
+      "process_peak_mib": 2448.04296875,
+      "read_records_ms": 6444.8857,
+      "records": 20001,
+      "restore_owners_ms": 45699.0797
+     }
+    },
+    "retained_exclusive": {
+     "diagnostics_v2": {
+      "mib": 0.3959197998046875,
+      "objects": 1
+     },
+     "journal_prefix": {
+      "mib": 4.908123970031738,
+      "objects": 26934
+     },
+     "live_audit": {
+      "mib": 22.879704475402832,
+      "objects": 461777
+     },
+     "live_fills": {
+      "mib": 0.5002059936523438,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 4.130985260009766,
+      "objects": 79808
+     },
+     "paper_exchange": {
+      "mib": 7.258234977722168,
+      "objects": 148508
+     },
+     "session_rest": {
+      "mib": 0.016490936279296875,
+      "objects": 211
+     },
+     "v3_projection_owners": {
+      "mib": 39.15644073486328,
+      "objects": 1001672
+     },
+     "v3_reconciliation_state": {
+      "mib": 16.911659240722656,
+      "objects": 122687
+     },
+     "v3_registry_retired": {
+      "mib": 32.71650981903076,
+      "objects": 295819
+     }
+    },
+    "retained_standalone": {
+     "diagnostics_v2": {
+      "mib": 0.39605712890625,
+      "objects": 4
+     },
+     "journal_prefix": {
+      "mib": 100.7231388092041,
+      "objects": 1585133
+     },
+     "live_audit": {
+      "mib": 26.118806838989258,
+      "objects": 540886
+     },
+     "live_fills": {
+      "mib": 1.8302268981933594,
+      "objects": 14997
+     },
+     "live_oms_store": {
+      "mib": 4.130985260009766,
+      "objects": 79808
+     },
+     "paper_exchange": {
+      "mib": 11.466252326965332,
+      "objects": 238337
+     },
+     "v3_projection_owners": {
+      "mib": 43.00865650177002,
+      "objects": 1059949
+     },
+     "v3_reconciliation_state": {
+      "mib": 30.727550506591797,
+      "objects": 436670
+     },
+     "v3_registry_retired": {
+      "mib": 36.66161632537842,
+      "objects": 365120
+     }
+    },
+    "rss_mib": 553.46875,
+    "sizes": {
+     "diag_order_status": 12273,
+     "live_active": 6,
+     "live_audit": 133615,
+     "live_audit_latest_cancel": 6816,
+     "live_audit_latest_prepared": 19089,
+     "live_exchange_index": 11592,
+     "live_fills": 14996,
+     "live_orders": 12273,
+     "live_rejected": 681,
+     "paper_active": 6,
+     "paper_empty_from_top": 1476,
+     "paper_maker_arrivals": 12273,
+     "paper_orders": 12273,
+     "paper_queue": 0,
+     "paper_rank": 12273,
+     "paper_responses": 34085,
+     "paper_seen_trade_ids": 9998,
+     "paper_unmodeled": 0,
+     "prefix_record_ids": 20001,
+     "prefix_retained": 2,
+     "proj_audit": 133615,
+     "proj_fills": 14996,
+     "proj_orders": 12273,
+     "proj_registry": 14996,
+     "proj_retired": 12267,
+     "proj_settled": 12267,
+     "proj_working": 6,
+     "recon_fills_by_id": 14994,
+     "recon_generated": 14994,
+     "recon_maker_rejected": 681,
+     "recon_paper_by_id": 34077,
+     "recon_responses_by_id": 34077,
+     "recon_unsettled": 0
+    },
+    "top_types": [
+     [
+      "dict",
+      297767
+     ],
+     [
+      "AuditEntry",
+      267230
+     ],
+     [
+      "tuple",
+      155352
+     ],
+     [
+      "OrderState",
+      154753
+     ],
+     [
+      "ExecutionResponse",
+      117251
+     ],
+     [
+      "DesiredOrder",
+      79080
+     ],
+     [
+      "function",
+      77177
+     ],
+     [
+      "ExecutionCommand",
+      57267
+     ],
+     [
+      "OrderAction",
+      54534
+     ],
+     [
+      "PlanResult",
+      54534
+     ],
+     [
+      "list",
+      54528
+     ],
+     [
+      "PreparedCommand",
+      38178
+     ],
+     [
+      "cell",
+      18456
+     ],
+     [
+      "Entry",
+      14150
+     ],
+     [
+      "PaperOrder",
+      12279
+     ],
+     [
+      "MakerArrivalAssessment",
+      12273
+     ],
+     [
+      "ReferenceType",
+      4419
+     ],
+     [
+      "getset_descriptor",
+      3269
+     ],
+     [
+      "type",
+      3075
+     ],
+     [
+      "wrapper_descriptor",
+      2046
+     ],
+     [
+      "method_descriptor",
+      1929
+     ],
+     [
+      "builtin_function_or_method",
+      1728
+     ],
+     [
+      "frozenset",
+      1439
+     ],
+     [
+      "module",
+      1254
+     ],
+     [
+      "ModuleSpec",
+      1216
+     ],
+     [
+      "SourceFileLoader",
+      1103
+     ],
+     [
+      "member_descriptor",
+      1013
+     ],
+     [
+      "property",
+      899
+     ],
+     [
+      "Field",
+      847
+     ],
+     [
+      "set",
+      804
+     ]
+    ]
+   },
+   "9000": {
+    "gc_generation_sizes": [
+     113,
+     8,
+     2617538
+    ],
+    "gc_tracked_objects": 2617641,
+    "inventory_ms": 870817.408,
+    "journal_bytes": {
+     "-shm": 32768,
+     "-wal": 4181832,
+     "db": 330047488
+    },
+    "referrers": {
+     "oldest_live_audit_entry": {
+      "holders": {
+       "live.audit.entries": 1
+      }
+     },
+     "oldest_live_oms_order": {
+      "client_order_id": "7e1b962f7c7649f38ece4271b3c0b0db-00000001",
+      "holders": {
+       "AuditEntry": 2,
+       "live.store.orders_by_client_id": 1
+      },
+      "retired": true,
+      "status": "FILLED"
+     },
+     "oldest_paper_order": {
+      "client_order_id": "7e1b962f7c7649f38ece4271b3c0b0db-00000001",
+      "holders": {
+       "paper.orders_by_client_id": 1
+      },
+      "status": "FILLED"
+     },
+     "oldest_paper_response": {
+      "holders": {
+       "paper.execution_responses": 1,
+       "recon.paper_by_id[*]": 1
+      },
+      "type": "ORDER_ACCEPTED"
+     }
+    },
+    "restart_probe": {
+     "traced": {
+      "base_rss_mib": 138.9765625,
+      "end_rss_mib": 4184.95703125,
+      "inspect_recovery_history_ms": 274084.7079,
+      "payload_bytes": 307307652,
+      "process_peak_mib": 8097.0625,
+      "read_records_ms": 68534.975,
+      "records": 36001,
+      "restore_owners_ms": 256773.6537,
+      "traced_peak_mib": 3699.978298187256
+     },
+     "untraced": {
+      "base_rss_mib": 144.453125,
+      "end_rss_mib": 1708.421875,
+      "inspect_recovery_history_ms": 122670.5669,
+      "payload_bytes": 307307652,
+      "process_peak_mib": 4114.6484375,
+      "read_records_ms": 11252.4898,
+      "records": 36001,
+      "restore_owners_ms": 115154.769
+     }
+    },
+    "retained_exclusive": {
+     "diagnostics_v2": {
+      "mib": 0.916748046875,
+      "objects": 1
+     },
+     "journal_prefix": {
+      "mib": 6.638150215148926,
+      "objects": 46957
+     },
+     "live_audit": {
+      "mib": 41.476778984069824,
+      "objects": 831143
+     },
+     "live_fills": {
+      "mib": 1.0002059936523438,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 7.299785614013672,
+      "objects": 143612
+     },
+     "paper_exchange": {
+      "mib": 13.033217430114746,
+      "objects": 267297
+     },
+     "session_rest": {
+      "mib": 0.016490936279296875,
+      "objects": 211
+     },
+     "v3_projection_owners": {
+      "mib": 70.73894500732422,
+      "objects": 1802902
+     },
+     "v3_reconciliation_state": {
+      "mib": 30.395156860351562,
+      "objects": 220839
+     },
+     "v3_registry_retired": {
+      "mib": 60.39889430999756,
+      "objects": 532475
+     }
+    },
+    "retained_standalone": {
+     "diagnostics_v2": {
+      "mib": 0.9168853759765625,
+      "objects": 4
+     },
+     "journal_prefix": {
+      "mib": 180.92236709594727,
+      "objects": 2851528
+     },
+     "live_audit": {
+      "mib": 47.30579376220703,
+      "objects": 973510
+     },
+     "live_fills": {
+      "mib": 3.3941726684570312,
+      "objects": 26993
+     },
+     "live_oms_store": {
+      "mib": 7.299785614013672,
+      "objects": 143612
+     },
+     "paper_exchange": {
+      "mib": 20.605183601379395,
+      "objects": 428924
+     },
+     "v3_projection_owners": {
+      "mib": 77.66948986053467,
+      "objects": 1907715
+     },
+     "v3_reconciliation_state": {
+      "mib": 55.2639045715332,
+      "objects": 786014
+     },
+     "v3_registry_retired": {
+      "mib": 67.50010585784912,
+      "objects": 657218
+     }
+    },
+    "rss_mib": 909.1015625,
+    "sizes": {
+     "diag_order_status": 22089,
+     "live_active": 6,
+     "live_audit": 240495,
+     "live_audit_latest_cancel": 12268,
+     "live_audit_latest_prepared": 34357,
+     "live_exchange_index": 20862,
+     "live_fills": 26992,
+     "live_orders": 22089,
+     "live_rejected": 1227,
+     "paper_active": 6,
+     "paper_empty_from_top": 2657,
+     "paper_maker_arrivals": 22089,
+     "paper_orders": 22089,
+     "paper_queue": 0,
+     "paper_rank": 22089,
+     "paper_responses": 61349,
+     "paper_seen_trade_ids": 17998,
+     "paper_unmodeled": 0,
+     "prefix_record_ids": 36001,
+     "prefix_retained": 2,
+     "proj_audit": 240495,
+     "proj_fills": 26992,
+     "proj_orders": 22089,
+     "proj_registry": 26992,
+     "proj_retired": 22083,
+     "proj_settled": 22083,
+     "proj_working": 6,
+     "recon_fills_by_id": 26990,
+     "recon_generated": 26990,
+     "recon_maker_rejected": 1227,
+     "recon_paper_by_id": 61341,
+     "recon_responses_by_id": 61341,
+     "recon_unsettled": 0
+    },
+    "top_types": [
+     [
+      "dict",
+      629825
+     ],
+     [
+      "AuditEntry",
+      480990
+     ],
+     [
+      "OrderState",
+      278531
+     ],
+     [
+      "tuple",
+      228392
+     ],
+     [
+      "ExecutionResponse",
+      211039
+     ],
+     [
+      "DesiredOrder",
+      142344
+     ],
+     [
+      "ExecutionCommand",
+      103071
+     ],
+     [
+      "OrderAction",
+      98166
+     ],
+     [
+      "PlanResult",
+      98166
+     ],
+     [
+      "list",
+      92700
+     ],
+     [
+      "function",
+      77177
+     ],
+     [
+      "PreparedCommand",
+      68714
+     ],
+     [
+      "PaperOrder",
+      22095
+     ],
+     [
+      "MakerArrivalAssessment",
+      22089
+     ],
+     [
+      "cell",
+      18456
+     ],
+     [
+      "Entry",
+      14150
+     ],
+     [
+      "ReferenceType",
+      4438
+     ],
+     [
+      "getset_descriptor",
+      3261
+     ],
+     [
+      "type",
+      3075
+     ],
+     [
+      "wrapper_descriptor",
+      2046
+     ],
+     [
+      "method_descriptor",
+      1929
+     ],
+     [
+      "builtin_function_or_method",
+      1728
+     ],
+     [
+      "frozenset",
+      1439
+     ],
+     [
+      "module",
+      1254
+     ],
+     [
+      "ModuleSpec",
+      1216
+     ],
+     [
+      "SourceFileLoader",
+      1103
+     ],
+     [
+      "member_descriptor",
+      1013
+     ],
+     [
+      "property",
+      899
+     ],
+     [
+      "Field",
+      847
+     ],
+     [
+      "set",
+      804
+     ]
+    ]
+   }
+  },
+  "source": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\long_run_bounded_memory_20261015\\phase_a\\combined_9000\\LR_PROFILE.json",
+  "source_sha256": "48d7ee9b62105b8f771ef69366e7086305571111a061a7f946676317ed3abb73",
+  "stage_windows": [
+   {
+    "first": 0,
+    "full_cycle_ms": {
+     "max": 73.967,
+     "mean": 20.230529999999998,
+     "n": 500,
+     "p50": 19.004,
+     "p95": 30.7218,
+     "p99": 49.7251
+    },
+    "last": 500,
+    "mean_stage_ms": {
+     "checkpoint": 4.8475155999999995,
+     "decision_other": 0.6243221999999999,
+     "diag_orders_digest": 5.9017362,
+     "diag_other": 0.33310680000000004,
+     "feedback_accounting": 0.6439737999999999,
+     "gc": 0.5084918,
+     "gc_gen2": 0.3057298,
+     "journal_feedback": 1.5057632,
+     "journal_prepared": 1.579783,
+     "journal_start": 1.7633564,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0143786,
+     "paper_advance": 0.2404346,
+     "reconciliation": 1.7129746,
+     "risk_engine": 0.1601768,
+     "risk_inputs_other": 0.0816396,
+     "risk_order_inputs": 0.0363874,
+     "unattributed": 0.2764893999999991
+    },
+    "n": 500,
+    "rss_mib": 176.2578125,
+    "working_set": 0
+   },
+   {
+    "first": 500,
+    "full_cycle_ms": {
+     "max": 132.5223,
+     "mean": 37.80870377777778,
+     "n": 450,
+     "p50": 36.5428,
+     "p95": 48.6598,
+     "p99": 94.2511
+    },
+    "last": 1000,
+    "mean_stage_ms": {
+     "checkpoint": 6.311088,
+     "decision_other": 0.6470842222222223,
+     "diag_orders_digest": 17.23578022222222,
+     "diag_other": 0.9193455555555555,
+     "feedback_accounting": 1.469383111111111,
+     "gc": 1.8617464444444445,
+     "gc_gen2": 1.2980473333333333,
+     "journal_feedback": 2.1433426666666664,
+     "journal_prepared": 2.240428666666667,
+     "journal_start": 2.3804557777777777,
+     "oms": 0.0,
+     "oms_rejected_since": 0.03597111111111111,
+     "paper_advance": 0.25153933333333334,
+     "reconciliation": 1.7021864444444443,
+     "risk_engine": 0.17076422222222223,
+     "risk_inputs_other": 0.09221333333333334,
+     "risk_order_inputs": 0.047834,
+     "unattributed": 0.29954066666667245
+    },
+    "n": 450,
+    "rss_mib": 202.0625,
+    "working_set": 6
+   },
+   {
+    "first": 900,
+    "full_cycle_ms": {
+     "max": 210.4402,
+     "mean": 57.45638488888889,
+     "n": 450,
+     "p50": 52.0054,
+     "p95": 87.9644,
+     "p99": 159.7416
+    },
+    "last": 1400,
+    "mean_stage_ms": {
+     "checkpoint": 7.427317777777778,
+     "decision_other": 0.6951853333333333,
+     "diag_orders_digest": 30.131910666666666,
+     "diag_other": 1.5969142222222221,
+     "feedback_accounting": 2.378992444444444,
+     "gc": 5.318508,
+     "gc_gen2": 4.193929777777778,
+     "journal_feedback": 2.217804222222222,
+     "journal_prepared": 2.2755140000000003,
+     "journal_start": 2.530336888888889,
+     "oms": 0.0,
+     "oms_rejected_since": 0.05911466666666667,
+     "paper_advance": 0.26713333333333333,
+     "reconciliation": 1.8585219999999998,
+     "risk_engine": 0.1834457777777778,
+     "risk_inputs_other": 0.10452,
+     "risk_order_inputs": 0.06077511111111111,
+     "unattributed": 0.3503904444444501
+    },
+    "n": 450,
+    "rss_mib": 225.1015625,
+    "working_set": 0
+   },
+   {
+    "first": 2500,
+    "full_cycle_ms": {
+     "max": 427.3362,
+     "mean": 130.7981084,
+     "n": 500,
+     "p50": 108.8381,
+     "p95": 300.9105,
+     "p99": 334.9289
+    },
+    "last": 3000,
+    "mean_stage_ms": {
+     "checkpoint": 10.4553454,
+     "decision_other": 0.7291413999999999,
+     "diag_orders_digest": 73.86582920000001,
+     "diag_other": 4.0210704,
+     "feedback_accounting": 5.327854,
+     "gc": 25.7545976,
+     "gc_gen2": 22.1276756,
+     "journal_feedback": 2.2591134000000004,
+     "journal_prepared": 2.3341570000000003,
+     "journal_start": 2.8199533999999997,
+     "oms": 0.0,
+     "oms_rejected_since": 0.13600479999999998,
+     "paper_advance": 0.2784392,
+     "reconciliation": 1.9152878,
+     "risk_engine": 0.2022062,
+     "risk_inputs_other": 0.13136240000000002,
+     "risk_order_inputs": 0.095417,
+     "unattributed": 0.4723291999999901
+    },
+    "n": 500,
+    "rss_mib": 311.41796875,
+    "working_set": 6
+   },
+   {
+    "first": 4400,
+    "full_cycle_ms": {
+     "max": 599.5552,
+     "mean": 224.064718,
+     "n": 500,
+     "p50": 176.8839,
+     "p95": 515.844,
+     "p99": 559.8191
+    },
+    "last": 4900,
+    "mean_stage_ms": {
+     "checkpoint": 14.128352399999999,
+     "decision_other": 0.7517582,
+     "diag_orders_digest": 126.029489,
+     "diag_other": 7.1967946000000005,
+     "feedback_accounting": 9.1594894,
+     "gc": 55.649862799999994,
+     "gc_gen2": 48.9098468,
+     "journal_feedback": 2.2521742,
+     "journal_prepared": 2.4258934,
+     "journal_start": 2.887451,
+     "oms": 0.0,
+     "oms_rejected_since": 0.23340960000000002,
+     "paper_advance": 0.2868394,
+     "reconciliation": 1.9761444,
+     "risk_engine": 0.2142984,
+     "risk_inputs_other": 0.15536740000000002,
+     "risk_order_inputs": 0.1316384,
+     "unattributed": 0.5857554000000107
+    },
+    "n": 500,
+    "rss_mib": 414.3359375,
+    "working_set": 0
+   },
+   {
+    "first": 6500,
+    "full_cycle_ms": {
+     "max": 790.9667,
+     "mean": 317.56602380000004,
+     "n": 500,
+     "p50": 243.0992,
+     "p95": 736.1763,
+     "p99": 773.3405
+    },
+    "last": 7000,
+    "mean_stage_ms": {
+     "checkpoint": 17.1341334,
+     "decision_other": 0.7163276,
+     "diag_orders_digest": 177.5509438,
+     "diag_other": 10.1230542,
+     "feedback_accounting": 13.5605134,
+     "gc": 90.079531,
+     "gc_gen2": 79.3626706,
+     "journal_feedback": 1.228704,
+     "journal_prepared": 1.2826723999999998,
+     "journal_start": 2.0345986,
+     "oms": 0.0,
+     "oms_rejected_since": 0.33246,
+     "paper_advance": 0.24809399999999998,
+     "reconciliation": 1.9021956,
+     "risk_engine": 0.2250388,
+     "risk_inputs_other": 0.1704476,
+     "risk_order_inputs": 0.1655626,
+     "unattributed": 0.8117468000000372
+    },
+    "n": 500,
+    "rss_mib": 542.98828125,
+    "working_set": 6
+   },
+   {
+    "first": 8400,
+    "full_cycle_ms": {
+     "max": 1007.8144,
+     "mean": 417.89994040000005,
+     "n": 500,
+     "p50": 315.2485,
+     "p95": 962.4817,
+     "p99": 991.8834
+    },
+    "last": 8900,
+    "mean_stage_ms": {
+     "checkpoint": 20.8677828,
+     "decision_other": 0.7331911999999999,
+     "diag_orders_digest": 232.9472086,
+     "diag_other": 13.267132,
+     "feedback_accounting": 17.1763476,
+     "gc": 123.6844004,
+     "gc_gen2": 110.7899514,
+     "journal_feedback": 1.1827652,
+     "journal_prepared": 1.3227796,
+     "journal_start": 2.5688456,
+     "oms": 0.0,
+     "oms_rejected_since": 0.4272764,
+     "paper_advance": 0.2483628,
+     "reconciliation": 1.9423928000000001,
+     "risk_engine": 0.2372304,
+     "risk_inputs_other": 0.19310919999999998,
+     "risk_order_inputs": 0.2012818,
+     "unattributed": 0.8998340000000553
+    },
+    "n": 500,
+    "rss_mib": 656.6484375,
+    "working_set": 6
+   }
+  ]
+ },
+ "diagnostics_9000": {
+  "bench": {
+   "budget_exceedance_counts": {
+    "120": 844,
+    "250": 446,
+    "65": 4362
+   },
+   "completed": 9001,
+   "counts": {
+    "CANCEL": 9000,
+    "CANCEL_CONFIRMED": 9000,
+    "ORDER_ACCEPTED": 9001,
+    "PLACE": 9001,
+    "RISK_ALLOW": 9001
+   },
+   "cpu_s": 701.21875,
+   "error": null,
+   "frozen_policy_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "halt_error": "active exposure cannot be silently abandoned",
+   "halt_ms": 5235.084,
+   "loop_ms": {
+    "max": 638.7923,
+    "mean": 79.02947931340961,
+    "n": 9001,
+    "p50": 61.5306,
+    "p95": 246.9475,
+    "p99": 380.0536
+   },
+   "peak_rss_mib": 1853.3515625,
+   "profile": "diagnostics",
+   "quarantine": "HALT_NOT_CLEAN",
+   "replay_equal": true,
+   "replay_ms": 23917.7389,
+   "requested": 9001,
+   "risk_reasons": {},
+   "settings": {
+    "checkpoint_version": 3,
+    "incremental_recovery": true,
+    "opening_cadence_ms": 1000,
+    "pending_workload_step_ms": null,
+    "reconciliation_observed_each_cycle": true,
+    "synthetic_reject_top": [
+     98.95,
+     99.0
+    ],
+    "synthetic_trade_prices": [
+     99.0,
+     101.0
+    ]
+   },
+   "timed_deadlines": "NOT_EVALUATED_UNTIMED",
+   "wall_s": 1231.7854146000027,
+   "workload": "CONSTRUCTED_OFFLINE_E3B4_NOT_MARKET_EVIDENCE"
+  },
+  "bench_result_sha256": "2bb79057e8cf24914807918e336a039360eb54d74c9c6d3d39dc92d8ce339e01",
+  "cprofile_top": {
+   "1000": [
+    {
+     "calls": 16594.0,
+     "cumtime_ms": 10.9023,
+     "function": "execution_evidence.py:33:_exact",
+     "tottime_ms": 8.092708000000002
+    },
+    {
+     "calls": 16597.0,
+     "cumtime_ms": 12.346732,
+     "function": "dataclasses.py:1508:_asdict_inner",
+     "tottime_ms": 6.801956000000001
+    },
+    {
+     "calls": 39.0,
+     "cumtime_ms": 4.015312,
+     "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+     "tottime_ms": 4.015312
+    },
+    {
+     "calls": 50.0,
+     "cumtime_ms": 3.4927020000000004,
+     "function": "encoder.py:207:iterencode",
+     "tottime_ms": 3.4927020000000004
+    },
+    {
+     "calls": 27826.44,
+     "cumtime_ms": 2.109112,
+     "function": "~:0:<built-in method builtins.isinstance>",
+     "tottime_ms": 2.0706580000000003
+    },
+    {
+     "calls": 979.0,
+     "cumtime_ms": 2.897842,
+     "function": "dataclasses.py:1454:fields",
+     "tottime_ms": 1.63685
+    },
+    {
+     "calls": 19866.2,
+     "cumtime_ms": 1.5743719999999999,
+     "function": "~:0:<built-in method builtins.getattr>",
+     "tottime_ms": 1.5743719999999999
+    },
+    {
+     "calls": 874.0,
+     "cumtime_ms": 2.4725960000000002,
+     "function": "durable_journal.py:76:_validate_json",
+     "tottime_ms": 1.238548
+    },
+    {
+     "calls": 16605.0,
+     "cumtime_ms": 1.089152,
+     "function": "dataclasses.py:1469:<genexpr>",
+     "tottime_ms": 1.089152
+    },
+    {
+     "calls": 4188.0,
+     "cumtime_ms": 0.73775,
+     "function": "~:0:<method 'hex' of 'float' objects>",
+     "tottime_ms": 0.73775
+    },
+    {
+     "calls": 976.0,
+     "cumtime_ms": 1.0881980000000002,
+     "function": "copy.py:110:deepcopy",
+     "tottime_ms": 0.730044
+    },
+    {
+     "calls": 3431.0,
+     "cumtime_ms": 2.3047500000000003,
+     "function": "durable_journal.py:90:_validate_item",
+     "tottime_ms": 0.7272720000000001
+    },
+    {
+     "calls": 1.0,
+     "cumtime_ms": 28.666032,
+     "function": "supervised_trial.py:360:_collect_diagnostics",
+     "tottime_ms": 0.6258900000000001
+    },
+    {
+     "calls": 3675.0,
+     "cumtime_ms": 0.7247160000000001,
+     "function": "enum.py:187:__get__",
+     "tottime_ms": 0.542656
+    },
+    {
+     "calls": 5027.0,
+     "cumtime_ms": 0.46976599999999996,
+     "function": "~:0:<method 'encode' of 'str' objects>",
+     "tottime_ms": 0.46976599999999996
+    }
+   ],
+   "5000": [
+    {
+     "calls": 84594.0,
+     "cumtime_ms": 69.488772,
+     "function": "execution_evidence.py:33:_exact",
+     "tottime_ms": 54.61927000000001
+    },
+    {
+     "calls": 84597.0,
+     "cumtime_ms": 64.154758,
+     "function": "dataclasses.py:1508:_asdict_inner",
+     "tottime_ms": 35.039836
+    },
+    {
+     "calls": 50.0,
+     "cumtime_ms": 16.556,
+     "function": "encoder.py:207:iterencode",
+     "tottime_ms": 16.555874000000003
+    },
+    {
+     "calls": 127826.44,
+     "cumtime_ms": 9.520458000000001,
+     "function": "~:0:<built-in method builtins.isinstance>",
+     "tottime_ms": 9.479592000000002
+    },
+    {
+     "calls": 4979.0,
+     "cumtime_ms": 15.080193999999999,
+     "function": "dataclasses.py:1454:fields",
+     "tottime_ms": 8.7136
+    },
+    {
+     "calls": 91866.2,
+     "cumtime_ms": 7.538336,
+     "function": "~:0:<built-in method builtins.getattr>",
+     "tottime_ms": 7.538336
+    },
+    {
+     "calls": 84605.0,
+     "cumtime_ms": 5.493478,
+     "function": "dataclasses.py:1469:<genexpr>",
+     "tottime_ms": 5.493478
+    },
+    {
+     "calls": 39.0,
+     "cumtime_ms": 4.1494420000000005,
+     "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+     "tottime_ms": 4.1494420000000005
+    },
+    {
+     "calls": 20188.0,
+     "cumtime_ms": 3.9072359999999997,
+     "function": "~:0:<method 'hex' of 'float' objects>",
+     "tottime_ms": 3.9072359999999997
+    },
+    {
+     "calls": 4976.0,
+     "cumtime_ms": 5.717738000000001,
+     "function": "copy.py:110:deepcopy",
+     "tottime_ms": 3.823704
+    },
+    {
+     "calls": 1.0,
+     "cumtime_ms": 163.317338,
+     "function": "supervised_trial.py:360:_collect_diagnostics",
+     "tottime_ms": 3.3382120000000004
+    },
+    {
+     "calls": 15675.0,
+     "cumtime_ms": 2.80216,
+     "function": "enum.py:187:__get__",
+     "tottime_ms": 2.1417420000000003
+    },
+    {
+     "calls": 4977.0,
+     "cumtime_ms": 67.19363,
+     "function": "dataclasses.py:1484:asdict",
+     "tottime_ms": 1.600276
+    },
+    {
+     "calls": 19904.0,
+     "cumtime_ms": 1.3463460000000003,
+     "function": "~:0:<built-in method builtins.issubclass>",
+     "tottime_ms": 1.3463460000000003
+    },
+    {
+     "calls": 20460.4,
+     "cumtime_ms": 1.3403600000000002,
+     "function": "~:0:<built-in method math.isfinite>",
+     "tottime_ms": 1.3403600000000002
+    }
+   ],
+   "9000": [
+    {
+     "calls": 152594.0,
+     "cumtime_ms": 151.22981000000001,
+     "function": "execution_evidence.py:33:_exact",
+     "tottime_ms": 122.85845800000001
+    },
+    {
+     "calls": 152597.0,
+     "cumtime_ms": 119.01290399999999,
+     "function": "dataclasses.py:1508:_asdict_inner",
+     "tottime_ms": 64.213436
+    },
+    {
+     "calls": 50.0,
+     "cumtime_ms": 31.147148,
+     "function": "encoder.py:207:iterencode",
+     "tottime_ms": 31.147148
+    },
+    {
+     "calls": 227826.44,
+     "cumtime_ms": 17.479562,
+     "function": "~:0:<built-in method builtins.isinstance>",
+     "tottime_ms": 17.437354
+    },
+    {
+     "calls": 8979.0,
+     "cumtime_ms": 28.351308000000003,
+     "function": "dataclasses.py:1454:fields",
+     "tottime_ms": 16.443116000000003
+    },
+    {
+     "calls": 163866.2,
+     "cumtime_ms": 14.671885999999999,
+     "function": "~:0:<built-in method builtins.getattr>",
+     "tottime_ms": 14.671885999999999
+    },
+    {
+     "calls": 152605.0,
+     "cumtime_ms": 10.308862000000001,
+     "function": "dataclasses.py:1469:<genexpr>",
+     "tottime_ms": 10.308862000000001
+    },
+    {
+     "calls": 39.0,
+     "cumtime_ms": 8.873854000000001,
+     "function": "~:0:<method 'execute' of 'sqlite3.Connection' objects>",
+     "tottime_ms": 8.873854000000001
+    },
+    {
+     "calls": 36188.0,
+     "cumtime_ms": 7.937914000000001,
+     "function": "~:0:<method 'hex' of 'float' objects>",
+     "tottime_ms": 7.937914000000001
+    },
+    {
+     "calls": 8976.0,
+     "cumtime_ms": 10.177788,
+     "function": "copy.py:110:deepcopy",
+     "tottime_ms": 6.8048020000000005
+    },
+    {
+     "calls": 1.0,
+     "cumtime_ms": 327.48346000000004,
+     "function": "supervised_trial.py:360:_collect_diagnostics",
+     "tottime_ms": 6.5799840000000005
+    },
+    {
+     "calls": 27675.0,
+     "cumtime_ms": 4.97265,
+     "function": "enum.py:187:__get__",
+     "tottime_ms": 3.8168260000000003
+    },
+    {
+     "calls": 8977.0,
+     "cumtime_ms": 124.488938,
+     "function": "dataclasses.py:1484:asdict",
+     "tottime_ms": 2.8938240000000004
+    },
+    {
+     "calls": 2.0,
+     "cumtime_ms": 187.03307,
+     "function": "execution_evidence.py:45:digest",
+     "tottime_ms": 2.8337580000000004
+    },
+    {
+     "calls": 35904.0,
+     "cumtime_ms": 2.471378,
+     "function": "~:0:<built-in method builtins.issubclass>",
+     "tottime_ms": 2.471378
+    }
+   ]
+  },
+  "gc_collections": {
+   "0": 110327,
+   "1": 10030,
+   "2": 657
+  },
+  "loop_windows": [
+   {
+    "diagnostic_ms": {
+     "max": 47.6643,
+     "mean": 6.3033916,
+     "n": 1000,
+     "p50": 5.2594,
+     "p95": 27.9938,
+     "p99": 29.3298
+    },
+    "fills": 0,
+    "first": 0,
+    "gc2_count": 4,
+    "gc_max_ms": {
+     "0": 0.2599,
+     "1": 2.322,
+     "2": 38.5709
+    },
+    "loop_ms": {
+     "max": 56.4114,
+     "mean": 15.8232395,
+     "n": 1000,
+     "p50": 14.4338,
+     "p95": 43.5106,
+     "p99": 45.1009
+    },
+    "orders": 1001,
+    "over_120": 0,
+    "over_250": 0,
+    "rejects": 0,
+    "rss_mib": 174.640625,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 94.7276,
+     "mean": 16.420051899999997,
+     "n": 1000,
+     "p50": 15.521,
+     "p95": 20.3352,
+     "p99": 74.2815
+    },
+    "fills": 0,
+    "first": 1000,
+    "gc2_count": 18,
+    "gc_max_ms": {
+     "0": 0.5092,
+     "1": 0.6376,
+     "2": 76.1084
+    },
+    "loop_ms": {
+     "max": 103.7596,
+     "mean": 25.500140599999998,
+     "n": 1000,
+     "p50": 24.4906,
+     "p95": 29.475,
+     "p99": 83.1099
+    },
+    "orders": 2001,
+    "over_120": 0,
+    "over_250": 0,
+    "rejects": 0,
+    "rss_mib": 195.75390625,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 144.2601,
+     "mean": 30.3622576,
+     "n": 1000,
+     "p50": 27.9738,
+     "p95": 35.3867,
+     "p99": 124.9759
+    },
+    "fills": 0,
+    "first": 2000,
+    "gc2_count": 36,
+    "gc_max_ms": {
+     "0": 0.6354,
+     "1": 1.4026,
+     "2": 113.5077
+    },
+    "loop_ms": {
+     "max": 153.4017,
+     "mean": 39.587258199999994,
+     "n": 1000,
+     "p50": 37.0382,
+     "p95": 46.0005,
+     "p99": 134.213
+    },
+    "orders": 3001,
+    "over_120": 24,
+    "over_250": 0,
+    "rejects": 0,
+    "rss_mib": 216.31640625,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 211.5282,
+     "mean": 46.9489163,
+     "n": 1000,
+     "p50": 39.5935,
+     "p95": 141.1263,
+     "p99": 170.7938
+    },
+    "fills": 0,
+    "first": 3000,
+    "gc2_count": 59,
+    "gc_max_ms": {
+     "0": 0.8386,
+     "1": 3.2567,
+     "2": 154.2724
+    },
+    "loop_ms": {
+     "max": 223.9789,
+     "mean": 56.3624677,
+     "n": 1000,
+     "p50": 49.0184,
+     "p95": 150.0901,
+     "p99": 180.3227
+    },
+    "orders": 4001,
+    "over_120": 59,
+    "over_250": 0,
+    "rejects": 0,
+    "rss_mib": 237.32421875,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 306.1929,
+     "mean": 66.90545639999999,
+     "n": 1000,
+     "p50": 50.9206,
+     "p95": 189.893,
+     "p99": 217.2541
+    },
+    "fills": 0,
+    "first": 4000,
+    "gc2_count": 75,
+    "gc_max_ms": {
+     "0": 0.6739,
+     "1": 3.2767,
+     "2": 188.233
+    },
+    "loop_ms": {
+     "max": 322.4624,
+     "mean": 76.7310315,
+     "n": 1000,
+     "p50": 60.1766,
+     "p95": 199.016,
+     "p99": 226.753
+    },
+    "orders": 5001,
+    "over_120": 121,
+    "over_250": 6,
+    "rejects": 0,
+    "rss_mib": 261.6015625,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 308.0125,
+     "mean": 78.8543562,
+     "n": 1000,
+     "p50": 60.1701,
+     "p95": 229.2984,
+     "p99": 270.816
+    },
+    "fills": 0,
+    "first": 5000,
+    "gc2_count": 97,
+    "gc_max_ms": {
+     "0": 0.5458,
+     "1": 3.1529,
+     "2": 223.3037
+    },
+    "loop_ms": {
+     "max": 322.4586,
+     "mean": 92.5415876,
+     "n": 1000,
+     "p50": 73.8591,
+     "p95": 242.3414,
+     "p99": 284.4123
+    },
+    "orders": 6001,
+    "over_120": 98,
+    "over_250": 40,
+    "rejects": 0,
+    "rss_mib": 285.6328125,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 470.6432,
+     "mean": 101.63895690000001,
+     "n": 1000,
+     "p50": 76.8215,
+     "p95": 296.9262,
+     "p99": 337.2223
+    },
+    "fills": 0,
+    "first": 6000,
+    "gc2_count": 110,
+    "gc_max_ms": {
+     "0": 1.1228,
+     "1": 10.8496,
+     "2": 350.2676
+    },
+    "loop_ms": {
+     "max": 486.696,
+     "mean": 115.59792660000001,
+     "n": 1000,
+     "p50": 90.4315,
+     "p95": 310.2789,
+     "p99": 351.0473
+    },
+    "orders": 7001,
+    "over_120": 128,
+    "over_250": 110,
+    "rejects": 0,
+    "rss_mib": 309.25,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 447.5032,
+     "mean": 117.6566918,
+     "n": 1000,
+     "p50": 87.9843,
+     "p95": 342.1243,
+     "p99": 368.6072
+    },
+    "fills": 0,
+    "first": 7000,
+    "gc2_count": 120,
+    "gc_max_ms": {
+     "0": 0.6237,
+     "1": 3.4538,
+     "2": 293.2297
+    },
+    "loop_ms": {
+     "max": 464.2655,
+     "mean": 131.7877522,
+     "n": 1000,
+     "p50": 101.822,
+     "p95": 355.5926,
+     "p99": 385.034
+    },
+    "orders": 8001,
+    "over_120": 158,
+    "over_250": 120,
+    "rejects": 0,
+    "rss_mib": 333.5390625,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 617.6731,
+     "mean": 142.9850931,
+     "n": 1000,
+     "p50": 97.6313,
+     "p95": 377.8456,
+     "p99": 429.7687
+    },
+    "fills": 0,
+    "first": 8000,
+    "gc2_count": 127,
+    "gc_max_ms": {
+     "0": 0.6006,
+     "1": 3.1277,
+     "2": 327.6275
+    },
+    "loop_ms": {
+     "max": 638.7923,
+     "mean": 157.276696,
+     "n": 1000,
+     "p50": 111.4868,
+     "p95": 391.4064,
+     "p99": 443.9863
+    },
+    "orders": 9001,
+    "over_120": 255,
+    "over_250": 170,
+    "rejects": 0,
+    "rss_mib": 361.0078125,
+    "working_set": 3
+   },
+   {
+    "diagnostic_ms": {
+     "max": 119.8549,
+     "mean": 119.8549,
+     "n": 1,
+     "p50": 119.8549,
+     "p95": 119.8549,
+     "p99": 119.8549
+    },
+    "fills": 0,
+    "first": 9000,
+    "gc2_count": 11,
+    "gc_max_ms": {
+     "0": 5.0779,
+     "1": 4.0619,
+     "2": 1009.8151
+    },
+    "loop_ms": {
+     "max": 136.2434,
+     "mean": 136.2434,
+     "n": 1,
+     "p50": 136.2434,
+     "p95": 136.2434,
+     "p99": 136.2434
+    },
+    "orders": 9001,
+    "over_120": 1,
+    "over_250": 0,
+    "rejects": 0,
+    "rss_mib": 372.8984375,
+    "working_set": 3
+   }
+  ],
+  "marks": {
+   "1000": {
+    "gc_generation_sizes": [
+     167,
+     849,
+     354330
+    ],
+    "gc_tracked_objects": 355274,
+    "inventory_ms": 25323.0882,
+    "journal_bytes": {
+     "-shm": 32768,
+     "-wal": 4152992,
+     "db": 22368256
+    },
+    "referrers": {
+     "oldest_live_audit_entry": {
+      "holders": {
+       "live.audit.entries": 1
+      }
+     },
+     "oldest_live_oms_order": {
+      "client_order_id": "7c47820c284f4d058786eb27a62c4556-00000001",
+      "holders": {
+       "AuditEntry": 1,
+       "live.store.orders_by_client_id": 1
+      },
+      "retired": true,
+      "status": "CANCELLED"
+     },
+     "oldest_paper_order": {
+      "client_order_id": "7c47820c284f4d058786eb27a62c4556-00000001",
+      "holders": {
+       "paper.orders_by_client_id": 1
+      },
+      "status": "REMOVED"
+     },
+     "oldest_paper_response": {
+      "holders": {
+       "paper.execution_responses": 1,
+       "recon.paper_by_id[*]": 1
+      },
+      "type": "ORDER_ACCEPTED"
+     }
+    },
+    "restart_probe": {
+     "traced": {
+      "base_rss_mib": 144.33984375,
+      "end_rss_mib": 445.62109375,
+      "inspect_recovery_history_ms": 7269.0437,
+      "payload_bytes": 18537676,
+      "process_peak_mib": 663.10546875,
+      "read_records_ms": 1590.1102,
+      "records": 4001,
+      "restore_owners_ms": 5412.2367,
+      "traced_peak_mib": 272.9160223007202
+     },
+     "untraced": {
+      "base_rss_mib": 140.6171875,
+      "end_rss_mib": 325.19921875,
+      "inspect_recovery_history_ms": 1596.2457,
+      "payload_bytes": 18537676,
+      "process_peak_mib": 425.2265625,
+      "read_records_ms": 359.8572,
+      "records": 4001,
+      "restore_owners_ms": 1359.1257
+     }
+    },
+    "retained_exclusive": {
+     "diagnostics_v2": {
+      "mib": 0.0248260498046875,
+      "objects": 1
+     },
+     "journal_prefix": {
+      "mib": 0.7248239517211914,
+      "objects": 6142
+     },
+     "live_audit": {
+      "mib": 2.0535202026367188,
+      "objects": 41519
+     },
+     "live_fills": {
+      "mib": 0.00020599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 0.2964019775390625,
+      "objects": 5532
+     },
+     "paper_exchange": {
+      "mib": 0.4412088394165039,
+      "objects": 10738
+     },
+     "session_rest": {
+      "mib": 0.016287803649902344,
+      "objects": 209
+     },
+     "v3_projection_owners": {
+      "mib": 3.6086959838867188,
+      "objects": 93444
+     },
+     "v3_reconciliation_state": {
+      "mib": 0.21829605102539062,
+      "objects": 2009
+     },
+     "v3_registry_retired": {
+      "mib": 1.1866378784179688,
+      "objects": 6992
+     }
+    },
+    "retained_standalone": {
+     "diagnostics_v2": {
+      "mib": 0.0249176025390625,
+      "objects": 3
+     },
+     "journal_prefix": {
+      "mib": 6.132837295532227,
+      "objects": 116680
+     },
+     "live_audit": {
+      "mib": 2.2984399795532227,
+      "objects": 47037
+     },
+     "live_fills": {
+      "mib": 0.00020599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 0.2964019775390625,
+      "objects": 5532
+     },
+     "paper_exchange": {
+      "mib": 0.6549224853515625,
+      "objects": 15801
+     },
+     "v3_projection_owners": {
+      "mib": 3.8580093383789062,
+      "objects": 97539
+     },
+     "v3_reconciliation_state": {
+      "mib": 0.6206150054931641,
+      "objects": 11004
+     },
+     "v3_registry_retired": {
+      "mib": 1.5191287994384766,
+      "objects": 12986
+     }
+    },
+    "rss_mib": 190.46875,
+    "sizes": {
+     "diag_order_status": 1001,
+     "live_active": 3,
+     "live_audit": 10996,
+     "live_audit_latest_cancel": 998,
+     "live_audit_latest_prepared": 1999,
+     "live_exchange_index": 1001,
+     "live_fills": 0,
+     "live_orders": 1001,
+     "live_rejected": 0,
+     "paper_active": 3,
+     "paper_empty_from_top": 249,
+     "paper_maker_arrivals": 1001,
+     "paper_orders": 1001,
+     "paper_queue": 0,
+     "paper_rank": 1001,
+     "paper_responses": 1999,
+     "paper_seen_trade_ids": 0,
+     "paper_unmodeled": 0,
+     "prefix_record_ids": 4001,
+     "prefix_retained": 2,
+     "proj_audit": 10996,
+     "proj_fills": 0,
+     "proj_orders": 1001,
+     "proj_registry": 0,
+     "proj_retired": 998,
+     "proj_settled": 998,
+     "proj_working": 3,
+     "recon_fills_by_id": 0,
+     "recon_generated": 0,
+     "recon_maker_rejected": 0,
+     "recon_paper_by_id": 1997,
+     "recon_responses_by_id": 1997,
+     "recon_unsettled": 1
+    },
+    "top_types": [
+     [
+      "function",
+      77177
+     ],
+     [
+      "tuple",
+      72303
+     ],
+     [
+      "dict",
+      57360
+     ],
+     [
+      "AuditEntry",
+      21992
+     ],
+     [
+      "cell",
+      18456
+     ],
+     [
+      "OrderState",
+      14991
+     ],
+     [
+      "Entry",
+      14150
+     ],
+     [
+      "list",
+      8837
+     ],
+     [
+      "DesiredOrder",
+      8002
+     ],
+     [
+      "OrderAction",
+      6000
+     ],
+     [
+      "PlanResult",
+      6000
+     ],
+     [
+      "ExecutionResponse",
+      5997
+     ],
+     [
+      "ExecutionCommand",
+      5997
+     ],
+     [
+      "ReferenceType",
+      4404
+     ],
+     [
+      "PreparedCommand",
+      3998
+     ],
+     [
+      "getset_descriptor",
+      3357
+     ],
+     [
+      "type",
+      3075
+     ],
+     [
+      "wrapper_descriptor",
+      2046
+     ],
+     [
+      "method_descriptor",
+      1929
+     ],
+     [
+      "builtin_function_or_method",
+      1696
+     ],
+     [
+      "frozenset",
+      1437
+     ],
+     [
+      "module",
+      1254
+     ],
+     [
+      "ModuleSpec",
+      1216
+     ],
+     [
+      "SourceFileLoader",
+      1103
+     ],
+     [
+      "member_descriptor",
+      1013
+     ],
+     [
+      "PaperOrder",
+      1003
+     ],
+     [
+      "MakerArrivalAssessment",
+      1001
+     ],
+     [
+      "property",
+      899
+     ],
+     [
+      "Field",
+      847
+     ],
+     [
+      "set",
+      800
+     ]
+    ]
+   },
+   "5000": {
+    "gc_generation_sizes": [
+     113,
+     5,
+     760887
+    ],
+    "gc_tracked_objects": 760987,
+    "inventory_ms": 166334.5823,
+    "journal_bytes": {
+     "-shm": 32768,
+     "-wal": 4157112,
+     "db": 113491968
+    },
+    "referrers": {
+     "oldest_live_audit_entry": {
+      "holders": {
+       "live.audit.entries": 1
+      }
+     },
+     "oldest_live_oms_order": {
+      "client_order_id": "7c47820c284f4d058786eb27a62c4556-00000001",
+      "holders": {
+       "AuditEntry": 1,
+       "live.store.orders_by_client_id": 1
+      },
+      "retired": true,
+      "status": "CANCELLED"
+     },
+     "oldest_paper_order": {
+      "client_order_id": "7c47820c284f4d058786eb27a62c4556-00000001",
+      "holders": {
+       "paper.orders_by_client_id": 1
+      },
+      "status": "REMOVED"
+     },
+     "oldest_paper_response": {
+      "holders": {
+       "paper.execution_responses": 1,
+       "recon.paper_by_id[*]": 1
+      },
+      "type": "ORDER_ACCEPTED"
+     }
+    },
+    "restart_probe": {
+     "traced": {
+      "base_rss_mib": 139.1015625,
+      "end_rss_mib": 1415.41796875,
+      "inspect_recovery_history_ms": 53687.9177,
+      "payload_bytes": 93065172,
+      "process_peak_mib": 2453.390625,
+      "read_records_ms": 21792.8673,
+      "records": 20001,
+      "restore_owners_ms": 50664.2406,
+      "traced_peak_mib": 1139.0349426269531
+     },
+     "untraced": {
+      "base_rss_mib": 138.91015625,
+      "end_rss_mib": 824.18359375,
+      "inspect_recovery_history_ms": 13379.5158,
+      "payload_bytes": 93065172,
+      "process_peak_mib": 1361.8828125,
+      "read_records_ms": 3857.4095,
+      "records": 20001,
+      "restore_owners_ms": 12578.7214
+     }
+    },
+    "retained_exclusive": {
+     "diagnostics_v2": {
+      "mib": 0.0990447998046875,
+      "objects": 1
+     },
+     "journal_prefix": {
+      "mib": 4.798807144165039,
+      "objects": 26167
+     },
+     "live_audit": {
+      "mib": 10.125694274902344,
+      "objects": 207519
+     },
+     "live_fills": {
+      "mib": 0.00020599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 1.4214019775390625,
+      "objects": 27532
+     },
+     "paper_exchange": {
+      "mib": 2.143631935119629,
+      "objects": 53738
+     },
+     "session_rest": {
+      "mib": 0.016287803649902344,
+      "objects": 209
+     },
+     "v3_projection_owners": {
+      "mib": 17.85271453857422,
+      "objects": 467444
+     },
+     "v3_reconciliation_state": {
+      "mib": 1.0381202697753906,
+      "objects": 10009
+     },
+     "v3_registry_retired": {
+      "mib": 6.257652282714844,
+      "objects": 34992
+     }
+    },
+    "retained_standalone": {
+     "diagnostics_v2": {
+      "mib": 0.0991363525390625,
+      "objects": 3
+     },
+     "journal_prefix": {
+      "mib": 31.9057035446167,
+      "objects": 578705
+     },
+     "live_audit": {
+      "mib": 11.347176551818848,
+      "objects": 235037
+     },
+     "live_fills": {
+      "mib": 0.00020599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 1.4214019775390625,
+      "objects": 27532
+     },
+     "paper_exchange": {
+      "mib": 3.2042083740234375,
+      "objects": 78801
+     },
+     "v3_projection_owners": {
+      "mib": 19.086219787597656,
+      "objects": 487539
+     },
+     "v3_reconciliation_state": {
+      "mib": 3.050241470336914,
+      "objects": 55004
+     },
+     "v3_registry_retired": {
+      "mib": 7.921472549438477,
+      "objects": 64986
+     }
+    },
+    "rss_mib": 317.77734375,
+    "sizes": {
+     "diag_order_status": 5001,
+     "live_active": 3,
+     "live_audit": 54996,
+     "live_audit_latest_cancel": 4998,
+     "live_audit_latest_prepared": 9999,
+     "live_exchange_index": 5001,
+     "live_fills": 0,
+     "live_orders": 5001,
+     "live_rejected": 0,
+     "paper_active": 3,
+     "paper_empty_from_top": 1249,
+     "paper_maker_arrivals": 5001,
+     "paper_orders": 5001,
+     "paper_queue": 0,
+     "paper_rank": 5001,
+     "paper_responses": 9999,
+     "paper_seen_trade_ids": 0,
+     "paper_unmodeled": 0,
+     "prefix_record_ids": 20001,
+     "prefix_retained": 2,
+     "proj_audit": 54996,
+     "proj_fills": 0,
+     "proj_orders": 5001,
+     "proj_registry": 0,
+     "proj_retired": 4998,
+     "proj_settled": 4998,
+     "proj_working": 3,
+     "recon_fills_by_id": 0,
+     "recon_generated": 0,
+     "recon_maker_rejected": 0,
+     "recon_paper_by_id": 9997,
+     "recon_responses_by_id": 9997,
+     "recon_unsettled": 1
+    },
+    "top_types": [
+     [
+      "dict",
+      123643
+     ],
+     [
+      "AuditEntry",
+      109992
+     ],
+     [
+      "tuple",
+      104023
+     ],
+     [
+      "function",
+      77177
+     ],
+     [
+      "OrderState",
+      74991
+     ],
+     [
+      "DesiredOrder",
+      40002
+     ],
+     [
+      "OrderAction",
+      30000
+     ],
+     [
+      "PlanResult",
+      30000
+     ],
+     [
+      "ExecutionResponse",
+      29997
+     ],
+     [
+      "ExecutionCommand",
+      29997
+     ],
+     [
+      "PreparedCommand",
+      19998
+     ],
+     [
+      "cell",
+      18456
+     ],
+     [
+      "list",
+      16819
+     ],
+     [
+      "Entry",
+      14150
+     ],
+     [
+      "PaperOrder",
+      5003
+     ],
+     [
+      "MakerArrivalAssessment",
+      5001
+     ],
+     [
+      "ReferenceType",
+      4420
+     ],
+     [
+      "getset_descriptor",
+      3277
+     ],
+     [
+      "type",
+      3075
+     ],
+     [
+      "wrapper_descriptor",
+      2046
+     ],
+     [
+      "method_descriptor",
+      1929
+     ],
+     [
+      "builtin_function_or_method",
+      1725
+     ],
+     [
+      "frozenset",
+      1437
+     ],
+     [
+      "module",
+      1254
+     ],
+     [
+      "ModuleSpec",
+      1216
+     ],
+     [
+      "SourceFileLoader",
+      1103
+     ],
+     [
+      "member_descriptor",
+      1013
+     ],
+     [
+      "property",
+      899
+     ],
+     [
+      "Field",
+      847
+     ],
+     [
+      "set",
+      802
+     ]
+    ]
+   },
+   "9000": {
+    "gc_generation_sizes": [
+     113,
+     2,
+     1215174
+    ],
+    "gc_tracked_objects": 1215271,
+    "inventory_ms": 295310.7395,
+    "journal_bytes": {
+     "-shm": 32768,
+     "-wal": 4157112,
+     "db": 204480512
+    },
+    "referrers": {
+     "oldest_live_audit_entry": {
+      "holders": {
+       "live.audit.entries": 1
+      }
+     },
+     "oldest_live_oms_order": {
+      "client_order_id": "7c47820c284f4d058786eb27a62c4556-00000001",
+      "holders": {
+       "AuditEntry": 1,
+       "live.store.orders_by_client_id": 1
+      },
+      "retired": true,
+      "status": "CANCELLED"
+     },
+     "oldest_paper_order": {
+      "client_order_id": "7c47820c284f4d058786eb27a62c4556-00000001",
+      "holders": {
+       "paper.orders_by_client_id": 1
+      },
+      "status": "REMOVED"
+     },
+     "oldest_paper_response": {
+      "holders": {
+       "paper.execution_responses": 1,
+       "recon.paper_by_id[*]": 1
+      },
+      "type": "ORDER_ACCEPTED"
+     }
+    },
+    "restart_probe": {
+     "traced": {
+      "base_rss_mib": 144.859375,
+      "end_rss_mib": 2339.3828125,
+      "inspect_recovery_history_ms": 97957.1225,
+      "payload_bytes": 167599172,
+      "process_peak_mib": 4145.0703125,
+      "read_records_ms": 39090.8118,
+      "records": 36001,
+      "restore_owners_ms": 94779.9967,
+      "traced_peak_mib": 1877.7888078689575
+     },
+     "untraced": {
+      "base_rss_mib": 135.94140625,
+      "end_rss_mib": 1173.87109375,
+      "inspect_recovery_history_ms": 23113.9439,
+      "payload_bytes": 167599172,
+      "process_peak_mib": 2159.234375,
+      "read_records_ms": 7266.8675,
+      "records": 36001,
+      "restore_owners_ms": 20193.0663
+     }
+    },
+    "retained_exclusive": {
+     "diagnostics_v2": {
+      "mib": 0.197998046875,
+      "objects": 1
+     },
+     "journal_prefix": {
+      "mib": 6.528833389282227,
+      "objects": 46190
+     },
+     "live_audit": {
+      "mib": 18.311058044433594,
+      "objects": 373519
+     },
+     "live_fills": {
+      "mib": 0.00020599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 2.5958709716796875,
+      "objects": 49532
+     },
+     "paper_exchange": {
+      "mib": 3.9020395278930664,
+      "objects": 96738
+     },
+     "session_rest": {
+      "mib": 0.016287803649902344,
+      "objects": 209
+     },
+     "v3_projection_owners": {
+      "mib": 32.25939178466797,
+      "objects": 841444
+     },
+     "v3_reconciliation_state": {
+      "mib": 1.9074134826660156,
+      "objects": 18009
+     },
+     "v3_registry_retired": {
+      "mib": 10.884651184082031,
+      "objects": 62992
+     }
+    },
+    "retained_standalone": {
+     "diagnostics_v2": {
+      "mib": 0.198089599609375,
+      "objects": 3
+     },
+     "journal_prefix": {
+      "mib": 55.1027250289917,
+      "objects": 1040728
+     },
+     "live_audit": {
+      "mib": 20.509102821350098,
+      "objects": 423037
+     },
+     "live_fills": {
+      "mib": 0.00020599365234375,
+      "objects": 1
+     },
+     "live_oms_store": {
+      "mib": 2.5958709716796875,
+      "objects": 49532
+     },
+     "paper_exchange": {
+      "mib": 5.809478759765625,
+      "objects": 141801
+     },
+     "v3_projection_owners": {
+      "mib": 34.477088928222656,
+      "objects": 877539
+     },
+     "v3_reconciliation_state": {
+      "mib": 5.529336929321289,
+      "objects": 99004
+     },
+     "v3_registry_retired": {
+      "mib": 13.879800796508789,
+      "objects": 116986
+     }
+    },
+    "rss_mib": 468.88671875,
+    "sizes": {
+     "diag_order_status": 9001,
+     "live_active": 3,
+     "live_audit": 98996,
+     "live_audit_latest_cancel": 8998,
+     "live_audit_latest_prepared": 17999,
+     "live_exchange_index": 9001,
+     "live_fills": 0,
+     "live_orders": 9001,
+     "live_rejected": 0,
+     "paper_active": 3,
+     "paper_empty_from_top": 2249,
+     "paper_maker_arrivals": 9001,
+     "paper_orders": 9001,
+     "paper_queue": 0,
+     "paper_rank": 9001,
+     "paper_responses": 17999,
+     "paper_seen_trade_ids": 0,
+     "paper_unmodeled": 0,
+     "prefix_record_ids": 36001,
+     "prefix_retained": 2,
+     "proj_audit": 98996,
+     "proj_fills": 0,
+     "proj_orders": 9001,
+     "proj_registry": 0,
+     "proj_retired": 8998,
+     "proj_settled": 8998,
+     "proj_working": 3,
+     "recon_fills_by_id": 0,
+     "recon_generated": 0,
+     "recon_maker_rejected": 0,
+     "recon_paper_by_id": 17997,
+     "recon_responses_by_id": 17997,
+     "recon_unsettled": 1
+    },
+    "top_types": [
+     [
+      "dict",
+      238000
+     ],
+     [
+      "AuditEntry",
+      197992
+     ],
+     [
+      "tuple",
+      135981
+     ],
+     [
+      "OrderState",
+      134991
+     ],
+     [
+      "function",
+      77177
+     ],
+     [
+      "DesiredOrder",
+      72002
+     ],
+     [
+      "OrderAction",
+      54000
+     ],
+     [
+      "PlanResult",
+      54000
+     ],
+     [
+      "ExecutionResponse",
+      53997
+     ],
+     [
+      "ExecutionCommand",
+      53997
+     ],
+     [
+      "PreparedCommand",
+      35998
+     ],
+     [
+      "list",
+      24818
+     ],
+     [
+      "cell",
+      18456
+     ],
+     [
+      "Entry",
+      14150
+     ],
+     [
+      "PaperOrder",
+      9003
+     ],
+     [
+      "MakerArrivalAssessment",
+      9001
+     ],
+     [
+      "ReferenceType",
+      4437
+     ],
+     [
+      "getset_descriptor",
+      3265
+     ],
+     [
+      "type",
+      3075
+     ],
+     [
+      "wrapper_descriptor",
+      2046
+     ],
+     [
+      "method_descriptor",
+      1929
+     ],
+     [
+      "builtin_function_or_method",
+      1725
+     ],
+     [
+      "frozenset",
+      1437
+     ],
+     [
+      "module",
+      1254
+     ],
+     [
+      "ModuleSpec",
+      1216
+     ],
+     [
+      "SourceFileLoader",
+      1103
+     ],
+     [
+      "member_descriptor",
+      1013
+     ],
+     [
+      "property",
+      899
+     ],
+     [
+      "Field",
+      847
+     ],
+     [
+      "set",
+      802
+     ]
+    ]
+   }
+  },
+  "source": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\long_run_bounded_memory_20261015\\phase_a\\diagnostics_9000\\LR_PROFILE.json",
+  "source_sha256": "dedf34cb8c92d632a59482820da027c5151210939d7e3abe923809a22ef5cdcc",
+  "stage_windows": [
+   {
+    "first": 0,
+    "full_cycle_ms": {
+     "max": 44.5141,
+     "mean": 11.9964086,
+     "n": 500,
+     "p50": 11.8578,
+     "p95": 14.3443,
+     "p99": 16.772
+    },
+    "last": 500,
+    "mean_stage_ms": {
+     "checkpoint": 3.0060434,
+     "decision_other": 0.5423946,
+     "diag_orders_digest": 2.4735312,
+     "diag_other": 0.16098859999999998,
+     "feedback_accounting": 0.060843400000000006,
+     "gc": 0.1364516,
+     "gc_gen2": 0.06363880000000001,
+     "journal_feedback": 1.1603598,
+     "journal_prepared": 1.2621415999999999,
+     "journal_start": 1.4932688,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0034928,
+     "paper_advance": 0.073964,
+     "reconciliation": 1.1079702,
+     "risk_engine": 0.155178,
+     "risk_inputs_other": 0.0696792,
+     "risk_order_inputs": 0.0318462,
+     "unattributed": 0.2582552000000007
+    },
+    "n": 500,
+    "rss_mib": 164.5390625,
+    "working_set": 3
+   },
+   {
+    "first": 500,
+    "full_cycle_ms": {
+     "max": 56.4068,
+     "mean": 16.891937777777777,
+     "n": 450,
+     "p50": 16.5464,
+     "p95": 18.8809,
+     "p99": 25.1201
+    },
+    "last": 1000,
+    "mean_stage_ms": {
+     "checkpoint": 2.962712,
+     "decision_other": 0.5276802222222222,
+     "diag_orders_digest": 6.922835999999999,
+     "diag_other": 0.38690044444444444,
+     "feedback_accounting": 0.06013511111111111,
+     "gc": 0.4307846666666667,
+     "gc_gen2": 0.24841222222222226,
+     "journal_feedback": 1.1619051111111112,
+     "journal_prepared": 1.250925111111111,
+     "journal_start": 1.531676,
+     "oms": 0.0,
+     "oms_rejected_since": 0.003424222222222222,
+     "paper_advance": 0.0720068888888889,
+     "reconciliation": 1.0743546666666668,
+     "risk_engine": 0.15262,
+     "risk_inputs_other": 0.06923533333333333,
+     "risk_order_inputs": 0.031227111111111112,
+     "unattributed": 0.25351488888888696
+    },
+    "n": 450,
+    "rss_mib": 173.28125,
+    "working_set": 3
+   },
+   {
+    "first": 900,
+    "full_cycle_ms": {
+     "max": 74.407,
+     "mean": 21.69369511111111,
+     "n": 450,
+     "p50": 20.9942,
+     "p95": 23.6785,
+     "p99": 62.3565
+    },
+    "last": 1400,
+    "mean_stage_ms": {
+     "checkpoint": 2.970041555555556,
+     "decision_other": 0.5226624444444444,
+     "diag_orders_digest": 11.084706222222222,
+     "diag_other": 0.5965215555555556,
+     "feedback_accounting": 0.06042422222222222,
+     "gc": 0.9091755555555556,
+     "gc_gen2": 0.6133102222222222,
+     "journal_feedback": 1.1634562222222222,
+     "journal_prepared": 1.2548591111111111,
+     "journal_start": 1.4829591111111111,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0034124444444444445,
+     "paper_advance": 0.07147822222222222,
+     "reconciliation": 1.069856222222222,
+     "risk_engine": 0.15173088888888886,
+     "risk_inputs_other": 0.06799533333333334,
+     "risk_order_inputs": 0.031075333333333333,
+     "unattributed": 0.25334066666666644
+    },
+    "n": 450,
+    "rss_mib": 184.57421875,
+    "working_set": 3
+   },
+   {
+    "first": 2500,
+    "full_cycle_ms": {
+     "max": 152.2658,
+     "mean": 43.5446298,
+     "n": 500,
+     "p50": 39.5007,
+     "p95": 55.7285,
+     "p99": 136.8493
+    },
+    "last": 3000,
+    "mean_stage_ms": {
+     "checkpoint": 2.9836046,
+     "decision_other": 0.5327386000000001,
+     "diag_orders_digest": 28.138173,
+     "diag_other": 1.4501241999999999,
+     "feedback_accounting": 0.0597668,
+     "gc": 4.7363816,
+     "gc_gen2": 3.8403108,
+     "journal_feedback": 1.1719244000000002,
+     "journal_prepared": 1.2453206,
+     "journal_start": 1.4928856000000001,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0033721999999999997,
+     "paper_advance": 0.0754726,
+     "reconciliation": 1.1305504000000002,
+     "risk_engine": 0.1543802,
+     "risk_inputs_other": 0.0707458,
+     "risk_order_inputs": 0.032671,
+     "unattributed": 0.26651820000000725
+    },
+    "n": 500,
+    "rss_mib": 216.31640625,
+    "working_set": 3
+   },
+   {
+    "first": 4400,
+    "full_cycle_ms": {
+     "max": 273.369,
+     "mean": 74.67329059999999,
+     "n": 500,
+     "p50": 61.0416,
+     "p95": 203.4327,
+     "p99": 224.3931
+    },
+    "last": 4900,
+    "mean_stage_ms": {
+     "checkpoint": 3.0378172,
+     "decision_other": 0.5579646,
+     "diag_orders_digest": 48.1237996,
+     "diag_other": 2.4940043999999997,
+     "feedback_accounting": 0.062961,
+     "gc": 14.619459,
+     "gc_gen2": 12.7012882,
+     "journal_feedback": 1.1469656,
+     "journal_prepared": 1.2544878000000002,
+     "journal_start": 1.5729092,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0034794,
+     "paper_advance": 0.0781986,
+     "reconciliation": 1.1629264000000001,
+     "risk_engine": 0.161089,
+     "risk_inputs_other": 0.0741056,
+     "risk_order_inputs": 0.034492400000000006,
+     "unattributed": 0.28863079999999286
+    },
+    "n": 500,
+    "rss_mib": 257.4765625,
+    "working_set": 3
+   },
+   {
+    "first": 6500,
+    "full_cycle_ms": {
+     "max": 451.3887,
+     "mean": 121.5445844,
+     "n": 500,
+     "p50": 93.5423,
+     "p95": 320.5799,
+     "p99": 364.737
+    },
+    "last": 7000,
+    "mean_stage_ms": {
+     "checkpoint": 4.138808,
+     "decision_other": 0.6251516,
+     "diag_orders_digest": 74.8858048,
+     "diag_other": 4.1327338,
+     "feedback_accounting": 0.071017,
+     "gc": 28.6459186,
+     "gc_gen2": 25.2905184,
+     "journal_feedback": 2.1466118,
+     "journal_prepared": 2.2374652,
+     "journal_start": 2.6694162,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0038046,
+     "paper_advance": 0.09049800000000001,
+     "reconciliation": 1.2529472000000001,
+     "risk_engine": 0.1841972,
+     "risk_inputs_other": 0.0851946,
+     "risk_order_inputs": 0.040056400000000006,
+     "unattributed": 0.33495940000000246
+    },
+    "n": 500,
+    "rss_mib": 309.25,
+    "working_set": 3
+   },
+   {
+    "first": 8400,
+    "full_cycle_ms": {
+     "max": 451.2118,
+     "mean": 149.097536,
+     "n": 500,
+     "p50": 111.5274,
+     "p95": 397.2364,
+     "p99": 431.2252
+    },
+    "last": 8900,
+    "mean_stage_ms": {
+     "checkpoint": 4.1276496,
+     "decision_other": 0.6082240000000001,
+     "diag_orders_digest": 90.75660400000001,
+     "diag_other": 4.9991154,
+     "feedback_accounting": 0.0701798,
+     "gc": 39.3616736,
+     "gc_gen2": 35.196355000000004,
+     "journal_feedback": 2.2108136,
+     "journal_prepared": 2.2834962,
+     "journal_start": 2.7611046,
+     "oms": 0.0,
+     "oms_rejected_since": 0.0037016,
+     "paper_advance": 0.0869428,
+     "reconciliation": 1.2067786,
+     "risk_engine": 0.17938120000000002,
+     "risk_inputs_other": 0.08322320000000001,
+     "risk_order_inputs": 0.0390092,
+     "unattributed": 0.31963859999999045
+    },
+    "n": 500,
+    "rss_mib": 358.4921875,
+    "working_set": 3
+   }
+  ]
+ },
+ "gc_experiments": {
+  "freeze_bootstrap_9000": {
+   "completed": 9000,
+   "every": 100,
+   "freed_after_unfreeze": 405240,
+   "frozen_at_end": 260299,
+   "halt_ms": 5022.232,
+   "loop_ms": {
+    "max": 369.3117,
+    "mean": 72.02295778888889,
+    "n": 9000,
+    "p50": 62.2091,
+    "p95": 205.729,
+    "p99": 293.5309
+   },
+   "peak_rss_mib": 1835.62890625,
+   "policy": "freeze_bootstrap",
+   "replay_ms": 23833.9434,
+   "slack_ms": {
+    "max": 0.0051,
+    "mean": 0.0051,
+    "n": 1,
+    "p50": 0.0051,
+    "p95": 0.0051,
+    "p99": 0.0051
+   },
+   "source_sha256": "42ebf60a78e0115e26389439b4aef8802c1c413ddca13f14cfd442bd5fe0ddd7",
+   "windows": [
+    {
+     "first": 0,
+     "gc_count": {
+      "0": 1019,
+      "1": 92,
+      "2": 8
+     },
+     "gc_max_ms": {
+      "0": 0.2822,
+      "1": 1.3046,
+      "2": 12.049
+     },
+     "last": 999,
+     "loop_ms": {
+      "max": 31.8138,
+      "mean": 14.900926799999999,
+      "n": 1000,
+      "p50": 14.8759,
+      "p95": 20.2629,
+      "p99": 25.3009
+     },
+     "over_250": 0,
+     "rss_mib": 170.6875
+    },
+    {
+     "first": 1000,
+     "gc_count": {
+      "0": 3700,
+      "1": 337,
+      "2": 30
+     },
+     "gc_max_ms": {
+      "0": 0.3592,
+      "1": 0.7535,
+      "2": 24.2068
+     },
+     "last": 1999,
+     "loop_ms": {
+      "max": 56.0121,
+      "mean": 25.661629400000002,
+      "n": 1000,
+      "p50": 25.2627,
+      "p95": 32.9211,
+      "p99": 46.5867
+     },
+     "over_250": 0,
+     "rss_mib": 191.984375
+    },
+    {
+     "first": 2000,
+     "gc_count": {
+      "0": 6434,
+      "1": 584,
+      "2": 52
+     },
+     "gc_max_ms": {
+      "0": 0.4639,
+      "1": 1.6385,
+      "2": 64.1448
+     },
+     "last": 2999,
+     "loop_ms": {
+      "max": 107.0605,
+      "mean": 38.155726900000005,
+      "n": 1000,
+      "p50": 36.6535,
+      "p95": 56.8764,
+      "p99": 77.9329
+     },
+     "over_250": 0,
+     "rss_mib": 210.984375
+    },
+    {
+     "first": 3000,
+     "gc_count": {
+      "0": 9162,
+      "1": 833,
+      "2": 75
+     },
+     "gc_max_ms": {
+      "0": 0.2705,
+      "1": 1.4856,
+      "2": 68.5317
+     },
+     "last": 3999,
+     "loop_ms": {
+      "max": 122.7403,
+      "mean": 52.4410103,
+      "n": 1000,
+      "p50": 49.4476,
+      "p95": 89.7058,
+      "p99": 109.6301
+     },
+     "over_250": 0,
+     "rss_mib": 230.1015625
+    },
+    {
+     "first": 4000,
+     "gc_count": {
+      "0": 11903,
+      "1": 1082,
+      "2": 94
+     },
+     "gc_max_ms": {
+      "0": 0.4016,
+      "1": 1.9227,
+      "2": 89.6935
+     },
+     "last": 4999,
+     "loop_ms": {
+      "max": 155.2952,
+      "mean": 67.1100291,
+      "n": 1000,
+      "p50": 60.89,
+      "p95": 132.5615,
+      "p99": 149.478
+     },
+     "over_250": 0,
+     "rss_mib": 252.40234375
+    },
+    {
+     "first": 5000,
+     "gc_count": {
+      "0": 14630,
+      "1": 1330,
+      "2": 120
+     },
+     "gc_max_ms": {
+      "0": 0.3921,
+      "1": 2.2017,
+      "2": 132.4465
+     },
+     "last": 5999,
+     "loop_ms": {
+      "max": 226.2802,
+      "mean": 83.5638077,
+      "n": 1000,
+      "p50": 71.7962,
+      "p95": 175.9664,
+      "p99": 190.8467
+     },
+     "over_250": 0,
+     "rss_mib": 275.1015625
+    },
+    {
+     "first": 6000,
+     "gc_count": {
+      "0": 17364,
+      "1": 1579,
+      "2": 142
+     },
+     "gc_max_ms": {
+      "0": 0.4803,
+      "1": 2.7921,
+      "2": 170.8854
+     },
+     "last": 6999,
+     "loop_ms": {
+      "max": 267.3326,
+      "mean": 106.92071,
+      "n": 1000,
+      "p50": 87.7665,
+      "p95": 228.1259,
+      "p99": 243.0141
+     },
+     "over_250": 7,
+     "rss_mib": 297.7109375
+    },
+    {
+     "first": 7000,
+     "gc_count": {
+      "0": 20096,
+      "1": 1827,
+      "2": 161
+     },
+     "gc_max_ms": {
+      "0": 0.5015,
+      "1": 3.4736,
+      "2": 202.1809
+     },
+     "last": 7999,
+     "loop_ms": {
+      "max": 301.5904,
+      "mean": 122.9250122,
+      "n": 1000,
+      "p50": 96.5848,
+      "p95": 263.4236,
+      "p99": 280.1842
+     },
+     "over_250": 116,
+     "rss_mib": 321.94140625
+    },
+    {
+     "first": 8000,
+     "gc_count": {
+      "0": 22841,
+      "1": 2076,
+      "2": 163
+     },
+     "gc_max_ms": {
+      "0": 0.5378,
+      "1": 2.8181,
+      "2": 237.2198
+     },
+     "last": 8999,
+     "loop_ms": {
+      "max": 369.3117,
+      "mean": 136.5277677,
+      "n": 1000,
+      "p50": 106.4023,
+      "p95": 302.253,
+      "p99": 318.8514
+     },
+     "over_250": 163,
+     "rss_mib": 345.84765625
+    }
+   ]
+  },
+  "freeze_every100_9000": {
+   "completed": 9000,
+   "every": 100,
+   "freed_after_unfreeze": 420908,
+   "frozen_at_end": 1068103,
+   "halt_ms": 5243.3231,
+   "loop_ms": {
+    "max": 181.288,
+    "mean": 59.845861888888884,
+    "n": 9000,
+    "p50": 56.2376,
+    "p95": 105.5451,
+    "p99": 121.7197
+   },
+   "peak_rss_mib": 1839.70703125,
+   "policy": "freeze_every",
+   "replay_ms": 21520.329,
+   "slack_ms": {
+    "max": 0.5513,
+    "mean": 0.03202247191011236,
+    "n": 89,
+    "p50": 0.016,
+    "p95": 0.0774,
+    "p99": 0.5513
+   },
+   "source_sha256": "5906dd63552feb20ad78f7d6d0b6089fe542292e42eab1b858bdd4ec2caf202b",
+   "windows": [
+    {
+     "first": 0,
+     "gc_count": {
+      "0": 1027,
+      "1": 98,
+      "2": 4
+     },
+     "gc_max_ms": {
+      "0": 0.3229,
+      "1": 2.0877,
+      "2": 0.9639
+     },
+     "last": 999,
+     "loop_ms": {
+      "max": 41.3358,
+      "mean": 18.3580933,
+      "n": 1000,
+      "p50": 18.0988,
+      "p95": 23.0988,
+      "p99": 25.4555
+     },
+     "over_250": 0,
+     "rss_mib": 167.42578125
+    },
+    {
+     "first": 1000,
+     "gc_count": {
+      "0": 3711,
+      "1": 342,
+      "2": 26
+     },
+     "gc_max_ms": {
+      "0": 0.3769,
+      "1": 0.6529,
+      "2": 1.2664
+     },
+     "last": 1999,
+     "loop_ms": {
+      "max": 49.5372,
+      "mean": 24.5962959,
+      "n": 1000,
+      "p50": 24.4667,
+      "p95": 28.9977,
+      "p99": 30.9754
+     },
+     "over_250": 0,
+     "rss_mib": 189.10546875
+    },
+    {
+     "first": 2000,
+     "gc_count": {
+      "0": 6441,
+      "1": 589,
+      "2": 50
+     },
+     "gc_max_ms": {
+      "0": 0.2977,
+      "1": 0.9411,
+      "2": 1.7699
+     },
+     "last": 2999,
+     "loop_ms": {
+      "max": 50.307,
+      "mean": 34.8754326,
+      "n": 1000,
+      "p50": 34.796,
+      "p95": 39.6337,
+      "p99": 41.6955
+     },
+     "over_250": 0,
+     "rss_mib": 209.453125
+    },
+    {
+     "first": 3000,
+     "gc_count": {
+      "0": 9170,
+      "1": 839,
+      "2": 70
+     },
+     "gc_max_ms": {
+      "0": 0.3059,
+      "1": 1.4758,
+      "2": 2.3528
+     },
+     "last": 3999,
+     "loop_ms": {
+      "max": 56.5542,
+      "mean": 45.4551921,
+      "n": 1000,
+      "p50": 45.4305,
+      "p95": 50.373,
+      "p99": 52.0948
+     },
+     "over_250": 0,
+     "rss_mib": 229.3125
+    },
+    {
+     "first": 4000,
+     "gc_count": {
+      "0": 11903,
+      "1": 1086,
+      "2": 94
+     },
+     "gc_max_ms": {
+      "0": 0.3438,
+      "1": 1.5399,
+      "2": 2.7065
+     },
+     "last": 4999,
+     "loop_ms": {
+      "max": 68.9434,
+      "mean": 56.2505239,
+      "n": 1000,
+      "p50": 56.19,
+      "p95": 61.8553,
+      "p99": 64.2246
+     },
+     "over_250": 0,
+     "rss_mib": 252.23828125
+    },
+    {
+     "first": 5000,
+     "gc_count": {
+      "0": 14638,
+      "1": 1337,
+      "2": 117
+     },
+     "gc_max_ms": {
+      "0": 0.5813,
+      "1": 2.8339,
+      "2": 3.3276
+     },
+     "last": 5999,
+     "loop_ms": {
+      "max": 120.7242,
+      "mean": 71.6016987,
+      "n": 1000,
+      "p50": 70.4082,
+      "p95": 83.9208,
+      "p99": 100.2592
+     },
+     "over_250": 0,
+     "rss_mib": 276.25
+    },
+    {
+     "first": 6000,
+     "gc_count": {
+      "0": 17364,
+      "1": 1584,
+      "2": 140
+     },
+     "gc_max_ms": {
+      "0": 0.8888,
+      "1": 6.6792,
+      "2": 6.4039
+     },
+     "last": 6999,
+     "loop_ms": {
+      "max": 157.2496,
+      "mean": 84.8590549,
+      "n": 1000,
+      "p50": 82.7676,
+      "p95": 101.601,
+      "p99": 126.8661
+     },
+     "over_250": 0,
+     "rss_mib": 299.5703125
+    },
+    {
+     "first": 7000,
+     "gc_count": {
+      "0": 20099,
+      "1": 1834,
+      "2": 161
+     },
+     "gc_max_ms": {
+      "0": 0.8721,
+      "1": 5.9525,
+      "2": 4.7095
+     },
+     "last": 7999,
+     "loop_ms": {
+      "max": 147.5147,
+      "mean": 96.6213061,
+      "n": 1000,
+      "p50": 95.4327,
+      "p95": 111.0309,
+      "p99": 126.4997
+     },
+     "over_250": 0,
+     "rss_mib": 323.09765625
+    },
+    {
+     "first": 8000,
+     "gc_count": {
+      "0": 22836,
+      "1": 2080,
+      "2": 184
+     },
+     "gc_max_ms": {
+      "0": 0.8174,
+      "1": 4.347,
+      "2": 6.7958
+     },
+     "last": 8999,
+     "loop_ms": {
+      "max": 181.288,
+      "mean": 105.9951595,
+      "n": 1000,
+      "p50": 103.7418,
+      "p95": 122.4095,
+      "p99": 145.5922
+     },
+     "over_250": 0,
+     "rss_mib": 347.0546875
+    }
+   ]
+  },
+  "slack_gen2_every100_9000": {
+   "completed": 9000,
+   "every": 100,
+   "freed_after_unfreeze": 405035,
+   "frozen_at_end": 0,
+   "halt_ms": 5232.5708,
+   "loop_ms": {
+    "max": 421.9357,
+    "mean": 74.97039491111111,
+    "n": 9000,
+    "p50": 65.0975,
+    "p95": 208.9275,
+    "p99": 349.4522
+   },
+   "peak_rss_mib": 1836.4296875,
+   "policy": "slack_gen2_every",
+   "replay_ms": 23636.9033,
+   "slack_ms": {
+    "max": 250.0421,
+    "mean": 126.90931348314608,
+    "n": 89,
+    "p50": 120.0951,
+    "p95": 235.0178,
+    "p99": 250.0421
+   },
+   "source_sha256": "da2069113f4d9ea9f8312821586c8dce7790c972b4f4be85463563f4605d1750",
+   "windows": [
+    {
+     "first": 0,
+     "gc_count": {
+      "0": 1029,
+      "1": 90,
+      "2": 11
+     },
+     "gc_max_ms": {
+      "0": 0.6988,
+      "1": 2.4765,
+      "2": 40.8611
+     },
+     "last": 999,
+     "loop_ms": {
+      "max": 60.4865,
+      "mean": 14.5803172,
+      "n": 1000,
+      "p50": 14.6683,
+      "p95": 18.9888,
+      "p99": 22.6078
+     },
+     "over_250": 0,
+     "rss_mib": 166.8359375
+    },
+    {
+     "first": 1000,
+     "gc_count": {
+      "0": 3722,
+      "1": 332,
+      "2": 24
+     },
+     "gc_max_ms": {
+      "0": 0.2942,
+      "1": 0.7395,
+      "2": 58.1251
+     },
+     "last": 1999,
+     "loop_ms": {
+      "max": 98.6156,
+      "mean": 25.687335299999997,
+      "n": 1000,
+      "p50": 24.8494,
+      "p95": 30.2877,
+      "p99": 71.7068
+     },
+     "over_250": 0,
+     "rss_mib": 188.1015625
+    },
+    {
+     "first": 2000,
+     "gc_count": {
+      "0": 6458,
+      "1": 582,
+      "2": 38
+     },
+     "gc_max_ms": {
+      "0": 0.3652,
+      "1": 0.9534,
+      "2": 84.6505
+     },
+     "last": 2999,
+     "loop_ms": {
+      "max": 128.6859,
+      "mean": 39.477040699999996,
+      "n": 1000,
+      "p50": 36.2681,
+      "p95": 47.4046,
+      "p99": 119.6106
+     },
+     "over_250": 0,
+     "rss_mib": 208.43359375
+    },
+    {
+     "first": 3000,
+     "gc_count": {
+      "0": 9188,
+      "1": 829,
+      "2": 65
+     },
+     "gc_max_ms": {
+      "0": 0.3422,
+      "1": 1.5902,
+      "2": 139.21
+     },
+     "last": 3999,
+     "loop_ms": {
+      "max": 176.7958,
+      "mean": 56.5247749,
+      "n": 1000,
+      "p50": 51.8621,
+      "p95": 132.494,
+      "p99": 159.781
+     },
+     "over_250": 0,
+     "rss_mib": 228.3828125
+    },
+    {
+     "first": 4000,
+     "gc_count": {
+      "0": 11936,
+      "1": 1078,
+      "2": 74
+     },
+     "gc_max_ms": {
+      "0": 0.7049,
+      "1": 3.5973,
+      "2": 196.613
+     },
+     "last": 4999,
+     "loop_ms": {
+      "max": 274.1397,
+      "mean": 72.2864077,
+      "n": 1000,
+      "p50": 64.0126,
+      "p95": 187.8561,
+      "p99": 205.9633
+     },
+     "over_250": 1,
+     "rss_mib": 251.234375
+    },
+    {
+     "first": 5000,
+     "gc_count": {
+      "0": 14657,
+      "1": 1327,
+      "2": 105
+     },
+     "gc_max_ms": {
+      "0": 0.6818,
+      "1": 3.4912,
+      "2": 209.6067
+     },
+     "last": 5999,
+     "loop_ms": {
+      "max": 308.1976,
+      "mean": 92.29794030000001,
+      "n": 1000,
+      "p50": 76.1828,
+      "p95": 239.8101,
+      "p99": 266.8546
+     },
+     "over_250": 27,
+     "rss_mib": 274.5859375
+    },
+    {
+     "first": 6000,
+     "gc_count": {
+      "0": 17397,
+      "1": 1577,
+      "2": 117
+     },
+     "gc_max_ms": {
+      "0": 0.8433,
+      "1": 3.9403,
+      "2": 267.7876
+     },
+     "last": 6999,
+     "loop_ms": {
+      "max": 385.8234,
+      "mean": 111.3636684,
+      "n": 1000,
+      "p50": 89.2051,
+      "p95": 284.1403,
+      "p99": 326.3007
+     },
+     "over_250": 107,
+     "rss_mib": 297.078125
+    },
+    {
+     "first": 7000,
+     "gc_count": {
+      "0": 20137,
+      "1": 1825,
+      "2": 128
+     },
+     "gc_max_ms": {
+      "0": 0.8354,
+      "1": 5.4786,
+      "2": 286.0049
+     },
+     "last": 7999,
+     "loop_ms": {
+      "max": 401.8394,
+      "mean": 125.53949109999999,
+      "n": 1000,
+      "p50": 97.9209,
+      "p95": 328.4454,
+      "p99": 364.1362
+     },
+     "over_250": 118,
+     "rss_mib": 321.2421875
+    },
+    {
+     "first": 8000,
+     "gc_count": {
+      "0": 22879,
+      "1": 2076,
+      "2": 136
+     },
+     "gc_max_ms": {
+      "0": 0.5411,
+      "1": 4.2257,
+      "2": 295.8236
+     },
+     "last": 8999,
+     "loop_ms": {
+      "max": 421.9357,
+      "mean": 136.9765786,
+      "n": 1000,
+      "p50": 104.7443,
+      "p95": 354.0989,
+      "p99": 378.365
+     },
+     "over_250": 126,
+     "rss_mib": 343.9140625
+    }
+   ]
+  },
+  "standard_9000": {
+   "completed": 9000,
+   "every": 100,
+   "freed_after_unfreeze": 405035,
+   "frozen_at_end": 0,
+   "halt_ms": 5895.1053,
+   "loop_ms": {
+    "max": 552.4888,
+    "mean": 75.49349731111111,
+    "n": 9000,
+    "p50": 65.4826,
+    "p95": 223.4571,
+    "p99": 366.3959
+   },
+   "peak_rss_mib": 1837.5,
+   "policy": "standard",
+   "replay_ms": 23910.6299,
+   "slack_ms": null,
+   "source_sha256": "fd9478255628888655744c5fe2bf0e88168d68ce0a08141dbad7a20f82e8baa1",
+   "windows": [
+    {
+     "first": 0,
+     "gc_count": {
+      "0": 1020,
+      "1": 93,
+      "2": 4
+     },
+     "gc_max_ms": {
+      "0": 0.2908,
+      "1": 2.3835,
+      "2": 38.9927
+     },
+     "last": 999,
+     "loop_ms": {
+      "max": 61.8731,
+      "mean": 18.4191187,
+      "n": 1000,
+      "p50": 18.2067,
+      "p95": 23.4936,
+      "p99": 27.2547
+     },
+     "over_250": 0,
+     "rss_mib": 168.546875
+    },
+    {
+     "first": 1000,
+     "gc_count": {
+      "0": 3712,
+      "1": 337,
+      "2": 18
+     },
+     "gc_max_ms": {
+      "0": 0.5999,
+      "1": 0.6402,
+      "2": 60.2689
+     },
+     "last": 1999,
+     "loop_ms": {
+      "max": 98.713,
+      "mean": 29.179016800000003,
+      "n": 1000,
+      "p50": 27.9458,
+      "p95": 33.2133,
+      "p99": 82.1049
+     },
+     "over_250": 0,
+     "rss_mib": 190.71484375
+    },
+    {
+     "first": 2000,
+     "gc_count": {
+      "0": 6446,
+      "1": 586,
+      "2": 36
+     },
+     "gc_max_ms": {
+      "0": 0.558,
+      "1": 0.9767,
+      "2": 84.7684
+     },
+     "last": 2999,
+     "loop_ms": {
+      "max": 128.173,
+      "mean": 41.7274903,
+      "n": 1000,
+      "p50": 39.2894,
+      "p95": 47.6128,
+      "p99": 123.6136
+     },
+     "over_250": 0,
+     "rss_mib": 209.35546875
+    },
+    {
+     "first": 3000,
+     "gc_count": {
+      "0": 9176,
+      "1": 835,
+      "2": 59
+     },
+     "gc_max_ms": {
+      "0": 0.4753,
+      "1": 1.5752,
+      "2": 120.7764
+     },
+     "last": 3999,
+     "loop_ms": {
+      "max": 177.073,
+      "mean": 55.3412253,
+      "n": 1000,
+      "p50": 49.9822,
+      "p95": 136.7576,
+      "p99": 159.3042
+     },
+     "over_250": 0,
+     "rss_mib": 228.4296875
+    },
+    {
+     "first": 4000,
+     "gc_count": {
+      "0": 11915,
+      "1": 1083,
+      "2": 75
+     },
+     "gc_max_ms": {
+      "0": 0.5557,
+      "1": 2.0423,
+      "2": 194.2306
+     },
+     "last": 4999,
+     "loop_ms": {
+      "max": 268.7556,
+      "mean": 72.4236042,
+      "n": 1000,
+      "p50": 61.6548,
+      "p95": 182.3865,
+      "p99": 218.0469
+     },
+     "over_250": 1,
+     "rss_mib": 250.7578125
+    },
+    {
+     "first": 5000,
+     "gc_count": {
+      "0": 14647,
+      "1": 1331,
+      "2": 100
+     },
+     "gc_max_ms": {
+      "0": 0.6387,
+      "1": 4.3795,
+      "2": 221.4999
+     },
+     "last": 5999,
+     "loop_ms": {
+      "max": 304.3933,
+      "mean": 92.769507,
+      "n": 1000,
+      "p50": 75.7235,
+      "p95": 236.8658,
+      "p99": 268.5459
+     },
+     "over_250": 23,
+     "rss_mib": 274.984375
+    },
+    {
+     "first": 6000,
+     "gc_count": {
+      "0": 17386,
+      "1": 1581,
+      "2": 112
+     },
+     "gc_max_ms": {
+      "0": 0.437,
+      "1": 3.2991,
+      "2": 230.7522
+     },
+     "last": 6999,
+     "loop_ms": {
+      "max": 328.9238,
+      "mean": 102.6479978,
+      "n": 1000,
+      "p50": 81.2049,
+      "p95": 270.2522,
+      "p99": 289.3991
+     },
+     "over_250": 108,
+     "rss_mib": 296.8359375
+    },
+    {
+     "first": 7000,
+     "gc_count": {
+      "0": 20125,
+      "1": 1829,
+      "2": 123
+     },
+     "gc_max_ms": {
+      "0": 0.488,
+      "1": 3.4023,
+      "2": 273.0384
+     },
+     "last": 7999,
+     "loop_ms": {
+      "max": 380.8888,
+      "mean": 116.77915859999999,
+      "n": 1000,
+      "p50": 89.7966,
+      "p95": 310.5583,
+      "p99": 339.73
+     },
+     "over_250": 123,
+     "rss_mib": 319.62890625
+    },
+    {
+     "first": 8000,
+     "gc_count": {
+      "0": 22872,
+      "1": 2080,
+      "2": 131
+     },
+     "gc_max_ms": {
+      "0": 0.8681,
+      "1": 5.0378,
+      "2": 378.5882
+     },
+     "last": 8999,
+     "loop_ms": {
+      "max": 552.4888,
+      "mean": 150.1543571,
+      "n": 1000,
+      "p50": 109.8523,
+      "p95": 386.926,
+      "p99": 448.0942
+     },
+     "over_250": 131,
+     "rss_mib": 344.41015625
+    }
+   ]
+  }
+ },
+ "schema": "STARK_LONG_RUN_PHASE_A_SUMMARY_V1",
+ "tracemalloc_3000": {
+  "growth": {
+   "1000->2000:filename": [
+    {
+     "count_diff": 85717,
+     "size_diff_mib": 6.322898864746094,
+     "size_mib": 12.646587371826172,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:0"
+    },
+    {
+     "count_diff": 27799,
+     "size_diff_mib": 1.52081298828125,
+     "size_mib": 2.398379325866699,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\research\\ER05_FWD01_ENGINEERING_CONSOLIDATION\\audit_bench.py:0"
+    },
+    {
+     "count_diff": 8004,
+     "size_diff_mib": 1.282196044921875,
+     "size_mib": 2.5676498413085938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\dataclasses.py:0"
+    },
+    {
+     "count_diff": 7000,
+     "size_diff_mib": 0.9613037109375,
+     "size_mib": 1.9240875244140625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:0"
+    },
+    {
+     "count_diff": 10000,
+     "size_diff_mib": 0.8763504028320312,
+     "size_mib": 1.695953369140625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\audit_trail.py:0"
+    },
+    {
+     "count_diff": 8000,
+     "size_diff_mib": 0.7886886596679688,
+     "size_mib": 1.5757999420166016,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\prepared_batch_journal.py:0"
+    },
+    {
+     "count_diff": 9000,
+     "size_diff_mib": 0.6858100891113281,
+     "size_mib": 1.3682479858398438,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\paper_execution\\paper_files\\paper_exchange.py:0"
+    },
+    {
+     "count_diff": 7000,
+     "size_diff_mib": 0.5645751953125,
+     "size_mib": 1.1312789916992188,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\action_planner.py:0"
+    },
+    {
+     "count_diff": 4000,
+     "size_diff_mib": 0.54931640625,
+     "size_mib": 1.0990142822265625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\execution_response_handler.py:0"
+    },
+    {
+     "count_diff": 5000,
+     "size_diff_mib": 0.492095947265625,
+     "size_mib": 0.9857749938964844,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\command_preparer.py:0"
+    },
+    {
+     "count_diff": 5163,
+     "size_diff_mib": 0.44046878814697266,
+     "size_mib": 0.9022254943847656,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\fresh_session.py:0"
+    },
+    {
+     "count_diff": 6,
+     "size_diff_mib": 0.37552642822265625,
+     "size_mib": 0.5138826370239258,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\journal_prefix.py:0"
+    },
+    {
+     "count_diff": 4500,
+     "size_diff_mib": 0.3682861328125,
+     "size_mib": 0.67645263671875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\bounded_state.py:0"
+    },
+    {
+     "count_diff": 6000,
+     "size_diff_mib": 0.3662109375,
+     "size_mib": 0.7332000732421875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\order_normalizer.py:0"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.5509796142578125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\diff_engine.py:0"
+    },
+    {
+     "count_diff": 3500,
+     "size_diff_mib": 0.18256664276123047,
+     "size_mib": 0.44937896728515625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\json\\decoder.py:0"
+    },
+    {
+     "count_diff": 0,
+     "size_diff_mib": 0.1467437744140625,
+     "size_mib": 0.294342041015625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\observed_containers.py:0"
+    },
+    {
+     "count_diff": 0,
+     "size_diff_mib": 0.09375,
+     "size_mib": 0.12844085693359375,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_bridge.py:0"
+    },
+    {
+     "count_diff": 779,
+     "size_diff_mib": 0.08914947509765625,
+     "size_mib": 0.16582489013671875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\execution_evidence.py:0"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.06866455078125,
+     "size_mib": 0.1379547119140625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\quote_engine\\quote_files\\quote_engine.py:0"
+    }
+   ],
+   "1000->2000:lineno": [
+    {
+     "count_diff": 10000,
+     "size_diff_mib": 1.678466796875,
+     "size_mib": 3.3557510375976562,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:45"
+    },
+    {
+     "count_diff": 11000,
+     "size_diff_mib": 1.5106201171875,
+     "size_mib": 3.0208511352539062,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:100"
+    },
+    {
+     "count_diff": 7000,
+     "size_diff_mib": 1.16729736328125,
+     "size_mib": 2.3370513916015625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\dataclasses.py:1813"
+    },
+    {
+     "count_diff": 42000,
+     "size_diff_mib": 0.9613037109375,
+     "size_mib": 1.9212570190429688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:34"
+    },
+    {
+     "count_diff": 15049,
+     "size_diff_mib": 0.8081550598144531,
+     "size_mib": 0.98199462890625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\research\\ER05_FWD01_ENGINEERING_CONSOLIDATION\\audit_bench.py:68"
+    },
+    {
+     "count_diff": 5000,
+     "size_diff_mib": 0.49591064453125,
+     "size_mib": 0.9928817749023438,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:49"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.449493408203125,
+     "size_mib": 0.900390625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\research\\ER05_FWD01_ENGINEERING_CONSOLIDATION\\audit_bench.py:115"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.4425048828125,
+     "size_mib": 0.884124755859375,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\prepared_batch_journal.py:22"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.4119873046875,
+     "size_mib": 0.8244247436523438,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:256"
+    },
+    {
+     "count_diff": 4000,
+     "size_diff_mib": 0.3847808837890625,
+     "size_mib": 0.7366180419921875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\audit_trail.py:195"
+    },
+    {
+     "count_diff": 5000,
+     "size_diff_mib": 0.3814697265625,
+     "size_mib": 0.7639007568359375,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:104"
+    },
+    {
+     "count_diff": 0,
+     "size_diff_mib": 0.375,
+     "size_mib": 0.5,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\journal_prefix.py:143"
+    },
+    {
+     "count_diff": 4000,
+     "size_diff_mib": 0.3662109375,
+     "size_mib": 0.7332534790039062,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:63"
+    },
+    {
+     "count_diff": 6000,
+     "size_diff_mib": 0.34618377685546875,
+     "size_mib": 0.6916751861572266,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\prepared_batch_journal.py:17"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.29754638671875,
+     "size_mib": 0.5957870483398438,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\order_normalizer.py:136"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.2899169921875,
+     "size_mib": 0.5797119140625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:81"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.5506515502929688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:102"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.5496063232421875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:287"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.5495834350585938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:296"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.5494308471679688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\execution_response_handler.py:171"
+    }
+   ],
+   "2000->3000:filename": [
+    {
+     "count_diff": 86448,
+     "size_diff_mib": 6.409423828125,
+     "size_mib": 19.056011199951172,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:0"
+    },
+    {
+     "count_diff": 39742,
+     "size_diff_mib": 2.225360870361328,
+     "size_mib": 4.623740196228027,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\research\\ER05_FWD01_ENGINEERING_CONSOLIDATION\\audit_bench.py:0"
+    },
+    {
+     "count_diff": 8000,
+     "size_diff_mib": 1.28173828125,
+     "size_mib": 3.8493881225585938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\dataclasses.py:0"
+    },
+    {
+     "count_diff": 9867,
+     "size_diff_mib": 1.0481796264648438,
+     "size_mib": 2.7441329956054688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\audit_trail.py:0"
+    },
+    {
+     "count_diff": 7000,
+     "size_diff_mib": 0.9613037109375,
+     "size_mib": 2.8853912353515625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:0"
+    },
+    {
+     "count_diff": 8000,
+     "size_diff_mib": 0.7886886596679688,
+     "size_mib": 2.3644886016845703,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\prepared_batch_journal.py:0"
+    },
+    {
+     "count_diff": 9000,
+     "size_diff_mib": 0.7163467407226562,
+     "size_mib": 2.0845947265625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\paper_execution\\paper_files\\paper_exchange.py:0"
+    },
+    {
+     "count_diff": 6956,
+     "size_diff_mib": 0.562225341796875,
+     "size_mib": 1.6935043334960938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\action_planner.py:0"
+    },
+    {
+     "count_diff": 4000,
+     "size_diff_mib": 0.54931640625,
+     "size_mib": 1.6483306884765625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\execution_response_handler.py:0"
+    },
+    {
+     "count_diff": 5000,
+     "size_diff_mib": 0.492095947265625,
+     "size_mib": 1.4778709411621094,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\command_preparer.py:0"
+    },
+    {
+     "count_diff": 4948,
+     "size_diff_mib": 0.42920684814453125,
+     "size_mib": 1.3314323425292969,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\fresh_session.py:0"
+    },
+    {
+     "count_diff": 6000,
+     "size_diff_mib": 0.3662109375,
+     "size_mib": 1.0994110107421875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\order_normalizer.py:0"
+    },
+    {
+     "count_diff": 4500,
+     "size_diff_mib": 0.32403564453125,
+     "size_mib": 1.00048828125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\bounded_state.py:0"
+    },
+    {
+     "count_diff": 0,
+     "size_diff_mib": 0.2759246826171875,
+     "size_mib": 0.5702667236328125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\observed_containers.py:0"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.8256378173828125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\diff_engine.py:0"
+    },
+    {
+     "count_diff": 3500,
+     "size_diff_mib": 0.18265533447265625,
+     "size_mib": 0.6320343017578125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\json\\decoder.py:0"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.06866455078125,
+     "size_mib": 0.2066192626953125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\quote_engine\\quote_files\\quote_engine.py:0"
+    },
+    {
+     "count_diff": 0,
+     "size_diff_mib": 0.0494842529296875,
+     "size_mib": 0.09949874877929688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\checkpoint_v3.py:0"
+    },
+    {
+     "count_diff": 0,
+     "size_diff_mib": 0.0494842529296875,
+     "size_mib": 0.0990447998046875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\supervised_trial.py:0"
+    },
+    {
+     "count_diff": 305,
+     "size_diff_mib": 0.03490447998046875,
+     "size_mib": 0.2007293701171875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\execution_evidence.py:0"
+    }
+   ],
+   "2000->3000:lineno": [
+    {
+     "count_diff": 10000,
+     "size_diff_mib": 1.678466796875,
+     "size_mib": 5.034217834472656,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:45"
+    },
+    {
+     "count_diff": 11000,
+     "size_diff_mib": 1.5106201171875,
+     "size_mib": 4.531471252441406,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:100"
+    },
+    {
+     "count_diff": 26992,
+     "size_diff_mib": 1.5100440979003906,
+     "size_mib": 2.4920387268066406,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\research\\ER05_FWD01_ENGINEERING_CONSOLIDATION\\audit_bench.py:68"
+    },
+    {
+     "count_diff": 7000,
+     "size_diff_mib": 1.16729736328125,
+     "size_mib": 3.5043487548828125,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\dataclasses.py:1813"
+    },
+    {
+     "count_diff": 42000,
+     "size_diff_mib": 0.9613037109375,
+     "size_mib": 2.8825607299804688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:34"
+    },
+    {
+     "count_diff": 3911,
+     "size_diff_mib": 0.5199432373046875,
+     "size_mib": 1.256561279296875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\audit_trail.py:195"
+    },
+    {
+     "count_diff": 5000,
+     "size_diff_mib": 0.49591064453125,
+     "size_mib": 1.4887924194335938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:49"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.451904296875,
+     "size_mib": 1.352294921875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\research\\ER05_FWD01_ENGINEERING_CONSOLIDATION\\audit_bench.py:115"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.4425048828125,
+     "size_mib": 1.326629638671875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\prepared_batch_journal.py:22"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.4119873046875,
+     "size_mib": 1.2364120483398438,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:256"
+    },
+    {
+     "count_diff": 4953,
+     "size_diff_mib": 0.37895965576171875,
+     "size_mib": 1.1428604125976562,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:104"
+    },
+    {
+     "count_diff": 4000,
+     "size_diff_mib": 0.3662109375,
+     "size_mib": 1.0994644165039062,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:63"
+    },
+    {
+     "count_diff": 6000,
+     "size_diff_mib": 0.34618377685546875,
+     "size_mib": 1.0378589630126953,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\prepared_batch_journal.py:17"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.29754638671875,
+     "size_mib": 0.8933334350585938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\order_normalizer.py:136"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.2899169921875,
+     "size_mib": 0.86962890625,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:81"
+    },
+    {
+     "count_diff": 3000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.8253097534179688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\recovery\\recovery_files\\state_codec.py:102"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.8242645263671875,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:287"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.8242416381835938,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\oms_engine.py:296"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.8240890502929688,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\execution_response_handler.py:171"
+    },
+    {
+     "count_diff": 2000,
+     "size_diff_mib": 0.274658203125,
+     "size_mib": 0.8240585327148438,
+     "where": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot_lr\\oms\\oms_files\\execution_response_handler.py:186"
+    }
+   ]
+  },
+  "source_sha256": "20efb7545c2ec6fe86656cb3c158b9813299554d4ceb16722014f18eb486114c"
+ }
+}

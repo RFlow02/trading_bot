@@ -1,0 +1,8 @@
+{
+ "bytes": 2293235714,
+ "files": 63,
+ "manifest": "MANIFEST.json",
+ "manifest_sha256": "9a50f31bc8cb6a858e5923e009d466671f20d670e3f908b0b820dbe70275f06c",
+ "note": "Raw Phase A/B5 evidence (journals, profiles, logs) kept outside the repository; verify each file against MANIFEST.json.",
+ "root": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\long_run_bounded_memory_20261015"
+}
