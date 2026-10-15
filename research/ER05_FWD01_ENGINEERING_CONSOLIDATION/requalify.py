@@ -119,9 +119,12 @@ Sort-Object cpu_seconds -Descending | Select-Object -First 20 | ConvertTo-Json
     # run_path needs absolute imports for this package entry point.
     fixture_entry=out/'timed_entry.py'
     fixture_entry.write_text('from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.timed_fixture import main\nmain()\n')
-    for scenario in ('churn','fills','route_fault','feedback_fault','late','expiry','flat'):
+    for scenario in ('churn','fills','route_fault','feedback_fault','completion_fault','late','expiry','flat'):
+        # Complete a declared short opening AND drain for continuity cases;
+        # --limit 20 on a 1800-opening plan only tested a truncated prefix.
+        ending=[] if scenario=='flat' else (['--duration','20'] if scenario in ('churn','fills') else ['--limit','20'])
         command('fwd_'+scenario,fixture_entry,['--output',out/('fwd_'+scenario),'--metadata',metadata,
-            '--scenario',scenario,*([] if scenario=='flat' else ['--limit','20'])])
+            '--scenario',scenario,*ending])
     # Unchanged historical economic path: exact byte comparison on a declared
     # 300-second ETH subset, not a replacement for the 1800-cycle timed trial.
     restore_capture_bytes((baseline,REPO),evidence,out/'CAPTURE_SOURCE_BYTES.json')

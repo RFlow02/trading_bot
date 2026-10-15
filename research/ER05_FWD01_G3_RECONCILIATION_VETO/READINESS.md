@@ -1,0 +1,11 @@
+# Readiness: BLOCKED
+
+The scoped G3 correction is **QUALIFIED**. Hypothesis and line references: HYPOTHESIS_VERIFICATION.md. Exact change: CHANGE.md. Measured tests/outcomes: TEST_RESULTS.md and results/G3_CHECKS.json. Baseline `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`.
+
+The verified pending-cancel deadlock is removed by the explicit reconciliation UNAVAILABLE veto. Stream/clock UNAVAILABLE remain HARD_STOP. Every other non-OK active reconciliation remains terminal; native latch, deadline, feed, source, CANCEL-only and durability guards are preserved. All five actual B3 differences, including RECORD_ONLY → VETO, are declared. The frozen parent is unchanged. Old HARD_STOP plans must be regenerated; their journal configuration remains bound to its original values.
+
+The flat fixture records 1800 nominal opening opportunities and 1804 completed cycles, then DRAINED; halt is `CLEAN`. Churn/fills complete their declared short opening and drain with real cancel confirmations. Exact halt/inventory outcomes are retained, including any HALT_NOT_CLEAN. No CYCLE_FAILED is disguised as successful continuity.
+
+Overall FWD01_OFFLINE_QUALIFIED is withheld. This small task does not establish broad long-run/adverse-volume performance bounds, enforce the proposed process-RSS reservation, qualify live feature construction, or provide the missing economic L3/L4 evidence. The full-history diagnostic/resource observations remain limits, not fixes delivered here. The separate long-run v4 work remains untouched and retains its own unqualified status. Archived Q0 shape and accelerated clocks do not grant operational authority; no fresh acquisition or real-time live trial was performed.
+
+The candidate suite preserves the eight historical Windows problems by identity. Unchanged-contract trajectories, crash/replay, legacy cases and the historical economic subset retain their checks. Raw measurements and source snapshots are externally sealed with STARK_FWD_MANIFEST_V1; results/RAW_EVIDENCE.json records the manifest hash. User preexisting modifications are excluded. Commit/push to master are authorized by the user's direct instruction; no further contract, dependency or live operation is authorized by this report.

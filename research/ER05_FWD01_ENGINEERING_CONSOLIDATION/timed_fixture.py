@@ -6,6 +6,7 @@ All raw CausalFrames and unchanged V2 diagnostics are retained for L1/L2.
 """
 import argparse
 import asyncio
+from collections import Counter
 from collections import defaultdict
 from dataclasses import asdict, replace
 from decimal import Decimal
@@ -164,7 +165,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None):
                     lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20))
                 schedule.next_due(at+35*MS)
                 if trial.stop_reason:break
+        finish_started=time.perf_counter_ns()
         end=trial.finish('FIXTURE_LIMIT' if not trial.stop_reason else None)
+        native_finish_ms=(time.perf_counter_ns()-finish_started)/1e6
         (out/'summary.json').write_text(json.dumps(dict(trial=end,closure=dict(status='OFFLINE_NOT_REAL_CLOSURE'),
             evidence_final_sha256=evidence.previous),indent=1))
         (out/'plan.json').write_text(json.dumps(plan,indent=1))
@@ -200,7 +203,11 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None):
             for response in row['responses']:
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
+        restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
         result=dict(scenario=scenario,duration=duration,requested_opening=t.opening_cycles,summary=end,preflight_blocking_ms=preflight_ms,
+            native_finish_ms=native_finish_ms,
+            native_response_counts=dict(Counter(p['type'] for c in cycle_rows for p in c['responses'])),
+            restricted_cycles=len(restricted),restricted_place_intents=sum(i[0]=='PLACE' for c in restricted for i in c['intents']),
             opening_cycles_observed=sum(bool(r['opening']['allowed']) for r in cycle_rows),
             ack_age_ms=[acks[c]-placements[c] for c in acks if c in placements],
             cancel_age_ms=[confirms[c]-cancels[c] for c in confirms if c in cancels],

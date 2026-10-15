@@ -1,0 +1,97 @@
+{
+ "checks": {
+  "baseline_exact": true,
+  "churn_opening_and_drain": true,
+  "crash_boundaries": true,
+  "deadline_faults_terminal": true,
+  "differential_equivalent": true,
+  "fills_opening_and_drain": true,
+  "flat_1800_and_drain": true,
+  "historical_economic_bytes_equal": true,
+  "historical_problem_identities_equal": true,
+  "legacy_42_invariants": true,
+  "native_code_and_frozen_protocol_bytes_unchanged": true,
+  "nine_new_tests": true,
+  "post_commit_incomplete_evidence_preserved": true,
+  "resource_horizons_completed": true
+ },
+ "g3_correction": "QUALIFIED",
+ "native_source_bytes": {
+  "integration/integration_files/risk_inputs_builder.py": {
+   "baseline_sha256": "50bb5e654f5f63c00c3f36e1067154eca05836326faf6db73284b5cbead7d299",
+   "byte_identical": true,
+   "candidate_sha256": "50bb5e654f5f63c00c3f36e1067154eca05836326faf6db73284b5cbead7d299",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/bounded_state.py": {
+   "baseline_sha256": "a004cd65bcf6a290c30d2dd795b9e28437debeb8583f25895e9ae28001956f8f",
+   "byte_identical": true,
+   "candidate_sha256": "a004cd65bcf6a290c30d2dd795b9e28437debeb8583f25895e9ae28001956f8f",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/checkpoint_v3.py": {
+   "baseline_sha256": "5e403614d5d2413be3914dee0fe487d462e4340f6a4858fac86ddbb13154ed0e",
+   "byte_identical": true,
+   "candidate_sha256": "5e403614d5d2413be3914dee0fe487d462e4340f6a4858fac86ddbb13154ed0e",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/fresh_session.py": {
+   "baseline_sha256": "c56ad3eefb5c9a1e0c7eb384a8445cec627f60427eb2d1a2cd4fb95ccd7ea966",
+   "byte_identical": true,
+   "candidate_sha256": "c56ad3eefb5c9a1e0c7eb384a8445cec627f60427eb2d1a2cd4fb95ccd7ea966",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/health_evidence.py": {
+   "baseline_sha256": "f4832e53a32d8cc2965f4023416c7463ad956615b75e218524df50395244b8e7",
+   "byte_identical": true,
+   "candidate_sha256": "f4832e53a32d8cc2965f4023416c7463ad956615b75e218524df50395244b8e7",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/paper_reconciliation.py": {
+   "baseline_sha256": "b10441df91221c62e3cb622b032812b1864295a8b09c3a8125fae7d6dd3fdcd7",
+   "byte_identical": true,
+   "candidate_sha256": "b10441df91221c62e3cb622b032812b1864295a8b09c3a8125fae7d6dd3fdcd7",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/recovery_coordinator.py": {
+   "baseline_sha256": "2fd5b3095d3763beae8e72edf4fb8f19a030ed250af53172cc21dfd226f672f2",
+   "byte_identical": true,
+   "candidate_sha256": "2fd5b3095d3763beae8e72edf4fb8f19a030ed250af53172cc21dfd226f672f2",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/state_bridge.py": {
+   "baseline_sha256": "cce0f094a4ced685ec8de455d7d001d45399c6a535df5e1cf7a4fabbcb0a633b",
+   "byte_identical": true,
+   "candidate_sha256": "cce0f094a4ced685ec8de455d7d001d45399c6a535df5e1cf7a4fabbcb0a633b",
+   "lf_identical": true
+  },
+  "recovery/recovery_files/supervised_trial.py": {
+   "baseline_sha256": "6550fc877ff5d527f474e8747529c1c13568c6929794c03e358e317d88ebe08e",
+   "byte_identical": true,
+   "candidate_sha256": "6550fc877ff5d527f474e8747529c1c13568c6929794c03e358e317d88ebe08e",
+   "lf_identical": true
+  },
+  "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json": {
+   "baseline_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "byte_identical": true,
+   "candidate_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "lf_identical": true
+  },
+  "research/ER05_FWD01_LIVE_PAPER_VALIDATION/PROTOCOL.json": {
+   "baseline_sha256": "5a38244763b2f374810b7b7756ecc33ddde6718204a0fb17b050aaf83b75845f",
+   "byte_identical": true,
+   "candidate_sha256": "5a38244763b2f374810b7b7756ecc33ddde6718204a0fb17b050aaf83b75845f",
+   "lf_identical": true
+  },
+  "risk/risk_files/risk_engine.py": {
+   "baseline_sha256": "f83ff9bba6767bf1f4fcdcc3fead2f81362294e9af5413529d2c4a12cd2ed4df",
+   "byte_identical": true,
+   "candidate_sha256": "f83ff9bba6767bf1f4fcdcc3fead2f81362294e9af5413529d2c4a12cd2ed4df",
+   "lf_identical": true
+  }
+ },
+ "overall_verdict": "BLOCKED",
+ "raw_logs_external": true,
+ "source_summary_sha256": "24bceb95ddeb18215790b1b30da2fa545482e2c3d42341e7cc206e0299ed7290",
+ "summary_sha256": "3edd34550fc015575a409933291caf09b993fa7b70671da43ac3f8cef2c35f7a"
+}

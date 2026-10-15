@@ -35,9 +35,21 @@ def audit(path):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--artifacts',required=True);p.add_argument('--baseline',required=True)
+    p.add_argument('--baseline-ref',default=BASELINE)
+    p.add_argument('--report-directory',default=str(HERE))
+    p.add_argument('--results-only',action='store_true')
+    p.add_argument('--source',action='append',default=[])
     a=p.parse_args();root=Path(a.artifacts).resolve();campaign=root/'campaign';baseline=Path(a.baseline).resolve()
+    baseline_ref=a.baseline_ref;reports=Path(a.report_directory).resolve()
     if not (campaign/'COMPLETE.json').is_file():raise ValueError('campaign has not completed')
-    results=HERE/'results';results.mkdir(exist_ok=True)
+    flat=read(campaign/'fwd_flat_RESULT.json')
+    reconciliation=next(x for x in flat['declaration']['risk_diff']
+                        if x['path']=='reconciliation_mismatch.unavailable_policy.name')
+    if reconciliation['after']=='VETO_NEW_ORDERS' and (not a.results_only or reports==HERE):
+        p.error('G3 follow-up requires --results-only and a distinct --report-directory; historical reports must be preserved')
+    if reports!=HERE and not a.results_only:
+        p.error('a distinct report directory requires --results-only')
+    results=reports/'results';results.mkdir(parents=True,exist_ok=True)
     performance_status=read(root/'PERFORMANCE_STATUS.json') if (root/'PERFORMANCE_STATUS.json').is_file() else dict(
         status='PRELIMINARY',reason='Host background activity observed; operator confirmation requested, not presumed.')
     b,c=read(root/'baseline_suite.json'),read(campaign/'SUITE.json')
@@ -49,14 +61,15 @@ def main():
         r=read(path)
         timed[r['scenario']]={k:r.get(k) for k in ('summary','requested_opening','opening_cycles_observed','evidence','preflight_blocking_ms',
             'journal_report','loop_ms','metrics','violations','skipped_slots','ack_age_ms','cancel_age_ms',
-            'checkpoint_versions','genesis_checkpoint_version','wall_s','cpu_s','peak_rss_mib','qualification')}
+            'checkpoint_versions','genesis_checkpoint_version','wall_s','cpu_s','peak_rss_mib','qualification',
+            'native_response_counts','restricted_cycles','restricted_place_intents','native_finish_ms')}
         timed[r['scenario']]['raw_sha256']=sha(path)
     equivalent=read(campaign/'EQUIVALENCE.json')
     legacy=read(campaign/'legacy/RESULTS.json')
     histories={name:read(campaign/name/'MEASUREMENT.json') for name in ('historical_baseline','historical_candidate')}
     if histories['historical_baseline']['hashes']!=histories['historical_candidate']['hashes']:
         raise AssertionError('historical economic outputs differ')
-    summary=dict(baseline=BASELINE,verdict='BLOCKED',economic_validity=False,performance_status=performance_status,
+    summary=dict(baseline=baseline_ref,verdict='BLOCKED',economic_validity=False,performance_status=performance_status,
         baseline_suite=summarize_suite(b),
         candidate_suite=summarize_suite(c),workloads=workloads,
         negative_controls=dict(status='NO_ONLINE_RETIREMENT_NOT_REPRESENTATIVE_FWD',runs=negative),
@@ -66,12 +79,12 @@ def main():
         timed_fills400=read(campaign/'timed_fills400/RESULTS.json'),
         historical=dict(byte_identical=True,scope='DECLARED_300_SECOND_ETH_SUBSET',measurements=histories),
         host_before=read(campaign/'HOST_BEFORE.json'),host_after=read(campaign/'HOST_AFTER.json'),
-        controlled_host_before=read(campaign/'CONTROLLED_HOST_BEFORE.json'),
-        controlled_host_after=read(campaign/'CONTROLLED_HOST_AFTER.json'),
+        controlled_host_before=read(campaign/'CONTROLLED_HOST_BEFORE.json') if (campaign/'CONTROLLED_HOST_BEFORE.json').is_file() else None,
+        controlled_host_after=read(campaign/'CONTROLLED_HOST_AFTER.json') if (campaign/'CONTROLLED_HOST_AFTER.json').is_file() else None,
         limitations=['ACCELERATED_OFFLINE_NOT_REAL_TIME','NO_FRESH_Q0_OR_PUBLIC_CLOSURE','L3_L4_NOT_QUALIFIED',
                      'SHORT_FILL_REJECT_COVERAGE_NOT_GENERAL_LONG_HORIZON','RSS_RESERVATION_NOT_ENFORCED'])
     save(results/'SUMMARY.json',summary)
-    plan=read(campaign/'fwd_flat/plan.json');flat=read(campaign/'fwd_flat_RESULT.json')
+    plan=read(campaign/'fwd_flat/plan.json')
     save(results/'PLAN_DRAFT.json',plan);save(results/'FWD_L_SAFETY_V1.json',flat['declaration'])
     files={}
     important=['research/run_mexc_supervised_paper.py','recovery/recovery_files/fresh_session.py',
@@ -81,6 +94,7 @@ def main():
         'research/ER05_FWD01_LIVE_PAPER_VALIDATION/PROTOCOL.json','integration/integration_files/risk_inputs_builder.py',
         'recovery/recovery_files/supervised_trial.py','research/research_tests/test_fwd_consolidation.py']
     important += [x.relative_to(REPO).as_posix() for x in HERE.glob('*.py')]
+    important += a.source
     capture_bytes=read(campaign/'CAPTURE_SOURCE_BYTES.json')
     important += [x['file'] for x in capture_bytes['files']]
     for name in sorted(set(important)):
@@ -89,10 +103,14 @@ def main():
             candidate_lf_sha256=hashlib.sha256((REPO/name).read_bytes().replace(b'\r\n',b'\n')).hexdigest(),
             baseline_lf_sha256=hashlib.sha256(previous.read_bytes().replace(b'\r\n',b'\n')).hexdigest() if previous.is_file() else None,
             byte_identical=previous.is_file() and previous.read_bytes()==(REPO/name).read_bytes())
-    save(results/'SOURCES.json',dict(baseline=BASELINE,files=files,
+    save(results/'SOURCES.json',dict(baseline=baseline_ref,files=files,
         hash_scope='Actual tested worktree bytes; LF-normalized hashes also identify code across core.autocrlf checkouts.',
         original_mandatory_inventory_sha256=sha(root/'MANDATORY_SOURCE_INVENTORY.json'),
         capture_source_checkout_bytes=capture_bytes))
+    if a.results_only:
+        print(json.dumps(dict(verdict=summary['verdict'],workloads=len(workloads),timed=len(timed),suite=c['tests'],
+                              report_directory=str(reports))))
+        return
     lines=['# Measured performance','',f'Baseline `{BASELINE}`. Raw sources and parameters: `results/SUMMARY.json`; source hashes: `results/SOURCES.json`.',
         '',f"Performance status: **{performance_status['status']}**. {performance_status.get('reason','')}",'',
         'Corrected workloads observe native reconciliation every cycle; original runs without retirement are negative controls. Every workload runs in a fresh process, serially, on the dedicated runtime. Host CPU samples and the operator confirmation time are retained. Runs before confirmation remain preliminary; the controlled 1800-cycle repeat and later native fixtures retain the declared music/browser load. Timings are finite empirical observations, not guarantees or a real-time session.','',

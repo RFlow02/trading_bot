@@ -1,5 +1,9 @@
 # FWD-01 engineering consolidation
 
+Follow-up: `../ER05_FWD01_G3_RECONCILIATION_VETO/` verifies the native pending-cancel exception and changes the current FWD profile's reconciliation UNAVAILABLE policy to VETO. Historical results below retain their original HARD_STOP profile and verdict. The canonical E3B-4 diff remains five real leaves; the separate campaign records new plan/source hashes and outcomes.
+
+For that follow-up, rerun `requalify.py` against the clean 595f120 baseline, then invoke `summarize.py --baseline-ref 595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9 --results-only --report-directory research/ER05_FWD01_G3_RECONCILIATION_VETO` with the new raw artifacts/baseline paths. The summarizer refuses to overwrite these historical reports with a G3 VETO run or to apply the old HARD_STOP document prose to it. Commands below reproduce the historical campaign from its historical checkout.
+
 Mandatory baseline: `3a3d37a6ea2c8443958ecf95d0a693506918d7c2`. This campaign is entirely offline. It grants no live consent or clock authority. The final decision is in `FINAL_READINESS.md`; machine-readable results and source hashes are in `results/`.
 
 Read the nine deliverables: `INTEGRATED_AUDIT.md`, `G3_HEALTH_QUALIFICATION.md`, `G4_TIMING_QUALIFICATION.md`, `G2_RESIDUALS_DISPOSITION.md`, `G8_REQUALIFICATION_REPORT.md`, `PERFORMANCE_RESULTS.md`, `EQUIVALENCE_RESULTS.md`, `REMAINING_BLOCKERS.md`, `FINAL_READINESS.md`.
