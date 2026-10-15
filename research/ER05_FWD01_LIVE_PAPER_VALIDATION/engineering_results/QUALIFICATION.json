@@ -1,0 +1,40 @@
+{
+ "FWD_plan": {
+  "blockers": [
+   {
+    "fields": [
+     "stream_failure.unavailable_policy",
+     "reconciliation_mismatch.unavailable_policy",
+     "exchange_clock_anomaly.unavailable_policy"
+    ],
+    "id": "FROZEN_HEALTH_POLICY_CONFLICT",
+    "permitted_risk_deviations": [
+     "pending_new_timeout.limit",
+     "cancel_pending_timeout.limit"
+    ],
+    "reason": "timed Health requires an enabled fail-closed policy: stream_failure"
+   }
+  ],
+  "status": "BLOCKED"
+ },
+ "archive_inputs": {
+  "hashes": {
+   "d1_4b6/public_shadow/summary.json": "7a84fab02291ab9eae25eaffea2c45f44f005b68d2c89d232fe4822d24eb4329",
+   "d1_4b7/plan_candidate.json": "ee0b9441b61121e0a5e49089b01d7fec52c7c685f6251ca4cf9ecac350de66c0",
+   "d1_4b7/shadow_disabled_final/summary.json": "426fd437c51bb3a7b39c5366eb96e4d8fad5422df9aacb31b897ebecf9402888",
+   "d1_4b7/timing/oos_external/summary.json": "f37d99b6a8ff45112628cb245737a14d3deb8eebb19c3e039c1cb84c7ef59a90",
+   "d1_4b7/timing/oos_idle/summary.json": "142b407c58ee7476551c5e77dcefe5d9f91d88781217b0ae31e2c521721f363a",
+   "d1_4b7/timing/oos_io/summary.json": "ce15b9442a122a2b5c3d0683eeeb249e0de9ba926a409024b1cb53d4343c79fb",
+   "d1_4b7/timing/train_external/summary.json": "41127acf94758284bb664d7d51da6b29269c65231ca0069a2ac8356464cdd131",
+   "d1_4b7/timing/train_idle/summary.json": "35d1dc6321678a99477aeefbe0e6700c97ce577718280e3bf1eeb0c5cd0c36ff",
+   "d1_4b7/timing/train_io/summary.json": "5dfc9d78896395d8a97f847480c445de761563f0341121cb502c12194d5f04ba",
+   "d1_4b7/timing/val2_external/summary.json": "24fa709fb970557b4acecc0e57b2477154d9794760ddd62ddf12913cae66ab66",
+   "d1_4b7/timing/val2_idle/summary.json": "7379eb29dd20e243ef97e5d947fd6f8148610df9fddcbeee767611a6a78fa9d1",
+   "d1_4b7/timing/val2_io/summary.json": "7030d4bca372fbc956b8ea9b9b9be391581d58dbeec36b69d6dd75f2bc9bc079",
+   "final_paper_trial_qualification/final_paper_qualification.py": "f3a2a79949ca2d5eab764a29161b9024b40291fe40dd073912bfdccb3646b8aa"
+  },
+  "missing": []
+ },
+ "legacy_scenarios": 42,
+ "public_preflight": "NOT_AUTHORIZED_NOT_EXECUTED"
+}

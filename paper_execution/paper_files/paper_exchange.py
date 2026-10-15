@@ -123,6 +123,8 @@ class PaperExchange:
         self._event_queue = event_queue
         self._book_state = PaperBookState()
         self._orders_by_client_id: dict[str, PaperOrder] = {}
+        self._active_order_ids: set[str] = set()
+        self._order_rank: dict[str, int] = {}
 
         self._next_exchange_order_id = 1
         self._next_fill_id = 1
@@ -139,6 +141,23 @@ class PaperExchange:
     @property
     def place_arrival_policy(self) -> PlaceArrivalPolicy:
         return self._place_arrival_policy
+
+    def _retain_order(self, order):
+        """Keep all evidence; index only orders that market events can affect."""
+        key = order.client_order_id
+        if key not in self._orders_by_client_id:
+            self._order_rank[key] = len(self._orders_by_client_id)
+        self._orders_by_client_id[key] = order
+        if order.status in ACTIVE_STATUSES:
+            self._active_order_ids.add(key)
+        else:
+            self._active_order_ids.discard(key)
+
+    def _market_orders(self):
+        # Retain the old dictionary insertion order, including arrivals whose
+        # latency reverses their activation order. The DTOs remain authoritative
+        # in the retained map, and terminal orders are never removed from it.
+        return [self._orders_by_client_id[key] for key in sorted(self._active_order_ids, key=self._order_rank.__getitem__)]
 
     def maker_arrival_assessments(self) -> tuple[MakerArrivalAssessment, ...]:
         """Every PLACE arrival assessment, in processing order (observation only)."""
@@ -271,7 +290,7 @@ class PaperExchange:
             cancel_arrival_at_ms=None,
             cancel_effective_at_ms=None,
         )
-        self._orders_by_client_id[client_order_id] = order
+        self._retain_order(order)
 
         arrival_at_ms = now_ms + arrival_latency_ms
         ack_at_ms = now_ms + ack_latency_ms
@@ -314,7 +333,7 @@ class PaperExchange:
             # Post-only: refused at arrival, so it never rests, queues or fills.
             # The report reaches the OMS at the ACK time (_process_order_ack).
             rejected_order = replace(order, status=PaperOrderStatus.REJECTED, arrival_at_ms=now_ms)
-            self._orders_by_client_id[event.client_order_id] = rejected_order
+            self._retain_order(rejected_order)
             return rejected_order
 
         knowledge, displayed = self._level_knowledge(order, now_ms)
@@ -329,7 +348,7 @@ class PaperExchange:
             queue_ahead_quantity = self._quantity_float(order.symbol, max(Decimal(0), add_quantities(displayed, traded.copy_negate())), "queue quantity")
 
         updated_order = replace(order, status=PaperOrderStatus.RESTING, exchange_order_id=self._next_exchange_id(), arrival_at_ms=now_ms, queue_ahead_quantity=queue_ahead_quantity, queue_initialized=queue_initialized)
-        self._orders_by_client_id[event.client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         if knowledge is LevelKnowledge.EMPTY:
             self._empty_from_top_ms[order.client_order_id] = self._book_state.get_top_of_book(order.symbol).exchange_timestamp_ms
@@ -468,12 +487,13 @@ class PaperExchange:
         )
 
     def _set_queue_unknown(self, client_order_id: str, order: PaperOrder) -> None:
-        self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=False)
+        self._retain_order(replace(order, queue_ahead_quantity=0.0, queue_initialized=False))
         self._empty_from_top_ms.pop(client_order_id, None)
 
     def _sync_queues_with_top(self, top: TopOfBookUpdate) -> None:
         """Apply the arrival knowledge rule without erasing established FIFO queues."""
-        for client_order_id, order in list(self._orders_by_client_id.items()):
+        for order in self._market_orders():
+            client_order_id = order.client_order_id
             if order.status not in ACTIVE_STATUSES or order.symbol != top.symbol:
                 continue
 
@@ -482,12 +502,12 @@ class PaperExchange:
                 if self._crosses(order, top) or self._strictly_inside_spread(order.price, top.best_bid, top.best_ask):
                     self._set_queue_unknown(client_order_id, order)
             elif knowledge is LevelKnowledge.EMPTY:
-                self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
+                self._retain_order(replace(order, queue_ahead_quantity=0.0, queue_initialized=True))
                 self._empty_from_top_ms[client_order_id] = top.exchange_timestamp_ms
             elif not order.queue_initialized and displayed == 0:
                 # Zero external size proves nobody can be ahead. A positive
                 # snapshot alone cannot reconstruct an unknown FIFO position.
-                self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
+                self._retain_order(replace(order, queue_ahead_quantity=0.0, queue_initialized=True))
 
     def _sync_queues_with_book(self, update: BookLevelUpdate) -> None:
         """Reduce known queues; recover unknown queues only from proven emptiness.
@@ -495,7 +515,8 @@ class PaperExchange:
         Same-time contradictory TOP/LEVEL data is ambiguous in either insertion
         order. Later activity at another price preserves an established queue.
         """
-        for client_order_id, order in list(self._orders_by_client_id.items()):
+        for order in self._market_orders():
+            client_order_id = order.client_order_id
             if order.status not in ACTIVE_STATUSES or order.symbol != update.symbol:
                 continue
 
@@ -511,10 +532,10 @@ class PaperExchange:
                 continue
             if not order.queue_initialized:
                 if knowledge is LevelKnowledge.EMPTY or displayed == 0:
-                    self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
+                    self._retain_order(replace(order, queue_ahead_quantity=0.0, queue_initialized=True))
                 continue
             if knowledge is LevelKnowledge.LEVEL and displayed < _d(order.queue_ahead_quantity):
-                self._orders_by_client_id[client_order_id] = replace(order, queue_ahead_quantity=self._quantity_float(order.symbol, displayed, "queue quantity"))
+                self._retain_order(replace(order, queue_ahead_quantity=self._quantity_float(order.symbol, displayed, "queue quantity")))
 
     def _process_order_ack(self, event: ScheduledEvent) -> ExecutionResponse:
         order = self._orders_by_client_id.get(event.client_order_id)
@@ -534,7 +555,7 @@ class PaperExchange:
             # The arrival-time refusal reaches us when the ACK would have.
             rejected_order = replace(order, acknowledged_at_ms=self._clock.now_ms())
             self._begin_execution_response()
-            self._orders_by_client_id[event.client_order_id] = rejected_order
+            self._retain_order(rejected_order)
             response = ExecutionResponse(response_type=ExecutionResponseType.ORDER_REJECTED, client_order_id=event.client_order_id, exchange_order_id=None, processed_at_ms=self._clock.now_ms(), reason=POST_ONLY_REJECT_REASON)
             return self._record_execution_response(response)
 
@@ -542,7 +563,7 @@ class PaperExchange:
 
         updated_order = replace(order, acknowledged_at_ms=self._clock.now_ms())
         self._begin_execution_response()
-        self._orders_by_client_id[event.client_order_id] = updated_order
+        self._retain_order(updated_order)
         response = ExecutionResponse(response_type=ExecutionResponseType.ORDER_ACCEPTED, client_order_id=event.client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(),)
 
         return self._record_execution_response(response)
@@ -665,7 +686,7 @@ class PaperExchange:
         now_ms = self._clock.now_ms()
         new_status = PaperOrderStatus.CANCEL_PENDING if order.status is PaperOrderStatus.RESTING else PaperOrderStatus.FILLED
         updated_order = replace(order, status=new_status, cancel_submitted_at_ms=now_ms)
-        self._orders_by_client_id[client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         cancel_arrival_at_ms = now_ms + arrival_latency_ms
         cancel_effective_at_ms = now_ms + effective_latency_ms
@@ -688,7 +709,7 @@ class PaperExchange:
             raise ValueError("CANCEL_ARRIVAL must be processed at its scheduled time")
 
         updated_order = replace(order, cancel_arrival_at_ms=self._clock.now_ms())
-        self._orders_by_client_id[event.client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         return updated_order
 
@@ -712,7 +733,7 @@ class PaperExchange:
         
         updated_order = replace(order, status=PaperOrderStatus.REMOVED, cancel_effective_at_ms=self._clock.now_ms())
         self._begin_execution_response()
-        self._orders_by_client_id[event.client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         response = ExecutionResponse(response_type=ExecutionResponseType.CANCEL_CONFIRMED, client_order_id=event.client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms())
         return self._record_execution_response(response)
@@ -745,7 +766,7 @@ class PaperExchange:
 
         updated_order = replace(order, filled_quantity=new_filled_quantity, status=new_status)
         self._begin_execution_response()
-        self._orders_by_client_id[client_order_id] = updated_order
+        self._retain_order(updated_order)
         fill_id = self._next_fill_id_value()
 
         response = ExecutionResponse(response_type=ExecutionResponseType.FILL_RECEIVED, client_order_id=client_order_id, exchange_order_id=updated_order.exchange_order_id, processed_at_ms=self._clock.now_ms(), exchange_timestamp_ms=exchange_timestamp_ms, fill_id=fill_id, fill_quantity=fill_quantity, fill_price=fill_price)
@@ -765,7 +786,7 @@ class PaperExchange:
 
         self._check_on_grid(order.symbol, queue_ahead_quantity, "queue quantity")
         updated_order = replace(order, queue_ahead_quantity=queue_ahead_quantity, queue_initialized=True)
-        self._orders_by_client_id[client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         return updated_order
 
@@ -798,7 +819,7 @@ class PaperExchange:
         remaining_trade_quantity = add_quantities(trade_quantity, queue_consumed.copy_negate())
 
         updated_order = replace(order, queue_ahead_quantity=self._quantity_float(order.symbol, new_queue_ahead, "queue quantity"))
-        self._orders_by_client_id[client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         if remaining_trade_quantity <= 0:
             return None
@@ -893,7 +914,7 @@ class PaperExchange:
             return order.price > trade.price if impacted_side == "BID" else order.price < trade.price
 
         crossed = [
-            order for order in self._orders_by_client_id.values()
+            order for order in self._market_orders()
             if order.status in ACTIVE_STATUSES
             and order.symbol == trade.symbol
             and order.side == impacted_side
@@ -911,7 +932,7 @@ class PaperExchange:
         # The trade went through our price: nothing can be ahead of us any more,
         # even if the queue was never initialized.
         updated_order = replace(order, queue_ahead_quantity=0.0, queue_initialized=True)
-        self._orders_by_client_id[client_order_id] = updated_order
+        self._retain_order(updated_order)
 
         fill_quantity = min(available, add_quantities(_d(updated_order.quantity), _d(updated_order.filled_quantity).copy_negate()))
 
@@ -928,7 +949,7 @@ class PaperExchange:
 
         impacted_side = "BID" if trade.taker_side == "SELL" else "ASK"
         matching_orders = [
-        order for order in self._orders_by_client_id.values()
+        order for order in self._market_orders()
         if order.status in (PaperOrderStatus.RESTING, PaperOrderStatus.CANCEL_PENDING)
         and order.symbol == trade.symbol
         and order.side == impacted_side

@@ -16,6 +16,7 @@ from oms.oms_files.execution_response import ExecutionResponse, ExecutionRespons
 from oms.oms_files.execution_response_handler import apply_execution_response
 from oms.oms_files.order_store import OrderStore
 from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard
+from paper_execution.paper_files.paper_models import PlaceArrivalPolicy
 from recovery.recovery_files.durable_journal import (
     DurableJournal, JournalCompatibilityError, JournalRecord, VerifiedMemo, _canonical_payload, _validate_text, record_key,
 )
@@ -53,6 +54,7 @@ class RestoredOwners:
     risk_session: RiskSessionState
     id_generator: ClientOrderIdGenerator
     local_time_guard: LocalTimeGuard
+    place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST
 
 
 def _require(condition, message):
@@ -173,6 +175,7 @@ def _state(store, audit, accounting, fills, risk_session, generator, guard):
 def record_session_genesis(
     journal, *, session_id, genesis_id, order_store, audit_trail, accounting_state,
     processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard, trial=None,
+    place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
 ):
     """Record a new, initially empty OMS/audit/dedup session once.
 
@@ -191,6 +194,9 @@ def record_session_genesis(
     configuration = dict(risk_config=codec.config_payload(risk_session.risk_config),
                          fee_schedule=dict(maker_rate=str(fee_schedule.maker_rate), taker_rate=str(fee_schedule.taker_rate)),
                          decimal_context=codec.context_payload())
+    _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
+    if place_arrival_policy is not PlaceArrivalPolicy.HISTORICAL_REST:
+        configuration["place_arrival_policy"] = place_arrival_policy.value
     if trial is not None:
         _require(type(trial) is dict, "trial contract must be a JSON object")
         configuration["trial"] = trial
@@ -213,8 +219,10 @@ def _genesis(records, reference, config):
     configuration = payload["configuration"]
     _require(configuration["risk_config"] == codec.config_payload(config), "verified RiskConfig differs from genesis")
     _require(codec.digest(configuration) == payload["configuration_fingerprint"], "configuration fingerprint mismatch")
-    _require(set(configuration) in ({"risk_config", "fee_schedule", "decimal_context"},
-             {"risk_config", "fee_schedule", "decimal_context", "trial"}), "unknown restoration configuration")
+    _require({"risk_config", "fee_schedule", "decimal_context"} <= set(configuration)
+             <= {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy"},
+             "unknown restoration configuration")
+    PlaceArrivalPolicy(configuration.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value))
     _require("trial" not in configuration or type(configuration["trial"]) is dict, "invalid trial contract")
     state = payload["initial_state"]
     _require(not state["orders"] and not state["exchange_index"] and not state["audit"]
@@ -226,7 +234,7 @@ def _genesis(records, reference, config):
     return payload
 
 
-def _history(records, reference, config, *, allow_pending=False, allow_incomplete=False):
+def _history(records, reference, config, *, allow_pending=False, allow_incomplete=False, _cursor=None):
     """Inspection may expose an unfinished tail, never skip structural checks."""
     genesis = _genesis(records, reference, config)
     completed, checkpoints, cycle_ids = [], [], set()
@@ -235,7 +243,15 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
     stage, start, prepared, feedback = "START", None, None, None
     cycle_version = None
     prefix, checkpoint_version, audit_entries = _PrefixDigest(), None, []
-    for index, record in enumerate(records):
+    offset = 0
+    if _cursor:
+        _require(_cursor['reference'] == reference and _cursor['configuration'] == codec.config_payload(config),
+                 'incremental history binding differs')
+        (offset, completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start, prepared,
+         feedback, cycle_version, prefix, checkpoint_version, audit_entries) = _cursor['state']
+        _require(offset <= len(records) and records[offset-1] == _cursor['last_record'], 'incremental prefix coverage differs')
+    for index in range(offset, len(records)):
+        record = records[index]
         _require(record.sequence == index + 1 and record.session_id == reference.session_id,
                  "journal sequence gap or foreign session")
         if index == 0:
@@ -328,11 +344,41 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         prefix.add(record)
     if stage != "START" and not allow_incomplete and not (allow_pending and stage == "CHECKPOINT"):
         raise RecoveryIncompleteError(f"unresolved journal tail: waiting for {stage}")
+    if _cursor is not None:
+        _cursor.update(reference=reference, configuration=codec.config_payload(config), last_record=records[-1],
+            prefix=prefix,
+            state=(len(records), completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start,
+                   prepared, feedback, cycle_version, prefix, checkpoint_version, audit_entries))
     if checkpoints and checkpoint_version == 2:
         # Expand only the latest candidate, after validating each stored delta.
         record, payload = checkpoints[-1]
-        checkpoints[-1] = (record, dict(payload, state=dict(payload["state"], audit=audit_entries)))
+        checkpoints = checkpoints[:-1] + [(record, dict(payload, state=dict(payload["state"], audit=audit_entries)))]
     return genesis, completed, checkpoints, stage
+
+
+def _verified_history(journal, reference, config, **kwargs):
+    records = journal.verified_records()
+    cursor = None if journal._verified_prefix is None else journal._verified_prefix.history
+    try:
+        return records, _history(records, reference, config, _cursor=cursor, **kwargs)
+    except BaseException:
+        if cursor is not None:
+            cursor.clear()
+            journal.close()
+        raise
+
+
+def _verified_projection(prefix):
+    if prefix is None or prefix.restore is None:
+        return None
+    previous, cycles, audit_count, witness = prefix.restore
+    record = prefix.records[previous.covered_sequence]
+    payload = json.loads(record.payload_json)
+    _require(record.event_type == 'RECOVERY_STATE_CHECKPOINT' and record.record_id == previous.checkpoint_id,
+             'acceleration checkpoint binding differs')
+    durable_witness = payload['state']['owners_sha256'] if payload['version']==2 else codec.digest(payload['state'])
+    _require(witness == durable_witness, 'acceleration witness differs from durable checkpoint')
+    return prefix.restore
 
 
 def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_record_id, cycle_id,
@@ -348,8 +394,7 @@ def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_re
     (v2: CycleClock.start_evidence(); the feedback time is observed later and
     journalled with FEEDBACK) is required. A session never mixes versions.
     """
-    records = journal.read_records()
-    genesis, history, _, _ = _history(records, verified_genesis, verified_config)
+    records, (genesis, history, _, _) = _verified_history(journal, verified_genesis, verified_config)
     for value, name in ((cycle_id, "cycle_id"), (intent_record_id, "intent_record_id"), (feedback_record_id, "feedback_record_id")):
         _validate_text(value, name)
     _require((feedback_processed_at_ms is None) != (clock_evidence is None),
@@ -396,7 +441,8 @@ def _fill_registry(history, session_id):
     return tuple(registry[key][1] for key in sorted(registry))
 
 
-def _restore_state(state, genesis, history, config, session_id, checkpoint_id, covered_sequence, *, compact=False):
+def _restore_state(state, genesis, history, config, session_id, checkpoint_id, covered_sequence, *, compact=False,
+                   _verified_previous=None):
     """Verify the acquired evidence with frozen transitions on NEW local owners."""
     keys = {"audit", "owners_sha256"} if compact else {
         "orders", "exchange_index", "audit", "accounting", "processed_fill_ids",
@@ -410,8 +456,24 @@ def _restore_state(state, genesis, history, config, session_id, checkpoint_id, c
     store, audit, guard, fills = OrderStore(), AuditTrail(), LocalTimeGuard(), frozenset()
     if initial["last_local_ms"] is not None:
         guard.accept(initial["last_local_ms"])
+    audit_offset, cycle_offset = 0, 0
+    previous_registry = {}
+    if _verified_previous is not None:
+        previous, cycle_offset, audit_offset, witness = _verified_previous
+        _require(previous.session_id == session_id and cycle_offset <= len(history), 'incremental projection binding differs')
+        actual_previous = _state(previous.order_store, previous.audit_trail, previous.accounting_state,
+            previous.processed_fill_ids, previous.risk_session, previous.id_generator, previous.local_time_guard)
+        _require(codec.digest(actual_previous) == witness, 'verified acceleration owners changed')
+        store, audit, accounting, fills, generator, guard = (previous.order_store, previous.audit_trail,
+            previous.accounting_state, previous.processed_fill_ids, previous.id_generator, previous.local_time_guard)
+        _require(state['audit'][:audit_offset] == actual_previous['audit'], 'committed audit prefix changed')
+        for response in previous.fill_responses:
+            encoded = dict(_response(response), session_id=session_id)
+            encoded.pop('processed_at_ms')
+            previous_registry[response.fill_id] = (encoded, response)
     commands, responses, action_times = [], [], set()
-    for start, batch, feedback in history:
+    new_history = history[cycle_offset:]
+    for start, batch, feedback in new_history:
         local_feedback = feedback_time(start, feedback)
         guard.accept(start["decision_processed_at_ms"])
         guard.accept(local_feedback)
@@ -420,10 +482,17 @@ def _restore_state(state, genesis, history, config, session_id, checkpoint_id, c
         commands += [(start["cycle_id"], start["decision_processed_at_ms"], value) for value in batch["commands"]]
         responses += [replace(codec.response(value), processed_at_ms=local_feedback)
                       for value in feedback["execution_responses"]]
-    registry = _fill_registry(history, session_id)
+    for response in _fill_registry(new_history, session_id):
+        encoded = dict(_response(response), session_id=session_id)
+        encoded.pop('processed_at_ms')
+        if response.fill_id in previous_registry:
+            _require(previous_registry[response.fill_id][0] == encoded, 'incompatible global fill identity/ownership/payload')
+        else:
+            previous_registry[response.fill_id] = (encoded, response)
+    registry = tuple(previous_registry[key][1] for key in sorted(previous_registry))
     command_index, response_index, pending_update, planned = 0, 0, None, []
     with localcontext(codec.arithmetic_context(configuration["decimal_context"])):
-        for encoded in state["audit"]:
+        for encoded in state["audit"][audit_offset:]:
             entry = codec.audit_entry(encoded)
             _require(codec.audit_payload(entry) == encoded, "audit is not a complete canonical DTO")
             if pending_update is not None:
@@ -471,7 +540,8 @@ def _restore_state(state, genesis, history, config, session_id, checkpoint_id, c
     _require(codec.digest(actual) == state["owners_sha256"] if compact else actual == state,
              "snapshot owners/indices/accounting/IDs/clock disagree with frozen projection")
     return RestoredOwners(session_id, checkpoint_id, covered_sequence, store, audit, accounting,
-                          fills, registry, risk_session, generator, guard)
+                          fills, registry, risk_session, generator, guard,
+                          PlaceArrivalPolicy(configuration.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value)))
 
 
 def record_state_checkpoint(
@@ -481,16 +551,18 @@ def record_state_checkpoint(
 ):
     """Acquire under serial ownership AFTER all completed-result snapshots are carried.
 
-    Validate every covered batch against the full live audit using frozen local
-    transitions. Never snapshot an unfinished/partially applied cycle. Does not
-    maintain a shadow state during execution or call any Paper API.
+    Default: validate every covered batch against the full live audit using
+    frozen local transitions. The explicit verified-prefix mode reuses isolated
+    verification owners anchored to their durable checkpoint; it applies only
+    new audit entries, then checks the SAME complete live state and witness.
+    Neither mode snapshots unfinished applications or calls any Paper API.
 
     Version 1 retains the original full snapshots. Explicit version 2 stores
     an audit delta and a witness of the SAME fully validated live owners. A
     session cannot mix versions; no existing record is rewritten.
     """
-    records = journal.read_records()
-    genesis, history, checkpoints, stage = _history(records, verified_genesis, verified_config, allow_pending=True)
+    records, (genesis, history, checkpoints, stage) = _verified_history(
+        journal, verified_genesis, verified_config, allow_pending=True)
     if type(payload_version) is not int or payload_version not in (1, 2) or (
             checkpoints and checkpoints[-1][1]["version"] != payload_version):
         raise JournalCompatibilityError("unknown or mixed checkpoint payload versions")
@@ -507,18 +579,27 @@ def record_state_checkpoint(
     _require(codec.config_payload(risk_session.risk_config) == genesis["configuration"]["risk_config"]
              and codec.context_payload() == genesis["configuration"]["decimal_context"], "live configuration/context drift")
     state = _state(order_store, audit_trail, accounting_state, processed_fill_ids, risk_session, id_generator, local_time_guard)
-    _restore_state(state, genesis, history, verified_config, verified_genesis.session_id, checkpoint_id, records[-1].sequence)
+    acceleration = journal._verified_prefix
+    restored = _restore_state(state, genesis, history, verified_config, verified_genesis.session_id,
+        checkpoint_id, records[-1].sequence, _verified_previous=_verified_projection(acceleration))
     if payload_version == 2:
         previous_audit = checkpoints[-1][1]["state"]["audit"] if checkpoints else []
         audit_entries = state["audit"]
         _require(audit_entries[:len(previous_audit)] == previous_audit, "committed audit prefix changed")
         state = dict(owners_sha256=codec.digest(state), audit=dict(
             from_entry=len(previous_audit), to_entry=len(audit_entries), entries=audit_entries[len(previous_audit):]))
-    return journal.append(session_id=verified_genesis.session_id, record_id=checkpoint_id,
+    record = journal.append(session_id=verified_genesis.session_id, record_id=checkpoint_id,
         event_type="RECOVERY_STATE_CHECKPOINT", correlation_id=start["cycle_id"], payload=dict(version=payload_version,
             session_id=verified_genesis.session_id, checkpoint_id=checkpoint_id, covered_sequence=records[-1].sequence,
             last_completed_cycle_id=start["cycle_id"], configuration_fingerprint=genesis["configuration_fingerprint"],
-            covered_prefix_sha256=_prefix_digest(records), state=state, state_sha256=codec.digest(state)))
+            covered_prefix_sha256=(_prefix_digest(records) if acceleration is None else acceleration.history['prefix'].digest()),
+            state=state, state_sha256=codec.digest(state)))
+    if acceleration is not None:
+        witness = codec.digest(_state(restored.order_store, restored.audit_trail, restored.accounting_state,
+            restored.processed_fill_ids, restored.risk_session, restored.id_generator, restored.local_time_guard))
+        acceleration.restore = (restored, len(history), len(restored.audit_trail.entries()), witness)
+        acceleration.projection_cycles += 1
+    return record
 
 
 def restore_owners(journal_path, verified_config: RiskConfig, *, verified_genesis: JournalRecord) -> RestoredOwners:

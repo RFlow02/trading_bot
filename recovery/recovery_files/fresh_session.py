@@ -27,14 +27,14 @@ from oms.oms_files.order_store import OrderStore
 from paper_execution.paper_files.clock import SimulatedClock
 from paper_execution.paper_files.event_queue import EventQueue
 from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard, PaperLatencyConfig, create_paper_exchange
-from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, PaperEventType
+from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, PaperEventType, PlaceArrivalPolicy
 from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.durable_journal import read_only_journal_uri, DurableJournal, JournalRecord, _canonical_payload
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
-from recovery.recovery_files.history_inspection import inspect_recovery_history
+from recovery.recovery_files.history_inspection import inspect_recovery_history, inspect_verified_prefix
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
 from recovery.recovery_files.prepared_batch_journal import make_journal_before_route, _risk
 from recovery.recovery_files.session_ownership import SessionLease
@@ -232,7 +232,8 @@ class _FreshPaperSession:
                  risk_session, risk_control, fee_schedule, quote_config, instrument_constraints,
                  execution_constraints, inventory_config, latency_config,
                  volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None,
-                 opening_window=None, venue=None):
+                 opening_window=None, venue=None, place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
+                 incremental_recovery=False):
         self.lease = self.journal = self.directory = None
         self.opening_window, self.venue, self.openings_closed = None, None, False
         self.timed_profile = None
@@ -243,6 +244,8 @@ class _FreshPaperSession:
         self.stage = "INITIALIZATION"
         self.paper = None
         try:
+            _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
+            _require(type(incremental_recovery) is bool, "incremental_recovery must be bool")
             _require(type(initial_exchange_ms) is int and initial_exchange_ms >= 0, "invalid initial exchange time")
             market = replace(market_state)
             validate_risk_mode(risk_session, risk_control)
@@ -327,7 +330,9 @@ class _FreshPaperSession:
             _require(not self.path.exists(), "fresh journal path already exists")
             self.store, self.audit, self.ids, self.guard = OrderStore(), AuditTrail(), ClientOrderIdGenerator(self.session_id), LocalTimeGuard()
             self.paper = create_paper_exchange(SimulatedClock(initial_exchange_ms), EventQueue(),
-                {accounting_state.symbol: execution_constraints}, self.session_id)
+                {accounting_state.symbol: execution_constraints}, self.session_id,
+                **({} if place_arrival_policy is PlaceArrivalPolicy.HISTORICAL_REST
+                   else dict(place_arrival_policy=place_arrival_policy)))
             _require(self.paper.execution_session_id == self.session_id and not self.paper.failed
                      and self.paper.orders_snapshot() == () and self.paper.execution_responses_snapshot() == ()
                      and self.paper.execution_evidence_complete and self.paper.current_time_ms == initial_exchange_ms
@@ -335,11 +340,13 @@ class _FreshPaperSession:
             self.initial_time = initial_exchange_ms
             self.journal = DurableJournal(self.path)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
-                fee_schedule=fee_schedule, trial=self.trial, **self.owners())
+                fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy, **self.owners())
             _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
                      "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
                 _require(DurableJournal._read_checked(connection) == (self.genesis,), "genesis COMMIT is not confirmed")
+            if incremental_recovery:
+                self.journal.enable_verified_prefix()
             self.lease.require_owned()
             self.lineage_link = register_session(self.lease.root, links, lineage_bytes, self.genesis)
             self.require_operational()
@@ -613,7 +620,7 @@ class _FreshPaperSession:
         Genesis-only histories remain UNRESOLVED to the historical reconciler;
         the fresh case proves the *current empty owner graph* independently.
         """
-        rows = self.journal.read_records()
+        rows = self.journal.verified_records()
         state = _state(self.store, self.audit, self.accounting, self.fills, self.risk, self.ids, self.guard)
         if self.completed_cycles == 0:
             coherent = (rows == (self.genesis,) and self.paper.orders_snapshot() == ()
@@ -622,7 +629,9 @@ class _FreshPaperSession:
                 and self.paper.event_queue.peek_next() is None
                 and json.loads(self.genesis.payload_json)["initial_state"] == state)
             return signal(HealthState.OK if coherent else HealthState.BAD, "FRESH_OWNERS_VERIFIED" if coherent else "FRESH_OWNERS_DIFFER")
-        inspection = inspect_recovery_history(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        inspection = (inspect_recovery_history(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+            if self.journal._verified_prefix is None else inspect_verified_prefix(
+                self.journal, self.risk.risk_config, verified_genesis=self.genesis))
         if (inspection.candidate is None or inspection.tail_records or not rows or rows[-1] != self.last_checkpoint):
             return signal(HealthState.UNAVAILABLE, "RECONCILIATION_UNRESOLVED")
         if inspection.candidate.read_snapshot()["owners"] != state:

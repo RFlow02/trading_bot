@@ -1,0 +1,158 @@
+[
+ {
+  "cases": [
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1,
+    "state_sha256": "1d12e8d5b7adc29658aa1c1de868550f635732c5934d76285b5b008244cd8e67",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 101,
+    "state_sha256": "da138beb59ee772dd8a1ced04dc00c562007f4d385b5a15fa919f49f5909b24e",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 999,
+    "state_sha256": "b46cd3eb16c0975da9c78c4fb10524fe4cc7645557ca0c7275b84968d2026804",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "f865b4a4f37c8b4248c39ad07b583e5d67467254af98a73e9e5ba76676e59f5b",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 2000,
+    "state_sha256": "86b69ebbe3e032c79ad321be8edb9d89870446495b6b0e1e45262e2d9479637f",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "54f2670af99f720e324235ca94e0ccaca95a7964e3b0c04b51b95c6bd55d905e",
+    "status": "PASS",
+    "tail": 1,
+    "tail_status": "T01"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "54f2670af99f720e324235ca94e0ccaca95a7964e3b0c04b51b95c6bd55d905e",
+    "status": "PASS",
+    "tail": 2,
+    "tail_status": "T02"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "54f2670af99f720e324235ca94e0ccaca95a7964e3b0c04b51b95c6bd55d905e",
+    "status": "PASS",
+    "tail": 3,
+    "tail_status": "T03"
+   }
+  ],
+  "seed": "0",
+  "source_unchanged": true
+ },
+ {
+  "cases": [
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1,
+    "state_sha256": "1d12e8d5b7adc29658aa1c1de868550f635732c5934d76285b5b008244cd8e67",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 101,
+    "state_sha256": "da138beb59ee772dd8a1ced04dc00c562007f4d385b5a15fa919f49f5909b24e",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 999,
+    "state_sha256": "b46cd3eb16c0975da9c78c4fb10524fe4cc7645557ca0c7275b84968d2026804",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "f865b4a4f37c8b4248c39ad07b583e5d67467254af98a73e9e5ba76676e59f5b",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 2000,
+    "state_sha256": "86b69ebbe3e032c79ad321be8edb9d89870446495b6b0e1e45262e2d9479637f",
+    "status": "PASS",
+    "tail": 0,
+    "tail_status": "T00"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "54f2670af99f720e324235ca94e0ccaca95a7964e3b0c04b51b95c6bd55d905e",
+    "status": "PASS",
+    "tail": 1,
+    "tail_status": "T01"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "54f2670af99f720e324235ca94e0ccaca95a7964e3b0c04b51b95c6bd55d905e",
+    "status": "PASS",
+    "tail": 2,
+    "tail_status": "T02"
+   },
+   {
+    "child_exit": 73,
+    "crash_after_full_wal_commit": true,
+    "cycles": 1500,
+    "state_sha256": "54f2670af99f720e324235ca94e0ccaca95a7964e3b0c04b51b95c6bd55d905e",
+    "status": "PASS",
+    "tail": 3,
+    "tail_status": "T03"
+   }
+  ],
+  "seed": "12345",
+  "source_unchanged": true
+ }
+]

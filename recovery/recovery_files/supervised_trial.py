@@ -263,9 +263,11 @@ class SupervisedTrial:
             return dict(sufficient=False, reason="FORECAST_LATENCY_NOT_DECLARED")
         t = self.timing
         try:
-            env = timing_envelope(self.q, start=decision, publication_delay_ms=t.publication_delay_ms,
+            from integration.integration_files.timing_envelope import session_timing_envelope
+            forecast = timing_envelope if t.max_trial_cycles <= 100 else session_timing_envelope
+            env = forecast(self.q, start=decision, publication_delay_ms=t.publication_delay_ms,
                 routing_budget_ms=t.routing_budget_ms, feedback_budget_ms=t.feedback_budget_ms, max_step_ms=t.max_step_ms,
-                cadence_ms=t.cadence_ms, cycles=min(100, t.max_trial_cycles), latency=self.latency,
+                cadence_ms=t.cadence_ms, cycles=t.max_trial_cycles, latency=self.latency,
                 margin_ms=t.cadence_ms + t.feedback_budget_ms,
                 initial_frontier_ms=self.owner.session_snapshot.paper_time_ms, first_decision_delay_ms=first_decision_delay_ms)
         except ValueError as error:

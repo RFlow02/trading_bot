@@ -1,0 +1,183 @@
+{
+ "analysis": {
+  "equity_marks": "mark at each decision = agent view mid (causal); final mark = agent view mid at the last decision; venue mid at drain end reported separately",
+  "execution_failure": "for every native trade during the session: distance from our best active order on the side it hits, unknown-queue opportunities, Risk reasons, maker rejections, capital and quote distance from the touch at each decision",
+  "fill_count_threshold_for_distributions": "markout distributions are reported for any fill count; a market supports distributional statements only with >= 30 fills on >= 20 distinct native trades in PRIMARY",
+  "inventory_cycles": "BUY->SELL->BUY automaton of ER05-C plus FIFO lot matching as an analytical convention (Accounting keeps average cost)",
+  "liquidation": "residual base sold into the venue owned book bids at drain end with taker_rate; NOT_EVALUABLE if visible bids are insufficient; never frictionless",
+  "markout_definitions": {
+   "execution_markout": "s * (mid(t+h) - price)",
+   "mid_movement": "s * (mid(t+h) - mid(t))",
+   "net_execution": "execution_markout - fee per unit",
+   "sign": "s = +1 for BID fills (bought), -1 for ASK fills (sold)",
+   "spread_capture": "s * (mid(t) - price)"
+  },
+  "markout_horizons_s": [
+   1,
+   5,
+   30
+  ],
+  "markout_statistics": "per fill and quantity-weighted mean, median, quantiles 5/25/75/95, unfavourable share; per native-trade clusters; 300 s block bootstrap of the quantity-weighted mean, 2000 resamples, seed 20261015, descriptive only",
+  "pnl_decomposition": "equity change at final mark = sum over fills s*q*(mid_final - price) - fees = spread capture + inventory mark movement - fees; reconciled with Accounting realized + unrealized",
+  "reference_price": "venue owned-book top (OWNED_TOP_PUBLICATION_PROXY) of the run symbol: mid at a fill = last top with event time strictly before the trade execution time; future mid at t+h = last top with event time <= t+h. Unavailable when t+h exceeds the last catalog book event or no top exists; never filled with final/zero values."
+ },
+ "baseline_commit": "b98bbe8d763f0edb97365e650a450d69ce06528b",
+ "caps": {
+  "max_catalog_events": 8000000,
+  "max_decisions": 7300,
+  "max_events": 6000000,
+  "max_pending_events": 30000,
+  "max_responses": 200000
+ },
+ "cohort": [
+  "APR/USDT",
+  "PAID/USDT",
+  "SMART/USDT",
+  "ETH/USDT"
+ ],
+ "cohort_rule": "The four symbols of the sealed E2A acquisition, all run; no market added, dropped or replaced after outcomes.",
+ "comparisons": {
+  "fees": [
+   "PRIMARY",
+   "FEE_STRESS"
+  ],
+  "markets": "PRIMARY across the four cohort symbols",
+  "timing": [
+   "TIMING_FAST",
+   "PRIMARY",
+   "TIMING_SLOW"
+  ]
+ },
+ "dataset_derivation": {
+  "captured_cohort": [
+   "APR/USDT",
+   "PAID/USDT",
+   "SMART/USDT",
+   "ETH/USDT"
+  ],
+  "parent_cohort": [
+   "APR/USDT",
+   "PAID/USDT",
+   "SMART/USDT",
+   "ETH/USDT"
+  ],
+  "rule": "all captured markets; no outcome-based exclusions",
+  "schema": "FWD_DATASET_DERIVATION_V1"
+ },
+ "decision_rules": {
+  "CONTINUE_TO_NEXT_VALIDATION": "audits and determinism PASS and at least one market meets the distribution threshold in PRIMARY; next validation = independent sessions/execution evidence, never live trading",
+  "NOT_EVALUABLE": "PRIMARY cannot complete for any market",
+  "REQUIRE_MODEL_CORRECTION": "any causal, attribution or accounting audit FAIL in a completed run, or an identified simulator artifact that invalidates the measurement",
+  "REQUIRE_MORE_DATA": "audits PASS but no market meets the distribution threshold in PRIMARY",
+  "note": "One two-hour acquisition: no conclusion is supported across independent samples whatever the decision."
+ },
+ "derived_from": {
+  "catalog_binding": "DERIVED_PROTOCOL_V1",
+  "declared_differences": [],
+  "protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"
+ },
+ "determinism": "PRIMARY for all four symbols re-run in a separate process with PYTHONHASHSEED=12345 (first set uses 0); TRACE, SUMMARY, ORDERS and analysis outputs must be byte-identical.",
+ "fee_rule": "Separate simulations from identical initial state; zero-fee results are never derived by adding back commissions. Taker rate is declared but never charged to a maker-only fill; it is used only for the separately labelled liquidation estimate.",
+ "fee_scenarios": {
+  "F0000": {
+   "maker_rate": "0",
+   "role": "primary hypothesis: maker 0.0000%; matches public venue metadata of the capture, NOT account-verified eligibility",
+   "taker_rate": "0.002"
+  },
+  "F0010": {
+   "maker_rate": "0.001",
+   "role": "stress: maker 0.1000%",
+   "taker_rate": "0.002"
+  }
+ },
+ "input_manifest_sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327",
+ "policy": {
+  "capital": {
+   "base": "0",
+   "quote": "1000"
+  },
+  "description": "Frozen multiband policy of ER05-C/E3B-3; no KAMA, no tuning",
+  "inventory": {
+   "k_skew_strength": 0.0,
+   "max_base_ratio": 0.9,
+   "min_base_ratio": 0.0,
+   "target_base_ratio": 0.5
+  },
+  "place_arrival_policy": "MAKER_ONLY_REJECT_CROSSED",
+  "projected_inventory_guard": "always on (public guarded decision cycle)",
+  "quote": {
+   "ask_k": 2.0,
+   "ask_size_decay": 1.0,
+   "ask_step": 2.0,
+   "ask_target_notional": 300.0,
+   "bid_k": 2.0,
+   "bid_size_decay": 1.0,
+   "bid_step": 2.0,
+   "bid_target_notional": 300.0,
+   "min_spread_bps": 0.0,
+   "num_levels": 3
+  },
+  "risk": "research.ER05_C_ETH_STATEFUL_REPLAY.replay.risk_config (B3 protocol)"
+ },
+ "protocol_id": "ER05-E3B4-ECONOMIC-01",
+ "restrictions": "No real orders, credentials, network, new acquisition, parameter tuning, matching change or outcome-based selection.",
+ "runs": {
+  "FEE_STRESS": {
+   "fees": "F0010",
+   "timing": "T1000"
+  },
+  "PRIMARY": {
+   "fees": "F0000",
+   "timing": "T1000"
+  },
+  "TIMING_FAST": {
+   "fees": "F0000",
+   "timing": "T500"
+  },
+  "TIMING_SLOW": {
+   "fees": "F0000",
+   "timing": "T2000"
+  }
+ },
+ "session": {
+  "anchor_local_ns": 6728911208900,
+  "anchor_rule": "local anchor = receipt (monotonic_after) of archive frame 1; exchange anchor = its sendTime + scenario anchor_offset; unit rate (drift 0). Explicit scenario fiction, as in ER05-E3B-3; not a measured offset.",
+  "cadence_ms": 1000,
+  "catalog_end_exchange_ms": 1791973691606,
+  "catalog_end_receive_ns": 13935313740000,
+  "clock_expires_local_ns": 13935313740000,
+  "drain_ms": 2000,
+  "final_decision": "manual kill switch at the last decision (existing Risk path cancels resting orders), then drain",
+  "first_decision_offset_ms": 5000,
+  "first_publication_exchange_ns": 1791966486606000000,
+  "last_decision_offset_ms": 7201000,
+  "last_decision_rule": "last archive receipt minus 5000 ms (drain 2000 ms + largest anchor offset 2000 ms + 1000 ms), floored to the cadence grid. Full session; no outcome-based window."
+ },
+ "timing_rationale": "The anchor offset sets how far the venue clock runs ahead of the agent's information (staleness of every observation and the venue time of each decision). A factor-2 bracket around the E3B-3 fiction, chosen before any E3B-4 outcome; not derived from REST RTT, feed percentiles or E2A outcomes. Other delays unchanged to isolate one mechanism. If the existing visibility gate falsifies a scenario (publication later than scenario venue time at receipt), the scenario is reported FAIL/NOT_EVALUABLE and never adjusted. No scenario is the 'true' latency; T1000 is the primary only because it is the qualified E3B-3 baseline.",
+ "timing_scenarios": {
+  "T1000": {
+   "anchor_offset_ns": 1000000000,
+   "cancel_effective_delay_ns": 50000000,
+   "feedback_delay_exchange_ns": 500000000,
+   "outbound_ns": 150000000,
+   "processing_ns": 5000000,
+   "role": "baseline: identical to ER05-E3B-3 PROTOCOL.json"
+  },
+  "T2000": {
+   "anchor_offset_ns": 2000000000,
+   "cancel_effective_delay_ns": 50000000,
+   "feedback_delay_exchange_ns": 500000000,
+   "outbound_ns": 150000000,
+   "processing_ns": 5000000,
+   "role": "sensitivity: anchor offset doubled"
+  },
+  "T500": {
+   "anchor_offset_ns": 500000000,
+   "cancel_effective_delay_ns": 50000000,
+   "feedback_delay_exchange_ns": 500000000,
+   "outbound_ns": 150000000,
+   "processing_ns": 5000000,
+   "role": "sensitivity: anchor offset halved"
+  }
+ }
+}

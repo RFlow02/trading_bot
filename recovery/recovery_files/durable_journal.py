@@ -215,6 +215,7 @@ class DurableJournal:
         if hasattr(self, "_connection"):
             raise JournalStorageError("journal is already initialized")
         self._connection: sqlite3.Connection | None = None
+        self._verified_prefix = None
         if not isinstance(path, (str, os.PathLike)):
             raise JournalValidationError("an explicit persistent file path is required")
         file_path = os.fspath(path)
@@ -330,6 +331,12 @@ class DurableJournal:
                                 ("event_type", event_type), ("correlation_id", correlation_id)):
                 _validate_text(value, name)
             payload_json = _canonical_payload(payload)
+            if self._verified_prefix is not None:
+                try:
+                    self._verified_prefix.check_capacity(len(payload_json.encode('utf-8')))
+                except JournalError:
+                    self.close()
+                    raise
         except UnicodeError as error:
             raise JournalValidationError("identifiers must be valid Unicode") from error
         try:
@@ -337,6 +344,8 @@ class DurableJournal:
             if self.storage_mode == "WAL" and wal.exists() and wal.stat().st_size >= WAL_MAX_BYTES:
                 raise JournalStorageError("WAL capacity exceeded; retained reader/checkpoint requires inspection")
             connection.execute("BEGIN IMMEDIATE")
+            if self._verified_prefix is not None:
+                self._verified_prefix.check()
             self._check_schema(connection)
             cursor = connection.execute(
                 "INSERT INTO journal_records "
@@ -347,6 +356,8 @@ class DurableJournal:
             record = JournalRecord(cursor.lastrowid, session_id, record_id, event_type,
                                    correlation_id, payload_json, SCHEMA_VERSION)
             connection.execute("COMMIT")
+            if self._verified_prefix is not None:
+                self._verified_prefix.committed(record)
             return record
         except BaseException as error:
             try:
@@ -384,7 +395,12 @@ class DurableJournal:
         if self.storage_mode != "WAL":
             raise JournalCompatibilityError("explicit checkpoint requires WAL")
         try:
-            return connection.execute(f"PRAGMA wal_checkpoint({mode})").fetchone()
+            if self._verified_prefix is not None:
+                self._verified_prefix.check()
+            result = connection.execute(f"PRAGMA wal_checkpoint({mode})").fetchone()
+            if self._verified_prefix is not None:
+                self._verified_prefix._seal()
+            return result
         except sqlite3.Error as error:
             self.close()
             raise JournalStorageError("checkpoint failed; reopen to inspect the outcome") from error
@@ -398,6 +414,27 @@ class DurableJournal:
             self.close()
             raise JournalStorageError("cannot read the journal") from error
         except JournalError:
+            self.close()
+            raise
+
+    def enable_verified_prefix(self):
+        """Opt in after full validation, under the existing exclusive session lease.
+
+        All later writes must use append(). Any external or bypass SQL mutation
+        fails closed. read_records() remains the independent full-scan API.
+        """
+        if self._verified_prefix is not None:
+            raise JournalValidationError('verified prefix is already enabled')
+        from recovery.recovery_files.journal_prefix import VerifiedJournalPrefix
+        self._verified_prefix = VerifiedJournalPrefix(self, self.read_records())
+
+    def verified_records(self):
+        if self._verified_prefix is None:
+            return self.read_records()
+        try:
+            self._verified_prefix.check()
+            return self._verified_prefix.records
+        except BaseException:
             self.close()
             raise
 

@@ -10,6 +10,7 @@ from oms.oms_files.order_normalizer import ExecutionConstraints
 from oms.oms_files.order_store import OrderStore
 from paper_execution.paper_files.oms_paper_adapter import LocalTimeGuard, PaperLatencyConfig
 from paper_execution.paper_files.paper_exchange import PaperExchange
+from paper_execution.paper_files.paper_models import PlaceArrivalPolicy
 from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from quote_engine.quote_files.sizing import SizingConfig
@@ -71,7 +72,9 @@ class RecoveryCoordinator:
             latency_config: PaperLatencyConfig, volatility_config: VolatilityConfig | None = None,
             sizing_config: SizingConfig | None = None, timed_profile: TimedProfile | None = None,
             market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None,
-            opening_window: OpeningWindow | None = None, venue: VenueContract | None = None) -> SessionSnapshot:
+            opening_window: OpeningWindow | None = None, venue: VenueContract | None = None,
+            place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
+            incremental_recovery: bool = False) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -87,7 +90,8 @@ class RecoveryCoordinator:
                 inventory_config=inventory_config, latency_config=latency_config,
                 volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile,
                 market_data_source=market_data_source, health_policy=health_policy,
-                opening_window=opening_window, venue=venue)
+                opening_window=opening_window, venue=venue, place_arrival_policy=place_arrival_policy,
+                incremental_recovery=incremental_recovery)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)

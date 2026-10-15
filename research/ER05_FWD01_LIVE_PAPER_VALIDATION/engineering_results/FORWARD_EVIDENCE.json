@@ -1,0 +1,37 @@
+{
+ "L1": {
+  "cycles": 32,
+  "diagnostic_scope": "COMPLETED_CYCLES",
+  "diagnostics": "STARK_EXECUTION_DIAGNOSTICS_V2",
+  "failed_cycles": 0,
+  "final_sha256": "307004e343f30f5ef0f397b29175da057116255b22611c8c0ddfb1cf01258333",
+  "journal_cycles": 32,
+  "journal_records": 129,
+  "problems": [],
+  "rows": 37,
+  "status": "QUALIFIED_EVIDENCE"
+ },
+ "L2": {
+  "checkpoints": 32,
+  "status": "EXACT"
+ },
+ "L3": {
+  "independently_verified_replay": false,
+  "mismatches": null,
+  "status": "NOT_EXECUTED"
+ },
+ "L4": {
+  "default": "ALL_PRINTS",
+  "diagnostic": "EXCLUDE_CONSECUTIVE_X0",
+  "status": "NOT_EXECUTED"
+ },
+ "conversion": {
+  "frames": 1386,
+  "is_new_capture": false,
+  "manifest_sha256": "f22fbe078d1fb5810a4b8c1a03c9462b42b24ca0cc6a5461a6013328c8613eaa"
+ },
+ "invalid_reason": "DURATION_CLOSURE_OR_L3_NOT_QUALIFIED",
+ "reference_is_exchange_queue_truth": false,
+ "reference_tops": 623,
+ "valid_for_economics": false
+}

@@ -5,6 +5,7 @@ from paper_execution.paper_files.paper_models import (
     BookLevelUpdate,
     TopOfBookUpdate,
 )
+from bisect import insort_right
 
 
 # Order of events scheduled at the same millisecond (lower first); sequence_id
@@ -24,6 +25,10 @@ EVENT_PRIORITY = {
 }
 
 
+def _event_key(event):
+    return event.scheduled_at_ms, EVENT_PRIORITY[event.event_type], event.sequence_id
+
+
 class EventQueue:
     def __init__(self) -> None:
         self._events: list[ScheduledEvent] = []
@@ -35,9 +40,8 @@ class EventQueue:
 
         event = ScheduledEvent(scheduled_at_ms=scheduled_at_ms, sequence_id=self._next_sequence_id, event_type=event_type, client_order_id=client_order_id, trade=trade, book_update=book_update, top_of_book=top_of_book)
 
-        self._events.append(event)
+        insort_right(self._events, event, key=_event_key)
         self._next_sequence_id += 1
-        self._events.sort(key=lambda event: (event.scheduled_at_ms, EVENT_PRIORITY[event.event_type], event.sequence_id))
 
         return event
 

@@ -1,0 +1,29 @@
+{
+ "attestation_corrected": {
+  "errors": [],
+  "failures": [],
+  "successful": true,
+  "tests": 10
+ },
+ "final_tools": {
+  "errors": [],
+  "failures": [],
+  "successful": true,
+  "tests": 8
+ },
+ "fwd_seed12345": {
+  "errors": [],
+  "failures": [],
+  "successful": true,
+  "tests": 59
+ },
+ "mismatches": [],
+ "owner_regressions": {
+  "errors": [],
+  "failures": [],
+  "successful": true,
+  "tests": 2205
+ },
+ "trajectories": 28,
+ "witness_scope": "canonical owner state, logical journal rows/payloads, native reconciliation and observations; not SQLite file bytes"
+}

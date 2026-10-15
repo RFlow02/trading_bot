@@ -1,0 +1,9 @@
+{
+ "duration_s": 7200,
+ "interval_s": 60,
+ "max_requests": 120,
+ "max_response_bytes": 1048576,
+ "max_total_bytes": 134217728,
+ "schema": "STARK_FWD_REST_SAMPLER_V1",
+ "timeout_s": 5
+}

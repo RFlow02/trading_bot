@@ -20,6 +20,8 @@ from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.state_bridge import (
     RecoveryIncompleteError, RecoveryStateError,
     _fill_registry, _history, _require, _restore_state, _state,
+    _verified_history,
+    _verified_projection,
 )
 from risk.risk_files.risk_config import RiskConfig
 
@@ -81,9 +83,8 @@ class HistoricalCandidate:
         _require(type(self.snapshot_json) is str and type(self.snapshot_sha256) is str,
                  "historical snapshot and digest must be immutable text")
         payload = json.loads(self.snapshot_json)
-        _require(type(payload) is dict and set(payload) in (
-                 {"owners", "fill_responses", "risk_config"},
-                 {"owners", "fill_responses", "risk_config", "last_confirmed_final_time_ms"})
+        _require(type(payload) is dict and {"owners", "fill_responses", "risk_config"} <= set(payload)
+                 <= {"owners", "fill_responses", "risk_config", "last_confirmed_final_time_ms", "place_arrival_policy"}
                  and type(payload["owners"]) is dict
                  and set(payload["owners"]) == {"orders", "exchange_index", "audit", "accounting",
                      "processed_fill_ids", "risk_session", "id_generator", "last_local_ms"}
@@ -92,6 +93,9 @@ class HistoricalCandidate:
         if "last_confirmed_final_time_ms" in payload:
             _require(type(payload["last_confirmed_final_time_ms"]) is int
                      and payload["last_confirmed_final_time_ms"] >= 0, "invalid confirmed exchange cutoff")
+        if 'place_arrival_policy' in payload:
+            from paper_execution.paper_files.paper_models import PlaceArrivalPolicy
+            PlaceArrivalPolicy(payload['place_arrival_policy'])
         # codec.digest is sha256 of the canonical text, which must equal snapshot_json.
         _require(_is_canonical_text(self.snapshot_json)
                  and hashlib.sha256(self.snapshot_json.encode("utf-8")).hexdigest() == self.snapshot_sha256,
@@ -122,6 +126,41 @@ class RecoveryInspection:
     tail_records: tuple[JournalRecord, ...]
     tail_status: TailStatus
     unresolved_evidence: tuple[UnresolvedCycleEvidence, ...]
+
+
+def inspect_verified_prefix(journal, verified_config, *, verified_genesis):
+    """Opt-in serial writer inspection, with a revalidated acceleration witness.
+
+    Historical/archive inspection remains a full, independent replay. No MATCH
+    verdict is cached: every caller still compares the current live owners and
+    the surviving PaperExchange, including every retained response and order.
+    """
+    prefix = journal._verified_prefix
+    _require(prefix is not None, 'verified journal prefix required')
+    records, (genesis, history, checkpoints, stage) = _verified_history(journal, verified_genesis, verified_config)
+    _require(stage == 'START' and bool(checkpoints) and prefix.restore is not None, 'complete verified checkpoint required')
+    validated = prefix.history.get('validated_cycles', 0)
+    previous_time = history[validated-1][2]['final_time_ms'] if validated else None
+    symbol = genesis['initial_state']['accounting']['symbol']
+    for _, prepared, feedback in history[validated:]:
+        _prepared(prepared, symbol)
+        _feedback(feedback)
+        _require(previous_time is None or feedback['final_time_ms'] >= previous_time, 'observed Paper feedback clock regressed')
+        previous_time = feedback['final_time_ms']
+    record, payload = checkpoints[-1]
+    restored = _restore_state(payload['state'], genesis, history, verified_config, record.session_id,
+        record.record_id, payload['covered_sequence'], compact=payload['version'] == 2, _verified_previous=_verified_projection(prefix))
+    prefix.history['validated_cycles'] = len(history)
+    snapshot = dict(owners=_state(restored.order_store, restored.audit_trail, restored.accounting_state,
+        restored.processed_fill_ids, restored.risk_session, restored.id_generator, restored.local_time_guard),
+        fill_responses=[_response(response) for response in restored.fill_responses],
+        risk_config=codec.config_payload(verified_config), last_confirmed_final_time_ms=history[-1][2]['final_time_ms'])
+    if 'place_arrival_policy' in genesis['configuration']:
+        snapshot['place_arrival_policy']=genesis['configuration']['place_arrival_policy']
+    text = _canonical_payload(snapshot)
+    candidate = HistoricalCandidate(record.session_id, record.record_id, payload['covered_sequence'], text,
+                                    hashlib.sha256(text.encode('utf-8')).hexdigest())
+    return RecoveryInspection(candidate, record.record_id, payload['covered_sequence'], (), TailStatus.COMPLETE_HISTORY, ())
 
 
 def _version(payload, field):
@@ -276,6 +315,8 @@ def inspect_recovery_history(
             fill_responses=[_response(response) for response in candidate.fill_responses],
             risk_config=codec.config_payload(candidate.risk_session.risk_config),
             last_confirmed_final_time_ms=history[len(checkpoints) - 1][2]["final_time_ms"])
+        if 'place_arrival_policy' in genesis['configuration']:
+            snapshot['place_arrival_policy']=genesis['configuration']['place_arrival_policy']
         snapshot_json = _canonical_payload(snapshot)  # codec.digest(snapshot) hashes this same text
         historical = HistoricalCandidate(record.session_id, record.record_id, payload["covered_sequence"],
                                          snapshot_json, hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest())

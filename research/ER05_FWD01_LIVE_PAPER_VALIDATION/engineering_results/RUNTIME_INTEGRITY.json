@@ -1,0 +1,14 @@
+{
+ "changed": [],
+ "core": [
+  "python.exe",
+  "python314.dll",
+  "DLLs/_sqlite3.pyd",
+  "DLLs/sqlite3.dll"
+ ],
+ "extra": [],
+ "files": 4670,
+ "missing": [],
+ "status": "VERIFIED",
+ "tree_sha256": "3759076bfb6b07121bc2bc0390de8341601c71645cb0b88e755039365b7ec400"
+}

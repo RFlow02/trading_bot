@@ -9,7 +9,8 @@ from oms.oms_files.command_preparer import PreparedCommand
 from oms.oms_files.execution_response import ExecutionResponse, ExecutionResponseType as ResponseType
 from oms.oms_files.order_models import OrderState, OrderStatus
 from paper_execution.paper_files.paper_exchange import PaperExchange
-from paper_execution.paper_files.paper_models import PaperEventType, PaperOrder, PaperOrderStatus
+from paper_execution.paper_files.paper_models import PaperEventType, PaperOrder, PaperOrderStatus, PlaceArrivalPolicy
+from paper_execution.paper_files.paper_exchange import POST_ONLY_REJECT_REASON
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import JournalRecord, _canonical_payload
 from recovery.recovery_files.feedback_batch_journal import _event_metadata, _response
@@ -97,10 +98,11 @@ def _check(aspect, code, expected, observed, *, unresolved=False):
                          None if observed is None else str(observed))
 
 
-def _lifecycle(order, paper):
+def _lifecycle(order, paper, maker_rejected=False):
     if order.status is OrderStatus.PENDING_NEW:
         consistent = paper.status is PaperOrderStatus.PENDING_ARRIVAL or (
-            paper.status is PaperOrderStatus.RESTING and paper.acknowledged_at_ms is None)
+            paper.status is PaperOrderStatus.RESTING and paper.acknowledged_at_ms is None) or (
+            maker_rejected and paper.status is PaperOrderStatus.REJECTED and paper.acknowledged_at_ms is None)
         return _check("lifecycle", "PENDING_NEW_ASYNC", True, consistent, unresolved=not consistent)
     if order.status in (OrderStatus.OPEN, OrderStatus.PARTIAL):
         if paper.status is PaperOrderStatus.PENDING_ARRIVAL:
@@ -110,6 +112,8 @@ def _lifecycle(order, paper):
         return _check("lifecycle", "ACTIVE_LIFECYCLE", True, consistent, unresolved=not consistent)
     expected = {OrderStatus.FILLED: PaperOrderStatus.FILLED,
                 OrderStatus.CANCELLED: PaperOrderStatus.REMOVED}.get(order.status)
+    if maker_rejected and order.status is OrderStatus.REJECTED:
+        expected=PaperOrderStatus.REJECTED
     return _check("lifecycle", "TERMINAL_LIFECYCLE", expected, paper.status)
 
 
@@ -131,7 +135,7 @@ def _scheduled_cancel(order, paper, events, now):
 
 
 def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefix_responses, paper, now,
-                   ledger, paper_fills, evidence_complete, scheduled_cancel=()):
+                   ledger, paper_fills, evidence_complete, scheduled_cancel=(), maker_rejected=False):
     checks = []
     terms = ([historical] if historical is not None else []) + [value.order for value in prepared]
     known = to_decimal(0)
@@ -164,7 +168,7 @@ def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefi
             if order.exchange_order_id is not None:
                 checks.append(_check("identity", "EXCHANGE_ORDER_ID", order.exchange_order_id, paper.exchange_order_id))
         if historical is not None:
-            checks.append(_lifecycle(historical, paper))
+            checks.append(_lifecycle(historical, paper, maker_rejected))
             baseline = to_decimal(historical.filled_quantity)
             actual = to_decimal(paper.filled_quantity)
             if actual < baseline:
@@ -227,7 +231,10 @@ def _compare_order(client_id, historical, prepared, confirmed_fills, tail, prefi
                 if paper.cancel_effective_at_ms is not None and response.exchange_timestamp_ms > paper.cancel_effective_at_ms:
                     checks.append(_check("fill", "FILL_AFTER_CANCEL", paper.cancel_effective_at_ms, response.exchange_timestamp_ms))
             elif response.response_type is ResponseType.ORDER_REJECTED:
-                checks.append(_check("lifecycle", "REJECTED_HISTORY_WITH_PAPER_ORDER", None, paper.status))
+                if maker_rejected and response.reason==POST_ONLY_REJECT_REASON:
+                    checks.append(_check('lifecycle','MAKER_ONLY_REJECT_OBSERVED',PaperOrderStatus.REJECTED,paper.status))
+                else:
+                    checks.append(_check("lifecycle", "REJECTED_HISTORY_WITH_PAPER_ORDER", None, paper.status))
     return OrderComparison(client_id, historical, tuple(prepared), paper, tuple(confirmed_fills), tuple(tail),
                            str(known), unexplained, tuple(checks), _status(checks))
 
@@ -359,6 +366,13 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
                      unresolved=session_id is None or session_id != paper_session),
               _check("coverage", "PAPER_ORDER_INVENTORY_COMPLETE", True, True),
               _check("coverage", "PAPER_RESPONSE_RECORDING_COMPLETE", True, complete, unresolved=not complete)]
+    declared_policy=PlaceArrivalPolicy.HISTORICAL_REST if snapshot is None else PlaceArrivalPolicy(
+        snapshot.get('place_arrival_policy',PlaceArrivalPolicy.HISTORICAL_REST.value))
+    maker_rejected_ids=set()
+    if declared_policy is not PlaceArrivalPolicy.HISTORICAL_REST or paper_exchange.place_arrival_policy is not PlaceArrivalPolicy.HISTORICAL_REST:
+        checks.append(_check('configuration','PLACE_ARRIVAL_POLICY',declared_policy,paper_exchange.place_arrival_policy))
+        if declared_policy is paper_exchange.place_arrival_policy is PlaceArrivalPolicy.MAKER_ONLY_REJECT_CROSSED:
+            maker_rejected_ids={a.client_order_id for a in paper_exchange.maker_arrival_assessments() if a.rejected}
     if cutoff is not None:
         exchange_times.append(cutoff)
         checks.append(_check("clock", "CONFIRMED_FEEDBACK_CUTOFF", cutoff, cutoff))
@@ -396,7 +410,7 @@ def reconcile_paper_state(inspection: RecoveryInspection, paper_exchange: PaperE
     comparisons = tuple(_compare_order(client_id, historical.get(client_id), prepared.get(client_id, ()),
         confirmed_by_order.get(client_id, ()), tail_responses.get(client_id, ()), prefix_responses.get(client_id, ()),
         inventory.get(client_id), now, fills_by_order.get(client_id, ()), generated_by_order.get(client_id, ()), complete,
-        scheduled_cancels.get(client_id, ()))
+        scheduled_cancels.get(client_id, ()),client_id in maker_rejected_ids)
         for client_id in sorted(known_ids | set(inventory)))
     aggregate = (tuple(checks) + tuple(check for order in comparisons for check in order.checks)
                  + tuple(check for value in response_comparisons for check in value.checks))

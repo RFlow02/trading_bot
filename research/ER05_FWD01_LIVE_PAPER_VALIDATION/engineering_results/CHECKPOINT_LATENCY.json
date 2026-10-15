@@ -1,0 +1,36 @@
+{
+ "baseline": {
+  "checkpoint_total": {
+   "mean_ms": 31.926667,
+   "p99_ms": 84.3275,
+   "samples": 100
+  },
+  "commit_RECOVERY_STATE_CHECKPOINT": {
+   "mean_ms": 1.945433,
+   "p99_ms": 6.1358,
+   "samples": 100
+  },
+  "start_total": {
+   "mean_ms": 10.117607,
+   "p99_ms": 48.1512,
+   "samples": 100
+  }
+ },
+ "incremental": {
+  "checkpoint_total": {
+   "mean_ms": 27.113837,
+   "p99_ms": 75.6716,
+   "samples": 100
+  },
+  "commit_RECOVERY_STATE_CHECKPOINT": {
+   "mean_ms": 1.947407,
+   "p99_ms": 5.505,
+   "samples": 100
+  },
+  "start_total": {
+   "mean_ms": 2.63219,
+   "p99_ms": 4.4629,
+   "samples": 100
+  }
+ }
+}

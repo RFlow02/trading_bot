@@ -55,14 +55,73 @@ def check(run_dir):
                 stream_trades=len(stream), comparison=dict(sorted(result.items())))
 
 
+def check_sampler(run_dir, sampler_dir):
+    """Overlap is compared per original response; never invent IDs or deduplicate
+    equal economics into one trade. More than one match inside any response is
+    ambiguous. A match across repeated snapshots is still only an economic-key
+    match, never independent evidence of maker execution semantics.
+    """
+    from research.ER05_E2A_TEMPORAL_ACQUISITION.capture import verify_bundle, sha256_file
+    from research.ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION.source import ndjson
+    run_dir, sampler_dir = Path(run_dir), Path(sampler_dir)
+    verify_bundle(sampler_dir)
+    windows=[]
+    def rest_side(row):
+        if row['tradeType'] not in ('BID','ASK'):
+            raise ValueError('unknown REST trade side')
+        return 1 if row['tradeType']=='BID' else 2
+    for _,request in ndjson(sampler_dir/'rest_trades.ndjson'):
+        if request['status']!='RECEIVED':
+            continue
+        raw=sampler_dir/request['raw_file']
+        if raw.parent.resolve()!=sampler_dir.resolve() or sha256_file(raw)!=request['sha256']:
+            raise ValueError('sampler raw response binding differs')
+        rows=json.loads(raw.read_bytes())
+        if not rows:
+            continue
+        index=defaultdict(list)
+        for row in rows:
+            index[(row['time'],Decimal(row['price']),Decimal(row['qty']),rest_side(row))].append(row)
+        windows.append((min(r['time'] for r in rows),max(r['time'] for r in rows),index))
+    counts=Counter()
+    def trades():
+        first=next(ndjson(run_dir/'frames.ndjson'),None)
+        if first is None:return
+        if 'accepted_trade_indices' in first[1]:
+            from recovery.recovery_files.execution_evidence import captured_events
+            captured_events(path=run_dir/'frames.ndjson')
+            for _,frame in ndjson(run_dir/'frames.ndjson'):
+                for i in frame['accepted_trade_indices']:
+                    t=frame['envelope']['trades'][i]
+                    yield t['trade_id'],(t['exchange_timestamp_ms'],Decimal(t['price']['text']),Decimal(t['quantity']['text']),t['trade_type'])
+        else:
+            from research.ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION.source import NativeSource
+            for frame in NativeSource(run_dir):
+                if frame.symbol!='ETH/USDT':continue
+                for t in frame.envelope.trades:
+                    yield t.trade_id,(t.exchange_timestamp_ms,t.price.value,t.quantity.value,t.trade_type)
+    for identity,key in trades():
+        matches=[index.get(key,[]) for lo,hi,index in windows if lo<=key[0]<=hi]
+        status=('OUTSIDE_WINDOW' if not matches else 'AMBIGUOUS' if any(len(m)>1 for m in matches)
+                else 'MATCH' if any(matches) else 'NO_MATCH_IN_WINDOW')
+        kind='X0' if is_consecutive_x0(identity) else 'STANDARD'
+        counts[f'{kind}:{status}']+=1
+    return dict(symbol='ETH/USDT',comparison=dict(sorted(counts.items())),responses=len(windows),
+                identity='ECONOMIC_KEY_WITH_SIDE_NATIVE_REST_IDS_MAY_BE_ABSENT',
+                completeness='NOT_EVALUABLE',maker_execution_semantics='NOT_EVALUABLE',
+                sampler_manifest_sha256=sha256_file(sampler_dir/'manifest.json'))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--sampler')
     args = parser.parse_args(argv)
     run = Path(args.run)
     out = dict(source=str(run.name), source_sha256={n: hashlib.sha256((run / n).read_bytes()).hexdigest()
-                                                     for n in ('frames.ndjson', 'public_rest.ndjson')}, **check(run))
+                                                     for n in ('frames.ndjson', 'public_rest.ndjson')},
+               **(check(run) if args.sampler is None else check_sampler(run,args.sampler)))
     Path(args.output).write_text(json.dumps(out, indent=1, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(out['comparison']))
 

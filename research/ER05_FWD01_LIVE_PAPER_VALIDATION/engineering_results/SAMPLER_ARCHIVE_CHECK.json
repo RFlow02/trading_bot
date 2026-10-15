@@ -1,0 +1,14 @@
+{
+ "comparison": {
+  "STANDARD:MATCH": 1,
+  "X0:MATCH": 138,
+  "X0:OUTSIDE_WINDOW": 14
+ },
+ "completeness": "NOT_EVALUABLE",
+ "fixture_kind": "ARCHIVED_PARSED_RESPONSE_NOT_NEW_RAW_HTTP_EVIDENCE",
+ "identity": "ECONOMIC_KEY_WITH_SIDE_NATIVE_REST_IDS_MAY_BE_ABSENT",
+ "maker_execution_semantics": "NOT_EVALUABLE",
+ "responses": 1,
+ "sampler_manifest_sha256": "e595b78352c5399628644eb658e133ed526c2d4e54e35381ea69ff066c2b11e3",
+ "symbol": "ETH/USDT"
+}

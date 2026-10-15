@@ -20,7 +20,7 @@ from market_data.market_files.mexc_feed_evidence import ReceiveClock, MexcFrameR
 from paper_execution.paper_files.clock import SimulatedClock
 from paper_execution.paper_files.event_queue import EventQueue
 from paper_execution.paper_files.paper_exchange import PaperExchange
-from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, PaperEventType, TopOfBookUpdate
+from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, PaperEventType, TopOfBookUpdate, PlaceArrivalPolicy
 from recovery.recovery_files.feedback_batch_journal import _event_metadata, _response
 
 DIAGNOSTICS_SCHEMA = "STARK_EXECUTION_DIAGNOSTICS_V2"
@@ -226,7 +226,9 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
             return replay_result("NOT_FAITHFUL", ["CAPTURE_SCOPE_CHANGED"])
         genesis = records[0][2]
         exchange = PaperExchange(SimulatedClock(starts[0]["previous_frontier_ms"]), EventQueue(),
-            max_book_age_ms=1000, amount_steps={symbol: amount_step}, execution_session_id=genesis["session_id"])
+            max_book_age_ms=1000, amount_steps={symbol: amount_step}, execution_session_id=genesis["session_id"],
+            place_arrival_policy=PlaceArrivalPolicy(genesis['configuration'].get('place_arrival_policy',
+                PlaceArrivalPolicy.HISTORICAL_REST.value)))
         lifecycle = {(e["client_order_id"], e["event_type"]): e["scheduled_at_ms"] for p in feedback.values()
                      for e in p["processed_event_metadata"] if e["client_order_id"]}
         mismatches, missing, cycles, queue_at_arrival, seen, statuses = [], [], {}, {}, 0, {}

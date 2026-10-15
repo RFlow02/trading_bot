@@ -111,6 +111,10 @@ def catalog_protocol_sha(data, protocol_sha, parent_path=None):
     actual = sorted(d for key in EXECUTION_SECTIONS for d in leaf_differences(parent.get(key), data.get(key), key))
     if actual != sorted(derived['declared_differences']):
         raise ValueError(f'undeclared execution differences: {actual}')
+    if 'catalog_binding' in derived:
+        if derived['catalog_binding'] != 'DERIVED_PROTOCOL_V1':
+            raise ValueError('unknown derived catalog binding')
+        return protocol_sha
     return parent_sha
 
 

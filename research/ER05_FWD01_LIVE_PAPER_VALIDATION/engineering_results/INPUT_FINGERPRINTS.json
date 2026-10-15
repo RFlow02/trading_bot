@@ -1,0 +1,30 @@
+{
+ "er05_e2a/run_20261014_091824/manifest.json": {
+  "bytes": 1279,
+  "sha256": "6b4d3f998f4b6e713853fea6272b721f00a01510c1af68a510aac4c29d601bd0"
+ },
+ "er05_e2a/run_20261014_102759/manifest.json": {
+  "bytes": 1281,
+  "sha256": "f8f7b16a8a0c16132c483b9b9d7dc1e806d1a0334b74c809f73793653c5ce327"
+ },
+ "er05_e3b4/catalog/CATALOG.json": {
+  "bytes": 7200,
+  "sha256": "6fb9444a2dcc93f36a9bdd27306de5645d3101ecc3788ab5ff688ae1965540c9"
+ },
+ "er05_e3b4/catalog/venue.sqlite": {
+  "bytes": 3053735936,
+  "sha256": "e217cec6e38ff7a2d625268424a690a0444922a8310da469d75e2aba81652811"
+ },
+ "er05_e3b4/catalog/venue_audit.sqlite": {
+  "bytes": 33599488,
+  "sha256": "30c80082ad7d1f936c517f56e9d7fffab7d047723ab664a1257a9950b611bdd6"
+ },
+ "trial5/paper_trial5/frames.ndjson": {
+  "bytes": 5592459,
+  "sha256": "a55fb24b848df321041c984ea13370e5d02dfc85dce451dee5346b60bb467a70"
+ },
+ "trial5/paper_trial5/trial_evidence.ndjson": {
+  "bytes": 112932,
+  "sha256": "8ff2a703508d81b2da5ed0f2338d5bbf16c4de58cdc2624f84a252953d0b0813"
+ }
+}

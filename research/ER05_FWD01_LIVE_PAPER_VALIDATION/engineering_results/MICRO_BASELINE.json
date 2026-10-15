@@ -1,0 +1,46 @@
+{
+ "components": {
+  "json_decode_10000": {
+   "cpu_seconds": 0.03125,
+   "wall_seconds": 0.032642699996358715,
+   "witness": 10000
+  },
+  "json_encode_10000": {
+   "cpu_seconds": 0.046875,
+   "wall_seconds": 0.043293299997458234,
+   "witness": 10000
+  },
+  "queue_5000_schedule_and_pop": {
+   "cpu_seconds": 1.09375,
+   "wall_seconds": 1.0945799000037368,
+   "witness": "db5abaf434c73b6fb3df781710e5767ff643b5b3d4ed8426799fadf8f4c43488"
+  },
+  "scheduler_10000_slots": {
+   "cpu_seconds": 0.015625,
+   "wall_seconds": 0.0064569000096526,
+   "witness": {
+    "due_ns": 10000000000000,
+    "lateness_ns": 0,
+    "slot": 10000,
+    "started_ns": 10000000000000
+   }
+  },
+  "sha256_100_payload_blocks": {
+   "cpu_seconds": 0.265625,
+   "wall_seconds": 0.267022400003043,
+   "witness": "1b3819cdd88f6818460bdc542d9552ee4130bc5315da72eadc44315434ef84ba"
+  },
+  "sqlite_10000_payloads": {
+   "cpu_seconds": 0.09375,
+   "wall_seconds": 0.09044630000425968,
+   "witness": {
+    "bytes": 5670873,
+    "rows": 10000
+   }
+  }
+ },
+ "peak_rss_bytes": 82046976,
+ "platform": "Windows-11-10.0.26300-SP0",
+ "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+ "sqlite": "3.54.0"
+}

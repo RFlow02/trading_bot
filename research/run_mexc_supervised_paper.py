@@ -42,6 +42,7 @@ from market_data.market_files.mexc_feed_evidence import MexcFrameBuffer, sample_
 from market_data.market_files.mexc_stream_supervisor import MexcStreamSupervisor
 from oms.oms_files.order_normalizer import ExecutionConstraints
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
+from paper_execution.paper_files.paper_models import PlaceArrivalPolicy
 from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from recovery.recovery_files.health_evidence import TimedHealthPolicy
@@ -85,6 +86,9 @@ def validate_paper_plan(plan):
     if plan["max_rest_requests"] < clock["samples"] + 4:
         raise TrialContractError("REST capacity must cover Q0, metadata, bootstrap and closure")
     config = risk_config(plan["risk_config"])
+    PlaceArrivalPolicy(plan["owner_inputs"].get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value))
+    if type(plan["owner_inputs"].get("incremental_recovery", False)) is not bool:
+        raise TrialContractError("incremental_recovery must be bool")
     if (config.pending_new_timeout.limit, config.cancel_pending_timeout.limit) != (
             timing.pending_new_timeout_ms, timing.cancel_pending_timeout_ms):
         raise TrialContractError("Risk deadlines must equal the declared trial timing")
@@ -120,7 +124,9 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
         execution_constraints=execution, inventory_config=InventoryConfig(**values["inventory_config"]),
         latency_config=PaperLatencyConfig(**values["latency_config"]), timed_profile=profile,
         market_data_source=source, health_policy=TimedHealthPolicy(**plan["health_policy"]),
-        opening_window=window, venue=venue), execution
+        opening_window=window, venue=venue,
+        place_arrival_policy=PlaceArrivalPolicy(values.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value)),
+        incremental_recovery=values.get("incremental_recovery", False)), execution
 
 
 def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms):

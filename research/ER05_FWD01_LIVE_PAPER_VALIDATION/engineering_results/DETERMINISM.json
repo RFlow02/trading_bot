@@ -1,0 +1,36 @@
+[
+ {
+  "byte_identical": true,
+  "hashes": {
+   "ORDERS.json": "17376587853d3330d45ec23b913710f37ddf83f1defc711291ae92fb50e009a6",
+   "SUMMARY.json": "b3fc5439c9e6b4027e5af81a06b5babe424cd250ee558452a49e7ec81a2bc93c",
+   "TRACE.jsonl.gz": "0e5a101f2f2e8b89c1681392b8c632910eafcd3d78fb530d3bc71bf961b36689"
+  },
+  "seed_witnesses": [
+   -4177341825338628830,
+   -7020360322614902174
+  ],
+  "seeds": [
+   "0",
+   "12345"
+  ],
+  "symbol": "ETH/USDT"
+ },
+ {
+  "byte_identical": true,
+  "hashes": {
+   "ORDERS.json": "f7ceb89954188dfa623e9e8c2071a2a5e3731422a8dbe0fb16000d0d61f90a67",
+   "SUMMARY.json": "3663c2e9df15cf76ba9eb62df164298e678dbb97b0c0f16b3cb9741e072c2259",
+   "TRACE.jsonl.gz": "8dde7e2cf398d9c78f7ac2cf7daf05e9d9501a53f8f11344f3423e778cbd0080"
+  },
+  "seed_witnesses": [
+   -4177341825338628830,
+   -7020360322614902174
+  ],
+  "seeds": [
+   "0",
+   "12345"
+  ],
+  "symbol": "APR/USDT"
+ }
+]

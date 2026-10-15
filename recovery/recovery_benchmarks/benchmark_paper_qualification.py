@@ -209,6 +209,9 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
             if instrumented: trace.install(stack,session)
             async def run():
                 for index in range(max_checkpoint+1):
+                    if owner.state is RecoveryState.HALTED:
+                        result['stopped_by_safety']=session.quarantine_reason
+                        break
                     trace.active=False
                     trace.reset()
                     checkpoint=session.completed_cycles

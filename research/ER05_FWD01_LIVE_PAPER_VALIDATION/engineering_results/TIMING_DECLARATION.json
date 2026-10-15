@@ -1,0 +1,40 @@
+{
+ "assumptions": {
+  "anchor": {
+   "monotonic_after_ns": 105329945980600,
+   "monotonic_before_ns": 105329945980400,
+   "wall_ns": 1791742001504922300
+  },
+  "drift_ppm": 100,
+  "expires_monotonic_ns": 105713743828300,
+  "local_drift_ppm": 100,
+  "qualification_ref": "D14B6_CONDITIONAL_EXPERIMENT_NO_EXECUTION",
+  "quantization_ms": 1,
+  "sample": {
+   "request_started_monotonic_ns": 105328243301500,
+   "request_started_wall_clock_ms": 1791741999802,
+   "response_received_monotonic_ns": 105328516396700,
+   "response_received_wall_clock_ms": 1791742000075,
+   "server_timestamp_ms": 1791741999853
+  },
+  "server_event_skew_ms": 50,
+  "wall_monotonic_tolerance_ns": 5000000
+ },
+ "cancel_pending_timeout_ms": 4120,
+ "compensation_ms": [
+  2465,
+  2829
+ ],
+ "declared_bootstrap_s": 120,
+ "declared_duration_s": 1800,
+ "effective_venue_timing": "SCENARIO_DEPENDENT",
+ "final_opening_round_trip_cycle": 1805,
+ "forecast_cycles": 1820,
+ "historical_pending_timeout_ms": 3000,
+ "historical_protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+ "pending_new_timeout_ms": 3120,
+ "physical_software_timing": "NOT_QUALIFIED_BY_FORECAST",
+ "real_exchange_order_latency": "NOT_EVALUABLE",
+ "status": "DRAFT_NOT_AUTHORIZATION",
+ "version": "FWD_TIMING_V1"
+}

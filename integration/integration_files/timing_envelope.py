@@ -1,5 +1,6 @@
 """Forecasts using native CycleClock. Forecast observations are never evidence."""
 import math
+from bisect import bisect_left
 from dataclasses import replace
 from integration.integration_files.causal_clock import CycleClock, NS_PER_MS
 from market_data.market_files.mexc_feed_evidence import ReceiveClock
@@ -8,9 +9,29 @@ from market_data.market_files.mexc_feed_evidence import ReceiveClock
 def timing_envelope(qualification, *, start, publication_delay_ms, routing_budget_ms,
                     feedback_budget_ms, max_step_ms, cadence_ms, cycles, latency, margin_ms,
                     initial_frontier_ms=None, first_decision_delay_ms=None):
+    return _timing_envelope(qualification, start=start, publication_delay_ms=publication_delay_ms,
+        routing_budget_ms=routing_budget_ms, feedback_budget_ms=feedback_budget_ms, max_step_ms=max_step_ms,
+        cadence_ms=cadence_ms, cycles=cycles, latency=latency, margin_ms=margin_ms,
+        initial_frontier_ms=initial_frontier_ms, first_decision_delay_ms=first_decision_delay_ms, limit=100)
+
+
+def session_timing_envelope(qualification, *, cycles, **kwargs):
+    """FWD forecast v1: exact native geometry for a finite horizon, at most 100,000 slots.
+
+    O(n log n) visibility queries over strictly increasing frontiers replace the
+    short forecast's repeated suffix scans. Every slot is qualified, including
+    the drain and the last opening; no endpoint-only assumption is necessary.
+    This is a synthetic forecast, never a measured clock or an authorization.
+    """
+    return _timing_envelope(qualification, cycles=cycles, limit=100_000, **kwargs)
+
+
+def _timing_envelope(qualification, *, start, publication_delay_ms, routing_budget_ms,
+                    feedback_budget_ms, max_step_ms, cadence_ms, cycles, latency, margin_ms,
+                    initial_frontier_ms=None, first_decision_delay_ms=None, limit):
     """initial_frontier_ms: an OWNED Paper frontier (default: the cutoff at start, i.e. no lag).
     first_decision_delay_ms: first forecast decision after start (default: one cadence)."""
-    if type(cycles) is not int or not 1<=cycles<=100 or type(cadence_ms) is not int or cadence_ms<1:
+    if type(cycles) is not int or not 1<=cycles<=limit or type(cadence_ms) is not int or cadence_ms<1:
         raise ValueError('bounded cycle forecast and explicit cadence required')
     if type(margin_ms) is not int or margin_ms<feedback_budget_ms:
         raise ValueError('margin must cover the declared feedback observation budget')
@@ -39,13 +60,15 @@ def timing_envelope(qualification, *, start, publication_delay_ms, routing_budge
             effective_place_ack_ms=clock.effective_latency.place_ack_ms,
             effective_cancel_ms=clock.effective_latency.cancel_effective_ms))
         frontier=target
+    targets = [row['target_frontier_ms'] for row in rows]
     def visible(index,kind):
         row=rows[index]
         effect=row['previous_frontier_ms']+row[kind]
-        for later in rows[index+1:]:
-            if later['target_frontier_ms']>=effect:
-                return dict(observed_cycle=later['cycle'],cycles_after_route=later['cycle']-index,
-                    decision_age_ms=later['decision_local_ms']-row['decision_local_ms'],scheduled_exchange_ms=effect)
+        found = bisect_left(targets, effect, lo=index+1)
+        if found < cycles:
+            later = rows[found]
+            return dict(observed_cycle=later['cycle'],cycles_after_route=later['cycle']-index,
+                decision_age_ms=later['decision_local_ms']-row['decision_local_ms'],scheduled_exchange_ms=effect)
         return None
     for index,row in enumerate(rows):
         row['ack']=visible(index,'effective_place_ack_ms')
