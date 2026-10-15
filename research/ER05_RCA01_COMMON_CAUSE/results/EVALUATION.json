@@ -1,0 +1,970 @@
+{
+ "classification": "INDEPENDENT_CAUSES_SUPPORTED",
+ "classification_trace": "row 4: H7 SUPPORTED; H3 NOT_SUPPORTED, H4 NOT_SUPPORTED: no temporally ordered link between mechanisms supported",
+ "hypotheses": {
+  "H1": {
+   "markets": {
+    "APR": {
+     "deterioration_ci95": [
+      -1.1956057881195534,
+      0.8304327209820146
+     ],
+     "deterioration_diff": -0.10809103814984149,
+     "higher_when_older": false,
+     "lower_when_older": false,
+     "reject_ci95": [
+      -0.0024681359125525576,
+      0.0
+     ],
+     "reject_rate_diff": -0.0010825069577670298
+    },
+    "ETH": {
+     "deterioration_ci95": [
+      -0.17351894582502714,
+      -0.010457622574786706
+     ],
+     "deterioration_diff": -0.08655267187033436,
+     "higher_when_older": false,
+     "lower_when_older": true,
+     "reject_ci95": [
+      -0.07412551558227795,
+      0.028359673146545264
+     ],
+     "reject_rate_diff": -0.02021413937301786
+    },
+    "PAID": {
+     "deterioration_ci95": [
+      -0.35068735441996857,
+      0.23617439428028097
+     ],
+     "deterioration_diff": -0.060316746657216924,
+     "higher_when_older": true,
+     "lower_when_older": false,
+     "reject_ci95": [
+      0.0003869969040247678,
+      0.0018575851393188853
+     ],
+     "reject_rate_diff": 0.0010799136069114472
+    },
+    "SMART": {
+     "deterioration_ci95": [
+      -0.9414645354694435,
+      0.16978455156493344
+     ],
+     "deterioration_diff": -0.4255390897578047,
+     "higher_when_older": true,
+     "lower_when_older": false,
+     "reject_ci95": [
+      0.0028803429091196677,
+      0.016541320446727473
+     ],
+     "reject_rate_diff": 0.010129698552894847
+    }
+   },
+   "verdict": "NOT_EVALUABLE"
+  },
+  "H2": {
+   "evaluable_markets": [
+    "ETH"
+   ],
+   "markets": {
+    "APR": {
+     "fresh_fills": 11,
+     "markout": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 0.8192815838242088,
+      "n": 11
+     },
+     "resting": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 65.31037901488675,
+      "n": 11
+     }
+    },
+    "ETH": {
+     "fresh_fills": 387,
+     "markout": {
+      "blocks": 19,
+      "ci95": [
+       -1.8365294597681723,
+       -0.9209501135093044
+      ],
+      "evaluable": true,
+      "mean": -1.383329821597654,
+      "n": 387
+     },
+     "resting": {
+      "blocks": 19,
+      "ci95": [
+       1.012262217190642,
+       1.2847464892718536
+      ],
+      "evaluable": true,
+      "mean": 1.1562296886347474,
+      "n": 387
+     }
+    },
+    "PAID": {
+     "fresh_fills": 4,
+     "markout": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -26.74904058157631,
+      "n": 4
+     },
+     "resting": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 2.8540376291067027,
+      "n": 4
+     }
+    },
+    "SMART": {
+     "fresh_fills": 5,
+     "markout": {
+      "blocks": 5,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 6.916747054214629,
+      "n": 5
+     },
+     "resting": {
+      "blocks": 5,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 16.80191921768713,
+      "n": 5
+     }
+    }
+   },
+   "verdict": "SUPPORTED"
+  },
+  "H3": {
+   "markets": {
+    "APR": {
+     "ci95": [
+      -10.284636124339857,
+      5.716831905302925
+     ],
+     "difference": 3.405396655755778,
+     "evaluable": true,
+     "first_after_gap_vs_continuous": {
+      "a": {
+       "blocks": 0,
+       "ci95": null,
+       "evaluable": false,
+       "mean": null,
+       "n": 0
+      },
+      "b": {
+       "blocks": 3,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 42.70196390257037,
+       "n": 23
+      },
+      "ci95": null,
+      "difference": null,
+      "evaluable": false
+     },
+     "matched": {
+      "cells": 16,
+      "difference": 1.0319030331884735,
+      "weight": 49.0
+     },
+     "met": false,
+     "other_timing_point_estimates": {
+      "TIMING_FAST": 13.91094575749963,
+      "TIMING_SLOW": -60.56760289569862
+     },
+     "reject_vs_accepted_deterioration": {
+      "a": {
+       "blocks": 2,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 158.75880048139936,
+       "n": 5
+      },
+      "b": {
+       "blocks": 25,
+       "ci95": [
+        -0.20996491421805752,
+        0.1472394408095897
+       ],
+       "evaluable": true,
+       "mean": -0.03639641182201395,
+       "n": 5599
+      },
+      "ci95": null,
+      "difference": 158.79519689322137,
+      "evaluable": false
+     },
+     "share": 0.05785123966942149
+    },
+    "ETH": {
+     "ci95": [
+      -0.01727467459390339,
+      2.582412461913629
+     ],
+     "difference": 1.2491123907635644,
+     "evaluable": true,
+     "first_after_gap_vs_continuous": {
+      "a": {
+       "blocks": 25,
+       "ci95": [
+        0.8989480487442184,
+        1.2534142955837086
+       ],
+       "evaluable": true,
+       "mean": 1.074229542486328,
+       "n": 352
+      },
+      "b": {
+       "blocks": 25,
+       "ci95": [
+        0.9556870251666172,
+        1.1591742099457771
+       ],
+       "evaluable": true,
+       "mean": 1.0566973947564648,
+       "n": 780
+      },
+      "ci95": [
+       -0.16131438782805962,
+       0.1847402970181269
+      ],
+      "difference": 0.017532147729863112,
+      "evaluable": true
+     },
+     "matched": {
+      "cells": 49,
+      "difference": 0.5498957273343631,
+      "weight": 5081.0
+     },
+     "met": false,
+     "other_timing_point_estimates": {
+      "TIMING_FAST": 0.8386108605661773,
+      "TIMING_SLOW": 0.6921535893333282
+     },
+     "reject_vs_accepted_deterioration": {
+      "a": {
+       "blocks": 25,
+       "ci95": [
+        1.0258309338584173,
+        1.527566707118369
+       ],
+       "evaluable": true,
+       "mean": 1.249723311690096,
+       "n": 1140
+      },
+      "b": {
+       "blocks": 25,
+       "ci95": [
+        -0.245651595832065,
+        -0.14184635578876564
+       ],
+       "evaluable": true,
+       "mean": -0.19023580191357417,
+       "n": 6818
+      },
+      "ci95": [
+       1.1789666754130663,
+       1.7576025264468151
+      ],
+      "difference": 1.4399591136036702,
+      "evaluable": true
+     },
+     "share": 0.31310812288181916
+    },
+    "PAID": {
+     "ci95": [
+      -19.300370901475574,
+      75.88105192106582
+     ],
+     "difference": 31.01528917427278,
+     "evaluable": true,
+     "first_after_gap_vs_continuous": {
+      "a": {
+       "blocks": 0,
+       "ci95": null,
+       "evaluable": false,
+       "mean": null,
+       "n": 0
+      },
+      "b": {
+       "blocks": 12,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 6.394991896546595,
+       "n": 23
+      },
+      "ci95": null,
+      "difference": null,
+      "evaluable": false
+     },
+     "matched": {
+      "cells": 19,
+      "difference": -0.023018734909486815,
+      "weight": 40.0
+     },
+     "met": false,
+     "other_timing_point_estimates": {
+      "TIMING_FAST": 39.03360522259989,
+      "TIMING_SLOW": 47.737117137762425
+     },
+     "reject_vs_accepted_deterioration": {
+      "a": {
+       "blocks": 6,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 83.90482658376266,
+       "n": 6
+      },
+      "b": {
+       "blocks": 25,
+       "ci95": [
+        -0.2492064389254836,
+        -0.016786479999897436
+       ],
+       "evaluable": true,
+       "mean": -0.1239313888375333,
+       "n": 13651
+      },
+      "ci95": null,
+      "difference": 84.02875797260019,
+      "evaluable": false
+     },
+     "share": 0.055710306406685235
+    },
+    "SMART": {
+     "ci95": [
+      -32.081190138834884,
+      1.6909627682406059
+     ],
+     "difference": -15.064384719566315,
+     "evaluable": true,
+     "first_after_gap_vs_continuous": {
+      "a": {
+       "blocks": 4,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 4.4193877848141145,
+       "n": 4
+      },
+      "b": {
+       "blocks": 13,
+       "ci95": [
+        -0.8818873222335357,
+        12.986458644147053
+       ],
+       "evaluable": true,
+       "mean": 3.4886126550588266,
+       "n": 89
+      },
+      "ci95": null,
+      "difference": 0.930775129755288,
+      "evaluable": false
+     },
+     "matched": {
+      "cells": 21,
+      "difference": -11.195709797628771,
+      "weight": 276.0
+     },
+     "met": false,
+     "other_timing_point_estimates": {
+      "TIMING_FAST": 2.9206097931514785,
+      "TIMING_SLOW": 5.208722897221394
+     },
+     "reject_vs_accepted_deterioration": {
+      "a": {
+       "blocks": 11,
+       "ci95": [
+        20.20364539077401,
+        32.726448999229106
+       ],
+       "evaluable": true,
+       "mean": 27.38028951871443,
+       "n": 222
+      },
+      "b": {
+       "blocks": 25,
+       "ci95": [
+        -0.6405492953861621,
+        -0.0018093108634697546
+       ],
+       "evaluable": true,
+       "mean": -0.287083857860342,
+       "n": 11793
+      },
+      "ci95": [
+       20.622076991933245,
+       33.22980430237803
+      ],
+      "difference": 27.667373376574773,
+      "evaluable": true
+     },
+     "share": 0.07724137931034483
+    }
+   },
+   "verdict": "NOT_SUPPORTED"
+  },
+  "H4": {
+   "markets": {
+    "APR": {
+     "D_share_of_negative": 0.562971828644263,
+     "bid_edge_exposed_minus_flat_bps": -24.09390648482804,
+     "bid_orders_exposed": 551,
+     "bid_orders_flat": 4329,
+     "blind_bid_notional_share": 0.6103819479917447,
+     "channel": "DELAY",
+     "feedback_delay_ms": 500.0,
+     "feedback_to_next_decision_ms": 513.0,
+     "met": false,
+     "totals_quote": {
+      "B": "-5.4499052",
+      "C": "-10.73493345",
+      "D": "-20.849018"
+     }
+    },
+    "PAID": {
+     "D_share_of_negative": 0.43007785524030323,
+     "bid_edge_exposed_minus_flat_bps": -55.21973018061091,
+     "bid_orders_exposed": 3686,
+     "bid_orders_flat": 1616,
+     "blind_bid_notional_share": 0.6771909844540114,
+     "channel": "DELAY",
+     "feedback_delay_ms": 500.0,
+     "feedback_to_next_decision_ms": 707.0,
+     "met": false,
+     "totals_quote": {
+      "B": "-3.655575395",
+      "C": "-13.01527777",
+      "D": "-12.580253005"
+     }
+    }
+   },
+   "verdict": "NOT_SUPPORTED"
+  },
+  "H5": {
+   "evaluable_markets": [
+    "ETH",
+    "SMART"
+   ],
+   "markets": {
+    "APR": {
+     "blocks": 24,
+     "drift_vs_exposure_change": {
+      "n": 24,
+      "rho": -0.47958315233127197
+     },
+     "markout_5s_by_volatility": {
+      "HIGH": {
+       "blocks": 2,
+       "ci95": null,
+       "evaluable": false,
+       "mean": -67.47606713020672,
+       "n": 10
+      },
+      "LOW": {
+       "blocks": 0,
+       "ci95": null,
+       "evaluable": false,
+       "mean": null,
+       "n": 0
+      },
+      "MID": {
+       "blocks": 3,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 0.1848740075456471,
+       "n": 13
+      }
+     }
+    },
+    "ETH": {
+     "blocks": 24,
+     "drift_vs_exposure_change": {
+      "n": 24,
+      "rho": -0.21565217391304348
+     },
+     "markout_5s_by_volatility": {
+      "HIGH": {
+       "blocks": 14,
+       "ci95": [
+        -1.9606480902681374,
+        -0.7293562009518838
+       ],
+       "evaluable": true,
+       "mean": -1.4214534326393529,
+       "n": 256
+      },
+      "LOW": {
+       "blocks": 19,
+       "ci95": [
+        -1.6710593496762436,
+        -1.0095365725269705
+       ],
+       "evaluable": true,
+       "mean": -1.306274697927983,
+       "n": 414
+      },
+      "MID": {
+       "blocks": 21,
+       "ci95": [
+        -1.6974539638078454,
+        -0.904963100977889
+       ],
+       "evaluable": true,
+       "mean": -1.3036355975564866,
+       "n": 402
+      }
+     }
+    },
+    "PAID": {
+     "blocks": 24,
+     "drift_vs_exposure_change": {
+      "n": 24,
+      "rho": -0.039573821331254116
+     },
+     "markout_5s_by_volatility": {
+      "HIGH": {
+       "blocks": 4,
+       "ci95": null,
+       "evaluable": false,
+       "mean": -50.65284835167599,
+       "n": 9
+      },
+      "LOW": {
+       "blocks": 6,
+       "ci95": null,
+       "evaluable": false,
+       "mean": -14.01324724804371,
+       "n": 8
+      },
+      "MID": {
+       "blocks": 4,
+       "ci95": null,
+       "evaluable": false,
+       "mean": 42.45168771012482,
+       "n": 6
+      }
+     }
+    },
+    "SMART": {
+     "blocks": 24,
+     "drift_vs_exposure_change": {
+      "n": 24,
+      "rho": 0.0987385913328616
+     },
+     "markout_5s_by_volatility": {
+      "HIGH": {
+       "blocks": 7,
+       "ci95": [
+        -60.281392554093145,
+        0.743695494214874
+       ],
+       "evaluable": true,
+       "mean": -30.864331841468932,
+       "n": 42
+      },
+      "LOW": {
+       "blocks": 9,
+       "ci95": [
+        2.1588884352585103,
+        16.19300379406047
+       ],
+       "evaluable": true,
+       "mean": 5.225416387185317,
+       "n": 30
+      },
+      "MID": {
+       "blocks": 9,
+       "ci95": null,
+       "evaluable": false,
+       "mean": -20.488007942052523,
+       "n": 21
+      }
+     }
+    }
+   },
+   "verdict": "NOT_SUPPORTED"
+  },
+  "H6": {
+   "evaluable_markets": [
+    "ETH"
+   ],
+   "markets": {
+    "APR": {
+     "best_conditions_fills": 9,
+     "markout_5s": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 1.14760428141582,
+      "n": 9
+     },
+     "resting_deterioration": {
+      "blocks": 2,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 66.02048694630476,
+      "n": 9
+     }
+    },
+    "ETH": {
+     "best_conditions_fills": 123,
+     "markout_5s": {
+      "blocks": 16,
+      "ci95": [
+       -1.9133333061613498,
+       -1.1798093249475305
+      ],
+      "evaluable": true,
+      "mean": -1.4648256979987275,
+      "n": 123
+     },
+     "resting_deterioration": {
+      "blocks": 16,
+      "ci95": [
+       0.871982486271132,
+       1.4660548222779637
+      ],
+      "evaluable": true,
+      "mean": 1.1564877189489209,
+      "n": 123
+     }
+    },
+    "PAID": {
+     "best_conditions_fills": 4,
+     "markout_5s": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": -26.74904058157631,
+      "n": 4
+     },
+     "resting_deterioration": {
+      "blocks": 4,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 2.8540376291067027,
+      "n": 4
+     }
+    },
+    "SMART": {
+     "best_conditions_fills": 3,
+     "markout_5s": {
+      "blocks": 3,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 7.944609002272246,
+      "n": 3
+     },
+     "resting_deterioration": {
+      "blocks": 3,
+      "ci95": null,
+      "evaluable": false,
+      "mean": 18.345543433011695,
+      "n": 3
+     }
+    }
+   },
+   "verdict": "SUPPORTED"
+  },
+  "H7": {
+   "dominant_component": {
+    "APR": "D",
+    "ETH": "B",
+    "PAID": "C",
+    "SMART": "D"
+   },
+   "hypotheses_supported_in_all_markets": [],
+   "verdict": "SUPPORTED"
+  }
+ },
+ "invariants": {
+  "PRIMARY/APR": {
+   "orders_not_placed_in_trace": 0
+  },
+  "PRIMARY/ETH": {
+   "orders_not_placed_in_trace": 0
+  },
+  "PRIMARY/PAID": {
+   "orders_not_placed_in_trace": 0
+  },
+  "PRIMARY/SMART": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_FAST/APR": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_FAST/ETH": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_FAST/PAID": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_FAST/SMART": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_SLOW/APR": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_SLOW/ETH": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_SLOW/PAID": {
+   "orders_not_placed_in_trace": 0
+  },
+  "TIMING_SLOW/SMART": {
+   "orders_not_placed_in_trace": 0
+  }
+ },
+ "invariants_ok": true,
+ "mechanism_map": [
+  {
+   "evidence": "ETH mean |displacement| 0.266 / 0.402 / 0.626 bps at T500/T1000/T2000; monotone=True",
+   "labels": [
+    "SOFTWARE_CAUSAL_MECHANISM",
+    "SCENARIO_DEPENDENT"
+   ],
+   "link": "declared anchor offset -> decision-to-arrival displacement"
+  },
+  {
+   "evidence": "reject rate ETH 0.090 / 0.143 / 0.207; rejected orders deteriorated more than accepted (H3 ii)",
+   "labels": [
+    "TEMPORALLY_ORDERED_ASSOCIATION",
+    "SOFTWARE_CAUSAL_MECHANISM",
+    "SCENARIO_DEPENDENT"
+   ],
+   "link": "displacement toward the quote -> maker reject"
+  },
+  {
+   "evidence": "ETH lifecycle share 0.254 / 0.313 / 0.371",
+   "labels": [
+    "SOFTWARE_CAUSAL_MECHANISM",
+    "SCENARIO_DEPENDENT"
+   ],
+   "link": "maker reject -> cooldown -> lifecycle gap"
+  },
+  {
+   "evidence": "gap trades vs matched covered trades: no CI above zero in any market; fills placed first after a gap are not worse than continuous ones",
+   "labels": [
+    "CONTRADICTED"
+   ],
+   "link": "lifecycle gap -> loss of favourable flow (amplification)"
+  },
+  {
+   "evidence": "within-run terciles: differences small and of mixed sign (one market higher reject rate, ETH lower deterioration)",
+   "labels": [
+    "NOT_EVALUABLE"
+   ],
+   "link": "local information age -> deterioration / reject"
+  },
+  {
+   "evidence": "ETH B per turnover -1.03 / -1.03 / -1.15 bps: not scenario-driven; persists with fresh information, continuous quoting and low volatility (H2, H5, H6)",
+   "labels": [
+    "TEMPORALLY_ORDERED_ASSOCIATION",
+    "REAL_WORLD_EVIDENCE_REQUIRED"
+   ],
+   "link": "resting exposure -> adverse selection before fill (B) -> post-fill markout"
+  },
+  {
+   "evidence": "EXE-01 gap causes NO_DESIRED:NO_BASE_INVENTORY / BASE_BELOW_* (APR 47%, PAID 26%, SMART 61% of ASK-side trades)",
+   "labels": [
+    "SOFTWARE_CAUSAL_MECHANISM"
+   ],
+   "link": "zero initial base + minimum notional -> ASK unavailable -> no recycling"
+  },
+  {
+   "evidence": "D share of negative terms APR 0.56, PAID 0.43; inventory ratio precedes a lower BID share of later fills (capital limits act); H4 NOT_SUPPORTED",
+   "labels": [
+    "TEMPORALLY_ORDERED_ASSOCIATION",
+    "COUNTERFACTUAL_REPLAY_REQUIRED"
+   ],
+   "link": "BID fills in declining markets -> persistent exposure -> D losses (APR, PAID)"
+  },
+  {
+   "evidence": "ETH adverse selection persists in the LOW volatility tercile; block drift vs exposure change rho APR -0.48 (n=24 blocks), PAID -0.04 (n=24 blocks)",
+   "labels": [
+    "CONTRADICTED"
+   ],
+   "link": "market regime -> all of the above"
+  }
+ ],
+ "next_experiment": "NEW-INDEPENDENT-CAPTURE",
+ "next_experiment_trace": "row 5: H5 NOT_SUPPORTED, H6 SUPPORTED",
+ "protocol_sha256": "de9cc19465dfb4ec99bd5a4ad8554069ade20962dcf92496dedbc5a9d42753fb",
+ "scenario_sensitivity": {
+  "APR": {
+   "PRIMARY": {
+    "B_bps": -44.92258208849326,
+    "fills": 55,
+    "lifecycle_share": 0.05785123966942149,
+    "mean_abs_displacement_bps": 7.408941134666385,
+    "mean_deterioration_bps": 0.10528381381433631,
+    "median_information_age_ms": 71,
+    "median_venue_information_age_at_arrival_ms": 1250,
+    "orders": 5604,
+    "pnl": "-25.43853545",
+    "reject_rate": 0.0008922198429693076,
+    "replace_gap_share": 0.17473435655253838
+   },
+   "TIMING_FAST": {
+    "B_bps": -27.599414415377833,
+    "fills": 71,
+    "lifecycle_share": 0.06611570247933884,
+    "mean_abs_displacement_bps": 5.423620638495735,
+    "mean_deterioration_bps": 0.19865024044142957,
+    "median_information_age_ms": 68,
+    "median_venue_information_age_at_arrival_ms": 750,
+    "orders": 5510,
+    "pnl": "-38.3805443",
+    "reject_rate": 0.0007259528130671506,
+    "replace_gap_share": 0.09681227863046045
+   },
+   "TIMING_SLOW": {
+    "B_bps": -44.791168016603564,
+    "fills": 58,
+    "lifecycle_share": 0.02358490566037736,
+    "mean_abs_displacement_bps": 9.631846479439162,
+    "mean_deterioration_bps": -0.4200180302338411,
+    "median_information_age_ms": 68,
+    "median_venue_information_age_at_arrival_ms": 2250,
+    "orders": 5465,
+    "pnl": "-65.0363174",
+    "reject_rate": 0.0005489478499542544,
+    "replace_gap_share": 0.09316037735849056
+   }
+  },
+  "ETH": {
+   "PRIMARY": {
+    "B_bps": -1.030168720450132,
+    "fills": 1686,
+    "lifecycle_share": 0.31310812288181916,
+    "mean_abs_displacement_bps": 0.4019552635518473,
+    "mean_deterioration_bps": 0.016041326700171003,
+    "median_information_age_ms": 52,
+    "median_venue_information_age_at_arrival_ms": 1256,
+    "orders": 7958,
+    "pnl": "-16.4071866",
+    "reject_rate": 0.14325207338527268,
+    "replace_gap_share": 0.06860172734229802
+   },
+   "TIMING_FAST": {
+    "B_bps": -1.029930134167968,
+    "fills": 1880,
+    "lifecycle_share": 0.2538675996282731,
+    "mean_abs_displacement_bps": 0.266482236584637,
+    "mean_deterioration_bps": 0.0021206225759905443,
+    "median_information_age_ms": 53,
+    "median_venue_information_age_at_arrival_ms": 756,
+    "orders": 8500,
+    "pnl": "-17.4419021",
+    "reject_rate": 0.0903529411764706,
+    "replace_gap_share": 0.07571202099163614
+   },
+   "TIMING_SLOW": {
+    "B_bps": -1.1480114674410167,
+    "fills": 1574,
+    "lifecycle_share": 0.3707773040341095,
+    "mean_abs_displacement_bps": 0.6260176457135251,
+    "mean_deterioration_bps": -0.033427496784733,
+    "median_information_age_ms": 50,
+    "median_venue_information_age_at_arrival_ms": 2256,
+    "orders": 7724,
+    "pnl": "-12.3905509",
+    "reject_rate": 0.20675815639564993,
+    "replace_gap_share": 0.05608396195473926
+   }
+  },
+  "PAID": {
+   "PRIMARY": {
+    "B_bps": -39.56509129747698,
+    "fills": 42,
+    "lifecycle_share": 0.055710306406685235,
+    "mean_abs_displacement_bps": 6.301362863439794,
+    "mean_deterioration_bps": -0.0870146027325614,
+    "median_information_age_ms": 56,
+    "median_venue_information_age_at_arrival_ms": 1233,
+    "orders": 13657,
+    "pnl": "-19.06699046",
+    "reject_rate": 0.00043933513948890676,
+    "replace_gap_share": 0.21309192200557103
+   },
+   "TIMING_FAST": {
+    "B_bps": -51.302692354646794,
+    "fills": 36,
+    "lifecycle_share": 0.06406685236768803,
+    "mean_abs_displacement_bps": 5.701748632014812,
+    "mean_deterioration_bps": -0.10362136192343048,
+    "median_information_age_ms": 55,
+    "median_venue_information_age_at_arrival_ms": 733,
+    "orders": 13204,
+    "pnl": "-13.75875204",
+    "reject_rate": 7.57346258709482e-05,
+    "replace_gap_share": 0.22562674094707522
+   },
+   "TIMING_SLOW": {
+    "B_bps": -76.04018761578891,
+    "fills": 28,
+    "lifecycle_share": 0.052924791086350974,
+    "mean_abs_displacement_bps": 7.797240915767469,
+    "mean_deterioration_bps": -0.01734167285418665,
+    "median_information_age_ms": 57,
+    "median_venue_information_age_at_arrival_ms": 2233,
+    "orders": 13784,
+    "pnl": "-7.23676875",
+    "reject_rate": 0.0012333139872315727,
+    "replace_gap_share": 0.21587743732590528
+   }
+  },
+  "SMART": {
+   "PRIMARY": {
+    "B_bps": -3.152303299034256,
+    "fills": 169,
+    "lifecycle_share": 0.07724137931034483,
+    "mean_abs_displacement_bps": 8.64446338380605,
+    "mean_deterioration_bps": 0.22412354035851773,
+    "median_information_age_ms": 57,
+    "median_venue_information_age_at_arrival_ms": 1242,
+    "orders": 12015,
+    "pnl": "-3.95140398",
+    "reject_rate": 0.018476903870162296,
+    "replace_gap_share": 0.10896551724137932
+   },
+   "TIMING_FAST": {
+    "B_bps": -5.946066209879557,
+    "fills": 207,
+    "lifecycle_share": 0.1503448275862069,
+    "mean_abs_displacement_bps": 8.032345862556694,
+    "mean_deterioration_bps": 0.024095792368436814,
+    "median_information_age_ms": 58,
+    "median_venue_information_age_at_arrival_ms": 742,
+    "orders": 12762,
+    "pnl": "-3.62591143",
+    "reject_rate": 0.015514809590973202,
+    "replace_gap_share": 0.20744827586206896
+   },
+   "TIMING_SLOW": {
+    "B_bps": 0.5586229158140891,
+    "fills": 252,
+    "lifecycle_share": 0.15641379310344827,
+    "mean_abs_displacement_bps": 10.378054511958064,
+    "mean_deterioration_bps": 0.311159503637078,
+    "median_information_age_ms": 63,
+    "median_venue_information_age_at_arrival_ms": 2242,
+    "orders": 12197,
+    "pnl": "-7.52843461",
+    "reject_rate": 0.022218578338935802,
+    "replace_gap_share": 0.18289655172413793
+   }
+  }
+ }
+}

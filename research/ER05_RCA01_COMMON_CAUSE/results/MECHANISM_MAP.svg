@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 330" font-family="sans-serif">
+<style>.l{font-size:11px}.b{font-size:10px;fill:#fff}</style>
+<text x="10" y="18" font-size="12" font-weight="bold">ER05-RCA-01 — mappa dei meccanismi (INDEPENDENT_CAUSES_SUPPORTED)</text>
+<text x="10" y="40" class="l">declared anchor offset → decision-to-arrival displacement</text>
+<rect x="420" y="28" width="185" height="16" rx="3" fill="#2e86c1"/><text x="425" y="40" class="b">SOFTWARE_CAUSAL_MECHANISM</text>
+<rect x="611" y="28" width="136" height="16" rx="3" fill="#e67e22"/><text x="616" y="40" class="b">SCENARIO_DEPENDENT</text>
+<text x="10" y="70" class="l">displacement toward the quote → maker reject</text>
+<rect x="420" y="58" width="220" height="16" rx="3" fill="#27ae60"/><text x="425" y="70" class="b">TEMPORALLY_ORDERED_ASSOCIATION</text>
+<rect x="646" y="58" width="185" height="16" rx="3" fill="#2e86c1"/><text x="651" y="70" class="b">SOFTWARE_CAUSAL_MECHANISM</text>
+<rect x="837" y="58" width="136" height="16" rx="3" fill="#e67e22"/><text x="842" y="70" class="b">SCENARIO_DEPENDENT</text>
+<text x="10" y="100" class="l">maker reject → cooldown → lifecycle gap</text>
+<rect x="420" y="88" width="185" height="16" rx="3" fill="#2e86c1"/><text x="425" y="100" class="b">SOFTWARE_CAUSAL_MECHANISM</text>
+<rect x="611" y="88" width="136" height="16" rx="3" fill="#e67e22"/><text x="616" y="100" class="b">SCENARIO_DEPENDENT</text>
+<text x="10" y="130" class="l">lifecycle gap → loss of favourable flow (amplification)</text>
+<rect x="420" y="118" width="94" height="16" rx="3" fill="#c0392b"/><text x="425" y="130" class="b">CONTRADICTED</text>
+<text x="10" y="160" class="l">local information age → deterioration / reject</text>
+<rect x="420" y="148" width="101" height="16" rx="3" fill="#7f8c8d"/><text x="425" y="160" class="b">NOT_EVALUABLE</text>
+<text x="10" y="190" class="l">resting exposure → adverse selection before fill (B) → post-fill markout</text>
+<rect x="420" y="178" width="220" height="16" rx="3" fill="#27ae60"/><text x="425" y="190" class="b">TEMPORALLY_ORDERED_ASSOCIATION</text>
+<rect x="646" y="178" width="206" height="16" rx="3" fill="#7f8c8d"/><text x="651" y="190" class="b">REAL_WORLD_EVIDENCE_REQUIRED</text>
+<text x="10" y="220" class="l">zero initial base + minimum notional → ASK unavailable → no recycling</text>
+<rect x="420" y="208" width="185" height="16" rx="3" fill="#2e86c1"/><text x="425" y="220" class="b">SOFTWARE_CAUSAL_MECHANISM</text>
+<text x="10" y="250" class="l">BID fills in declining markets → persistent exposure → D losses (APR, PAID)</text>
+<rect x="420" y="238" width="220" height="16" rx="3" fill="#27ae60"/><text x="425" y="250" class="b">TEMPORALLY_ORDERED_ASSOCIATION</text>
+<rect x="646" y="238" width="220" height="16" rx="3" fill="#7f8c8d"/><text x="651" y="250" class="b">COUNTERFACTUAL_REPLAY_REQUIRED</text>
+<text x="10" y="280" class="l">market regime → all of the above</text>
+<rect x="420" y="268" width="94" height="16" rx="3" fill="#c0392b"/><text x="425" y="280" class="b">CONTRADICTED</text>
+</svg>

@@ -1,0 +1,7 @@
+{
+ "check": "rca.py over the 12 runs (PRIMARY, TIMING_FAST, TIMING_SLOW x 4 markets) executed in two separate processes, PYTHONHASHSEED=0 (results/) and PYTHONHASHSEED=12345 (scratch copy); every file under results/runs compared byte by byte",
+ "files_compared": 32,
+ "files_differing": 0,
+ "status": "PASS",
+ "scope": "Deterministic analysis outputs only; no replay was run."
+}

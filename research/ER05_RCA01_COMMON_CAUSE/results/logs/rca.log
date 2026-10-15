@@ -1,0 +1,16 @@
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "APR", "orders": 5604, "run": "PRIMARY", "seconds": 11.4}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "PAID", "orders": 13657, "run": "PRIMARY", "seconds": 20.6}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "SMART", "orders": 12015, "run": "PRIMARY", "seconds": 20.1}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "ETH", "orders": 7958, "run": "PRIMARY", "seconds": 32.7}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "APR", "orders": 5510, "run": "TIMING_FAST", "seconds": 11.6}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "PAID", "orders": 13204, "run": "TIMING_FAST", "seconds": 19.9}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "SMART", "orders": 12762, "run": "TIMING_FAST", "seconds": 20.4}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "ETH", "orders": 8500, "run": "TIMING_FAST", "seconds": 32.0}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "APR", "orders": 5465, "run": "TIMING_SLOW", "seconds": 11.5}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "PAID", "orders": 13784, "run": "TIMING_SLOW", "seconds": 20.5}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "SMART", "orders": 12197, "run": "TIMING_SLOW", "seconds": 15.3}
+{"excluded": {}, "invariants": {"orders_not_placed_in_trace": 0}, "market": "ETH", "orders": 7724, "run": "TIMING_SLOW", "seconds": 37.0}
+
+real	4m18.925s
+user	0m0.031s
+sys	0m0.015s

@@ -1,0 +1,146 @@
+{
+ "protocol_id": "ER05-RCA01-COMMON-CAUSE-01",
+ "status_of_evidence": "Retrospective diagnostic on data whose aggregate E3B-4 and EXE-01 outcomes are already known. NOT an independent or out-of-sample experiment. Frozen before computing any RCA-01 order-level, decision-level, block-level or hypothesis outcome; thresholds and decision rules are never revised after outcomes, deviations are reported as deviations.",
+ "baseline_commit": "f391ee01446e8568c038bd49ae1c3741a21c8170",
+ "references": {
+  "exe01_protocol": {"path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/PROTOCOL.json", "sha256": "16b5d6fb8e9b62b4790863085d902a70936205dcb31b2c046b939118acd76f66"},
+  "e3b4_protocol": {"path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json", "sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a"},
+  "temporal_contract": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/TEMPORAL_CONTRACT.md (E3B-2)",
+  "known_results_used_as_starting_point": "EXE-01 REPORT/TABLES (A/B/C/D, lifecycle share and markouts, H1-H6 verdicts), E3B-4 REPORT, INV-01 REPORT"
+ },
+ "data": {
+  "evidence_root": "stark_evidence/er05_e3b4",
+  "dataset": "stark_evidence/er05_e2a/run_20261014_102759 (market_metadata.json only)",
+  "catalog_json_sha256": "6fb9444a2dcc93f36a9bdd27306de5645d3101ecc3788ab5ff688ae1965540c9",
+  "runs": "PRIMARY (T1000), TIMING_FAST (T500), TIMING_SLOW (T2000) x APR, PAID, SMART, ETH of runs_seed0; SUMMARY/ORDERS/TRACE SHA256 exactly as listed in the EXE-01 protocol (evidence.runs), re-verified before use. FEE_STRESS not used.",
+  "reuse": "EXE-01 diagnose.analyse_run supplies fills (A/B/C/D, markouts), native-trade events (classes, gap causes, print markouts); E3B-4 economics helpers supply mids and markouts. No new replay, no new acquisition, no evidence rewritten."
+ },
+ "cohort": ["APR/USDT", "PAID/USDT", "SMART/USDT", "ETH/USDT"],
+ "cohort_rule": "Validation cohort of E2A, not an implementation whitelist; the module takes any symbol present in the evidence.",
+ "temporal_definitions": {
+  "clocks": "L = original local monotonic of the capture; E = exchange (venue) domain. The run maps L to E only through the declared ClockScenario (anchor offset 500/1000/2000 ms, drift 0). Any quantity mixing L and E is SCENARIO_DEPENDENT.",
+  "information_age_ms": "IDENTIFIED (L only): decision cutoff_local_ms - depth_received_ms of the agent view (last usable owned-depth frame receipt). Secondary: ticker_age_ms = cutoff_local_ms - ticker_received_ms.",
+  "receipt_minus_publication_variation_ms": "R-S of the visible depth frame (depth_received_ms - anchor_local_ms) - (depth_timestamp_ms - first_publication_ms), centred on its session median. Identified only as a variation; per the E3B-2 contract it cannot be separated into network delay, offset and drift. Never called latency.",
+  "venue_information_age_at_arrival_ms": "SCENARIO_DEPENDENT: order arrival_at_ms (E) - depth_timestamp_ms of the view (E). Equals anchor offset + declared outbound + information_age + R-S variation term.",
+  "decision_to_arrival_ms": "SCENARIO_DEPENDENT (declared outbound 150 ms): arrival_at_ms - decision exchange ms.",
+  "resting_age_ms": "end_ms - arrival_at_ms, end = cancel_effective_at_ms, or last fill for FILLED orders, or run end. Cancel timing is declared; fill timing mixes native execution time with the scenario anchor: SCENARIO_DEPENDENT.",
+  "feedback_delay_ms": "SCENARIO_DEPENDENT (declared 500 ms): available_local - (fill generated E mapped to L).",
+  "lifecycle_inactivity": "EXE-01 NO_ACTIVE_ORDER causes IN_FLIGHT, MAKER_REJECTED, NOT_PLACED:recent_reject_cooldown, NOT_PLACED:risk_veto:REJECT_BURST, plus NOT_PLACED:replace_cancel_required reported separately as REPLACE_GAP",
+  "rule": "These quantities are never collapsed into one 'latency'. No real clock offset is inferred from REST RTT, R-S percentiles or any timestamp statistic."
+ },
+ "order_metrics": {
+  "sign": "s = +1 BID, -1 ASK; p = order price; all bps divided by p",
+  "m_dec": "agent view mid (best_bid+best_ask)/2 at the decision",
+  "m_arr": "venue owned-top mid with time <= arrival_at_ms (E3B-4 reference)",
+  "m_end": "venue owned-top mid strictly before end_ms (for fills: before the first fill; EXE-01 convention)",
+  "edge_dec_bps": "s*(m_dec - p)/p*1e4: economic attractiveness to Stark at the decision",
+  "edge_arr_bps": "s*(m_arr - p)/p*1e4 (per-unit EXE-01 A)",
+  "decision_to_arrival_displacement_bps": "s*(m_arr - m_dec)/p*1e4: > 0 market moved away from the quote, < 0 toward or through it",
+  "quote_deterioration_bps": "edge_dec_bps - edge_arr_bps = -displacement: > 0 the quote became LESS ATTRACTIVE TO STARK between decision and arrival",
+  "touch_gap_dec_bps": "s*(p - same-side touch in the view)/p*1e4: >= 0 at or inside the touch, < 0 behind it (competitiveness to takers)",
+  "touch_gap_arr_bps": "same with the venue same-side touch at arrival",
+  "competitiveness_change_bps": "touch_gap_arr - touch_gap_dec: > 0 the quote became MORE COMPETITIVE TO TAKERS. Distinct from deterioration: a market moving toward a BID makes it more competitive and less attractive at once",
+  "cross_margin_arr_bps": "s*(p - opposite touch at arrival)/p*1e4: >= 0 means the arrival crossed or locked (maker-reject region)",
+  "resting_deterioration_bps": "edge_arr_bps - s*(m_end - p)/p*1e4; for filled orders it equals minus the per-unit EXE-01 B of the first fill (consistency invariant), never added to B",
+  "outcome": "REJECTED | FILLED (complete) | PARTIAL_CANCELLED | UNFILLED_CANCELLED | UNFILLED_AT_END"
+ },
+ "populations": {
+  "orders": "every PLACE command in the trace of a run, joined to ORDERS.json by client_order_id; excluded (and counted) only if m_dec, m_arr or the venue touch at arrival is unavailable",
+  "fills": "EXE-01 fills (one row per fill); order-level analyses use the order's first fill",
+  "native_trades": "EXE-01 session events; lifecycle-gap trades vs covered trades (an active order of ours existed on the hit side: FILLED_*, AT_PRICE_*, NOT_REACHED)",
+  "blocks": "consecutive 300 s exchange-time blocks of the session; regime per block: drift bps, realized variation bps (sum of |delta mid| over owned tops / mid), median spread bps, taker-sell share of native notional",
+  "first_after_gap": "an accepted order is FIRST_AFTER_GAP if its side had no active order of ours during the 1000 ms before its arrival, else CONTINUOUS"
+ },
+ "statistics": {
+  "inference_unit": "300 s time blocks; 2000 block-bootstrap resamples, seed 20261015; differences resample the union of blocks jointly (EXE-01 bootstrap_difference)",
+  "evaluable_group": ">= 30 observations on >= 3 blocks per group, else descriptive only",
+  "terciles": "per market and per run, of the variable named; tercile edges from the analysed population",
+  "matched": "within market x side x 300 s block, weight min(n_a, n_b) (EXE-01 matched_difference)",
+  "limitations": "One two-hour capture; ~24 blocks per market; thousands of orders are NOT independent experiments. Timing scenarios are different closed-loop histories, used only as sensitivity, never as independent samples or as clean latency estimates. No multiple-comparison correction: verdicts are descriptive."
+ },
+ "hypotheses": {
+  "H1_information_freshness": {
+   "test": "Within PRIMARY, high vs low information_age tercile per market: (a) maker-reject rate of placed orders, (b) mean quote_deterioration_bps of placed orders; block-bootstrap difference (high - low).",
+   "SUPPORTED": "in >= 2 markets at least one of (a), (b) is evaluable with 95% CI > 0, and no market has an evaluable CI < 0 for either",
+   "NOT_SUPPORTED": "every evaluable (a) and (b) CI contains 0 or is < 0",
+   "NOT_EVALUABLE": "otherwise",
+   "scenario_sensitivity": "mean |displacement|, mean deterioration and reject rate across T500/T1000/T2000 reported per market; monotone growth with the anchor offset labels the effect SCENARIO_DEPENDENT, it never upgrades H1",
+   "falsification": "no difference between information-age terciles while the scenario offset explains the displacement"
+  },
+  "H2_execution_exposure": {
+   "test": "Filled orders whose information_age is in the low tercile (fresh): notional-weighted resting_deterioration_bps (= -B per unit) and 5 s markout at our price.",
+   "SUPPORTED": "in every market with an evaluable fresh-fill group, resting deterioration CI > 0 (B < 0) and 5 s markout CI < 0",
+   "NOT_SUPPORTED": "in every evaluable market the resting-deterioration CI contains or is below 0",
+   "NOT_EVALUABLE": "no evaluable market, or mixed",
+   "falsification": "fresh-information fills without adverse movement before the fill"
+  },
+  "H3_lifecycle_amplification": {
+   "test": "(i) print-level 5 s maker markout of lifecycle-gap trades minus covered trades, matched by side x block and block-bootstrap difference, per market, PRIMARY; (ii) REJECTED vs accepted orders: mean quote_deterioration (temporal order: deterioration precedes reject precedes cooldown); (iii) FIRST_AFTER_GAP vs CONTINUOUS filled orders: resting deterioration.",
+   "SUPPORTED": "(i) evaluable with CI > 0 in at least one market with lifecycle share >= 0.10, AND its point estimate > 0 in both TIMING_FAST and TIMING_SLOW for that market (scenario robustness)",
+   "NOT_SUPPORTED": "(i) CI contains 0 or < 0 in every evaluable market",
+   "NOT_EVALUABLE": "otherwise",
+   "falsification": "lifecycle gaps no different from matched active periods"
+  },
+  "H4_inventory_feedback": {
+   "test": "APR and PAID: (a) delay channel: share of BID fill notional executed while an earlier fill of the run was generated but not yet available to the agent ('blind'); (b) adaptiveness: median BID edge_dec_bps of placed orders when the inventory ratio at the decision >= 0.25 minus when < 0.10; (c) persistence: D (EXE-01 holding term) share of negative B+C+D terms.",
+   "SUPPORTED": "in APR or PAID: (c) >= 0.40 AND |(b)| < 5 bps (no quote adaptation while exposed); the delay channel is then labelled by (a): DELAY if (a) >= 0.25, ADAPTATION otherwise",
+   "NOT_SUPPORTED": "neither APR nor PAID meets the condition",
+   "falsification": "BID quotes widen or stop as inventory grows, or exposure does not persist"
+  },
+  "H5_market_regime": {
+   "test": "(a) 5 s fill markout at our price in the LOW tercile of trailing-300 s |move| (EXE-01 volatility tercile) per market; (b) Spearman rank correlation across blocks between block drift and block change of base exposure at mid (APR, PAID); (c) same-run comparison HIGH vs LOW tercile.",
+   "SUPPORTED_AS_DOMINANT": "in every market with an evaluable LOW-tercile group the markout CI contains or exceeds 0 while the HIGH tercile CI < 0",
+   "NOT_SUPPORTED": "in at least one market the LOW-tercile markout CI < 0 (adverse selection persists in calm regimes)",
+   "NOT_EVALUABLE": "otherwise",
+   "falsification": "negative markouts in low-volatility regimes"
+  },
+  "H6_structural_negative_edge": {
+   "test": "best-conditions fills: information_age low tercile AND CONTINUOUS (not first after a gap) AND volatility tercile LOW or MID; 5 s markout at our price.",
+   "SUPPORTED": "in every market with an evaluable best-conditions group, CI < 0",
+   "NOT_SUPPORTED": "in any market the CI > 0",
+   "NOT_EVALUABLE": "otherwise",
+   "falsification": "non-negative markout when information, lifecycle and regime are favourable"
+  },
+  "H7_no_single_common_cause": {
+   "test": "dominant loss component per market = largest |negative| term among EXE-01 B, C, D in PRIMARY; SMART additionally reports ASK unavailability for base/minimum-notional reasons (EXE-01 causes).",
+   "SUPPORTED": "dominant components are not the same in all four markets AND none of H1, H2, H3, H5 is SUPPORTED in all four markets",
+   "NOT_SUPPORTED": "the same dominant component in all four markets AND one of H1, H2, H3 or H5 SUPPORTED with evidence in all four markets",
+   "NOT_EVALUABLE": "otherwise"
+  }
+ },
+ "mechanism_link_labels": ["OBSERVED_ASSOCIATION", "TEMPORALLY_ORDERED_ASSOCIATION", "SOFTWARE_CAUSAL_MECHANISM", "SCENARIO_DEPENDENT", "COUNTERFACTUAL_REPLAY_REQUIRED", "REAL_WORLD_EVIDENCE_REQUIRED", "CONTRADICTED", "NOT_EVALUABLE"],
+ "accounting": {
+  "identities": "EXE-01 A+B+C+D-fees = P&L reused unchanged; quote deterioration is a per-unit decision-to-arrival quantity outside that identity; resting deterioration of fills equals -B and is never added to it; lifecycle absence has no P&L; inventory revaluation is D. No sum of correlated effects is reported as a loss total.",
+  "invariants": ["inputs match SHA256", "every PLACE in the trace is in ORDERS.json and vice versa", "decision_to_arrival_ms equals the declared outbound in every order", "information_age_ms >= 0 and the view frame precedes the cutoff (causal availability)", "rejected orders have cross_margin_arr_bps >= 0 or a newer-level/unverifiable reason recorded by Paper", "resting deterioration of each filled order equals -B per unit of its first EXE-01 fill (exact)", "EXE-01 A+B+C+D identity still exact"]
+ },
+ "classification": {
+  "order": "first matching row wins",
+  "rows": [
+   ["any invariant FAIL", "INSUFFICIENT_EVIDENCE"],
+   ["H7 NOT_SUPPORTED", "COMMON_CAUSE_SUPPORTED"],
+   ["H7 SUPPORTED and (H3 SUPPORTED or H4 SUPPORTED) and at least one other of H1, H2, H5, H6 SUPPORTED", "MULTIPLE_INTERACTING_CAUSES"],
+   ["H7 SUPPORTED", "INDEPENDENT_CAUSES_SUPPORTED"],
+   ["otherwise", "INSUFFICIENT_EVIDENCE"]
+  ],
+  "note": "Classifies the explanatory hypothesis, not profitability. H3 and H4 are the only hypotheses that link one mechanism to another in time (lifecycle -> selection, execution -> exposure)."
+ },
+ "next_experiment": {
+  "order": "first matching row wins; exactly one recommendation",
+  "rows": [
+   ["any invariant FAIL", "NO_POLICY_CHANGE"],
+   ["H1 SUPPORTED (a causally available freshness precursor exists)", "QUOTE-QUALITY-01"],
+   ["H3 SUPPORTED (scenario-robust)", "LIFECYCLE-01"],
+   ["H4 SUPPORTED", "INV-02"],
+   ["H5 SUPPORTED_AS_DOMINANT or H6 SUPPORTED", "NEW-INDEPENDENT-CAPTURE"],
+   ["otherwise", "NO_POLICY_CHANGE"]
+  ],
+  "EXECUTION-VALIDATION": "not selectable by these rows: EXE-01 found the pessimistic model omission immaterial; recorded as the unobservable remainder instead",
+  "rationale": "A causally available precursor would allow the cheapest targeted intervention; a scenario-robust lifecycle link comes next (single parameter); inventory policy after; regime dominance or a structural negative edge makes any policy change on this session premature."
+ },
+ "resources": {
+  "replays": "none; the existing EXE-01 open-loop instrument is not re-run",
+  "runtime_budget": "analysis of 12 existing runs, target < 15 min total",
+  "tests": "targeted tests of this package only; no full suite (no shared code modified)"
+ },
+ "restrictions": "Research only. No change to Quote Engine, OMS, Risk, Accounting, PaperExchange, Market Data decoder, historical evidence/protocols or frozen strategy. No real orders, private endpoints or authenticated trading. No strategy experiment executed."
+}

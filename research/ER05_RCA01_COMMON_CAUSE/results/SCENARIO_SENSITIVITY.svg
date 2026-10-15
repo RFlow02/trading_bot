@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 835 200" font-family="sans-serif">
+<style>.t{font-size:11px;font-weight:bold}.a{font-size:9px}.z{stroke:#bbb;stroke-dasharray:3 3}</style>
+<text x="10" y="192" font-size="10">Scenari temporali dichiarati (ancoraggio 500/1000/2000 ms): sensibilità, non campioni indipendenti. Reject e buchi crescono con l'ancoraggio; B di ETH no.</text>
+<text x="50" y="24" class="t">Tasso di reject</text>
+<line x1="50.0" y1="140.0" x2="240.0" y2="140.0" class="z"/>
+<text x="10" y="44.0" class="a">0.21</text><text x="10" y="144.0" class="a">0.00</text>
+<text x="36.0" y="160" class="a">T500</text>
+<text x="131.0" y="160" class="a">T1000</text>
+<text x="226.0" y="160" class="a">T2000</text>
+<polyline points="50.0,139.6 145.0,139.6 240.0,139.7" fill="none" stroke="#c0392b" stroke-width="1.6"/>
+<text x="244.0" y="142.7" class="a" fill="#c0392b">APR</text>
+<polyline points="50.0,140.0 145.0,139.8 240.0,139.4" fill="none" stroke="#8e44ad" stroke-width="1.6"/>
+<text x="244.0" y="142.4" class="a" fill="#8e44ad">PAID</text>
+<polyline points="50.0,132.5 145.0,131.1 240.0,129.3" fill="none" stroke="#16a085" stroke-width="1.6"/>
+<text x="244.0" y="132.3" class="a" fill="#16a085">SMART</text>
+<polyline points="50.0,96.3 145.0,70.7 240.0,40.0" fill="none" stroke="#2c3e50" stroke-width="1.6"/>
+<text x="244.0" y="43.0" class="a" fill="#2c3e50">ETH</text>
+<text x="325" y="24" class="t">Quota buchi di ciclo di vita</text>
+<line x1="325.0" y1="140.0" x2="515.0" y2="140.0" class="z"/>
+<text x="285" y="44.0" class="a">0.37</text><text x="285" y="144.0" class="a">0.00</text>
+<text x="311.0" y="160" class="a">T500</text>
+<text x="406.0" y="160" class="a">T1000</text>
+<text x="501.0" y="160" class="a">T2000</text>
+<polyline points="325.0,122.2 420.0,124.4 515.0,133.6" fill="none" stroke="#c0392b" stroke-width="1.6"/>
+<text x="519.0" y="136.6" class="a" fill="#c0392b">APR</text>
+<polyline points="325.0,122.7 420.0,125.0 515.0,125.7" fill="none" stroke="#8e44ad" stroke-width="1.6"/>
+<text x="519.0" y="128.7" class="a" fill="#8e44ad">PAID</text>
+<polyline points="325.0,99.5 420.0,119.2 515.0,97.8" fill="none" stroke="#16a085" stroke-width="1.6"/>
+<text x="519.0" y="100.8" class="a" fill="#16a085">SMART</text>
+<polyline points="325.0,71.5 420.0,55.6 515.0,40.0" fill="none" stroke="#2c3e50" stroke-width="1.6"/>
+<text x="519.0" y="43.0" class="a" fill="#2c3e50">ETH</text>
+<text x="600" y="24" class="t">B (bps del turnover)</text>
+<line x1="600.0" y1="48.6" x2="790.0" y2="48.6" class="z"/>
+<text x="560" y="44.0" class="a">0.56</text><text x="560" y="144.0" class="a">-5.95</text>
+<text x="586.0" y="160" class="a">T500</text>
+<text x="681.0" y="160" class="a">T1000</text>
+<text x="776.0" y="160" class="a">T2000</text>
+<polyline points="600.0,64.4 695.0,64.4 790.0,66.2" fill="none" stroke="#2c3e50" stroke-width="1.6"/>
+<text x="794.0" y="69.2" class="a" fill="#2c3e50">ETH</text>
+<polyline points="600.0,140.0 695.0,97.1 790.0,40.0" fill="none" stroke="#16a085" stroke-width="1.6"/>
+<text x="794.0" y="43.0" class="a" fill="#16a085">SMART</text>
+</svg>
