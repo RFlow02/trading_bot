@@ -68,7 +68,7 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=(),progressive=False):
+        heap_marks=(),progressive=False,trade_id_store=False):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -96,7 +96,17 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     clock=Timeline(q,start-40*MS)
     loop=asyncio.new_event_loop()
     async def create():
-        source,client=driver(clock_sampler=clock.sample,**plan.get('fixture_driver_capacity',{}))
+        ledger=dict(plan.get('fixture_driver_capacity',{}))
+        if trade_id_store:
+            # A4 (opt-in): the driver's dedup ledger on disk, bounded in RAM; same caps as the declared capacity.
+            from market_data.market_files.trade_id_store import TradeIdStore
+            capacity=dict(max_trade_ids=max(ledger.get('max_trade_ids',0),2*(duration+21)),
+                          max_trade_id_bytes=max(ledger.get('max_trade_id_bytes',0),2*(duration+21)*2048))
+            store=TradeIdStore.create(out/'trade_ids.sqlite',max_rows=capacity['max_trade_ids'],
+                max_bytes=max(1<<20,capacity['max_trade_ids']*512),cache_kib=4096,
+                binding=dict(source_id='offline',provenance='CCXT_SHARED_CLIENT',transport_generation=1))
+            ledger=dict(capacity,trade_id_store=store)
+        source,client=driver(clock_sampler=clock.sample,**ledger)
         client.connection=SimpleNamespace(closed=False)
         source.fetch_order_book=AsyncMock(return_value=dict(symbol='ETH/USDT',bids=[[99.95,10.]],asks=[[100.05,10.]],
             timestamp=q.exchange_interval(clock.at)[0]-1100,datetime=None,nonce=100))
@@ -107,7 +117,19 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     source,client,prefix=loop.run_until_complete(create())
     owner=RecoveryCoordinator(); tracker=LastTradeTracker()
     venue=VenueContract(json.dumps(metadata),plan['venue_last_trade_max_age_ms'],tracker)
-    rows=[]; end=None; preflight_ms=None; wall=time.perf_counter(); cpu=time.process_time()
+    # Per-cycle measurements in typed columns (not GC-tracked); dict rows are built after the session ends,
+    # so the harness itself does not grow the heap the soak measures.
+    from array import array
+    COLUMNS=('index','supervised_call_ms','loop_ms','physical_D_to_route_ms','physical_D_to_feedback_ms',
+             'physical_D_to_completion_ms','synthetic_D_to_route_ms','synthetic_D_to_feedback_ms',
+             'synthetic_D_to_completion_ms','lateness_ms','rss_mib')
+    columns={name:array('d') for name in COLUMNS}; outcomes=[]
+    def record(**values):
+        for name in COLUMNS:
+            value=values[name]
+            columns[name].append(float('nan') if value is None else value)
+        outcomes.append(values['outcome'] if type(values['outcome']) is str else json.dumps(values['outcome'],default=str))
+    end=None; preflight_ms=None; wall=time.perf_counter(); cpu=time.process_time()
     try:
         def market(at):
             view=owner.clock_view or q
@@ -184,7 +206,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 outcome=trial.cycle(market(at),schedule=slot)
                 elapsed=(time.perf_counter_ns()-started)/1e6
                 points=clock.points
-                rows.append(dict(index=index,supervised_call_ms=elapsed,
+                record(**dict(index=index,supervised_call_ms=elapsed,
                     loop_ms=(time.perf_counter_ns()-iteration_started)/1e6,
                     physical_D_to_route_ms=(points[3]-points[1])/1e6 if len(points)>3 else None,
                     physical_D_to_feedback_ms=(points[4]-points[1])/1e6 if len(points)>4 else None,
@@ -223,6 +245,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         renewer.close()
         end=trial.finish('FIXTURE_LIMIT' if not trial.stop_reason else None)
         native_finish_ms=(time.perf_counter_ns()-finish_started)/1e6
+        rows=[{name:(int(columns[name][i]) if name=='index' else None if columns[name][i]!=columns[name][i]
+                     else columns[name][i]) for name in COLUMNS}|dict(outcome=outcomes[i]) for i in range(len(outcomes))]
+        columns.clear()
         (out/'summary.json').write_text(json.dumps(dict(trial=end,closure=dict(status='OFFLINE_NOT_REAL_CLOSURE'),
             evidence_final_sha256=evidence.previous),indent=1))
         (out/'plan.json').write_text(json.dumps(plan,indent=1))
@@ -272,7 +297,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
-        result=dict(parent_profile=parent,progressive=progressive,
+        result=dict(trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
+                file_bytes=(out/'trade_ids.sqlite').stat().st_size,stored=source.metrics.get('trade_ids_stored'),
+                in_ram_ids=len(source._trade_ids)),parent_profile=parent,progressive=progressive,
             verification_ms=quantiles(verification) if verification else None,heap=heap_report,fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
                 capacity=dict(ids=source.max_trade_ids,bytes=source.max_trade_id_bytes)),renewals=renewer.results,clock_status=owner.clock_status,scenario=scenario,duration=duration,requested_opening=t.opening_cycles,summary=end,preflight_blocking_ms=preflight_ms,
             native_finish_ms=native_finish_ms,
@@ -299,6 +326,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     finally:
         if private_session(owner):private_session(owner)._close()
         loop.run_until_complete(source.close()); loop.close()
+        if trade_id_store and source.failure=='TRADE_ID_STORE_COUNT_MISMATCH':
+            raise RuntimeError('A4 store row count differs from the IDs the driver accepted')
 
 
 def main():
@@ -308,11 +337,12 @@ def main():
     p.add_argument('--fault-after-renewal',action='store_true')
     p.add_argument('--heap-marks',type=int,nargs='*',default=())
     p.add_argument('--progressive',action='store_true')
+    p.add_argument('--trade-id-store',action='store_true')
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
-                              progressive=a.progressive)
+                              progressive=a.progressive,trade_id_store=a.trade_id_store)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

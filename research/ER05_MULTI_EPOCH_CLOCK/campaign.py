@@ -25,18 +25,25 @@ PACKAGE = "research.ER05_MULTI_EPOCH_CLOCK."
 
 def integration_cases():
     """Integrated branch: Clock multi-epoch x FWD_L_SAFETY_V2 parent x D-LR-9 progressive halt verification."""
-    items = [dict(name=f"int_flat_1800_{mode}", module="offline_fixture", scenario="flat", duration=1800,
-                  progressive=mode == "progressive") for mode in ("full", "progressive")]
-    items += [dict(name=f"int_{scenario}_1800_progressive", module="offline_fixture", scenario=scenario, duration=1800,
-                   progressive=True) for scenario in ("churn", "fills")]
-    items += [dict(name=f"int_q1_{scenario}_progressive", module="offline_fixture", scenario=scenario, duration=1800,
-                   limit=600, fault_after_renewal=True, progressive=True)
-              for scenario in ("route_fault", "feedback_fault", "completion_fault")]
-    items += [dict(name="int_crash_probe", module="crash_probe", raw=True),
+    full = dict(progressive=True, trade_id_store=True)  # the integrated configuration
+    items = [dict(name="int_physical_pilot_5", module="physical_fixture_v2", duration=5, **full)]
+    items += [dict(name=f"int_{scenario}_1800_r{n}", module="offline_fixture", scenario=scenario, duration=1800, **full)
+              for scenario in ("flat", "churn", "fills") for n in (1, 2, 3)]
+    items += [dict(name="int_flat_1800_full_replay", module="offline_fixture", scenario="flat", duration=1800,
+                   trade_id_store=True)]  # paired with flat r1-r3: same run without progressive verification
+    items += [dict(name=f"int_q{q}_{scenario}", module="offline_fixture", scenario=scenario, duration=1800,
+                   limit=600 if q else 20, fault_after_renewal=bool(q), **full)
+              for q in (0, 1) for scenario in ("route_fault", "feedback_fault", "completion_fault", "late")]
+    items += [dict(name="int_physical_180", module="physical_fixture_v2", duration=180, requires="int_physical_pilot_5", **full),
+              dict(name="int_crash_probe", module="crash_probe", raw=True),
               dict(name="int_legacy28", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_differential", raw=True, absolute=True),
               dict(name="int_legacy42", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_legacy42", raw=True, absolute=True),
-              dict(name="int_soak_flat_100k_progressive", module="offline_fixture", scenario="flat", duration=100_000,
-                   bounded=True, progressive=True)]
+              dict(name="int_heap_flat_20000", module="offline_fixture", scenario="flat", duration=20_000, bounded=True,
+                   heap_marks=(2000, 11000, 20000), **full),
+              dict(name="int_halt_flat_9000", module="offline_fixture", scenario="flat", duration=9000, bounded=True, **full)]
+    # Two replicas at the 100k soak; one capture exceeds the verifier's default capacity (declared raise).
+    items += [dict(name=f"int_soak_flat_100k_r{n}", module="offline_fixture", scenario="flat", duration=100_000,
+                   bounded=True, capture_capacity=(1 << 30, 400_000), **full) for n in (1, 2)]
     return items
 
 
@@ -92,16 +99,19 @@ def command(case, out, metadata):
     arguments = ["--output", str(target), "--metadata", metadata, "--duration", str(case["duration"])]
     if case.get("scenario"):
         arguments += ["--scenario", case["scenario"]]
+    if case.get("progressive"):
+        arguments += ["--progressive"]
     if case.get("limit"):
         arguments += ["--limit", str(case["limit"])]
     if case.get("fault_after_renewal"):
         arguments += ["--fault-after-renewal"]
-    if case.get("progressive"):
-        arguments += ["--progressive"]
     if case.get("heap_marks"):
         arguments += ["--heap-marks", *map(str, case["heap_marks"])]
+    if case.get("trade_id_store"):
+        arguments += ["--trade-id-store"]
     if case.get("bounded"):
-        return [sys.executable, "-B", "-s", "-m", PACKAGE + "bounded_worker", module, *arguments]
+        capacity = ["--capture-capacity", *map(str, case["capture_capacity"])] if case.get("capture_capacity") else []
+        return [sys.executable, "-B", "-s", "-m", PACKAGE + "bounded_worker", *capacity, module, *arguments]
     return [sys.executable, "-B", "-s", "-m", module, *arguments]
 
 

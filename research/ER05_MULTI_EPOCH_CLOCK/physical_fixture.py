@@ -89,11 +89,11 @@ def physical_plan(plan):
     return plan
 
 
-def run(output,metadata,*,duration=180,scenario='churn'):
+def run(output,metadata,*,duration=180,scenario='churn',**options):
     started=time.monotonic_ns()
     with offline_only(),patch.object(fixture,'Timeline',PhysicalTimeline),patch.object(fixture,'DecisionSchedule',PhysicalSchedule),\
             patch.object(fixture,'Renewer',PhysicalRenewer),patch.object(fixture,'archived_shape',initial_shape):
-        result=fixture.run(output,metadata,duration=duration,scenario=scenario,variant=physical_plan)
+        result=fixture.run(output,metadata,duration=duration,scenario=scenario,variant=physical_plan,**options)
     result.update(qualification='PHYSICAL_1S_LOCAL_SYNTHETIC_NOT_PUBLIC_CAPTURE',
                   physical_elapsed_s=(time.monotonic_ns()-started)/1e9)
     path=Path(output).resolve();rows=[]

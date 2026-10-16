@@ -10,6 +10,7 @@ import json
 import runpy
 import sys
 import time
+from contextlib import nullcontext as _nothing
 from unittest.mock import patch
 
 LIMIT_GIB = 8
@@ -49,13 +50,26 @@ def bound_memory():
 
 def main():
     bound_memory()
-    module, *arguments = sys.argv[1:]
+    arguments = sys.argv[1:]
+    capacity = None
+    if arguments[:1] == ["--capture-capacity"]:
+        # Declared, verification-only: a single capture larger than the offline verifier's default capacity
+        # (D-LR-10 will segment captures instead). The verification logic itself is unchanged.
+        capacity = (int(arguments[1]), int(arguments[2]))
+        arguments = arguments[3:]
+    module, *arguments = arguments
     sys.argv = [module, *arguments]
     started = time.time()
-    from recovery.recovery_files import epoch_trial
+    from recovery.recovery_files import epoch_trial, execution_evidence
     from research.ER05_MULTI_EPOCH_CLOCK.disk_evidence import DiskEvidenceRows
+    limits = {} if capacity is None else dict(CAPTURE_MAX_BYTES=capacity[0], CAPTURE_MAX_FRAMES=capacity[1])
+    if limits:
+        print(json.dumps(dict(declared_verifier_capacity=limits, default=dict(
+            CAPTURE_MAX_BYTES=execution_evidence.CAPTURE_MAX_BYTES, CAPTURE_MAX_FRAMES=execution_evidence.CAPTURE_MAX_FRAMES))),
+            flush=True)
     try:
-        with patch.object(epoch_trial, "read_epoch_evidence", DiskEvidenceRows):
+        with patch.object(epoch_trial, "read_epoch_evidence", DiskEvidenceRows), \
+                patch.multiple(execution_evidence, **limits) if limits else _nothing():
             runpy.run_module(module, run_name="__main__")
     except MemoryError:
         print(json.dumps(dict(status="FAILED_VERIFIER_MEMORY_LIMIT", limit_gib=LIMIT_GIB, elapsed_s=time.time() - started,

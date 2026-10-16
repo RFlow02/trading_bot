@@ -14,7 +14,7 @@ from . import offline_fixture as fixture
 from . import physical_fixture as physical
 
 
-def run(output,metadata,*,duration=180):
+def run(output,metadata,*,duration=180,**options):
     original_builder=fixture.build_plan
     original_shape=fixture.archived_shape
     def build(fresh_shape,metadata,*,duration_s,**profile):
@@ -26,16 +26,17 @@ def run(output,metadata,*,duration=180):
         plan['synthetic_seed_declaration']=declaration['timing']['assumptions']
         return plan,declaration
     with patch.object(fixture,'build_plan',build):
-        return physical.run(output,metadata,duration=duration)
+        return physical.run(output,metadata,duration=duration,**options)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',required=True);parser.add_argument('--metadata',required=True)
     parser.add_argument('--duration',type=int,default=180)
+    parser.add_argument('--progressive',action='store_true');parser.add_argument('--trade-id-store',action='store_true')
     args=parser.parse_args();meta=json.loads(Path(args.metadata).read_bytes())
     meta=meta.get('markets',meta).get('ETH/USDT',meta)
-    result=run(args.output,meta,duration=args.duration)
+    result=run(args.output,meta,duration=args.duration,progressive=args.progressive,trade_id_store=args.trade_id_store)
     print(json.dumps({k:result[k] for k in ('summary','evidence','physical_elapsed_s','renewals','violations')}))
 
 

@@ -166,13 +166,17 @@ class CapturedEvents:
         return len(self.timed)
 
 
+# Offline verifier capacity for one capture file (D-LR-10 will make captures segmented).
+CAPTURE_MAX_BYTES, CAPTURE_MAX_FRAMES = 256 * 1024 * 1024, 200000
+
+
 def captured_events(*, path=None, data=None):
     raw = Path(path).read_bytes() if data is None else data
-    if type(raw) is not bytes or len(raw) > 256 * 1024 * 1024:
+    if type(raw) is not bytes or len(raw) > CAPTURE_MAX_BYTES:
         raise ValueError("capture capacity or type invalid")
     decoder, previous, identity, source, result, excluded = MexcD1Decoder(), "0" * 64, {}, None, [], Counter()
     for number, line in enumerate(raw.splitlines(keepends=True), start=1):
-        if number > 200000 or not line.endswith(b"\n"):
+        if number > CAPTURE_MAX_FRAMES or not line.endswith(b"\n"):
             raise ValueError("capture truncated or capacity exceeded")
         frame = json.loads(line)
         r = frame["receipt"]
