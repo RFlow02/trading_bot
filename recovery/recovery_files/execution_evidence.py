@@ -5,6 +5,7 @@ digests, every journal event and the complete responses. Legacy metadata alone
 can only support INSUFFICIENT_EVIDENCE. Hashes certify consistency with the
 runner's anchored evidence, not authenticity against a filesystem administrator.
 """
+from bisect import bisect_right
 from collections import Counter
 from dataclasses import asdict, dataclass
 from decimal import Decimal
@@ -259,6 +260,21 @@ def replay_result(status, problems=(), **values):
                 cycles={}, **values)
 
 
+def exchange_time_index(timed):
+    """Capture positions sorted by exchange time, with those times, for bisecting a cycle window."""
+    order = sorted(range(len(timed)), key=lambda n: timed[n].event.exchange_timestamp_ms)
+    return [timed[n].event.exchange_timestamp_ms for n in order], order
+
+
+def admitted_inputs(timed, index, previous, target, first_sequence, start):
+    """A cycle's admitted events in capture order: the full-scan filter applied to its time window only."""
+    times, order = index
+    window = sorted(order[bisect_right(times, previous):bisect_right(times, target)])
+    return tuple(i for i in map(timed.__getitem__, window) if previous < i.event.exchange_timestamp_ms <= target
+                 and i.provenance.receipt_sequence >= first_sequence
+                 and i.available.monotonic_after_ns <= start["decision_clock"]["monotonic_before_ns"])
+
+
 def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_rows=None, expected_final_sha256=None):
     """Replay verified inputs with the frozen native Paper model; no invented payloads or times."""
     try:
@@ -302,6 +318,7 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
         lifecycle = {(e["client_order_id"], e["event_type"]): e["scheduled_at_ms"] for p in feedback.values()
                      for e in p["processed_event_metadata"] if e["client_order_id"]}
         mismatches, missing, cycles, queue_at_arrival, seen, statuses = [], [], {}, {}, 0, {}
+        time_index = exchange_time_index(original.timed)
         if not anchored:
             missing.append("SEMANTIC_PROOF_NOT_ANCHORED")
         for start in starts:
@@ -312,9 +329,7 @@ def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_r
             if exchange.current_time_ms != previous or target <= previous:
                 mismatches.append(key + ": frontier differs")
                 break
-            admitted = tuple(i for i in original.timed if previous < i.event.exchange_timestamp_ms <= target
-                             and i.provenance.receipt_sequence >= first_sequence
-                             and i.available.monotonic_after_ns <= start["decision_clock"]["monotonic_before_ns"])
+            admitted = admitted_inputs(original.timed, time_index, previous, target, first_sequence, start)
             d = proof.get(key)
             required = (("inputs_sha256", "paper_orders_chain_sha256", "paper_orders_delta_count")
                         if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 else ("inputs_sha256", "paper_orders_sha256"))
