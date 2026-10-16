@@ -37,6 +37,7 @@ from research.ER05_FWD01_LIVE_PAPER_VALIDATION.evidence import manifest
 from research.ER05_FWD01_LIVE_PAPER_VALIDATION.journal_report import report
 from research.ER05_FWD01_LIVE_PAPER_VALIDATION.offline import offline_only
 from .plan import build_plan
+from .safety import PROFILE
 from .safety import canonical_diff
 
 HERE=Path(__file__).resolve().parent
@@ -65,13 +66,13 @@ class Timeline:
         self.queue=[self.observation(at+o*MS) for o in (-1,0,*offsets)]
 
 
-def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None):
+def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,profile=PROFILE):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior."""
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
-    plan,declaration=build_plan(archived_shape(),metadata,duration_s=duration)
+    plan,declaration=build_plan(archived_shape(),metadata,duration_s=duration,profile=profile)
     if variant is not None: plan=variant(plan)
     t=TrialTiming(**plan['trial']); d=declaration['timing']['assumptions']
     anchor=ReceiveClock(**d['anchor'])

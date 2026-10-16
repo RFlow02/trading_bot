@@ -9,6 +9,12 @@ from research.ER05_C_ETH_STATEFUL_REPLAY.replay import risk_config
 from risk.risk_files.risk_models import UnavailablePolicy
 
 PROFILE = 'FWD_L_SAFETY_V1'
+# FWD_L_SAFETY_V2 = V1 + long-run storage (approved): checkpoint v4 with execution
+# diagnostics V3. Risk, economics, timing, Health, G3 and every other owner input
+# are V1's, checked by the same code. V1 itself is frozen and validated unchanged.
+PROFILE_V2 = 'FWD_L_SAFETY_V2'
+STORAGE = {PROFILE: (('checkpoint_version', 3),),
+           PROFILE_V2: (('checkpoint_version', 4), ('execution_diagnostics', 'V3'))}
 HEALTH_RULES = ('stream_failure', 'reconciliation_mismatch', 'exchange_clock_anomaly')
 PARENT_SHA256 = 'f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a'
 PARENT = Path(__file__).resolve().parents[1]/'ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json'
@@ -58,7 +64,8 @@ def canonical_diff(original, observed, prefix=''):
 
 def validate_profile(plan):
     values, timing = plan['owner_inputs'], plan['trial']
-    if values.get('safety_profile') != PROFILE:
+    profile = values.get('safety_profile')
+    if type(profile) is not str or profile not in STORAGE:
         raise ValueError('unknown explicit FWD safety profile')
     raw=PARENT.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=PARENT_SHA256:
@@ -75,7 +82,7 @@ def validate_profile(plan):
         ('fee_schedule',{k:frozen['fee_scenarios']['F0000'][k] for k in ('maker_rate','taker_rate')}),
         ('place_arrival_policy',frozen['policy']['place_arrival_policy']),
         ('latency_config',dict(place_arrival_ms=150,place_ack_ms=150,cancel_arrival_ms=150,cancel_effective_ms=200)),
-        ('checkpoint_version',3),('incremental_recovery',True)):
+        *STORAGE[profile],('incremental_recovery',True)):
         if canonical_diff(expected_value,values.get(key)):
             raise ValueError('frozen FWD owner configuration differs: '+key)
     for key,value in dict(cadence_ms=1000,routing_budget_ms=65,feedback_budget_ms=120,loop_guard_ms=250,
