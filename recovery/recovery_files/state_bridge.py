@@ -1,6 +1,7 @@
 """Coherent logical checkpoints and isolated restoration; Paper is never restored."""
 
 from bisect import bisect_right
+from functools import lru_cache
 import copy
 from dataclasses import dataclass, replace
 from decimal import Decimal, localcontext
@@ -235,6 +236,16 @@ def record_session_genesis(
                                  risk_session, id_generator, local_time_guard)))
 
 
+@lru_cache(maxsize=8)
+def _clock_genesis_verified(session_id, payload_json):
+    """Pure re-derivation of the GENESIS v2 Clock (descriptors, policy, root) from immutable record text.
+
+    Only successes are cached (a refusal raises and is recomputed every time); bounded to 8 GENESIS texts.
+    """
+    ClockCursor(session_id, json.loads(payload_json)["configuration"])
+    return True
+
+
 def _genesis(records, reference, config):
     _require(type(reference) is JournalRecord, "verified_genesis must be the externally retained JournalRecord")
     _require(bool(records) and records[0] == reference, "missing or incompatible verified SESSION_GENESIS")
@@ -252,7 +263,7 @@ def _genesis(records, reference, config):
              <= (known | GENESIS_CLOCK_KEYS if payload["version"] == 2 else known), "unknown restoration configuration")
     if payload["version"] == 2:  # STARK_MULTI_EPOCH_CLOCK_V1: every Clock descriptor and the root are re-derived
         try:
-            ClockCursor(reference.session_id, configuration)
+            _clock_genesis_verified(reference.session_id, reference.payload_json)
         except EpochJournalError as error:
             raise RecoveryStateError(str(error)) from error
     _require("checkpoint_version" not in configuration or
@@ -353,11 +364,14 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         return json.loads(records[positions[k] - 1].payload_json), json.loads(records[positions[k]].payload_json)
     lookup_command = _cursor.get('command_lookup') if _cursor is not None else None
     lookup_epoch = _cursor.get("epoch_lookup") if _cursor is not None else None
+    # Built once per history: an incremental call resumes the verified cursor kept in its state instead
+    # (the GENESIS binding is re-checked below). Rebuilding it on every call re-derived root and identities.
+    resuming = bool(_cursor and "state" in _cursor)
     clock = (ClockCursor(reference.session_id, genesis["configuration"], epoch_record_lookup=lookup_epoch or epoch_records, command_lookup=lookup_command or command_records)
-             if genesis["version"] == 2 else None)
+             if genesis["version"] == 2 and not resuming else None)
     # v4: cycle identity uniqueness is asked of the verified journal index, not of a retained set.
     cycle_unique = _cursor.get("cycle_unique") if _cursor is not None else None
-    if _cursor and "state" in _cursor:
+    if resuming:
         _require(_cursor['reference'] == reference and _cursor['configuration'] == codec.config_payload(config),
                  'incremental history binding differs')
         (offset, completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start, prepared,
