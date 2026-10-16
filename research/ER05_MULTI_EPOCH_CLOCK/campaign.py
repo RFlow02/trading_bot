@@ -23,6 +23,23 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = "research.ER05_MULTI_EPOCH_CLOCK."
 
 
+def integration_cases():
+    """Integrated branch: Clock multi-epoch x FWD_L_SAFETY_V2 parent x D-LR-9 progressive halt verification."""
+    items = [dict(name=f"int_flat_1800_{mode}", module="offline_fixture", scenario="flat", duration=1800,
+                  progressive=mode == "progressive") for mode in ("full", "progressive")]
+    items += [dict(name=f"int_{scenario}_1800_progressive", module="offline_fixture", scenario=scenario, duration=1800,
+                   progressive=True) for scenario in ("churn", "fills")]
+    items += [dict(name=f"int_q1_{scenario}_progressive", module="offline_fixture", scenario=scenario, duration=1800,
+                   limit=600, fault_after_renewal=True, progressive=True)
+              for scenario in ("route_fault", "feedback_fault", "completion_fault")]
+    items += [dict(name="int_crash_probe", module="crash_probe", raw=True),
+              dict(name="int_legacy28", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_differential", raw=True, absolute=True),
+              dict(name="int_legacy42", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_legacy42", raw=True, absolute=True),
+              dict(name="int_soak_flat_100k_progressive", module="offline_fixture", scenario="flat", duration=100_000,
+                   bounded=True, progressive=True)]
+    return items
+
+
 def cases():
     items = [dict(name="physical_pilot_5", module="physical_fixture_v2", duration=5)]
     items += [dict(name=f"{scenario}_1800_r{n}", module="offline_fixture", scenario=scenario, duration=1800)
@@ -51,7 +68,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def freeze(out):
+def freeze(out, suite):
     dirty = [line for line in git("status", "--porcelain", "--untracked-files=no").splitlines() if line.strip()]
     if dirty:
         raise SystemExit("tracked sources differ from HEAD: " + "; ".join(dirty))
@@ -61,7 +78,7 @@ def freeze(out):
                  branch=git("branch", "--show-current") or "DETACHED", master=git("rev-parse", "master"),
                  tree=git("rev-parse", "HEAD^{tree}"), e3b4_sha256=hashlib.sha256(frozen.read_bytes()).hexdigest(),
                  python=sys.version, sqlite=sqlite3.sqlite_version, os=platform.platform(), runtime=str(runtime),
-                 runtime_sha256=hashlib.sha256(runtime.read_bytes()).hexdigest(), cases=cases(),
+                 runtime_sha256=hashlib.sha256(runtime.read_bytes()).hexdigest(), suite=suite, cases=integration_cases() if suite == "integration" else cases(),
                  note="Offline only: synthetic feed and Clock domains, no public capture, no live or private calls.")
     (out / "C_FREEZE.json").write_text(json.dumps(value, indent=1), encoding="utf-8")
     return value
@@ -79,6 +96,8 @@ def command(case, out, metadata):
         arguments += ["--limit", str(case["limit"])]
     if case.get("fault_after_renewal"):
         arguments += ["--fault-after-renewal"]
+    if case.get("progressive"):
+        arguments += ["--progressive"]
     if case.get("heap_marks"):
         arguments += ["--heap-marks", *map(str, case["heap_marks"])]
     if case.get("bounded"):
@@ -91,12 +110,13 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--metadata", required=True)
     parser.add_argument("--only", nargs="*")
+    parser.add_argument("--suite", choices=("mec", "integration"), default="mec")
     args = parser.parse_args()
     out = Path(args.output).resolve()
     if out.is_relative_to(ROOT):
         raise SystemExit("evidence must live outside the repository")
     out.mkdir(parents=True, exist_ok=True)
-    frozen = freeze(out)
+    frozen = freeze(out, args.suite)
     stop = out / "C_HOST_STOP"
     sampler = subprocess.Popen([sys.executable, "-B", "-s", "-m", "research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_host",
                                 "--output", str(out / "C_HOST.ndjson"), "--stop-file", str(stop)], cwd=ROOT,
