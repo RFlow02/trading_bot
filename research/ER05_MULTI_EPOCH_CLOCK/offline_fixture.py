@@ -68,7 +68,7 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=(),progressive=False,trade_id_store=False):
+        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -87,8 +87,12 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     if variant is not None: plan=variant(plan)
     t=TrialTiming(**plan['trial']); d=declaration['timing']['assumptions']
     anchor=ReceiveClock(**d['anchor'])
+    # q0_only: the paired baseline of protocol 6 (p99 increment <= 10%): the same plan and session, with a Q0
+    # valid for the whole declared session and no renewal at all.
+    lifetime_ms=(plan['clock_policy_limits']['max_session_duration_ms']-(plan['bootstrap_seconds']-5)*1000-1000
+                 if q0_only else plan['renewal']['epoch_lifetime_ms'])
     q=ClockQualification(ClockSample(**d['sample']),anchor,
-        anchor.monotonic_after_ns+((plan['bootstrap_seconds']-5)*1000+plan['renewal']['epoch_lifetime_ms'])*MS,
+        anchor.monotonic_after_ns+((plan['bootstrap_seconds']-5)*1000+lifetime_ms)*MS,
         d['quantization_ms'],d['server_event_skew_ms'],d['drift_ppm'],d['wall_monotonic_tolerance_ns'],
         'OFFLINE_ARCHIVED_Q0_SHAPE_FINITE_FIXTURE',d['local_drift_ppm'])
     # Bootstrap completes five seconds before its bound; expiry is unchanged.
@@ -216,7 +220,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     synthetic_D_to_completion_ms=offsets[3] if len(points)>5 else None,
                     lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20))
                 clock.at=at+40*MS
-                if not trial.stop_reason:
+                if not trial.stop_reason and not q0_only:
                     renewals=len(renewer.results)
                     renewer.step(market)
                     if fault_after_renewal and fault_index is None and len(renewer.results)>renewals:
@@ -297,7 +301,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
-        result=dict(trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
+        result=dict(q0_only=q0_only,trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
                 file_bytes=(out/'trade_ids.sqlite').stat().st_size,stored=source.metrics.get('trade_ids_stored'),
                 in_ram_ids=len(source._trade_ids)),parent_profile=parent,progressive=progressive,
             verification_ms=quantiles(verification) if verification else None,heap=heap_report,fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
@@ -338,11 +342,12 @@ def main():
     p.add_argument('--heap-marks',type=int,nargs='*',default=())
     p.add_argument('--progressive',action='store_true')
     p.add_argument('--trade-id-store',action='store_true')
+    p.add_argument('--q0-only',action='store_true')
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
-                              progressive=a.progressive,trade_id_store=a.trade_id_store)
+                              progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

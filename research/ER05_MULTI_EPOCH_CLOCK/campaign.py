@@ -31,10 +31,17 @@ def integration_cases():
               for scenario in ("flat", "churn", "fills") for n in (1, 2, 3)]
     items += [dict(name="int_flat_1800_full_replay", module="offline_fixture", scenario="flat", duration=1800,
                    trade_id_store=True)]  # paired with flat r1-r3: same run without progressive verification
+    # Paired Q0-only baseline (protocol 6: p99 increment <= 10%): same plan and configuration, no renewal.
+    items += [dict(name=f"int_flat_1800_q0only_r{n}", module="offline_fixture", scenario="flat", duration=1800,
+                   q0_only=True, **full) for n in (1, 2, 3)]
     items += [dict(name=f"int_q{q}_{scenario}", module="offline_fixture", scenario=scenario, duration=1800,
                    limit=600 if q else 20, fault_after_renewal=bool(q), **full)
               for q in (0, 1) for scenario in ("route_fault", "feedback_fault", "completion_fault", "late")]
     items += [dict(name="int_physical_180", module="physical_fixture_v2", duration=180, requires="int_physical_pilot_5", **full),
+              # Same physical run under a declared, measured background load (protocol 6).
+              dict(name="int_physical_180_load", module="physical_fixture_v2", duration=180, requires="int_physical_pilot_5",
+                   load=dict(cpu_workers=max(1, (__import__("os").cpu_count() or 2) // 2), io_mb_per_s=20), **full),
+              dict(name="int_halt_crash_probe", module="halt_crash_probe", raw=True),
               dict(name="int_crash_probe", module="crash_probe", raw=True),
               dict(name="int_legacy28", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_differential", raw=True, absolute=True),
               dict(name="int_legacy42", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_legacy42", raw=True, absolute=True),
@@ -105,6 +112,8 @@ def command(case, out, metadata):
         arguments += ["--limit", str(case["limit"])]
     if case.get("fault_after_renewal"):
         arguments += ["--fault-after-renewal"]
+    if case.get("q0_only"):
+        arguments += ["--q0-only"]
     if case.get("heap_marks"):
         arguments += ["--heap-marks", *map(str, case["heap_marks"])]
     if case.get("trade_id_store"):
@@ -146,9 +155,23 @@ def main():
                 arguments = command(case, out, args.metadata)
                 row = dict(case=case, command=arguments, head=frozen["head"], started=time.time())
                 print("START " + case["name"], flush=True)
-                with (out / (case["name"] + ".log")).open("w", encoding="utf-8") as stream:
-                    result = subprocess.run(arguments, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
-                                            env=dict(__import__("os").environ, PYTHONHASHSEED="0"))
+                load = None
+                if case.get("load"):
+                    load_stop = out / (case["name"] + "_LOAD_STOP")
+                    load = subprocess.Popen([sys.executable, "-B", "-s", "-m", PACKAGE + "load_generator",
+                        "--output", str(out / (case["name"] + "_LOAD.ndjson")), "--stop-file", str(load_stop),
+                        "--cpu-workers", str(case["load"]["cpu_workers"]), "--io-mb-per-s", str(case["load"]["io_mb_per_s"]),
+                        "--scratch", str(out / (case["name"] + "_load_scratch"))], cwd=ROOT,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    time.sleep(5)  # the load is established before the measured run starts
+                try:
+                    with (out / (case["name"] + ".log")).open("w", encoding="utf-8") as stream:
+                        result = subprocess.run(arguments, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                                                env=dict(__import__("os").environ, PYTHONHASHSEED="0"))
+                finally:
+                    if load is not None:
+                        load_stop.write_text("stop", encoding="utf-8")
+                        load.wait(timeout=120)
                 row.update(exit=result.returncode, finished=time.time())
                 path = out / (case["name"] + "_RESULT.json")
                 if path.exists():
