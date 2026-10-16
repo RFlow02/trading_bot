@@ -1,7 +1,11 @@
 # D-LR-9: Bounded trade-ID dedup in `MexcCausalDriver` (proposal)
 
 **Status:** analysis and proposal only, 2026-10-16. Nothing in this branch changes behavior.
-Implementation requires explicit approval of the deviations listed in §4.4.
+
+> **Decision update (2026-10-16):** the time-window deviations D0/D1/D2 (§4.4) are **not
+> approved**. Option A4, the on-disk ledger, is the main solution. Its design and qualification
+> plan are in `D_LR_9_A4_TRADE_ID_STORE_DESIGN.md`. §2 (measurements) and §3 (why the ledger
+> exists) stay valid. §4 is kept as archived analysis only.
 
 **Scope:** `market_data/market_files/mexc_causal_driver.py` (the `_trade_ids` / `_trade_id_bytes`
 ledger), its wiring in `research/run_mexc_supervised_paper.py`, and the offline verifier

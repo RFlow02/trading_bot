@@ -1,0 +1,330 @@
+{
+ "memory_mib": "[working set, private bytes]",
+ "sqlite": "3.50.4",
+ "python": "3.14.7",
+ "frames": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759/frames.ndjson",
+ "trade_frames": 5963,
+ "deals": 18314,
+ "runs": [
+  {
+   "prefill_rows": 0,
+   "journal": "PERSIST",
+   "synchronous": "FULL",
+   "prefill_s": 0.0,
+   "rows": 18314,
+   "file_bytes_per_row": 101.1,
+   "mib": {
+    "open": [
+     32.5,
+     22.7
+    ],
+    "after_prefill": [
+     33.2,
+     22.7
+    ],
+    "after_replay": [
+     35.3,
+     24.6
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 3.736,
+    "p99_ms": 5.376,
+    "p999_ms": 7.01,
+    "max_ms": 22.994,
+    "total_s": 23.99,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.007,
+    "p99_ms": 0.021,
+    "p999_ms": 0.053,
+    "max_ms": 0.107,
+    "total_s": 0.05,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 0,
+   "journal": "PERSIST",
+   "synchronous": "OFF",
+   "prefill_s": 0.0,
+   "rows": 18314,
+   "file_bytes_per_row": 101.1,
+   "mib": {
+    "open": [
+     33.2,
+     23.6
+    ],
+    "after_prefill": [
+     33.3,
+     23.8
+    ],
+    "after_replay": [
+     35.5,
+     24.9
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 0.029,
+    "p99_ms": 0.103,
+    "p999_ms": 0.17,
+    "max_ms": 0.291,
+    "total_s": 0.2,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.007,
+    "p99_ms": 0.019,
+    "p999_ms": 0.045,
+    "max_ms": 0.111,
+    "total_s": 0.05,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 0,
+   "journal": "DELETE",
+   "synchronous": "FULL",
+   "prefill_s": 0.0,
+   "rows": 18314,
+   "file_bytes_per_row": 101.1,
+   "mib": {
+    "open": [
+     32.8,
+     22.1
+    ],
+    "after_prefill": [
+     33.0,
+     22.2
+    ],
+    "after_replay": [
+     35.4,
+     24.8
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 3.729,
+    "p99_ms": 5.377,
+    "p999_ms": 7.491,
+    "max_ms": 20.702,
+    "total_s": 23.97,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.005,
+    "p99_ms": 0.012,
+    "p999_ms": 0.033,
+    "max_ms": 0.075,
+    "total_s": 0.03,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 0,
+   "journal": "MEMORY",
+   "synchronous": "OFF",
+   "prefill_s": 0.0,
+   "rows": 18314,
+   "file_bytes_per_row": 101.1,
+   "mib": {
+    "open": [
+     32.8,
+     22.0
+    ],
+    "after_prefill": [
+     32.9,
+     22.1
+    ],
+    "after_replay": [
+     35.5,
+     24.8
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 0.01,
+    "p99_ms": 0.036,
+    "p999_ms": 0.09,
+    "max_ms": 0.125,
+    "total_s": 0.07,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.005,
+    "p99_ms": 0.01,
+    "p999_ms": 0.032,
+    "max_ms": 0.06,
+    "total_s": 0.03,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 1000000,
+   "journal": "PERSIST",
+   "synchronous": "OFF",
+   "prefill_s": 5.6,
+   "rows": 1018314,
+   "file_bytes_per_row": 100.0,
+   "mib": {
+    "open": [
+     32.8,
+     22.2
+    ],
+    "after_prefill": [
+     41.3,
+     29.9
+    ],
+    "after_replay": [
+     40.6,
+     29.3
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 0.017,
+    "p99_ms": 0.071,
+    "p999_ms": 0.104,
+    "max_ms": 0.158,
+    "total_s": 0.14,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.006,
+    "p99_ms": 0.011,
+    "p999_ms": 0.031,
+    "max_ms": 0.061,
+    "total_s": 0.03,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 1000000,
+   "journal": "PERSIST",
+   "synchronous": "FULL",
+   "prefill_s": 5.7,
+   "rows": 1018314,
+   "file_bytes_per_row": 100.0,
+   "mib": {
+    "open": [
+     34.6,
+     23.0
+    ],
+    "after_prefill": [
+     41.2,
+     29.9
+    ],
+    "after_replay": [
+     40.5,
+     29.1
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 3.715,
+    "p99_ms": 5.363,
+    "p999_ms": 6.358,
+    "max_ms": 30.327,
+    "total_s": 23.92,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.006,
+    "p99_ms": 0.011,
+    "p999_ms": 0.033,
+    "max_ms": 0.068,
+    "total_s": 0.03,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 5000000,
+   "journal": "PERSIST",
+   "synchronous": "OFF",
+   "prefill_s": 27.9,
+   "rows": 5018314,
+   "file_bytes_per_row": 100.0,
+   "mib": {
+    "open": [
+     34.7,
+     23.5
+    ],
+    "after_prefill": [
+     42.2,
+     30.9
+    ],
+    "after_replay": [
+     42.2,
+     30.9
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 0.018,
+    "p99_ms": 0.071,
+    "p999_ms": 0.095,
+    "max_ms": 0.152,
+    "total_s": 0.14,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.006,
+    "p99_ms": 0.011,
+    "p999_ms": 0.033,
+    "max_ms": 0.071,
+    "total_s": 0.03,
+    "conflicts": 0
+   }
+  },
+  {
+   "prefill_rows": 5000000,
+   "journal": "PERSIST",
+   "synchronous": "FULL",
+   "prefill_s": 29.0,
+   "rows": 5018314,
+   "file_bytes_per_row": 100.0,
+   "mib": {
+    "open": [
+     34.8,
+     23.2
+    ],
+    "after_prefill": [
+     42.2,
+     30.9
+    ],
+    "after_replay": [
+     41.5,
+     30.1
+    ]
+   },
+   "new": {
+    "frames": 5963,
+    "p50_ms": 3.719,
+    "p99_ms": 5.353,
+    "p999_ms": 7.072,
+    "max_ms": 32.008,
+    "total_s": 23.97,
+    "conflicts": 0
+   },
+   "duplicate": {
+    "frames": 5963,
+    "p50_ms": 0.006,
+    "p99_ms": 0.012,
+    "p999_ms": 0.036,
+    "max_ms": 0.071,
+    "total_s": 0.03,
+    "conflicts": 0
+   }
+  }
+ ]
+}
