@@ -378,6 +378,23 @@ class HaltAndSuccessionTests(_MultiEpoch):
             fresh_session._verify_previous(directory.parent, session.risk.risk_config, session.accounting,
                                            session.fixed["fee_schedule"])
 
+    def test_offline_verification_binds_the_certified_clock_chain(self):
+        for field, change in (("clock_chain", "00" * 32), ("active_index", 0), ("transitions", 0)):
+            with self.subTest(field):
+                self.setUp()
+                owner = self.flattened(renew_after_flat=False, name="clock")
+                session = private_session(owner)
+                owner.halt()
+                directory = Path(session.path).parent
+                path = directory / "clean_halt.json"
+                certificate = json.loads(path.read_text(encoding="utf-8"))
+                fresh_session.verify_halted_session_offline(directory, session.risk.risk_config)  # genuine: verified
+                self.assertNotEqual(certificate["clock"][field], change)
+                certificate["clock"] = dict(certificate["clock"], **{field: change})
+                path.write_text(_canonical_payload(certificate), encoding="utf-8")
+                with self.assertRaisesRegex(FreshSessionError, "offline Clock chain differs from the sealed clean halt"):
+                    fresh_session.verify_halted_session_offline(directory, session.risk.risk_config)
+
 
 class CapacityTests(_MultiEpoch):
     """Q14: every finite limit stops the session BEFORE it is exceeded; nothing is dropped to continue."""

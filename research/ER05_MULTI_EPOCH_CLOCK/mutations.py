@@ -86,7 +86,7 @@ MUTATIONS = [
          sites=[(FS, '    _require(data["version"] == 3 or (replay.clock == data["clock"] and',
                      '    _require(data["version"] == 3 or (True and')],
          tests=[FORECAST + ".CompletionTests.test_offline_clean_verifier_rejects_missing_late_or_false_clock_completion",
-                SESSION + ".HaltAndSuccessionTests"]),
+                SESSION + ".HaltAndSuccessionTests.test_offline_verification_binds_the_certified_clock_chain"]),
     dict(id="M16", invariant="an unknown container version is refused",
          sites=[("recovery/recovery_files/durable_journal.py",
                  "        if version not in ((SCHEMA_VERSION,), (INDEXED_SCHEMA_VERSION,), (EPOCH_SCHEMA_VERSION,)):",
