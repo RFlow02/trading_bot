@@ -290,3 +290,42 @@ class EpochCycleClock(_CycleClockCore):
 
     def feedback_evidence(self):
         return dict(super().feedback_evidence(), epoch_index=self.epoch_index, epoch_id=self.epoch_id)
+
+
+@dataclass(frozen=True)
+class EpochTimedProfile:
+    """Explicit assumptions of one owned multi-epoch session (the TimedProfile of D-MEC-1).
+
+    Same budgets and meaning as TimedProfile; the qualification is replaced by the
+    session-local clock, Q0 and the fingerprinted policy. Renewals happen only
+    through the owning session's durable barrier, never through this object.
+    """
+
+    local: SessionLocalClock
+    q0: ExchangeEpoch
+    policy: dict
+    publication_delay_ms: int
+    routing_budget_ms: int
+    feedback_budget_ms: int
+    max_step_ms: int
+    expiry_margin_ms: int
+    completeness_ref: str
+    clock_sampler: object
+
+    def __post_init__(self):
+        if type(self.local) is not SessionLocalClock or type(self.q0) is not ExchangeEpoch or self.q0.index != 0:
+            raise ValueError("session-local Clock and exchange epoch 0 are required")
+        if self.q0.qualification.anchor != self.local.anchor:
+            raise ValueError("Q0 must carry the session anchor A0")
+        if type(self.policy) is not dict or not callable(self.clock_sampler):
+            raise ValueError("explicit Clock policy and Clock sampler are required")
+        for name in ("publication_delay_ms", "routing_budget_ms", "feedback_budget_ms", "max_step_ms", "expiry_margin_ms"):
+            _integer(getattr(self, name), name)
+        if type(self.completeness_ref) is not str or not self.completeness_ref.strip() or len(self.completeness_ref) > 128:
+            raise ValueError("explicit completeness assumption is required")
+        if self.max_step_ms < 1 or self.feedback_budget_ms < self.routing_budget_ms:
+            raise ValueError("invalid step or feedback budget")
+
+    def provisional_view(self):
+        """Q0 view for checks before the session identity exists (no identity is derived from it)."""
+        return EpochQualification(self.local, self.q0, "0" * 64)

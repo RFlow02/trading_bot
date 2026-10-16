@@ -11,7 +11,8 @@ from pathlib import Path
 import sqlite3
 import threading
 
-from recovery.recovery_files.journal_index import INDEX_BY_SEQUENCE, INDEX_TABLE, INDEXED_SCHEMA_VERSION, rows_for
+from recovery.recovery_files.journal_index import (
+    EPOCH_SCHEMA_VERSION, INDEX_BY_SEQUENCE, INDEX_TABLE, INDEXED_SCHEMA_VERSION, INDEXED_SCHEMA_VERSIONS, rows_for)
 
 
 SCHEMA_VERSION = 1
@@ -279,15 +280,17 @@ class DurableJournal:
     Storage/integrity failures close this instance; no automatic retry occurs.
     """
 
-    def __init__(self, path: str | os.PathLike[str], *, storage_mode: str | None = None, indexed: bool = False) -> None:
+    def __init__(self, path: str | os.PathLike[str], *, storage_mode: str | None = None, indexed: bool = False,
+                 epoch_container: bool = False) -> None:
         if hasattr(self, "_connection"):
             raise JournalStorageError("journal is already initialized")
         self._connection: sqlite3.Connection | None = None
         self._verified_prefix = None
         # Long-run v4: schema 3 adds the derived index, written in each record's transaction.
-        self.indexed, self.last_index_rows = False, 0
-        if type(indexed) is not bool:
-            raise JournalValidationError("indexed must be bool")
+        # Multi-epoch Clock: container 4, same DDL, only for new STARK_MULTI_EPOCH_CLOCK_V1 journals.
+        self.indexed, self.epoch_container, self.last_index_rows = False, False, 0
+        if type(indexed) is not bool or type(epoch_container) is not bool or (epoch_container and not indexed):
+            raise JournalValidationError("indexed must be bool; an epoch container is indexed")
         if not isinstance(path, (str, os.PathLike)):
             raise JournalValidationError("an explicit persistent file path is required")
         file_path = os.fspath(path)
@@ -318,7 +321,7 @@ class DurableJournal:
             if exists:
                 if indexed:
                     raise JournalCompatibilityError("an existing journal keeps its schema; no implicit index migration")
-                if schema_version(connection) == INDEXED_SCHEMA_VERSION:
+                if schema_version(connection) in INDEXED_SCHEMA_VERSIONS:
                     for _ in iter_checked(connection):  # v4: validate streaming, retain nothing
                         pass
                 else:
@@ -346,9 +349,11 @@ class DurableJournal:
                 if indexed:
                     connection.execute(INDEX_TABLE)
                     connection.execute(INDEX_BY_SEQUENCE)
-                connection.execute(f"PRAGMA user_version = {INDEXED_SCHEMA_VERSION if indexed else SCHEMA_VERSION}")
+                version = EPOCH_SCHEMA_VERSION if epoch_container else INDEXED_SCHEMA_VERSION if indexed else SCHEMA_VERSION
+                connection.execute(f"PRAGMA user_version = {version}")
                 connection.execute("COMMIT")
-            self.indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
+            self.indexed = schema_version(connection) in INDEXED_SCHEMA_VERSIONS
+            self.epoch_container = schema_version(connection) == EPOCH_SCHEMA_VERSION
             if not self.indexed:
                 self._read_checked(connection)
         except (sqlite3.Error, OSError) as error:
@@ -366,14 +371,14 @@ class DurableJournal:
     @staticmethod
     def _check_schema(connection: sqlite3.Connection) -> None:
         version = connection.execute("PRAGMA user_version").fetchone()
-        if version not in ((SCHEMA_VERSION,), (INDEXED_SCHEMA_VERSION,)):
+        if version not in ((SCHEMA_VERSION,), (INDEXED_SCHEMA_VERSION,), (EPOCH_SCHEMA_VERSION,)):
             raise JournalCompatibilityError("unsupported journal schema version")
         objects = connection.execute(
             "SELECT type, name, tbl_name, sql FROM sqlite_master "
             "WHERE name NOT GLOB 'sqlite_*' ORDER BY name"
         ).fetchall()
         expected = [("table", "journal_records", "journal_records", _SCHEMA)]
-        if version == (INDEXED_SCHEMA_VERSION,):
+        if version in ((INDEXED_SCHEMA_VERSION,), (EPOCH_SCHEMA_VERSION,)):
             expected = [("table", "journal_index", "journal_index", INDEX_TABLE),
                         ("index", "journal_index_by_sequence", "journal_index", INDEX_BY_SEQUENCE)] + expected
         if objects != expected:

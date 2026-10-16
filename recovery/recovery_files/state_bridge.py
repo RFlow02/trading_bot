@@ -1,5 +1,6 @@
 """Coherent logical checkpoints and isolated restoration; Paper is never restored."""
 
+import copy
 from dataclasses import dataclass, replace
 from decimal import Decimal, localcontext
 import hashlib
@@ -22,6 +23,8 @@ from recovery.recovery_files.durable_journal import (
 )
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files import checkpoint_v3 as v3
+from recovery.recovery_files.epoch_journal import (
+    GENESIS_CLOCK_KEYS, START_V3_EXTRA, TRANSITION, ClockCursor, EpochJournalError)
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.prepared_batch_journal import _order
 from risk.risk_files.risk_config import RiskConfig
@@ -70,6 +73,7 @@ _START_V2 = frozenset({"version", "session_id", "cycle_id", "intent_record_id", 
     "decision_processed_at_ms", "decision_clock", "previous_frontier_ms", "target_exchange_ms",
     "routing_budget_ms", "feedback_deadline_monotonic_ns", "compensation_ms", "publication_delay_ms",
     "qualification_ref", "completeness_ref"})
+_START_V3 = _START_V2 | START_V3_EXTRA  # multi-epoch Clock: v2 plus the epoch binding (epoch_journal.py)
 _CLOCK_KEYS = frozenset({"wall_ns", "monotonic_before_ns", "monotonic_after_ns"})
 NS_PER_MS = 1_000_000
 
@@ -182,9 +186,12 @@ def _state(store, audit, accounting, fills, risk_session, generator, guard):
 def record_session_genesis(
     journal, *, session_id, genesis_id, order_store, audit_trail, accounting_state,
     processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard, trial=None,
-    place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST, checkpoint_version=2,
+    place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST, checkpoint_version=2, clock=None,
 ):
     """Record a new, initially empty OMS/audit/dedup session once.
+
+    clock (STARK_MULTI_EPOCH_CLOCK_V1 only): the GENESIS v2 Clock fields of
+    epoch_journal.genesis_clock; requires checkpoint v4. Without it: payload v1, unchanged.
 
     Preserve the returned immutable JournalRecord outside the journal as the
     caller's verified initial reference. A self-described DB alone is not an
@@ -210,8 +217,18 @@ def record_session_genesis(
     if trial is not None:
         _require(type(trial) is dict, "trial contract must be a JSON object")
         configuration["trial"] = trial
+    if clock is not None:
+        _require(type(clock) is dict and set(clock) == GENESIS_CLOCK_KEYS and checkpoint_version == 4
+                 and getattr(journal, "epoch_container", False), "the multi-epoch Clock requires v4 in a container-4 journal")
+        configuration.update(clock)
+        try:
+            ClockCursor(session_id, configuration)
+        except EpochJournalError as error:
+            raise RecoveryStateError(str(error)) from error
+    else:
+        _require(not getattr(journal, "epoch_container", False), "a container-4 journal requires the multi-epoch Clock")
     return journal.append(session_id=session_id, record_id=genesis_id, event_type="SESSION_GENESIS",
-        correlation_id=session_id, payload=dict(version=1, session_id=session_id,
+        correlation_id=session_id, payload=dict(version=1 if clock is None else 2, session_id=session_id,
             configuration=configuration, configuration_fingerprint=codec.digest(configuration),
             initial_state=_state(order_store, audit_trail, accounting_state, processed_fill_ids,
                                  risk_session, id_generator, local_time_guard)))
@@ -224,14 +241,19 @@ def _genesis(records, reference, config):
              and reference.correlation_id == reference.session_id, "invalid SESSION_GENESIS identity")
     payload = json.loads(reference.payload_json)
     _require(set(payload) == {"version", "session_id", "configuration", "configuration_fingerprint", "initial_state"}
-             and type(payload["version"]) is int and payload["version"] == 1
+             and type(payload["version"]) is int and payload["version"] in (1, 2)
              and payload["session_id"] == reference.session_id, "invalid genesis schema")
     configuration = payload["configuration"]
     _require(configuration["risk_config"] == codec.config_payload(config), "verified RiskConfig differs from genesis")
     _require(codec.digest(configuration) == payload["configuration_fingerprint"], "configuration fingerprint mismatch")
+    known = {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy", "checkpoint_version"}
     _require({"risk_config", "fee_schedule", "decimal_context"} <= set(configuration)
-             <= {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy", "checkpoint_version"},
-             "unknown restoration configuration")
+             <= (known | GENESIS_CLOCK_KEYS if payload["version"] == 2 else known), "unknown restoration configuration")
+    if payload["version"] == 2:  # STARK_MULTI_EPOCH_CLOCK_V1: every Clock descriptor and the root are re-derived
+        try:
+            ClockCursor(reference.session_id, configuration)
+        except EpochJournalError as error:
+            raise RecoveryStateError(str(error)) from error
     _require("checkpoint_version" not in configuration or
              (type(configuration["checkpoint_version"]) is int and configuration["checkpoint_version"] in (3, 4)),
              "invalid declared checkpoint version")
@@ -297,13 +319,14 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         return cache.get(record_key(record), compute, len(record.payload_json)) if not _bounded else compute()
     scan = _v3_scan()
     offset = 0
+    clock = ClockCursor(reference.session_id, genesis["configuration"]) if genesis["version"] == 2 else None
     # v4: cycle identity uniqueness is asked of the verified journal index, not of a retained set.
     cycle_unique = _cursor.get("cycle_unique") if _cursor is not None else None
     if _cursor and "state" in _cursor:
         _require(_cursor['reference'] == reference and _cursor['configuration'] == codec.config_payload(config),
                  'incremental history binding differs')
         (offset, completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start, prepared,
-         feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan) = _cursor['state']
+         feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan, clock) = _cursor['state']
         _require(offset <= len(records) and records[offset-1] == _cursor['last_record'], 'incremental prefix coverage differs')
     for index in range(offset, len(records)):
         record = records[index]
@@ -313,13 +336,25 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
             prefix.add(record)
             continue
         payload = json.loads(record.payload_json)
+        if stage == "START" and record.event_type == TRANSITION:
+            # Multi-epoch Clock control record: only between cycles, verified, no economic delta.
+            _require(clock is not None, "unknown control record in a single-epoch session")
+            previous_record = records[index - 1]
+            try:
+                clock.on_transition(record, payload, previous_record=previous_record,
+                                    previous_payload=json.loads(previous_record.payload_json),
+                                    prefix_digest=prefix.digest(), genesis_record=records[0])
+            except EpochJournalError as error:
+                raise RecoveryStateError(str(error)) from error
+            prefix.add(record)
+            continue
         if stage == "START":
             _require(record.event_type == "RECOVERY_CYCLE_STARTED", "expected cycle start; unknown or duplicate checkpoint")
             version = payload.get("version") if type(payload) is dict else None
-            _require(type(version) is int and version in (1, 2) and cycle_version in (None, version),
-                     "unknown or mixed cycle payload versions")
+            _require(type(version) is int and version in (1, 2, 3) and cycle_version in (None, version)
+                     and (version == 3) == (clock is not None), "unknown or mixed cycle payload versions")
             cycle_version = version
-            _require(set(payload) == (_START_V1 if version == 1 else _START_V2), "invalid cycle start schema")
+            _require(set(payload) == {1: _START_V1, 2: _START_V2, 3: _START_V3}[version], "invalid cycle start schema")
             _require(payload["cycle_id"] == record.correlation_id and payload["session_id"] == record.session_id
                      and (cycle_unique(payload["cycle_id"], record.sequence) if cycle_unique is not None
                           else payload["cycle_id"] not in cycle_ids), "invalid or repeated cycle identity")
@@ -331,6 +366,11 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                 _require(payload["feedback_processed_at_ms"] >= payload["decision_processed_at_ms"], "cycle time regression")
             else:
                 _validate_start_v2(payload)
+            if version == 3:
+                try:
+                    clock.on_start(payload)
+                except EpochJournalError as error:
+                    raise RecoveryStateError(str(error)) from error
             _require(previous_time is None or payload["decision_processed_at_ms"] >= previous_time, "local clock regressed")
             if version == 1:
                 previous_time = payload["feedback_processed_at_ms"]
@@ -365,6 +405,11 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
                 _require(payload["feedback_processed_at_ms"] == start["feedback_processed_at_ms"], "feedback metadata mismatch")
             else:
                 _validate_feedback_v2(start, payload)
+                if start["version"] == 3:
+                    try:
+                        clock.on_feedback(start, payload)
+                    except EpochJournalError as error:
+                        raise RecoveryStateError(str(error)) from error
                 previous_time = payload["feedback_processed_at_ms"]
             feedback, stage = payload, "CHECKPOINT"
             completed.append((start, prepared, feedback))
@@ -406,9 +451,9 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         raise RecoveryIncompleteError(f"unresolved journal tail: waiting for {stage}")
     if _cursor is not None:
         _cursor.update(reference=reference, configuration=codec.config_payload(config), last_record=records[-1],
-            prefix=prefix,
+            prefix=prefix, clock=clock,
             state=(len(records), completed, checkpoints, cycle_ids, previous_latch, previous_time, stage, start,
-                   prepared, feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan))
+                   prepared, feedback, cycle_version, prefix, checkpoint_version, audit_entries, scan, clock))
         if _bounded:
             _require(checkpoint_version in (None, 3, 4), "bounded history requires v3 or v4 checkpoints")
             # Bounded memory: completed cycles and checkpoints are summarized by counts.
@@ -499,7 +544,7 @@ def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_re
         _validate_text(value, name)
     _require((feedback_processed_at_ms is None) != (clock_evidence is None),
              "exactly one of declared feedback time or Clock evidence is required")
-    version = 1 if clock_evidence is None else 2
+    version = 1 if clock_evidence is None else 3 if "epoch_id" in clock_evidence else 2
     _require(not history or history[-1][0]["version"] == version, "unknown or mixed cycle payload versions")
     if version == 1:
         _require(type(decision_processed_at_ms) is int and type(feedback_processed_at_ms) is int
@@ -524,9 +569,16 @@ def begin_recovery_cycle(journal, verified_config, *, verified_genesis, start_re
     payload = dict(version=version, session_id=verified_genesis.session_id, cycle_id=cycle_id,
         intent_record_id=intent_record_id, feedback_record_id=feedback_record_id,
         decision_processed_at_ms=decision_processed_at_ms, **declared)
-    _require(set(payload) == (_START_V1 if version == 1 else _START_V2), "invalid cycle start schema")
-    if version == 2:
+    _require(set(payload) == {1: _START_V1, 2: _START_V2, 3: _START_V3}[version], "invalid cycle start schema")
+    if version in (2, 3):
         _validate_start_v2(payload)
+    clock = (bounded.history.get("clock") if bounded is not None else None)
+    _require((version == 3) == (clock is not None), "cycle version differs from the session Clock contract")
+    if version == 3:
+        try:
+            copy.deepcopy(clock).on_start(payload)  # fail before COMMIT; the authoritative check is the replay's
+        except EpochJournalError as error:
+            raise RecoveryStateError(str(error)) from error
     return journal.append(session_id=verified_genesis.session_id, record_id=start_record_id,
         event_type="RECOVERY_CYCLE_STARTED", correlation_id=cycle_id, payload=payload)
 

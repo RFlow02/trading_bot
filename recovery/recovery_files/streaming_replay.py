@@ -32,8 +32,9 @@ from recovery.recovery_files.bounded_state import load_retired, reject_cutoff
 from recovery.recovery_files.durable_journal import (
     fetch_record, index_lookup, index_rows_at, iter_checked, read_only_journal_uri, schema_version)
 from recovery.recovery_files.feedback_batch_journal import _response
-from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION, fill_identity_sha256, rows_for
-from recovery.recovery_files.journal_seal import SealDigest, record_row
+from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSIONS, fill_identity_sha256, rows_for
+from recovery.recovery_files.journal_seal import SealDigest, record_row, seal_schema_for
+from recovery.recovery_files.epoch_journal import TRANSITION, carry_orders
 from recovery.recovery_files.state_bridge import (
     RecoveryIncompleteError, RecoveryStateError, _cycle_inputs, _fill_registry, _fresh_owners, _genesis, _history,
     _project_audit, _require, _touched_ids, cycle_identity_check, feedback_time)
@@ -96,6 +97,8 @@ class StreamingReplay:
     max_resident_orders: int
     witness: dict | None = None  # canonical owner witness of the last checkpoint
     seal: dict | None = None     # v4 (D-LR-8): digest of every record and index row read
+    control_tail: tuple = ()     # multi-epoch: verified barrier records after the last checkpoint
+    clock: dict | None = None    # multi-epoch: final Clock cursor state (active epoch, chain, pending barrier)
 
 
 class _ReplayOwners:
@@ -226,7 +229,7 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
         raise RecoveryIncompleteError("journal is absent")
     try:
         with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
-            indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
+            indexed = schema_version(connection) in INDEXED_SCHEMA_VERSIONS
 
             def lookup(kind, key, latest=True, before=None):
                 return index_lookup(connection, kind, key, latest=latest, before=before)
@@ -239,7 +242,7 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
             owners = _ReplayOwners(genesis, verified_genesis.session_id, verified_config, indexed, lookup,
                                    lambda sequence: fetch_record(connection, sequence))
             index_rows = 0
-            seal = SealDigest() if indexed else None
+            seal = SealDigest(seal_schema_for(schema_version(connection))) if indexed else None
             if indexed:
                 _require(index_rows_at(connection, first.sequence) == [], "derived index differs from its record")
                 seal.record(record_row(first))
@@ -256,6 +259,11 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
                     index_rows += len(expected)
                     seal.record(record_row(record))
                     seal.index(record.sequence, expected)
+                if record.event_type == TRANSITION:
+                    # D-MEC-5: the carried orders must be exactly the replay's own active orders at the barrier.
+                    carried = json.loads(record.payload_json).get("carry", {}).get("orders")
+                    _require(last_checkpoint is not None and carried == carry_orders(owners.store, owners.accounting.symbol),
+                             "barrier carry manifest differs from the replayed working set")
                 if record.event_type != "RECOVERY_STATE_CHECKPOINT":
                     continue
                 _, completed, checkpoints, _ = _history(window, verified_genesis, verified_config, _cursor=cursor, _bounded=True)
@@ -266,10 +274,13 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
                 last_checkpoint, version, cycles = record, payload["version"], cycles + 1
                 pending = []
                 window.trim()
-            tail = tuple(pending)
+            tail, control_tail = tuple(pending), ()
             if tail:
-                _history(window, verified_genesis, verified_config, _cursor=cursor, _bounded=True, allow_incomplete=True)
-                if not allow_incomplete:
+                _, _, _, stage = _history(window, verified_genesis, verified_config, _cursor=cursor, _bounded=True,
+                                          allow_incomplete=True)
+                if stage == "START" and all(record.event_type == TRANSITION for record in tail):
+                    tail, control_tail = (), tail  # a verified barrier between cycles, not an unresolved cycle
+                elif not allow_incomplete:
                     raise RecoveryIncompleteError("unresolved journal tail")
             if indexed:
                 _require(connection.execute("SELECT COUNT(*) FROM journal_index").fetchone()[0] == index_rows,
@@ -279,7 +290,8 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
             return StreamingReplay(verified_genesis.session_id, last_checkpoint, version, owners.store, owners.audit,
                 owners.accounting, owners.fills, codec.session(owners.expected_session, verified_config), owners.generator,
                 owners.guard, working, owners.witness_sha256, records, cycles - 1, tail, indexed, index_rows,
-                owners.evictions, owners.max_resident, owners.witness, None if seal is None else seal.seal())
+                owners.evictions, owners.max_resident, owners.witness, None if seal is None else seal.seal(),
+                control_tail, cursor["clock"].state() if cursor.get("clock") is not None else None)
     except RecoveryStateError:
         raise
     except (ValueError, TypeError, KeyError, IndexError, AttributeError, sqlite3.Error) as error:

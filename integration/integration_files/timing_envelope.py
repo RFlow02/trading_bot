@@ -28,7 +28,7 @@ def session_timing_envelope(qualification, *, cycles, **kwargs):
 
 def _timing_envelope(qualification, *, start, publication_delay_ms, routing_budget_ms,
                     feedback_budget_ms, max_step_ms, cadence_ms, cycles, latency, margin_ms,
-                    initial_frontier_ms=None, first_decision_delay_ms=None, limit):
+                    initial_frontier_ms=None, first_decision_delay_ms=None, limit, clock_type=CycleClock):
     """initial_frontier_ms: an OWNED Paper frontier (default: the cutoff at start, i.e. no lag).
     first_decision_delay_ms: first forecast decision after start (default: one cadence)."""
     if type(cycles) is not int or not 1<=cycles<=limit or type(cadence_ms) is not int or cadence_ms<1:
@@ -52,7 +52,7 @@ def _timing_envelope(qualification, *, start, publication_delay_ms, routing_budg
         decision=ReceiveClock(wall,at,at)
         lower,_=qualification.exchange_interval(at)
         target=min(lower-publication_delay_ms,frontier+max_step_ms)
-        clock=CycleClock(qualification=qualification,decision=decision,previous_frontier_ms=frontier,
+        clock=clock_type(qualification=qualification,decision=decision,previous_frontier_ms=frontier,
             target_frontier_ms=target,publication_delay_ms=publication_delay_ms,completeness_ref='FORECAST_ONLY_NOT_AUTHORIZATION',
             routing_budget_ms=routing_budget_ms,feedback_deadline_monotonic_ns=at+feedback_budget_ms*NS_PER_MS,base_latency=latency)
         rows.append(dict(cycle=index,decision_monotonic_ns=at,decision_local_ms=clock.decision_local_ms,

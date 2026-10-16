@@ -1,8 +1,10 @@
 """Owned, journalled fresh Paper sessions; no restoration or same-session resume."""
 
 from contextlib import closing
+import copy
 from dataclasses import asdict, dataclass, replace
 from functools import partial
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -13,6 +15,10 @@ from uuid import uuid4
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.causal_clock import CycleClock, TimedMarketEvent, TimedProfile
+from integration.integration_files.epoch_clock import (
+    EpochCycleClock, EpochQualification, EpochTimedProfile, ExchangeEpoch, epoch_id as derive_epoch_id,
+    observation_payload)
+from integration.integration_files.timing_envelope import _timing_envelope
 from integration.integration_files.paper_closed_loop import (PaperClosedLoopStepResult, _run_paper_closed_loop_step,
                                                              run_paper_closed_loop_step)
 from integration.integration_files.paper_simulation_runner import PaperSimulationStep, validate_simulation_plan
@@ -37,8 +43,11 @@ from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.durable_journal import (read_only_journal_uri, DurableJournal, JournalRecord, _canonical_payload,
                                                      fetch_record, schema_version)
-from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION, trade_key
+from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSIONS, trade_key
 from recovery.recovery_files.journal_seal import journal_seal
+from recovery.recovery_files.epoch_journal import (
+    TRANSITION, EpochJournalError, campaign_sha256, carry_orders, genesis_clock, manifest_digest, policy_sha256,
+    validate_policy)
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history, inspect_verified_prefix
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
@@ -203,10 +212,11 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(certificate.is_file() and not (directory / "quarantine.json").exists(),
                  "previous session is quarantined or unresolved; new session refused")
         data = json.loads(certificate.read_text(encoding="utf-8"))
-        _require(type(data) is dict and type(data.get("version")) is int and data["version"] in (1, 2, 3)
+        _require(type(data) is dict and type(data.get("version")) is int and data["version"] in (1, 2, 3, 4)
                  and set(data) == ({"version", "session_id", "genesis", "last_record"}
                      | ({"lineage_sha256"} if data["version"] >= 2 else set())
-                     | ({"seal", "final_witness"} if data["version"] == 3 else set())),
+                     | ({"seal", "final_witness"} if data["version"] >= 3 else set())
+                     | ({"last_checkpoint", "clock", "barrier_complete"} if data["version"] == 4 else set())),
                  "invalid clean-halt certificate")
         genesis, last = JournalRecord(**data["genesis"]), JournalRecord(**data["last_record"])
         _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
@@ -214,14 +224,21 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         path = directory / "journal.sqlite3"
         payload = json.loads(genesis.payload_json)
         with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
-            indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
-            sealed = None
+            indexed = schema_version(connection) in INDEXED_SCHEMA_VERSIONS
+            sealed = checkpoint_record = None
+            # Container 4 is the multi-epoch Clock and only certificate 4 certifies it, and vice versa.
+            _require((schema_version(connection) == 4) == (data["version"] == 4),
+                     "clean-halt certificate and journal container versions differ")
             if indexed:  # v4: never materialize the history; ends and replay are streamed
                 final = connection.execute("SELECT MAX(sequence) FROM journal_records").fetchone()[0]
                 ends = (fetch_record(connection, 1), fetch_record(connection, final)) if final else ()
                 single = final == 1
-                if data["version"] == 3:
+                if data["version"] in (3, 4):
                     sealed = journal_seal(connection)  # D-LR-8: bytes only, no transition is re-executed
+                if data["version"] == 4:
+                    reference = JournalRecord(**data["last_checkpoint"])
+                    checkpoint_record = fetch_record(connection, reference.sequence)
+                    _require(checkpoint_record == reference, "last execution checkpoint differs from the certificate")
             else:
                 rows = DurableJournal._read_checked(connection)
                 ends, single = ((rows[0], rows[-1]) if rows else ()), len(rows) == 1
@@ -229,12 +246,16 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(data["version"] < 3 or (indexed and not single), "a sealed clean halt requires a v4 journal with cycles")
         if indexed:
             _genesis((genesis,), genesis, config)  # same RiskConfig/fingerprint checks as the full inspection
-            if data["version"] == 3:
+            if data["version"] == 4:
+                _require(last == checkpoint_record or _barrier_completed(last, checkpoint_record, data["barrier_complete"]),
+                         "a final barrier without its verified completion proof is not clean")
+            if data["version"] in (3, 4):
                 # D-LR-8: the halt replayed this exact journal; the seal binds its bytes and the
                 # witness binds the final owners to the last checkpoint (offline: full replay).
-                checkpoint, witness = json.loads(last.payload_json), data["final_witness"]
+                record = last if data["version"] == 3 else checkpoint_record
+                checkpoint, witness = json.loads(record.payload_json), data["final_witness"]
                 _require(sealed == data["seal"] and sealed["records"] == last.sequence
-                         and last.event_type == "RECOVERY_STATE_CHECKPOINT" and checkpoint.get("version") == 4
+                         and record.event_type == "RECOVERY_STATE_CHECKPOINT" and checkpoint.get("version") == 4
                          and type(witness) is dict and codec.digest(witness) == checkpoint["state"]["owners_sha256"],
                          "sealed predecessor differs from its clean-halt certificate")
                 working = witness["working_set"]
@@ -276,6 +297,18 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
     return links, expected_bytes
 
 
+def _barrier_completed(last, checkpoint, proof):
+    """Certificate 4 ending on a barrier: the record right after the checkpoint, completed within its deadline."""
+    if last.event_type != TRANSITION or last.sequence != checkpoint.sequence + 1 or type(proof) is not dict:
+        return False
+    boundary = json.loads(last.payload_json)["boundary"]
+    complete = proof.get("complete")
+    return (set(proof) == {"sequence", "transition_id", "complete"} and proof["sequence"] == last.sequence
+            and proof["transition_id"] == last.record_id and type(complete) is dict
+            and complete.get("monotonic_before_ns", -1) >= boundary["ready"]["monotonic_after_ns"]
+            and complete.get("monotonic_after_ns", 2**63) <= boundary["commit_deadline_monotonic_ns"])
+
+
 def verify_halted_session_offline(directory, config):
     """D-LR-8: the offline verification a sealed (version 3) clean halt still requires.
 
@@ -285,13 +318,17 @@ def verify_halted_session_offline(directory, config):
     """
     directory = Path(directory)
     data = json.loads((directory / "clean_halt.json").read_text(encoding="utf-8"))
-    _require(type(data) is dict and data.get("version") == 3, "not a sealed clean halt")
+    _require(type(data) is dict and data.get("version") in (3, 4), "not a sealed clean halt")
     genesis = JournalRecord(**data["genesis"])
     try:
         replay = replay_journal(directory / "journal.sqlite3", config, verified_genesis=genesis)
     except RecoveryStateError as error:
         raise FreshSessionError("offline replay of the sealed session failed: " + str(error)) from error
-    _require(replay.checkpoint_record == JournalRecord(**data["last_record"]) and replay.seal == data["seal"]
+    last_checkpoint = data["last_checkpoint"] if data["version"] == 4 else data["last_record"]
+    _require(data["version"] == 3 or (replay.clock == data["clock"] and (replay.control_tail[-1] if replay.control_tail
+             else replay.checkpoint_record) == JournalRecord(**data["last_record"])),
+             "offline Clock chain differs from the sealed clean halt")
+    _require(replay.checkpoint_record == JournalRecord(**last_checkpoint) and replay.seal == data["seal"]
              and codec.digest(data["final_witness"]) == replay.witness_sha256,
              "offline replay differs from the sealed clean halt")
     return replay
@@ -307,6 +344,7 @@ class _FreshPaperSession:
                  opening_window=None, venue=None, place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
                  incremental_recovery=False, checkpoint_version=2):
         self.lease = self.journal = self.directory = None
+        self.multi_epoch, self.barrier_proof = False, None
         self.opening_window, self.venue, self.openings_closed = None, None, False
         self.timed_profile = None
         self.market_data_source, self.health_policy = market_data_source, health_policy
@@ -348,7 +386,17 @@ class _FreshPaperSession:
                      "explicit native MEXC causal source required")
             _require(health_policy is None or type(health_policy) is TimedHealthPolicy,
                      "explicit TimedHealthPolicy required")
-            _require(timed_profile is None or type(timed_profile) is TimedProfile, "explicit TimedProfile is required")
+            _require(timed_profile is None or type(timed_profile) in (TimedProfile, EpochTimedProfile),
+                     "explicit TimedProfile is required")
+            # STARK_MULTI_EPOCH_CLOCK_V1 (opt-in): one local time A0, renewable exchange epochs, checkpoint v4 only.
+            self.multi_epoch = type(timed_profile) is EpochTimedProfile
+            if self.multi_epoch:
+                _require(checkpoint_version == 4 and incremental_recovery,
+                         "the multi-epoch Clock requires checkpoint v4 with incremental recovery")
+                try:
+                    validate_policy(timed_profile.policy, timed_profile.q0.qualification)
+                except EpochJournalError as error:
+                    raise FreshSessionError(str(error)) from error
             _require(opening_window is None or type(opening_window) is OpeningWindow, "explicit OpeningWindow required")
             _require(venue is None or (type(venue) is VenueContract and timed_profile is not None),
                      "a venue contract requires a Clock-owned session")
@@ -367,7 +415,7 @@ class _FreshPaperSession:
                 observed = timed_profile.clock_sampler()
                 _require(type(observed) is ReceiveClock, "original Clock observation required")
                 observed.__post_init__()
-                qualification = timed_profile.qualification
+                qualification = (timed_profile.provisional_view() if self.multi_epoch else timed_profile.qualification)
                 # Fail closed on a wall/monotonic incoherence or regression against the fixed anchor,
                 # exactly as every CycleClock does for its decision observation.
                 _require(not qualification.local_anomalies(qualification.anchor, observed),
@@ -416,10 +464,12 @@ class _FreshPaperSession:
                      and self.paper.event_queue.peek_next() is None, "Paper is not a coherent fresh instance")
             self.initial_time = initial_exchange_ms
             # v4 (long-run): indexed journal schema 3, physically bounded owners.
-            self.journal = DurableJournal(self.path, indexed=checkpoint_version == 4)
+            self.journal = DurableJournal(self.path, indexed=checkpoint_version == 4, epoch_container=self.multi_epoch)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
                 fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy,
-                checkpoint_version=checkpoint_version, **self.owners())
+                checkpoint_version=checkpoint_version, **self.owners(),
+                **(dict(clock=genesis_clock(self.session_id, timed_profile.local, timed_profile.q0, timed_profile.policy))
+                   if self.multi_epoch else {}))
             _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
                      "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
@@ -430,6 +480,8 @@ class _FreshPaperSession:
                     risk_session.risk_config, journal=self.journal if checkpoint_version == 4 else None)
                 if checkpoint_version == 4:
                     self.journal._verified_prefix.history["cycle_unique"] = cycle_identity_check(self.journal.index_lookup)
+                    if self.multi_epoch:  # seed the bounded Clock cursor from the verified GENESIS v2
+                        _verified_history(self.journal, self.genesis, risk_session.risk_config, allow_incomplete=True)
                     self.paper.bound_trade_ids(self._trade_durable)  # D-LR-6: trade ID history on disk
             elif incremental_recovery:
                 self.journal.enable_verified_prefix()
@@ -508,7 +560,7 @@ class _FreshPaperSession:
         market = replace(market_state)
         _require(market.symbol == self.accounting.symbol, "market symbol differs from owned accounting")
         _require(all(item.event.symbol == market.symbol for item in market_events), "market event symbol differs")
-        qualification = profile.qualification
+        qualification = self._qualification()
         # Complete the actual owned comparison first. Its observation is acquired
         # afterwards, before D; never stamp a previous MATCH with a new cycle time.
         reconciliation_started = perf_counter_ns()
@@ -537,7 +589,10 @@ class _FreshPaperSession:
         if target <= previous:
             skipped = self._clock_skip_or_stop("NO_ADVANCE", market, risk_control, decision, market_events)
             return observation(skipped.reason) if shadow else skipped
-        clock = CycleClock(qualification=qualification, decision=decision, previous_frontier_ms=previous,
+        if self.multi_epoch:
+            self._certify_events(market_events)
+        clock = (EpochCycleClock if self.multi_epoch else CycleClock)(
+            qualification=qualification, decision=decision, previous_frontier_ms=previous,
             target_frontier_ms=target, publication_delay_ms=profile.publication_delay_ms,
             completeness_ref=profile.completeness_ref, routing_budget_ms=profile.routing_budget_ms,
             feedback_deadline_monotonic_ns=decision.monotonic_before_ns + profile.feedback_budget_ms * NS_PER_MS,
@@ -595,12 +650,208 @@ class _FreshPaperSession:
         opening, reference = self._opening_status(decision_ms, decision=decision, market=market)
         cycle_id, intent_id, feedback_id = self._cycle_ids()
         step = self._cycle(market, risk_control, tuple(admitted), previous, (cycle_id, intent_id, feedback_id),
-            decision_ms, start=dict(clock_evidence=clock.start_evidence()),
+            decision_ms, start=dict(clock_evidence=dict(clock.start_evidence(), **(dict(
+                clock_chain=self._cursor().chain, barrier=self.barrier_proof) if self.multi_epoch else {}))),
             feedback_binding=dict(feedback_clock=clock),
             loop=dict(feedback_processed_at_ms=None, target_exchange_ms=target, feedback_clock=clock, health_inputs=health),
             clock=clock, cancel_only=pending_cancels, openings=opening is None or opening["allowed"],
             venue_reference=reference)
         return TimedCycleResult(step, tuple(deferred), opening)
+
+    # -- STARK_MULTI_EPOCH_CLOCK_V1 ------------------------------------------------------------------
+    def _cursor(self):
+        """The bounded Clock cursor the verified journal prefix maintains (the authority, read-only here)."""
+        return self.journal._verified_prefix.history["clock"]
+
+    def _qualification(self):
+        """The Clock view of the next cycle: the legacy Q0, or the active epoch over A0 (multi-epoch)."""
+        return self._cursor().view if self.multi_epoch else self.timed_profile.qualification
+
+    def _prefix_ends_at_checkpoint(self, last):
+        """Last durable record is the execution checkpoint, or (multi-epoch) the one verified barrier after it."""
+        if last == self.last_checkpoint:
+            return True
+        return (self.multi_epoch and last is not None and self.last_checkpoint is not None
+                and last.event_type == TRANSITION and last.sequence == self.last_checkpoint.sequence + 1)
+
+    def _certify_events(self, market_events):
+        """D-MEC-5: receipt and availability bound to the epoch installed at each observation; the receipt
+        upper bound uses the RECEIPT epoch, never the current one. Ambiguity or violation is terminal."""
+        cursor = self._cursor()
+        certified = []
+        for item in market_events:
+            try:
+                index, identifier = cursor.epoch_at(item.received)
+                available = cursor.epoch_at(item.available)
+                upper = cursor.catalog[identifier].exchange_interval(item.received.monotonic_after_ns)[1]
+            except (EpochJournalError, ValueError) as error:
+                raise FreshSessionError("market event epoch binding: " + str(error)) from error
+            _require(item.event.exchange_timestamp_ms <= upper, "EVENT_TIMESTAMP_AFTER_RECEIPT_EPOCH_UPPER")
+            certified.append(dict(exchange_timestamp_ms=item.event.exchange_timestamp_ms, kind=type(item.event).__name__,
+                symbol=item.event.symbol, received=observation_payload(item.received),
+                available=observation_payload(item.available), receipt_epoch=[index, identifier],
+                availability_epoch=list(available), receipt_upper_ms=upper,
+                provenance=None if item.provenance is None else dict(source_id=item.provenance.source_id,
+                    transport_generation=item.provenance.transport_generation,
+                    receipt_sequence=item.provenance.receipt_sequence, raw_sha256=item.provenance.raw_sha256)))
+        return certified
+
+    def _carry_orders(self):
+        """Working-set OMS orders still active at the barrier (the replay recomputes the same view)."""
+        return carry_orders(self.store, self.accounting.symbol)
+
+    def _carry_paper_events(self):
+        return [dict(scheduled_at_ms=event.scheduled_at_ms, event_type=event.event_type.value,
+                     client_order_id=event.client_order_id, sequence_id=event.sequence_id)
+                for event in self.paper.event_queue.pending_events()]
+
+    def renew_clock_epoch(self, *, market_state, risk_control, candidate, campaign, closure, pending_public_events=()):
+        """D-MEC-3/4: install exchange epoch k+1 through ONE durable barrier between completed cycles.
+
+        Order: current reconciliation, its availability, a fresh observation for Health
+        and a PURE native Risk evaluation (owners untouched); then the carry manifest,
+        the next segment's forecast from the real frontier, the overlap observation,
+        barrier_ready and the commit deadline; the record is validated on a copy of the
+        replay cursor BEFORE the COMMIT. The COMMIT is the only linearization point; the
+        committed record is re-verified by the journal replay and barrier_complete must
+        fall within the deadline. Every failure is terminal for the caller (no retry,
+        no return to Qk after the COMMIT). The first START of the epoch carries the proof.
+        """
+        started = perf_counter_ns()
+        self.require_operational()
+        _require(self.multi_epoch and self.timed_profile is not None, "epoch renewal requires a multi-epoch session")
+        _require(self.stage == "IDLE" and self.completed_cycles >= 1, "a barrier runs only between completed cycles")
+        validate_risk_mode(self.risk, risk_control)
+        risk_control.__post_init__()
+        _require(type(campaign) is dict and type(closure) is dict
+                 and set(closure) == {"before", "after", "server_time_ms"}, "explicit campaign and closure observations")
+        profile, cursor = self.timed_profile, self._cursor()
+        _require(cursor.pending_barrier is None and self.barrier_proof is None,
+                 "a barrier requires a completed cycle of the previous epoch")
+        market = replace(market_state)
+        _require(market.symbol == self.accounting.symbol, "market symbol differs from owned accounting")
+        reconciliation = self._reconciliation_health()
+        reconciled_at = profile.clock_sampler()
+        check = profile.clock_sampler()
+        _require(type(check) is ReceiveClock and type(reconciled_at) is ReceiveClock, "original Clock observation required")
+        view = cursor.view
+        at_ms = view.local_ms(check)
+        health = compose_health(stream_health(self.market_data_source, market, view, check, self.health_policy),
+            reconciliation, reconciled_at, clock_health(view, check, self.health_policy), view, check)
+        inputs = build_risk_inputs(symbol=self.accounting.symbol, evaluated_at_ms=at_ms,
+            market_state=replace(market, local_timestamp_ms=at_ms), accounting_state=self.accounting,
+            active_orders=tuple(self.store.active_orders(self.accounting.symbol)), reject_timestamps_ms=(),
+            audit_entries=self._risk_audit(), desired_orders=DesiredOrderSet(self.accounting.symbol, ()),
+            latch=self.risk.latch, control=risk_control, baseline_realized_pnl=self.risk.baseline_realized_pnl,
+            baseline_equity_quote=self.risk.baseline_equity_quote, health_inputs=health)
+        decision = evaluate_risk(inputs, self.risk.risk_config)  # pure: the session latch is not replaced
+        ordinary = (all(value.state is HealthState.OK for value in (health.stream_health, health.reconciliation,
+                                                                     health.exchange_clock_skew))
+                    and decision.action is RiskAction.ALLOW)
+        _require(self.risk.latch.phase is LatchPhase.NORMAL and decision.next_latch.phase is LatchPhase.NORMAL
+                 and (ordinary or self._can_observe_pending_cancels(health, decision)),
+                 "barrier Health/Risk does not admit a transition: " + ",".join(decision.reason_codes))
+        # Successor and campaign binding; carry; forecast of the next segment from the real frontier.
+        policy = profile.policy
+        successor = ExchangeEpoch(cursor.active.index + 1, candidate, campaign_sha256(campaign), cursor.active_id)
+        successor_id = derive_epoch_id(self.session_id, cursor.root, successor)
+        successor_view = EpochQualification(cursor.local, successor, successor_id)
+        orders, paper_events = self._carry_orders(), self._carry_paper_events()
+        public_events = self._certify_events(tuple(pending_public_events))
+        forecast = self._segment_forecast(successor_view, check)
+        overlap_at = profile.clock_sampler()
+        own = successor.qualification
+        prefix = self.journal._verified_prefix
+        last = prefix.last
+        last_payload = json.loads(last.payload_json)
+        transition_id = f"{self.session_id}:epoch:{successor.index}"
+        ready = profile.clock_sampler()
+        deadline = min(view.expires_monotonic_ns, successor_view.expires_monotonic_ns,
+                       ready.monotonic_after_ns + policy["commit_budget_ms"] * NS_PER_MS)
+        _require(deadline >= ready.monotonic_after_ns, "no time left for the barrier COMMIT")
+        before, after = closure["before"], closure["after"]
+        payload = dict(version=1, session_id=self.session_id, transition_id=transition_id,
+            genesis_sha256=hashlib.sha256(self.genesis.payload_json.encode("utf-8")).hexdigest(),
+            clock_root=cursor.root, index=successor.index, previous_epoch_id=cursor.active_id,
+            previous_chain=cursor.chain, successor=successor.descriptor(), successor_epoch_id=successor_id,
+            prefix=dict(last_sequence=last.sequence, last_record_id=last.record_id,
+                last_record_sha256=hashlib.sha256(last.payload_json.encode("utf-8")).hexdigest(),
+                covered_prefix_sha256=prefix.history["prefix"].digest(), last_checkpoint_sequence=last.sequence,
+                last_checkpoint_id=last.record_id, owners_sha256=last_payload["state"]["owners_sha256"],
+                last_completed_cycle_id=last_payload["last_completed_cycle_id"]),
+            boundary=dict(ready=observation_payload(ready), commit_deadline_monotonic_ns=deadline,
+                paper_frontier_ms=self.paper.current_time_ms,
+                overlap=dict(observation=observation_payload(overlap_at),
+                    previous_interval_ms=list(view.exchange_interval(overlap_at.monotonic_after_ns)),
+                    successor_interval_ms=list(successor_view.exchange_interval(overlap_at.monotonic_after_ns)),
+                    previous_local_ms=cursor.local.local_ms(overlap_at), successor_local_ms=own.local_ms(overlap_at)),
+                closure=dict(before=observation_payload(before), after=observation_payload(after),
+                    server_time_ms=closure["server_time_ms"],
+                    previous_interval_ms=[view.exchange_interval(before.monotonic_before_ns)[0],
+                                          view.exchange_interval(after.monotonic_after_ns)[1]],
+                    successor_interval_ms=[successor_view.exchange_interval(before.monotonic_before_ns)[0],
+                                           successor_view.exchange_interval(after.monotonic_after_ns)[1]]),
+                health=dict(stream=[health.stream_health.state.value, health.stream_health.cause],
+                            reconciliation=[health.reconciliation.state.value, health.reconciliation.cause],
+                            clock=[health.exchange_clock_skew.state.value, health.exchange_clock_skew.cause]),
+                risk=dict(action=decision.action.name, reasons=list(decision.reason_codes),
+                          latch_before=self.risk.latch.phase.value, latch_after=decision.next_latch.phase.value)),
+            carry=dict(orders=orders, paper_events=paper_events, public_events=public_events,
+                       digest=manifest_digest(orders, paper_events, public_events)),
+            envelope=dict(policy_sha256=policy_sha256(policy), stop_reserve_ms=policy["stop_reserve_ms"],
+                          segment_forecast=forecast),
+            campaign=campaign)
+        provisional = JournalRecord(prefix.count + 1, self.session_id, transition_id, TRANSITION, transition_id,
+                                    _canonical_payload(payload), 1)
+        try:
+            copy.deepcopy(cursor).on_transition(provisional, payload, previous_record=last, previous_payload=last_payload,
+                prefix_digest=prefix.history["prefix"].digest(), genesis_record=self.genesis)
+        except EpochJournalError as error:
+            raise FreshSessionError("barrier refused before COMMIT: " + str(error)) from error
+        _require(forecast["sufficient"], "next segment forecast does not fit the immutable Risk deadlines")
+        prepared_ns = perf_counter_ns()
+        self.stage = "BARRIER"
+        self.lease.require_owned()
+        record = self.journal.append(session_id=self.session_id, record_id=transition_id, event_type=TRANSITION,
+                                     correlation_id=transition_id, payload=payload)  # the only linearization point
+        # From here the persisted authority is Qk+1: any failure is terminal, never a return to Qk.
+        _verified_history(self.journal, self.genesis, self.risk.risk_config, allow_incomplete=True)
+        _require(self._cursor().active_id == successor_id and self._cursor().pending_barrier is not None,
+                 "committed barrier was not installed by the verified replay")
+        complete = profile.clock_sampler()
+        _require(type(complete) is ReceiveClock and complete.monotonic_before_ns >= ready.monotonic_after_ns
+                 and complete.monotonic_after_ns <= deadline and not cursor.local.local_anomalies(ready, complete),
+                 "barrier completion is late or incoherent")
+        self.barrier_proof = dict(sequence=record.sequence, transition_id=transition_id,
+                                  complete=observation_payload(complete))
+        self.stage = "IDLE"
+        return dict(record=record, epoch_index=successor.index, epoch_id=successor_id, ready=ready, complete=complete,
+                    commit_deadline_monotonic_ns=deadline, carried_orders=len(orders), carried_paper_events=len(paper_events),
+                    carried_public_events=len(public_events), forecast=forecast,
+                    prepare_ms=(prepared_ns - started) / 1e6, commit_to_complete_ms=(complete.monotonic_after_ns
+                                                                                    - ready.monotonic_before_ns) / 1e6)
+
+    def _segment_forecast(self, successor_view, start):
+        """Next segment from the REAL owned frontier under the successor: pending deadlines must fit Risk."""
+        profile, policy = self.timed_profile, self.timed_profile.policy
+        latency = self.fixed["latency_config"]
+        try:
+            envelope = _timing_envelope(successor_view, start=start, publication_delay_ms=profile.publication_delay_ms,
+                routing_budget_ms=profile.routing_budget_ms, feedback_budget_ms=profile.feedback_budget_ms,
+                max_step_ms=profile.max_step_ms, cadence_ms=policy["cadence_ms"], cycles=policy["segment_cycles"],
+                latency=latency, margin_ms=policy["cadence_ms"] + profile.feedback_budget_ms, initial_frontier_ms=self.paper.current_time_ms,
+                limit=100_000, clock_type=EpochCycleClock)
+        except ValueError as error:
+            return dict(sufficient=False, reason="FORECAST_INVALID: " + str(error))
+        config = self.risk.risk_config
+        pending_new, cancel_pending = envelope["pending_new_deadline_candidate_ms"], envelope["cancel_pending_deadline_candidate_ms"]
+        first = envelope["rows"][0]
+        sufficient = bool(pending_new is not None and cancel_pending is not None
+            and pending_new <= config.pending_new_timeout.limit and cancel_pending <= config.cancel_pending_timeout.limit
+            and first["target_frontier_ms"] > first["previous_frontier_ms"])
+        return dict(sufficient=sufficient, cycles=policy["segment_cycles"], frontier_ms=self.paper.current_time_ms,
+                    first_target_ms=first["target_frontier_ms"], pending_new_candidate_ms=pending_new,
+                    cancel_pending_candidate_ms=cancel_pending)
 
     def _opening_status(self, decision_ms, *, decision=None, market=None):
         """Declared trial contract at D; None without one. Window closure is sticky.
@@ -609,17 +860,23 @@ class _FreshPaperSession:
         means zero-target quotes and no PLACE. Risk and Health are neither
         consulted nor altered here. Evaluated after every skip check, before START.
         """
-        if self.opening_window is None and self.venue is None:
-            return None, None
+        if self.opening_window is None and self.venue is None and not self.multi_epoch:
+            return None, None  # multi-epoch sessions always report the stop-reserve status
         window = self.opening_window
         if window is not None and not self.openings_closed and (
                 self.completed_cycles >= window.max_opening_cycles
                 or (window.close_at_local_ms is not None and decision_ms >= window.close_at_local_ms)):
             self.openings_closed = True
+        if (self.multi_epoch and not self.openings_closed and decision is not None
+                and self._qualification().expires_monotonic_ns - decision.monotonic_after_ns
+                < self.timed_profile.policy["stop_reserve_ms"] * NS_PER_MS):
+            # D-MEC-6: without the stop reserve under the ACTIVE epoch, close sticky and drain under it;
+            # never count on a future renewal.
+            self.openings_closed = True
         status, reference = dict(window_closed=self.openings_closed, venue_reason=None, last_trade=None), None
         if self.venue is not None and not self.openings_closed:
             reference = self.venue.last_trades.reference(decision)
-            upper = self.timed_profile.qualification.exchange_interval(decision.monotonic_after_ns)[1]
+            upper = self._qualification().exchange_interval(decision.monotonic_after_ns)[1]
             status["venue_reason"] = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
                 best_bid=market.best_bid, best_ask=market.best_ask)
             if reference is not None:
@@ -638,7 +895,7 @@ class _FreshPaperSession:
         """
         if not control.manual_kill_switch:
             return self._skipped(reason, market_events)
-        qualification = self.timed_profile.qualification
+        qualification = self._qualification()
         _require(not qualification.local_anomalies(qualification.anchor, decision), "manual stop Clock observation is incoherent")
         at = qualification.local_ms(decision)
         _require(all(value is None or at >= value for value in
@@ -755,7 +1012,7 @@ class _FreshPaperSession:
             return signal(HealthState.OK if coherent else HealthState.BAD, "FRESH_OWNERS_VERIFIED" if coherent else "FRESH_OWNERS_DIFFER")
         records, (_, _, checkpoints, stage) = _verified_history(self.journal, self.genesis, self.risk.risk_config,
                                                                 allow_incomplete=True)
-        if not checkpoints or stage != "START" or prefix.last != self.last_checkpoint:
+        if not checkpoints or stage != "START" or not self._prefix_ends_at_checkpoint(prefix.last):
             return signal(HealthState.UNAVAILABLE, "RECONCILIATION_UNRESOLVED")
         owners = prefix.state
         if not owners.verify_live(self.owners()):
@@ -788,6 +1045,8 @@ class _FreshPaperSession:
         begin_recovery_cycle(self.journal, self.risk.risk_config, verified_genesis=self.genesis,
             start_record_id=cycle_id + ":start", cycle_id=cycle_id, intent_record_id=intent_id,
             feedback_record_id=feedback_id, decision_processed_at_ms=decision_ms, **start)
+        if self.multi_epoch:
+            self.barrier_proof = None  # consumed by this START, which proved the barrier
         self.require_operational()
         self.stage = "EXECUTION"
         journal_before_route = make_journal_before_route(self.journal, session_id=self.session_id,
@@ -829,7 +1088,8 @@ class _FreshPaperSession:
             self.paper.event_queue.schedule(event.exchange_timestamp_ms, kind, None, now, **{field:event})
         fixed = self.fixed if clock is None else dict(self.fixed, latency_config=clock.effective_latency)
         # v4: the guarded closed-loop body with the internal rehydration step (public signature unchanged).
-        step = (partial(_run_paper_closed_loop_step, projected_inventory_guard=True, rehydrate_owners=self._rehydrate)
+        step = (partial(_run_paper_closed_loop_step, projected_inventory_guard=True, rehydrate_owners=self._rehydrate,
+                        clock_type=EpochCycleClock if self.multi_epoch else CycleClock)
                 if self.checkpoint_version == 4 else run_paper_closed_loop_step)
         if not openings:
             # Native QuoteEngine with zero side budgets: no levels, so OMS plans CANCELs only.
@@ -934,6 +1194,11 @@ class _FreshPaperSession:
         self._halt_replay = replay
         live = {key: v3._order(order) for key, order in self.store.orders_by_client_id.items()}
         replayed = {key: v3._order(order) for key, order in replay.order_store.orders_by_client_id.items()}
+        # Multi-epoch: a verified barrier after the last checkpoint is a control tail, certifiable only with
+        # its post-COMMIT completion proof (D-MEC-7); no fictitious cycle is run to end on a checkpoint.
+        _require(not replay.control_tail or (self.multi_epoch and self.barrier_proof is not None
+                 and replay.control_tail[-1].sequence == self.barrier_proof["sequence"]),
+                 "a final barrier without its completion proof cannot be certified")
         _require(not replay.tail_records and replay.checkpoint_record == self.last_checkpoint
                  and replay.witness_sha256 == self.journal._verified_prefix.state.witness_sha256
                  and live == replayed and dict(self.store.client_id_by_exchange_id) == dict(replay.order_store.client_id_by_exchange_id)
@@ -949,7 +1214,7 @@ class _FreshPaperSession:
         """Certify only a clean, flat, NORMAL session; otherwise quarantine it."""
         try:
             self.require_operational()
-            v4 = self.checkpoint_version == 4 and self.completed_cycles > 0 and self._bounded()
+            v4 = self.checkpoint_version == 4 and self.completed_cycles > 0 and (self._bounded() or self.multi_epoch)
             rows = None if v4 else self.journal.read_records()
             _require(not self.store.active_orders(self.accounting.symbol) and self.accounting.base_quantity == 0
                      and self.paper.event_queue.peek_next() is None, "active exposure cannot be silently abandoned")
@@ -971,9 +1236,15 @@ class _FreshPaperSession:
             if v4:
                 # D-LR-8: seal the bytes this halt replayed; successors verify them, not the transitions.
                 replay = self._halt_replay
-                _require(replay.seal is not None and replay.seal["records"] == rows[-1].sequence
+                last = replay.control_tail[-1] if replay.control_tail else rows[-1]
+                _require(replay.seal is not None and replay.seal["records"] == last.sequence
                          and codec.digest(replay.witness) == replay.witness_sha256, "halt seal does not cover the journal")
                 certificate.update(version=3, seal=replay.seal, final_witness=replay.witness)
+                if self.multi_epoch:
+                    # Certificate 4 (D-MEC-7): last record and last execution checkpoint are distinct facts;
+                    # seal V2 covers every record and index row, including every barrier.
+                    certificate.update(version=4, last_record=asdict(last), last_checkpoint=asdict(rows[-1]),
+                        clock=replay.clock, barrier_complete=self.barrier_proof if replay.control_tail else None)
             _save_new(self.directory / "clean_halt.json", certificate)
         except BaseException:
             self.quarantine("HALT_NOT_CLEAN")

@@ -221,6 +221,23 @@ class RecoveryCoordinator:
                     manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
             raise
 
+    def renew_clock_epoch(self, **arguments) -> dict:
+        """STARK_MULTI_EPOCH_CLOCK_V1: one durable barrier between completed cycles (fresh_session.renew_clock_epoch).
+
+        Any failure, before or after the COMMIT, halts and quarantines the session without retry.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return self.__session.renew_clock_epoch(**arguments)
+        except BaseException as error:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("EPOCH_TRANSITION_FAILED", risk_decision=getattr(error, "risk_decision", None))
+            raise
+
     def drain_status(self) -> dict:
         """Read-only: has a closed opening window drained every owned effect?
 

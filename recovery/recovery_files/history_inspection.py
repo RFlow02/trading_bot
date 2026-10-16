@@ -201,9 +201,12 @@ _FEEDBACK_KEYS = frozenset({"version", "session_id", "feedback_batch_id", "obser
 
 
 def _feedback(payload):
-    _require(type(payload) is dict and set(payload) in (_FEEDBACK_KEYS, _FEEDBACK_KEYS | {"clock"}),
-             "invalid feedback evidence schema")
-    if "clock" in payload:  # v2: observed feedback time with its original Clock observations
+    _require(type(payload) is dict and set(payload) in (_FEEDBACK_KEYS, _FEEDBACK_KEYS | {"clock"},
+             _FEEDBACK_KEYS | {"clock", "epoch_index", "epoch_id"}), "invalid feedback evidence schema")
+    if "epoch_id" in payload:  # v3 (multi-epoch Clock): v2 plus the epoch binding, checked by the Clock cursor
+        if type(payload["version"]) is not int or payload["version"] != 3:
+            raise JournalCompatibilityError("unsupported execution evidence payload version")
+    elif "clock" in payload:  # v2: observed feedback time with its original Clock observations
         if type(payload["version"]) is not int or payload["version"] != 2:
             raise JournalCompatibilityError("unsupported execution evidence payload version")
     else:

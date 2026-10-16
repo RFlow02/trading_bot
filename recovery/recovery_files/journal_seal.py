@@ -18,7 +18,9 @@ import struct
 from recovery.recovery_files.durable_journal import DurableJournal, JournalIntegrityError
 
 SEAL_SCHEMA = "STARK_JOURNAL_SEAL_V1"
+SEAL_SCHEMA_V2 = "STARK_JOURNAL_SEAL_V2"  # multi-epoch Clock containers (user_version 4): new domain separator
 _DOMAIN = b"STARK/JOURNAL/SEAL/V1\x00"
+_DOMAINS = {SEAL_SCHEMA: _DOMAIN, SEAL_SCHEMA_V2: b"STARK/JOURNAL/SEAL/V2\x00"}
 _RECORDS = ("SELECT sequence, session_id, record_id, event_type, correlation_id, payload_json, schema_version "
             "FROM journal_records ORDER BY sequence")
 _INDEX = "SELECT sequence, kind, key, client_order_id, value FROM journal_index ORDER BY sequence, kind, key"
@@ -40,9 +42,10 @@ def _field(value):
 class SealDigest:
     """Running digest of the record rows (by sequence) and index rows (by sequence, kind, key)."""
 
-    def __init__(self):
-        self._records = hashlib.sha256(_DOMAIN + b"RECORDS")
-        self._index = hashlib.sha256(_DOMAIN + b"INDEX")
+    def __init__(self, schema=SEAL_SCHEMA):
+        self.schema, self._domain = schema, _DOMAINS[schema]
+        self._records = hashlib.sha256(self._domain + b"RECORDS")
+        self._index = hashlib.sha256(self._domain + b"INDEX")
         self.records = self.index_rows = 0
 
     def record(self, row):
@@ -58,9 +61,14 @@ class SealDigest:
             self.index_rows += 1
 
     def seal(self):
-        digest = hashlib.sha256(_DOMAIN + self._records.digest() + self._index.digest()
+        digest = hashlib.sha256(self._domain + self._records.digest() + self._index.digest()
                                 + struct.pack(">QQ", self.records, self.index_rows)).hexdigest()
-        return dict(schema=SEAL_SCHEMA, records=self.records, index_rows=self.index_rows, journal_sha256=digest)
+        return dict(schema=self.schema, records=self.records, index_rows=self.index_rows, journal_sha256=digest)
+
+
+def seal_schema_for(container_version):
+    """V1 for the long-run container 3, V2 for the multi-epoch container 4."""
+    return SEAL_SCHEMA_V2 if container_version == 4 else SEAL_SCHEMA
 
 
 def record_row(record):
@@ -73,7 +81,7 @@ def journal_seal(connection, *, batch=1024):
     DurableJournal._check_schema(connection)
     if connection.execute("PRAGMA integrity_check").fetchone() != ("ok",):
         raise JournalIntegrityError("SQLite integrity check failed")
-    digest = SealDigest()
+    digest = SealDigest(seal_schema_for(connection.execute("PRAGMA user_version").fetchone()[0]))
     cursor = connection.execute(_RECORDS)
     while rows := cursor.fetchmany(batch):
         for row in rows:
