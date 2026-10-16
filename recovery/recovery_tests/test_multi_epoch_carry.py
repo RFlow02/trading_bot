@@ -316,6 +316,27 @@ class DeferredBindingTests(_Carry):
                         self.step(3, held + (event,))
 
 
+class RestrictedCycleAfterBarrierTests(_Carry):
+    def test_first_q1_cycle_structurally_refuses_place_even_if_risk_would_allow(self):
+        """Defense in depth under G3 after a barrier: a loop Risk simulated permissive (healthy inputs)
+        would emit PLACE; the restricted cycle refuses before PREPARED and quarantines."""
+        from integration.integration_files import risk_gate
+        from risk.risk_files.risk_models import HealthInputs, HealthSignal, HealthState
+        session = self.boot("restricted")
+        for index in range(3):
+            held = self.step(index, (deferred_trade(),) if index == 2 else ()).deferred_events
+        self.renew(2, 1700, pending=held)
+        evaluate = risk_gate.evaluate_risk
+        healthy = HealthInputs(*(HealthSignal(HealthState.OK, "TEST_ONLY") for _ in range(3)))
+        rows = records(session.path)
+        with patch.object(risk_gate, "evaluate_risk", lambda inputs, config: evaluate(replace(inputs, health=healthy), config)):
+            with self.assertRaisesRegex(FreshSessionError, "pending-cancel continuity cannot route new orders"):
+                self.step(3, held)
+        self.assertEqual(records(session.path)[:-1], rows)
+        self.assertEqual(records(session.path)[-1].event_type, "RECOVERY_CYCLE_STARTED")
+        self.assertIs(self.owner.state, RecoveryState.HALTED)
+
+
 class ManifestCapacityTests(_Carry):
     def test_manifest_order_and_event_capacity_refuse_before_commit(self):
         for name, policy, message in (("orders", dict(max_manifest_orders=1), "exceeds its declared capacity"),
