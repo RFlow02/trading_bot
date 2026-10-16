@@ -131,6 +131,12 @@ Il verificatore **non si fida di snapshot prodotti dal componente sotto verifica
   Se il verificatore si interrompe, riparte dall'inizio della sessione (fase 1). Una ripartenza da un
   proprio snapshot autenticato è possibile solo in una fase successiva, con un contratto dedicato.
 
+**Stati di verifica distinti.** Un segmento verificato durante la sessione ha lo stato
+`SEGMENT_VERIFIED_PROVISIONAL`: dimostra che quel tratto è coerente, non che la sessione è qualificata. Solo dopo
+un halt qualificato (certificato D-LR-8/4) e la verifica dell'ultimo segmento la sessione riceve
+`SESSION_VERIFIED_FINAL`. Una sessione in quarantena o senza halt qualificato non raggiunge mai lo stato finale:
+i suoi segmenti restano provvisori e ricevono `HOLD_INVESTIGATION` (§ 3.6).
+
 Per questo `captured_events` e `native_replay` vanno resi incrementali (oggi leggono tutta la cattura in RAM,
 fino a 256 MiB). Il criterio di correttezza è un differenziale: per ogni sessione, verdetto, digest per ciclo e
 catene della verifica a segmenti sono identici alla verifica one-shot sulla concatenazione dei segmenti.
