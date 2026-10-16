@@ -46,7 +46,7 @@ def run_paper_feedback_cycle(
 def _run_paper_feedback_cycle(
     paper_exchange, target_exchange_ms, local_processed_at_ms, local_time_guard, order_store, processed_fill_ids,
     audit_trail, accounting_state, fee_schedule, before_apply_feedback=None, *, feedback_clock=None,
-    rehydrate_owners=None,
+    rehydrate_owners=None, clock_type=CycleClock,
 ) -> PaperFeedbackCycleResult:
     """Advance Paper, then process responses sequentially in returned order.
 
@@ -74,7 +74,7 @@ def _run_paper_feedback_cycle(
             raise ValueError("None feedback time requires the owned Clock context")
         local_time_guard.accept(local_processed_at_ms)
     else:
-        if type(feedback_clock) is not CycleClock or local_processed_at_ms is not None:
+        if type(feedback_clock) is not clock_type or local_processed_at_ms is not None:
             raise ValueError("Clock observation requires CycleClock and None feedback time")
         try:
             feedback_clock.pre_advance(paper_exchange.current_time_ms, target_exchange_ms)
