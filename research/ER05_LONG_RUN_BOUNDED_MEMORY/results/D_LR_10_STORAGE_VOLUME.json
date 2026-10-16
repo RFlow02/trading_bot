@@ -1,0 +1,58 @@
+{
+ "schema": "STARK_D_LR_10_STORAGE_VOLUME_V1",
+ "note": "MB/day; journal and evidence at 1 cycle per second",
+ "frames": {
+  "frames": 77258,
+  "capture_seconds": 7206.4,
+  "ndjson_mb_per_day": {
+   "raw": 1308.6,
+   "zlib9": 312.6,
+   "lzma6": 219.7
+  },
+  "binary_mb_per_day": {
+   "raw": 723.1,
+   "zlib9": 199.4,
+   "lzma6": 144.7
+  }
+ },
+ "runner_frames": {
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/trial4/paper_trial4/frames.ndjson": {
+   "frames": 1404,
+   "capture_seconds": 68.1,
+   "frames_per_hour": 74214,
+   "bytes_per_frame": 3602,
+   "ndjson_mb_per_day": {
+    "raw": 6416.3,
+    "zlib9": 800.8,
+    "lzma6": 567.5
+   }
+  },
+  "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/trial5/paper_trial5/frames.ndjson": {
+   "frames": 1386,
+   "capture_seconds": 67.7,
+   "frames_per_hour": 73699,
+   "bytes_per_frame": 4035,
+   "ndjson_mb_per_day": {
+    "raw": 7137.0,
+    "zlib9": 865.8,
+    "lzma6": 610.6
+   }
+  }
+ },
+ "journal_mb_per_day": {
+  "raw": 1113.3,
+  "zlib9": 52.9,
+  "lzma6": 28.1
+ },
+ "trial_evidence_mb_per_day": {
+  "raw": 698.2,
+  "zlib9": 74.0,
+  "lzma6": 55.7
+ },
+ "inputs": {
+  "capture": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/er05_e2a/run_20261014_102759/frames.ndjson",
+  "journal": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/mec_c_20261016/campaign/flat_1800_r1/recovery/session-41fd9b7e9a564b90be55cf2d3a868026/journal.sqlite3",
+  "evidence": "C:/Users/flavi/Documents/Python/Progetti/stark_evidence/mec_c_20261016/campaign/flat_1800_r1/trial_evidence.ndjson",
+  "cycles": 1803
+ }
+}
