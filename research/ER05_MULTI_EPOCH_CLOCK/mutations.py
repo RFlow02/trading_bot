@@ -123,13 +123,8 @@ def apply(checkout, sites, occurrence="only"):
         text = originals.get(name) or path.read_bytes().decode("utf-8")
         originals.setdefault(name, text)
         current = path.read_bytes().decode("utf-8")
-        if "
-" in current:  # a Windows checkout: sites are written with LF
-            old, new = old.replace("
-", "
-"), new.replace("
-", "
-")
+        if "\r\n" in current:  # a Windows checkout: sites are written with LF
+            old, new = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
         count = current.count(old)
         if count == 0 or (count > 1 and occurrence == "only"):
             raise ValueError(f"mutation site in {name} occurs {count} times")
