@@ -1,0 +1,8 @@
+{
+ "bytes": 963969602,
+ "files": 1761,
+ "manifest": "MANIFEST.json",
+ "manifest_sha256": "7719797ee51ad43c8f7308c26f4a9c7d6c44caf6831e25272f94ab7065ba5e42",
+ "note": "Raw FWD_L_SAFETY_V2 qualification evidence (native timed fixtures, suite, differential, legacy) kept outside the repository; verify each file against MANIFEST.json.",
+ "root": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\fwd_l_safety_v2_20261016"
+}

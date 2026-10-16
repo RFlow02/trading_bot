@@ -5,6 +5,7 @@ unchanged in its clock, wire, schedule, deadlines and guards. Variants:
   v3_V2  the frozen FWD_L_SAFETY_V1 plan as G3 ran it (regression of the default path);
   v3_V3  the same plan with diagnostics V3 (twin baseline for v4);
   v4_V3  the same plan with checkpoint v4 + diagnostics V3.
+  v4_V3_P2  the approved FWD_L_SAFETY_V2 profile itself (checkpoint v4 + V3), no variant.
 A variant changes only owner_inputs.checkpoint_version/execution_diagnostics of the
 validated frozen plan; the frozen profile validator itself still pins checkpoint 3 and
 its verdict on the variant is recorded, never bypassed silently.
@@ -41,13 +42,14 @@ from recovery.recovery_files.streaming_replay import replay_journal
 from recovery.recovery_files.trial_evidence import read_evidence
 from research.run_mexc_recovery_shadow import risk_config
 from research.ER05_FWD01_ENGINEERING_CONSOLIDATION import timed_fixture
-from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import canonical_diff, validate_profile
+from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import PROFILE, PROFILE_V2, canonical_diff, validate_profile
 from research.ER05_FWD01_G2_BOUNDED_STATE.g2_bench import memory
 from research.ER05_FWD01_LIVE_PAPER_VALIDATION.offline import offline_only
 from research.run_mexc_supervised_paper import validate_paper_plan
 
 REPO = Path(__file__).resolve().parents[2]
-VARIANTS = {"v3_V2": (3, None), "v3_V3": (3, "V3"), "v4_V3": (4, "V3")}
+VARIANTS = {"v3_V2": (3, None), "v3_V3": (3, "V3"), "v4_V3": (4, "V3"), "v4_V3_P2": (4, "V3")}
+PROFILE_OF = {"v4_V3_P2": PROFILE_V2}  # variants built by an approved profile, never by a storage variant
 SESSION = UUID(int=7)
 ACCOUNTING = ("base_quantity", "quote_quantity", "realized_pnl", "fees_paid_quote")
 
@@ -157,13 +159,18 @@ def single(args):
     metadata = metadata.get("markets", metadata).get("ETH/USDT", metadata)
     version, diagnostics = VARIANTS[args.variant]
     record = {}
-    variant = None if args.variant == "v3_V2" else storage_variant(version, diagnostics, record)
+    profile = PROFILE_OF.get(args.variant, PROFILE)
+    variant = (None if args.variant == "v3_V2" or args.variant in PROFILE_OF
+               else storage_variant(version, diagnostics, record))
     verifier = verify_v4 if version == 4 else None
     wall = time.time()
     with offline_only(), patch.object(fresh_session, "uuid4", return_value=SESSION):
         result = timed_fixture.run(out, metadata, duration=args.duration, scenario=args.scenario, limit=args.limit,
-                                   variant=variant, verifier=verifier)
+                                   variant=variant, verifier=verifier, profile=profile)
     plan = json.loads((out / "plan.json").read_bytes())
+    if args.variant in PROFILE_OF:
+        validate_profile(plan)  # the profile's own validator accepts the executed plan
+        record.update(profile=profile, frozen_profile_validator="ACCEPTED")
     post = post_checks(out, plan, result)
     post.update(variant=args.variant, storage_variant=record, wall_start_s=wall, wall_end_s=time.time(),
                 end_rss_mib=memory()[0] / 2**20, peak_rss_mib=memory()[1] / 2**20)
@@ -181,6 +188,7 @@ DECLARED_ROW_DIFFERENCES = {
     "journal_sha256.:checkpoint": "same checkpoint record bytes",
     "journal_path": "header: run directory",
     "checkpoint_version": "header: declared storage version",
+    "safety_profile": "header: declared profile (V1 twin against the FWD_L_SAFETY_V2 candidate)",
     "state_json_sha256": "TRIAL_END session snapshot: v4 working set + chains once history is cut (D-LR-4)",
 }
 
@@ -283,7 +291,7 @@ def campaign(args):
     host = subprocess.Popen([sys.executable, "-B", "-s", str(Path(__file__).with_name("lr_host.py")),
                              "--output", str(out / "HOST.ndjson"), "--stop-file", str(stop)])
     environment = dict(os.environ, PYTHONHASHSEED="0")
-    runs = []
+    runs, candidate = [], args.candidate
 
     def run(name, scenario, variant, duration, load=0):
         busy = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(load)]
@@ -303,25 +311,26 @@ def campaign(args):
 
     try:
         for scenario in NOMINAL + FAULTS:
-            for variant in VARIANTS:
+            for variant in ("v3_V2", "v3_V3", candidate):
                 run(f"{scenario}_{variant}", scenario, variant, 20 if scenario in ("churn", "fills") else 1800)
         for scenario in ("churn", "fills"):
-            for variant in ("v3_V3", "v4_V3"):
+            for variant in ("v3_V3", candidate):
                 run(f"{scenario}1800_{variant}", scenario, variant, 1800)
         for repeat in (2, 3):
-            run(f"flat_v4_V3_r{repeat}", "flat", "v4_V3", 1800)
-        run("flat_v4_V3_contended", "flat", "v4_V3", 1800, load=max(1, (os.cpu_count() or 2) // 2))
+            run(f"flat_{candidate}_r{repeat}", "flat", candidate, 1800)
+        run(f"flat_{candidate}_contended", "flat", candidate, 1800, load=max(1, (os.cpu_count() or 2) // 2))
         journals = {variant: next((out / f"flat_{variant}" / "recovery").glob("session-*/journal.sqlite3"))
-                    for variant in ("v3_V3", "v4_V3")}
+                    for variant in ("v3_V3", candidate)}
         crash = crash_cuts(journals, out / "crash_cuts")
     finally:
         stop.write_text("stop", encoding="utf-8")
         host.wait(timeout=120)
     twins = {}
     for name in [f"{s}" for s in NOMINAL + FAULTS] + ["churn1800", "fills1800"]:
-        if (out / f"{name}_v3_V3").exists() and (out / f"{name}_v4_V3").exists():
-            twins[name] = compare_twins(out / f"{name}_v3_V3", out / f"{name}_v4_V3")
-    (out / "RUNS.json").write_text(json.dumps(dict(runs=runs, twins=twins, crash=crash), indent=1) + "\n", encoding="utf-8")
+        if (out / f"{name}_v3_V3").exists() and (out / f"{name}_{candidate}").exists():
+            twins[name] = compare_twins(out / f"{name}_v3_V3", out / f"{name}_{candidate}")
+    (out / "RUNS.json").write_text(json.dumps(dict(runs=runs, twins=twins, crash=crash, candidate=candidate), indent=1) + "\n",
+                                   encoding="utf-8")
 
 
 # -- committed summary ------------------------------------------------------------------------------
@@ -420,6 +429,7 @@ def _regression(out, failures):
 def summarize(args):
     out = Path(args.raw)
     runs = json.loads((out / "RUNS.json").read_bytes())
+    candidate = runs.get("candidate", "v4_V3")
     host = [json.loads(line) for line in (out / "HOST.ndjson").read_text(encoding="utf-8").splitlines() if line]
     result_runs, failures = {}, []
     extra = []  # like-for-like reruns of G3's limited `late` case, run outside the campaign loop
@@ -461,18 +471,18 @@ def summarize(args):
         clean = result["summary"].get("halt") == "CLEAN"
         if clean != (post["successor"] == "ACCEPTED"):
             failures.append(name + ": successor " + post["successor"])
-        if clean and run["variant"] == "v4_V3" and (post["certificate_version"] != 3 or
+        if clean and run["variant"] == candidate and (post["certificate_version"] != 3 or
                                                    post.get("offline_verification", {}).get("status") != "VERIFIED"):
             failures.append(name + ": sealed halt or offline verification missing")
         # A cycle that fails before its checkpoint leaves live owners ahead of the journal by
         # design (fail-stop, no rollback, quarantine): live == replay is required at cycle boundaries.
-        if run["variant"] == "v4_V3" and entry["live_vs_replay"] and result["summary"].get("stop_reason") != "CYCLE_FAILED":
+        if run["variant"] == candidate and entry["live_vs_replay"] and result["summary"].get("stop_reason") != "CYCLE_FAILED":
             failures.append(name + ": live differs from replay " + str(entry["live_vs_replay"]))
         result_runs[name] = entry
     for name, twin in runs["twins"].items():
         if twin["verdict"] != "EQUIVALENT":
             failures.append("twin " + name + ": " + twin["verdict"])
-        if outcome(json.loads((out / f"{name}_v3_V3_RESULT.json").read_bytes())) != outcome(json.loads((out / f"{name}_v4_V3_RESULT.json").read_bytes())):
+        if outcome(json.loads((out / f"{name}_v3_V3_RESULT.json").read_bytes())) != outcome(json.loads((out / f"{name}_{candidate}_RESULT.json").read_bytes())):
             failures.append("twin " + name + ": native outcome differs")
     for case in runs["crash"]:
         if case["status"] != "PASS":
@@ -489,7 +499,8 @@ def summarize(args):
             regression[scenario] = dict(identical=ours == theirs, compared=mine.name, differences=canonical_diff(theirs, ours)[:10],
                                         archived_sha256=_sha256(archived),
                                         archived_duration_limit=json.loads(archived.read_bytes())["summary"].get("completed_cycles"))
-    soak = _soak(out, failures)
+    soak = (dict(status="NOT_APPLICABLE", reason=args.soak_not_applicable) if args.soak_not_applicable
+            else _soak(out, failures))
     checks = _regression(out, failures)
     summary = dict(schema="STARK_LONG_RUN_TIMED_SUMMARY_V1", raw=str(out), runs=result_runs, twins=runs["twins"],
                    crash=runs["crash"], g3_regression=regression, soak=soak, regression=checks,
@@ -511,9 +522,11 @@ def main():
     every = sub.add_parser("campaign")
     every.add_argument("--output", required=True)
     every.add_argument("--metadata", required=True)
+    every.add_argument("--candidate", choices=("v4_V3", "v4_V3_P2"), default="v4_V3")
     report = sub.add_parser("summarize")
     report.add_argument("--raw", required=True)
     report.add_argument("--output", required=True)
+    report.add_argument("--soak-not-applicable", help="declared reason when the untimed soak is outside this campaign")
     args = parser.parse_args()
     dict(single=single, campaign=campaign, summarize=summarize)[args.command](args)
 
