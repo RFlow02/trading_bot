@@ -497,6 +497,11 @@ class ClockCursor:
 
     def descriptor(self, index, identifier):
         epoch = self.catalog.get(identifier)
+        if epoch is not None:
+            # Catalog keys are only ever the identity computed from that very epoch (transition, verified
+            # historical load, epoch 0): re-hashing a hit adds nothing; the index must still match.
+            _require(type(index) is int and epoch.index == index, "epoch descriptor binding differs")
+            return epoch
         if epoch is None:
             if index == 0 and identifier == self._initial_id:
                 epoch = self._initial_epoch
