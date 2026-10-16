@@ -1,0 +1,42 @@
+"""Physical fixture revision 2: validate frozen parent before deriving the separate Clock plan.
+
+The first physical pilot correctly refused to treat a fresh local seed as the
+frozen FWD acquisition shape. Keep that failed pilot. Here the parent plan still
+passes its unmodified validator; the distinct synthetic plan declares its real
+original observations and relies on the owned native segment preflight.
+"""
+import argparse
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from . import offline_fixture as fixture
+from . import physical_fixture as physical
+
+
+def run(output,metadata,*,duration=180):
+    original_builder=fixture.build_plan
+    original_shape=fixture.archived_shape
+    def build(fresh_shape,metadata,*,duration_s):
+        plan,declaration=original_builder(original_shape(),metadata,duration_s=1800)
+        declaration=json.loads(json.dumps(declaration))
+        declaration.update(profile='STARK_MULTI_EPOCH_PHYSICAL_SYNTHETIC_V1',
+                           status='SEPARATE_SYNTHETIC_CLOCK_DECLARATION_NOT_FWD_PROFILE')
+        declaration['timing']['assumptions']=fresh_shape['supervised_diagnostics']['local_discipline_declaration']
+        plan['synthetic_seed_declaration']=declaration['timing']['assumptions']
+        return plan,declaration
+    with patch.object(fixture,'build_plan',build):
+        return physical.run(output,metadata,duration=duration)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output',required=True);parser.add_argument('--metadata',required=True)
+    parser.add_argument('--duration',type=int,default=180)
+    args=parser.parse_args();meta=json.loads(Path(args.metadata).read_bytes())
+    meta=meta.get('markets',meta).get('ETH/USDT',meta)
+    result=run(args.output,meta,duration=args.duration)
+    print(json.dumps({k:result[k] for k in ('summary','evidence','physical_elapsed_s','renewals','violations')}))
+
+
+if __name__=='__main__':main()

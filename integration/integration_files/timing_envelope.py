@@ -28,7 +28,8 @@ def session_timing_envelope(qualification, *, cycles, **kwargs):
 
 def _timing_envelope(qualification, *, start, publication_delay_ms, routing_budget_ms,
                     feedback_budget_ms, max_step_ms, cadence_ms, cycles, latency, margin_ms,
-                    initial_frontier_ms=None, first_decision_delay_ms=None, limit, clock_type=CycleClock):
+                    initial_frontier_ms=None, first_decision_delay_ms=None, limit, clock_type=CycleClock,
+                     first_decision_monotonic_ns=None):
     """initial_frontier_ms: an OWNED Paper frontier (default: the cutoff at start, i.e. no lag).
     first_decision_delay_ms: first forecast decision after start (default: one cadence)."""
     if type(cycles) is not int or not 1<=cycles<=limit or type(cadence_ms) is not int or cadence_ms<1:
@@ -43,9 +44,14 @@ def _timing_envelope(qualification, *, start, publication_delay_ms, routing_budg
     first=cadence_ms if first_decision_delay_ms is None else first_decision_delay_ms
     if type(first) is not int or first<0:
         raise ValueError('explicit nonnegative first decision delay required')
+    first_ns = start.monotonic_after_ns + first * NS_PER_MS
+    if first_decision_monotonic_ns is not None:
+        if type(first_decision_monotonic_ns) is not int or first_decision_monotonic_ns < start.monotonic_after_ns:
+            raise ValueError('first decision precedes the original forecast observation')
+        first_ns = first_decision_monotonic_ns
     rows=[]
     for index in range(cycles):
-        at=start.monotonic_after_ns+(first+index*cadence_ms)*NS_PER_MS
+        at=first_ns+index*cadence_ms*NS_PER_MS
         # Forecast from a fixed original anchor: labelled synthetic, never
         # passed as a real-time sensor observation or used to repair feed times.
         wall=qualification.anchor.wall_ns+at-qualification.anchor.monotonic_before_ns

@@ -53,7 +53,7 @@ class TrialEvidence:
     def append(self, kind, payload):
         if self.failed or self._file is None:
             raise TrialEvidenceError("evidence writer is failed or closed: " + str(self.failed))
-        row = dict(schema=SCHEMA, sequence=self.sequence, kind=kind, previous_sha256=self.previous, payload=payload)
+        row = dict(schema=getattr(self, "_schema", SCHEMA), sequence=self.sequence, kind=kind, previous_sha256=self.previous, payload=payload)
         try:
             data = (_line(row) + "\n").encode("utf-8")
             if self.bytes + len(data) > self.max_bytes:
@@ -78,13 +78,17 @@ class TrialEvidence:
 
 def read_evidence(path):
     """Rows in order; any break of the chain, schema or sequence is terminal."""
+    return _read_evidence_schema(path, SCHEMA)
+
+
+def _read_evidence_schema(path, schema):
     rows, previous = [], GENESIS_SHA
     with Path(path).open("rb") as stream:
         for number, raw in enumerate(stream):
             if not raw.endswith(b"\n"):
                 raise TrialEvidenceError(f"row {number} is truncated")
             row = json.loads(raw[:-1])
-            if (row.get("schema") != SCHEMA or row.get("sequence") != number or row.get("previous_sha256") != previous
+            if (row.get("schema") != schema or row.get("sequence") != number or row.get("previous_sha256") != previous
                     or _line(row).encode("utf-8") != raw[:-1]):
                 raise TrialEvidenceError(f"row {number} breaks the evidence chain")
             previous = hashlib.sha256(raw[:-1]).hexdigest()
@@ -106,7 +110,7 @@ def verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sh
                     problems=[f"EVIDENCE_INVALID: {type(error).__name__}: {error}"])
 
 
-def _verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sha256=None, frames_path=None, frame_bytes=None):
+def _verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_sha256=None, frames_path=None, frame_bytes=None, _rows=None):
     """Bind evidence to the authoritative journal. Returns problems; never repairs.
 
     A chain protects every row except the last; expected_final_sha256 (recorded
@@ -114,7 +118,7 @@ def _verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_s
     """
     problems = []
     try:
-        rows = read_evidence(evidence_path)
+        rows = read_evidence(evidence_path) if _rows is None else _rows
     except (OSError, ValueError) as error:
         return dict(status="UNQUALIFIED", problems=["EVIDENCE_UNREADABLE: " + str(error)], cycles=0)
     final_sha256 = hashlib.sha256(_line(rows[-1]).encode("utf-8")).hexdigest() if rows else GENESIS_SHA

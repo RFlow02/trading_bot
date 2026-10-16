@@ -246,7 +246,7 @@ class SupervisedTrial:
         """All prerequisites before the first PLACE; records the outcome, never forces it."""
         now = self.clock()
         checks = dict(backlog_frames=backlog_frames, adapter_failure=self.adapter.failure,
-                      q0=q0_margin(self.q, now, self.timing))
+                      q0=self._qualification_margin(now))
         observation = self.owner.observe_timed_shadow(market_state=market, risk_control=ControlInputs(False))
         checks["health"] = dict(status=observation.status, causes=None if observation.health is None else
             [s.cause for s in (observation.health.stream_health, observation.health.reconciliation,
@@ -268,6 +268,9 @@ class SupervisedTrial:
         elif not ok and self.execution and self.preflights >= self.timing.preflight_attempts:
             self.stop_reason = "PREFLIGHT_NOT_SATISFIED"
         return ok
+
+    def _qualification_margin(self, observation):
+        return q0_margin(self.q, observation, self.timing)
 
     def timing_forecast(self, decision, *, first_decision_delay_ms=None):
         """Native forecast from THIS Q0 and the OWNED Paper frontier: window, drain and Risk deadlines must fit.
@@ -585,7 +588,7 @@ class SupervisedTrial:
                                                  best_bid=market.best_bid, best_ask=market.best_ask)
         self.evidence.append("SHADOW", dict(schedule=schedule, decision=_clock(observation.decision), status=observation.status,
             cutoff_ms=self.q.exchange_interval(observation.decision.monotonic_before_ns)[0] - self.timing.publication_delay_ms,
-            venue=reason, q0=q0_margin(self.q, observation.decision, self.timing),
+            venue=reason, q0=self._qualification_margin(observation.decision),
             durations_ms=dict(owner_call=observation.elapsed_ns / 1e6), market_top=self._top(market)))
         return observation.status
 

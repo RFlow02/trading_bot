@@ -21,9 +21,13 @@ REF = "TEST_ONLY_MULTI_EPOCH_ARTIFICIAL_DOMAIN"
 
 
 def policy(**changes):
-    return dict(ASSUMPTIONS, max_epochs=8, max_total_cycles=1000, max_session_duration_ms=100_000,
+    result = dict(ASSUMPTIONS, max_epochs=8, max_total_cycles=1000, max_session_duration_ms=100_000,
                 max_manifest_orders=64, max_manifest_events=256, max_transition_bytes=1_000_000, max_campaign_rows=60,
                 stop_reserve_ms=300, commit_budget_ms=50, segment_cycles=20, cadence_ms=200) | changes
+    result['timing']=dict(publication_delay_ms=50,routing_budget_ms=20,feedback_budget_ms=100,max_step_ms=200,
+                          latency=dict(place_arrival_ms=0,place_ack_ms=0,cancel_arrival_ms=0,cancel_effective_ms=0))
+    result["drain_cycles"] = changes.get("drain_cycles", result["segment_cycles"])
+    return result
 
 
 def server_at(ms):
@@ -31,12 +35,16 @@ def server_at(ms):
     return 980 + ms
 
 
-def campaign(sample_ms, anchor_ms, *, server=None, rows=1):
-    """Native campaign rows (select_clock format) and the selection anchor; the first row is the narrowest."""
+def campaign(sample_ms, anchor_ms, *, server=None, rows=1, width=10):
+    """Native campaign rows (select_clock format) and the selection anchor; the first row is the narrowest.
+
+    width=20 reproduces Q0's geometry exactly (same offset and uncertainty): identical exchange intervals.
+    """
     entries = []
     for index in range(rows):
-        start, end = sample_ms + index * 2, sample_ms + index * 2 + 10 + index
-        sample = ClockSample(1_000_000 + start - 30, start * MS, server_at(start + 5) if server is None else server + index * 2,
+        start, end = sample_ms + index * 2, sample_ms + index * 2 + width + index
+        sample = ClockSample(1_000_000 + start - 30, start * MS,
+                             server_at(start + width // 2) if server is None else server + index * 2,
                              1_000_000 + end - 30, end * MS)
         entries.append(dict(index=index, status="VALID", sample=asdict(sample)))
     return dict(rows=entries, anchor=asdict(observation(anchor_ms)), selected_index=0)

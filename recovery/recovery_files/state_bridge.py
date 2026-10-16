@@ -319,7 +319,23 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         return cache.get(record_key(record), compute, len(record.payload_json)) if not _bounded else compute()
     scan = _v3_scan()
     offset = 0
-    clock = ClockCursor(reference.session_id, genesis["configuration"]) if genesis["version"] == 2 else None
+    def epoch_records(index):
+        name = f"{reference.session_id}:epoch:{index}"
+        record = next((records[i] for i in range(1, len(records)) if records[i].record_id == name), None)
+        _require(record is not None, "historical epoch record is absent")
+        return record, records[record.sequence]
+    def command_records(kind, client_id, before):
+        for i in range(min(before-2,len(records)-1),0,-1):
+            record=records[i]
+            if record.event_type!='OMS_PREPARED_BATCH':continue
+            prepared=json.loads(record.payload_json)
+            if any(c['command_type']==kind and c['order']['client_order_id']==client_id for c in prepared['commands']):
+                return json.loads(records[i-1].payload_json),prepared
+        return None
+    lookup_command = _cursor.get('command_lookup') if _cursor is not None else None
+    lookup_epoch = _cursor.get("epoch_lookup") if _cursor is not None else None
+    clock = (ClockCursor(reference.session_id, genesis["configuration"], epoch_record_lookup=lookup_epoch or epoch_records, command_lookup=lookup_command or command_records)
+             if genesis["version"] == 2 else None)
     # v4: cycle identity uniqueness is asked of the verified journal index, not of a retained set.
     cycle_unique = _cursor.get("cycle_unique") if _cursor is not None else None
     if _cursor and "state" in _cursor:
@@ -494,6 +510,18 @@ def _verified_history(journal, reference, config, **kwargs):
     if bounded is not None:
         try:
             bounded.check()
+            if "epoch_lookup" not in bounded.history:
+                def epoch_records(index):
+                    record = journal.record_for_id(f"{reference.session_id}:epoch:{index}")
+                    return record, journal.record_at(record.sequence + 1)
+                bounded.history["epoch_lookup"] = epoch_records
+            if 'command_lookup' not in bounded.history:
+                def command_records(kind, client, before):
+                    row=journal.index_lookup(kind,client,before=before)
+                    if row is None:return None
+                    prepared=journal.record_at(row[0]);start=journal.record_at(row[0]-1)
+                    return json.loads(start.payload_json),json.loads(prepared.payload_json)
+                bounded.history['command_lookup']=command_records
             records = bounded.window()
             result = _history(records, reference, config, _cursor=bounded.history, _bounded=True, **kwargs)
             bounded.trim()

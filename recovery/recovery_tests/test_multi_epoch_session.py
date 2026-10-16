@@ -55,7 +55,7 @@ class _MultiEpoch(unittest.TestCase):
         self.addCleanup(feed.close)
         return feed
 
-    def boot(self, *samples, name="run", q0_expires_ms=600, pending_ms=2000, legacy=False, policy_changes=None, **changes):
+    def boot(self, *samples, name="run", q0_expires_ms=700, pending_ms=2000, legacy=False, policy_changes=None, **changes):
         owner = self.owner()
         if legacy:
             timed = TimedProfile(qualification=q0(q0_expires_ms), publication_delay_ms=50, routing_budget_ms=20,
@@ -110,9 +110,10 @@ class RenewalTests(_MultiEpoch):
         self.assertEqual(starts[2]["barrier"]["sequence"], self.payloads(owner, TRANSITION)[0][0].sequence)
         self.assertEqual(starts[2]["epoch_id"], transition["successor_epoch_id"])
         self.assertNotEqual(starts[2]["clock_chain"], starts[1]["clock_chain"])
-        # Q0 expired at 600 ms; the cycles at 700 and 900 ran under Q1, on the same local time A0.
+        # Q0 expires at 700 ms (enough reserve for the barrier); cycle 900 runs after expiry on the same A0.
         decisions = [s["decision_clock"]["monotonic_before_ns"] for s in starts]
-        self.assertTrue(all(d > 600 * MS for d in decisions[3:]))
+        self.assertGreater(decisions[-1], json.loads(session.genesis.payload_json)["configuration"]["q0"]
+                           ["qualification"]["expires_monotonic_ns"])
         self.assertEqual([s["decision_processed_at_ms"] for s in starts],
                          [q0().local_ms(observation(d // MS)) for d in decisions])
         state = session._cursor().state()
@@ -376,6 +377,60 @@ class HaltAndSuccessionTests(_MultiEpoch):
         with self.assertRaisesRegex(FreshSessionError, "container versions differ"):
             fresh_session._verify_previous(directory.parent, session.risk.risk_config, session.accounting,
                                            session.fixed["fee_schedule"])
+
+
+class CapacityTests(_MultiEpoch):
+    """Q14: every finite limit stops the session BEFORE it is exceeded; nothing is dropped to continue."""
+
+    def test_cycle_capacity_closes_openings_one_segment_early_and_refuses_the_excess_start(self):
+        samples = [observation(90)]
+        for at in (100, 300, 500, 700, 900):
+            samples += cycle_samples(at)
+        owner = self.boot(*samples, q0_expires_ms=50_000, policy_changes=dict(max_total_cycles=4, segment_cycles=2))
+        closed = [self.cycle(owner, at).opening["window_closed"] for at in (100, 300, 500, 700)]
+        # Cycle k may open only if max_total_cycles - k > segment_cycles: cycles 2 and 3 are its drain segment.
+        self.assertEqual(closed, [False, False, True, True])
+        before = [row.event_type for row, _ in self.payloads(owner)]
+        # START validation is the native state-bridge contract: it raises RecoveryStateError before append.
+        with self.assertRaisesRegex(RecoveryStateError, "multi-epoch cycle limit exceeded"):
+            self.cycle(owner, 900)
+        self.assertEqual([row.event_type for row, _ in self.payloads(owner)], before)  # no START was written
+        self.assertIs(owner.state, RecoveryState.HALTED)
+
+    def test_session_duration_keeps_the_stop_reserve(self):
+        samples = [observation(90)]
+        for at in (100, 300, 500):
+            samples += cycle_samples(at)
+        # A0 at 30 ms: 700 ms of duration; at D = 500 only 230 ms remain, less than the 300 ms reserve.
+        owner = self.boot(*samples, q0_expires_ms=50_000, policy_changes=dict(max_session_duration_ms=700))
+        self.assertEqual([self.cycle(owner, at).opening["window_closed"] for at in (100, 300, 500)], [False, False, True])
+
+    def test_epoch_manifest_campaign_and_record_limits_refuse_before_commit(self):
+        cases = dict(
+            max_epochs=(dict(max_epochs=2), "skips, repeats or exceeds the epoch limit"),
+            campaign_rows=(dict(max_campaign_rows=1), "invalid candidate campaign"),
+            record_bytes=(dict(max_transition_bytes=1000), "transition record too large"))
+        for name, (limits, message) in cases.items():
+            with self.subTest(name):
+                samples = (observation(90), *cycle_samples(100), *cycle_samples(300),
+                           *barrier_samples(360), *cycle_samples(500), *barrier_samples(560))
+                owner = self.boot(*samples, name=name, policy_changes=limits)
+                for at in (100, 300):
+                    self.cycle(owner, at)
+                if name == "max_epochs":
+                    self.renew(owner)  # Q1 is the last epoch the policy admits
+                    self.cycle(owner, 500)
+                    value = campaign(535, 550)
+                    before = [row.event_type for row, _ in self.payloads(owner)]
+                    with self.assertRaisesRegex(FreshSessionError, message):
+                        self.renew(owner, at=560, value=value, market_state=timed_market(560, ticker=1200))
+                    self.assertEqual([row.event_type for row, _ in self.payloads(owner)], before)
+                    continue
+                value = campaign(335, 350, rows=2) if name == "campaign_rows" else None
+                before = [row.event_type for row, _ in self.payloads(owner)]
+                with self.assertRaisesRegex(FreshSessionError, "^barrier refused before COMMIT: .*" + message):
+                    self.renew(owner, value=value)
+                self.assertEqual([row.event_type for row, _ in self.payloads(owner)], before)
 
 
 class ContainerBindingTests(_MultiEpoch):

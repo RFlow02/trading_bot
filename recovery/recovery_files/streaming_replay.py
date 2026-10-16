@@ -239,6 +239,18 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
             window = _Window(first)
             genesis = _genesis(window, verified_genesis, verified_config)
             cursor = {"cycle_unique": cycle_identity_check(lookup)} if indexed else {}
+            def epoch_records(index):
+                row = connection.execute("SELECT sequence FROM journal_records WHERE record_id=?",
+                    (f"{verified_genesis.session_id}:epoch:{index}",)).fetchone()
+                _require(row is not None, "historical epoch record is absent")
+                return fetch_record(connection, row[0]), fetch_record(connection, row[0] + 1)
+            cursor["epoch_lookup"] = epoch_records
+            def command_records(kind,client,before):
+                row=index_lookup(connection,kind,client,before=before)
+                if row is None:return None
+                return (json.loads(fetch_record(connection,row[0]-1).payload_json),
+                        json.loads(fetch_record(connection,row[0]).payload_json))
+            cursor['command_lookup']=command_records
             owners = _ReplayOwners(genesis, verified_genesis.session_id, verified_config, indexed, lookup,
                                    lambda sequence: fetch_record(connection, sequence))
             index_rows = 0

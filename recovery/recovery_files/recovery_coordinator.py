@@ -235,8 +235,62 @@ class RecoveryCoordinator:
             if self.state is not RecoveryState.HALTED:
                 self.__gate.transition_to(RecoveryState.HALTED)
             if self.__session is not None:
-                self.__session.quarantine("EPOCH_TRANSITION_FAILED", risk_decision=getattr(error, "risk_decision", None))
+                control = arguments.get("risk_control")
+                self.__session.quarantine("EPOCH_TRANSITION_FAILED", risk_decision=getattr(error, "risk_decision", None),
+                    manual_stop_requested=type(control) is ControlInputs and control.manual_kill_switch)
             raise
+
+    @property
+    def clock_view(self):
+        """Immutable read view of the current owned Clock; metadata never authorizes a transition."""
+        if self.__session is None or self.__session.timed_profile is None:
+            return None
+        if self.__session.multi_epoch:
+            prefix = self.__session.journal._verified_prefix
+            cursor = None if prefix is None else prefix.history.get("clock")
+            return None if cursor is None else cursor.view
+        return self.__session._qualification()
+
+    @property
+    def clock_status(self):
+        """Small copied Clock facts, not mutable owners or operational adoption."""
+        if self.__session is None or not self.__session.multi_epoch:
+            return None
+        prefix = self.__session.journal._verified_prefix
+        cursor = None if prefix is None else prefix.history.get("clock")
+        return None if cursor is None else dict(cursor.state(), clock_root=cursor.root, journal_sequence=prefix.count)
+
+    def request_clock_drain(self):
+        """One-way closure of openings; ordinary native cycles own every CANCEL."""
+        self.__gate.require_running()
+        if self.__session is None or not self.__session.multi_epoch:
+            raise FreshSessionError("multi-epoch owned session required")
+        self.__session.openings_closed = True
+
+    def certify_clock_events(self, events):
+        """Read-only original receipt/availability bindings for bounded offered inputs."""
+        self.__gate.require_running()
+        if self.__session is None or not self.__session.multi_epoch:
+            raise FreshSessionError("multi-epoch owned session required")
+        return self.__session._certify_events(events)
+
+    def epoch_timing_forecast(self, observation, *, first_decision_delay_ms=None):
+        """Read-only segment forecast from the owned frontier and immutable policy."""
+        self.__gate.require_running()
+        if self.__session is None or not self.__session.multi_epoch:
+            raise FreshSessionError("multi-epoch owned session required")
+        return self.__session._segment_forecast(self.clock_view, observation, first_decision_delay_ms=first_decision_delay_ms)
+
+    def fail_clock_renewal(self, reason):
+        """Terminal acquisition/closure failure before the barrier; no fallback, even when flat."""
+        if type(reason) is not str or not reason.strip():
+            raise ValueError("explicit Clock acquisition failure required")
+        if self.state is RecoveryState.HALTED:
+            return
+        self.__gate.require_running()
+        self.__gate.transition_to(RecoveryState.HALTED)
+        if self.__session is not None:
+            self.__session.quarantine("EPOCH_ACQUISITION_FAILED")
 
     def drain_status(self) -> dict:
         """Read-only: has a closed opening window drained every owned effect?

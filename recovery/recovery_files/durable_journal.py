@@ -522,6 +522,14 @@ class DurableJournal:
             self.close()
             raise JournalStorageError("cannot read the journal") from error
 
+    def record_for_id(self, record_id):
+        """Verified row by its existing UNIQUE record ID (no new derived index)."""
+        connection = self._require_connection()
+        row = connection.execute("SELECT sequence FROM journal_records WHERE record_id=?", (record_id,)).fetchone()
+        if row is None:
+            raise JournalIntegrityError("historical epoch record is absent")
+        return fetch_record(connection, row[0])
+
     def existing_record_ids(self, record_ids):
         """Which of these record IDs already exist (UNIQUE-indexed lookup, no full scan)."""
         try:
