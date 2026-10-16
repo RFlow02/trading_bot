@@ -19,7 +19,8 @@ from recovery.recovery_files.journal_seal import SEAL_SCHEMA_V2
 from recovery.recovery_files.streaming_replay import StreamingVerifier, replay_journal
 from recovery.recovery_files.trial_contract import OpeningWindow
 from recovery.recovery_tests.epoch_fixture import barrier_samples, campaign, cycle_samples, observation
-from recovery.recovery_tests.test_multi_epoch_carry import G3AcrossBarrierTests, RENEWALS
+# Import the module, not the TestCase class: a class bound here would be collected twice by discovery.
+from recovery.recovery_tests import test_multi_epoch_carry as carry
 from recovery.recovery_tests.test_multi_epoch_session import _MultiEpoch
 from recovery.recovery_tests.test_supervised_session import private_session, records
 from recovery.recovery_tests.test_timed_session import timed_market
@@ -103,7 +104,7 @@ class ProgressiveAcrossBarriersTests(_MultiEpoch):
         self.assertEqual(reference.clock, session._cursor().state())
 
 
-class G3WithProgressiveVerificationTests(G3AcrossBarrierTests):
+class G3WithProgressiveVerificationTests(carry.G3AcrossBarrierTests):
     """The full G3 differential across three barriers, with the verifier advanced after every step."""
 
     def step(self, index, events=()):
@@ -117,7 +118,7 @@ class G3WithProgressiveVerificationTests(G3AcrossBarrierTests):
         return result
 
     def test_progressive_verification_does_not_change_the_g3_trajectory(self):
-        session, steps, barriers = self.differential("g3p", RENEWALS)
+        session, steps, barriers = self.differential("g3p", carry.RENEWALS)
         verifier = session._verifier
         self.assertEqual(verifier.cursor["clock"].state(), session._cursor().state())
         self.assertEqual(verifier.last_checkpoint, session.last_checkpoint)
