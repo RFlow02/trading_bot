@@ -182,6 +182,11 @@ dry-run e registro delle azioni). Un elemento di dettaglio è cancellabile solo 
 
 Ogni cancellazione scrive una riga nel registro permanente: cosa, quando, quali hash e perché era ammessa.
 
+**Riproducibilità dichiarata.** Dopo la scadenza del dettaglio il replay non è più ricostruibile. Il riepilogo
+permanente di ogni sessione deve quindi dichiarare esplicitamente lo stato raggiunto **prima** della scadenza
+(`SESSION_VERIFIED_FINAL` con data e hash del report di verifica, oppure lo stato provvisorio o il blocco
+attivo) e la data di cancellazione dei dati originali. Un riepilogo senza questa dichiarazione non è ammesso.
+
 ### 3.7 Budget di disco
 
 | Area | Budget proposto | Stima a regime (1 Hz, ETH, NDJSON + lzma) |
@@ -194,6 +199,16 @@ Ogni cancellazione scrive una riga nel registro permanente: cosa, quando, quali 
 Il budget è un vincolo di sicurezza, non un obiettivo: se il dettaglio previsto per la durata residua
 dichiarata non entra nel budget, la sessione **chiude le aperture e drena** (come la riserva di stop del
 Clock). Non si cancella mai nulla di non ammesso per fare spazio.
+
+**Ammissione di una nuova sessione.** Il disco raggiunge lo stato stazionario solo se le sessioni diventano
+cancellabili, e una sessione in quarantena può restare oltre i 14 giorni. Una nuova sessione parte solo se lo
+spazio libero copre, insieme:
+- il dettaglio di tutte le sessioni con un blocco attivo (quarantena, indagine, dataset non ancora copiato);
+- il dettaglio previsto delle sessioni non ancora scadute;
+- la riserva del journal vivo della nuova sessione (§ 5, J3) e il suo dettaglio previsto per la durata
+  massima dichiarata.
+
+Se non basta, la sessione non parte e il motivo indica quali blocchi occupano lo spazio.
 
 ### 3.8 A4 dentro D-LR-10
 
@@ -227,7 +242,13 @@ Tutti i test sono deterministici e offline; nessun test esistente viene modifica
   - **J1** rotazione periodica della sessione: richiede un halt pulito, cioè inventario piatto;
   - **J2** journal a segmenti con record di continuazione autenticati: nuovo contratto di recovery, grande;
   - **J3 (proposta per la fase 1)** durata massima della sessione dichiarata nel piano (per esempio 7 giorni,
-    già prevista dalla policy del Clock) e compressione del journal alla chiusura.
+    già prevista dalla policy del Clock) e compressione del journal alla chiusura. Lo spazio del journal vivo
+    è **riservato esplicitamente** all'ammissione (circa 1,1 GB/giorno × durata massima: ~8 GB per 7 giorni,
+    da rimisurare su una sessione reale).
+- **Audit del journal (dopo A4 e D-LR-10).** Byte per tipo di record, frequenza, ridondanza, latenza di
+  scrittura e costo del recovery. Oggi per ciclo: `OMS_PREPARED_BATCH` ~4,6 KB, `RECOVERY_STATE_CHECKPOINT`
+  ~3,6 KB, `PAPER_FEEDBACK_OBSERVED` ~1,6 KB, `RECOVERY_CYCLE_STARTED` ~0,9 KB. Da qui un'eventuale V5 opt-in,
+  confrontata con V4 tramite replay differenziali, crash test e verificatori indipendenti.
 - **Riduzione alla fonte del journal** (oggi ~13 KB/ciclo, soprattutto `OMS_PREPARED_BATCH` e
   `RECOVERY_STATE_CHECKPOINT`): possibile, ma cambia il contratto v4. Proposta separata.
 - **Formato compatto dei frame:** fase 2 (§ 3.4), da qualificare con un proprio differenziale.
