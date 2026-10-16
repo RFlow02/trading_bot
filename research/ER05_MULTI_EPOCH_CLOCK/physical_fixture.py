@@ -23,6 +23,8 @@ MS=1_000_000
 
 
 class PhysicalTimeline:
+    physical=True
+
     def __init__(self,q,start):
         self.q,self.queue,self.points=q,[],[]
 

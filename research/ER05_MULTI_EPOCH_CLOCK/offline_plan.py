@@ -41,6 +41,12 @@ def configure(plan, opening_cycles):
         segment_cycles=349, cadence_ms=1000, drain_cycles=20)
     plan.update(max_frames=2*(opening_cycles+21)+128, max_bytes=(opening_cycles+21)*6000+(1<<20),
                 evidence_max_bytes=(opening_cycles+21)*16000+(1<<20))
+    if opening_cycles+21 > plan['trade_retention_limit']:
+        # The native runner caps a session at trade_retention_limit (<= 10000) public trades: the feed
+        # driver's append-only trade-ID ledger fail-stops beyond it. A longer synthetic soak declares a
+        # larger fixture-only ledger (up to two trades per cycle) and reports its size; no frozen plan changes.
+        plan['fixture_driver_capacity'] = dict(max_trade_ids=2*(opening_cycles+21),
+                                               max_trade_id_bytes=2*(opening_cycles+21)*2048)
     return plan
 
 

@@ -883,7 +883,7 @@ class _FreshPaperSession:
         cycles = min(policy["segment_cycles"], policy["max_total_cycles"] - self._cursor().cycles)
         _require(cycles > 0, "no cycle capacity remains for a new epoch")
         last = self._cursor().last_decision
-        first_ns = (start.monotonic_before_ns + (policy["cadence_ms"] if first_decision_delay_ms is None else first_decision_delay_ms) * NS_PER_MS
+        first_ns = (start.monotonic_after_ns + (policy["cadence_ms"] if first_decision_delay_ms is None else first_decision_delay_ms) * NS_PER_MS
                     if last is None else last.monotonic_before_ns + policy["cadence_ms"] * NS_PER_MS)
         try:
             envelope = _timing_envelope(successor_view, start=start, publication_delay_ms=profile.publication_delay_ms,

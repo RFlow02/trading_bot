@@ -67,9 +67,11 @@ class Timeline:
         self.queue=[self.observation(at+o*MS) for o in (-1,0,*offsets)]
 
 
-def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None):
+def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False):
     """variant(plan) may return a declared storage variant of the validated plan;
-    verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior."""
+    verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
+    fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
+    first cycle of Q1 (the START that carries the barrier completion proof)."""
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
@@ -87,7 +89,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     clock=Timeline(q,start-40*MS)
     loop=asyncio.new_event_loop()
     async def create():
-        source,client=driver(clock_sampler=clock.sample)
+        source,client=driver(clock_sampler=clock.sample,**plan.get('fixture_driver_capacity',{}))
         client.connection=SimpleNamespace(closed=False)
         source.fetch_order_book=AsyncMock(return_value=dict(symbol='ETH/USDT',bids=[[99.95,10.]],asks=[[100.05,10.]],
             timestamp=q.exchange_interval(clock.at)[0]-1100,datetime=None,nonce=100))
@@ -109,6 +111,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         clock.at=start
         with patch.object(runner,'sample_receive_clock',clock.sample):
             snapshot,constraints=initialize(owner,out/'recovery',market(start),source,q,plan,t,venue,clock.observation(start),clock.sample)
+        if getattr(clock,'physical',False):
+            # Real time passed during initialization: the first slot starts now, never in the past.
+            start=clock.at
         adapter=MarketEventAdapter(source,execution_constraints=constraints,start_frontier_ms=snapshot.paper_time_ms,
             session_start=clock.observation(start),max_pending_events=plan['max_pending_events'],last_trades=tracker)
         evidence=EpochTrialEvidence(out/'trial_evidence.ndjson',max_bytes=plan['evidence_max_bytes'],owner=owner)
@@ -128,11 +133,12 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             for frame in prefix:frames.write((json.dumps(asdict(frame),default=binary,separators=(',',':'))+'\n').encode())
             count=source.metrics['consumed']; written=frames.tell()
             schedule=DecisionSchedule(origin_ns=start,cadence_ms=1000,mode='ABSOLUTE',min_spacing_ms=t.min_spacing_ms)
+            fault_index=None if fault_after_renewal else 5
             for index in range((limit or t.max_trial_cycles)+1):
                 iteration_started=time.perf_counter_ns()
                 at=start+35*MS if index==0 else schedule.due_ns
                 if scenario=='expiry' and index==5: at=q.expires_monotonic_ns-5*MS
-                if scenario=='late' and index==5: at+=1500*MS
+                if scenario=='late' and index==fault_index: at+=1500*MS
                 clock.at=at-10*MS
                 shift=.2 if scenario=='churn' and index%4>=2 else 0.
                 bid,ask=99.95+shift,100.05+shift
@@ -150,9 +156,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     max_bytes=plan['max_bytes'],metrics=defaultdict(list))
                 frames.flush()
                 slot=dict(phase='ARMING') if index==0 else schedule.start(at)
-                offsets=(10,66,80,90) if scenario=='route_fault' and index==5 else (
-                    (10,15,121,130) if scenario=='feedback_fault' and index==5 else (
-                    (10,15,20,121) if scenario=='completion_fault' and index==5 else (10,15,20,30)))
+                offsets=(10,66,80,90) if scenario=='route_fault' and index==fault_index else (
+                    (10,15,121,130) if scenario=='feedback_fault' and index==fault_index else (
+                    (10,15,20,121) if scenario=='completion_fault' and index==fault_index else (10,15,20,30)))
                 clock.cycle(at,offsets)
                 started=time.perf_counter_ns()
                 if index==0:
@@ -176,7 +182,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20))
                 clock.at=at+40*MS
                 if not trial.stop_reason:
+                    renewals=len(renewer.results)
                     renewer.step(market)
+                    if fault_after_renewal and fault_index is None and len(renewer.results)>renewals:
+                        fault_index=index+1
                 schedule.next_due(clock.at)
                 if trial.stop_reason:break
         finish_started=time.perf_counter_ns()
@@ -204,9 +213,20 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             # cost is offline and separately exercised on the short v3 cases.
             session=private_session(owner)
             from recovery.recovery_files.streaming_replay import replay_journal
-            replay = replay_journal(snapshot.journal_path, session.risk.risk_config, verified_genesis=session.genesis)
+            from recovery.recovery_files.state_bridge import RecoveryIncompleteError
+            tail=None
+            try:
+                replay = replay_journal(snapshot.journal_path, session.risk.risk_config, verified_genesis=session.genesis)
+            except RecoveryIncompleteError:
+                # Only a quarantined fail-stop may leave an unresolved cycle; it is reported, never resumed.
+                if end.get('quarantine') is None:raise
+                replay = replay_journal(snapshot.journal_path, session.risk.risk_config, verified_genesis=session.genesis,
+                                        allow_incomplete=True)
+                tail=[r.event_type for r in replay.tail_records]
             equal = replay.witness_sha256 == session.journal._verified_prefix.state.witness_sha256
-            economic=dict(L1=verified,L2=dict(status='FINAL_REPLAY_VERIFIED' if equal else 'DIFFERENT',
+            status=('FINAL_REPLAY_VERIFIED' if tail is None else 'EXPECTED_FAIL_STOP_TAIL_CHECKPOINT_VERIFIED') if equal else 'DIFFERENT'
+            economic=dict(L1=verified,L2=dict(status=status,unresolved_tail=tail,
+                last_checkpoint_matches=replay.checkpoint_record==session.last_checkpoint,
                 current_owner_differences=[] if equal else ['WITNESS_DIFFERS'], clock=replay.clock),
                 L3='NOT_EXECUTED',L4='NOT_EXECUTED',valid_for_economics=False)
         metrics={key:quantiles([r[key] for r in rows if r[key] is not None]) for key in
@@ -221,7 +241,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
-        result=dict(renewals=renewer.results,clock_status=owner.clock_status,scenario=scenario,duration=duration,requested_opening=t.opening_cycles,summary=end,preflight_blocking_ms=preflight_ms,
+        result=dict(fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
+                capacity=dict(ids=source.max_trade_ids,bytes=source.max_trade_id_bytes)),renewals=renewer.results,clock_status=owner.clock_status,scenario=scenario,duration=duration,requested_opening=t.opening_cycles,summary=end,preflight_blocking_ms=preflight_ms,
             native_finish_ms=native_finish_ms,
             native_response_counts=dict(Counter(p['type'] for c in cycle_rows for p in c['responses'])),
             restricted_cycles=len(restricted),restricted_place_intents=sum(i[0]=='PLACE' for c in restricted for i in c['intents']),
@@ -252,9 +273,11 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',required=True);p.add_argument('--metadata',required=True)
     p.add_argument('--duration',type=int,default=1800);p.add_argument('--limit',type=int)
+    p.add_argument('--fault-after-renewal',action='store_true')
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
-    with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit)
+    with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
+                              fault_after_renewal=a.fault_after_renewal)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

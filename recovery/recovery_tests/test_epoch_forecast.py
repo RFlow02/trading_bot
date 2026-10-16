@@ -25,6 +25,15 @@ class ForecastTests(_Carry):
         for i in range(3):self.step(i)
         return session
 
+    def test_arming_forecast_starts_after_a_physical_observation_bracket(self):
+        """Before any decision the first forecast slot is the observation's END, never its start:
+        real clocks have nonzero brackets (a zero-width synthetic clock hides the difference)."""
+        session=self.boot('arming')
+        observed=observation(95,width_ns=200)
+        forecast=session._segment_forecast(session._cursor().view,observed,first_decision_delay_ms=0)
+        self.assertNotIn('reason',forecast)
+        self.assertEqual(forecast['first_decision_monotonic_ns'],observed.monotonic_after_ns)
+
     def test_final_segment_is_bounded_by_remaining_total_cycles(self):
         session=self.pending('last',segment=20,policy=dict(max_total_cycles=10))
         cursor=session._cursor();value=campaign(533,555,width=20)
