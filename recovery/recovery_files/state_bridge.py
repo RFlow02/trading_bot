@@ -1,5 +1,6 @@
 """Coherent logical checkpoints and isolated restoration; Paper is never restored."""
 
+from bisect import bisect_right
 import copy
 from dataclasses import dataclass, replace
 from decimal import Decimal, localcontext
@@ -319,19 +320,37 @@ def _history(records, reference, config, *, allow_pending=False, allow_incomplet
         return cache.get(record_key(record), compute, len(record.payload_json)) if not _bounded else compute()
     scan = _v3_scan()
     offset = 0
+    # Full-history (offline) lookups of the multi-epoch replay: one index pass per history call, built on
+    # first use, instead of one linear scan per lookup (quadratic over long journals). Same answers.
+    lookup_index = {}
+
+    def indexed():
+        if not lookup_index:
+            ids, commands = {}, {}
+            for i in range(1, len(records)):
+                record = records[i]
+                ids[record.record_id] = i
+                if record.event_type == 'OMS_PREPARED_BATCH':
+                    for command in json.loads(record.payload_json)['commands']:
+                        positions = commands.setdefault((command['command_type'], command['order']['client_order_id']), [])
+                        if not positions or positions[-1] != i:
+                            positions.append(i)
+            lookup_index.update(ids=ids, commands=commands)
+        return lookup_index
+
     def epoch_records(index):
-        name = f"{reference.session_id}:epoch:{index}"
-        record = next((records[i] for i in range(1, len(records)) if records[i].record_id == name), None)
-        _require(record is not None, "historical epoch record is absent")
+        position = indexed()['ids'].get(f"{reference.session_id}:epoch:{index}")
+        _require(position is not None, "historical epoch record is absent")
+        record = records[position]
         return record, records[record.sequence]
+
     def command_records(kind, client_id, before):
-        for i in range(min(before-2,len(records)-1),0,-1):
-            record=records[i]
-            if record.event_type!='OMS_PREPARED_BATCH':continue
-            prepared=json.loads(record.payload_json)
-            if any(c['command_type']==kind and c['order']['client_order_id']==client_id for c in prepared['commands']):
-                return json.loads(records[i-1].payload_json),prepared
-        return None
+        """The latest PREPARED batch with this command before `before` (and its START)."""
+        positions = indexed()['commands'].get((kind, client_id), ())
+        k = bisect_right(positions, min(before - 2, len(records) - 1)) - 1
+        if k < 0:
+            return None
+        return json.loads(records[positions[k] - 1].payload_json), json.loads(records[positions[k]].payload_json)
     lookup_command = _cursor.get('command_lookup') if _cursor is not None else None
     lookup_epoch = _cursor.get("epoch_lookup") if _cursor is not None else None
     clock = (ClockCursor(reference.session_id, genesis["configuration"], epoch_record_lookup=lookup_epoch or epoch_records, command_lookup=lookup_command or command_records)

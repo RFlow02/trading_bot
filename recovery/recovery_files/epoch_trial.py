@@ -6,6 +6,7 @@ records observations and independently binds them to original captured inputs.
 from contextlib import closing
 from dataclasses import asdict
 import hashlib
+from itertools import islice
 import json
 import sqlite3
 
@@ -144,8 +145,9 @@ def verify_epoch_trial_evidence(evidence_path, journal_path, *, verified_config,
                 record = transitions[payload['transition_id']]
                 if payload['transition_sha256'] != hashlib.sha256(record.payload_json.encode()).hexdigest():
                     problems.append('RENEWAL_PAYLOAD_DIFFERS')
-                proof = next((json.loads(r.payload_json)['barrier'] for r in records
-                    if r.sequence > record.sequence and r.event_type == 'RECOVERY_CYCLE_STARTED'), None)
+                # Checked journals are gapless from 1: records after this one start at its sequence.
+                proof = next((json.loads(r.payload_json)['barrier'] for r in islice(records, record.sequence, None)
+                    if r.event_type == 'RECOVERY_CYCLE_STARTED'), None)
                 if proof is None:
                     from pathlib import Path
                     from recovery.recovery_files.fresh_session import verify_halted_session_offline
