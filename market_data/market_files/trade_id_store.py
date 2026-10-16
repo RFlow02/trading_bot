@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from threading import get_ident
 
 SCHEMA_VERSION = 1
 LOOKUP_CHUNK = 500  # well below SQLite's host-parameter limit; a frame holds at most 4096 deals
@@ -70,7 +71,7 @@ class TradeIdStore:
 
     def __init__(self, connection, path, binding, max_rows):
         self._connection, self.path, self.binding, self.max_rows = connection, path, binding, max_rows
-        self.rows, self.failure = 0, None
+        self.rows, self.failure, self.thread = 0, None, get_ident()  # SQLite also refuses other threads
 
     @classmethod
     def create(cls, path, *, binding, max_rows, max_bytes, cache_kib):

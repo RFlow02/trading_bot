@@ -19,6 +19,7 @@ from market_data.market_files.mexc_feed_evidence import (
     FeedEvidenceError, MexcFrameReceipt, ReceiveClock, clock_anomalies,
 )
 from market_data.market_files.mexc_frame_tap import FrameTapMexc
+from market_data.market_files.trade_id_store import TradeIdStore, TradeIdStoreError, identity_text
 from market_data.market_files.validated_mexc import native_version
 
 
@@ -77,7 +78,7 @@ class MexcCausalDriver(FrameTapMexc):
                       "PAPER_FRONTIER_AND_DURABLE_OWNER_NOT_IMPLEMENTED")
 
     def __init__(self, config=None, *, max_trade_ids=10000, max_trade_id_bytes=8 * 1024 * 1024,
-                 max_book_levels=8192, **kwargs):
+                 max_book_levels=8192, trade_id_store=None, **kwargs):
         self._verify_upstream_methods()
         self._health_thread = get_ident()
         self._health_book = None
@@ -100,6 +101,16 @@ class MexcCausalDriver(FrameTapMexc):
         self.max_trade_id_bytes, self._trade_id_bytes = max_trade_id_bytes, 0
         self._pending, self._output = deque(), deque()
         self._depth_entries, self._trade_ids = {}, {}
+        # A4 (opt-in): the same ledger on disk; with None the in-RAM dict is used exactly as before.
+        if trade_id_store is not None:
+            fresh = (type(trade_id_store) is TradeIdStore and not trade_id_store.closed
+                     and trade_id_store.failure is None and trade_id_store.rows == 0)
+            # The transport generation is attached after construction: it is checked on every receipt instead.
+            if (not fresh or trade_id_store.thread != self._health_thread
+                    or trade_id_store.binding["source_id"] != self.frame_buffer.source_id
+                    or trade_id_store.binding["provenance"] != self.frame_buffer.provenance):
+                raise FeedEvidenceError("TRADE_ID_STORE_BINDING_DIFFERS")
+        self._trade_id_store = trade_id_store
         self._held_bytes = self._sequence = 0
         self._digest = "0" * 64
         self._last_clock = None
@@ -246,11 +257,26 @@ class MexcCausalDriver(FrameTapMexc):
             for level in (envelope.book_ticker.bid, envelope.book_ticker.ask):
                 exact_float(level.price); exact_float(level.quantity)
         accepted, new, identity_bytes = [], {}, 0
+        store = self._trade_id_store
+        if store is not None and envelope.trades:
+            if receipt.transport_generation != store.binding["transport_generation"]:
+                self._fail("TRADE_ID_STORE_BINDING_DIFFERS")
+            try:  # one read-only lookup per frame, before any ledger or CCXT mutation
+                stored = store.lookup([trade.trade_id for trade in envelope.trades])
+            except (TradeIdStoreError, ValueError) as error:
+                self._fail(getattr(error, "code", "TRADE_ID_STORE_FAILED"))
         for index, trade in enumerate(envelope.trades):
             key, value = trade.trade_id, self._identity(envelope, index)
-            previous = new.get(key, self._trade_ids.get(key))
+            if store is None:
+                previous = new.get(key, self._trade_ids.get(key))
+                conflict = previous is not None and previous != value
+            else:
+                previous = new.get(key)
+                conflict = previous is not None and previous != value
+                if previous is None and key in stored:
+                    previous, conflict = stored[key], stored[key] != identity_text(value)
             if previous is not None:
-                if previous != value:
+                if conflict:
                     self._fail("TRADE_ID_CONFLICT")
             else:
                 new[key] = value
@@ -260,7 +286,7 @@ class MexcCausalDriver(FrameTapMexc):
                 identity_bytes += 512 + len(key.encode("utf-8")) + len(trade.price.text) + len(trade.quantity.text)
                 identity_bytes += sum(32 + (len(data) if type(data) is bytes else 8)
                                       for _, _, data in value[-1])
-        if len(self._trade_ids) + len(new) > self.max_trade_ids:
+        if (len(self._trade_ids) if store is None else store.rows) + len(new) > self.max_trade_ids:
             self._fail("TRADE_ID_CAPACITY_EXCEEDED")
         if self._trade_id_bytes + identity_bytes > self.max_trade_id_bytes:
             self._fail("TRADE_ID_BYTE_CAPACITY_EXCEEDED")
@@ -268,7 +294,14 @@ class MexcCausalDriver(FrameTapMexc):
         depth = normalized.get("publicAggreDepths") if envelope.depth else None
         if envelope.depth:
             self._verify_normalized_depth(envelope.depth, depth)
-        self._trade_ids.update(new)
+        if store is None:
+            self._trade_ids.update(new)
+        elif new:
+            try:  # after super(), as the dict update: a failure is terminal and this frame is never published
+                store.insert({key: (identity_text(value), receipt.sequence) for key, value in new.items()})
+            except TradeIdStoreError as error:
+                self._fail(error.code)
+            self.metrics["trade_ids_stored"] += len(new)
         self._trade_id_bytes += identity_bytes
         self.metrics["trade_identity_bytes"] = self._trade_id_bytes
         self.metrics["duplicate_trades"] += len(envelope.trades) - len(accepted)
@@ -448,3 +481,11 @@ class MexcCausalDriver(FrameTapMexc):
             book.cache.clear()
         while len(self.frame_buffer):
             self.frame_buffer.pop()
+        store = self._trade_id_store
+        if store is not None and not store.closed:
+            try:  # rows must equal the IDs this driver accepted; a difference is recorded as a driver failure
+                report = store.close(expected_rows=self.metrics["trade_ids_stored"])
+                self.metrics.update(trade_id_store_rows=report["rows"], trade_id_store_file_bytes=report["file_bytes"])
+            except TradeIdStoreError as error:
+                self.failure = self.failure or error.code
+                self.frame_buffer.failure = self.frame_buffer.failure or self.failure
