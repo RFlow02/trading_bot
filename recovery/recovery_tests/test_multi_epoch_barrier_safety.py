@@ -126,8 +126,11 @@ class PendingBarrierAdversarialTests(_Carry):
                     stack.enter_context(patch.object(fresh_session, "build_risk_inputs", side_effect=unaged))
                 error = self.assert_refused(session)
                 if mode != "disabled":
+                    # Refused by the owner's native Risk gate itself, with its provenance (not only by the replay).
+                    decision = getattr(error, "risk_decision", None)
+                    self.assertIsNotNone(decision, str(error))
                     self.assertIn("CANCEL_PENDING_TIMEOUT" if mode == "expired" else "CANCEL_PENDING_AGE_UNAVAILABLE",
-                                  error.risk_decision.reason_codes)
+                                  decision.reason_codes)
 
     def test_bad_source_state_cannot_hide_behind_ok_feed_health(self):
         for mode in ("missing", "closed", "fault"):
