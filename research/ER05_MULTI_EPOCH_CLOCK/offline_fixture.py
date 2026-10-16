@@ -67,7 +67,8 @@ class Timeline:
         self.queue=[self.observation(at+o*MS) for o in (-1,0,*offsets)]
 
 
-def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False):
+def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
+        heap_marks=()):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -134,6 +135,11 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             count=source.metrics['consumed']; written=frames.tell()
             schedule=DecisionSchedule(origin_ns=start,cadence_ms=1000,mode='ABSOLUTE',min_spacing_ms=t.min_spacing_ms)
             fault_index=None if fault_after_renewal else 5
+            heap=[]
+            if heap_marks:
+                # Separate profiling run: tracemalloc slows every cycle, its timings are not comparable.
+                import gc,tracemalloc
+                tracemalloc.start(1)
             for index in range((limit or t.max_trial_cycles)+1):
                 iteration_started=time.perf_counter_ns()
                 at=start+35*MS if index==0 else schedule.due_ns
@@ -187,7 +193,22 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     if fault_after_renewal and fault_index is None and len(renewer.results)>renewals:
                         fault_index=index+1
                 schedule.next_due(clock.at)
+                if heap_marks and index in heap_marks:
+                    gc.collect()
+                    heap.append((index,tracemalloc.take_snapshot().filter_traces((tracemalloc.Filter(False,tracemalloc.__file__),)),
+                                 tracemalloc.get_traced_memory()[0],len(renewer.results)))
                 if trial.stop_reason:break
+        heap_report=None
+        if heap_marks:
+            tracemalloc.stop()
+            if len(heap)>=2:
+                (first,s0,b0,r0),(last,s1,b1,r1)=heap[0],heap[-1]
+                stats=s1.compare_to(s0,'filename')
+                heap_report=dict(marks=[dict(cycle=i,traced_mib=b/2**20,renewals=r) for i,_,b,r in heap],
+                    growth_mib=(b1-b0)/2**20,cycles=last-first,
+                    top_growth=[dict(file=str(x.traceback[0].filename),size_diff_kib=x.size_diff/1024,count_diff=x.count_diff)
+                                for x in stats[:20]])
+            heap.clear()
         finish_started=time.perf_counter_ns()
         renewer.close()
         end=trial.finish('FIXTURE_LIMIT' if not trial.stop_reason else None)
@@ -241,7 +262,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
-        result=dict(fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
+        result=dict(heap=heap_report,fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
                 capacity=dict(ids=source.max_trade_ids,bytes=source.max_trade_id_bytes)),renewals=renewer.results,clock_status=owner.clock_status,scenario=scenario,duration=duration,requested_opening=t.opening_cycles,summary=end,preflight_blocking_ms=preflight_ms,
             native_finish_ms=native_finish_ms,
             native_response_counts=dict(Counter(p['type'] for c in cycle_rows for p in c['responses'])),
@@ -274,10 +295,11 @@ def main():
     p.add_argument('--output',required=True);p.add_argument('--metadata',required=True)
     p.add_argument('--duration',type=int,default=1800);p.add_argument('--limit',type=int)
     p.add_argument('--fault-after-renewal',action='store_true')
+    p.add_argument('--heap-marks',type=int,nargs='*',default=())
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
-                              fault_after_renewal=a.fault_after_renewal)
+                              fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks))
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 
