@@ -97,7 +97,7 @@ class PaperExchange:
     # G2 observation state is derived bookkeeping, kept out of vars(exchange).
     __slots__ = ("_g2_changed_order_ids", "_g2_ledgers_intact", "_g2_observed", "_lr_evidence_previous",
                  "_lr_next_rank", "_lr_response_base", "_lr_maker_base", "_lr_unmodeled_base",
-                 "__dict__", "__weakref__")
+                 "_lr_durable_trade_seen", "__dict__", "__weakref__")
 
     def __init__(self, clock: SimulatedClock, event_queue: EventQueue, max_book_age_ms: int = 1000, amount_steps: dict[str, float] | None = None, execution_session_id: str | None = None, *, place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST) -> None:
         if not isinstance(clock, SimulatedClock):
@@ -122,6 +122,9 @@ class PaperExchange:
         # count while nothing is evicted) and absolute bases of the discarded ledger prefixes.
         self._lr_next_rank = 0
         self._lr_response_base = self._lr_maker_base = self._lr_unmodeled_base = 0
+        # Long-run v4 (D-LR-6): durable lookup of trade IDs already journaled. While set,
+        # _seen_trade_ids keeps only the IDs not yet confirmed durable. None keeps every ID.
+        self._lr_durable_trade_seen = None
         self._g2_ledgers_intact = True
         self._maker_arrivals: list[MakerArrivalAssessment] = ObservedList(self._g2_ledger_mutated, allow_append=True)
         
@@ -226,6 +229,29 @@ class PaperExchange:
             raise ValueError("discard position beyond the recorded opportunities")
         del self._unmodeled[:count]
         self._lr_unmodeled_base = position
+
+    def bound_trade_ids(self, durable_seen) -> None:
+        """Long-run v4 (D-LR-6): delegate the history of seen trade IDs to a durable lookup.
+
+        durable_seen(symbol, trade_id) answers whether the ID is already journaled.
+        Deduplication stays exact: every seen ID is either still retained here or
+        durable, so the same deliveries are rejected with the same error. Set once,
+        before any trade.
+        """
+        if not callable(durable_seen) or self._lr_durable_trade_seen is not None or self._seen_trade_ids:
+            raise ValueError("the durable trade ID lookup must be set once, before any trade")
+        self._lr_durable_trade_seen = durable_seen
+
+    def settle_trade_ids(self, events) -> None:
+        """Long-run v4 (D-LR-6): forget the trade IDs of processed events, once durable."""
+        if self._lr_durable_trade_seen is None:
+            raise ValueError("trade IDs are not bounded")
+        for event in events:
+            trade = event.trade
+            if trade is not None and trade.trade_id is not None:
+                if not self._lr_durable_trade_seen(trade.symbol, trade.trade_id):
+                    raise ValueError("a trade ID can be forgotten only once it is durable")
+                self._seen_trade_ids.discard((trade.symbol, trade.trade_id))
 
     def evict_settled(self, client_ids, *, responses_before: int, makers_before: int) -> None:
         """Long-run v4: physically forget settled terminal orders and consumed ledger prefixes.
@@ -1042,7 +1068,8 @@ class PaperExchange:
         return tuple(responses)
 
     def _check_new_trade_id(self, trade: AggressiveTradeEvent) -> None:
-        if trade.trade_id is not None and (trade.symbol, trade.trade_id) in self._seen_trade_ids:
+        if trade.trade_id is not None and ((trade.symbol, trade.trade_id) in self._seen_trade_ids or (
+                self._lr_durable_trade_seen is not None and self._lr_durable_trade_seen(trade.symbol, trade.trade_id))):
             raise ValueError("duplicate trade_id: each trade must be delivered exactly once")
 
     def _select_crossed_orders(self, trade: AggressiveTradeEvent) -> list[PaperOrder]:

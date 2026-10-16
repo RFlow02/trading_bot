@@ -1,6 +1,6 @@
 # CONTRACT_CHANGE_PROPOSAL — decisioni da approvare al gate
 
-> **Stato al 2026-10-16:** approvate e implementate D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4 e, dopo il primo soak, D-LR-5 (`IMPLEMENTATION_REPORT.md`). Non approvate e non implementate D-LR-6, D-LR-7 e D-LR-8. Dopo D-LR-5 il residuo misurato è D-LR-6 (`LONG_RUN_READINESS.md`).
+> **Stato al 2026-10-16:** approvate e implementate D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4, D-LR-5 (dopo il primo soak), D-LR-6 e D-LR-8 (dopo il secondo) (`IMPLEMENTATION_REPORT.md`). D-LR-6 è stata implementata con un design **diverso** da quello proposto qui sotto, perché la proposta originale avrebbe indebolito la deduplica (vedi la sezione D-LR-6). Non approvata e non implementata: D-LR-7, che le misure rendono superflua.
 
 Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Al momento della proposta nessuna di queste modifiche era implementata. Ogni decisione è indipendente salvo dipendenze esplicite. Il beneficio atteso viene dalla ripartizione misurata a 9000 cicli (`ARCHITECTURE_AUDIT.md`, finestra cicli 8400–8900, ms medi per ciclo):
 
@@ -142,6 +142,14 @@ Micro-benchmark (516 byte per ordine):
 
 Priorità bassa per l'offline, alta per un trial su dati live con molti trade per ciclo. **Non misurato** dai workload attuali, che hanno ≤ 2 trade per ciclo.
 
+**Correzione all'implementazione (2026-10-16).** La premessa era sbagliata. `_check_new_trade_id` rifiuta lo **stesso ID anche con un timestamp diverso e successivo** (ID riusato o riconsegnato con un altro tempo): oggi è un fail-stop. Potando gli ID più vecchi del clock, quella consegna verrebbe **accettata in silenzio**: un indebolimento, non solo un messaggio diverso. Nessuna struttura in RAM di dimensione limitata può dare una deduplica esatta su ID opachi.
+
+**Design implementato** (solo v4): la storia degli ID va su disco.
+- Ogni trade processato è già nel journal (`processed_event_metadata` del record di feedback). L'indice derivato aggiunge le righe `TRADE`, con chiave `[symbol, trade_id]`, nella stessa transazione: è lo **schema journal 3**. Lo schema 2, mai rilasciato, viene rifiutato.
+- Paper tiene in RAM solo gli ID non ancora durevoli. Dopo il COMMIT del feedback li dimentica, ma solo dopo aver verificato che l'indice li contenga.
+- La deduplica controlla RAM oppure indice. Rifiuta esattamente le stesse consegne con lo stesso errore.
+- Costo spostato: uno o due lookup SQLite per trade (pre-check della coda e processamento), misurati nel soak.
+
 ---
 
 ## D-LR-7 — Policy GC del runner (B5)
@@ -167,6 +175,22 @@ Costo: ~15 900 oggetti di garbage ciclico trattenuti fino all'`unfreeze`, circa 
 ## D-LR-8 — Segmenti sigillati per il restart (B4)
 
 Solo design. Il restart online da un seal verifica i byte del journal e le transizioni successive al seal; la verifica completa delle transizioni precedenti diventa **solo offline**, obbligatoria prima di dichiarare la validità economica. Non è proposto per l'implementazione ora.
+
+**Approvata il 2026-10-16 e implementata nella forma più semplice: il seal coincide con l'halt pulito.** Un journal appartiene a una sola sessione, e una sessione riparte solo dopo un halt pulito (dopo un crash la successione è negata, come prima), quindi non servono segmenti intermedi.
+- **All'halt v4** il replay streaming completo da GENESIS (invariato: live = replay, witness, riconciliazione MATCH) calcola nello stesso passaggio il **seal**. È uno SHA256 domain-separated di ogni riga di record e di indice che ha verificato, con codifica tipizzata e prefissata dalla lunghezza (`journal_seal.py`).
+- **Il certificato `clean_halt.json` passa alla versione 3**, con due campi in più:
+  - `seal`: conteggi e digest;
+  - `final_witness`: il witness canonico dello stato finale, il cui digest è l'`owners_sha256` dell'ultimo checkpoint.
+- **Il successore**, invece del replay, verifica:
+  - schema e `PRAGMA integrity_check`;
+  - il digest di tutte le righe, uguale al seal;
+  - gli estremi del journal;
+  - il digest del witness, uguale all'ultimo checkpoint.
+
+  Esposizione, latch e Accounting li legge dal witness.
+- **Solo offline:** la riesecuzione delle transizioni, con `verify_halted_session_offline(directory, config)`, obbligatoria prima di dichiarare la validità economica.
+- **Confine dichiarato.** Le manomissioni del journal dopo l'halt vengono rilevate online, perché il seal le vede. Non viene rilevato online un journal manomesso **insieme** a un certificato riscritto con un seal ricalcolato: lo rileva la verifica offline. Il certificato v2 lo avrebbe rifiutato online. Il test `test_declared_boundary_a_forged_seal_is_caught_offline_not_online` documenta esattamente questo caso.
+- **Compatibilità.** I certificati v1/v2 restano validi e seguono il percorso di prima (replay). Le sessioni v1–v3 non cambiano.
 
 ---
 

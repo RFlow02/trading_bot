@@ -500,6 +500,7 @@ class StreamingIntegrityTests(_Twins):
             extra="INSERT INTO journal_index VALUES ('FILL','forged',5,'x','y')",
             changed="UPDATE journal_index SET value='other' WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='PLACE')",
             moved="UPDATE journal_index SET sequence=sequence+4 WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='CYCLE')",
+            trade="DELETE FROM journal_index WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='TRADE')",
             record="UPDATE journal_records SET payload_json=replace(payload_json,'ORDER_ACCEPTED','ORDER_REJECTED') "
                    "WHERE sequence=(SELECT MIN(sequence) FROM journal_records WHERE event_type='PAPER_FEEDBACK_OBSERVED' "
                    "AND payload_json LIKE '%ORDER_ACCEPTED%')")
@@ -572,7 +573,7 @@ raise AssertionError('crash boundary not reached')
                     initialize(RecoveryCoordinator(), domain, incremental_recovery=True, checkpoint_version=4)
 
 
-# -- 6. Units: bounded audit, Paper eviction, journal schema 2 ------------------------------------------
+# -- 6. Units: bounded audit, Paper eviction, journal schema 3 ------------------------------------------
 class BoundedUnitsTests(_Twins):
     def test_bounded_audit_answers_index_queries_like_the_full_replay(self):
         from oms.oms_files.action_planner import CommandType
@@ -621,7 +622,7 @@ class BoundedUnitsTests(_Twins):
         self.assertEqual([o.client_order_id for o in exchange._market_orders()], ["c-1", "c-2", "c-3"])
         self.assertEqual(len(exchange._order_rank), len(set(exchange._order_rank.values())))
 
-    def test_journal_schema_2_is_explicit_and_legacy_files_are_unchanged(self):
+    def test_indexed_journal_schema_is_explicit_and_legacy_files_are_unchanged(self):
         from recovery.recovery_files.durable_journal import JournalCompatibilityError
         legacy, indexed = self.base / "legacy.sqlite3", self.base / "indexed.sqlite3"
         with DurableJournal(legacy) as journal:
@@ -636,6 +637,13 @@ class BoundedUnitsTests(_Twins):
         with closing(sqlite3.connect(legacy)) as connection:
             self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (1,))
         with closing(sqlite3.connect(indexed)) as connection:
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (3,))
+            connection.execute("PRAGMA user_version = 2")  # pre-D-LR-6 index without TRADE rows
+            connection.commit()
+        with self.assertRaises(JournalCompatibilityError):
+            DurableJournal(indexed)
+        with closing(sqlite3.connect(indexed)) as connection:
+            connection.execute("PRAGMA user_version = 3")
             connection.execute("CREATE TABLE extra (x)")
             connection.commit()
         with self.assertRaises(JournalCompatibilityError):
@@ -801,3 +809,252 @@ class RejectWindowTests(_Twins):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# -- 9. D-LR-6: trade ID deduplication, exact, with the history on disk ----------------------------------
+def _trade(index, trade_id, offset=55):
+    from integration.integration_tests.test_risk_paper_closed_loop import SYMBOL
+    from paper_execution.paper_files.paper_models import AggressiveTradeEvent
+    return AggressiveTradeEvent(SYMBOL, "SELL", 99.0, 0.1, 1000 + 70 * index + offset, trade_id)
+
+
+class TradeIdTests(_Twins):
+    def test_duplicate_trade_ids_are_rejected_exactly_as_in_v3_while_paper_retains_none(self):
+        from recovery.recovery_files.journal_index import trade_key
+        # The same ID in a later cycle (another timestamp), or twice inside one cycle: both rejected.
+        scenarios = dict(later_cycle=(24, (_trade(24, "trade-1330"),)),
+                         same_cycle=(9, (_trade(9, "dup"), _trade(9, "dup", offset=60))))
+        for name, (at, duplicate) in scenarios.items():
+            with self.subTest(name):
+                self.setUp()
+                retained, traces = [], {}
+
+                def events(index):
+                    return duplicate if index == at else fills(index) if index % 2 == 0 else ()
+                for version in (3, 4):
+                    owner = self.start(version)
+                    trace = []
+                    for index in range(at + 3):
+                        try:
+                            trace.append(self.step(owner, index, events(index)))
+                        except Exception as error:
+                            trace.append(("STOP", type(error).__name__, str(error)))
+                            break
+                        if version == 4:
+                            retained.append(len(private_session(owner).paper._seen_trade_ids))
+                    traces[version] = trace
+                self.assertEqual(traces[3], traces[4])
+                self.assertEqual(traces[4][-1], ("STOP", "ValueError", "duplicate trade_id: each trade must be delivered exactly once"))
+                self.assertEqual(len(traces[4]), at + 1)
+                self.assertEqual(max(retained), 0)  # every processed ID was forgotten after its COMMIT
+                v3_paper = private_session(self.owners[3]).paper
+                self.assertGreaterEqual(len(v3_paper._seen_trade_ids), at // 2)  # the baseline keeps them all
+                with closing(sqlite3.connect(private_session(self.owners[4]).path)) as connection:
+                    keys = {row[0] for row in connection.execute("SELECT key FROM journal_index WHERE kind='TRADE'")}
+                self.assertEqual(keys, {trade_key(*key) for key in v3_paper._seen_trade_ids} - (
+                    {trade_key(duplicate[0].symbol, "dup")} if name == "same_cycle" else set()))
+
+    def test_negative_controls(self):
+        from paper_execution.paper_files.paper_exchange import PaperExchange
+        # 1. Paper refuses to forget an ID that is not durable.
+        owner = self.start(4)
+        private_session(owner).paper._lr_durable_trade_seen = lambda symbol, trade_id: False
+        with self.assertRaisesRegex(ValueError, "only once it is durable"):
+            self.step(owner, 0, fills(0))
+        # 2. Mutation: deduplicate against the retained IDs only; the later duplicate goes unnoticed.
+        owner = self.start(4, name="control")
+        self.step(owner, 0, fills(0))
+
+        def ram_only(paper, trade):
+            if trade.trade_id is not None and (trade.symbol, trade.trade_id) in paper._seen_trade_ids:
+                raise ValueError("duplicate trade_id: each trade must be delivered exactly once")
+        with patch.object(PaperExchange, "_check_new_trade_id", ram_only):
+            self.step(owner, 1, (_trade(1, "trade-1050"),))
+        owner = self.start(4, name="exact")
+        self.step(owner, 0, fills(0))
+        with self.assertRaisesRegex(ValueError, "duplicate trade_id"):
+            self.step(owner, 1, (_trade(1, "trade-1050"),))
+
+    def test_paper_bounded_trade_ids_contract(self):
+        from integration.integration_tests.test_risk_paper_closed_loop import SYMBOL
+        from paper_execution.paper_files.clock import SimulatedClock
+        from paper_execution.paper_files.event_queue import EventQueue
+        from paper_execution.paper_files.paper_exchange import PaperExchange
+        from paper_execution.paper_files.paper_models import PaperEventType
+        durable = set()
+
+        def make():
+            return PaperExchange(SimulatedClock(1000), EventQueue(), amount_steps={SYMBOL: 0.01}, execution_session_id="s")
+        exchange = make()
+        with self.assertRaises(ValueError):
+            exchange.bound_trade_ids(None)
+        with self.assertRaises(ValueError):
+            exchange.settle_trade_ids(())  # not bounded
+        exchange.bound_trade_ids(lambda symbol, trade_id: (symbol, trade_id) in durable)
+        with self.assertRaises(ValueError):
+            exchange.bound_trade_ids(lambda symbol, trade_id: False)  # once
+        trade = _trade(0, "t1", offset=10)
+        exchange.event_queue.schedule(trade.exchange_timestamp_ms, PaperEventType.MARKET_TRADE, None, 1000, trade=trade)
+        result = exchange.advance_to(1020)
+        self.assertEqual(exchange._seen_trade_ids, {(SYMBOL, "t1")})
+        with self.assertRaises(ValueError):
+            exchange.settle_trade_ids(result.processed_events)  # not durable yet
+        durable.add((SYMBOL, "t1"))
+        exchange.settle_trade_ids(result.processed_events)
+        self.assertEqual(exchange._seen_trade_ids, set())
+        again = replace(trade, exchange_timestamp_ms=1030)
+        exchange.event_queue.schedule(1030, PaperEventType.MARKET_TRADE, None, 1020, trade=again)
+        with self.assertRaisesRegex(ValueError, "duplicate trade_id"):
+            exchange.advance_to(1040)
+        late = make()
+        late.event_queue.schedule(trade.exchange_timestamp_ms, PaperEventType.MARKET_TRADE, None, 1000, trade=trade)
+        late.advance_to(1020)
+        with self.assertRaises(ValueError):
+            late.bound_trade_ids(lambda symbol, trade_id: False)  # only before any trade
+
+    def test_index_rows_cover_every_processed_trade_id(self):
+        from recovery.recovery_files.journal_index import rows_for, trade_key
+        metadata = [dict(event_type="MARKET_TRADE", market_symbol="ETH/USDT", trade_id="a"),
+                    dict(event_type="MARKET_TRADE", market_symbol="ETH/USDT", trade_id=None),
+                    dict(event_type="BOOK_UPDATE", market_symbol="ETH/USDT", trade_id=None),
+                    dict(event_type="MARKET_TRADE", market_symbol="BTC/USDT", trade_id="a")]
+        rows = rows_for("PAPER_FEEDBACK_OBSERVED", dict(session_id="s", execution_responses=[],
+                                                         processed_event_metadata=metadata))
+        self.assertEqual(rows, [("TRADE", trade_key("ETH/USDT", "a"), None, None),
+                                ("TRADE", trade_key("BTC/USDT", "a"), None, None)])
+        self.assertNotEqual(trade_key("a,b", "c"), trade_key("a", "b,c"))
+
+
+# -- 10. D-LR-8: sealed clean halt, byte-verified succession ---------------------------------------------
+from recovery.recovery_files.durable_journal import _canonical_payload, read_only_journal_uri  # noqa: E402
+from recovery.recovery_files.journal_seal import SealDigest, journal_seal  # noqa: E402
+
+FEEDBACK_FLIP = ("UPDATE journal_records SET payload_json=replace(payload_json,'ORDER_ACCEPTED','ORDER_REJECTED') "
+                 "WHERE sequence=(SELECT MIN(sequence) FROM journal_records WHERE event_type='PAPER_FEEDBACK_OBSERVED' "
+                 "AND payload_json LIKE '%ORDER_ACCEPTED%')")
+
+
+class SealedRestartTests(_Twins):
+    churn_then_flatten = HaltAndSuccessionTests.churn_then_flatten
+
+    def halted(self):
+        owner = self.start(4)
+        session = self.churn_then_flatten(owner)
+        self.assertTrue(session._bounded())
+        owner.halt()
+        directory = Path(session.path).parent
+        return session, directory, json.loads((directory / "clean_halt.json").read_text(encoding="utf-8"))
+
+    def successor(self, session):
+        owner = RecoveryCoordinator()
+        self.addCleanup(sessions.SupervisedSessionTests.cleanup_owner, owner)
+        initialize(owner, Path(session.path).parent.parent, incremental_recovery=True, checkpoint_version=4)
+        return owner
+
+    @staticmethod
+    def rewrite(directory, certificate):
+        (directory / "clean_halt.json").write_text(_canonical_payload(certificate), encoding="utf-8", newline="\n")
+
+    def counted_successor(self, session):
+        calls, original = [], fresh_session.replay_journal
+
+        def counted(*args, **kwargs):
+            calls.append(args[0])
+            return original(*args, **kwargs)
+        with patch.object(fresh_session, "replay_journal", counted):
+            owner = self.successor(session)
+        return owner, calls
+
+    def test_sealed_halt_lets_the_successor_skip_the_replay(self):
+        session, directory, certificate = self.halted()
+        self.assertEqual(certificate["version"], 3)
+        self.assertEqual(set(certificate["seal"]), {"schema", "records", "index_rows", "journal_sha256"})
+        with closing(sqlite3.connect(read_only_journal_uri(session.path), uri=True)) as connection:
+            self.assertEqual(journal_seal(connection), certificate["seal"])  # light pass == bytes the halt replayed
+            self.assertEqual(certificate["seal"]["records"],
+                             connection.execute("SELECT COUNT(*) FROM journal_records").fetchone()[0])
+        owner, calls = self.counted_successor(session)
+        self.assertEqual(calls, [])  # no transition is re-executed at restart
+        self.assertIsNone(owner.session_snapshot.quarantine_reason)
+        offline = fresh_session.verify_halted_session_offline(directory, CONFIG)
+        self.assertEqual((offline.seal, offline.witness), (certificate["seal"], certificate["final_witness"]))
+
+    def test_tampering_after_the_halt_refuses_the_successor_online(self):
+        journal = dict(
+            record=FEEDBACK_FLIP,
+            index_value="UPDATE journal_index SET value='0' WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='RETIRE')",
+            index_extra="INSERT INTO journal_index VALUES ('TRADE','[\"x\",\"y\"]',3,NULL,NULL)",
+            index_deleted="DELETE FROM journal_index WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='PLACE')")
+        certificate_edits = dict(
+            seal=lambda c: c["seal"].update(journal_sha256="0" * 64),
+            seal_count=lambda c: c["seal"].update(records=c["seal"]["records"] - 1),
+            witness=lambda c: c["final_witness"]["fills"].update(count=c["final_witness"]["fills"]["count"] + 1),
+            unsealed_keys=lambda c: c.pop("final_witness"))
+        for name, edit in list(journal.items()) + list(certificate_edits.items()):
+            with self.subTest(name):
+                self.setUp()
+                session, directory, certificate = self.halted()
+                if type(edit) is str:
+                    with closing(sqlite3.connect(session.path)) as connection:
+                        self.assertEqual(connection.execute(edit).rowcount, 1)
+                        connection.commit()
+                else:
+                    edit(certificate)
+                    self.rewrite(directory, certificate)
+                with self.assertRaises(fresh_session.FreshSessionError):
+                    self.successor(session)
+
+    def test_a_version_2_certificate_on_a_v4_journal_is_still_replayed(self):
+        session, directory, certificate = self.halted()
+        for key in ("seal", "final_witness"):
+            certificate.pop(key)
+        self.rewrite(directory, dict(certificate, version=2))
+        owner, calls = self.counted_successor(session)
+        self.assertEqual(len(calls), 1)
+        self.assertIsNone(owner.session_snapshot.quarantine_reason)
+
+    def test_declared_boundary_a_forged_seal_is_caught_offline_not_online(self):
+        """D-LR-8 trusts the certificate as v2 does, but no longer re-executes at restart.
+
+        A tampered journal WITH a certificate re-sealed over it passes the online check;
+        the replayed (version 2) path refuses it online, and the offline verification
+        refuses it too. This is the declared, measured shift of verification.
+        """
+        session, directory, certificate = self.halted()
+        with closing(sqlite3.connect(session.path)) as connection:
+            self.assertEqual(connection.execute(FEEDBACK_FLIP).rowcount, 1)
+            connection.commit()
+        with closing(sqlite3.connect(read_only_journal_uri(session.path), uri=True)) as connection:
+            forged = dict(certificate, seal=journal_seal(connection))
+        unsealed = {key: value for key, value in forged.items() if key not in ("seal", "final_witness")}
+        self.rewrite(directory, dict(unsealed, version=2))
+        with self.assertRaises(RecoveryStateError):
+            self.successor(session)  # version 2: the replay refuses it online (unchanged error type)
+        self.rewrite(directory, forged)
+        with self.assertRaises(fresh_session.FreshSessionError):
+            fresh_session.verify_halted_session_offline(directory, CONFIG)
+        owner, calls = self.counted_successor(session)  # version 3: accepted online
+        self.assertEqual(calls, [])
+        self.assertIsNone(owner.session_snapshot.quarantine_reason)
+
+    def test_seal_digest_binds_every_column_and_boundary(self):
+        def seal(*rows, index=()):
+            digest = SealDigest()
+            for row in rows:
+                digest.record(row)
+            for sequence, entries in index:
+                digest.index(sequence, entries)
+            return digest.seal()["journal_sha256"]
+        base = (2, "s", "r", "E", "c", '{"a":1}', 1)
+        seen = {seal(base)}
+        for position, value in enumerate((3, "t", "q", "F", None, '{"a":2}', 2)):
+            changed = list(base)
+            changed[position] = value
+            seen.add(seal(tuple(changed)))
+        seen.add(seal((2, "s", "r", "E", "", '{"a":1}', 1)))  # "" differs from None
+        seen.add(seal((2, "sr", "", "E", "c", '{"a":1}', 1)))  # no boundary ambiguity
+        seen.add(seal(base, index=((2, [("FILL", "f", "c", "v")]),)))
+        seen.add(seal(base, index=((3, [("FILL", "f", "c", "v")]),)))
+        self.assertEqual(len(seen), 12)
+        with self.assertRaises(JournalIntegrityError):
+            seal((2.0, "s", "r", "E", "c", "{}", 1))

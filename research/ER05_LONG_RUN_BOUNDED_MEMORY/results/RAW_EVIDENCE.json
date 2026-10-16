@@ -1,8 +1,8 @@
 {
- "bytes": 11967334575,
- "files": 2589,
+ "bytes": 16821371588,
+ "files": 3833,
  "manifest": "MANIFEST.json",
- "manifest_sha256": "f4bcfe9db4033ec8db7df57bbecf12b81c2117d8e30263d8255152258a260753",
- "note": "Raw Phase A/B5/C/C5/D/E evidence (journals, profiles, logs) kept outside the repository; verify each file against MANIFEST.json.",
+ "manifest_sha256": "331df46df6168b79ec46ec4901e4d3ffa2e42f0c0ab2d9db54727be93cd9229e",
+ "note": "Raw Phase A/B5/C/C5/C6/D/E evidence (journals, profiles, logs) kept outside the repository; verify each file against MANIFEST.json.",
  "root": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\long_run_bounded_memory_20261015"
 }

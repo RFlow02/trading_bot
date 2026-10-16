@@ -1,6 +1,6 @@
 # IMPLEMENTATION_REPORT — Fase C
 
-**Decisioni approvate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4 e, in un secondo momento, D-LR-5. Non approvate e **non implementate:** D-LR-6 (trade ID Paper), D-LR-7 (policy GC), D-LR-8 (segmenti).
+**Decisioni approvate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4; dopo il primo soak D-LR-5; dopo il secondo D-LR-6 (trade ID Paper) e D-LR-8 (restart dal seal). Non approvata e **non implementata:** D-LR-7 (policy GC), superflua secondo le misure.
 
 **Baseline:** `595f120`, con il merge di `e612785` (fix G3 da master, solo file di ricerca: nessun conflitto, nessun codice di produzione coinvolto).
 
@@ -28,7 +28,7 @@
 
 ## D-LR-2+3 — checkpoint v4 (opt-in, `checkpoint_version=4` con `incremental_recovery=True`)
 
-- **Journal schema 2** (`durable_journal`, `journal_index`):
+- **Journal schema 2**, poi **3** con D-LR-6 (`durable_journal`, `journal_index`):
   - tabella derivata `journal_index(kind, key, sequence, client_order_id, value)`, insert-only, con PK `(kind, key, sequence)` e indice per sequence;
   - ogni riga è una funzione pura del proprio record, scritta nella **stessa transazione**;
   - tipi di riga: `CYCLE`, `PLACE`, `CANCEL`, `EXCHANGE`, `FILL` (con l'hash dell'identità globale del fill), `RETIRE`/`REOPEN` (con l'hash del payload);
@@ -70,6 +70,28 @@
 - **Esito.** I tempi di decisione non diminuiscono mai, quindi un rifiuto rimosso non rientra in nessuna finestra futura: piano OMS e `RiskDecision` sono identici. `RiskInputs.recent_reject_timestamps_ms` contiene i rifiuti di quell'intervallo più al massimo un ciclo di margine: è la deviazione dichiarata.
 - **Nessuna modifica** a Risk Engine, regole, OMS, ciclo decisionale o v1–v3.
 
+## D-LR-6 — deduplica dei trade ID con la storia su disco (solo v4)
+
+- **Perché non la proposta originale.** Potare gli ID più vecchi del clock Paper avrebbe fatto accettare in silenzio lo stesso trade ID consegnato di nuovo con un timestamp successivo, che oggi è un fail-stop. Il caso è stato trovato durante l'analisi del codice, prima dell'implementazione.
+- **Indice.** Nuovo tipo `TRADE` (chiave `[symbol, trade_id]` in JSON), derivato da `processed_event_metadata` del record `PAPER_FEEDBACK_OBSERVED`, nella stessa transazione. Lo schema del journal indicizzato diventa **3** (`CHECK` sui tipi); lo schema 2, mai rilasciato, viene rifiutato esplicitamente. Le evidenze del secondo soak usano lo schema 2 e restano verificabili con il commit `cbf000e`.
+- **Paper** (`bound_trade_ids`, `settle_trade_ids`; slot `_lr_durable_trade_seen`):
+  - con la ricerca durevole installata (una volta sola, prima di qualunque trade), `_seen_trade_ids` contiene solo gli ID non ancora durevoli;
+  - `_check_new_trade_id` rifiuta se l'ID è in RAM **oppure** nell'indice, con lo stesso messaggio;
+  - `settle_trade_ids`, dopo il COMMIT del feedback, dimentica gli ID dei trade processati, ma solo dopo aver verificato che l'indice li contenga; altrimenti è un errore.
+- **Sessione v4.** Installa la ricerca (`_trade_durable`) all'avvio e chiama `settle_trade_ids` nel passo interno post-COMMIT (`_rehydrate`), che già esisteva. Nessuna firma pubblica cambia.
+- **Default invariati:** senza v4 Paper conserva tutti gli ID come prima. Il verificatore offline `native_replay` ricostruisce un Paper completo e non cambia.
+
+## D-LR-8 — restart dal seal dell'halt (solo v4)
+
+- **`journal_seal.py`.**
+  - `SealDigest`: due SHA256 domain-separated, uno sui record in ordine di sequence e uno sulle righe d'indice per (sequence, kind, key), combinati con i conteggi. Ogni colonna è codificata con tipo e lunghezza.
+  - `journal_seal(connection)`: schema, `PRAGMA integrity_check`, tutte le righe. Solo I/O e hash, nessuna transizione.
+- **Replay streaming.** Calcola il seal nello stesso passaggio, sulle stesse righe che verifica, e restituisce anche il witness finale (`StreamingReplay.seal` / `.witness`, campi opzionali in coda).
+- **Halt v4.** Invariato nella verifica. Il certificato diventa `version: 3` con `seal` e `final_witness`; prima di scriverlo controlla che il seal copra il journal fino all'ultimo checkpoint e che il witness corrisponda.
+- **`_verify_previous` con certificato v3:** stesse chiavi più quelle nuove, estremi del journal, `journal_seal` uguale al seal, record finale = checkpoint v4, digest del witness = `owners_sha256` dell'ultimo checkpoint. Gli owner (stati degli ordini, sessione Risk, Accounting) vengono letti dal witness e vale lo stesso controllo di esposizione. I certificati v1/v2 seguono il percorso di prima.
+- **`verify_halted_session_offline(directory, config)`:** il replay completo da GENESIS, che deve produrre esattamente seal e witness del certificato. È la verifica obbligatoria prima della validità economica.
+- **Benchmark:** nuova probe `sealed`, che misura in un processo nuovo quello che fa il successore.
+
 ## D-LR-4 — replay streaming, halt e restart v4
 
 - **`streaming_replay.replay_journal`.**
@@ -85,7 +107,7 @@
 
   Finché tutto è residente, si usa l'halt v3 completo.
 - **Snapshot di sessione e marker di quarantena v4:** working set più catene e conteggi, al posto dello stato completo, solo quando la storia è stata tagliata.
-- **Sessioni precedenti** (`_verify_previous`): per un journal schema 2 legge solo gli estremi e il replay streaming. Controlla GENESIS e RiskConfig anche quando c'è solo il GENESIS (difetto trovato e corretto durante i test).
+- **Sessioni precedenti** (`_verify_previous`): per un journal indicizzato legge solo gli estremi e il replay streaming (con D-LR-8, per un certificato v3, solo il seal). Controlla GENESIS e RiskConfig anche quando c'è solo il GENESIS (difetto trovato e corretto durante i test).
 - **Apertura** di un journal schema 2 esistente: validazione streaming senza memo.
 
 ## Strumenti aggiunti
@@ -103,7 +125,7 @@ Il benchmark di qualificazione usa ora `audit.entry_count()` invece di `len(audi
 | File | Test | Contenuto |
 |---|---|---|
 | `test_execution_diagnostics_v3.py` | 41 | primitive, fold delta = digest completo, tracking contro forza bruta, suite di osservabilità e di integrità rieseguite in V3, falsificazioni |
-| `test_long_run_bounded_v4.py` | 131 | vedi sotto |
+| `test_long_run_bounded_v4.py` | 140 | vedi sotto |
 
 `test_long_run_bounded_v4.py` copre:
 - le suite di sessione esistenti (supervised, timed, pending-cancel, incremental) rieseguite in v4;
@@ -115,5 +137,15 @@ Il benchmark di qualificazione usa ora `audit.entry_count()` invece di `len(audi
 - unità di audit, Paper e schema 2;
 - il trial V3 su sessioni v4 e la validazione del piano;
 - D-LR-5: gemelli con molti reject (decisioni identiche, REJECTED residenti limitati) e input Risk come sottosequenza che conserva l'intervallo rilevante.
+- D-LR-6:
+  - gemelli v3/v4 con duplicati nello stesso ciclo e in un ciclo successivo, con un altro timestamp: stesso errore allo stesso ciclo, 0 ID trattenuti in v4, righe `TRADE` = ID visti da v3;
+  - controlli negativi: un ID non durevole non si può dimenticare; con la sola RAM il duplicato tardivo passa, con l'indice viene rifiutato;
+  - contratto di Paper, righe d'indice, manomissione di una riga `TRADE`, schema 2 rifiutato.
+- D-LR-8:
+  - il successore di un halt sigillato non esegue nessun replay e il seal leggero è uguale a quello del replay;
+  - manomissioni di record e indice e modifiche a seal, conteggi, witness e chiavi del certificato: tutte rifiutate online;
+  - un certificato v2 su journal v4 viene ancora riverificato con il replay;
+  - il confine dichiarato (seal riscritto: rilevato solo offline);
+  - il digest lega ogni colonna e ogni confine.
 
 Negli override dei test ereditati, gli oracoli che leggevano la storia completa (riconciliazione legacy, ledger Paper completo, conteggio delle opportunità) leggono il loro equivalente v4: il journal più la coda trattenuta, il conteggio assoluto, l'evidenza della riconciliazione bounded. Nessuna asserzione viene tolta. Ogni override è commentato.

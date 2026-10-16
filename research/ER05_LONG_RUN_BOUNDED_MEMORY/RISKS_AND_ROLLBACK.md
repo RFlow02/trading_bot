@@ -1,6 +1,6 @@
 # RISKS_AND_ROLLBACK
 
-Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Rischi del design proposto (`BOUNDED_STATE_DESIGN.md`) e piano di rollback. Niente è ancora implementato.
+Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Rischi del design (`BOUNDED_STATE_DESIGN.md`) e piano di rollback. Scritto prima dell'implementazione; aggiornato con D-LR-6 e D-LR-8 (implementate). Il journal indicizzato è ora lo schema 3: lo schema 2, mai rilasciato, viene rifiutato.
 
 ## Rollback generale
 
@@ -26,7 +26,8 @@ Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Rischi del design proposto
 | B6 reject | `RiskInputs` diversi: un consumatore futuro potrebbe leggere i timestamp storici. | Deviazione E2 dichiarata; elenco dei consumatori verificato nel codice; property test sulla `RiskDecision`. | Un'eventuale regola Risk futura su reject storici richiederebbe di rivedere la finestra. |
 | B3 streaming | Divergenza fra `HistoryScanner` incrementale e `_history`. | Stessa macchina a stati estratta, non riscritta; differenziale su tutti i journal di test, sui tail incompleti e sulle corruzioni; in qualificazione anche il replay completo v3. | — |
 | B3 | Halt che riconcilia solo il working set. | Gli ordini ritirati hanno avuto un MATCH completo al settle e sono vincolati dalla catena CLOSED; il replay streaming ricontrolla ogni RETIRE. | Diverso dal confronto completo di oggi: va dichiarato. |
-| B4 segmenti | Restart online senza replay delle transizioni pre-seal. | Solo design. La verifica offline completa resta obbligatoria per la validità economica. | Richiede una decisione esplicita. |
+| B4 segmenti (D-LR-8, implementata come seal all'halt) | Restart online senza replay delle transizioni. | Il seal copre ogni riga di record e indice verificata dal replay dell'halt; il witness finale è legato all'ultimo checkpoint; manomissioni del journal, del seal, del witness o dei campi del certificato vengono rifiutate online (test dedicati). La verifica offline completa (`verify_halted_session_offline`) resta obbligatoria per la validità economica. | Un journal manomesso insieme a un certificato con il seal ricalcolato passa online e viene rilevato solo offline (dichiarato e testato). |
+| D-LR-6 trade ID | Un trade ID durevole non trovato nell'indice farebbe accettare un duplicato. | Le righe `TRADE` sono nella stessa transazione del feedback e vengono ricontrollate dal replay streaming; Paper dimentica un ID solo dopo aver verificato che sia nell'indice; controllo negativo: con la sola RAM il duplicato tardivo passa, con l'indice viene rifiutato. | Un lookup SQLite in più per trade sul percorso ordinario (misurato). |
 | B5 GC | `gc.freeze` periodico trattiene garbage ciclico creato prima del freeze. | Report degli oggetti liberati all'`unfreeze` finale; soglie automatiche attive; nessun `gc.disable`. | Dipende dal workload: va rimisurato dopo B1. |
 
 ## Costi spostati (da dichiarare a ogni intervento)
@@ -37,6 +38,8 @@ Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Rischi del design proposto
 | B1 | Lookup a freddo | Dalla RAM al disco (B-tree SQLite), solo per eventi tardivi. Misurato nel soak: numero e latenza. |
 | B1 | Indice | Spazio disco aggiuntivo e scritture per record. Misurato: byte per ciclo e tempo di COMMIT. |
 | B3 | Restart | Tempo O(storia) invariato (I/O + parse + transizioni), memoria O(working set). |
+| D-LR-8 | Restart | Il successore di un halt sigillato fa solo I/O e SHA256 (sempre O(byte), ma senza transizioni); l'halt resta O(storia); la riesecuzione delle transizioni diventa una verifica offline. |
+| D-LR-6 | Deduplica dei trade | Dalla RAM all'indice del journal: un lookup per trade (due per un trade in coda), righe `TRADE` su disco. |
 | B6 | Lookup dei fill | Un lookup per fill nuovo sul percorso ordinario. |
 
 ## Criteri di stop

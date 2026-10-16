@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass, replace
 from functools import partial
 import json
 import os
+from pathlib import Path
 import sqlite3
 from time import perf_counter_ns
 from threading import get_ident
@@ -36,7 +37,8 @@ from quote_engine.quote_files.sizing import SizingConfig
 from quote_engine.quote_files.volatility import VolatilityConfig
 from recovery.recovery_files.durable_journal import (read_only_journal_uri, DurableJournal, JournalRecord, _canonical_payload,
                                                      fetch_record, schema_version)
-from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION
+from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION, trade_key
+from recovery.recovery_files.journal_seal import journal_seal
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history, inspect_verified_prefix
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
@@ -45,7 +47,7 @@ from recovery.recovery_files.session_ownership import SessionLease
 from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract, trial_payload
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
 from recovery.recovery_files.state_bridge import (begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state,
-                                                  _verified_history, cycle_identity_check, _genesis)
+                                                  _verified_history, cycle_identity_check, _genesis, RecoveryStateError)
 from recovery.recovery_files.streaming_replay import replay_journal
 from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files.bounded_state import BoundedOwners
@@ -201,9 +203,10 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(certificate.is_file() and not (directory / "quarantine.json").exists(),
                  "previous session is quarantined or unresolved; new session refused")
         data = json.loads(certificate.read_text(encoding="utf-8"))
-        _require(type(data) is dict and type(data.get("version")) is int and data["version"] in (1, 2)
+        _require(type(data) is dict and type(data.get("version")) is int and data["version"] in (1, 2, 3)
                  and set(data) == ({"version", "session_id", "genesis", "last_record"}
-                     | ({"lineage_sha256"} if data["version"] == 2 else set())),
+                     | ({"lineage_sha256"} if data["version"] >= 2 else set())
+                     | ({"seal", "final_witness"} if data["version"] == 3 else set())),
                  "invalid clean-halt certificate")
         genesis, last = JournalRecord(**data["genesis"]), JournalRecord(**data["last_record"])
         _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
@@ -212,17 +215,32 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         payload = json.loads(genesis.payload_json)
         with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
             indexed = schema_version(connection) == INDEXED_SCHEMA_VERSION
+            sealed = None
             if indexed:  # v4: never materialize the history; ends and replay are streamed
                 final = connection.execute("SELECT MAX(sequence) FROM journal_records").fetchone()[0]
                 ends = (fetch_record(connection, 1), fetch_record(connection, final)) if final else ()
                 single = final == 1
+                if data["version"] == 3:
+                    sealed = journal_seal(connection)  # D-LR-8: bytes only, no transition is re-executed
             else:
                 rows = DurableJournal._read_checked(connection)
                 ends, single = ((rows[0], rows[-1]) if rows else ()), len(rows) == 1
         _require(bool(ends) and ends[0] == genesis and ends[1] == last, "previous journal changed after clean halt")
+        _require(data["version"] < 3 or (indexed and not single), "a sealed clean halt requires a v4 journal with cycles")
         if indexed:
             _genesis((genesis,), genesis, config)  # same RiskConfig/fingerprint checks as the full inspection
-            if single:
+            if data["version"] == 3:
+                # D-LR-8: the halt replayed this exact journal; the seal binds its bytes and the
+                # witness binds the final owners to the last checkpoint (offline: full replay).
+                checkpoint, witness = json.loads(last.payload_json), data["final_witness"]
+                _require(sealed == data["seal"] and sealed["records"] == last.sequence
+                         and last.event_type == "RECOVERY_STATE_CHECKPOINT" and checkpoint.get("version") == 4
+                         and type(witness) is dict and codec.digest(witness) == checkpoint["state"]["owners_sha256"],
+                         "sealed predecessor differs from its clean-halt certificate")
+                working = witness["working_set"]
+                owners = dict(orders=working["orders"], risk_session=working["risk_session"],
+                              accounting=working["accounting"])
+            elif single:
                 owners = payload["initial_state"]
             else:
                 replay = replay_journal(path, config, verified_genesis=genesis)
@@ -256,6 +274,27 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
     _require(previous is None or previous["final_accounting"] == codec.accounting_payload(initial_accounting),
              "new accounting must explicitly preserve immediate predecessor balances")
     return links, expected_bytes
+
+
+def verify_halted_session_offline(directory, config):
+    """D-LR-8: the offline verification a sealed (version 3) clean halt still requires.
+
+    Re-executes every transition from GENESIS (streaming replay) and requires the
+    certificate's seal and final witness to be exactly what that replay produces.
+    Required before a sealed session is declared economically valid.
+    """
+    directory = Path(directory)
+    data = json.loads((directory / "clean_halt.json").read_text(encoding="utf-8"))
+    _require(type(data) is dict and data.get("version") == 3, "not a sealed clean halt")
+    genesis = JournalRecord(**data["genesis"])
+    try:
+        replay = replay_journal(directory / "journal.sqlite3", config, verified_genesis=genesis)
+    except RecoveryStateError as error:
+        raise FreshSessionError("offline replay of the sealed session failed: " + str(error)) from error
+    _require(replay.checkpoint_record == JournalRecord(**data["last_record"]) and replay.seal == data["seal"]
+             and codec.digest(data["final_witness"]) == replay.witness_sha256,
+             "offline replay differs from the sealed clean halt")
+    return replay
 
 
 class _FreshPaperSession:
@@ -376,7 +415,7 @@ class _FreshPaperSession:
                      and self.paper.execution_evidence_complete and self.paper.current_time_ms == initial_exchange_ms
                      and self.paper.event_queue.peek_next() is None, "Paper is not a coherent fresh instance")
             self.initial_time = initial_exchange_ms
-            # v4 (long-run): indexed journal schema 2, physically bounded owners.
+            # v4 (long-run): indexed journal schema 3, physically bounded owners.
             self.journal = DurableJournal(self.path, indexed=checkpoint_version == 4)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
                 fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy,
@@ -391,6 +430,7 @@ class _FreshPaperSession:
                     risk_session.risk_config, journal=self.journal if checkpoint_version == 4 else None)
                 if checkpoint_version == 4:
                     self.journal._verified_prefix.history["cycle_unique"] = cycle_identity_check(self.journal.index_lookup)
+                    self.paper.bound_trade_ids(self._trade_durable)  # D-LR-6: trade ID history on disk
             elif incremental_recovery:
                 self.journal.enable_verified_prefix()
             self.lease.require_owned()
@@ -825,9 +865,18 @@ class _FreshPaperSession:
             raise
 
     def _rehydrate(self, advance_result):
-        """v4: after the feedback COMMIT, reinstate retired orders these responses refer to."""
+        """v4: after the feedback COMMIT, reinstate retired orders these responses refer to.
+
+        The same COMMIT made the processed trade IDs durable: Paper forgets them (D-LR-6).
+        """
         prefix = self.journal._verified_prefix
-        return prefix.state.rehydrate(self.owners(), advance_result.execution_responses, prefix.count)
+        rehydrated = prefix.state.rehydrate(self.owners(), advance_result.execution_responses, prefix.count)
+        self.paper.settle_trade_ids(advance_result.processed_events)
+        return rehydrated
+
+    def _trade_durable(self, symbol, trade_id):
+        """v4 (D-LR-6): a trade ID is durable once its feedback record is journaled."""
+        return self.journal.index_lookup("TRADE", trade_key(symbol, trade_id)) is not None
 
     def _evicted(self):
         """v4: some order left RAM, so an empty store no longer means an empty history."""
@@ -882,6 +931,7 @@ class _FreshPaperSession:
         re-verifies every RETIRE. The full-history comparison of v3 is not repeated.
         """
         replay = replay_journal(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        self._halt_replay = replay
         live = {key: v3._order(order) for key, order in self.store.orders_by_client_id.items()}
         replayed = {key: v3._order(order) for key, order in replay.order_store.orders_by_client_id.items()}
         _require(not replay.tail_records and replay.checkpoint_record == self.last_checkpoint
@@ -916,8 +966,15 @@ class _FreshPaperSession:
                          and inspection.candidate.read_snapshot()["owners"] == json.loads(self.snapshot().state_json)
                          and reconcile_paper_state(inspection, self.paper).global_status is ComparisonStatus.MATCH,
                          "final evidence is not coherently covered")
-            _save_new(self.directory / "clean_halt.json", dict(version=2, session_id=self.session_id,
-                genesis=asdict(self.genesis), last_record=asdict(rows[-1]), lineage_sha256=codec.digest(self.lineage_link)))
+            certificate = dict(version=2, session_id=self.session_id, genesis=asdict(self.genesis),
+                               last_record=asdict(rows[-1]), lineage_sha256=codec.digest(self.lineage_link))
+            if v4:
+                # D-LR-8: seal the bytes this halt replayed; successors verify them, not the transitions.
+                replay = self._halt_replay
+                _require(replay.seal is not None and replay.seal["records"] == rows[-1].sequence
+                         and codec.digest(replay.witness) == replay.witness_sha256, "halt seal does not cover the journal")
+                certificate.update(version=3, seal=replay.seal, final_witness=replay.witness)
+            _save_new(self.directory / "clean_halt.json", certificate)
         except BaseException:
             self.quarantine("HALT_NOT_CLEAN")
             raise

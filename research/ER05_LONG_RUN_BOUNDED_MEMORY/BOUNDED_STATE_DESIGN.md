@@ -173,6 +173,8 @@ Il restart online partirebbe dall'ultimo seal: hash streaming di tutti i record 
 
 Una sessione non è dichiarabile economicamente valida finché la verifica offline non è passata. Questo è un indebolimento esplicito della verifica online al restart: richiede una decisione separata e non è proposto per la prima implementazione.
 
+> **Aggiornamento 2026-10-16: implementato come D-LR-8**, approvato dopo il secondo soak, con il seal all'halt pulito invece che ogni K cicli. Un journal appartiene a una sola sessione e la successione segue sempre un halt pulito, quindi non ci sono "transizioni dopo il seal" da rieseguire. Dettagli e confine di verifica in `CONTRACT_CHANGE_PROPOSAL.md` § D-LR-8.
+
 ## B5 — Garbage collector
 
 La riduzione strutturale (B1–B3) abbassa gli oggetti vivi in gen2 a O(working set), quindi le pause gen2 diventano limitate per costruzione. Gli esperimenti preliminari, fatti solo nell'harness, sono in `ARCHITECTURE_AUDIT.md`. La proposta è decidere la mitigazione GC **dopo** B1 e B2, con le nuove misure, e solo come policy del runner, mai `gc.disable()` globale. Opzioni, in ordine di preferenza:

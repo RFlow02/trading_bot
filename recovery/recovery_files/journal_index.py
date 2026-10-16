@@ -16,12 +16,13 @@ Kinds:
   FILL      key=fill_id, client, value=identity  (PAPER_FEEDBACK_OBSERVED FILL_RECEIVED)
   RETIRE    key=client_order_id, value=payload   (v4 RECOVERY_STATE_CHECKPOINT closed record)
   REOPEN    key=client_order_id, value=payload   (v4 RECOVERY_STATE_CHECKPOINT closed record)
+  TRADE     key=[symbol, trade_id]               (PAPER_FEEDBACK_OBSERVED processed MARKET_TRADE, D-LR-6)
 """
 import hashlib
 import json
 
 INDEX_TABLE = """CREATE TABLE journal_index (
-    kind TEXT NOT NULL CHECK (kind IN ('CYCLE','PLACE','CANCEL','EXCHANGE','FILL','RETIRE','REOPEN')),
+    kind TEXT NOT NULL CHECK (kind IN ('CYCLE','PLACE','CANCEL','EXCHANGE','FILL','RETIRE','REOPEN','TRADE')),
     key TEXT NOT NULL CHECK (typeof(key) = 'text' AND length(key) > 0),
     sequence INTEGER NOT NULL CHECK (typeof(sequence) = 'integer' AND sequence > 0),
     client_order_id TEXT,
@@ -29,7 +30,8 @@ INDEX_TABLE = """CREATE TABLE journal_index (
     PRIMARY KEY (kind, key, sequence)
 )"""
 INDEX_BY_SEQUENCE = "CREATE INDEX journal_index_by_sequence ON journal_index(sequence)"
-INDEXED_SCHEMA_VERSION = 2
+# 3 since D-LR-6 (TRADE rows); the unreleased schema 2 has no TRADE rows and is refused.
+INDEXED_SCHEMA_VERSION = 3
 
 
 def _sha256(value):
@@ -46,6 +48,11 @@ def fill_identity_sha256(encoded_response, session_id):
 
 def payload_sha256(order_payload):
     return _sha256(order_payload)
+
+
+def trade_key(symbol, trade_id):
+    """Unambiguous TRADE key: Paper deduplicates trade IDs per symbol."""
+    return json.dumps([symbol, trade_id], ensure_ascii=False, separators=(",", ":"))
 
 
 def rows_for(event_type, payload):
@@ -76,6 +83,9 @@ def rows_for(event_type, payload):
             if response.get("response_type") == "FILL_RECEIVED":
                 add("FILL", response["fill_id"], response["client_order_id"],
                     fill_identity_sha256(response, payload["session_id"]))
+        for event in payload["processed_event_metadata"]:
+            if event["event_type"] == "MARKET_TRADE" and event["trade_id"] is not None:
+                add("TRADE", trade_key(event["market_symbol"], event["trade_id"]))
     elif event_type == "RECOVERY_STATE_CHECKPOINT" and payload.get("version") == 4:
         for record in payload["state"]["closed"]["records"]:
             add(record["kind"], record["client_order_id"], record["client_order_id"], payload_sha256(record["order"]))

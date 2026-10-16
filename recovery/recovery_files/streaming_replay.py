@@ -13,7 +13,9 @@ table (a missing, extra or different row fails closed). A v3 journal is replayed
 same way without eviction: its owners keep every order, as v3 promises.
 
 Memory: one window of records plus the replay owners (the working set for v4).
-Time: O(history), as before; see BOUNDED_STATE_DESIGN.md B4 for restart segments.
+Time: O(history). For a v4 journal the same pass digests every verified record and
+index row (D-LR-8 seal, journal_seal.py): a clean halt certifies it, so a successor
+re-reads bytes instead of replaying again.
 """
 from contextlib import closing
 from dataclasses import dataclass
@@ -31,6 +33,7 @@ from recovery.recovery_files.durable_journal import (
     fetch_record, index_lookup, index_rows_at, iter_checked, read_only_journal_uri, schema_version)
 from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSION, fill_identity_sha256, rows_for
+from recovery.recovery_files.journal_seal import SealDigest, record_row
 from recovery.recovery_files.state_bridge import (
     RecoveryIncompleteError, RecoveryStateError, _cycle_inputs, _fill_registry, _fresh_owners, _genesis, _history,
     _project_audit, _require, _touched_ids, cycle_identity_check, feedback_time)
@@ -91,6 +94,8 @@ class StreamingReplay:
     index_rows: int
     evictions: int
     max_resident_orders: int
+    witness: dict | None = None  # canonical owner witness of the last checkpoint
+    seal: dict | None = None     # v4 (D-LR-8): digest of every record and index row read
 
 
 class _ReplayOwners:
@@ -108,7 +113,7 @@ class _ReplayOwners:
         self.fill_chain, self.fill_count = v3.EMPTY_CHAIN, 0
         self.expected_session = genesis["initial_state"]["risk_session"]
         self.evictions = self.max_resident = 0
-        self.witness_sha256 = None
+        self.witness_sha256 = self.witness = None
 
     def _rehydrate(self, responses, before):
         seen = set()
@@ -179,7 +184,7 @@ class _ReplayOwners:
             id_generator=dict(prefix=self.generator.prefix, next_sequence=self.generator.next_sequence),
             last_local_ms=self.guard.last_local_ms, audit=(state["audit"]["to_entry"], chains["audit"]),
             closed=(state["closed"]["to_record"], chains["closed"]), fills=(self.fill_count, self.fill_chain))
-        self.witness_sha256 = codec.digest(witness)
+        self.witness_sha256, self.witness = codec.digest(witness), witness
         _require(self.witness_sha256 == state["owners_sha256"],
                  "snapshot owners/indices/accounting/IDs/clock disagree with frozen projection")
         self.max_resident = max(self.max_resident, len(self.store.orders_by_client_id))
@@ -234,8 +239,10 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
             owners = _ReplayOwners(genesis, verified_genesis.session_id, verified_config, indexed, lookup,
                                    lambda sequence: fetch_record(connection, sequence))
             index_rows = 0
+            seal = SealDigest() if indexed else None
             if indexed:
                 _require(index_rows_at(connection, first.sequence) == [], "derived index differs from its record")
+                seal.record(record_row(first))
             last_checkpoint = version = working = None
             cycles = records = 1
             pending = []
@@ -247,6 +254,8 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
                     expected = sorted(rows_for(record.event_type, json.loads(record.payload_json)))
                     _require(index_rows_at(connection, record.sequence) == expected, "derived index differs from its record")
                     index_rows += len(expected)
+                    seal.record(record_row(record))
+                    seal.index(record.sequence, expected)
                 if record.event_type != "RECOVERY_STATE_CHECKPOINT":
                     continue
                 _, completed, checkpoints, _ = _history(window, verified_genesis, verified_config, _cursor=cursor, _bounded=True)
@@ -270,7 +279,7 @@ def replay_journal(journal_path, verified_config, *, verified_genesis, batch=256
             return StreamingReplay(verified_genesis.session_id, last_checkpoint, version, owners.store, owners.audit,
                 owners.accounting, owners.fills, codec.session(owners.expected_session, verified_config), owners.generator,
                 owners.guard, working, owners.witness_sha256, records, cycles - 1, tail, indexed, index_rows,
-                owners.evictions, owners.max_resident)
+                owners.evictions, owners.max_resident, owners.witness, None if seal is None else seal.seal())
     except RecoveryStateError:
         raise
     except (ValueError, TypeError, KeyError, IndexError, AttributeError, sqlite3.Error) as error:

@@ -1,5 +1,14 @@
 # EQUIVALENCE_RESULTS — Fase D
 
+> **Campagna rieseguita dopo D-LR-6 e D-LR-8** (`results/PHASE_C6_SUMMARY.json`, `phase_c6_runs.sh`, dati in `phase_c6/`):
+> - suite completa: 3847 test (i 3838 di prima più 9 nuovi); falliscono solo gli 8 noti di pin OS, con gli stessi ID; 4 skip come prima;
+> - 28/28 traiettorie EQUIVALENT;
+> - 42/42 scenari legacy con esiti identici in default, v3 e v4;
+> - benchmark a 9000 cicli e soak da 100 000 con conteggi e motivi Risk **identici** alle campagne precedenti (245 457 ordini, 300 000 fill, 13 635 reject, 9090 veto REJECT_BURST);
+> - sigillo calcolato dal replay all'halt **identico** a quello ricalcolato dal successore in tutte e 6 le coppie di probe (9000, 25 000, 50 000, 75 000, 100 000 cicli).
+>
+> D-LR-6 non introduce differenze: duplicati di trade ID rifiutati agli stessi cicli con lo stesso errore (test gemelli). D-LR-8 sposta una verifica, vedi il punto 7 dell'elenco delle differenze dichiarate.
+
 > **Campagna rieseguita dopo l'approvazione di D-LR-5** (`results/PHASE_C5_SUMMARY.json`, `phase_c5_runs.sh`). La suite completa conta 3838 test e fallisce solo per gli 8 noti di pin OS; le 28 traiettorie sono tutte EQUIVALENT (input Risk confrontati sull'intervallo dei reject che conta, decisioni identiche); i 42 scenari legacy passano con esiti identici in default, v3 e v4; il benchmark a 9000 cicli e il soak da 100 000 hanno conteggi e motivi Risk identici alle run senza D-LR-5. Le righe sotto valgono per entrambe le campagne, salvo dove indicato.
 
 Branch `long-run-bounded-memory`, con merge di `e612785`. Requisiti: `EQUIVALENCE_REQUIREMENTS.md`. Sintesi e SHA256 dei dati grezzi: `results/PHASE_C_SUMMARY.json`.
@@ -40,6 +49,10 @@ Branch `long-run-bounded-memory`, con merge di `e612785`. Requisiti: `EQUIVALENC
 4. **Halt v4:** riconcilia il working set; gli ordini ritirati sono vincolati dal MATCH al momento del settle, dalla catena CLOSED e dal replay streaming indipendente.
 5. **ACK tardivo iniettato su un ordine ritirato** (evento non producibile da PaperExchange): OMS, Accounting e journal sono identici a v3, ma la riconciliazione successiva è `BAD RECONCILIATION_MISMATCH` in v4 e `OK` in v3. Il v4 non ha più l'ordine Paper né il suo ledger per tollerare il duplicato idempotente: più conservativo, fail-closed.
 6. **Fallback.** Dove v3 ricostruiva la storia completa in memoria (container sostituito, mutazione non append), v4 fallisce chiuso.
+7. **Restart da un halt sigillato (D-LR-8).**
+   - **Cosa cambia.** Il successore non riesegue le transizioni del predecessore: verifica i byte (seal) e il witness finale. Esposizione, latch e Accounting li legge dal witness, legato all'ultimo checkpoint. Gli esiti sono identici: stessi predecessori accettati, stesse manomissioni del journal rifiutate.
+   - **Cosa non vede più online.** Un journal manomesso **insieme** a un certificato con il seal ricalcolato: lo rileva `verify_halted_session_offline`, che resta obbligatoria per la validità economica.
+   - **Tipo d'errore.** Con il certificato v3 le manomissioni producono `FreshSessionError`; con il v2 restano le `RecoveryStateError` del replay.
 
 ## Oracoli dei test ereditati adattati per v4
 

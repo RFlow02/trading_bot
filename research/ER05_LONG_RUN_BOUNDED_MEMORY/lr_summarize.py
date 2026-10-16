@@ -86,12 +86,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw', required=True)
     parser.add_argument('--output', required=True)
-    parser.add_argument('--phase', choices=('A', 'C', 'C5'), default='A')
+    parser.add_argument('--phase', choices=('A', 'C', 'C5', 'C6'), default='A')
     args = parser.parse_args()
     raw = Path(args.raw)
-    if args.phase in ('C', 'C5'):
+    if args.phase in ('C', 'C5', 'C6'):
+        folder = dict(C='phase_c', C5='phase_c5', C6='phase_c6')[args.phase]
         result = dict(schema='STARK_LONG_RUN_PHASE_C_SUMMARY_V1', branch_head='long-run-bounded-memory',
-                      d_lr_5=args.phase == 'C5', **phase_c(raw, 'phase_c5' if args.phase == 'C5' else 'phase_c'))
+                      d_lr_5=args.phase in ('C5', 'C6'), d_lr_6=args.phase == 'C6', d_lr_8=args.phase == 'C6',
+                      **phase_c(raw, folder))
         Path(args.output).write_text(json.dumps(result, indent=1, sort_keys=True) + '\n', encoding='utf-8')
         return
     result = dict(schema='STARK_LONG_RUN_PHASE_A_SUMMARY_V1', baseline='595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9')

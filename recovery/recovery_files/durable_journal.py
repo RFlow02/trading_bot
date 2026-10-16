@@ -284,7 +284,7 @@ class DurableJournal:
             raise JournalStorageError("journal is already initialized")
         self._connection: sqlite3.Connection | None = None
         self._verified_prefix = None
-        # Long-run v4: schema 2 adds the derived index, written in each record's transaction.
+        # Long-run v4: schema 3 adds the derived index, written in each record's transaction.
         self.indexed, self.last_index_rows = False, 0
         if type(indexed) is not bool:
             raise JournalValidationError("indexed must be bool")

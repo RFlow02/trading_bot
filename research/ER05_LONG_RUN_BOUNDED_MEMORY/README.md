@@ -1,11 +1,14 @@
 # ER05 — Long-run scalability / bounded memory
 
-**Verdetto: `BOUNDED_MEMORY_QUALIFIED`**, per lo stato di STARK, con un'eccezione dichiarata e misurata: la deduplica dei trade ID di Paper (D-LR-6). **Non** `LONG_RUN_OFFLINE_QUALIFIED` (`LONG_RUN_READINESS.md`).
+**Verdetto: `BOUNDED_MEMORY_QUALIFIED`** per lo stato di STARK e di Paper, senza più eccezioni. **Non** `LONG_RUN_OFFLINE_QUALIFIED` (`LONG_RUN_READINESS.md`).
 
-- **Implementate e qualificate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4, D-LR-5.
-- **Soak da 100 000 cicli:** latenza piatta (p99 17,4 ms, 0 cicli > 65 ms), al massimo 12 ordini residenti, restart con picco costante ~147 MiB.
-- **Residuo:** `_seen_trade_ids` di Paper cresce con i trade di mercato (D-LR-6, non approvata).
-- **Altro mancante:** la riqualificazione temporizzata e il rinnovo Clock.
+- **Implementate e qualificate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4, D-LR-5, D-LR-6, D-LR-8.
+- **Terzo soak, 100 000 cicli:**
+  - latenza: p99 18,6 ms, 0 cicli > 65 ms, prime contro ultime finestre +2,7 %;
+  - in memoria: al massimo 12 ordini residenti e 0 trade ID;
+  - heap Python piatto;
+  - restart del successore 12,4 s (prima 312 s).
+- **Mancano:** la riqualificazione temporizzata e il rinnovo Clock. L'halt resta O(storia).
 
 **Baseline:** `595f120`, più il merge di `e612785` (fix G3, solo file di ricerca). Ogni novità è opt-in e versionata; v1/v2/v3, V2 e lo schema 1 del journal restano i default, invariati.
 
@@ -16,6 +19,8 @@
 | D-LR-2+3 | checkpoint v4: retirement fisico, journal schema 2 con indice derivato nella stessa transazione, reidratazione a freddo, deduplica dei fill per ordini residenti | `checkpoint_version=4` + `incremental_recovery` (richiede V3) |
 | D-LR-4 | replay streaming, halt/restart v4, verifica streaming della sessione precedente | con v4 |
 | D-LR-5 | i REJECTED ritirati restano in RAM solo nell'intervallo max(cooldown OMS 5 s, finestra Risk) | con v4 |
+| D-LR-6 | deduplica esatta dei trade ID con la storia nell'indice del journal (righe `TRADE`, schema journal 3); Paper trattiene solo gli ID non ancora durevoli | con v4 |
+| D-LR-8 | halt sigillato (certificato v3 con seal dei byte e witness finale): il successore verifica i byte invece di rieseguire le transizioni; la verifica completa diventa offline (`verify_halted_session_offline`) | con v4 |
 
 ## Documenti
 
@@ -40,6 +45,7 @@ Sintesi committate con gli SHA256 dei file grezzi:
 - `results/PHASE_A_SUMMARY.json`
 - `results/PHASE_C_SUMMARY.json` (campagna prima di D-LR-5)
 - `results/PHASE_C5_SUMMARY.json` (dopo D-LR-5)
+- `results/PHASE_C6_SUMMARY.json` (dopo D-LR-6 e D-LR-8)
 - `results/RAW_EVIDENCE.json`: il manifest dei dati grezzi esterni in `stark_evidence/long_run_bounded_memory_20261015/`.
 
 ## Strumenti
@@ -50,12 +56,13 @@ Sintesi committate con gli SHA256 dei file grezzi:
 | `lr_bench.py` | benchmark e soak: workload `audit_bench`, versione e diagnostica selezionabili |
 | `lr_differential.py` | 28 traiettorie, v3 contro v4 |
 | `lr_legacy42.py` | 42 scenari legacy in default, v3, v4 |
-| `lr_summarize.py` | sintesi (`--phase A`, `C` o `C5`) |
+| `lr_trace_v4.py` | attribuzione tracemalloc della crescita sul workload v4 |
+| `lr_summarize.py` | sintesi (`--phase A`, `C`, `C5` o `C6`) |
 
-Comandi esatti: `stark_evidence/long_run_bounded_memory_20261015/phase_a_runs.sh`, `phase_b5_runs.sh`, `phase_c_runs.sh`, `phase_d_runs.sh`, `phase_c5_runs.sh`.
+Comandi esatti: `stark_evidence/long_run_bounded_memory_20261015/phase_a_runs.sh`, `phase_b5_runs.sh`, `phase_c_runs.sh`, `phase_d_runs.sh`, `phase_c5_runs.sh`, `phase_c6_runs.sh`.
 
 ## Test
 
 - `recovery/recovery_tests/test_long_run_characterization.py`: 5 test.
 - `recovery/recovery_tests/test_execution_diagnostics_v3.py`: 41 test.
-- `recovery/recovery_tests/test_long_run_bounded_v4.py`: 131 test, che includono le suite di sessione esistenti rieseguite in v4.
+- `recovery/recovery_tests/test_long_run_bounded_v4.py`: 140 test, che includono le suite di sessione esistenti rieseguite in v4 e i test di D-LR-5, D-LR-6 e D-LR-8.

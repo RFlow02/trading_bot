@@ -1,6 +1,6 @@
 # PERFORMANCE_RESULTS — Fasi C ed E
 
-> **Aggiornamento dopo l'approvazione di D-LR-5.** La sezione "Soak dopo D-LR-5" in fondo sostituisce le conclusioni del primo soak; le sezioni intermedie restano come storia della campagna. Sintesi: `results/PHASE_C5_SUMMARY.json`; comandi: `phase_c5_runs.sh`.
+> **Aggiornamento dopo D-LR-6 e D-LR-8.** Le conclusioni valide sono nella sezione finale, "Terzo soak: D-LR-6 e D-LR-8" (sintesi `results/PHASE_C6_SUMMARY.json`, comandi `phase_c6_runs.sh`). Le sezioni precedenti restano come storia della campagna: primo soak e soak dopo D-LR-5 (`results/PHASE_C5_SUMMARY.json`, `phase_c5_runs.sh`).
 
 Branch `long-run-bounded-memory`, con merge di `e612785`. Host: Windows, 16 core logici, runtime dedicato 3.14.7 / SQLite 3.54.0, run seriali, `PYTHONHASHSEED=0`.
 
@@ -148,3 +148,51 @@ Le altre strutture sono limitate dal working set, ovvero dall'intervallo di 5 s 
 | Picco di halt/restart limitato e indipendente dalla storia | **sì in memoria** (~147 MiB da 25 000 a 100 000 cicli); tempo O(storia) dichiarato |
 | Replay equivalente | **sì**: vedi `EQUIVALENCE_RESULTS.md` |
 | Nessuna regressione dei controlli di sicurezza | **sì** nei test eseguiti |
+
+## Terzo soak: D-LR-6 e D-LR-8, 100 000 cicli `combined`, v4 + V3
+
+Stesso workload e stessi comandi; conteggi **identici** alle due campagne precedenti. Durata 2136 s di wall (incluse le probe di restart, eseguite in modo sincrono in processi separati), 929 s di CPU. Journal: 4,01 GB, WAL 4,2 MB.
+
+| Grandezza | Dopo D-LR-5 | **Dopo D-LR-6 + D-LR-8** |
+|---|---|---|
+| Loop p50 / p95 / p99 / max | 13,1 / 14,0 / 17,4 / 49,7 ms | **13,3 / 16,6 / 18,6 / 48,3 ms** |
+| Cicli > 65 / 120 / 250 ms | 0 / 0 / 0 | **0 / 0 / 0** |
+| Prime contro ultime 5 finestre: p50 / p95 / p99 | −0,1 % / −2,0 % / 0,0 % | **+0,7 % / +1,1 % / +2,7 %** |
+| Trade ID trattenuti da Paper a fine ciclo | fino a 200 000 | **0 in tutte le finestre** |
+| Oggetti tracciati dal GC | 261 k → 263 k | **261 k → 263 k** |
+| GC gen2 | 13 raccolte, massimo 31,7 ms | **13 raccolte, massimo 29,6 ms** |
+| RSS (picco di processo) | 153 → 189 MiB (193) | **150 → 159 MiB (163)** |
+| Restart del successore a 100k cicli | 306 s (replay streaming) | **12,4 s** (seal) |
+
+**Lookup `TRADE` (D-LR-6).** Tre per trade: pre-check della coda, processamento, verifica prima di dimenticare l'ID. 6000 ogni 1000 cicli, ~19 µs ciascuno: **~0,115 ms per ciclo**, costante dalla prima all'ultima finestra (113,6 → 115,3 ms per finestra).
+
+**Andamento della latenza.** La media per finestra è 12,2 ms fino a ~31 000 cicli. Fra ~31 000 e ~95 000 sale a 12,5–13,2 ms (p95 per finestra fino a 18,9 ms, p99 fino a 20,9 ms). Nelle ultime 5 finestre, con più storia che in qualunque punto precedente, torna a 12,24–12,32 ms. Un gradino che si annulla con la storia ancora in crescita **non dipende dalla storia**. La causa non è attribuita: il carico dell'host non è campionato. I costi nuovi misurati (lookup `TRADE`) sono costanti e spiegano ~0,1 ms della media.
+
+**RSS.** +8,9 MiB in 100 000 cicli (+36 MiB prima di D-LR-6). Attribuzione con tracemalloc su una run separata da 10 000 cicli (`lr_trace_v4.py`, dati in `phase_c6/trace_v4_10000/`): fra 3000 e 10 000 cicli l'heap Python cresce di **~240 KiB**, quasi tutti dell'harness (array per ciclo di `lr_bench`, lista delle pause GC). Il codice di STARK contribuisce pochi KiB (`durable_journal`, `journal_prefix`), che non crescono con gli ordini. Il residuo RSS (~2,4 MiB sono gli array dell'harness a 100 000 cicli; i restanti ~6 MiB, cioè ~65 byte per ciclo) **è fuori dall'heap Python**: allocatore e memoria di SQLite, non attribuiti riga per riga.
+
+### Restart: halt sigillato contro replay (processo nuovo, journal copiato)
+
+| Cicli | Replay streaming (= costo dell'halt e del vecchio restart) | **Seal (nuovo restart)** | Rapporto | Picco seal / streaming |
+|---|---|---|---|---|
+| 9 000 | 27,7 s | **1,13 s** | 24× | 156 / 147 MiB |
+| 25 000 | 79,5 s | **3,27 s** | 24× | 157 / 146 MiB |
+| 50 000 | 162,1 s | **6,51 s** | 25× | 157 / 146 MiB |
+| 75 000 | 244,8 s | **9,78 s** | 25× | 156 / 147 MiB |
+| 100 000 | 311,7 s | **12,4 s** | 25× | 157 / 150 MiB |
+
+Il seal ricalcolato coincide, a ogni punto, con quello prodotto dal replay sullo stesso journal. Il restart resta **O(byte del journal)**, ~0,12 ms per ciclo, perché rilegge e hasha ogni riga, ma non riesegue nessuna transizione. **L'halt resta O(storia)**: rifà il replay completo che il certificato attesta (~3,1 ms per ciclo, ~5,2 min a 100 000 cicli).
+
+Il successore verifica **ogni** sessione precedente del dominio, non solo l'ultima, quindi il costo è la somma dei byte di tutte le sessioni. Con il seal sono ~12 s ogni 100 000 cicli di storia, prima erano ~5 min.
+
+## Criteri del mandato (§9) dopo D-LR-6 e D-LR-8, workload dichiarato
+
+| Criterio | Esito |
+|---|---|
+| Loop p99 ≤ 250 ms | **sì**: 18,6 ms, 0 cicli sopra 65 ms su 100 000 |
+| Route ≤ 65 ms e feedback ≤ 120 ms, temporizzati | **non valutato**: loop non temporizzato |
+| Crescita della latenza ordinaria ≤ 20 % | **sì** fra prime e ultime finestre (+0,7 % p50, +2,7 % p99). Il gradino intermedio (p95 per finestra fino a +33 %) rientra con la storia ancora in crescita, quindi non dipende dalla storia |
+| RSS operativo stabile a working set comparabile | **sì per tutte le strutture di STARK e di Paper** (heap Python piatto); residuo non-Python di ~6 MiB su 100 000 cicli, dichiarato |
+| Nessuna crescita lineare con gli ordini storici | **sì**: al massimo 12 ordini residenti, 0 trade ID |
+| Picco di halt/restart limitato e indipendente dalla storia | **memoria sì** (~150–157 MiB). **Tempo:** restart O(byte), 25 volte più veloce; halt O(storia) |
+| Replay equivalente | **sì**: vedi `EQUIVALENCE_RESULTS.md` |
+| Nessuna regressione dei controlli di sicurezza | **sì** nei test eseguiti, con lo spostamento di verifica dichiarato per D-LR-8 |

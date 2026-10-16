@@ -62,7 +62,15 @@ t = time.perf_counter_ns()
 if mode == "streaming":
     result = replay_journal(path, risk_config(), verified_genesis=genesis)
     out = dict(cycles=result.cycles, resident_orders=len(result.order_store.orders_by_client_id),
-               max_resident_orders=result.max_resident_orders, index_rows=result.index_rows, evictions=result.evictions)
+               max_resident_orders=result.max_resident_orders, index_rows=result.index_rows, evictions=result.evictions,
+               seal=result.seal)
+elif mode == "sealed":  # D-LR-8: what a successor of a sealed clean halt re-verifies (bytes, no transitions)
+    import sqlite3
+    from contextlib import closing
+    from recovery.recovery_files.durable_journal import read_only_journal_uri
+    from recovery.recovery_files.journal_seal import journal_seal
+    with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
+        out = dict(seal=journal_seal(connection))
 else:
     result = restore_owners(path, risk_config(), verified_genesis=genesis)
     out = dict(resident_orders=len(result.order_store.orders_by_client_id))
@@ -168,6 +176,7 @@ def run(out, profile, cycles, version, schema, window, probe_every, probe_modes)
             resident=dict(oms_orders=len(session.store.orders_by_client_id), audit_entries=len(session.audit._entries),
                           paper_orders=len(session.paper._orders_by_client_id),
                           paper_responses=len(session.paper._execution_responses), fills=len(session.fills),
+                          paper_trade_ids=len(session.paper._seen_trade_ids),
                           working_set=len(owners.working) if owners is not None else None,
                           projection_orders=len(owners.store.orders_by_client_id) if owners is not None else None,
                           recon_paper_by_id=sum(map(len, owners.recon.paper_by_id.values())) if owners is not None else None,
@@ -271,7 +280,7 @@ def main():
     parser.add_argument("--diagnostics", choices=("V2", "V3", "NONE"), required=True)
     parser.add_argument("--window", type=int, default=1000)
     parser.add_argument("--probe-every", type=int, default=0)
-    parser.add_argument("--probe-modes", nargs="*", default=["streaming"], choices=("streaming", "full"))
+    parser.add_argument("--probe-modes", nargs="*", default=["streaming"], choices=("streaming", "full", "sealed"))
     args = parser.parse_args()
     schema = dict(V2=DIAGNOSTICS_SCHEMA, V3=DIAGNOSTICS_SCHEMA_V3, NONE="NONE")[args.diagnostics]
     with offline_only():

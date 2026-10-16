@@ -58,7 +58,7 @@ Divieto esplicito: un commitment incrementale non deve mai essere presentato com
   - sequence gap;
   - sessione estranea;
   - WAL non checkpointato.
-- **Segmenti (solo design).** Il restart da un segmento sigillato deve dichiarare cosa è verificato online e cosa solo offline. Una sessione non è economicamente valida finché la verifica completa offline non è passata.
+- **Segmenti (D-LR-8, implementata come seal all'halt).** Il restart da un segmento sigillato deve dichiarare cosa è verificato online e cosa solo offline. Una sessione non è economicamente valida finché la verifica completa offline non è passata.
 
 ### B6 — reject e fill
 

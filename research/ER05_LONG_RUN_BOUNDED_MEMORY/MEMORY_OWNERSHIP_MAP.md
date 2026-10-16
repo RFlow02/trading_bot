@@ -41,7 +41,7 @@ Legenda della crescita: **/c** = elementi aggiunti per ciclo nel workload `diagn
 | `ExecutionResponse` Paper | `_execution_responses` (ObservedList) | +2 /c (17 999) | condivise con `recon.paper_by_id` |
 | `MakerArrivalAssessment` | `_maker_arrivals` | +1 /c | |
 | `_empty_from_top_ms` | dict | +0,25 /c (2249), mai potato per i terminali | |
-| `_seen_trade_ids` | set di (symbol, trade_id) | +trade (0 in `diagnostics`; con dati live, molti per ciclo) | |
+| `_seen_trade_ids` | set di (symbol, trade_id) | +trade (0 in `diagnostics`; con dati live, molti per ciclo) | **Dopo D-LR-6 (v4):** solo gli ID non ancora durevoli, 0 a fine ciclo; la storia è nell'indice del journal (righe `TRADE`) |
 | `_unmodeled` | list | +opportunità | copiato per intero a ogni ciclo dalla diagnostica |
 | Event queue | `EventQueue._events` | **limitata** (0 a fine ciclo) | |
 
