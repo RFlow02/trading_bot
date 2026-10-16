@@ -218,6 +218,39 @@ def iter_checked(connection: sqlite3.Connection, *, batch: int = 256):
             yield record
 
 
+def iter_checked_from(connection: sqlite3.Connection, after_sequence: int, *, batch: int = 256, limit=None):
+    """Records with sequence > after_sequence, validated like iter_checked, at most `limit` of them.
+
+    D-LR-9 progressive verification. The caller checks the schema and SQLite
+    integrity (at least once over the final file); contiguity is checked by the
+    history state machine, exactly as for iter_checked.
+    """
+    sql = ("SELECT sequence, session_id, record_id, event_type, correlation_id, payload_json, schema_version "
+           "FROM journal_records WHERE sequence > ? ORDER BY sequence")
+    arguments = (after_sequence,)
+    if limit is not None:
+        sql, arguments = sql + " LIMIT ?", (after_sequence, limit)
+    cursor = connection.execute(sql, arguments)
+    previous = after_sequence
+    try:
+        while True:
+            rows = cursor.fetchmany(batch)
+            if not rows:
+                return
+            for row in rows:
+                record = JournalRecord(*row)
+                try:
+                    if type(record.sequence) is not int or record.sequence <= previous:
+                        raise JournalValidationError("invalid persistent sequence")
+                    _validate_row(record)
+                except (JournalValidationError, ValueError, TypeError, RecursionError, UnicodeError) as error:
+                    raise JournalIntegrityError("invalid persisted journal record") from error
+                previous = record.sequence
+                yield record
+    finally:
+        cursor.close()  # never hold a read snapshot open between progressive steps
+
+
 def schema_version(connection: sqlite3.Connection) -> int:
     """1: legacy single table (v1-v3); 2: records plus the derived v4 index."""
     DurableJournal._check_schema(connection)

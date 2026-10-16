@@ -162,7 +162,7 @@ def single(args):
     wall = time.time()
     with offline_only(), patch.object(fresh_session, "uuid4", return_value=SESSION):
         result = timed_fixture.run(out, metadata, duration=args.duration, scenario=args.scenario, limit=args.limit,
-                                   variant=variant, verifier=verifier)
+                                   variant=variant, verifier=verifier, progressive=args.progressive)
     plan = json.loads((out / "plan.json").read_bytes())
     post = post_checks(out, plan, result)
     post.update(variant=args.variant, storage_variant=record, wall_start_s=wall, wall_end_s=time.time(),
@@ -508,6 +508,7 @@ def main():
     one.add_argument("--variant", required=True, choices=tuple(VARIANTS))
     one.add_argument("--duration", type=int, default=1800)
     one.add_argument("--limit", type=int)
+    one.add_argument("--progressive", action="store_true", help="D-LR-9 verification between cycles (v4 only)")
     every = sub.add_parser("campaign")
     every.add_argument("--output", required=True)
     every.add_argument("--metadata", required=True)

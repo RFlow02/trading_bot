@@ -17,6 +17,7 @@ byte copy of the journal in a fresh process. Constructed events are NOT market e
 import argparse
 from array import array
 from collections import Counter
+from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
 import gc
@@ -24,6 +25,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -36,7 +38,9 @@ from paper_execution.paper_files.paper_models import AggressiveTradeEvent, TopOf
 from quote_engine.quote_files.quote_engine import QuoteConfig
 from quote_engine.quote_files.inventory import InventoryConfig
 from recovery.recovery_files import durable_journal
+from recovery.recovery_files.durable_journal import read_only_journal_uri
 from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, orders_chain_start
+from recovery.recovery_files.journal_seal import journal_seal
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.supervised_trial import SupervisedTrial
@@ -113,7 +117,7 @@ def _probe(out, session, label, mode):
     return json.loads(process.stdout.strip().splitlines()[-1])
 
 
-def run(out, profile, cycles, version, schema, window, probe_every, probe_modes):
+def run(out, profile, cycles, version, schema, window, probe_every, probe_modes, progressive=False):
     out = Path(out).resolve()
     if out.is_relative_to(REPO):
         raise ValueError("raw evidence must be outside repository")
@@ -144,7 +148,7 @@ def run(out, profile, cycles, version, schema, window, probe_every, probe_modes)
             lookups[kind] += 1
             lookup_ns[kind] += time.perf_counter_ns() - started
     durable_journal.index_lookup = counted
-    loop, owner_ms, diag_ms = array("d"), array("d"), array("d")
+    loop, owner_ms, diag_ms, verify_ms = array("d"), array("d"), array("d"), array("d")
     gc_pauses, gc_start = [], [None]
 
     def callback(phase, info):
@@ -230,6 +234,9 @@ def run(out, profile, cycles, version, schema, window, probe_every, probe_modes)
             loop.append((done - t) / 1e6)
             owner_ms.append((owner_done - t) / 1e6)
             diag_ms.append((done - owner_done) / 1e6)
+            if progressive:  # D-LR-9: between cycles, outside the measured loop
+                owner.advance_verification()
+                verify_ms.append((time.perf_counter_ns() - done) / 1e6)
             health_causes[health.cause] += 1
             decision = result.decision_result.risk_result.risk_decision
             reasons.update(decision.reason_codes)
@@ -246,6 +253,18 @@ def run(out, profile, cycles, version, schema, window, probe_every, probe_modes)
     finally:
         gc.callbacks.remove(callback)
         durable_journal.index_lookup = original_lookup
+    halt_verification = None
+    if progressive and owner.state is RecoveryState.RUNNING and session._verifier is not None:
+        # The halt's D-LR-9 work, measured in place: finish the tail, close, re-read every byte.
+        started = time.perf_counter_ns()
+        verifier, session._verifier = session._verifier, None
+        verifier.advance()
+        replay = verifier.finish()
+        with closing(sqlite3.connect(read_only_journal_uri(session.path), uri=True)) as connection:
+            seal_ok = journal_seal(connection) == replay.seal
+        halt_verification = dict(ms=(time.perf_counter_ns() - started) / 1e6, seal_matches=seal_ok, seal=replay.seal,
+            witness_matches_live=replay.witness_sha256 == session.journal._verified_prefix.state.witness_sha256,
+            cycles=replay.cycles)
     halt_started = time.perf_counter_ns()
     halt_error = None
     if owner.state is RecoveryState.RUNNING:
@@ -265,6 +284,8 @@ def run(out, profile, cycles, version, schema, window, probe_every, probe_modes)
         quarantine_marker=quarantine, windows=windows, probes=probes, final_probes=final_probes,
         gc_totals={g: dict(count=sum(p[1] == g for p in gc_pauses), max_ms=max([p[2] for p in gc_pauses if p[1] == g], default=0.))
                    for g in (0, 1, 2)},
+        progressive_verification=progressive, verify_ms=quantiles(verify_ms) if verify_ms else None,
+        verify_total_s=sum(verify_ms) / 1000, halt_verification=halt_verification,
         frozen_policy_sha256=hashlib.sha256(raw).hexdigest(), workload="CONSTRUCTED_OFFLINE_E3B4_NOT_MARKET_EVIDENCE",
         timed_deadlines="NOT_EVALUATED_UNTIMED", journal=str(session.path))
     (out / "BENCH.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -281,13 +302,14 @@ def main():
     parser.add_argument("--window", type=int, default=1000)
     parser.add_argument("--probe-every", type=int, default=0)
     parser.add_argument("--probe-modes", nargs="*", default=["streaming"], choices=("streaming", "full", "sealed"))
+    parser.add_argument("--progressive-verification", action="store_true")
     args = parser.parse_args()
     schema = dict(V2=DIAGNOSTICS_SCHEMA, V3=DIAGNOSTICS_SCHEMA_V3, NONE="NONE")[args.diagnostics]
     with offline_only():
         result = run(args.output, args.profile, args.cycles, args.checkpoint_version, schema, args.window,
-                     args.probe_every, args.probe_modes)
+                     args.probe_every, args.probe_modes, progressive=args.progressive_verification)
     print(json.dumps({k: result[k] for k in ("completed", "error", "loop_ms", "exceedances", "halt_ms", "halt_error",
-                                            "wall_s", "final_probes")}))
+                                            "wall_s", "final_probes", "verify_ms", "halt_verification")}))
 
 
 if __name__ == "__main__":
