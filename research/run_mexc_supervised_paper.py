@@ -40,6 +40,7 @@ from market_data.market_files.book_integrity import BookValidity
 from market_data.market_files.mexc_causal_driver import MexcCausalDriver
 from market_data.market_files.mexc_feed_evidence import MexcFrameBuffer, sample_receive_clock
 from market_data.market_files.mexc_stream_supervisor import MexcStreamSupervisor
+from market_data.market_files.trade_id_store import TradeIdStore
 from oms.oms_files.order_normalizer import ExecutionConstraints
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
 from paper_execution.paper_files.paper_models import PlaceArrivalPolicy
@@ -64,14 +65,28 @@ PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms
              "max_bytes", "trade_retention_limit", "max_pending_events", "evidence_max_bytes", "max_rest_requests",
              "max_rest_bytes", "venue_last_trade_max_age_ms", "completeness_ref", "health_policy", "owner_inputs",
              "risk_config", "readiness"}
+# A4 (opt-in): the driver's trade-ID ledger on disk. Absent = today's in-RAM ledger, byte for byte.
+OPTIONAL_PLAN_KEYS = {"trade_id_store"}
+TRADE_ID_STORE_BOUNDS = (("max_rows", 1, 50_000_000), ("max_bytes", 1 << 20, 8 << 30), ("cache_kib", 64, 65536))
 # Outside the repository and outside every trial directory; never created implicitly.
 DEFAULT_CONSENT_REGISTRY = Path(__file__).resolve().parents[2] / "stark_consent_registry"
 
 
 def validate_paper_plan(plan):
     """Strict, explicit plan; trial timing must equal the Risk deadlines and the session profile."""
-    if type(plan) is not dict or set(plan) != PLAN_KEYS or plan["schema"] != PLAN_SCHEMA or plan["symbol"] != "ETH/USDT":
+    if (type(plan) is not dict or set(plan) - OPTIONAL_PLAN_KEYS != PLAN_KEYS or plan["schema"] != PLAN_SCHEMA
+            or plan["symbol"] != "ETH/USDT"):
         raise TrialContractError("complete explicit supervised Paper plan required")
+    if "trade_id_store" in plan:
+        store = plan["trade_id_store"]
+        if type(store) is not dict or set(store) != {name for name, _, _ in TRADE_ID_STORE_BOUNDS}:
+            raise TrialContractError("explicit trade_id_store limits required")
+        for name, low, high in TRADE_ID_STORE_BOUNDS:
+            if type(store[name]) is not int or not low <= store[name] <= high:
+                raise TrialContractError("invalid trade_id_store bound: " + name)
+        if "safety_profile" in plan["owner_inputs"]:
+            # Frozen safety profiles stay byte-identical: none of them declares the on-disk ledger.
+            raise TrialContractError("a frozen safety profile does not admit trade_id_store")
     timing = TrialTiming(**plan["trial"])
     clock = plan["clock"]
     if set(clock) != {"samples", "timeout_seconds", "campaign_seconds", "quantization_ms", "server_event_skew_ms",
@@ -190,11 +205,21 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
     frames_file = (directory / "frames.ndjson").open("xb")
     buffer, progress = deque(), dict(frames=0, bytes=0)
     count = written = 0
+    trade_store = None
     try:
+        source_id, ledger = uuid4().hex, dict(max_trade_ids=plan["trade_retention_limit"])
+        if "trade_id_store" in plan:
+            # Created fresh and exclusive in the trial directory, on this thread, before the driver; it is a
+            # diagnostic artifact of the session, not evidence. Its limits replace the in-RAM ledger caps.
+            limits = plan["trade_id_store"]
+            trade_store = TradeIdStore.create(directory / "trade_ids.sqlite", max_rows=limits["max_rows"],
+                max_bytes=limits["max_bytes"], cache_kib=limits["cache_kib"],
+                binding=dict(source_id=source_id, provenance="CCXT_SHARED_CLIENT", transport_generation=1))
+            ledger = dict(max_trade_ids=limits["max_rows"], max_trade_id_bytes=limits["max_bytes"], trade_id_store=trade_store)
         source = MexcCausalDriver(dict(newUpdates=True, enableRateLimit=True, timeout=plan["http_timeout_ms"]),
-            supervisor=supervisor.book_supervisor, frame_buffer=MexcFrameBuffer(uuid4().hex, provenance="CCXT_SHARED_CLIENT",
+            supervisor=supervisor.book_supervisor, frame_buffer=MexcFrameBuffer(source_id, provenance="CCXT_SHARED_CLIENT",
                 max_frames=512, max_bytes=8 * 1024 * 1024, wall_monotonic_tolerance_ns=plan["clock"]["wall_tolerance_ns"]),
-            max_trade_ids=plan["trade_retention_limit"])
+            **ledger)
         require_public_only(source)
         recorder = PublicRESTRecorder(source, directory / "public_rest.ndjson", max_requests=plan["max_rest_requests"],
                                       max_bytes=plan["max_rest_bytes"])
@@ -360,6 +385,16 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
             except BaseException as error:
                 result["driver_close_error"] = f"{type(error).__name__}: {error}"
         frames_file.close()
+        if trade_store is not None:
+            if not trade_store.closed:  # the driver was never built or never closed: close without claiming a count
+                try:
+                    trade_store.close()
+                except BaseException as error:
+                    result["trade_id_store_close_error"] = f"{type(error).__name__}: {error}"
+            metrics_of = source.metrics if source is not None else {}
+            result["trade_id_store"] = dict(file="trade_ids.sqlite", ids_stored=metrics_of.get("trade_ids_stored", 0),
+                rows=metrics_of.get("trade_id_store_rows"), file_bytes=metrics_of.get("trade_id_store_file_bytes"),
+                driver_failure=getattr(source, "failure", None))
         snapshot = owner.session_snapshot
         if snapshot is not None and (directory / "trial_evidence.ndjson").exists():
             result["evidence_final_sha256"] = trial.evidence.previous if trial is not None else None
