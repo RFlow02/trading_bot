@@ -37,7 +37,7 @@ from research.ER05_FWD01_LIVE_PAPER_VALIDATION.evidence import manifest
 from research.ER05_FWD01_LIVE_PAPER_VALIDATION.journal_report import report
 from research.ER05_FWD01_LIVE_PAPER_VALIDATION.offline import offline_only
 from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.plan import build_plan
-from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import canonical_diff
+from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import PROFILE_V2, canonical_diff
 from .offline_plan import configure, initialize, Renewer
 from recovery.recovery_files.epoch_trial import EpochTrialEvidence, EpochSupervisedTrial, read_epoch_evidence, verify_epoch_trial_evidence
 
@@ -68,7 +68,7 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=()):
+        heap_marks=(),progressive=False):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -76,7 +76,13 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
-    plan,declaration=build_plan(archived_shape(),metadata,duration_s=1800)
+    # Integration: the parent is the qualified FWD_L_SAFETY_V2 profile (checkpoint 4 + diagnostics V3),
+    # validated by its own frozen validator; the Clock plan only adds the multi-epoch layer on top.
+    plan,declaration=build_plan(archived_shape(),metadata,duration_s=1800,profile=PROFILE_V2)
+    parent=dict(profile=plan['owner_inputs']['safety_profile'],checkpoint_version=plan['owner_inputs']['checkpoint_version'],
+                execution_diagnostics=plan['owner_inputs']['execution_diagnostics'])
+    if parent!=dict(profile=PROFILE_V2,checkpoint_version=4,execution_diagnostics='V3'):
+        raise ValueError('integration parent must be FWD_L_SAFETY_V2')
     plan=configure(plan, duration)
     if variant is not None: plan=variant(plan)
     t=TrialTiming(**plan['trial']); d=declaration['timing']['assumptions']
@@ -135,6 +141,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             count=source.metrics['consumed']; written=frames.tell()
             schedule=DecisionSchedule(origin_ns=start,cadence_ms=1000,mode='ABSOLUTE',min_spacing_ms=t.min_spacing_ms)
             fault_index=None if fault_after_renewal else 5
+            verification=[]
             heap=[]
             if heap_marks:
                 # Separate profiling run: tracemalloc slows every cycle, its timings are not comparable.
@@ -192,6 +199,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     renewer.step(market)
                     if fault_after_renewal and fault_index is None and len(renewer.results)>renewals:
                         fault_index=index+1
+                if progressive and not trial.stop_reason:
+                    # D-LR-9 between cycles (and after any barrier): outside loop_ms, measured separately.
+                    verification.append(owner.advance_verification()['elapsed_ms'])
                 schedule.next_due(clock.at)
                 if heap_marks and index in heap_marks:
                     gc.collect()
@@ -262,7 +272,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
-        result=dict(heap=heap_report,fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
+        result=dict(parent_profile=parent,progressive=progressive,
+            verification_ms=quantiles(verification) if verification else None,heap=heap_report,fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
                 capacity=dict(ids=source.max_trade_ids,bytes=source.max_trade_id_bytes)),renewals=renewer.results,clock_status=owner.clock_status,scenario=scenario,duration=duration,requested_opening=t.opening_cycles,summary=end,preflight_blocking_ms=preflight_ms,
             native_finish_ms=native_finish_ms,
             native_response_counts=dict(Counter(p['type'] for c in cycle_rows for p in c['responses'])),
@@ -296,10 +307,12 @@ def main():
     p.add_argument('--duration',type=int,default=1800);p.add_argument('--limit',type=int)
     p.add_argument('--fault-after-renewal',action='store_true')
     p.add_argument('--heap-marks',type=int,nargs='*',default=())
+    p.add_argument('--progressive',action='store_true')
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
-                              fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks))
+                              fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
+                              progressive=a.progressive)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

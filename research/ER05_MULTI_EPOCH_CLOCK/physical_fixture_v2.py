@@ -17,8 +17,8 @@ from . import physical_fixture as physical
 def run(output,metadata,*,duration=180):
     original_builder=fixture.build_plan
     original_shape=fixture.archived_shape
-    def build(fresh_shape,metadata,*,duration_s):
-        plan,declaration=original_builder(original_shape(),metadata,duration_s=1800)
+    def build(fresh_shape,metadata,*,duration_s,**profile):
+        plan,declaration=original_builder(original_shape(),metadata,duration_s=1800,**profile)
         declaration=json.loads(json.dumps(declaration))
         declaration.update(profile='STARK_MULTI_EPOCH_PHYSICAL_SYNTHETIC_V1',
                            status='SEPARATE_SYNTHETIC_CLOCK_DECLARATION_NOT_FWD_PROFILE')
