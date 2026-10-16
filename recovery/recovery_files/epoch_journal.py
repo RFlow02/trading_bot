@@ -47,6 +47,7 @@ CAMPAIGN_KEYS = frozenset({"rows", "anchor", "selected_index"})
 NS_PER_MS = 1_000_000
 G3_CAUSE = "RECONCILIATION_CANCEL_PENDING"
 EPOCH_CACHE_LIMIT = 8  # independent of the number of historical epochs
+WINDOW_CACHE_LIMIT = 64  # verified historical installation windows (binary-search path), also history-independent
 
 
 class EpochJournalError(ValueError):
@@ -143,6 +144,7 @@ class ClockCursor:
         self.risk_config = configuration.get('risk_config')
         self.last_frontier = None
         self.catalog = OrderedDict(((self.active_id, epoch0),))
+        self._windows = OrderedDict()
         self.timeline = deque([(0, self.active_id, None, None)], maxlen=EPOCH_CACHE_LIMIT)
         self.pending_barrier = None
         self.last_feedback = self.last_decision = self.last_feedback_deadline = None
@@ -451,6 +453,16 @@ class ClockCursor:
                 return window
         if index == 0:
             return 0, self._initial_id, None, None
+        return self._load_window(index)
+
+    def _load_window(self, index):
+        """A historical epoch's window and descriptor from its verified journal records (cached)."""
+        cached = self._windows.get(index)
+        if cached is not None:
+            window, epoch = cached
+            self._windows.move_to_end(index)
+            self._cache_epoch(window[1], epoch)
+            return window
         _require(callable(self._epoch_record_lookup) and 0 < index < self.active.index,
                  "historical epoch requires its verified journal lookup")
         record, first = self._epoch_record_lookup(index)
@@ -477,7 +489,11 @@ class ClockCursor:
                  and complete.monotonic_after_ns <= decision.monotonic_before_ns
                  and not self.local.local_anomalies(ready, complete), "historical completion is invalid")
         self._cache_epoch(identifier, epoch)
-        return index, identifier, ready, complete
+        window = (index, identifier, ready, complete)
+        self._windows[index] = (window, epoch)
+        while len(self._windows) > WINDOW_CACHE_LIMIT:
+            self._windows.popitem(last=False)
+        return window
 
     def descriptor(self, index, identifier):
         epoch = self.catalog.get(identifier)
@@ -485,7 +501,10 @@ class ClockCursor:
             if index == 0 and identifier == self._initial_id:
                 epoch = self._initial_epoch
             else:
-                window = self._historical_window(index)
+                # The timeline (last installations) and the LRU descriptor cache are bounded
+                # independently: a window still in the timeline may have lost its descriptor,
+                # so a cache miss always reloads it from the verified journal.
+                window = self._load_window(index)
                 _require(window[1] == identifier, "historical epoch identity differs")
                 epoch = self.catalog.get(identifier)
             _require(epoch is not None, "historical epoch descriptor is absent")

@@ -1,7 +1,7 @@
 """The live/replay cursor retains bounded descriptors and resolves cold epochs from the journal."""
 from unittest.mock import patch
 
-from recovery.recovery_files.epoch_journal import ClockCursor, EPOCH_CACHE_LIMIT
+from recovery.recovery_files.epoch_journal import ClockCursor, EPOCH_CACHE_LIMIT, WINDOW_CACHE_LIMIT
 from recovery.recovery_files.streaming_replay import replay_journal
 from recovery.recovery_tests.epoch_fixture import cycle_samples, observation
 from recovery.recovery_tests.test_multi_epoch_carry import _Carry, decision, barrier_at
@@ -31,6 +31,17 @@ class DescriptorCacheTests(_Carry):
         self.assertGreaterEqual(old.exchange_interval(receipt.monotonic_after_ns)[1], 0)
         self.assertLessEqual(len(cursor.catalog), EPOCH_CACHE_LIMIT)
         self.assertEqual(cursor.epoch_at(observation(decision(19))), (19, cursor.active_id))
+        # Cold lookups of old epochs evict recent descriptors whose windows the timeline still holds:
+        # a later descriptor request for such an epoch must reload it, not report it absent.
+        recent = {window[0]: window[1] for window in cursor.timeline}
+        for index in range(1, 11):
+            cursor.descriptor(*cursor.epoch_at(observation(barrier_at(index - 1) + 10)))
+        evicted = [index for index, identifier in recent.items() if identifier not in cursor.catalog]
+        self.assertTrue(evicted)
+        for index in evicted:
+            self.assertEqual(cursor.descriptor(index, recent[index]).index, index)
+        self.assertLessEqual(len(cursor.catalog), EPOCH_CACHE_LIMIT)
+        self.assertLessEqual(len(cursor._windows), WINDOW_CACHE_LIMIT)
         state = cursor.state()
         max_cache = []
         native = ClockCursor._cache_epoch

@@ -309,11 +309,13 @@ class DeferredBindingTests(_Carry):
                 self.assertEqual(upper1, upper0 + 3)
                 event = deferred_trade(ts=upper0 + (exchange_ms or 0), received=received, available=at + 20,
                                        trade_id=f"edge-{accepted}")
+                # Only the edge event is offered: its receipt is evaluable under both epochs, so the
+                # outcome depends on WHICH epoch bounds it (the held 480 ms receipt predates Q1's sample).
                 if accepted:
-                    self.assertEqual(self.step(3, held + (event,)).deferred_events, ())
+                    self.assertEqual(self.step(3, (event,)).deferred_events, ())
                 else:
                     with self.assertRaisesRegex(FreshSessionError, "EVENT_TIMESTAMP_AFTER_RECEIPT_EPOCH_UPPER"):
-                        self.step(3, held + (event,))
+                        self.step(3, (event,))
 
 
 class RestrictedCycleAfterBarrierTests(_Carry):
