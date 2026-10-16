@@ -1,5 +1,11 @@
 # EQUIVALENCE_RESULTS — Fase D
 
+> **Riqualificazione temporizzata** (`TIMED_REQUALIFICATION.md`):
+> - 10/10 gemelli v3_V3 / v4_V3 EQUIVALENT sulla fixture nativa G3;
+> - 8/8 scenari v3_V2 identici all'archivio G3;
+> - 8/8 tagli di crash con witness identici fra v3 e v4;
+> - suite 3850 test con i soli 8 problemi noti di pin OS; 28/28 traiettorie; 42/42 scenari legacy.
+>
 > **Campagna rieseguita dopo D-LR-6 e D-LR-8** (`results/PHASE_C6_SUMMARY.json`, `phase_c6_runs.sh`, dati in `phase_c6/`):
 > - suite completa: 3847 test (i 3838 di prima più 9 nuovi); falliscono solo gli 8 noti di pin OS, con gli stessi ID; 4 skip come prima;
 > - 28/28 traiettorie EQUIVALENT;

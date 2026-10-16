@@ -1,0 +1,8 @@
+{
+ "bytes": 4977181910,
+ "files": 1769,
+ "manifest": "MANIFEST.json",
+ "manifest_sha256": "9bc4b818345293e9f7c7735bb27d10d46eed9b4d4c167713f125b222ca3e5996",
+ "note": "Raw timed requalification evidence (native fixtures, soak with host sampler, suite) kept outside the repository; verify each file against MANIFEST.json.",
+ "root": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\long_run_timed_20261016"
+}

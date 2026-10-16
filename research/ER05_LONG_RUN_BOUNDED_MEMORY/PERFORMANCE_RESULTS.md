@@ -1,5 +1,7 @@
 # PERFORMANCE_RESULTS — Fasi C ed E
 
+> **Riqualificazione temporizzata** (deadline native, RSS e latenze sotto carico con attività dell'host, soak ripetuto con campionatore): `TIMED_REQUALIFICATION.md`.
+>
 > **Aggiornamento dopo D-LR-6 e D-LR-8.** Le conclusioni valide sono nella sezione finale, "Terzo soak: D-LR-6 e D-LR-8" (sintesi `results/PHASE_C6_SUMMARY.json`, comandi `phase_c6_runs.sh`). Le sezioni precedenti restano come storia della campagna: primo soak e soak dopo D-LR-5 (`results/PHASE_C5_SUMMARY.json`, `phase_c5_runs.sh`).
 
 Branch `long-run-bounded-memory`, con merge di `e612785`. Host: Windows, 16 core logici, runtime dedicato 3.14.7 / SQLite 3.54.0, run seriali, `PYTHONHASHSEED=0`.

@@ -110,6 +110,19 @@
 - **Sessioni precedenti** (`_verify_previous`): per un journal indicizzato legge solo gli estremi e il replay streaming (con D-LR-8, per un certificato v3, solo il seal). Controlla GENESIS e RiskConfig anche quando c'è solo il GENESIS (difetto trovato e corretto durante i test).
 - **Apertura** di un journal schema 2 esistente: validazione streaming senza memo.
 
+## Riqualificazione temporizzata (dopo `76f2d3e`, solo harness e test)
+
+- `ER05_FWD01_ENGINEERING_CONSOLIDATION/timed_fixture.py`: due hook opzionali, `variant` e `verifier`. Con i default il comportamento è quello di G3: lo conferma l'esito identico all'archivio G3 in 8/8 scenari. L'header del trial riporta la versione di checkpoint reale; con un piano V3 la fixture passa `diagnostics=V3` al trial.
+- `lr_timed.py`:
+  - variante di storage dichiarata, con differenza verificata e verdetto del validatore del profilo registrato;
+  - L2 streaming e confronto live/replay per v4;
+  - verifiche post-run: certificato, successore o suo rifiuto, verifica offline;
+  - confronto dei gemelli con le differenze dichiarate;
+  - tagli di crash coerenti su record e indice;
+  - driver della campagna e riepilogo con i criteri.
+- `lr_host.py`: campionatore dell'attività dell'host.
+- Nessun file di prodotto, contratto, profilo, Risk, OMS o policy modificato.
+
 ## Strumenti aggiunti
 
 | Strumento | Uso |

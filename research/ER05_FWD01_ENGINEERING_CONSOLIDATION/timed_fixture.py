@@ -23,6 +23,7 @@ from market_data.market_files.mexc_feed_evidence import ReceiveClock
 from market_data.market_tests.test_mexc_causal_driver import driver, send_depth, drain
 from market_data.market_tests.test_mexc_d1_decoder import wrapper, depth, deal
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
+from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA_V3
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.supervised_trial import SupervisedTrial, TrialTiming
 from recovery.recovery_files.trial_contract import LastTradeTracker, VenueContract
@@ -64,11 +65,14 @@ class Timeline:
         self.queue=[self.observation(at+o*MS) for o in (-1,0,*offsets)]
 
 
-def run(output,metadata,*,duration=1800,scenario='churn',limit=None):
+def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None):
+    """variant(plan) may return a declared storage variant of the validated plan;
+    verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior."""
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
     plan,declaration=build_plan(archived_shape(),metadata,duration_s=duration)
+    if variant is not None: plan=variant(plan)
     t=TrialTiming(**plan['trial']); d=declaration['timing']['assumptions']
     anchor=ReceiveClock(**d['anchor'])
     q=ClockQualification(ClockSample(**d['sample']),anchor,
@@ -107,8 +111,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None):
         trial=SupervisedTrial(owner=owner,adapter=adapter,tracker=tracker,venue=venue,timing=t,qualification=q,
             evidence=evidence,clock=lambda:clock.observation(clock.at+35*MS),
             execution_enabled=dict(consent_sha256='OFFLINE_TEST_ONLY',execution='PAPER_SIMULATED_ONLY'),
-            header=dict(offline_fixture=True,checkpoint_version=3,safety_profile=plan['owner_inputs']['safety_profile']),
-            latency=PaperLatencyConfig(**plan['owner_inputs']['latency_config']))
+            header=dict(offline_fixture=True,checkpoint_version=plan['owner_inputs']['checkpoint_version'],
+                        safety_profile=plan['owner_inputs']['safety_profile']),
+            latency=PaperLatencyConfig(**plan['owner_inputs']['latency_config']),
+            **(dict(diagnostics=DIAGNOSTICS_SCHEMA_V3) if plan['owner_inputs'].get('execution_diagnostics')=='V3' else {}))
         def binary(v):
             if type(v) is bytes:return dict(hex=v.hex())
             if type(v) is Decimal:return dict(decimal=str(v))
@@ -179,7 +185,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None):
         (out.parent/(out.name+'_MANIFEST.json')).write_text(json.dumps(expected,indent=1))
         verified=verify_trial_evidence(out/'trial_evidence.ndjson',snapshot.journal_path,frames_path=out/'frames.ndjson',
             expected_final_sha256=evidence.previous)
-        if end['completed_cycles']<=100:
+        if verifier is not None:
+            economic=verifier(out=out,owner=owner,snapshot=snapshot,plan=plan,expected=expected,verified=verified,end=end)
+        elif end['completed_cycles']<=100:
             economic=report(out,expected)
         else:
             # Full final replay is independent. Per-checkpoint report's O(n^2)

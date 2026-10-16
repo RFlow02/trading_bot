@@ -1,6 +1,9 @@
 # ER05 — Long-run scalability / bounded memory
 
-**Verdetto: `BOUNDED_MEMORY_QUALIFIED`** per lo stato di STARK e di Paper, senza più eccezioni. **Non** `LONG_RUN_OFFLINE_QUALIFIED` (`LONG_RUN_READINESS.md`).
+**Verdetto: `LONG_RUN_OFFLINE_QUALIFIED`** (`LONG_RUN_READINESS.md`).
+- Riguarda il percorso v4 + V3, riqualificato con le fixture temporizzate native G3 (`TIMED_REQUALIFICATION.md`).
+- Non vale come idoneità a sessioni live: il rinnovo multi-epoch del Clock non è qualificato.
+- Per usare v4 in un trial FWD-L serve un profilo approvato, perché FWD_L_SAFETY_V1 fissa il checkpoint 3.
 
 - **Implementate e qualificate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4, D-LR-5, D-LR-6, D-LR-8.
 - **Terzo soak, 100 000 cicli:**
@@ -8,7 +11,12 @@
   - in memoria: al massimo 12 ordini residenti e 0 trade ID;
   - heap Python piatto;
   - restart del successore 12,4 s (prima 312 s).
-- **Mancano:** la riqualificazione temporizzata e il rinnovo Clock. L'halt resta O(storia).
+- **Riqualificazione temporizzata (v4 + V3 + G3):**
+  - 0 violazioni delle deadline, valori peggiori D→route 31 ms e D→feedback 32 ms;
+  - pending-CANCEL, halt sigillato, restart in 72–91 ms, guasti con fail-closed;
+  - 10/10 gemelli equivalenti a v3;
+  - attività dell'host registrata.
+- **Ancora aperti:** il rinnovo Clock (prerequisito indipendente) e l'halt, che resta O(storia).
 
 **Baseline:** `595f120`, più il merge di `e612785` (fix G3, solo file di ricerca). Ogni novità è opt-in e versionata; v1/v2/v3, V2 e lo schema 1 del journal restano i default, invariati.
 
@@ -40,12 +48,14 @@ Fasi C, D, E:
 11. `PERFORMANCE_RESULTS.md`
 12. `EQUIVALENCE_RESULTS.md`
 13. `LONG_RUN_READINESS.md`
+14. `TIMED_REQUALIFICATION.md`
 
 Sintesi committate con gli SHA256 dei file grezzi:
 - `results/PHASE_A_SUMMARY.json`
 - `results/PHASE_C_SUMMARY.json` (campagna prima di D-LR-5)
 - `results/PHASE_C5_SUMMARY.json` (dopo D-LR-5)
 - `results/PHASE_C6_SUMMARY.json` (dopo D-LR-6 e D-LR-8)
+- `results/PHASE_T_SUMMARY.json` (riqualificazione temporizzata; `criteria_failures` vuoto) e `results/RAW_EVIDENCE_TIMED.json`, il manifest dei dati grezzi in `stark_evidence/long_run_timed_20261016/`
 - `results/RAW_EVIDENCE.json`: il manifest dei dati grezzi esterni in `stark_evidence/long_run_bounded_memory_20261015/`.
 
 ## Strumenti
@@ -57,12 +67,15 @@ Sintesi committate con gli SHA256 dei file grezzi:
 | `lr_differential.py` | 28 traiettorie, v3 contro v4 |
 | `lr_legacy42.py` | 42 scenari legacy in default, v3, v4 |
 | `lr_trace_v4.py` | attribuzione tracemalloc della crescita sul workload v4 |
+| `lr_timed.py` | riqualificazione temporizzata: fixture G3 in v3_V2 / v3_V3 / v4_V3, gemelli, verifiche post-run, tagli di crash, riepilogo con criteri |
+| `lr_host.py` | campionatore dell'attività concorrente dell'host |
 | `lr_summarize.py` | sintesi (`--phase A`, `C`, `C5` o `C6`) |
 
-Comandi esatti: `stark_evidence/long_run_bounded_memory_20261015/phase_a_runs.sh`, `phase_b5_runs.sh`, `phase_c_runs.sh`, `phase_d_runs.sh`, `phase_c5_runs.sh`, `phase_c6_runs.sh`.
+Comandi esatti: `stark_evidence/long_run_bounded_memory_20261015/phase_a_runs.sh`, `phase_b5_runs.sh`, `phase_c_runs.sh`, `phase_d_runs.sh`, `phase_c5_runs.sh`, `phase_c6_runs.sh`; per la riqualificazione temporizzata `stark_evidence/long_run_timed_20261016/phase_t_runs.sh`.
 
 ## Test
 
 - `recovery/recovery_tests/test_long_run_characterization.py`: 5 test.
 - `recovery/recovery_tests/test_execution_diagnostics_v3.py`: 41 test.
 - `recovery/recovery_tests/test_long_run_bounded_v4.py`: 140 test, che includono le suite di sessione esistenti rieseguite in v4 e i test di D-LR-5, D-LR-6 e D-LR-8.
+- `research/research_tests/test_long_run_timed.py`: 3 test sulla fixture temporizzata nativa in v4 contro v3 (churn e fills, guasti di deadline, variante di storage dichiarata).
