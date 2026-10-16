@@ -36,7 +36,14 @@ def cases():
               dict(name="crash_probe", module="crash_probe", raw=True),
               dict(name="legacy28", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_differential", raw=True, absolute=True),
               dict(name="legacy42", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_legacy42", raw=True, absolute=True),
-              dict(name="soak_flat_100k", module="offline_fixture", scenario="flat", duration=100_000, bounded=True)]
+              dict(name="heap_flat_20000", module="offline_fixture", scenario="flat", duration=20_000, bounded=True,
+                   heap_marks=(2000, 11000, 20000)),
+              dict(name="halt_flat_9000", module="offline_fixture", scenario="flat", duration=9000, bounded=True),
+              dict(name="halt_flat_25000", module="offline_fixture", scenario="flat", duration=25_000, bounded=True),
+              dict(name="halt_flat_50000", module="offline_fixture", scenario="flat", duration=50_000, bounded=True)]
+    # Soak and the maximum supported halt: three sequential replicas of 100k cycles (protocol section 6).
+    items += [dict(name=f"soak_flat_100k_r{n}", module="offline_fixture", scenario="flat", duration=100_000, bounded=True)
+              for n in (1, 2, 3)]
     return items
 
 
@@ -72,6 +79,8 @@ def command(case, out, metadata):
         arguments += ["--limit", str(case["limit"])]
     if case.get("fault_after_renewal"):
         arguments += ["--fault-after-renewal"]
+    if case.get("heap_marks"):
+        arguments += ["--heap-marks", *map(str, case["heap_marks"])]
     if case.get("bounded"):
         return [sys.executable, "-B", "-s", "-m", PACKAGE + "bounded_worker", module, *arguments]
     return [sys.executable, "-B", "-s", "-m", module, *arguments]
