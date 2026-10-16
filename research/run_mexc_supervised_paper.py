@@ -50,6 +50,7 @@ from recovery.recovery_files.consent_registry import ConsentRegistryError, reser
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.runtime_attestation import attest_runtime
+from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3
 from recovery.recovery_files.supervised_trial import (MarketReadiness, ReadinessPolicy, SupervisedTrial, TrialContractError,
                                                       TrialTiming, canonical_sha256, require_public_only, verify_consent)
 from recovery.recovery_files.trial_contract import LastTradeTracker, OpeningWindow, VenueContract
@@ -90,9 +91,13 @@ def validate_paper_plan(plan):
     if type(plan["owner_inputs"].get("incremental_recovery", False)) is not bool:
         raise TrialContractError("incremental_recovery must be bool")
     checkpoint = plan["owner_inputs"].get("checkpoint_version", 2)
-    if type(checkpoint) is not int or checkpoint not in (2, 3) or (
-            checkpoint == 3 and not plan["owner_inputs"].get("incremental_recovery", False)):
-        raise TrialContractError("checkpoint_version must be 2, or 3 with incremental_recovery")
+    if type(checkpoint) is not int or checkpoint not in (2, 3, 4) or (
+            checkpoint in (3, 4) and not plan["owner_inputs"].get("incremental_recovery", False)):
+        raise TrialContractError("checkpoint_version must be 2, or 3/4 with incremental_recovery")
+    # Long-run (opt-in): diagnostics V3; checkpoint v4 keeps no full Paper history, so it requires V3.
+    diagnostics = plan["owner_inputs"].get("execution_diagnostics", "V2")
+    if diagnostics not in ("V2", "V3") or (checkpoint == 4 and diagnostics != "V3"):
+        raise TrialContractError("execution_diagnostics must be V2 or V3; checkpoint v4 requires V3")
     if "safety_profile" in plan["owner_inputs"]:
         from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import validate_profile
         validate_profile(plan)
@@ -261,7 +266,9 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                                 qualification=q, evidence=evidence, clock=sample_receive_clock, execution_enabled=execution,
                                 header=dict(plan_sha256=plan_sha256, runtime=attestation, q0=result["q0"],
                                             session_start=asdict(session_start), private_client=False, readiness=ready),
-                                latency=PaperLatencyConfig(**plan["owner_inputs"]["latency_config"]))
+                                latency=PaperLatencyConfig(**plan["owner_inputs"]["latency_config"]),
+                                diagnostics=DIAGNOSTICS_SCHEMA_V3 if plan["owner_inputs"].get("execution_diagnostics") == "V3"
+                                else DIAGNOSTICS_SCHEMA)
                             # One bounded synchronous conversion, then the single native preflight, no yield between.
                             if trial.convert_backlog(tuple(buffer), bound_ms=plan["readiness"]["conversion_bound_ms"]):
                                 buffer.clear()

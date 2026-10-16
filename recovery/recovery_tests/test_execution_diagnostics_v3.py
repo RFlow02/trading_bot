@@ -186,14 +186,16 @@ class V3ExecutionObservabilityTests(observability.ExecutionObservabilityTests):
                     mutate(payload["execution_diagnostics"])
                 return payload
             return change
+        full = self.diagnostics.get("full_order_digest", False)
         cases = dict(
             chain=on_cycle("chain", lambda d: d.update(paper_orders_chain_sha256="0" * 64)),
             count=on_cycle("count", lambda d: d.update(paper_orders_delta_count=d["paper_orders_delta_count"] + 1)),
             dropped_chain=on_cycle("dropped", lambda d: d.pop("paper_orders_chain_sha256")),
-            dropped_full=on_cycle("full", lambda d: d.pop("paper_orders_sha256")),
             schema_mix=on_cycle("mix", lambda d: d.update(schema=DIAGNOSTICS_SCHEMA)),
-            declaration=lambda k, p: p | dict(paper_orders_full_digest=False) if k == "TRIAL_HEADER" else p,
+            declaration=lambda k, p: p | dict(paper_orders_full_digest=not full) if k == "TRIAL_HEADER" else p,
             undeclared=lambda k, p: {n: v for n, v in p.items() if n != "paper_orders_full_digest"} if k == "TRIAL_HEADER" else p)
+        if full:
+            cases["dropped_full"] = on_cycle("full", lambda d: d.pop("paper_orders_sha256"))
         for name, change in cases.items():
             with self.subTest(name):
                 self.assertEqual(self.forge(name, change)["status"], "UNQUALIFIED")

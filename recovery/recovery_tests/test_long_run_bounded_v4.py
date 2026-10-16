@@ -76,12 +76,43 @@ class V4PendingCancelContinuityTests(_V4Sessions, pending.PendingCancelContinuit
         session._reconciliation_health()
         return session.journal._verified_prefix.state.recon.last_report
 
-    def responses(self, session, kind):
-        found = []
+    @staticmethod
+    def paper_ledger(session):
+        """Paper's complete response ledger: the cut prefix from the journal (Paper's own
+        responses, journaled in generation order) plus the tail Paper still retains."""
+        journaled = []
         for record in records(session.path):
             if record.event_type == "PAPER_FEEDBACK_OBSERVED":
-                found += [codec.response(value) for value in json.loads(record.payload_json)["execution_responses"]]
-        return [response for response in found if response.response_type is kind]
+                journaled += [codec.response(value) for value in json.loads(record.payload_json)["execution_responses"]]
+        return journaled[:session.paper._lr_response_base] + list(session.paper.retained_execution_responses())
+
+    def responses(self, session, kind):
+        return [response for response in self.paper_ledger(session) if response.response_type is kind]
+
+    def assert_coherent(self, session):
+        """The parent's checks over the complete history the v4 owners no longer keep in RAM."""
+        fills = self.responses(session, pending.Response.FILL_RECEIVED)
+        self.assertEqual(len({r.fill_id for r in fills}), len(fills))
+        # The dedup set holds the fills of resident orders; the journal holds every fill.
+        self.assertEqual(session.fills, frozenset(r.fill_id for r in fills
+                                                  if session.store.get_by_client_id(r.client_order_id) is not None))
+        sides, journal = {}, pending.Counter()
+        for row in records(session.path):
+            payload = json.loads(row.payload_json)
+            if row.event_type == "OMS_PREPARED_BATCH":
+                sides.update({c["order"]["client_order_id"]: c["order"]["side"] for c in payload["commands"]})
+            if row.event_type == "PAPER_FEEDBACK_OBSERVED":
+                for value in payload["execution_responses"]:
+                    journal[(value["response_type"], value["client_order_id"], value.get("fill_id"))] += 1
+        self.assertTrue(all(count == 1 for count in journal.values()), journal)
+        self.assertEqual(sum(journal.values()), len(self.paper_ledger(session)))
+        for paper in session.paper.orders_snapshot():
+            oms = session.store.get_by_client_id(paper.client_order_id)
+            self.assertEqual(pending.Decimal(str(oms.filled_quantity)), pending.Decimal(str(paper.filled_quantity)))
+        delta = sum((pending.Decimal(str(r.fill_quantity)) * (1 if sides[r.client_order_id] == "BID" else -1) for r in fills),
+                    pending.Decimal(0))
+        self.assertEqual(session.accounting.base_quantity, pending.Decimal("4") + delta)
+        self.assertIs(self.report(session).global_status, pending.Status.MATCH)
 
     def fingerprint(self, session):
         return (records(session.path), session.paper.current_time_ms, session.paper.orders_snapshot(),
@@ -391,6 +422,306 @@ class ResidencyTests(_Twins):
         self.assertGreater(private_session(owner).ids.next_sequence, 60)
         for a, b in zip(early, late):
             self.assertLessEqual(b, a + 12, sizes)
+
+
+# -- 5. Halt, succession and streaming integrity ------------------------------------------------------
+class HaltAndSuccessionTests(_Twins):
+    def churn_then_flatten(self, owner, cycles=30):
+        for index in range(cycles):
+            self.step(owner, index)
+        index = cycles
+        for _ in range(6):  # a stale ticker: native VETO, frozen OMS CANCELs, no new orders
+            session = private_session(owner)
+            now = 1000 + 70 * index
+            cycle(owner, now, now + 70, market_state=replace(market_at(now), ticker_received_ms=0))
+            index += 1
+            if not session.store.active_orders(session.accounting.symbol) and session.paper.event_queue.peek_next() is None:
+                break
+        return private_session(owner)
+
+    def test_bounded_v4_session_halts_clean_and_a_successor_verifies_it_by_streaming(self):
+        owner = self.start(4)
+        session = self.churn_then_flatten(owner)
+        self.assertTrue(session._bounded() and session.journal._verified_prefix.state.evictions)
+        sizes = []
+        original = DurableJournal._read_checked
+
+        def counted(connection):
+            rows = original(connection)
+            sizes.append(len(rows))
+            return rows
+        with patch.object(DurableJournal, "_read_checked", staticmethod(counted)):
+            owner.halt()
+            self.assertTrue((Path(session.path).parent / "clean_halt.json").is_file())
+            self.assertFalse((Path(session.path).parent / "quarantine.json").exists())
+            successor = RecoveryCoordinator()
+            self.addCleanup(sessions.SupervisedSessionTests.cleanup_owner, successor)
+            initialize(successor, Path(session.path).parent.parent, incremental_recovery=True, checkpoint_version=4)
+        self.assertLessEqual(max(sizes, default=0), 1)  # no complete history was materialized
+        self.assertIsNone(successor.session_snapshot.quarantine_reason)
+
+    def test_tampered_predecessor_index_refuses_the_successor(self):
+        owner = self.start(4)
+        session = self.churn_then_flatten(owner)
+        owner.halt()
+        with closing(sqlite3.connect(session.path)) as connection:
+            connection.execute("UPDATE journal_index SET value='0' WHERE rowid=(SELECT MIN(rowid) FROM journal_index "
+                               "WHERE kind='RETIRE')")
+            connection.commit()
+        with self.assertRaises(Exception):
+            initialize(RecoveryCoordinator(), Path(session.path).parent.parent, incremental_recovery=True, checkpoint_version=4)
+
+    def test_external_index_write_during_a_live_session_is_fail_stop(self):
+        owner = self.start(4)
+        for index in range(10):
+            self.step(owner, index)
+        session = private_session(owner)
+        with closing(sqlite3.connect(session.path)) as connection:
+            connection.execute("INSERT INTO journal_index VALUES ('FILL','forged',2,'x','y')")
+            connection.commit()
+        with self.assertRaises(JournalIntegrityError):
+            self.step(owner, 10)
+        self.assertEqual(owner.session_snapshot.quarantine_reason, "CYCLE_FAILED")
+
+
+class StreamingIntegrityTests(_Twins):
+    def closed_v4(self):
+        owner = self.start(4)
+        for index in range(20):
+            self.step(owner, index, fills(index) if index in (2, 7) else ())
+        session = private_session(owner)
+        session._close()
+        return session
+
+    def test_index_and_record_tampering_is_detected_by_the_streaming_replay(self):
+        cases = dict(
+            missing="DELETE FROM journal_index WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='RETIRE')",
+            extra="INSERT INTO journal_index VALUES ('FILL','forged',5,'x','y')",
+            changed="UPDATE journal_index SET value='other' WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='PLACE')",
+            moved="UPDATE journal_index SET sequence=sequence+4 WHERE rowid=(SELECT MIN(rowid) FROM journal_index WHERE kind='CYCLE')",
+            record="UPDATE journal_records SET payload_json=replace(payload_json,'ORDER_ACCEPTED','ORDER_REJECTED') "
+                   "WHERE sequence=(SELECT MIN(sequence) FROM journal_records WHERE event_type='PAPER_FEEDBACK_OBSERVED' "
+                   "AND payload_json LIKE '%ORDER_ACCEPTED%')")
+        for name, sql in cases.items():
+            with self.subTest(name):
+                self.setUp()
+                session = self.closed_v4()
+                replay_journal(session.path, CONFIG, verified_genesis=session.genesis, allow_incomplete=True)  # intact
+                with closing(sqlite3.connect(session.path)) as connection:
+                    self.assertEqual(connection.execute(sql).rowcount, 1)
+                    connection.commit()
+                with self.assertRaises((RecoveryStateError, JournalIntegrityError)):
+                    replay_journal(session.path, CONFIG, verified_genesis=session.genesis, allow_incomplete=True)
+
+    def test_streaming_replay_of_a_v3_journal_equals_the_full_restore(self):
+        owner = self.start(3)
+        for index in range(12):
+            self.step(owner, index, fills(index) if index == 3 else ())
+        session = private_session(owner)
+        full = restore_owners(session.path, CONFIG, verified_genesis=session.genesis)
+        streamed = replay_journal(session.path, CONFIG, verified_genesis=session.genesis)
+        self.assertFalse(streamed.indexed)
+        self.assertEqual(_state(streamed.order_store, streamed.audit_trail, streamed.accounting_state, streamed.processed_fill_ids,
+                                streamed.risk_session, streamed.id_generator, streamed.local_time_guard),
+                         _state(full.order_store, full.audit_trail, full.accounting_state, full.processed_fill_ids,
+                                full.risk_session, full.id_generator, full.local_time_guard))
+
+
+class V4CrashTests(_Twins):
+    """Real process death right after each COMMIT kind of a later v4 cycle (record and index rows share it)."""
+
+    def test_process_death_after_each_commit_leaves_a_consistent_indexed_tail(self):
+        for kind in ("RECOVERY_CYCLE_STARTED", "OMS_PREPARED_BATCH", "PAPER_FEEDBACK_OBSERVED", "RECOVERY_STATE_CHECKPOINT"):
+            with self.subTest(kind=kind):
+                domain = self.base / kind
+                script = f"""
+import os, sys
+from pathlib import Path
+from recovery.recovery_files.durable_journal import DurableJournal
+from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
+from recovery.recovery_tests.test_supervised_session import initialize
+from recovery.recovery_tests.test_long_run_bounded_v4 import _Twins, fills
+original, seen = DurableJournal.append, []
+def crash(self, **kwargs):
+    row = original(self, **kwargs)
+    if kwargs['event_type'] == {kind!r} and len(seen) == 9:
+        os._exit(73)
+    if kwargs['event_type'] == {kind!r}:
+        seen.append(row)
+    return row
+DurableJournal.append = crash
+owner = RecoveryCoordinator()
+initialize(owner, Path(sys.argv[1]), incremental_recovery=True, checkpoint_version=4)
+for index in range(12):
+    _Twins.step(owner, index, fills(index) if index in (1, 4) else ())
+raise AssertionError('crash boundary not reached')
+"""
+                process = subprocess.run([sys.executable, "-B", "-c", script, str(domain)],
+                                         cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True, timeout=120)
+                self.assertEqual(process.returncode, 73, process.stderr)
+                path = next(domain.glob("session-*/journal.sqlite3"))
+                genesis = records(path)[0]
+                replay = replay_journal(path, CONFIG, verified_genesis=genesis, allow_incomplete=True)  # index verified per record
+                self.assertEqual(bool(replay.tail_records), kind != "RECOVERY_STATE_CHECKPOINT")
+                self.assertGreater(replay.evictions, 0)
+                if replay.tail_records:
+                    with self.assertRaises(RecoveryIncompleteError):
+                        replay_journal(path, CONFIG, verified_genesis=genesis)
+                with self.assertRaises(fresh_session.FreshSessionError):
+                    initialize(RecoveryCoordinator(), domain, incremental_recovery=True, checkpoint_version=4)
+
+
+# -- 6. Units: bounded audit, Paper eviction, journal schema 2 ------------------------------------------
+class BoundedUnitsTests(_Twins):
+    def test_bounded_audit_answers_index_queries_like_the_full_replay(self):
+        from oms.oms_files.action_planner import CommandType
+        owner = self.start(4)
+        for index in range(18):
+            self.step(owner, index, fills(index) if index in (3, 9) else ())
+        session = private_session(owner)
+        audit = session.audit
+        self.assertGreater(audit._lr_base, 0)
+        with self.assertRaises(ValueError):
+            audit.entries()
+        with self.assertRaises(ValueError):
+            audit.entries_from(audit._lr_base - 1)
+        full = restore_owners(session.path, CONFIG, verified_genesis=session.genesis).audit_trail
+        self.assertEqual(audit.entry_count(), full.entry_count())
+        working = session.journal._verified_prefix.state.working
+        self.assertTrue(working)
+        for client_id in working:
+            for kind in (CommandType.PLACE, CommandType.CANCEL):
+                self.assertEqual(audit._latest_prepared.get((client_id, kind)), full._latest_prepared.get((client_id, kind)))
+        symbol = session.accounting.symbol
+        self.assertEqual(audit.latest_cancel_entries(symbol, tuple(working)), full.latest_cancel_entries(symbol, tuple(working)))
+
+    def test_paper_eviction_keeps_matching_order_and_refuses_live_orders(self):
+        from paper_execution.paper_files.clock import SimulatedClock
+        from paper_execution.paper_files.event_queue import EventQueue
+        from paper_execution.paper_files.paper_exchange import PaperExchange
+        exchange = PaperExchange(SimulatedClock(start_time_ms=1000), EventQueue(), amount_steps={"ETH/USDT": 0.1})
+        for index, price in enumerate((99.0, 99.1, 99.2)):
+            exchange.submit_place(f"c-{index}", "ETH/USDT", "BID", price, 1.0, 10, 20)
+        exchange.advance_to(1100)
+        with self.assertRaises(ValueError):
+            exchange.evict_settled(["c-1"], responses_before=0, makers_before=0)  # resting
+        exchange.submit_cancel("c-0", 10, 20)
+        with self.assertRaises(ValueError):
+            exchange.evict_settled(["c-0"], responses_before=0, makers_before=0)  # cancel events pending
+        exchange.advance_to(1200)
+        count = exchange.execution_response_count()
+        exchange.evict_settled(["c-0"], responses_before=count, makers_before=exchange.maker_arrival_count())
+        self.assertIsNone(exchange.get_order("c-0"))
+        self.assertEqual(exchange.execution_response_count(), count)
+        with self.assertRaises(ValueError):
+            exchange.execution_responses_snapshot()
+        exchange.submit_place("c-3", "ETH/USDT", "BID", 98.9, 1.0, 10, 20)
+        exchange.advance_to(1300)
+        self.assertEqual([o.client_order_id for o in exchange._market_orders()], ["c-1", "c-2", "c-3"])
+        self.assertEqual(len(exchange._order_rank), len(set(exchange._order_rank.values())))
+
+    def test_journal_schema_2_is_explicit_and_legacy_files_are_unchanged(self):
+        from recovery.recovery_files.durable_journal import JournalCompatibilityError
+        legacy, indexed = self.base / "legacy.sqlite3", self.base / "indexed.sqlite3"
+        with DurableJournal(legacy) as journal:
+            self.assertFalse(journal.indexed)
+        with DurableJournal(indexed, indexed=True) as journal:
+            self.assertTrue(journal.indexed)
+            journal.append(session_id="s", record_id="r1", event_type="RECOVERY_CYCLE_STARTED", correlation_id="c1",
+                           payload=dict(cycle_id="c1"))
+            self.assertEqual(journal.index_lookup("CYCLE", "c1")[0], 1)
+        with self.assertRaises(JournalCompatibilityError):
+            DurableJournal(legacy, indexed=True)  # no implicit index migration
+        with closing(sqlite3.connect(legacy)) as connection:
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (1,))
+        with closing(sqlite3.connect(indexed)) as connection:
+            connection.execute("CREATE TABLE extra (x)")
+            connection.commit()
+        with self.assertRaises(JournalCompatibilityError):
+            DurableJournal(indexed)
+
+
+
+# -- 7. Supervised trial on v4 sessions: diagnostics V3 only --------------------------------------------
+from recovery.recovery_files.execution_evidence import DIAGNOSTICS_SCHEMA_V3  # noqa: E402
+from recovery.recovery_files.supervised_trial import TrialContractError  # noqa: E402
+from recovery.recovery_tests import test_execution_diagnostics_v3 as diagnostics_v3  # noqa: E402
+
+
+class V4TrialDiagnosticsTests(_V4Sessions, diagnostics_v3.V3ExecutionObservabilityTests):
+    """Every native observability scenario on a v4 session, with diagnostics V3 (no full digest)."""
+    diagnostics = dict(diagnostics=DIAGNOSTICS_SCHEMA_V3)
+
+    def test_v3_rows_equal_v2_rows_except_the_declared_state_commitment(self):
+        self.skipTest("V2 diagnostics are refused on v4 sessions (test_v2_or_full_digest_is_refused_on_v4)")
+
+    def test_unknown_queue_trades_are_recorded_and_never_filled(self):
+        # The parent's last oracle counts every opportunity Paper ever recorded; v4 keeps
+        # only the unrecorded tail, so the same total is its absolute count.
+        from paper_execution.paper_files.paper_exchange import PaperExchange
+        original = PaperExchange.unmodeled_fill_opportunities
+
+        def counted(paper):  # the native replay's unbounded Paper still answers natively
+            return original(paper) if not paper._lr_unmodeled_base else (None,) * paper.unmodeled_count()
+        with patch.object(PaperExchange, "unmodeled_fill_opportunities", counted):
+            super().test_unknown_queue_trades_are_recorded_and_never_filled()
+
+    def normalized_outcome(self):
+        # v3/v4 checkpoint chains hash content naming the random session ID: masked like the other digests.
+        import re
+        outcome = super().normalized_outcome()
+        def mask(text):
+            return re.sub(r'"(audit|closed|chain)":"[0-9a-f]{64}"', lambda m: f'"{m[1]}":"DIGEST"', text)
+        outcome["journal"] = [(rid, kind, mask(text)) for rid, kind, text in outcome["journal"]]
+        outcome["state"] = mask(outcome["state"])
+        return outcome
+
+    def test_diagnostics_leave_the_owned_trajectory_identical(self):
+        # The parent's scenario and comparison; its last oracle looks for the opportunity in the final
+        # snapshot, which in v4 holds only the unrecorded tail: the absolute count is compared instead.
+        trades = lambda c, f: ((diagnostics_v3.observability.sell(f"u{c}", f + 50),) if c in (9, 10) else
+                               (diagnostics_v3.observability.sell("x", f + 50, price="99.90", quantity="0.2"),) if c == 12 else ())
+        outcomes, counts = [], []
+        for disabled in (False, True):
+            self.setUp()
+            before = (lambda c: setattr(self.trial, "_execution_diagnostics", lambda *_: None)) if disabled else None
+            self.scenario(level=self.stale_level, trades=trades, before_cycle=before)
+            outcomes.append(self.normalized_outcome())
+            counts.append(private_session(self.owner).paper.unmodeled_count())
+        for key in outcomes[0]:
+            self.assertEqual(outcomes[0][key], outcomes[1][key], key)
+        self.assertEqual(counts[0], counts[1])
+        self.assertGreater(counts[0], 0)
+        self.assertTrue(outcomes[0]["markers"]["quarantine.json"])
+
+    def test_v2_or_full_digest_is_refused_on_v4(self):
+        for options in (dict(), dict(diagnostics=DIAGNOSTICS_SCHEMA_V3, full_order_digest=True)):
+            with self.subTest(options=options):
+                self.setUp()
+                self.diagnostics = options
+                with self.assertRaisesRegex(TrialContractError, "checkpoint v4 requires"):
+                    self.boot()
+
+
+
+class RunnerPlanTests(unittest.TestCase):
+    def test_plan_declares_v4_only_with_incremental_recovery_and_diagnostics_v3(self):
+        from research.run_mexc_supervised_paper import validate_paper_plan
+        plan = json.loads((Path(__file__).resolve().parents[2] / "docs" / "D1_4B_7_TRIAL_PLAN_CANDIDATE.json").read_text())
+        for values, accepted in ((dict(), True), (dict(execution_diagnostics="V3"), True),
+                                 (dict(incremental_recovery=True, checkpoint_version=4, execution_diagnostics="V3"), True),
+                                 (dict(incremental_recovery=True, checkpoint_version=4), False),
+                                 (dict(incremental_recovery=True, checkpoint_version=4, execution_diagnostics="V2"), False),
+                                 (dict(checkpoint_version=4, execution_diagnostics="V3"), False),
+                                 (dict(execution_diagnostics="V4"), False)):
+            candidate = json.loads(json.dumps(plan))
+            candidate["owner_inputs"].update(values)
+            with self.subTest(values=values):
+                if accepted:
+                    validate_paper_plan(candidate)
+                else:
+                    with self.assertRaises(TrialContractError):
+                        validate_paper_plan(candidate)
 
 
 if __name__ == "__main__":

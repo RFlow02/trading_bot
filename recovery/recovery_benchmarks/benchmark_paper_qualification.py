@@ -287,7 +287,7 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
                                 durations['D_to_'+endpoint]=(trace.points[endpoint]-trace.points['D'])/1e6
                         if memory:
                             sample['traced_peak_bytes']=tracemalloc.get_traced_memory()[1]
-                        sample.update(durations_ms=durations,counts=dict(counts),audit_entries=len(session.audit.entries()),
+                        sample.update(durations_ms=durations,counts=dict(counts),audit_entries=session.audit.entry_count(),
                             orders_retained=len(session.paper.orders_snapshot()),fills_retained=len(session.fills),
                             journal_records_after=1+4*session.completed_cycles,
                             sqlite_bytes=Path(initial.journal_path).stat().st_size)
@@ -296,7 +296,7 @@ def trajectory(directory,kind,*,max_checkpoint=100,reconciliation_repeats=7,inst
             state=owner.session_snapshot
             result.update(completed_cycles=state.completed_cycles,journal_path=state.journal_path,
                 journal_records=len(records(state.journal_path)),counts=dict(counters),risk_reasons=dict(risk_reasons),
-                accounting=asdict(session.accounting),orders_retained=len(state.paper_orders),audit_entries=len(session.audit.entries()),
+                accounting=asdict(session.accounting),orders_retained=len(state.paper_orders),audit_entries=session.audit.entry_count(),
                 processed_fill_ids=len(session.fills),all_cycles=all_cycles,
                 normalized_final_state_sha256=hashlib.sha256(state.state_json.replace(state.session_id,'SESSION').encode()).hexdigest())
             assert result['journal_records']==1+4*state.completed_cycles

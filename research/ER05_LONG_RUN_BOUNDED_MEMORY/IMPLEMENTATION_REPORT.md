@@ -1,0 +1,105 @@
+# IMPLEMENTATION_REPORT — Fase C
+
+**Decisioni approvate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4. Non approvate e **non implementate:** D-LR-5 (finestra reject), D-LR-6 (trade ID Paper), D-LR-7 (policy GC), D-LR-8 (segmenti).
+
+**Baseline:** `595f120`, con il merge di `e612785` (fix G3 da master, solo file di ricerca: nessun conflitto, nessun codice di produzione coinvolto).
+
+**Default invariati:** checkpoint v2, diagnostica V2, journal schema 1. Ogni novità è opt-in e versionata. Le firme pubbliche di Integration, OMS e Recovery sono invariate: i test che le congelano passano.
+
+## D-LR-1a — digest V2 con cache (nessun cambio di contratto)
+
+- `execution_evidence.OrdersDigestCache` e `SupervisedTrial._orders_digest`: lo SHA256 di `"[" + ",".join(testo canonico di ogni ordine) + "]"`, ricodificando solo gli ordini il cui oggetto è cambiato.
+- `PaperOrder` è frozen con campi immutabili: lo stesso oggetto produce sempre lo stesso testo.
+- Il campo `paper_orders_sha256` è byte-identico: lo verifica un test su traiettorie Paper casuali, incluso `-0.0`.
+- Resta lineare (join + SHA256), come dichiarato.
+
+## D-LR-1 — diagnostica `STARK_EXECUTION_DIAGNOSTICS_V3` (opt-in)
+
+- **`PaperExchange`, solo osservazione.**
+  - `enable_evidence_tracking()` va chiamato prima del primo ordine; poi `_retain_order`, unico punto di scrittura degli ordini, registra il valore precedente alla prima scrittura di ogni ciclo.
+  - `drain_evidence_changes()` lo consegna a un solo consumatore.
+  - Nuovi accessor `unmodeled_count` / `unmodeled_from`.
+- **Delta esatta per valore** (`orders_delta`): una riscrittura con testo canonico identico non è un cambiamento. Paper riscrive davvero ordini terminali, per esempio con un ACK su un REJECTED o REMOVED, quindi non è stata assunta l'immutabilità dei terminali.
+- **Catena:** `C_k = SHA256("STARK/EVIDENCE/PAPER_ORDERS/V3" ‖ 0x00 ‖ C_(k-1) ‖ u64(k) ‖ u64(len) ‖ delta canonica)`, con origine legata a `session_id`. Le righe riportano `paper_orders_chain_sha256` e `paper_orders_delta_count`.
+- **Le view degli ordini restano identiche a V2.** Il criterio è lo stesso: ordini attivi a fine ciclo, oppure con stato cambiato rispetto alla riga precedente. Il risultato si calcola dalle sole modifiche, senza mappe complete.
+- **Qualificazione** (`full_order_digest=True`, solo con checkpoint v2/v3): ogni riga riporta anche il digest V2 originale. La dichiarazione `paper_orders_full_digest` nell'header è obbligatoria e verificata.
+- **Verificatore** (`native_replay`, `verify_trial_evidence`): ricalcola la catena con un Paper nativo e controlla anche il digest completo, se presente. Rifiuta catena e conteggi alterati, catene spostate di ciclo, mix V2/V3 e dichiarazioni falsificate.
+- **Runner:** `owner_inputs.execution_diagnostics` accetta `V2` (default) o `V3`.
+
+## D-LR-2+3 — checkpoint v4 (opt-in, `checkpoint_version=4` con `incremental_recovery=True`)
+
+- **Journal schema 2** (`durable_journal`, `journal_index`):
+  - tabella derivata `journal_index(kind, key, sequence, client_order_id, value)`, insert-only, con PK `(kind, key, sequence)` e indice per sequence;
+  - ogni riga è una funzione pura del proprio record, scritta nella **stessa transazione**;
+  - tipi di riga: `CYCLE`, `PLACE`, `CANCEL`, `EXCHANGE`, `FILL` (con l'hash dell'identità globale del fill), `RETIRE`/`REOPEN` (con l'hash del payload);
+  - lo schema 1 resta l'unico per v1–v3; nessuna migrazione implicita;
+  - il prefisso verificato conta le righe d'indice nel controllo `total_changes`;
+  - v4 non tiene più in RAM gli insiemi di tutti i record ID e cycle ID: le query usano gli indici UNIQUE/PK di SQLite.
+- **Stato logico identico a v3.** Stessa regola di retirement, stesso witness, stessi record RETIRE/REOPEN. I payload dei checkpoint v4 sono byte-identici a v3 salvo `version`, fingerprint e prefisso (verificato su ogni traiettoria differenziale).
+- **Retirement fisico** (`BoundedOwners.evict_retired`), dopo il COMMIT del checkpoint:
+  - ordini ritirati rimossi da `OrderStore` (live e proiezione) e da Paper (`evict_settled`: solo terminali senza eventi pendenti);
+  - rimossi anche dalla riconciliazione e da registry, `settled` e `retired`;
+  - fill degli ordini ritirati tolti dal set di deduplica (live e proiezione);
+  - `AuditTrail` diventa una coda con base assoluta (`discard_before`), ledger Paper con base assoluta;
+  - i tagli avvengono solo fino a quanto la riconciliazione ha già ingerito, con un ciclo di ritardo.
+- **Ordini REJECTED:** restano nello store OMS, perché `rejected_since(symbol, 0)` alimenta `RiskInputs` e D-LR-5 non è approvato. I loro record d'audit e Paper vengono comunque rimossi.
+- **Percorso a freddo** (`rehydrate`, raro):
+  - avviene dopo il COMMIT del feedback e prima dell'applicazione OMS, tramite un passo interno di `_run_paper_closed_loop_step` / `_run_paper_feedback_cycle`, senza cambiare le firme pubbliche;
+  - una risposta su un ordine non residente lo reidrata dal record RETIRE del proprio checkpoint, con verifica dell'hash, insieme alle decisioni PLACE/CANCEL per `resolve_response_decision_id`;
+  - un fill ID già registrato nel journal entra nel set di deduplica, con verifica dell'identità globale;
+  - la proiezione fa lo stesso in modo indipendente;
+  - le ricerche vedono l'indice com'era al record corrente (`before`): un replay non vede fatti futuri;
+  - un ID sconosciuto anche al journal viene rifiutato dall'OMS esattamente come oggi.
+- **Fallback:** dove v3 ricostruiva la storia completa (container sostituito, audit non append-only, ledger Paper alterato), v4 fallisce chiuso.
+- **Diagnostica:** con v4 è ammessa solo V3, senza digest completo. Il trial e il runner rifiutano V2.
+- **Altro.**
+  - `_can_skip_health_veto` aggiunge "nessuna eviction avvenuta", così uno store vuoto dopo le eviction non vale come storia vuota.
+  - Il preflight temporizzato usa per il Risk lo stesso sottoinsieme d'audit autorizzato in D1 (G2), con input Risk identici e fallback completo.
+  - Lo scarto delle opportunità non modellate segue il checkpoint precedente, indipendentemente dalla diagnostica, che resta pura osservazione (verificato dal test con diagnostica accesa e spenta).
+
+## D-LR-4 — replay streaming, halt e restart v4
+
+- **`streaming_replay.replay_journal`.**
+  - Legge con un cursore `fetchmany` (`iter_checked`), con la stessa validazione di `read_records`, e non riempie le memo di modulo.
+  - Usa la stessa macchina a stati `_history` (cursore bounded) e le stesse transizioni del replay completo (`_project_audit`, `apply_closed_records`).
+  - Verifica il witness a **ogni** checkpoint e ricalcola l'indice riga per riga (righe mancanti, extra, diverse o spostate: errore).
+  - Su v4 applica le stesse eviction e reidratazioni della sessione; i journal v3 li rilegge senza eviction.
+- **Halt v4**, quando la storia è effettivamente tagliata:
+  - replay streaming indipendente;
+  - owner live uguali al replay (ordini residenti, indice exchange, Accounting, sessione Risk, fill, conteggio audit, generatore, guard);
+  - witness uguale;
+  - riconciliazione bounded MATCH.
+
+  Finché tutto è residente, si usa l'halt v3 completo.
+- **Snapshot di sessione e marker di quarantena v4:** working set più catene e conteggi, al posto dello stato completo, solo quando la storia è stata tagliata.
+- **Sessioni precedenti** (`_verify_previous`): per un journal schema 2 legge solo gli estremi e il replay streaming. Controlla GENESIS e RiskConfig anche quando c'è solo il GENESIS (difetto trovato e corretto durante i test).
+- **Apertura** di un journal schema 2 esistente: validazione streaming senza memo.
+
+## Strumenti aggiunti
+
+| Strumento | Uso |
+|---|---|
+| `lr_bench.py` | workload `audit_bench` con versione e diagnostica selezionabili, finestre da 1000 cicli, probe di restart |
+| `lr_differential.py` | le 28 traiettorie, v3 contro v4 |
+| `lr_legacy42.py` | i 42 scenari legacy in default, v3 e v4 |
+
+Il benchmark di qualificazione usa ora `audit.entry_count()` invece di `len(audit.entries())`: lo stesso numero su v1–v3.
+
+## Test aggiunti
+
+| File | Test | Contenuto |
+|---|---|---|
+| `test_execution_diagnostics_v3.py` | 41 | primitive, fold delta = digest completo, tracking contro forza bruta, suite di osservabilità e di integrità rieseguite in V3, falsificazioni |
+| `test_long_run_bounded_v4.py` | 129 | vedi sotto |
+
+`test_long_run_bounded_v4.py` copre:
+- le suite di sessione esistenti (supervised, timed, pending-cancel, incremental) rieseguite in v4;
+- il differenziale gemello v3/v4 su traiettorie casuali;
+- il percorso a freddo: fill duplicato, fill tardivo con REOPEN, ACK tardivo, ID sconosciuto, riuso di un fill ID;
+- la residenza in memoria, con `gc.get_referrers` e un controllo negativo;
+- halt e successione con conteggio dei record materializzati;
+- le manomissioni di indice e record, e un crash reale dopo ogni COMMIT;
+- unità di audit, Paper e schema 2;
+- il trial V3 su sessioni v4 e la validazione del piano.
+
+Negli override dei test ereditati, gli oracoli che leggevano la storia completa (riconciliazione legacy, ledger Paper completo, conteggio delle opportunità) leggono il loro equivalente v4: il journal più la coda trattenuta, il conteggio assoluto, l'evidenza della riconciliazione bounded. Nessuna asserzione viene tolta. Ogni override è commentato.

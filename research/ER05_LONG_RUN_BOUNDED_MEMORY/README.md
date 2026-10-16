@@ -1,41 +1,59 @@
 # ER05 — Long-run scalability / bounded memory
 
-**Verdetto: `ARCHITECTURE_DESIGNED`.** Fase A (audit e profiling) e Fase B (progetto) sono complete. La Fase C si apre solo dopo l'approvazione delle decisioni in `CONTRACT_CHANGE_PROPOSAL.md`.
+**Verdetto: `IMPLEMENTED_NOT_QUALIFIED`** (`LONG_RUN_READINESS.md`).
 
-Baseline obbligatoria: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9` (nessun fix G3 committato al momento del lavoro). Il codice di produzione è **invariato**. Il task aggiunge soltanto:
-- strumenti di misura stdlib in sola osservazione;
-- test di caratterizzazione sul codice di baseline;
-- documenti.
+- **Implementate e qualificate sull'equivalenza:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4.
+- **Soak da 100 000 cicli:** memoria e latenza non crescono più con ordini, fill, audit, Paper ed evidenza.
+- **Residuo lineare O(reject):** gli ordini REJECTED restano in RAM e il percorso Risk li scorre a ogni ciclo, perché D-LR-5 non è approvata. Da solo impedisce `LONG_RUN_OFFLINE_QUALIFIED` sul workload denso di reject.
+- **Clock:** l'idoneità a sessioni live lunghe dipende comunque dal rinnovo Clock, che resta aperto.
 
-Nessuna operazione live, nessuna chiamata privata MEXC, nessuna dipendenza installata.
+**Baseline:** `595f120`, più il merge di `e612785` (fix G3, solo file di ricerca). Ogni novità è opt-in e versionata; v1/v2/v3, V2 e lo schema 1 del journal restano i default, invariati.
+
+| Componente | Cosa cambia | Opt-in |
+|---|---|---|
+| D-LR-1a | `paper_orders_sha256` V2 identico, calcolato con una cache per ordine | sempre attivo, output identico |
+| D-LR-1 | diagnostica `STARK_EXECUTION_DIAGNOSTICS_V3`: catena di delta esatte degli ordini Paper, legata alla sessione | `diagnostics=V3` / `execution_diagnostics: "V3"` |
+| D-LR-2+3 | checkpoint v4: retirement fisico, journal schema 2 con indice derivato nella stessa transazione, reidratazione a freddo, deduplica dei fill per ordini residenti | `checkpoint_version=4` + `incremental_recovery` (richiede V3) |
+| D-LR-4 | replay streaming, halt/restart v4, verifica streaming della sessione precedente | con v4 |
 
 ## Documenti
 
-1. `ARCHITECTURE_AUDIT.md`: ripartizione misurata del costo per ciclo a 1000/5000/9000 cicli e ordine degli interventi.
-2. `MEMORY_OWNERSHIP_MAP.md`: dove vive ogni struttura, come cresce, chi la trattiene (`gc.get_referrers`), chi ha bisogno della storia.
-3. `BOUNDED_STATE_DESIGN.md`: progetto integrato B1–B6. Checkpoint v4 opt-in, indice persistente nel journal, evidenza incrementale, replay streaming, GC, reject e fill.
-4. `CONTRACT_CHANGE_PROPOSAL.md`: decisioni D-LR-1…8 da approvare, con alternative meno invasive.
-5. `IMPLEMENTATION_PLAN.md`: passi incrementali della Fase C.
-6. `EQUIVALENCE_REQUIREMENTS.md`: livelli E0–E3 e test obbligatori.
-7. `BENCHMARK_PROTOCOL.md`: misure comparabili e comandi esatti.
-8. `RISKS_AND_ROLLBACK.md`.
-9. `CLOCK_RENEWAL_DEPENDENCY.md`: prerequisito separato e **aperto** per sessioni live lunghe.
+Fasi A e B (progetto):
+1. `ARCHITECTURE_AUDIT.md`
+2. `MEMORY_OWNERSHIP_MAP.md`
+3. `BOUNDED_STATE_DESIGN.md`
+4. `CONTRACT_CHANGE_PROPOSAL.md`
+5. `IMPLEMENTATION_PLAN.md`
+6. `EQUIVALENCE_REQUIREMENTS.md`
+7. `BENCHMARK_PROTOCOL.md`
+8. `RISKS_AND_ROLLBACK.md`
+9. `CLOCK_RENEWAL_DEPENDENCY.md`
 
-`results/PHASE_A_SUMMARY.json` contiene la sintesi con gli SHA256 dei file grezzi. I dati grezzi (~GB: journal, profili, log) sono in `stark_evidence/long_run_bounded_memory_20261015/`, fuori dal repository.
+Fasi C, D, E:
+10. `IMPLEMENTATION_REPORT.md`
+11. `PERFORMANCE_RESULTS.md`
+12. `EQUIVALENCE_RESULTS.md`
+13. `LONG_RUN_READINESS.md`
+
+Sintesi committate con gli SHA256 dei file grezzi:
+- `results/PHASE_A_SUMMARY.json`
+- `results/PHASE_C_SUMMARY.json`
+- `results/RAW_EVIDENCE.json`: il manifest dei dati grezzi esterni in `stark_evidence/long_run_bounded_memory_20261015/`.
 
 ## Strumenti
 
 | Strumento | Uso |
 |---|---|
-| `lr_profile.py` | stadi esclusivi, GC per stadio, finestre cProfile, inventario ai mark, `gc.get_referrers`, restart misurato in un processo nuovo su copia del journal; `--tracemalloc` per la crescita per sito di allocazione |
-| `lr_gc_experiment.py` | policy GC solo nell'harness (standard, freeze dopo bootstrap, freeze periodico, gen2 nello slack) |
-| `lr_summarize.py` | sintesi committata dai dati grezzi |
-| `recovery/recovery_tests/test_long_run_characterization.py` | fissa sul codice di baseline le proprietà su cui il design si appoggia |
+| `lr_profile.py`, `lr_gc_experiment.py` | profiling e GC (Fase A) |
+| `lr_bench.py` | benchmark e soak: workload `audit_bench`, versione e diagnostica selezionabili |
+| `lr_differential.py` | 28 traiettorie, v3 contro v4 |
+| `lr_legacy42.py` | 42 scenari legacy in default, v3, v4 |
+| `lr_summarize.py` | sintesi (`--phase A\|C`) |
 
-## In sintesi
+Comandi esatti: `stark_evidence/long_run_bounded_memory_20261015/phase_a_runs.sh`, `phase_b5_runs.sh`, `phase_c_runs.sh`, `phase_d_runs.sh`.
 
-- A 9000 cicli il costo ordinario **cresce ancora con la storia**, nonostante G2. La causa principale è la diagnostica V2 (digest completo degli ordini Paper), seguita dal GC gen2, proporzionale agli oggetti vivi, e, con i fill, dalla deduplica tramite frozenset.
-- La riconciliazione e il checkpoint v3 restano piatti.
-- RAM operativa, halt e restart sono **lineari o superlineari** nella storia. Esistono più copie della storia in RAM: live, proiezione v3, riconciliazione, Paper.
+## Test
 
-Il design propone un working set in RAM, la storia nel journal con un indice verificabile, e lookup "a freddo" solo per eventi tardivi. Una sessione di molte ore in tempo reale resta comunque bloccata dal rinnovo Clock (`CLOCK_RENEWAL_DEPENDENCY.md`).
+- `recovery/recovery_tests/test_long_run_characterization.py`: 5 test.
+- `recovery/recovery_tests/test_execution_diagnostics_v3.py`: 41 test.
+- `recovery/recovery_tests/test_long_run_bounded_v4.py`: 129 test, che includono le suite di sessione esistenti rieseguite in v4.

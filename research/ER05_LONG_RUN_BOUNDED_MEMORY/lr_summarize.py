@@ -54,12 +54,45 @@ def profile_summary(path):
                 cprofile_top=dict((k, v[:15]) for k, v in data['cprofile_windows'].items()), gc_collections=data['gc_collections'])
 
 
+def bench_summary(path):
+    data = json.loads(Path(path).read_text(encoding='utf-8'))
+    keep = ('loop_ms', 'owner_ms', 'diagnostic_ms', 'over_65', 'over_120', 'over_250', 'rss_mib', 'peak_rss_mib', 'gc',
+            'gc_tracked_objects', 'resident', 'history', 'journal_bytes', 'index_lookups', 'index_lookup_ms')
+    return dict(source_sha256=sha256(path), **{k: data[k] for k in ('profile', 'requested', 'completed', 'checkpoint_version',
+        'diagnostics', 'error', 'counts', 'risk_reasons', 'loop_ms', 'exceedances', 'wall_s', 'cpu_s', 'halt_ms', 'halt_error',
+        'quarantine_marker', 'probes', 'final_probes', 'gc_totals', 'health_causes')},
+        windows=[dict(first=w['first'], last=w['last'], **{k: w[k] for k in keep}) for w in data['windows']])
+
+
+def phase_c(raw):
+    result = {}
+    root = raw / 'phase_c'
+    for path in sorted(root.glob('*/BENCH.json')) if root.exists() else ():
+        result[path.parent.name] = bench_summary(path)
+    for name, file in (('differential', 'DIFFERENTIAL.json'), ('legacy42', 'LEGACY42.json')):
+        for path in sorted(root.glob(f'*/{file}')) if root.exists() else ():
+            data = json.loads(path.read_text(encoding='utf-8'))
+            if name == 'differential':
+                result[name] = dict(source_sha256=sha256(path), cases={k: dict(verdict=v['verdict'], differences=v['differences'],
+                    completed_cycles=v['completed_cycles'], replay=v['replay'], health_causes=v['health_causes'])
+                    for k, v in data['cases'].items()})
+            else:
+                result[name] = dict(source_sha256=sha256(path), identical_outcomes=data['identical_outcomes'],
+                    scenarios=data['scenarios'], status={k: v['status'] for k, v in data['results'].items()})
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--phase', choices=('A', 'C'), default='A')
     args = parser.parse_args()
     raw = Path(args.raw)
+    if args.phase == 'C':
+        result = dict(schema='STARK_LONG_RUN_PHASE_C_SUMMARY_V1', branch_head='long-run-bounded-memory', **phase_c(raw))
+        Path(args.output).write_text(json.dumps(result, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+        return
     result = dict(schema='STARK_LONG_RUN_PHASE_A_SUMMARY_V1', baseline='595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9')
     for name in ('diagnostics_9000', 'combined_9000'):
         path = raw / 'phase_a' / name / 'LR_PROFILE.json'

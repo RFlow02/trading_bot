@@ -96,17 +96,13 @@ class RecoveryCoordinator:
 
     def paper_evidence(self, unmodeled_from: int) -> tuple:
         """Diagnostics V3: (order changes since the previous call, unmodeled total,
-        opportunities from unmodeled_from, order lookup). Never copies retained history.
-        In a v4 session the opportunities already recorded are then forgotten."""
+        opportunities from unmodeled_from, order lookup). Never copies retained history."""
         session = self.__session
         if session is None:
             raise FreshSessionError("no owned fresh session")
         paper = session.paper
-        result = (paper.drain_evidence_changes(), paper.unmodeled_count(), paper.unmodeled_from(unmodeled_from),
-                  paper.get_order)
-        if session.checkpoint_version == 4:
-            paper.discard_unmodeled_before(unmodeled_from)
-        return result
+        return (paper.drain_evidence_changes(), paper.unmodeled_count(), paper.unmodeled_from(unmodeled_from),
+                paper.get_order)
 
     def initialize_fresh_session(self, *, session_root, market_state: MarketState, initial_exchange_ms: int,
             accounting_state: AccountingState, risk_session: RiskSessionState, risk_control: ControlInputs,

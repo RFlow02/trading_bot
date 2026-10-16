@@ -1,6 +1,8 @@
 # CONTRACT_CHANGE_PROPOSAL — decisioni da approvare al gate
 
-Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Nessuna di queste modifiche è implementata. Ogni decisione è indipendente salvo dipendenze esplicite. Il beneficio atteso viene dalla ripartizione misurata a 9000 cicli (`ARCHITECTURE_AUDIT.md`, finestra cicli 8400–8900, ms medi per ciclo):
+> **Stato al 2026-10-16:** approvate e implementate D-LR-1a, D-LR-1, D-LR-2+3 e D-LR-4 (`IMPLEMENTATION_REPORT.md`). Non approvate e non implementate D-LR-5, D-LR-6, D-LR-7 e D-LR-8. Il soak mostra che D-LR-5 è il residuo che impedisce la qualificazione long-run (`LONG_RUN_READINESS.md`).
+
+Baseline: `595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9`. Al momento della proposta nessuna di queste modifiche era implementata. Ogni decisione è indipendente salvo dipendenze esplicite. Il beneficio atteso viene dalla ripartizione misurata a 9000 cicli (`ARCHITECTURE_AUDIT.md`, finestra cicli 8400–8900, ms medi per ciclo):
 
 | Stadio | ms/ciclo |
 |---|---|

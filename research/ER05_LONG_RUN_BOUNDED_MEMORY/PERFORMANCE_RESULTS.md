@@ -1,0 +1,109 @@
+# PERFORMANCE_RESULTS — Fasi C ed E
+
+Branch `long-run-bounded-memory`, con merge di `e612785`. Host: Windows, 16 core logici, runtime dedicato 3.14.7 / SQLite 3.54.0, run seriali, `PYTHONHASHSEED=0`.
+
+Workload: `lr_bench.py`, cioè gli eventi, il mercato e la policy E3B-4 congelata di `audit_bench`. I conteggi coincidono con la Fase A, a meno del ciclo in più che la Fase A eseguiva (9001 contro 9000 cicli), e sono identici fra v3 e v4. Eventi costruiti, loop **non temporizzato**: le deadline route/feedback (65/120 ms) non sono valutate qui.
+
+Comandi: `stark_evidence/long_run_bounded_memory_20261015/phase_c_runs.sh`. Sintesi: `results/PHASE_C_SUMMARY.json`. Dati grezzi in `phase_c/`.
+
+## 9000 cicli: baseline, solo D-LR-1a, v4
+
+| Run (`combined`: fill, reject, race) | Loop p50 / p99 / max | Cicli > 65 / 120 / 250 ms | RSS inizio → fine (picco) | Gen2: numero / max | Oggetti GC (finale) | Restart a 9000: tempo / picco |
+|---|---|---|---|---|---|---|
+| Fase A, baseline v3 + V2 (`595f120`) | 183,6 / 928 / 1601 ms | 7536 / 6074 / 2678 | 234 → 909 MiB (3369) | — / 699 ms | 2,62 M | 115 s / 4115 MiB (completo) |
+| v3 + V2 con D-LR-1a (cache del digest) | 40,9 / 98,5 / 564 ms | 1784 / 8 / 4 | 195 → 556 MiB (582) | 8 / 482 ms | 2,31 M | 116 s / 468 MiB (streaming su v3) |
+| **v4 + V3** | **16,4 / 26,3 / 55 ms** | **0 / 0 / 0** | **153 → 158 MiB (162)** | **1 / 24 ms** | **0,26 M, stabili** | **27,7 s / 147 MiB** (streaming); il replay completo sullo stesso journal: 109 s / 2193 MiB |
+
+| Run (`diagnostics`: churn senza fill) | Loop p50 / p99 / max | Cicli > 250 ms | RSS | Restart a 9000 |
+|---|---|---|---|---|
+| Fase A, baseline v3 + V2 | 61,5 / 380 / 639 ms | 446 | 165 → 469 MiB | 20,2 s / 2159 MiB |
+| **v4 + V3** | **12,9 / 22,5 / 50 ms** | **0** | **152 → 154 MiB** | **15,4 s / 146 MiB** |
+
+**In memoria, a 9000 cicli `combined` con v4:**
+
+| Struttura | Residenti |
+|---|---|
+| Voci d'audit | 34 |
+| Ordini Paper | 6 |
+| Risposte Paper | 8 |
+| Fill nel set di deduplica | 2 |
+| Working set | 6 |
+| Ordini OMS | 1233, di cui 1227 REJECTED, trattenuti perché D-LR-5 non è approvato |
+
+In archivio: 22 089 ordini, 26 992 fill, 240 495 voci d'audit, 22 083 eviction. Indice del journal: 131 697 righe.
+
+**Lookup nell'indice per ciclo**, latenza media costante nei 9000 cicli:
+
+| Lookup | Numero per ciclo | Latenza |
+|---|---|---|
+| `CYCLE` (unicità) | 3 | ~0,030 ms |
+| `FILL` (fill nuovi) | ~6 | ~0,019 ms |
+| `RETIRE` (ordini nuovi in proiezione) | ~2,5 | ~0,018 ms |
+
+Totale ~0,25 ms per ciclo. Le reidratazioni effettive (percorso a freddo) sono **0**, come previsto con Paper.
+
+## Soak: 100 000 cicli `combined`, v4 + V3
+
+- Durata: 2688 s di wall (44,8 min), 1300 s di CPU.
+- Volumi: 245 457 ordini, 300 000 fill, 13 635 reject, 245 451 eviction.
+- Journal: 3,99 GB su disco, WAL stabile a 4,2 MB.
+
+| Grandezza | Valore |
+|---|---|
+| Loop p50 / p95 / p99 / max | 18,2 / 24,7 / 28,9 / 380,8 ms |
+| Cicli > 65 / > 120 / > 250 ms, in totale | **2 / 1 / 1**. L'unico ciclo sopra 250 ms è a 13 000 cicli (380,8 ms); il secondo sopra 65 ms (92 ms) è a ~92 000 |
+| GC gen2 | 13 raccolte, massimo 37,5 ms |
+| Oggetti tracciati dal GC | 261 k → 290 k |
+| RSS (picco di processo) | 150 → 204 MiB (209) |
+| Restart streaming (processo nuovo) | vedi tabella sotto |
+
+| Cicli | Tempo di restart streaming | Picco di processo |
+|---|---|---|
+| 25 000 | 79 s | 146 MiB |
+| 50 000 | 163 s | 151 MiB |
+| 75 000 | 251 s | 155 MiB |
+| 100 000 | 344 s | 158 MiB |
+
+Il picco del restart è quasi costante; il tempo è O(storia), ~3,4 ms per ciclo, come dichiarato.
+
+**Crescita fra finestre comparabili.** Media delle prime 5 finestre da 1000 cicli contro le ultime 5:
+
+| | Inizio | Fine | Variazione |
+|---|---|---|---|
+| p50 | 14,0 ms | 21,1 ms | **+50 %** |
+| p95 | 16,0 ms | 22,2 ms | +39 % |
+| p99 | 19,2 ms | 25,5 ms | +33 % |
+
+**Il criterio "≤ 20%" non è soddisfatto nel workload `combined`.** Attribuzione:
+
+- **Percorso dei reject.** `rejected_since(symbol, 0)` e gli input e la regola Risk lavorano su tutti i reject: O(R) per ciclo, ed è il residuo di D-LR-5, non approvata. Micro-misura dello stesso codice:
+
+  | Reject in RAM | Costo per ciclo |
+  |---|---|
+  | 135 | 0,05 ms |
+  | 6 954 | 2,9 ms |
+  | 13 635 | 5,4 ms |
+
+  Spiega la maggior parte dei ~7 ms di aumento del p50. La diagnostica resta piatta a 0,14 ms in tutte le finestre.
+- **RSS.** La crescita, ~0,54 MiB ogni 1000 cicli contro ~35 MiB nel baseline, ha la stessa causa: gli ordini REJECTED residenti, live e proiezione, 13 641 a fine soak.
+- **Rumore e I/O.** La serie del p50 per finestra oscilla di 3–6 ms in modo non monotono (per esempio 17,2 → 13,4 → 17,8). Nella run `diagnostics` v4, senza reject, il p50 fa un gradino singolo a ~3000 cicli (9,3 → 13 ms) e poi resta piatto, con RSS e oggetti piatti: coerente con il costo I/O del journal che cambia passo con la dimensione del file, già osservato in Fase A. Il carico dell'host non è stato campionato.
+
+## Criteri del mandato (§9) per il workload dichiarato
+
+| Criterio | Esito |
+|---|---|
+| Loop p99 ≤ 250 ms | **sì**: 28,9 ms su 100 000 cicli, 1 solo ciclo sopra |
+| Route ≤ 65 ms e feedback ≤ 120 ms, temporizzati | **non valutato** (loop non temporizzato; servono le fixture native) |
+| Crescita della latenza ordinaria ≤ 20 % | **no** sul workload `combined` (p50 +50 %, p99 +33 %), per il residuo O(reject); entro il gradino I/O su `diagnostics` |
+| RSS operativo stabile a working set comparabile | **parziale**: stabile senza reject (152 → 154 MiB); +54 MiB in 100 000 cicli con 13 635 reject |
+| Nessuna crescita lineare con gli ordini storici | **sì per ordini non rifiutati, fill, audit, Paper ed evidenza; no per i REJECTED** (D-LR-5) |
+| Picco di halt/restart limitato e indipendente dalla storia | **memoria sì** (146–158 MiB fino a 100 000 cicli); il **tempo** resta O(storia), dichiarato (B4 non approvato) |
+| Replay equivalente | **sì**: vedi `EQUIVALENCE_RESULTS.md` |
+| Nessuna regressione dei controlli di sicurezza | **sì** nei test eseguiti; vedi `EQUIVALENCE_RESULTS.md` |
+
+## Limiti
+
+- Un solo soak, un solo host, eventi costruiti, cicli accelerati.
+- 100 000 cicli a 1 s di cadenza sarebbero ~27 h 47 min reali: questo benchmark non lo dimostra (vedi `CLOCK_RENEWAL_DEPENDENCY.md`).
+- Il carico concorrente dell'host non è stato campionato in questa campagna.
+- Il ciclo singolo da 381 ms non ha una causa attribuita con certezza; le pause GC massime registrate sono 37,5 ms.

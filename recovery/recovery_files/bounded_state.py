@@ -101,6 +101,7 @@ class BoundedOwners:
         _require(not self.physical or journal.indexed, "physical retirement requires an indexed journal")
         self.fills_of = {}       # v4: client ID -> fill IDs resident for it
         self.evictions = 0       # v4: orders physically retired so far
+        self.unmodeled_mark = 0  # v4: Paper opportunities recorded before the previous checkpoint
         owners = _fresh_owners(genesis)
         self.session_id = genesis_record.session_id
         self.genesis, self.config = genesis, config
@@ -301,6 +302,9 @@ class BoundedOwners:
         live_audit.discard_before(position, retired)
         resident = [client_id for client_id in retired if paper.get_order(client_id) is not None]
         paper.evict_settled(resident, responses_before=state.response_offset, makers_before=state.maker_offset)
+        # Opportunities older than the previous checkpoint: one cycle of lag, whether or not diagnostics run.
+        paper.discard_unmodeled_before(self.unmodeled_mark)
+        self.unmodeled_mark = paper.unmodeled_count()
         self.retired.clear()
         self.evictions += len(retired)
         self.store.drain_changed_keys()
