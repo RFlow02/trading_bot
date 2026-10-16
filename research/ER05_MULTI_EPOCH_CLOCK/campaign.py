@@ -1,0 +1,131 @@
+"""Campaign C: predeclared, sequential, offline measurements of a frozen multi-epoch candidate.
+
+The candidate is the committed HEAD of this checkout; tracked sources must be clean.
+Cases run one at a time, in a fresh process each, with the host sampler running; every
+command, exit code and result is appended to C_RUNS.ndjson (failures are kept, never
+replaced). A failed physical pilot blocks its acceptance run. The 100k soak runs in a
+memory-bounded worker (8 GiB job object) with the on-disk evidence reader.
+
+Usage: python -B -s -m research.ER05_MULTI_EPOCH_CLOCK.campaign --output <new dir> --metadata <market_metadata.json>
+       [--only NAME ...]
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import platform
+import sqlite3
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = "research.ER05_MULTI_EPOCH_CLOCK."
+
+
+def cases():
+    items = [dict(name="physical_pilot_5", module="physical_fixture_v2", duration=5)]
+    items += [dict(name=f"{scenario}_1800_r{n}", module="offline_fixture", scenario=scenario, duration=1800)
+              for scenario in ("flat", "churn", "fills") for n in (1, 2, 3)]
+    items += [dict(name="q0_" + scenario, module="offline_fixture", scenario=scenario, duration=1800, limit=20)
+              for scenario in ("route_fault", "feedback_fault", "completion_fault", "late", "expiry")]
+    items += [dict(name="q1_" + scenario, module="offline_fixture", scenario=scenario, duration=1800, limit=600,
+                   fault_after_renewal=True)
+              for scenario in ("route_fault", "feedback_fault", "completion_fault", "late")]
+    items += [dict(name="physical_180", module="physical_fixture_v2", duration=180, requires="physical_pilot_5"),
+              dict(name="crash_probe", module="crash_probe", raw=True),
+              dict(name="legacy28", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_differential", raw=True, absolute=True),
+              dict(name="legacy42", module="research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_legacy42", raw=True, absolute=True),
+              dict(name="soak_flat_100k", module="offline_fixture", scenario="flat", duration=100_000, bounded=True)]
+    return items
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def freeze(out):
+    dirty = [line for line in git("status", "--porcelain", "--untracked-files=no").splitlines() if line.strip()]
+    if dirty:
+        raise SystemExit("tracked sources differ from HEAD: " + "; ".join(dirty))
+    runtime = Path(sys.executable)
+    frozen = ROOT / "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/PROTOCOL.json"
+    value = dict(schema="STARK_MEC_CAMPAIGN_FREEZE_V2", wall_s=time.time(), head=git("rev-parse", "HEAD"),
+                 branch=git("branch", "--show-current") or "DETACHED", master=git("rev-parse", "master"),
+                 tree=git("rev-parse", "HEAD^{tree}"), e3b4_sha256=hashlib.sha256(frozen.read_bytes()).hexdigest(),
+                 python=sys.version, sqlite=sqlite3.sqlite_version, os=platform.platform(), runtime=str(runtime),
+                 runtime_sha256=hashlib.sha256(runtime.read_bytes()).hexdigest(), cases=cases(),
+                 note="Offline only: synthetic feed and Clock domains, no public capture, no live or private calls.")
+    (out / "C_FREEZE.json").write_text(json.dumps(value, indent=1), encoding="utf-8")
+    return value
+
+
+def command(case, out, metadata):
+    target = out / case["name"]
+    module = case["module"] if case.get("absolute") else PACKAGE + case["module"]
+    if case.get("raw"):
+        return [sys.executable, "-B", "-s", "-m", module, "--output", str(target)]
+    arguments = ["--output", str(target), "--metadata", metadata, "--duration", str(case["duration"])]
+    if case.get("scenario"):
+        arguments += ["--scenario", case["scenario"]]
+    if case.get("limit"):
+        arguments += ["--limit", str(case["limit"])]
+    if case.get("fault_after_renewal"):
+        arguments += ["--fault-after-renewal"]
+    if case.get("bounded"):
+        return [sys.executable, "-B", "-s", "-m", PACKAGE + "bounded_worker", module, *arguments]
+    return [sys.executable, "-B", "-s", "-m", module, *arguments]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--metadata", required=True)
+    parser.add_argument("--only", nargs="*")
+    args = parser.parse_args()
+    out = Path(args.output).resolve()
+    if out.is_relative_to(ROOT):
+        raise SystemExit("evidence must live outside the repository")
+    out.mkdir(parents=True, exist_ok=True)
+    frozen = freeze(out)
+    stop = out / "C_HOST_STOP"
+    sampler = subprocess.Popen([sys.executable, "-B", "-s", "-m", "research.ER05_LONG_RUN_BOUNDED_MEMORY.lr_host",
+                                "--output", str(out / "C_HOST.ndjson"), "--stop-file", str(stop)], cwd=ROOT,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    failed = set()
+    try:
+        with (out / "C_RUNS.ndjson").open("a", encoding="utf-8") as ledger:
+            for case in frozen["cases"]:
+                if args.only and case["name"] not in args.only:
+                    continue
+                if case.get("requires") in failed:
+                    ledger.write(json.dumps(dict(case=case, status="NOT_RUN_REQUIRED_PILOT_FAILED")) + "\n")
+                    ledger.flush()
+                    continue
+                if git("rev-parse", "HEAD") != frozen["head"]:
+                    raise SystemExit("candidate changed during the campaign")
+                arguments = command(case, out, args.metadata)
+                row = dict(case=case, command=arguments, head=frozen["head"], started=time.time())
+                print("START " + case["name"], flush=True)
+                with (out / (case["name"] + ".log")).open("w", encoding="utf-8") as stream:
+                    result = subprocess.run(arguments, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
+                                            env=dict(__import__("os").environ, PYTHONHASHSEED="0"))
+                row.update(exit=result.returncode, finished=time.time())
+                path = out / (case["name"] + "_RESULT.json")
+                if path.exists():
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                    row.update(summary=data.get("summary"), renewals=len(data.get("renewals", [])),
+                               loop_ms=data.get("loop_ms"), native_finish_ms=data.get("native_finish_ms"),
+                               violation_counts={k: len(v) for k, v in data.get("violations", {}).items()})
+                if result.returncode:
+                    failed.add(case["name"])
+                ledger.write(json.dumps(row) + "\n")
+                ledger.flush()
+                print(f"END {case['name']} {result.returncode}", flush=True)
+    finally:
+        stop.write_text("complete", encoding="utf-8")
+        sampler.wait(timeout=120)
+
+
+if __name__ == "__main__":
+    main()
