@@ -12,7 +12,9 @@ identity (uuid patched), once with v3 and once with v4. Required equal (E1):
              working-set witness), and v4 streaming == v3 streaming.
 
 Declared, not compared: processed_fill_ids (v4 keeps the resident orders' fills, D-LR-3),
-retained-order/audit counts and the snapshot representation (D-LR-2/D-LR-4).
+retained-order/audit counts and the snapshot representation (D-LR-2/D-LR-4). RiskInputs
+reject timestamps (D-LR-5) are compared on the span that can still matter, i.e. at or
+after evaluated_at - max(OMS reject cooldown, Risk reject window), in both versions.
 """
 import argparse
 from dataclasses import asdict
@@ -87,11 +89,23 @@ def main():
         run["health"].append((self.completed_cycles, result.state.value, result.cause))
         return result
 
+    def risk_inputs(risk):
+        if risk is None or not risk.risk_inputs:
+            return None
+        inputs = asdict(risk.risk_inputs)
+        reading = inputs["orders"]["recent_reject_timestamps_ms"]
+        if reading["value"] is not None:
+            from oms.oms_files.oms_engine import REJECT_COOLDOWN_MS
+            rule = run["config"].reject_burst
+            cutoff = risk.risk_inputs.evaluated_at_ms - max(REJECT_COOLDOWN_MS, rule.reject_window_ms if rule.enabled else 0)
+            reading["value"] = [value for value in reading["value"] if value >= cutoff]
+        return inputs
+
     def economic(step):
         decision, feedback = step.decision_result, step.feedback_result
         risk = decision.risk_result
         return dict(
-            risk_inputs=None if risk is None else asdict(risk.risk_inputs) if risk.risk_inputs else None,
+            risk_inputs=risk_inputs(risk),
             risk_decision=None if risk is None else asdict(risk.risk_decision),
             quote=None if decision.quote_decision is None else asdict(decision.quote_decision),
             desired=None if decision.desired_orders is None else asdict(decision.desired_orders),

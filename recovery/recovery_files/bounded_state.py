@@ -23,8 +23,16 @@ checkpoint COMMIT, retired orders leave live and projected owners, Paper and the
 reconciliation state; their history stays in the journal, reachable through its
 derived index. A response or fill for a retired order rehydrates it from the
 journal before OMS application. v4 never falls back to full in-memory history:
-where v3 would rebuild it, v4 fails closed. REJECTED orders stay in the OMS store
-because the Risk reject inputs read them (no RiskInputs deviation is introduced).
+where v3 would rebuild it, v4 fails closed.
+
+D-LR-5 (approved deviation E2): a retired REJECTED order stays in the OMS store only
+while its rejection time can still matter, i.e. until it is older than the decision
+time minus the longest of the two windows that read it: Risk REJECT_BURST (when the
+rule is enabled) and the OMS reject cooldown (run_oms_cycle reads rejected_since(symbol,
+now - REJECT_COOLDOWN_MS) to hold PLACEs on a just-rejected side). Decision times never
+decrease, so an evicted rejection can never fall inside a later window: the OMS plan and
+the RiskDecision are identical, while RiskInputs.recent_reject_timestamps_ms holds only
+the rejects of that span plus at most one cycle of margin.
 """
 import json
 
@@ -34,6 +42,7 @@ from types import SimpleNamespace
 
 from oms.oms_files.action_planner import CommandType
 from oms.oms_files.execution_response import ExecutionResponseType
+from oms.oms_files.oms_engine import REJECT_COOLDOWN_MS
 from oms.oms_files.order_models import OrderStatus
 from paper_execution.paper_files.paper_models import PaperEventType, PaperOrderStatus, PlaceArrivalPolicy
 from recovery.recovery_files import checkpoint_v3 as v3
@@ -86,6 +95,12 @@ def load_retired(lookup, record_at, client_id, before):
     return found[0], codec.order(found[0]), decisions
 
 
+def reject_cutoff(config, decision_ms):
+    """D-LR-5: rejection times below this never matter again (Risk REJECT_BURST, OMS reject cooldown)."""
+    rule = config.reject_burst
+    return decision_ms - max(REJECT_COOLDOWN_MS, rule.reject_window_ms if rule.enabled else 0)
+
+
 def _identity(response, session_id):
     identity = dict(_response(response), session_id=session_id)
     identity.pop("processed_at_ms")
@@ -102,6 +117,8 @@ class BoundedOwners:
         self.fills_of = {}       # v4: client ID -> fill IDs resident for it
         self.evictions = 0       # v4: orders physically retired so far
         self.unmodeled_mark = 0  # v4: Paper opportunities recorded before the previous checkpoint
+        self.rejected_resident = {}  # v4 D-LR-5: retired REJECTED client ID -> rejection time, kept in the window
+        self.last_decision_ms = None
         owners = _fresh_owners(genesis)
         self.session_id = genesis_record.session_id
         self.genesis, self.config = genesis, config
@@ -282,7 +299,9 @@ class BoundedOwners:
             _require(client_id not in self.working and order is not None and v3.retirable(order),
                      "eviction of a working or non-retirable order")
             forgotten |= self.fills_of.pop(client_id, set())
-            if order.status is not OrderStatus.REJECTED:  # REJECTED stays: Risk reads reject timestamps
+            if order.status is OrderStatus.REJECTED:  # stays while Risk can still count its timestamp
+                self.rejected_resident[client_id] = order.updated_at_ms
+            else:
                 store.evict(client_id)
                 if live_store.get_by_client_id(client_id) is not None:
                     live_store.evict(client_id)
@@ -293,6 +312,13 @@ class BoundedOwners:
             state.maker_rejected.discard(client_id)
             state.unsettled.discard(client_id)
             self.settled.discard(client_id)
+        cutoff = reject_cutoff(self.config, self.last_decision_ms)
+        for client_id, rejected_at in list(self.rejected_resident.items()):
+            if rejected_at < cutoff:
+                store.evict(client_id)
+                if live_store.get_by_client_id(client_id) is not None:
+                    live_store.evict(client_id)
+                del self.rejected_resident[client_id]
         _require(not forgotten & set(self.new_registry_ids), "eviction of a fill not yet reconciled")
         for fill_id in forgotten:
             del self.registry[fill_id]
@@ -332,6 +358,7 @@ class BoundedOwners:
             encoded = full[count:]
         self.guard.accept(start["decision_processed_at_ms"])
         self.guard.accept(feedback_time(start, feedback))
+        self.last_decision_ms = start["decision_processed_at_ms"]
         new_registry = {}
         commands, responses, action_times = _cycle_inputs(start, prepared, feedback, symbol)
         if self.physical:

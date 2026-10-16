@@ -158,11 +158,12 @@ class _Twins(unittest.TestCase):
         self.base = Path(temporary.name)
         self.owners = {}
 
-    def start(self, version, name="run"):
+    def start(self, version, name="run", **changes):
         owner = RecoveryCoordinator()
         self.addCleanup(sessions.SupervisedSessionTests.cleanup_owner, owner)
         with patch.object(fresh_session, "uuid4", return_value=UUID(int=7)):
-            initialize(owner, self.base / f"{name}-v{version}", incremental_recovery=True, checkpoint_version=version)
+            initialize(owner, self.base / f"{name}-v{version}", incremental_recovery=True, checkpoint_version=version,
+                       **changes)
         self.owners[version] = owner
         return owner
 
@@ -722,6 +723,80 @@ class RunnerPlanTests(unittest.TestCase):
                 else:
                     with self.assertRaises(TrialContractError):
                         validate_paper_plan(candidate)
+
+
+
+# -- 8. D-LR-5: the reject window (RiskDecision identical, RiskInputs windowed) ---------------------------
+class RejectWindowTests(_Twins):
+    def test_reject_burst_decisions_equal_v3_while_rejected_orders_leave_ram(self):
+        from integration.integration_tests.test_risk_paper_closed_loop import SYMBOL
+        from paper_execution.paper_files.paper_models import PlaceArrivalPolicy, TopOfBookUpdate
+        from recovery.recovery_files.bounded_state import reject_cutoff
+        rng = random.Random(5)
+        crossing = {index for index in range(400) if rng.random() < 0.45}
+        traces, inputs, resident = {}, {}, []
+        for version in (3, 4):
+            owner = self.start(version, place_arrival_policy=PlaceArrivalPolicy.MAKER_ONLY_REJECT_CROSSED)
+            trace, seen = [], []
+            for index in range(400):
+                now = 1000 + 70 * index
+                events = (TopOfBookUpdate(SYMBOL, 98.95, 99.0, now + 1),) if index in crossing else ()
+                try:
+                    step = self.step(owner, index, events)
+                except Exception as error:
+                    trace.append(("STOP", type(error).__name__, str(error)))
+                    break
+                trace.append(step)
+                session = private_session(owner)
+                seen.append(session)  # same object; the inputs come from the cycle results below
+                if version == 4:
+                    owners = session.journal._verified_prefix.state
+                    resident.append(len(owners.rejected_resident))
+            traces[version] = trace
+        self.assertEqual(traces[3], traces[4])  # every RiskDecision, command, response, Accounting, Health
+        rejected = sum(map(len, private_session(self.owners[3]).store._rejected_ids.values()))
+        live_rejected = sum(map(len, private_session(self.owners[4]).store._rejected_ids.values()))
+        self.assertGreaterEqual(rejected, 6)
+        self.assertLess(live_rejected, rejected)  # older rejections really left RAM
+        self.assertLessEqual(max(resident), 4)  # bounded by the cooldown/Risk span (5000 ms), not by history
+        self.assert_journals_equivalent()
+        config = private_session(self.owners[4]).risk.risk_config
+        self.assertEqual(reject_cutoff(config, 10_000), 10_000 - max(5_000, config.reject_burst.reject_window_ms))
+
+    def test_risk_inputs_keep_every_timestamp_of_the_window(self):
+        """v4 reject timestamps are an order-preserving subsequence of v3's containing every in-window one."""
+        from integration.integration_files import risk_gate
+        from integration.integration_tests.test_risk_paper_closed_loop import SYMBOL
+        from paper_execution.paper_files.paper_models import PlaceArrivalPolicy, TopOfBookUpdate
+        observed = {}
+        original = risk_gate.evaluate_risk
+        for version in (3, 4):
+            calls = []
+
+            def evaluate(inputs, config, _calls=calls):
+                _calls.append((inputs.evaluated_at_ms, inputs.orders.recent_reject_timestamps_ms.value,
+                               config.reject_burst.reject_window_ms))
+                return original(inputs, config)
+            owner = self.start(version, place_arrival_policy=PlaceArrivalPolicy.MAKER_ONLY_REJECT_CROSSED)
+            with patch.object(risk_gate, "evaluate_risk", evaluate):
+                for index in range(300):
+                    now = 1000 + 70 * index
+                    events = (TopOfBookUpdate(SYMBOL, 98.95, 99.0, now + 1),) if index % 3 == 0 else ()
+                    try:
+                        self.step(owner, index, events)
+                    except Exception:
+                        break
+            observed[version] = calls
+        self.assertEqual(len(observed[3]), len(observed[4]))
+        shorter = 0
+        for (at, full, window), (at4, bounded, _) in zip(observed[3], observed[4]):
+            self.assertEqual(at, at4)
+            iterator = iter(full)
+            self.assertTrue(all(any(value == other for other in iterator) for value in bounded))  # subsequence
+            span = max(5_000, window)  # Risk window and OMS cooldown both stay exact
+            self.assertEqual([t for t in full if t >= at - span], [t for t in bounded if t >= at - span])
+            shorter += len(bounded) < len(full)
+        self.assertGreater(shorter, 50)  # the deviation is real: older timestamps are gone
 
 
 if __name__ == "__main__":

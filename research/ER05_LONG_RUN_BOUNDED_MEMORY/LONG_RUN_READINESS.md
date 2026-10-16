@@ -1,44 +1,48 @@
 # LONG_RUN_READINESS — verdetto
 
-## Verdetto: `IMPLEMENTED_NOT_QUALIFIED`
+## Verdetto: `BOUNDED_MEMORY_QUALIFIED`
 
-Le decisioni approvate (D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4) sono implementate e qualificate sull'equivalenza: suite completa, 28 traiettorie, 42 scenari legacy, crash, mutazioni, traiettorie casuali (`EQUIVALENCE_RESULTS.md`).
+Vale per lo stato di STARK nel workload dichiarato, **con un'eccezione dichiarata e misurata** (la deduplica dei trade ID di Paper, D-LR-6). **Non** è `LONG_RUN_OFFLINE_QUALIFIED`.
 
-Il soak da 100 000 cicli mostra che la proprietà architetturale richiesta vale per ordini, fill, audit, Paper, evidenza, riconciliazione, GC e restart:
+Decisioni approvate e implementate: D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4, D-LR-5.
 
-| Grandezza | Baseline v3 (Fase A) | v4, dopo 100 000 cicli |
-|---|---|---|
-| Oggetti vivi | 2,6 M già a 9000 cicli | ~0,29 M |
-| Pausa gen2 massima | ~700 ms | 37,5 ms |
-| Picco del restart | 4,1 GiB già a 9000 cicli | 158 MiB |
-| Loop p99 | 928 ms già a 9000 cicli | 28,9 ms |
+**Equivalenza** (`EQUIVALENCE_RESULTS.md`):
+- suite completa: 3838 test, solo gli 8 fallimenti noti di pin OS;
+- 28/28 traiettorie equivalenti fra v3 e v4;
+- 42/42 scenari legacy con esiti identici in default, v3 e v4;
+- crash, mutazioni, manomissioni e test gemelli con molti reject: decisioni OMS e Risk identiche ciclo per ciclo.
 
-**Resta però un residuo lineare O(reject).** Gli ordini REJECTED restano in RAM e il percorso Risk dei reject li scorre a ogni ciclo, perché D-LR-5 non è approvata. Su un workload denso di reject (13 635 in 100 000 cicli) questo produce:
+**Soak da 100 000 cicli dopo D-LR-5** (`PERFORMANCE_RESULTS.md`, v4 + V3, `combined`: 245 457 ordini, 300 000 fill, 13 635 reject):
 
-| Effetto | Misura |
+| Proprietà | Misura |
 |---|---|
-| Latenza ordinaria | p50 +50 %, p99 +33 % fra le finestre iniziali e finali (criterio ≤ 20 % non rispettato) |
-| RSS | +54 MiB in 100 000 cicli |
+| Costo ordinario | non cresce con la storia: p50 13,1 ms e p99 17,4 ms in tutte le finestre, variazione fra prime e ultime ≤ 2 % |
+| Cicli lenti | 0 sopra 65 ms |
+| GC | gen2 massima 31,7 ms; oggetti vivi fermi a ~262 k |
+| Ordini residenti | al massimo 12 su 245 457 storici; audit, Paper, riconciliazione e registry limitati dal working set |
+| Halt e restart | picco di memoria costante ~147 MiB fino a 100 000 cicli (il baseline v3 arrivava a 2,2 GiB già a 9000) |
 
-Per questo non dichiaro `BOUNDED_MEMORY_QUALIFIED` né `LONG_RUN_OFFLINE_QUALIFIED`.
+**Eccezione: deduplica dei trade ID di Paper** (`PaperExchange._seen_trade_ids`). Una tupla per ogni trade di mercato visto, non tracciata dal GC: +29 MiB per 200 000 trade, il grosso dei +36 MiB di RSS del soak. Non dipende da ordini, fill o reject di STARK, ma dal numero di trade del feed. Su dati live, con molti trade per ciclo, crescerebbe in proporzione.
 
-## Cosa manca, in ordine
+## Perché non `LONG_RUN_OFFLINE_QUALIFIED`
 
-1. **Decisione D-LR-5** (finestra dei timestamp di reject: `RiskDecision` identica, `RiskInputs` diversi, già caratterizzata in `test_long_run_characterization`). Con D-LR-5 gli ordini REJECTED potrebbero lasciare la RAM come gli altri.
+1. **D-LR-6 non è approvata.** La crescita O(trade) di `_seen_trade_ids` va eliminata o limitata prima di una sessione lunga sul feed reale. Design proposto: potare gli ID con timestamp precedente al clock Paper, che `_check_causality` rifiuta già prima della deduplica. Cambia solo il messaggio d'errore per un duplicato vecchio.
+2. **Deadline temporizzate.** Route ≤ 65 ms e feedback ≤ 120 ms non sono state riqualificate con le fixture temporizzate native in v4 + V3; il soak è un loop accelerato non temporizzato.
+3. **Tempo di restart.** Resta O(storia): ~3,1 ms per ciclo, 306 s a 100 000 cicli. I segmenti sigillati (D-LR-8) non sono approvati.
 
-   Senza D-LR-5, l'alternativa ammessa è dichiarare il residuo e limitare la durata delle sessioni in base al tasso di reject atteso. Indicativamente: ~2,9 ms per ciclo con 7000 reject in RAM, ~5,4 ms con 13 600.
-2. **Rifare il soak** con lo stesso protocollo dopo D-LR-5, e confrontare le finestre iniziali e finali.
-3. **D-LR-6** (trade ID in Paper): non misurato da questo workload, che ha ≤ 2 trade per ciclo. Su dati live, con molti trade per ciclo, `_seen_trade_ids` cresce: va misurato prima di una sessione lunga su feed reale.
-4. **Deadline temporizzate.** Route ≤ 65 ms e feedback ≤ 120 ms vanno riqualificate con le fixture temporizzate native in v4 + V3. I loop accelerati qui non le provano.
-5. **D-LR-7 (GC)**: con il v4 le pause gen2 restano ≤ 37,5 ms in 100 000 cicli. La mitigazione non sembra più necessaria, ma va rivalutata dopo D-LR-5.
-6. **D-LR-8 (segmenti)**: il tempo di restart resta O(storia), ~3,4 ms per ciclo: 344 s a 100 000 cicli. Per sessioni di giorni il restart dura minuti. Il picco di memoria invece è limitato.
+## Idoneità a sessioni live lunghe
 
-## Prerequisito separato: idoneità a sessioni live lunghe
+**No**, indipendentemente da questo lavoro. Manca il rinnovo multi-epoch del Clock (`CLOCK_RENEWAL_DEPENDENCY.md`): una sessione temporizzata non può superare una singola Q0. Questo task non autorizza sessioni live, catture o ordini reali.
 
-**No**, indipendentemente da questo lavoro. Il rinnovo del Clock (Q0→Q1…) non esiste (`CLOCK_RENEWAL_DEPENDENCY.md`): una sessione temporizzata non può durare oltre una singola Q0. Questo task non autorizza sessioni live, catture o ordini reali.
+## Passi successivi consigliati
 
-## Per l'uso offline e Paper, oggi
+1. D-LR-6 (potatura dei trade ID), poi un nuovo soak.
+2. Riqualificazione temporizzata (fixture native) in v4 + V3: route, feedback, deadline, pending-cancel G3.
+3. Se servono restart rapidi su sessioni di giorni: D-LR-8.
+4. D-LR-7 (GC) non serve più: le pause gen2 restano ≤ 32 ms in 100 000 cicli.
 
-- Il checkpoint v4 + diagnostica V3 è disponibile opt-in (runner: `checkpoint_version: 4`, `incremental_recovery: true`, `execution_diagnostics: "V3"`). I default restano v2 + V2 e i piani esistenti (FWD_L_SAFETY_V1, E3B-4) sono invariati.
-- Per un trial finito come quello da 1800 cicli il residuo dei reject è trascurabile: anche i 13 635 reject del soak costano ~5 ms per ciclo.
-- Anche D-LR-1a da sola, che non cambia contratti, abbassa il p99 v3 da 928 a 98,5 ms a 9000 cicli `combined`.
+## Uso oggi
+
+- Opt-in dal runner: `checkpoint_version: 4`, `incremental_recovery: true`, `execution_diagnostics: "V3"`.
+- I default (v2 + V2) e i piani esistenti (FWD_L_SAFETY_V1, E3B-4) sono invariati.
+- Con D-LR-5, in v4 `RiskInputs.recent_reject_timestamps_ms` contiene solo i reject degli ultimi max(5 s, finestra Risk) più un ciclo di margine (deviazione E2). `RiskDecision` e piano OMS identici.

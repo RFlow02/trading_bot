@@ -1,6 +1,6 @@
 # IMPLEMENTATION_REPORT — Fase C
 
-**Decisioni approvate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4. Non approvate e **non implementate:** D-LR-5 (finestra reject), D-LR-6 (trade ID Paper), D-LR-7 (policy GC), D-LR-8 (segmenti).
+**Decisioni approvate:** D-LR-1a, D-LR-1, D-LR-2+3, D-LR-4 e, in un secondo momento, D-LR-5. Non approvate e **non implementate:** D-LR-6 (trade ID Paper), D-LR-7 (policy GC), D-LR-8 (segmenti).
 
 **Baseline:** `595f120`, con il merge di `e612785` (fix G3 da master, solo file di ricerca: nessun conflitto, nessun codice di produzione coinvolto).
 
@@ -42,7 +42,7 @@
   - fill degli ordini ritirati tolti dal set di deduplica (live e proiezione);
   - `AuditTrail` diventa una coda con base assoluta (`discard_before`), ledger Paper con base assoluta;
   - i tagli avvengono solo fino a quanto la riconciliazione ha già ingerito, con un ciclo di ritardo.
-- **Ordini REJECTED:** restano nello store OMS, perché `rejected_since(symbol, 0)` alimenta `RiskInputs` e D-LR-5 non è approvato. I loro record d'audit e Paper vengono comunque rimossi.
+- **Ordini REJECTED:** vedi D-LR-5 sotto. Prima di D-LR-5 restavano tutti nello store OMS.
 - **Percorso a freddo** (`rehydrate`, raro):
   - avviene dopo il COMMIT del feedback e prima dell'applicazione OMS, tramite un passo interno di `_run_paper_closed_loop_step` / `_run_paper_feedback_cycle`, senza cambiare le firme pubbliche;
   - una risposta su un ordine non residente lo reidrata dal record RETIRE del proprio checkpoint, con verifica dell'hash, insieme alle decisioni PLACE/CANCEL per `resolve_response_decision_id`;
@@ -56,6 +56,19 @@
   - `_can_skip_health_veto` aggiunge "nessuna eviction avvenuta", così uno store vuoto dopo le eviction non vale come storia vuota.
   - Il preflight temporizzato usa per il Risk lo stesso sottoinsieme d'audit autorizzato in D1 (G2), con input Risk identici e fallback completo.
   - Lo scarto delle opportunità non modellate segue il checkpoint precedente, indipendentemente dalla diagnostica, che resta pura osservazione (verificato dal test con diagnostica accesa e spenta).
+
+## D-LR-5 — finestra dei reject (deviazione E2 approvata, solo v4)
+
+- **Regola.** Un ordine REJECTED ritirato resta negli store OMS (live e proiezione) solo finché la sua data di rifiuto può ancora contare, cioè finché `updated_at_ms` ≥ decisione corrente − max(cooldown reject OMS, finestra REJECT_BURST se la regola è attiva). Il cooldown OMS è `REJECT_COOLDOWN_MS` = 5000 ms.
+
+  Poi viene rimosso come ogni altro ordine ritirato (`reject_cutoff`, `BoundedOwners.evict_retired`). Il replay streaming applica la stessa regola.
+- **Due consumatori leggono i REJECTED:**
+  - Risk REJECT_BURST (`rejected_since(symbol, 0)` → `recent_reject_timestamps_ms`);
+  - il cooldown dell'OMS (`run_oms_cycle`: `rejected_since(symbol, now − 5000)` blocca i PLACE sul lato appena rifiutato).
+
+  La prima versione considerava solo il Risk. Il test differenziale gemello ha mostrato un PLACE in v4 che v3 non emetteva; la regola ora copre entrambi.
+- **Esito.** I tempi di decisione non diminuiscono mai, quindi un rifiuto rimosso non rientra in nessuna finestra futura: piano OMS e `RiskDecision` sono identici. `RiskInputs.recent_reject_timestamps_ms` contiene i rifiuti di quell'intervallo più al massimo un ciclo di margine: è la deviazione dichiarata.
+- **Nessuna modifica** a Risk Engine, regole, OMS, ciclo decisionale o v1–v3.
 
 ## D-LR-4 — replay streaming, halt e restart v4
 
@@ -90,7 +103,7 @@ Il benchmark di qualificazione usa ora `audit.entry_count()` invece di `len(audi
 | File | Test | Contenuto |
 |---|---|---|
 | `test_execution_diagnostics_v3.py` | 41 | primitive, fold delta = digest completo, tracking contro forza bruta, suite di osservabilità e di integrità rieseguite in V3, falsificazioni |
-| `test_long_run_bounded_v4.py` | 129 | vedi sotto |
+| `test_long_run_bounded_v4.py` | 131 | vedi sotto |
 
 `test_long_run_bounded_v4.py` copre:
 - le suite di sessione esistenti (supervised, timed, pending-cancel, incremental) rieseguite in v4;
@@ -100,6 +113,7 @@ Il benchmark di qualificazione usa ora `audit.entry_count()` invece di `len(audi
 - halt e successione con conteggio dei record materializzati;
 - le manomissioni di indice e record, e un crash reale dopo ogni COMMIT;
 - unità di audit, Paper e schema 2;
-- il trial V3 su sessioni v4 e la validazione del piano.
+- il trial V3 su sessioni v4 e la validazione del piano;
+- D-LR-5: gemelli con molti reject (decisioni identiche, REJECTED residenti limitati) e input Risk come sottosequenza che conserva l'intervallo rilevante.
 
 Negli override dei test ereditati, gli oracoli che leggevano la storia completa (riconciliazione legacy, ledger Paper completo, conteggio delle opportunità) leggono il loro equivalente v4: il journal più la coda trattenuta, il conteggio assoluto, l'evidenza della riconciliazione bounded. Nessuna asserzione viene tolta. Ogni override è commentato.

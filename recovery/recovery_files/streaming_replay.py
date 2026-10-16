@@ -26,7 +26,7 @@ from oms.oms_files.execution_response import ExecutionResponseType
 from oms.oms_files.order_models import OrderStatus
 from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files import state_codec as codec
-from recovery.recovery_files.bounded_state import load_retired
+from recovery.recovery_files.bounded_state import load_retired, reject_cutoff
 from recovery.recovery_files.durable_journal import (
     fetch_record, index_lookup, index_rows_at, iter_checked, read_only_journal_uri, schema_version)
 from recovery.recovery_files.feedback_batch_journal import _response
@@ -104,7 +104,7 @@ class _ReplayOwners:
         self.registry = {}            # resident fill ID -> global identity digest
         self.fills_of = {}            # client ID -> resident fill IDs
         self.retired = {}             # client ID -> payload (v3: every retired order; v4: this cycle only)
-        self.retired_resident = set()  # v4: retired REJECTED orders kept for the Risk reject inputs
+        self.retired_resident = {}  # v4 D-LR-5: retired REJECTED orders kept while inside the reject window
         self.fill_chain, self.fill_count = v3.EMPTY_CHAIN, 0
         self.expected_session = genesis["initial_state"]["risk_session"]
         self.evictions = self.max_resident = 0
@@ -126,7 +126,7 @@ class _ReplayOwners:
                         else:
                             _require(v3._order(order) == payload, "resident retired order differs from its journal payload")
                         self.retired[client_id] = payload
-                        self.retired_resident.discard(client_id)
+                        self.retired_resident.pop(client_id, None)
                         for command_type, decision in decisions.items():
                             self.audit.restore_decision(client_id, command_type, decision)
             if (response.response_type is ExecutionResponseType.FILL_RECEIVED and response.fill_id not in self.fills):
@@ -171,7 +171,7 @@ class _ReplayOwners:
         self.expected_session = dict(self.genesis["initial_state"]["risk_session"], latch=batch["risk"]["decision"]["next_latch"])
         _require(codec.session_payload(codec.session(self.expected_session, self.config)) == self.expected_session,
                  "Risk latch or original baseline mismatch")
-        working = set(self.store.orders_by_client_id) - set(self.retired) - self.retired_resident
+        working = set(self.store.orders_by_client_id) - set(self.retired) - set(self.retired_resident)
         orders, index = v3.working_set_view(self.store, working)
         chains = state["chains"]
         witness = v3.owners_witness(orders=orders, exchange_index=index, accounting=codec.accounting_payload(self.accounting),
@@ -184,18 +184,23 @@ class _ReplayOwners:
                  "snapshot owners/indices/accounting/IDs/clock disagree with frozen projection")
         self.max_resident = max(self.max_resident, len(self.store.orders_by_client_id))
         if self.indexed:
-            self._evict()
+            self._evict(start["decision_processed_at_ms"])
         return frozenset(working)
 
-    def _evict(self):
+    def _evict(self, decision_ms):
         retired, forgotten = sorted(self.retired), set()
         for client_id in retired:
             order = self.store.get_by_client_id(client_id)
             if order.status is OrderStatus.REJECTED:
-                self.retired_resident.add(client_id)
+                self.retired_resident[client_id] = order.updated_at_ms
             else:
                 self.store.evict(client_id)
             forgotten |= self.fills_of.pop(client_id, set())
+        cutoff = reject_cutoff(self.config, decision_ms)  # D-LR-5, exactly as the live session
+        for client_id, rejected_at in list(self.retired_resident.items()):
+            if rejected_at < cutoff:
+                self.store.evict(client_id)
+                del self.retired_resident[client_id]
         for fill_id in forgotten:
             del self.registry[fill_id]
         self.fills = self.fills - forgotten

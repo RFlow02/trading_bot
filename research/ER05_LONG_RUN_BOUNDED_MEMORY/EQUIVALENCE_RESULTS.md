@@ -1,5 +1,7 @@
 # EQUIVALENCE_RESULTS — Fase D
 
+> **Campagna rieseguita dopo l'approvazione di D-LR-5** (`results/PHASE_C5_SUMMARY.json`, `phase_c5_runs.sh`). La suite completa conta 3838 test e fallisce solo per gli 8 noti di pin OS; le 28 traiettorie sono tutte EQUIVALENT (input Risk confrontati sull'intervallo dei reject che conta, decisioni identiche); i 42 scenari legacy passano con esiti identici in default, v3 e v4; il benchmark a 9000 cicli e il soak da 100 000 hanno conteggi e motivi Risk identici alle run senza D-LR-5. Le righe sotto valgono per entrambe le campagne, salvo dove indicato.
+
 Branch `long-run-bounded-memory`, con merge di `e612785`. Requisiti: `EQUIVALENCE_REQUIREMENTS.md`. Sintesi e SHA256 dei dati grezzi: `results/PHASE_C_SUMMARY.json`.
 
 ## Esito per requisito
@@ -27,6 +29,10 @@ Branch `long-run-bounded-memory`, con merge di `e612785`. Requisiti: `EQUIVALENC
 - Nessuna differenza fuori dai campi dichiarati.
 
 ## Differenze dichiarate (non sono byte-uguaglianze)
+
+0. **D-LR-5 (E2), solo v4.** `RiskInputs.recent_reject_timestamps_ms` è una sottosequenza ordinata di quella v3 e contiene tutti i rifiuti con tempo ≥ valutazione − max(cooldown OMS di 5000 ms, finestra REJECT_BURST). Lo verificano i test `RejectWindowTests`: su 300 cicli la sottosequenza è strettamente più corta in oltre 50 valutazioni, mentre `RiskDecision`, piano OMS (cooldown compreso), comandi, risposte, Accounting e journal restano identici a v3.
+
+   La prima versione considerava solo la finestra Risk: il test gemello ha mostrato un PLACE che v3 non emetteva, perché il cooldown OMS legge anch'esso i REJECTED. La regola è stata corretta prima di qualunque misura qualificante.
 
 1. **Campi di versione.** GENESIS (`checkpoint_version` 3 → 4 e il suo fingerprint); checkpoint (`version`, `configuration_fingerprint`, `covered_prefix_sha256`). Lo `state` del checkpoint è byte-identico.
 2. **`processed_fill_ids`** in v4 contiene i fill degli ordini residenti (D-LR-3). I fill applicati, l'Accounting e la `RiskDecision` restano identici.

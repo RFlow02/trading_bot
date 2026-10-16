@@ -1,5 +1,7 @@
 # PERFORMANCE_RESULTS — Fasi C ed E
 
+> **Aggiornamento dopo l'approvazione di D-LR-5.** La sezione "Soak dopo D-LR-5" in fondo sostituisce le conclusioni del primo soak; le sezioni intermedie restano come storia della campagna. Sintesi: `results/PHASE_C5_SUMMARY.json`; comandi: `phase_c5_runs.sh`.
+
 Branch `long-run-bounded-memory`, con merge di `e612785`. Host: Windows, 16 core logici, runtime dedicato 3.14.7 / SQLite 3.54.0, run seriali, `PYTHONHASHSEED=0`.
 
 Workload: `lr_bench.py`, cioè gli eventi, il mercato e la policy E3B-4 congelata di `audit_bench`. I conteggi coincidono con la Fase A, a meno del ciclo in più che la Fase A eseguiva (9001 contro 9000 cicli), e sono identici fra v3 e v4. Eventi costruiti, loop **non temporizzato**: le deadline route/feedback (65/120 ms) non sono valutate qui.
@@ -107,3 +109,42 @@ Il picco del restart è quasi costante; il tempo è O(storia), ~3,4 ms per ciclo
 - 100 000 cicli a 1 s di cadenza sarebbero ~27 h 47 min reali: questo benchmark non lo dimostra (vedi `CLOCK_RENEWAL_DEPENDENCY.md`).
 - Il carico concorrente dell'host non è stato campionato in questa campagna.
 - Il ciclo singolo da 381 ms non ha una causa attribuita con certezza; le pause GC massime registrate sono 37,5 ms.
+
+
+## Soak dopo D-LR-5: 100 000 cicli `combined`, v4 + V3
+
+Stesso workload e stessi comandi del primo soak. I conteggi sono **identici** al primo soak: 245 457 ordini, 300 000 fill, 13 635 reject, 9090 veto REJECT_BURST. Durata: 2003 s di wall (33,4 min), 877 s di CPU.
+
+| Grandezza | Primo soak (senza D-LR-5) | **Dopo D-LR-5** |
+|---|---|---|
+| Loop p50 / p95 / p99 / max | 18,2 / 24,7 / 28,9 / 380,8 ms | **13,1 / 14,0 / 17,4 / 49,7 ms** |
+| Cicli > 65 / 120 / 250 ms | 2 / 1 / 1 | **0 / 0 / 0** |
+| Prime contro ultime 5 finestre: p50 / p95 / p99 | +50 % / +39 % / +33 % | **−0,1 % / −2,0 % / 0,0 %** |
+| Serie del p50 per finestra | 13,4 → 24,5, non monotona | **13,0–13,1 in tutte le finestre** |
+| Ordini OMS in RAM a fine soak | 13 641 | **6** (massimo 12) |
+| Oggetti tracciati dal GC | 261 k → 290 k | **261 k → 263 k** |
+| GC gen2 | 13 raccolte, massimo 37,5 ms | 13 raccolte, **massimo 31,7 ms** |
+| RSS (picco di processo) | 150 → 204 MiB (209) | **153 → 189 MiB (193)** |
+| Restart streaming: picco a 25k / 50k / 75k / 100k cicli | 146 / 151 / 155 / 158 MiB | **146 / 148 / 146 / 148 MiB** |
+| Restart streaming: tempo a 100k cicli | 344 s | 306 s (O(storia), ~3,1 ms per ciclo) |
+
+**La RSS cresce ancora di 36 MiB in 100 000 cicli** mentre gli oggetti tracciati restano piatti, quindi crescono strutture non tracciate dal GC:
+
+- **~29 MiB: deduplica dei trade ID di Paper** (`PaperExchange._seen_trade_ids`), cioè le tuple `(symbol, trade_id)` di ogni trade di mercato mai visto, non tracciate dal GC. Misura diretta: 200 000 ID, quelli del soak (2 trade per ciclo), occupano 29,3 MiB. È il residuo di **D-LR-6, non approvata**. Su un feed live con decine di trade per ciclo crescerebbe proporzionalmente.
+- **~2,4 MiB:** array per ciclo dell'harness (tre `array('d')` da 100 000 valori), non codice di prodotto.
+- **Il resto:** allocatore e cache SQLite, non attribuiti riga per riga.
+
+Le altre strutture sono limitate dal working set, ovvero dall'intervallo di 5 s dei reject: ordini e audit OMS, ordini e ledger Paper, riconciliazione, registry dei fill, prefisso del journal.
+
+## Criteri del mandato (§9) dopo D-LR-5, workload dichiarato
+
+| Criterio | Esito |
+|---|---|
+| Loop p99 ≤ 250 ms | **sì**: 17,4 ms, 0 cicli sopra 250 ms (e 0 sopra 65 ms) su 100 000 |
+| Route ≤ 65 ms e feedback ≤ 120 ms, temporizzati | **non valutato**: loop non temporizzato |
+| Crescita della latenza ordinaria ≤ 20 % | **sì**: −0,1 % (p50), 0,0 % (p99) |
+| RSS operativo stabile a working set comparabile | **sì per lo stato di STARK; no per la deduplica dei trade ID di Paper** (+29 MiB per 200 000 trade, D-LR-6) |
+| Nessuna crescita lineare con gli ordini storici | **sì**: al massimo 12 ordini residenti su 245 457 |
+| Picco di halt/restart limitato e indipendente dalla storia | **sì in memoria** (~147 MiB da 25 000 a 100 000 cicli); tempo O(storia) dichiarato |
+| Replay equivalente | **sì**: vedi `EQUIVALENCE_RESULTS.md` |
+| Nessuna regressione dei controlli di sicurezza | **sì** nei test eseguiti |

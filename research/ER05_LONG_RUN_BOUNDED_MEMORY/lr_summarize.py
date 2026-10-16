@@ -64,9 +64,9 @@ def bench_summary(path):
         windows=[dict(first=w['first'], last=w['last'], **{k: w[k] for k in keep}) for w in data['windows']])
 
 
-def phase_c(raw):
+def phase_c(raw, folder='phase_c'):
     result = {}
-    root = raw / 'phase_c'
+    root = raw / folder
     for path in sorted(root.glob('*/BENCH.json')) if root.exists() else ():
         result[path.parent.name] = bench_summary(path)
     for name, file in (('differential', 'DIFFERENTIAL.json'), ('legacy42', 'LEGACY42.json')):
@@ -86,11 +86,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw', required=True)
     parser.add_argument('--output', required=True)
-    parser.add_argument('--phase', choices=('A', 'C'), default='A')
+    parser.add_argument('--phase', choices=('A', 'C', 'C5'), default='A')
     args = parser.parse_args()
     raw = Path(args.raw)
-    if args.phase == 'C':
-        result = dict(schema='STARK_LONG_RUN_PHASE_C_SUMMARY_V1', branch_head='long-run-bounded-memory', **phase_c(raw))
+    if args.phase in ('C', 'C5'):
+        result = dict(schema='STARK_LONG_RUN_PHASE_C_SUMMARY_V1', branch_head='long-run-bounded-memory',
+                      d_lr_5=args.phase == 'C5', **phase_c(raw, 'phase_c5' if args.phase == 'C5' else 'phase_c'))
         Path(args.output).write_text(json.dumps(result, indent=1, sort_keys=True) + '\n', encoding='utf-8')
         return
     result = dict(schema='STARK_LONG_RUN_PHASE_A_SUMMARY_V1', baseline='595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9')
