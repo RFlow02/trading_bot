@@ -292,6 +292,24 @@ class RecoveryCoordinator:
         if self.__session is not None:
             self.__session.quarantine("EPOCH_ACQUISITION_FAILED")
 
+    def advance_verification(self, max_records: int | None = None) -> dict:
+        """D-LR-9: progressive independent verification between cycles (v4 sessions).
+
+        Never inside a cycle; the halt still finishes it and re-reads every byte.
+        A failed verification halts and quarantines the session, without retry.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return self.__session.advance_verification(max_records)
+        except BaseException:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("VERIFICATION_FAILED")
+            raise
+
     def drain_status(self) -> dict:
         """Read-only: has a closed opening window drained every owned effect?
 

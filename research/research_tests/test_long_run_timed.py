@@ -69,6 +69,33 @@ class LongRunTimedTests(unittest.TestCase):
                 self.assertTrue(post["quarantine"])
                 self.assertTrue(post["successor"].startswith("REFUSED"))
 
+    def test_progressive_verification_in_the_timed_fixture_certifies_the_same_halt(self):
+        from recovery.recovery_files.streaming_replay import StreamingVerifier
+        certificates, replayed = {}, {}
+        original = StreamingVerifier.advance
+        for progressive in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                counted = []
+
+                def advance(verifier, max_records=None):
+                    processed = original(verifier, max_records)
+                    counted.append(processed)
+                    return processed
+                out = Path(tmp) / "churn"
+                with offline_only(), patch.object(fresh_session, "uuid4", return_value=SESSION):
+                    with patch.object(StreamingVerifier, "advance", advance):
+                        result = run(out, json.loads(_venue_market()), duration=20, scenario="churn",
+                                     variant=storage_variant(4, "V3", {}), verifier=verify_v4, progressive=progressive)
+                self.assertEqual((result["summary"]["stop_reason"], result["summary"]["halt"]), ("DRAINED", "CLEAN"))
+                self.assertFalse({k: v for k, v in result["violations"].items() if v})
+                self.assertEqual(all("verification_ms" in row for row in result["rows"][:-1]), progressive)
+                directory = next((out / "recovery").glob("session-*"))
+                certificates[progressive] = json.loads((directory / "clean_halt.json").read_text(encoding="utf-8"))
+                replayed[progressive] = counted[0] if not progressive else counted[-2]  # the halt's own advance
+        self.assertEqual(certificates[False], certificates[True])
+        self.assertGreater(replayed[False], 80)  # full halt: the whole journal (23 cycles)
+        self.assertLessEqual(replayed[True], 4)  # progressive halt: at most the last cycle's records
+
     def test_storage_variant_is_declared_and_the_frozen_profile_still_pins_v3(self):
         plan, _ = build_plan(archived_shape(), json.loads(_venue_market()), duration_s=20)
         record = {}

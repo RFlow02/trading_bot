@@ -66,7 +66,8 @@ class Timeline:
         self.queue=[self.observation(at+o*MS) for o in (-1,0,*offsets)]
 
 
-def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,profile=PROFILE):
+def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,profile=PROFILE,
+        progressive=False):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior."""
     out=Path(output).resolve()
@@ -170,6 +171,11 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     synthetic_D_to_feedback_ms=offsets[2] if len(points)>4 else None,outcome=outcome,
                     synthetic_D_to_completion_ms=offsets[3] if len(points)>5 else None,
                     lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20))
+                if progressive and not trial.stop_reason:
+                    # D-LR-9: in the slack after the cycle, never inside D->completion.
+                    verification_started=time.perf_counter_ns()
+                    owner.advance_verification()
+                    rows[-1]['verification_ms']=(time.perf_counter_ns()-verification_started)/1e6
                 schedule.next_due(at+35*MS)
                 if trial.stop_reason:break
         finish_started=time.perf_counter_ns()

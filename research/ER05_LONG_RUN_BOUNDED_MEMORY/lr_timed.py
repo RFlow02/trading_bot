@@ -166,7 +166,8 @@ def single(args):
     wall = time.time()
     with offline_only(), patch.object(fresh_session, "uuid4", return_value=SESSION):
         result = timed_fixture.run(out, metadata, duration=args.duration, scenario=args.scenario, limit=args.limit,
-                                   variant=variant, verifier=verifier, profile=profile)
+                                   variant=variant, verifier=verifier, profile=profile,
+                                   progressive=args.progressive)
     plan = json.loads((out / "plan.json").read_bytes())
     if args.variant in PROFILE_OF:
         validate_profile(plan)  # the profile's own validator accepts the executed plan
@@ -519,6 +520,7 @@ def main():
     one.add_argument("--variant", required=True, choices=tuple(VARIANTS))
     one.add_argument("--duration", type=int, default=1800)
     one.add_argument("--limit", type=int)
+    one.add_argument("--progressive", action="store_true", help="D-LR-9 verification between cycles (v4 only)")
     every = sub.add_parser("campaign")
     every.add_argument("--output", required=True)
     every.add_argument("--metadata", required=True)

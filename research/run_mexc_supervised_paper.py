@@ -98,6 +98,10 @@ def validate_paper_plan(plan):
     diagnostics = plan["owner_inputs"].get("execution_diagnostics", "V2")
     if diagnostics not in ("V2", "V3") or (checkpoint == 4 and diagnostics != "V3"):
         raise TrialContractError("execution_diagnostics must be V2 or V3; checkpoint v4 requires V3")
+    # D-LR-9 (opt-in): independent verification advanced between cycles, so the halt replays only a tail.
+    progressive = plan["owner_inputs"].get("progressive_verification", False)
+    if type(progressive) is not bool or (progressive and checkpoint != 4):
+        raise TrialContractError("progressive_verification must be bool and requires checkpoint v4")
     if "safety_profile" in plan["owner_inputs"]:
         from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import validate_profile
         validate_profile(plan)
@@ -178,7 +182,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
     result = dict(plan_sha256=plan_sha256, execution=execution or "DISABLED", runtime=attestation["runtime"],
                   stop_reason=None, counts=Counter(), paper_qualified=False)
     metrics = {k: [] for k in ("receipt_to_consumer_ms", "receive_to_available_ms", "publication_minus_receive_wall_ms",
-                               "loop_block_ms", "lateness_ms")}
+                               "loop_block_ms", "lateness_ms", "verification_ms")}
     supervisor = MexcStreamSupervisor(("ETH/USDT",), startup_timeout_seconds=min(20, plan["bootstrap_seconds"]),
                                       exchange_factory=lambda shared: source)
     source = trial = adapter = q = None
@@ -303,6 +307,10 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                         stop = "DISABLED_HORIZON_COMPLETE"
                 else:
                     stop = None if trial.cycle(market, schedule=slot) in ("CONTINUE", "SKIPPED") else trial.stop_reason
+                    if stop is None and values.get("progressive_verification"):
+                        # D-LR-9: in the slack before the next slot, never inside a cycle.
+                        verified = owner.advance_verification()
+                        metrics["verification_ms"].append(verified["elapsed_ms"])
                 schedule.next_due(time.monotonic_ns())
             block = (time.monotonic_ns() - loop_start) / 1e6
             metrics["loop_block_ms"].append(block)

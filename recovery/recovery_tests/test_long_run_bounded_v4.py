@@ -722,7 +722,13 @@ class RunnerPlanTests(unittest.TestCase):
                                  (dict(incremental_recovery=True, checkpoint_version=4), False),
                                  (dict(incremental_recovery=True, checkpoint_version=4, execution_diagnostics="V2"), False),
                                  (dict(checkpoint_version=4, execution_diagnostics="V3"), False),
-                                 (dict(execution_diagnostics="V4"), False)):
+                                 (dict(execution_diagnostics="V4"), False),
+                                 (dict(incremental_recovery=True, checkpoint_version=4, execution_diagnostics="V3",
+                                       progressive_verification=True), True),
+                                 (dict(progressive_verification=True), False),
+                                 (dict(incremental_recovery=True, checkpoint_version=3, progressive_verification=True), False),
+                                 (dict(incremental_recovery=True, checkpoint_version=4, execution_diagnostics="V3",
+                                       progressive_verification=1), False)):
             candidate = json.loads(json.dumps(plan))
             candidate["owner_inputs"].update(values)
             with self.subTest(values=values):
@@ -1058,3 +1064,170 @@ class SealedRestartTests(_Twins):
         self.assertEqual(len(seen), 12)
         with self.assertRaises(JournalIntegrityError):
             seal((2.0, "s", "r", "E", "c", "{}", 1))
+
+
+# -- 11. D-LR-9: progressive independent verification, bounded halt ----------------------------------------
+from recovery.recovery_files import checkpoint_v3 as v3  # noqa: E402
+from recovery.recovery_files.recovery_gate import RecoveryState  # noqa: E402
+from recovery.recovery_files.streaming_replay import StreamingVerifier  # noqa: E402
+
+
+def _replay_view(replay):
+    return (replay.checkpoint_record, replay.witness_sha256, replay.witness, replay.seal, replay.records, replay.cycles,
+            replay.tail_records, replay.index_rows, replay.evictions, replay.max_resident_orders,
+            codec.accounting_payload(replay.accounting_state), sorted(replay.processed_fill_ids),
+            {k: v3._order(o) for k, o in replay.order_store.orders_by_client_id.items()},
+            replay.audit_trail.entry_count(), replay.working)
+
+
+class ProgressiveVerificationTests(_Twins):
+    def churn_then_flatten(self, owner, *, verify=None, cycles=30):
+        """HaltAndSuccessionTests.churn_then_flatten, optionally verifying after every cycle."""
+        for index in range(cycles):
+            self.step(owner, index)
+            if verify is not None:
+                verify(owner)
+        index, session = cycles, private_session(owner)
+        for _ in range(6):
+            now = 1000 + 70 * index
+            cycle(owner, now, now + 70, market_state=replace(market_at(now), ticker_received_ms=0))
+            if verify is not None:
+                verify(owner)
+            index += 1
+            if not session.store.active_orders(session.accounting.symbol) and session.paper.event_queue.peek_next() is None:
+                break
+        return session
+
+    def test_resumed_in_random_steps_equals_the_one_shot_replay(self):
+        for version in (3, 4):
+            owner = self.start(version, name=f"j{version}")
+            for index in range(24):
+                self.step(owner, index, fills(index) if index % 5 == 1 else ())
+            session = private_session(owner)
+            session._close()
+            reference = replay_journal(session.path, CONFIG, verified_genesis=session.genesis, allow_incomplete=True)
+            for seed in range(4):
+                with self.subTest(version=version, seed=seed):
+                    rng = random.Random(seed)
+                    verifier = StreamingVerifier(session.path, CONFIG, verified_genesis=session.genesis)
+                    while verifier.advance(rng.randrange(1, 8)):
+                        pass
+                    self.assertEqual(_replay_view(verifier.finish(allow_incomplete=True)), _replay_view(reference))
+
+    def test_progressive_halt_certifies_exactly_what_the_full_replay_certifies(self):
+        certificates, replayed_at_halt = {}, {}
+        original = StreamingVerifier.advance
+        for mode, verify in (("full", None), ("progressive", lambda owner: owner.advance_verification()),
+                             ("partial", lambda owner: owner.advance_verification(max_records=3))):
+            self.setUp()
+            owner = self.start(4, name=mode)
+            session = self.churn_then_flatten(owner, verify=verify)
+            counted = []
+
+            def advance(verifier, max_records=None):
+                processed = original(verifier, max_records)
+                counted.append(processed)
+                return processed
+            with patch.object(StreamingVerifier, "advance", advance):
+                owner.halt()
+            self.assertIsNone(owner.session_snapshot.quarantine_reason)
+            replayed_at_halt[mode] = sum(counted)
+            certificates[mode] = json.loads((Path(session.path).parent / "clean_halt.json").read_text(encoding="utf-8"))
+        self.assertEqual(certificates["full"], certificates["progressive"])  # same uuid: byte-identical certificate
+        self.assertEqual(certificates["full"], certificates["partial"])
+        self.assertGreater(replayed_at_halt["full"], 100)  # the full halt replays the whole history
+        self.assertEqual(replayed_at_halt["progressive"], 0)  # nothing left to replay at halt
+        self.assertLess(replayed_at_halt["partial"], replayed_at_halt["full"])
+
+    def progressed(self):
+        owner = self.start(4, name="tamper")
+        session = self.churn_then_flatten(owner)
+        owner.advance_verification()
+        with closing(sqlite3.connect(session.path)) as connection:  # change a record the verifier already replayed
+            self.assertEqual(connection.execute(FEEDBACK_FLIP).rowcount, 1)
+            connection.commit()
+        return owner, session
+
+    def test_a_verified_record_changed_before_the_halt_refuses_the_certificate(self):
+        owner, session = self.progressed()
+        with self.assertRaisesRegex(fresh_session.FreshSessionError, "journal bytes changed after progressive verification"):
+            owner.halt()
+        self.assertEqual(owner.session_snapshot.quarantine_reason, "HALT_NOT_CLEAN")
+        self.assertFalse((Path(session.path).parent / "clean_halt.json").exists())
+
+    def test_the_final_byte_check_alone_refuses_and_its_removal_would_certify(self):
+        from recovery.recovery_files.journal_prefix import BoundedJournalPrefix
+        # The live verified prefix also notices external writes; disable it to isolate the halt's byte check.
+        owner, session = self.progressed()
+        with patch.object(BoundedJournalPrefix, "check", lambda prefix: None):
+            with self.assertRaisesRegex(fresh_session.FreshSessionError, "journal bytes changed"):
+                owner.halt()
+        self.setUp()
+        owner, session = self.progressed()
+        verified, original = [], StreamingVerifier.finish
+
+        def finish(verifier, **kwargs):
+            result = original(verifier, **kwargs)
+            verified.append(result.seal)
+            return result
+        # Mutation: trust the seal of what was verified instead of re-reading the file.
+        with patch.object(BoundedJournalPrefix, "check", lambda prefix: None), \
+                patch.object(StreamingVerifier, "finish", finish), \
+                patch.object(fresh_session, "journal_seal", side_effect=lambda connection: verified[-1]):
+            owner.halt()
+        self.assertIsNone(owner.session_snapshot.quarantine_reason)
+        self.assertTrue((Path(session.path).parent / "clean_halt.json").exists())  # a changed journal certified
+
+    def test_an_unverified_tail_is_still_replayed_and_checked_at_the_halt(self):
+        owner = self.start(4, name="tail")
+        for index in range(30):
+            self.step(owner, index)
+        owner.advance_verification()
+        session = private_session(owner)
+        index = 30
+        for _ in range(6):  # flatten without verifying: these records stay unverified until the halt
+            now = 1000 + 70 * index
+            cycle(owner, now, now + 70, market_state=replace(market_at(now), ticker_received_ms=0))
+            index += 1
+            if not session.store.active_orders(session.accounting.symbol) and session.paper.event_queue.peek_next() is None:
+                break
+        with closing(sqlite3.connect(session.path)) as connection:
+            last = connection.execute("SELECT MAX(sequence) FROM journal_records WHERE event_type='PAPER_FEEDBACK_OBSERVED'"
+                                      ).fetchone()[0]
+            self.assertEqual(connection.execute(
+                "UPDATE journal_records SET payload_json=replace(payload_json,'\"version\":', '\"version\": ') "
+                "WHERE sequence=?", (last,)).rowcount, 1)
+            connection.commit()
+        with self.assertRaises(Exception):
+            owner.halt()
+        self.assertEqual(owner.session_snapshot.quarantine_reason, "HALT_NOT_CLEAN")
+
+    def test_verification_is_between_cycles_only_and_fails_closed(self):
+        owner = self.start(4, name="gate")
+        for index in range(6):
+            self.step(owner, index)
+        session = private_session(owner)
+        session.stage = "EXECUTION"
+        with self.assertRaisesRegex(fresh_session.FreshSessionError, "between cycles"):
+            session.advance_verification()
+        session.stage = "IDLE"
+        with self.assertRaisesRegex(fresh_session.FreshSessionError, "invalid verification step"):
+            session.advance_verification(max_records=0)
+        legacy = self.start(3, name="legacy")
+        self.step(legacy, 0)
+        with self.assertRaisesRegex(fresh_session.FreshSessionError, "v4 session"):
+            legacy.advance_verification()
+        self.assertIs(legacy.state, RecoveryState.HALTED)
+        self.assertEqual(legacy.session_snapshot.quarantine_reason, "VERIFICATION_FAILED")
+        # A record changed before the verifier reads it: detected, halted and quarantined, without retry.
+        owner.advance_verification()
+        self.step(owner, 6)
+        with closing(sqlite3.connect(session.path)) as connection:
+            last = connection.execute("SELECT MAX(sequence) FROM journal_records").fetchone()[0]
+            connection.execute("UPDATE journal_records SET payload_json=replace(payload_json,'\"version\":', "
+                               "'\"version\": ') WHERE sequence=?", (last,))
+            connection.commit()
+        with self.assertRaises((RecoveryStateError, JournalIntegrityError)):
+            owner.advance_verification()
+        self.assertIs(owner.state, RecoveryState.HALTED)
+        self.assertEqual(owner.session_snapshot.quarantine_reason, "VERIFICATION_FAILED")

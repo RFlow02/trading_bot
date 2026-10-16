@@ -57,7 +57,7 @@ from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract,
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
 from recovery.recovery_files.state_bridge import (begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state,
                                                   _verified_history, cycle_identity_check, _genesis, RecoveryStateError)
-from recovery.recovery_files.streaming_replay import replay_journal
+from recovery.recovery_files.streaming_replay import StreamingVerifier, replay_journal
 from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files.bounded_state import BoundedOwners
 from recovery.recovery_files import state_codec as codec
@@ -365,6 +365,7 @@ class _FreshPaperSession:
         self.last_checkpoint = None
         self.stage = "INITIALIZATION"
         self.paper = None
+        self._verifier = None  # D-LR-9: progressive independent verification (v4, opt-in by the caller)
         try:
             _require(type(place_arrival_policy) is PlaceArrivalPolicy, "explicit PlaceArrivalPolicy required")
             _require(type(incremental_recovery) is bool, "incremental_recovery must be bool")
@@ -1265,14 +1266,47 @@ class _FreshPaperSession:
             self.paper.failed, self.paper.execution_evidence_complete, self.last_checkpoint, self.quarantine_reason,
             self.paper.unmodeled_fill_opportunities())
 
+    def advance_verification(self, max_records=None):
+        """D-LR-9: advance the independent streaming verification between cycles (v4 only).
+
+        The same replay the halt performs, done progressively: its own read-only
+        connection and owners, the committed bytes only, every transition re-executed
+        once from GENESIS. Never inside a cycle. A verification failure is terminal
+        (the caller quarantines). Without any call the halt replays everything, as before.
+        """
+        started = perf_counter_ns()
+        self.require_operational()
+        _require(self.checkpoint_version == 4 and self.stage in ("IDLE", "INITIALIZATION"),
+                 "progressive verification runs on a v4 session between cycles only")
+        _require(max_records is None or (type(max_records) is int and max_records > 0), "invalid verification step")
+        if self._verifier is None:
+            self._verifier = StreamingVerifier(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        processed = self._verifier.advance(max_records)
+        return dict(records=processed, verified_records=self._verifier.records,
+                    verified_checkpoints=self._verifier.cycles - 1, elapsed_ms=(perf_counter_ns() - started) / 1e6)
+
     def _halt_v4(self):
         """v4 clean halt: independent streaming replay, live owners equal to it, bounded reconciliation MATCH.
 
         Retired orders were compared with Paper (all checks MATCH, both terminal, no
         pending event) when they settled; the CLOSED chain binds them and the replay
         re-verifies every RETIRE. The full-history comparison of v3 is not repeated.
+        D-LR-9: after progressive verification only the unverified tail is replayed; the
+        whole file is then re-read (schema, SQLite integrity, every row) and must be
+        byte-identical to what the verifier replayed, so no verified record changed since.
         """
-        replay = replay_journal(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        verifier, self._verifier = self._verifier, None
+        if verifier is None:
+            replay = replay_journal(self.path, self.risk.risk_config, verified_genesis=self.genesis)
+        else:
+            try:
+                verifier.advance()
+                replay = verifier.finish()
+            finally:
+                verifier.close()
+            with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
+                _require(journal_seal(connection) == replay.seal,
+                         "journal bytes changed after progressive verification")
         self._halt_replay = replay
         live = {key: v3._order(order) for key, order in self.store.orders_by_client_id.items()}
         replayed = {key: v3._order(order) for key, order in replay.order_store.orders_by_client_id.items()}
@@ -1369,7 +1403,8 @@ class _FreshPaperSession:
     def _close(self):
         # Cleanup must preserve the original error/interrupt. An uncertain or
         # missing clean certificate denies subsequent initialization.
-        for owner in (self.journal, self.lease):
+        verifier, self._verifier = getattr(self, "_verifier", None), None
+        for owner in (verifier, self.journal, self.lease):
             if owner is not None:
                 try:
                     owner.close()
