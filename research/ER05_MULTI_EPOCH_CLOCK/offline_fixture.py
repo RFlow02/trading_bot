@@ -45,6 +45,25 @@ HERE=Path(__file__).resolve().parent
 MS=1_000_000
 
 
+def _thread_cycles():
+    """CPU cycles charged to the calling thread (QueryThreadCycleTime): exact, waits excluded."""
+    import ctypes
+    from ctypes import wintypes
+    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+    kernel.GetCurrentThread.restype=wintypes.HANDLE
+    kernel.QueryThreadCycleTime.argtypes=[wintypes.HANDLE,ctypes.POINTER(ctypes.c_ulonglong)]
+    kernel.QueryThreadCycleTime.restype=wintypes.BOOL
+    value=ctypes.c_ulonglong()
+    def cycles():
+        if not kernel.QueryThreadCycleTime(kernel.GetCurrentThread(),ctypes.byref(value)):raise OSError(ctypes.get_last_error())
+        return value.value
+    return cycles
+
+
+# GetThreadTimes (time.thread_time) ticks at 15.6 ms on Windows: too coarse for a cycle.
+thread_cycles=_thread_cycles() if __import__('os').name=='nt' else time.thread_time_ns  # elsewhere: thread CPU ns
+
+
 def archived_shape():
     value=json.loads((HERE.parent/'ER05_FWD01_LIVE_PAPER_VALIDATION/engineering_results/TIMING_DECLARATION.json').read_bytes())
     return dict(supervised_diagnostics=dict(local_discipline_declaration=value['assumptions']))
@@ -68,7 +87,7 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False):
+        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -126,7 +145,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     from array import array
     COLUMNS=('index','supervised_call_ms','loop_ms','physical_D_to_route_ms','physical_D_to_feedback_ms',
              'physical_D_to_completion_ms','synthetic_D_to_route_ms','synthetic_D_to_feedback_ms',
-             'synthetic_D_to_completion_ms','lateness_ms','rss_mib')
+             'synthetic_D_to_completion_ms','lateness_ms','rss_mib','supervised_cpu_mcycles')
     columns={name:array('d') for name in COLUMNS}; outcomes=[]
     def record(**values):
         for name in COLUMNS:
@@ -199,7 +218,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     (10,15,121,130) if scenario=='feedback_fault' and index==fault_index else (
                     (10,15,20,121) if scenario=='completion_fault' and index==fault_index else (10,15,20,30)))
                 clock.cycle(at,offsets)
-                started=time.perf_counter_ns()
+                started=time.perf_counter_ns(); cpu_started=thread_cycles()
                 if index==0:
                     clock.queue=clock.queue[:2]
                     trial.preflight(market(at),backlog_frames=0,schedule=slot)
@@ -209,6 +228,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     continue
                 outcome=trial.cycle(market(at),schedule=slot)
                 elapsed=(time.perf_counter_ns()-started)/1e6
+                # Storage-independent: CPU cycles of the owning thread only (journal fsync waits excluded).
+                cpu_elapsed=(thread_cycles()-cpu_started)/1e6
                 points=clock.points
                 record(**dict(index=index,supervised_call_ms=elapsed,
                     loop_ms=(time.perf_counter_ns()-iteration_started)/1e6,
@@ -218,7 +239,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     synthetic_D_to_route_ms=offsets[1] if len(points)>3 else None,
                     synthetic_D_to_feedback_ms=offsets[2] if len(points)>4 else None,outcome=outcome,
                     synthetic_D_to_completion_ms=offsets[3] if len(points)>5 else None,
-                    lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20))
+                    lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20,supervised_cpu_mcycles=cpu_elapsed))
                 clock.at=at+40*MS
                 if not trial.stop_reason and not q0_only:
                     renewals=len(renewer.results)
@@ -234,6 +255,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     heap.append((index,tracemalloc.take_snapshot().filter_traces((tracemalloc.Filter(False,tracemalloc.__file__),)),
                                  tracemalloc.get_traced_memory()[0],len(renewer.results)))
                 if trial.stop_reason:break
+                if pace_ms:
+                    # Measurement pacing only (outside every timed span): keeps the accelerated fixture's
+                    # fsync rate below the rate that switches this host's SSD into its slow flush mode.
+                    time.sleep(max(0.,pace_ms/1e3-(time.perf_counter_ns()-iteration_started)/1e9))
         heap_report=None
         if heap_marks:
             tracemalloc.stop()
@@ -343,11 +368,12 @@ def main():
     p.add_argument('--progressive',action='store_true')
     p.add_argument('--trade-id-store',action='store_true')
     p.add_argument('--q0-only',action='store_true')
+    p.add_argument('--pace-ms',type=int,default=0)
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
-                              progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only)
+                              progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only,pace_ms=a.pace_ms)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 
