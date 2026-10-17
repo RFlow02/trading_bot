@@ -49,7 +49,7 @@ Nient'altro cambia: ogni lettore riceve lo stesso testo canonico del contenitore
    restano invariati, 0,9–1,3 MB per 1800 cicli, e sono la parte non compressa che limita il rapporto a circa 4×
    invece del 13× del solo payload. Tutte le 12 run danno QUALIFIED_EVIDENCE e FINAL_REPLAY_VERIFIED.
 
-   **fills_01_B:** 45 cicli sopra 30 ms, 41 dei quali concentrati fra i cicli 287 e 328, con CPU normale per ciclo
+   **fills_01_B:** 45 cicli sopra 30 ms, 42 dei quali concentrati fra i cicli 287 e 328 (gli altri 3 isolati), con CPU normale per ciclo
    (mediana 36 Mcycles). È uno stallo transitorio dell'host, quasi certamente il disco passato allo stato lento
    e poi rientrato prima della sonda finale. Non è un effetto della compressione: l'altra coppia fills dà +3,9%
    e l'aumento CPU resta +6,8%. Il criterio sul tempo reale per quella coppia va considerato non valutabile,
