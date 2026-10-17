@@ -17,3 +17,12 @@
 /research/research_tests/test_balanced_discovery_v1.py text eol=lf
 /orchestration/orchestration_tests/test_balanced_discovery.py text eol=lf
 /config/balanced_discovery_v1.example.json text eol=lf
+
+# Targeted research source/evidence bytes remain reproducible after checkout.
+/research/research_files/targeted_research.py text eol=lf
+/research/research_tests/test_targeted_research.py text eol=lf
+/orchestration/orchestration_tests/test_targeted_research.py text eol=lf
+/docs/TARGETED_RESEARCH_OBSERVATION_V1/*.md text eol=lf
+/docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/** -text whitespace=cr-at-eol
+# Preserve raw unittest traces, including trailing display spaces before failures.
+/docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/**/*.log -whitespace

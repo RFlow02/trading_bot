@@ -280,6 +280,7 @@ async def observe_pair_profiles(
     on_market_state: Callable[[MarketState], None] | None = None,
     recorder=None,
     diagnostics=None,
+    sample_evidence=None,
 ):
     """Observe existing profiles; optional diagnostics never change sampling or failures.
 
@@ -287,6 +288,11 @@ async def observe_pair_profiles(
     freshness skips can overlap. Coverage is available only from a built profile.
     """
     streams = {}
+    if sample_evidence is not None:
+        for symbol in symbols:
+            sample_evidence[symbol] = dict(observation_buffer=None, markout_samples=None,
+                post_fill_move_samples=None, post_fill_status="UNAVAILABLE",
+                post_fill_reason="profile construction has not reached post-fill calculation")
     if diagnostics is not None:
         for symbol in symbols:
             diagnostics[symbol] = {
@@ -330,6 +336,10 @@ async def observe_pair_profiles(
             symbol: create_observation_buffer(symbol)
             for symbol in symbols
         }
+        if sample_evidence is not None:
+            for symbol, buffer in buffers.items():
+                # Retain the observer's own samples, including partial buffers on failure.
+                sample_evidence[symbol]["observation_buffer"] = buffer
 
         # =========================
         # WARM-UP
@@ -761,6 +771,13 @@ async def observe_pair_profiles(
                     ],
                 )
             )
+
+            if sample_evidence is not None:
+                has_samples = any(values for side in post_fill_move_samples.values() for values in side.values())
+                sample_evidence[symbol].update(markout_samples=markout_samples,
+                    post_fill_move_samples=post_fill_move_samples,
+                    post_fill_status="AVAILABLE" if has_samples else "EMPTY",
+                    post_fill_reason=None if has_samples else "no fill proxy with a matching future mid")
 
             # =====================
             # PAIR PROFILE

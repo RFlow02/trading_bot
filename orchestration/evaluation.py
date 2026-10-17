@@ -85,6 +85,7 @@ class LiveResearchSource:
 
     def __init__(self, *, args, selector_config, config_evidence, limits, ttl_ms):
         self.args, self.config, self.evidence, self.limits, self.ttl_ms = args, selector_config, config_evidence, limits, ttl_ms
+        self.targeted_research = getattr(args, "target_symbols", None) is not None
 
     def observe(self, now_ms, ttl_ms):
         import asyncio
@@ -108,8 +109,14 @@ class LiveResearchSource:
         quality = "COMPLETE" if report["metadata"]["status"] == "COMPLETE" else report["metadata"]["status"]
         selection = selection_payload(results, self.config, quality_status=quality, observed_at_ms=now_ms,
                                       ttl_ms=ttl_ms, members=members)
+        if "targeted_research" in report:
+            selection.update(selection_origin="TARGETED_RESEARCH",
+                requested_symbols=report["targeted_research"]["requested_symbols"],
+                admission=report["targeted_research"]["admission"])
         # Metadata for planning only: the runner re-reads and compares every used field before arming.
-        if "discovery" in report:
+        if "targeted_research" in report:
+            markets = report["targeted_research"]["raw_market_metadata"]
+        elif "discovery" in report:
             markets = report["discovery"]["raw_market_metadata"]
         else:
             exchange = ValidatedMexc({"enableRateLimit": True})
@@ -119,6 +126,9 @@ class LiveResearchSource:
                 await exchange.close()
         listing = ({r["symbol"]: r["listing_risk"] for r in report["discovery"]["universe_audit"]}
                    if "discovery" in report else None)
+        if "targeted_research" in report:
+            listing = {r["symbol"]: r["listing_risk"] for r in report["targeted_research"]["admission"]
+                       if "listing_risk" in r}
         return dict(selection=selection, activity={s: recorder.summary(s) for s in members},
                     metadata={s: markets[s] for s in members if s in markets}, marks=recorder.marks(),
                     legacy_report=strict_report(report), **({"listing_risk": listing} if listing is not None else {}))

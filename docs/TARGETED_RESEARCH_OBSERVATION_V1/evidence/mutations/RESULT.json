@@ -1,0 +1,41 @@
+{
+  "schema": "STARK_TARGETED_RESEARCH_MUTATIONS_V1",
+  "cases": [
+    {
+      "name": "baseline",
+      "status": "PASS",
+      "returncode": 0,
+      "log_sha256": "7a75d924313c510e0e6305cba8580c1501365477b6fdd4cf97153e1cb82febe0"
+    },
+    {
+      "name": "requested_symbols_replaced",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "f5bbba1f1fdbd3c1159fd46414e8310a923889c319be72637a6a3479ac60fd54"
+    },
+    {
+      "name": "listing_veto_ignored",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "06ec8048c3f145265e901ffe3012c3246ced8e039ba711871542330cdf6e6056"
+    },
+    {
+      "name": "partial_buffers_lost",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "98f774a1306539bb539d72cb536afc54b59d0846ac61780133652de503300a2f"
+    },
+    {
+      "name": "research_mode_guard_removed",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "3a258bae19443225e5fda4225e9973131afe42fbe41a2165c98bef23322cb84b"
+    }
+  ],
+  "source_sha256": {
+    "market_data/market_files/market_observer.py": "d037707b82a682cee4e27f9df6081a4781f426d01bb01743a1c8e2eb57509d8d",
+    "orchestration/controller.py": "f179ba7321e4c6f50c73e99abbfacbbb626816c320dc6a12c956f30fe12d85a0",
+    "research/research_files/targeted_research.py": "a32a1fdadd166d307c34c31f628e22ae481d21e604d9d928876f5d81a658de42"
+  },
+  "passed": true
+}

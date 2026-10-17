@@ -1,0 +1,33 @@
+{
+  "base_revision": "b946ea0e106f847134eb5cb52ca281e11ee1b2cb",
+  "protected_paths": [
+    "quote_engine",
+    "oms",
+    "paper_execution",
+    "risk",
+    "accounting",
+    "recovery",
+    "common",
+    "pair_selection",
+    "config",
+    "market_data/market_files/validated_mexc.py",
+    "market_data/market_files/mexc_client.py",
+    "research/pair_selector_EXPLORATORY_UNVALIDATED_v1.json"
+  ],
+  "protected_paths_unchanged": true,
+  "unchanged_functions": {
+    "research/run_pair_selection.py:observation_parameters": "AST_IDENTICAL",
+    "research/run_pair_selection.py:require_validated_public_exchange": "AST_IDENTICAL",
+    "research/run_pair_selection.py:load_selector_config": "AST_IDENTICAL",
+    "research/run_pair_selection.py:load_discovery_config": "AST_IDENTICAL",
+    "research/run_pair_selection.py:strict_report": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:create_observation_buffer": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:consume_trade_events": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:record_market_state": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:build_markout_samples": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:build_post_fill_move_samples": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:remove_failed_streams": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:get_market_tick_size": "AST_IDENTICAL",
+    "market_data/market_files/market_observer.py:notify_market_state": "AST_IDENTICAL"
+  }
+}

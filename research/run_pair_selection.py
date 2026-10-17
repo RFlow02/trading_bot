@@ -79,6 +79,8 @@ def parser():
     result.add_argument("--discovery-policy", choices=(LEGACY, BALANCED), default=LEGACY)
     result.add_argument("--discovery-config", type=Path,
                         help="exact DiscoveryConfig JSON; valid only with BALANCED_DISCOVERY_V1")
+    result.add_argument("--target-symbols", nargs="+", default=None,
+                        help="TARGETED_RESEARCH: exact operator-selected metadata symbols; one window, no replacements")
     result.add_argument("--budget", type=float, default=10.0)
     result.add_argument("--max-depth-participation-ratio", type=float, default=0.01)
     result.add_argument("--min-market-history-days", type=int, default=None,
@@ -93,6 +95,12 @@ def parser():
 
 def validate_arguments(args):
     discovery = load_discovery_config(args)
+    targets = getattr(args, "target_symbols", None)
+    if targets is not None:
+        if type(targets) is not list or not targets or any(type(s) is not str or not s or s != s.strip() for s in targets):
+            raise ValueError("target-symbols must be a nonempty list of exact symbols")
+        if discovery is not None or getattr(args, "prescreen_only", False):
+            raise ValueError("target-symbols is incompatible with Balanced Discovery and prescreen-only")
     validate_min_market_history_days(getattr(args, "min_market_history_days", None))
     for name in ("duration_seconds", "sample_interval_seconds", "budget",
                  "min_quote_volume", "min_spread_bps", "max_spread_bps",
@@ -108,9 +116,9 @@ def validate_arguments(args):
         raise ValueError("max spread must be >= min spread")
     if getattr(args, "prescreen_only", False):
         return 0
-    if args.prescreen_count < 1 or args.live_candidate_count < 1:
+    if targets is None and (args.prescreen_count < 1 or args.live_candidate_count < 1):
         raise ValueError("candidate counts must be positive")
-    if args.live_candidate_count > args.prescreen_count:
+    if targets is None and args.live_candidate_count > args.prescreen_count:
         raise ValueError("live-candidate-count must not exceed prescreen-count")
     if discovery is not None and discovery.max_candidate_observations < args.live_candidate_count:
         raise ValueError("discovery observation budget must cover the first whole cohort")
@@ -226,6 +234,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     min_history_days = getattr(args, "min_market_history_days", None)
     prescreen_only = getattr(args, "prescreen_only", False)
     discovery_config = load_discovery_config(args)
+    targets = getattr(args, "target_symbols", None)
     counts = {name: None for name in (
         "total_markets", "spot_usdt_markets", "active_spot_usdt_markets",
         "api_enabled_spot_usdt", "limit_maker_supported", "eligible_markets",
@@ -283,6 +292,9 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         "profiles": [], "selector_results": [],
     }
     stage = "ADAPTER_SETUP"
+    if targets is not None:
+        from research.research_files.targeted_research import initialize
+        initialize(report, targets)
     if prescreen_only:
         report["metadata"]["execution_mode"] = "PRESCREEN_ONLY"
         counts["live_observation_candidate_count"] = 0
@@ -298,95 +310,115 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             report["configuration"]["market_history"] = market_history_configuration(utc_now_ms(), min_history_days)
         markets = await exchange.load_markets()
         counts["total_markets"] = len(markets)
+        if targets is not None:
+            report["targeted_research"]["raw_market_metadata"] = {s: markets[s] for s in targets if s in markets}
         api_symbols = await fetch_mexc_api_symbols(exchange)
+        if targets is not None:
+            report["targeted_research"]["api_symbols"] = sorted(api_symbols)
         tickers = await exchange.fetch_tickers()
-        if discovery_config is not None:
-            from research.research_files.balanced_discovery import audit_universe
-            original_markets = markets
-            report["discovery"] = dict(policy=BALANCED, universe_audit=[],
-                universe_count=len(original_markets), snapshot_at_ms=utc_now_ms(),
-                raw_market_metadata=original_markets, raw_tickers=tickers,
-                api_symbols=sorted(api_symbols), observation_windows=[], replacements=[])
-            markets, audit = audit_universe(markets, api_symbols, tickers, args)
-            report["discovery"]["universe_audit"] = audit
-        eligible, gate_counts = filter_gate0(markets, api_symbols)
-        counts.update(gate_counts)
-        compatible = filter_budget_compatible(eligible, tickers, args.budget)
-        counts["budget_compatible_markets"] = len(compatible)
-        candidates = prescreen_market_making_candidates(
-            compatible, tickers, args.min_quote_volume, args.min_spread_bps, args.max_spread_bps,
-        )
-        if discovery_config is not None:
-            candidates = [dict(row, legacy_prescreen_rank=rank) for rank, row in enumerate(candidates, 1)]
-            allocation = allocate([dict(r, market_id=markets[r["symbol"]]["id"]) for r in candidates],
-                                  args.live_candidate_count, discovery_config)
-            report["discovery"]["allocation"] = allocation
-            ordered = {r["symbol"]: r for r in candidates}
-            candidates = [ordered[r["symbol"]] for r in allocation["candidates"]]
-            counts["total_markets"] = len(original_markets)
-            for name in gate_counts:
-                if name != "total_markets":
-                    counts[name] = sum(row["gate_counts"].get(name, 0) for row in audit)
-            counts["budget_compatible_markets"] = sum(row["budget_compatible"] for row in audit)
-        live = ([row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
-                if min_history_days is None and not prescreen_only and discovery_config is None else [])
-        counts["prescreen_candidate_count"] = len(candidates)
-        report["live_observation_symbols"] = live
-        report["prescreen_candidates"] = [
-            dict(row, prescreen_rank=rank, selected_for_live_observation=row["symbol"] in live,
-                 within_prescreen_count=rank <= args.prescreen_count,
-                 status="SELECTED_FOR_OBSERVATION" if row["symbol"] in live else "PRESCREENED_NOT_OBSERVED",
-                 exclusion_reason=None if row["symbol"] in live else (
-                     "prescreen_count cutoff" if rank > args.prescreen_count else "live_candidate_count cutoff"))
-            for rank, row in enumerate(candidates, 1)
-        ]
-        if prescreen_only:
-            for row in report["prescreen_candidates"]:
-                row.update(within_prescreen_count=None,
-                           exclusion_reason="PRESCREEN_ONLY: Discovery Manager selects live membership")
-            report["configuration"]["live_count_availability"] = "not applicable; no raw top-N live selection"
-            report["metadata"]["status"] = "PRESCREEN_COMPLETE"
-            return report
-        if min_history_days is not None:
-            stage = "MARKET_HISTORY"
-            history = report["configuration"]["market_history"]
-            for row in report["prescreen_candidates"]:
-                row.update(history_evidence_fields(history), request_attempted=False, request_succeeded=None,
-                           history_gate_status="PRESCREEN_COUNT_CUTOFF" if not row["within_prescreen_count"]
-                           else "HISTORY_NOT_CHECKED")
-            for row in report["prescreen_candidates"] if discovery_config is None else []:
-                if not row["within_prescreen_count"]:
-                    continue
-                if len(live) == args.live_candidate_count:
-                    row.update(history_gate_status="HISTORY_NOT_CHECKED_TARGET_REACHED",
-                               exclusion_reason="live_candidate_count target reached")
-                    counts["history_not_checked_after_target_count"] += 1
-                    continue
-                counts["history_candidates_checked"] += 1
-                row.update(await fetch_market_history_evidence(exchange, row["symbol"], history))
-                if row["history_gate_status"] == "PASS_HISTORY_PROVEN":
-                    live.append(row["symbol"])
-                    row.update(selected_for_live_observation=True, status="SELECTED_FOR_OBSERVATION",
-                               exclusion_reason=None)
-                    counts["history_pass_count"] += 1
-                else:
-                    row.update(status="MARKET_HISTORY_EXCLUDED",
-                               exclusion_reason=f"AGE_UNAVAILABLE: {row['failure_reason']}")
-                    counts["history_unavailable_count"] += 1
-        counts["live_observation_candidate_count"] = len(live)
-        report["configuration"]["live_count_availability"] = (
-            "requested count available" if len(live) == args.live_candidate_count
-            else (f"only {len(live)} history-proven candidates available for requested {args.live_candidate_count}"
-                  if min_history_days is not None else
-                  f"only {len(live)} prescreen candidates available for requested {args.live_candidate_count}")
-        )
-        if not live and (discovery_config is None or not candidates):
-            report["metadata"]["status"] = "NO_CANDIDATES"
-            return report
+        if targets is not None:
+            from research.research_files.targeted_research import admit
+            stage = "TARGET_ADMISSION"
+            report["targeted_research"]["snapshot_at_ms"] = utc_now_ms()
+            live = await admit(exchange, markets, api_symbols, tickers, args, report)
+            if not live:
+                report["metadata"]["status"] = "NO_CANDIDATES"
+                return report
+        else:
+            if discovery_config is not None:
+                from research.research_files.balanced_discovery import audit_universe
+                original_markets = markets
+                report["discovery"] = dict(policy=BALANCED, universe_audit=[],
+                    universe_count=len(original_markets), snapshot_at_ms=utc_now_ms(),
+                    raw_market_metadata=original_markets, raw_tickers=tickers,
+                    api_symbols=sorted(api_symbols), observation_windows=[], replacements=[])
+                markets, audit = audit_universe(markets, api_symbols, tickers, args)
+                report["discovery"]["universe_audit"] = audit
+            eligible, gate_counts = filter_gate0(markets, api_symbols)
+            counts.update(gate_counts)
+            compatible = filter_budget_compatible(eligible, tickers, args.budget)
+            counts["budget_compatible_markets"] = len(compatible)
+            candidates = prescreen_market_making_candidates(
+                compatible, tickers, args.min_quote_volume, args.min_spread_bps, args.max_spread_bps,
+            )
+            if discovery_config is not None:
+                candidates = [dict(row, legacy_prescreen_rank=rank) for rank, row in enumerate(candidates, 1)]
+                allocation = allocate([dict(r, market_id=markets[r["symbol"]]["id"]) for r in candidates],
+                                      args.live_candidate_count, discovery_config)
+                report["discovery"]["allocation"] = allocation
+                ordered = {r["symbol"]: r for r in candidates}
+                candidates = [ordered[r["symbol"]] for r in allocation["candidates"]]
+                counts["total_markets"] = len(original_markets)
+                for name in gate_counts:
+                    if name != "total_markets":
+                        counts[name] = sum(row["gate_counts"].get(name, 0) for row in audit)
+                counts["budget_compatible_markets"] = sum(row["budget_compatible"] for row in audit)
+            live = ([row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
+                    if min_history_days is None and not prescreen_only and discovery_config is None else [])
+            counts["prescreen_candidate_count"] = len(candidates)
+            report["live_observation_symbols"] = live
+            report["prescreen_candidates"] = [
+                dict(row, prescreen_rank=rank, selected_for_live_observation=row["symbol"] in live,
+                     within_prescreen_count=rank <= args.prescreen_count,
+                     status="SELECTED_FOR_OBSERVATION" if row["symbol"] in live else "PRESCREENED_NOT_OBSERVED",
+                     exclusion_reason=None if row["symbol"] in live else (
+                         "prescreen_count cutoff" if rank > args.prescreen_count else "live_candidate_count cutoff"))
+                for rank, row in enumerate(candidates, 1)
+            ]
+            if prescreen_only:
+                for row in report["prescreen_candidates"]:
+                    row.update(within_prescreen_count=None,
+                               exclusion_reason="PRESCREEN_ONLY: Discovery Manager selects live membership")
+                report["configuration"]["live_count_availability"] = "not applicable; no raw top-N live selection"
+                report["metadata"]["status"] = "PRESCREEN_COMPLETE"
+                return report
+            if min_history_days is not None:
+                stage = "MARKET_HISTORY"
+                history = report["configuration"]["market_history"]
+                for row in report["prescreen_candidates"]:
+                    row.update(history_evidence_fields(history), request_attempted=False, request_succeeded=None,
+                               history_gate_status="PRESCREEN_COUNT_CUTOFF" if not row["within_prescreen_count"]
+                               else "HISTORY_NOT_CHECKED")
+                for row in report["prescreen_candidates"] if discovery_config is None else []:
+                    if not row["within_prescreen_count"]:
+                        continue
+                    if len(live) == args.live_candidate_count:
+                        row.update(history_gate_status="HISTORY_NOT_CHECKED_TARGET_REACHED",
+                                   exclusion_reason="live_candidate_count target reached")
+                        counts["history_not_checked_after_target_count"] += 1
+                        continue
+                    counts["history_candidates_checked"] += 1
+                    row.update(await fetch_market_history_evidence(exchange, row["symbol"], history))
+                    if row["history_gate_status"] == "PASS_HISTORY_PROVEN":
+                        live.append(row["symbol"])
+                        row.update(selected_for_live_observation=True, status="SELECTED_FOR_OBSERVATION",
+                                   exclusion_reason=None)
+                        counts["history_pass_count"] += 1
+                    else:
+                        row.update(status="MARKET_HISTORY_EXCLUDED",
+                                   exclusion_reason=f"AGE_UNAVAILABLE: {row['failure_reason']}")
+                        counts["history_unavailable_count"] += 1
+            counts["live_observation_candidate_count"] = len(live)
+            report["configuration"]["live_count_availability"] = (
+                "requested count available" if len(live) == args.live_candidate_count
+                else (f"only {len(live)} history-proven candidates available for requested {args.live_candidate_count}"
+                      if min_history_days is not None else
+                      f"only {len(live)} prescreen candidates available for requested {args.live_candidate_count}")
+            )
+            if not live and (discovery_config is None or not candidates):
+                report["metadata"]["status"] = "NO_CANDIDATES"
+                return report
         stage = "OBSERVATION"
         diagnostics = report["observation_diagnostics"]
         # on_market_state (orchestrator activity measurement) observes samples only; it never changes them.
-        if discovery_config is None:
+        if targets is not None:
+            evidence = report["targeted_research"]
+            evidence["observation_windows"].append(dict(index=1, symbols=list(live),
+                requested_duration_seconds=args.duration_seconds, sample_attempts_per_symbol=attempts,
+                status="OBSERVING", simultaneous=True))
+            profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics,
+                on_market_state=on_market_state, sample_evidence=evidence["sample_evidence"], **observation)
+        elif discovery_config is None:
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
                                                    **observation)
         else:
@@ -404,6 +436,10 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             if not live:
                 report["metadata"]["status"] = "NO_CANDIDATES"
                 return report
+        if targets is not None:
+            returned = [profile.symbol for profile in profiles]
+            if len(returned) != len(set(returned)) or not set(returned) <= set(live):
+                raise ValueError("targeted observer returned duplicate or unrequested profiles")
         report["profiles"] = [asdict(profile) for profile in profiles]
         consistency = report["configuration"]["profile_required_depth_consistency"]
         consistency["per_symbol"] = {
@@ -460,11 +496,22 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 report["metadata"]["errors"].append(f"CLEANUP: {type(error).__name__}: {error}")
                 report["metadata"]["status"] = "CLEANUP_FAILED"
         report["metadata"].update(utc_end=utc_now(), elapsed_wall_seconds=monotonic() - clock_start)
+        if targets is not None:
+            from research.research_files.targeted_research import finalize
+            finalize(report)
     return report
 
 
 def print_summary(report):
     configure_console_output()
+    if "targeted_research" in report:
+        targeted = report["targeted_research"]
+        print("TARGETED_RESEARCH: operator experimental selection; no economic ranking used for admission or replacements")
+        print("Requested:", ", ".join(targeted["requested_symbols"]))
+        for row in targeted["admission"]:
+            print(f"  admission {row['symbol']}: {row['status']} {row['reason'] or ''}")
+        for row in targeted["outcomes"]:
+            print(f"  outcome {row['symbol']}: {row['status']} {row['reason']} coverage={row['coverage_ratio']}")
     print(SCORE_MEANING)
     print("Scores do not measure " + ", ".join(SCORE_EXCLUSIONS) + ".")
     history = report.get("configuration", {}).get("market_history", {})

@@ -1,0 +1,59 @@
+test_real_feed_failure_retains_partial_buffers_without_fabricating_post_fill (research.research_tests.test_targeted_research.ObserverEvidenceTests.test_real_feed_failure_retains_partial_buffers_without_fabricating_post_fill) ... ok
+test_real_observer_profiles_and_samples_unchanged_when_capture_enabled (research.research_tests.test_targeted_research.ObserverEvidenceTests.test_real_observer_profiles_and_samples_unchanged_when_capture_enabled) ... ok
+test_absent_listing_fields_stay_unknown_public_research_only (research.research_tests.test_targeted_research.TargetedTests.test_absent_listing_fields_stay_unknown_public_research_only) ... ok
+test_alias_market_id_in_unrequested_universe_vetoes_ambiguous_identity (research.research_tests.test_targeted_research.TargetedTests.test_alias_market_id_in_unrequested_universe_vetoes_ambiguous_identity) ... ok
+test_api_disabled_symbol_is_not_observed (research.research_tests.test_targeted_research.TargetedTests.test_api_disabled_symbol_is_not_observed) ... ok
+test_duplicate_requests_rejected_and_other_explicit_request_retained (research.research_tests.test_targeted_research.TargetedTests.test_duplicate_requests_rejected_and_other_explicit_request_retained) ... ok
+test_early_adapter_failure_retains_request_and_errors (research.research_tests.test_targeted_research.TargetedTests.test_early_adapter_failure_retains_request_and_errors) ... ok
+test_explicit_pair_cohort_once_for_600_seconds_native_parameters_and_selector (research.research_tests.test_targeted_research.TargetedTests.test_explicit_pair_cohort_once_for_600_seconds_native_parameters_and_selector) ... ok
+test_failed_ticker_acquisition_retains_prior_metadata_and_explicit_unavailability (research.research_tests.test_targeted_research.TargetedTests.test_failed_ticker_acquisition_retains_prior_metadata_and_explicit_unavailability) ... ok
+test_feed_failure_is_visible_no_retry_no_replacement (research.research_tests.test_targeted_research.TargetedTests.test_feed_failure_is_visible_no_retry_no_replacement) ... ok
+test_history_exclusion_has_no_substitution_or_cutoff (research.research_tests.test_targeted_research.TargetedTests.test_history_exclusion_has_no_substitution_or_cutoff) ... ok
+test_identity_is_checked_against_metadata_never_reconstructed (research.research_tests.test_targeted_research.TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed) ... Executing <Task finished name='Task-57' coro=<TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed() done, defined at C:\Users\flavi\AppData\Local\Temp\stark-targeted-mutations-qr0v55rr\checkout\research\research_tests\test_targeted_research.py:92> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.149 seconds
+ok
+test_incompatible_modes_and_invalid_targets_fail_before_acquisition (research.research_tests.test_targeted_research.TargetedTests.test_incompatible_modes_and_invalid_targets_fail_before_acquisition) ... ok
+test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) ... Executing <Task finished name='Task-66' coro=<TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed() done, defined at C:\Users\flavi\AppData\Local\Temp\stark-targeted-mutations-qr0v55rr\checkout\research\research_tests\test_targeted_research.py:107> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.269 seconds
+ok
+test_missing_instrument_is_recorded_without_replacement_and_partial_is_explicit (research.research_tests.test_targeted_research.TargetedTests.test_missing_instrument_is_recorded_without_replacement_and_partial_is_explicit) ... ok
+test_no_requested_market_does_not_fall_back_to_discovery (research.research_tests.test_targeted_research.TargetedTests.test_no_requested_market_does_not_fall_back_to_discovery) ... ok
+test_observer_aborts_and_no_profile_returns_preserve_requested_outcomes (research.research_tests.test_targeted_research.TargetedTests.test_observer_aborts_and_no_profile_returns_preserve_requested_outcomes) ... ok
+test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) ... Executing <Task finished name='Task-86' coro=<TargetedTests.test_st_offline_delisting_and_side_restriction_veto() done, defined at C:\Users\flavi\AppData\Local\Temp\stark-targeted-mutations-qr0v55rr\checkout\research\research_tests\test_targeted_research.py:129> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.220 seconds
+ok
+test_unrequested_or_duplicate_profile_is_refused (research.research_tests.test_targeted_research.TargetedTests.test_unrequested_or_duplicate_profile_is_refused) ... ok
+test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) ... 
+  test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='SHADOW', iterations=1) ... FAIL
+  test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='PAPER', iterations=1) ... FAIL
+  test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='RESEARCH', iterations=2) ... FAIL
+test_full_targeted_report_persisted_and_no_session_launch_or_metadata_reacquisition (orchestration.orchestration_tests.test_targeted_research.TargetedCampaignTests.test_full_targeted_report_persisted_and_no_session_launch_or_metadata_reacquisition) ... ok
+
+======================================================================
+FAIL: test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='SHADOW', iterations=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-targeted-mutations-qr0v55rr\checkout\orchestration\orchestration_tests\test_targeted_research.py", line 42, in test_targeted_research_refuses_session_modes_and_repeated_observation
+    with self.subTest(mode=mode, iterations=iterations), self.assertRaisesRegex(ContractError, "TARGETED_RESEARCH"):
+                                                         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='PAPER', iterations=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-targeted-mutations-qr0v55rr\checkout\orchestration\orchestration_tests\test_targeted_research.py", line 42, in test_targeted_research_refuses_session_modes_and_repeated_observation
+    with self.subTest(mode=mode, iterations=iterations), self.assertRaisesRegex(ContractError, "TARGETED_RESEARCH"):
+                                                         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+======================================================================
+FAIL: test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='RESEARCH', iterations=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-targeted-mutations-qr0v55rr\checkout\orchestration\orchestration_tests\test_targeted_research.py", line 42, in test_targeted_research_refuses_session_modes_and_repeated_observation
+    with self.subTest(mode=mode, iterations=iterations), self.assertRaisesRegex(ContractError, "TARGETED_RESEARCH"):
+                                                         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ContractError not raised
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.587s
+
+FAILED (failures=3)

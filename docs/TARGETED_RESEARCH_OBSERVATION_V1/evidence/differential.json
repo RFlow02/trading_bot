@@ -1,0 +1,66 @@
+{
+  "base_revision": "b946ea0e106f847134eb5cb52ca281e11ee1b2cb",
+  "complete_reports_byte_identical": true,
+  "baseline_sha256": "de70a43dd3bb0f73a5916e95c38fc3be8b5fb1e6dffa693488d674378c684f48",
+  "branch_sha256": "de70a43dd3bb0f73a5916e95c38fc3be8b5fb1e6dffa693488d674378c684f48",
+  "scenario_count": 13,
+  "normalization": [
+    "frozen clocks",
+    "git_head=FROZEN_DIFFERENTIAL",
+    "selector config path repository-relative"
+  ],
+  "scenarios": {
+    "balanced/bad_quote": {
+      "status": "COMPLETE",
+      "sha256": "522a6ee62f7fbf567d013006764963af4cac3bedd05d470baa29f00ed926460d"
+    },
+    "balanced/empty": {
+      "status": "NO_CANDIDATES",
+      "sha256": "764770b31199bd3ebe2025f50276dfa9ccc3acfa1703cd5658f052f98b01c06d"
+    },
+    "balanced/feed_error": {
+      "status": "OBSERVATION_FAILED",
+      "sha256": "657615bf5e67408f43b3bab1737767d0230991b67e890b6cd18989cd4b590142"
+    },
+    "balanced/history": {
+      "status": "COMPLETE",
+      "sha256": "384bfc5dc849ea41b5a203bda193bc502b2746e6014362f535f864b136a1d68f"
+    },
+    "balanced/normal": {
+      "status": "COMPLETE",
+      "sha256": "0502eb1218162d197c0590ea1b1395ca3adabb4ad56f73e13118244caef06fd8"
+    },
+    "balanced/prescreen_only": {
+      "status": "PRESCREEN_COMPLETE",
+      "sha256": "59036b6dfcf9936c555829889ade7c967e6aa76a4f7936b9f61ff14d1489fb05"
+    },
+    "balanced/replacement": {
+      "status": "COMPLETE",
+      "sha256": "0c721cf14e2ba56439dbaf7098f9e1d8f5a5cd00501d02816a2654051cb96e12"
+    },
+    "legacy/bad_quote": {
+      "status": "COMPLETE",
+      "sha256": "defacdaf5637705e5963e85c7b5eb7f9d4684214feab563f4ea46e48682dea53"
+    },
+    "legacy/empty": {
+      "status": "NO_CANDIDATES",
+      "sha256": "948710f5d6a79f308597c2e8206fe1c30fe88b7f375a18b5efaa8e2ac401fd71"
+    },
+    "legacy/feed_error": {
+      "status": "OBSERVATION_FAILED",
+      "sha256": "4d65ebc313d38908c23d21b8ac87a6eca2b13bd7a151e2946beca542220055a0"
+    },
+    "legacy/history": {
+      "status": "COMPLETE",
+      "sha256": "bad8bbb8705a8afd27d2176bd11c55be34267e55d412e75523d57521f9218338"
+    },
+    "legacy/normal": {
+      "status": "COMPLETE",
+      "sha256": "3543a98ec6e4c19755883d898141a98544e026b0c92fcb4d43374de7918fd753"
+    },
+    "legacy/prescreen_only": {
+      "status": "PRESCREEN_COMPLETE",
+      "sha256": "b697478c3eef157f7a6d1869714ec77bacc7287d1f31a6065e02c288563cdcb9"
+    }
+  }
+}

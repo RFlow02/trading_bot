@@ -81,6 +81,9 @@ class Orchestrator:
     def __init__(self, config, *, research, clock_ms=None, sleep=time.sleep, python=None):
         self.config = validate_config(config)
         self.mode, self.campaign = config["mode"], config["campaign_id"]
+        if getattr(research, "targeted_research", False) and (
+                self.mode != "RESEARCH" or config["limits"]["max_iterations"] != 1):
+            raise ContractError("TARGETED_RESEARCH requires mode RESEARCH and max_iterations=1")
         self.research, self.sleep = research, sleep
         self.clock_ms = clock_ms or (lambda: time.time_ns() // 1_000_000)
         self.python = python or sys.executable

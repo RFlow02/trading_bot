@@ -1,0 +1,184 @@
+{
+  "schema": "STARK_TARGETED_RESEARCH_QUALIFICATION_V1",
+  "completed_utc": "2026-10-17T21:47:31.691318+00:00",
+  "base_revision": "b946ea0e106f847134eb5cb52ca281e11ee1b2cb",
+  "new_tests": 21,
+  "runtime": "Python 3.14.7 / SQLite 3.54.0; repository ValidatedMexc pinned CCXT",
+  "network": "OFFLINE; audit guard forbids external socket connections and DNS; loopback only for asyncio",
+  "live_observations_performed": false,
+  "orders_sent": false,
+  "master_modified": false,
+  "focused": {
+    "tests": 143,
+    "elapsed_seconds": 5.223,
+    "status": "OK",
+    "nonpassing": [],
+    "skipped": [],
+    "log_sha256": "41d8dd654c5e77f3b74e85bfb39d27422bf7da03270e67af42570b269f917fdc"
+  },
+  "full_baseline": {
+    "tests": 4124,
+    "elapsed_seconds": 1081.888,
+    "status": "FAILED (failures=2, errors=6, skipped=3)",
+    "nonpassing": [
+      "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+      "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+      "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+      "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+      "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+      "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+      "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+      "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+    ],
+    "skipped": [
+      [
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay)",
+        "'v2 acceleration API (inspect_verified_prefix); covered by V3MutationTests'"
+      ],
+      [
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay)",
+        "'v2 acceleration API (inspect_verified_prefix); v4 is covered by TwinDifferentialTests'"
+      ],
+      [
+        "test_v3_rows_equal_v2_rows_except_the_declared_state_commitment (recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment)",
+        "'V2 diagnostics are refused on v4 sessions (test_v2_or_full_digest_is_refused_on_v4)'"
+      ]
+    ],
+    "log_sha256": "eb0ee8040fa5bab7eee9603aa8e78e23800e7f1b26af3baee7c5607a6246033a"
+  },
+  "full_branch": {
+    "tests": 4145,
+    "elapsed_seconds": 1075.846,
+    "status": "FAILED (failures=2, errors=6, skipped=3)",
+    "nonpassing": [
+      "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)",
+      "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)",
+      "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)",
+      "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)",
+      "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)",
+      "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)",
+      "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)",
+      "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+    ],
+    "skipped": [
+      [
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay)",
+        "'v2 acceleration API (inspect_verified_prefix); covered by V3MutationTests'"
+      ],
+      [
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay)",
+        "'v2 acceleration API (inspect_verified_prefix); v4 is covered by TwinDifferentialTests'"
+      ],
+      [
+        "test_v3_rows_equal_v2_rows_except_the_declared_state_commitment (recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment)",
+        "'V2 diagnostics are refused on v4 sessions (test_v2_or_full_digest_is_refused_on_v4)'"
+      ]
+    ],
+    "log_sha256": "dba60c24722747fb37d3dd19de5b484cb1eadd539a0b39af3c7e71df27cfc952"
+  },
+  "no_new_nonpassing": true,
+  "no_new_skips": true,
+  "full_suite_green": false,
+  "differential": {
+    "base_revision": "b946ea0e106f847134eb5cb52ca281e11ee1b2cb",
+    "complete_reports_byte_identical": true,
+    "baseline_sha256": "de70a43dd3bb0f73a5916e95c38fc3be8b5fb1e6dffa693488d674378c684f48",
+    "branch_sha256": "de70a43dd3bb0f73a5916e95c38fc3be8b5fb1e6dffa693488d674378c684f48",
+    "scenario_count": 13,
+    "normalization": [
+      "frozen clocks",
+      "git_head=FROZEN_DIFFERENTIAL",
+      "selector config path repository-relative"
+    ],
+    "scenarios": {
+      "balanced/bad_quote": {
+        "status": "COMPLETE",
+        "sha256": "522a6ee62f7fbf567d013006764963af4cac3bedd05d470baa29f00ed926460d"
+      },
+      "balanced/empty": {
+        "status": "NO_CANDIDATES",
+        "sha256": "764770b31199bd3ebe2025f50276dfa9ccc3acfa1703cd5658f052f98b01c06d"
+      },
+      "balanced/feed_error": {
+        "status": "OBSERVATION_FAILED",
+        "sha256": "657615bf5e67408f43b3bab1737767d0230991b67e890b6cd18989cd4b590142"
+      },
+      "balanced/history": {
+        "status": "COMPLETE",
+        "sha256": "384bfc5dc849ea41b5a203bda193bc502b2746e6014362f535f864b136a1d68f"
+      },
+      "balanced/normal": {
+        "status": "COMPLETE",
+        "sha256": "0502eb1218162d197c0590ea1b1395ca3adabb4ad56f73e13118244caef06fd8"
+      },
+      "balanced/prescreen_only": {
+        "status": "PRESCREEN_COMPLETE",
+        "sha256": "59036b6dfcf9936c555829889ade7c967e6aa76a4f7936b9f61ff14d1489fb05"
+      },
+      "balanced/replacement": {
+        "status": "COMPLETE",
+        "sha256": "0c721cf14e2ba56439dbaf7098f9e1d8f5a5cd00501d02816a2654051cb96e12"
+      },
+      "legacy/bad_quote": {
+        "status": "COMPLETE",
+        "sha256": "defacdaf5637705e5963e85c7b5eb7f9d4684214feab563f4ea46e48682dea53"
+      },
+      "legacy/empty": {
+        "status": "NO_CANDIDATES",
+        "sha256": "948710f5d6a79f308597c2e8206fe1c30fe88b7f375a18b5efaa8e2ac401fd71"
+      },
+      "legacy/feed_error": {
+        "status": "OBSERVATION_FAILED",
+        "sha256": "4d65ebc313d38908c23d21b8ac87a6eca2b13bd7a151e2946beca542220055a0"
+      },
+      "legacy/history": {
+        "status": "COMPLETE",
+        "sha256": "bad8bbb8705a8afd27d2176bd11c55be34267e55d412e75523d57521f9218338"
+      },
+      "legacy/normal": {
+        "status": "COMPLETE",
+        "sha256": "3543a98ec6e4c19755883d898141a98544e026b0c92fcb4d43374de7918fd753"
+      },
+      "legacy/prescreen_only": {
+        "status": "PRESCREEN_COMPLETE",
+        "sha256": "b697478c3eef157f7a6d1869714ec77bacc7287d1f31a6065e02c288563cdcb9"
+      }
+    }
+  },
+  "mutations": [
+    {
+      "name": "baseline",
+      "status": "PASS"
+    },
+    {
+      "name": "requested_symbols_replaced",
+      "status": "KILLED"
+    },
+    {
+      "name": "listing_veto_ignored",
+      "status": "KILLED"
+    },
+    {
+      "name": "partial_buffers_lost",
+      "status": "KILLED"
+    },
+    {
+      "name": "research_mode_guard_removed",
+      "status": "KILLED"
+    }
+  ],
+  "source_sha256": {
+    "market_data/market_files/market_observer.py": "d037707b82a682cee4e27f9df6081a4781f426d01bb01743a1c8e2eb57509d8d",
+    "orchestration/controller.py": "f179ba7321e4c6f50c73e99abbfacbbb626816c320dc6a12c956f30fe12d85a0",
+    "orchestration/evaluation.py": "d2023f9103a02f760e1e8a0a31f50a4a131d40914d507a878b6d267467336a7a",
+    "research/run_pair_selection.py": "525277b5748ea42f76f364d7983e90c4ad44c428721c69b0050c669bc36fb6fa",
+    "research/research_files/targeted_research.py": "a32a1fdadd166d307c34c31f628e22ae481d21e604d9d928876f5d81a658de42",
+    "research/research_tests/test_targeted_research.py": "b7a6fec09ba4f818b58aa4be7d673a3013b3a2d886f3096500fad4dd616b44ef",
+    "orchestration/orchestration_tests/test_targeted_research.py": "02ff7add5d3b82603abb23dfe7225cfbca36fcb56ae414ad6515ddf290593298"
+  },
+  "guide": {
+    "powershell_blocks_parsed": 3,
+    "orchestrator_argv_verified_without_observation": true,
+    "sha256": "d43088f13fae0ee652a69c2b309737212f83195b497ef21005a167d382271c88"
+  }
+}
