@@ -40,6 +40,7 @@ from recovery.recovery_files.feedback_batch_journal import _response
 from recovery.recovery_files.journal_index import INDEXED_SCHEMA_VERSIONS, fill_identity_sha256, rows_for
 from recovery.recovery_files.journal_seal import SealDigest, record_row, seal_schema_for
 from recovery.recovery_files.epoch_journal import TRANSITION, carry_orders
+from recovery.recovery_files.evidence_segments import SEGMENT_SEALED
 from recovery.recovery_files.state_bridge import (
     RecoveryIncompleteError, RecoveryStateError, _cycle_inputs, _fill_registry, _fresh_owners, _genesis, _history,
     _project_audit, _require, _touched_ids, cycle_identity_check, feedback_time)
@@ -344,8 +345,9 @@ class StreamingVerifier:
             if tail:
                 _, _, _, stage = _history(self.window, self.reference, self.config, _cursor=self.cursor, _bounded=True,
                                           allow_incomplete=True)
-                if stage == "START" and all(record.event_type == TRANSITION for record in tail):
-                    tail, control_tail = (), tail  # a verified barrier between cycles, not an unresolved cycle
+                if stage == "START" and all(record.event_type in (TRANSITION, SEGMENT_SEALED) for record in tail):
+                    # A verified barrier or evidence-segment seal between cycles, not an unresolved cycle.
+                    tail, control_tail = (), tail
                 elif not allow_incomplete:
                     raise RecoveryIncompleteError("unresolved journal tail")
             if self.indexed:

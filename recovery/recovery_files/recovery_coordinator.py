@@ -113,7 +113,8 @@ class RecoveryCoordinator:
             market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None,
             opening_window: OpeningWindow | None = None, venue: VenueContract | None = None,
             place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
-            incremental_recovery: bool = False, checkpoint_version: int = 2) -> SessionSnapshot:
+            incremental_recovery: bool = False, checkpoint_version: int = 2,
+            evidence_segments: dict | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -130,7 +131,8 @@ class RecoveryCoordinator:
                 volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile,
                 market_data_source=market_data_source, health_policy=health_policy,
                 opening_window=opening_window, venue=venue, place_arrival_policy=place_arrival_policy,
-                incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version)
+                incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version,
+                evidence_segments=evidence_segments)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
@@ -238,6 +240,35 @@ class RecoveryCoordinator:
                 control = arguments.get("risk_control")
                 self.__session.quarantine("EPOCH_TRANSITION_FAILED", risk_decision=getattr(error, "risk_decision", None),
                     manual_stop_requested=type(control) is ControlInputs and control.manual_kill_switch)
+            raise
+
+    def evidence_seal_ready(self):
+        """D-LR-10: whether a segment seal may be appended now (read-only)."""
+        return (self.state is RecoveryState.RUNNING and self.__session is not None
+                and self.__session.evidence_seal_ready())
+
+    def prepare_evidence_seal(self, **arguments):
+        """D-LR-10: the seal payload for two closed segment files; nothing is journaled.
+
+        The caller has already closed the segment files: any failure halts and quarantines.
+        """
+        return self.__sealing(lambda session: session.prepare_evidence_seal(**arguments))
+
+    def commit_evidence_seal(self, payload):
+        """D-LR-10: append the prepared seal. Any failure halts and quarantines the session without retry."""
+        return self.__sealing(lambda session: session.commit_evidence_seal(payload))
+
+    def __sealing(self, step):
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return step(self.__session)
+        except BaseException:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("EVIDENCE_SEAL_FAILED")
             raise
 
     @property

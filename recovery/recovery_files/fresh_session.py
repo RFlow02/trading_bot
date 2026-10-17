@@ -48,6 +48,7 @@ from recovery.recovery_files.journal_seal import journal_seal
 from recovery.recovery_files.epoch_journal import (
     TRANSITION, EpochJournalError, campaign_sha256, carry_orders, genesis_clock, manifest_digest, policy_sha256,
     validate_policy)
+from recovery.recovery_files.evidence_segments import SEGMENT_SEALED, validate_segment_policy
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history, inspect_verified_prefix
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
@@ -247,7 +248,9 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         if indexed:
             _genesis((genesis,), genesis, config)  # same RiskConfig/fingerprint checks as the full inspection
             if data["version"] == 4:
-                _require(last == checkpoint_record or _barrier_completed(last, checkpoint_record, data["barrier_complete"], json.loads(genesis.payload_json)["configuration"]),
+                _require(last == checkpoint_record
+                         or (_seal_tail(last, checkpoint_record) and data["barrier_complete"] is None)
+                         or _barrier_completed(last, checkpoint_record, data["barrier_complete"], json.loads(genesis.payload_json)["configuration"]),
                          "a final barrier without its verified completion proof is not clean")
             if data["version"] in (3, 4):
                 # D-LR-8: the halt replayed this exact journal; the seal binds its bytes and the
@@ -297,6 +300,11 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
     return links, expected_bytes
 
 
+def _seal_tail(last, checkpoint):
+    """D-LR-10: the one evidence-segment seal right after the last checkpoint (no barrier, no proof)."""
+    return last.event_type == SEGMENT_SEALED and last.sequence == checkpoint.sequence + 1
+
+
 def _barrier_completed(last, checkpoint, proof, configuration):
     """Certificate 4 ending on a barrier: the record right after the checkpoint, completed within its deadline."""
     if last.event_type != TRANSITION or last.sequence != checkpoint.sequence + 1 or type(proof) is not dict:
@@ -332,7 +340,10 @@ def verify_halted_session_offline(directory, config):
         replay = replay_journal(directory / "journal.sqlite3", config, verified_genesis=genesis)
     except RecoveryStateError as error:
         raise FreshSessionError("offline replay of the sealed session failed: " + str(error)) from error
-    if replay.control_tail:
+    if replay.control_tail and replay.control_tail[-1].event_type == SEGMENT_SEALED:
+        _require(data["version"] == 4 and data.get("barrier_complete") is None
+                 and _seal_tail(replay.control_tail[-1], replay.checkpoint_record), "sealed control tail is not a segment seal")
+    elif replay.control_tail:
         _require(data["version"] == 4 and _barrier_completed(replay.control_tail[-1], replay.checkpoint_record,
                  data.get("barrier_complete"), json.loads(genesis.payload_json)["configuration"]), "sealed control tail lacks a valid barrier completion")
     last_checkpoint = data["last_checkpoint"] if data["version"] == 4 else data["last_record"]
@@ -353,8 +364,9 @@ class _FreshPaperSession:
                  execution_constraints, inventory_config, latency_config,
                  volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None,
                  opening_window=None, venue=None, place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
-                 incremental_recovery=False, checkpoint_version=2):
+                 incremental_recovery=False, checkpoint_version=2, evidence_segments=None):
         self.lease = self.journal = self.directory = None
+        self.evidence_segments = False  # D-LR-10: GENESIS declares a segment policy (opt-in, multi-epoch only)
         self.multi_epoch, self.barrier_proof = False, None
         self.last_cycle_completion = None
         self.opening_window, self.venue, self.openings_closed = None, None, False
@@ -418,6 +430,9 @@ class _FreshPaperSession:
                     validate_policy(timed_profile.policy, timed_profile.q0.qualification)
                 except EpochJournalError as error:
                     raise FreshSessionError(str(error)) from error
+            _require(evidence_segments is None or self.multi_epoch, "evidence segments require the multi-epoch Clock")
+            if evidence_segments is not None:
+                evidence_segments = dict(validate_segment_policy(copy.deepcopy(evidence_segments)))
             _require(opening_window is None or type(opening_window) is OpeningWindow, "explicit OpeningWindow required")
             _require(venue is None or (type(venue) is VenueContract and timed_profile is not None),
                      "a venue contract requires a Clock-owned session")
@@ -490,7 +505,9 @@ class _FreshPaperSession:
                 fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy,
                 checkpoint_version=checkpoint_version, **self.owners(),
                 **(dict(clock=genesis_clock(self.session_id, timed_profile.local, timed_profile.q0, timed_profile.policy))
-                   if self.multi_epoch else {}))
+                   if self.multi_epoch else {}),
+                **(dict(evidence_segments=evidence_segments) if evidence_segments is not None else {}))
+            self.evidence_segments = evidence_segments is not None
             _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
                      "declared trial contract differs from GENESIS")
             with closing(sqlite3.connect(read_only_journal_uri(self.path), uri=True)) as connection:
@@ -693,7 +710,7 @@ class _FreshPaperSession:
         if last == self.last_checkpoint:
             return True
         return (self.multi_epoch and last is not None and self.last_checkpoint is not None
-                and last.event_type == TRANSITION and last.sequence == self.last_checkpoint.sequence + 1)
+                and last.event_type in (TRANSITION, SEGMENT_SEALED) and last.sequence == self.last_checkpoint.sequence + 1)
 
     def _certify_events(self, market_events):
         """D-MEC-5: receipt and availability bound to the epoch installed at each observation; the receipt
@@ -793,6 +810,8 @@ class _FreshPaperSession:
         own = successor.qualification
         prefix = self.journal._verified_prefix
         last = prefix.last
+        # D-LR-10: an evidence-segment seal also follows the checkpoint; a barrier never shares its boundary.
+        _require(last == self.last_checkpoint, "a transition must immediately follow an execution checkpoint")
         last_payload = json.loads(last.payload_json)
         transition_id = f"{self.session_id}:epoch:{successor.index}"
         ready = profile.clock_sampler()
@@ -876,6 +895,50 @@ class _FreshPaperSession:
                     carried_public_events=len(public_events), forecast=forecast,
                     prepare_ms=(prepared_ns - started) / 1e6, commit_to_complete_ms=(complete.monotonic_after_ns
                                                                                     - ready.monotonic_before_ns) / 1e6)
+
+    def evidence_seal_ready(self):
+        """D-LR-10: a segment seal may be appended now (between cycles, right after a checkpoint, no barrier)."""
+        prefix = None if self.journal is None else self.journal._verified_prefix
+        return (self.evidence_segments and self.quarantine_reason is None and self.stage == "IDLE"
+                and self.completed_cycles >= 1 and self.barrier_proof is None and prefix is not None
+                and self.last_checkpoint is not None and prefix.last == self.last_checkpoint
+                and self.risk.latch.phase is LatchPhase.NORMAL)
+
+    def prepare_evidence_seal(self, *, frames, evidence):
+        """The EVIDENCE_SEGMENT_SEALED payload for two closed segment files, validated on a copy of the cursor.
+
+        Nothing is written; the caller writes the manifest and then commits this exact payload.
+        """
+        self.require_operational()
+        _require(self.evidence_seal_ready(), "a seal runs only between cycles, right after a checkpoint, without a barrier")
+        segments = self._cursor().segments
+        prefix = self.journal._verified_prefix
+        payload = segments.payload(checkpoint_record=prefix.last, frames=frames, evidence=evidence)
+        provisional = JournalRecord(prefix.count + 1, self.session_id, payload["seal_id"], SEGMENT_SEALED,
+                                    payload["seal_id"], _canonical_payload(payload), 1)
+        try:
+            copy.deepcopy(segments).on_seal(provisional, payload, previous_record=prefix.last)
+        except ValueError as error:
+            raise FreshSessionError("segment seal refused before COMMIT: " + str(error)) from error
+        return payload
+
+    def commit_evidence_seal(self, payload):
+        """Append the prepared seal (the only linearization point) and re-verify it through the journal replay."""
+        self.require_operational()
+        _require(self.evidence_seal_ready(), "the prefix changed since the seal was prepared")
+        segments, prefix = self._cursor().segments, self.journal._verified_prefix
+        index = segments.index
+        _require(type(payload) is dict and payload.get("index") == index
+                 and payload == segments.payload(checkpoint_record=prefix.last, frames=payload["frames"],
+                                                 evidence=payload["evidence"]), "seal payload differs from its preparation")
+        self.stage = "SEAL"
+        self.lease.require_owned()
+        record = self.journal.append(session_id=self.session_id, record_id=payload["seal_id"], event_type=SEGMENT_SEALED,
+                                     correlation_id=payload["seal_id"], payload=payload)
+        _verified_history(self.journal, self.genesis, self.risk.risk_config, allow_incomplete=True)
+        _require(self._cursor().segments.index == index + 1, "committed seal was not installed by the verified replay")
+        self.stage = "IDLE"
+        return record
 
     def _segment_forecast(self, successor_view, start, *, first_decision_delay_ms=None):
         """Next segment from the REAL owned frontier under the successor: pending deadlines must fit Risk."""
@@ -1313,7 +1376,9 @@ class _FreshPaperSession:
         # Multi-epoch: a verified barrier after the last checkpoint is a control tail, certifiable only with
         # its post-COMMIT completion proof (D-MEC-7); no fictitious cycle is run to end on a checkpoint.
         _require(not replay.control_tail or (self.multi_epoch and self.barrier_proof is not None
-                 and replay.control_tail[-1].sequence == self.barrier_proof["sequence"]),
+                 and replay.control_tail[-1].sequence == self.barrier_proof["sequence"])
+                 or (self.evidence_segments and len(replay.control_tail) == 1 and self.barrier_proof is None
+                     and _seal_tail(replay.control_tail[-1], replay.checkpoint_record)),
                  "a final barrier without its completion proof cannot be certified")
         _require(not replay.tail_records and replay.checkpoint_record == self.last_checkpoint
                  and replay.witness_sha256 == self.journal._verified_prefix.state.witness_sha256
@@ -1360,7 +1425,8 @@ class _FreshPaperSession:
                     # Certificate 4 (D-MEC-7): last record and last execution checkpoint are distinct facts;
                     # seal V2 covers every record and index row, including every barrier.
                     certificate.update(version=4, last_record=asdict(last), last_checkpoint=asdict(rows[-1]),
-                        clock=replay.clock, barrier_complete=self.barrier_proof if replay.control_tail else None)
+                        clock=replay.clock, barrier_complete=self.barrier_proof if replay.control_tail
+                        and replay.control_tail[-1].event_type == TRANSITION else None)
             _save_new(self.directory / "clean_halt.json", certificate)
         except BaseException:
             self.quarantine("HALT_NOT_CLEAN")

@@ -39,7 +39,10 @@ from research.ER05_FWD01_LIVE_PAPER_VALIDATION.offline import offline_only
 from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.plan import build_plan
 from research.ER05_FWD01_ENGINEERING_CONSOLIDATION.safety import PROFILE_V2, canonical_diff
 from .offline_plan import configure, initialize, Renewer
-from recovery.recovery_files.epoch_trial import EpochTrialEvidence, EpochSupervisedTrial, read_epoch_evidence, verify_epoch_trial_evidence
+from recovery.recovery_files.epoch_trial import (EpochTrialEvidence, EpochSupervisedTrial, SegmentedEpochTrialEvidence,
+                                                 read_epoch_evidence, verify_epoch_trial_evidence)
+from recovery.recovery_files.evidence_segments import DEFAULT_POLICY, EvidenceSegments, SegmentedFrames
+from recovery.recovery_files.streaming_evidence import _Rows, verify_epoch_trial_evidence_streaming
 
 HERE=Path(__file__).resolve().parent
 MS=1_000_000
@@ -87,11 +90,13 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0):
+        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
-    first cycle of Q1 (the START that carries the barrier completion proof)."""
+    first cycle of Q1 (the START that carries the barrier completion proof).
+    segments (D-LR-10): a segment policy; frames and evidence are written as sealed segments
+    and the evidence is verified by the bounded streaming verifier over the segment files."""
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
@@ -162,13 +167,15 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 ticker_timestamp_ms=timestamp,depth_timestamp_ms=timestamp,trade_timestamp_ms=timestamp)
         clock.at=start
         with patch.object(runner,'sample_receive_clock',clock.sample):
-            snapshot,constraints=initialize(owner,out/'recovery',market(start),source,q,plan,t,venue,clock.observation(start),clock.sample)
+            snapshot,constraints=initialize(owner,out/'recovery',market(start),source,q,plan,t,venue,clock.observation(start),clock.sample,
+                                            evidence_segments=segments)
         if getattr(clock,'physical',False):
             # Real time passed during initialization: the first slot starts now, never in the past.
             start=clock.at
         adapter=MarketEventAdapter(source,execution_constraints=constraints,start_frontier_ms=snapshot.paper_time_ms,
             session_start=clock.observation(start),max_pending_events=plan['max_pending_events'],last_trades=tracker)
-        evidence=EpochTrialEvidence(out/'trial_evidence.ndjson',max_bytes=plan['evidence_max_bytes'],owner=owner)
+        evidence=(EpochTrialEvidence(out/'trial_evidence.ndjson',max_bytes=plan['evidence_max_bytes'],owner=owner) if segments is None
+                  else SegmentedEpochTrialEvidence(out,owner=owner,policy=segments))
         trial=EpochSupervisedTrial(owner=owner,adapter=adapter,tracker=tracker,venue=venue,timing=t,qualification=owner.clock_view,
             evidence=evidence,clock=lambda:clock.observation(clock.at+35*MS),
             execution_enabled=dict(consent_sha256='OFFLINE_TEST_ONLY',execution='PAPER_SIMULATED_ONLY'),
@@ -181,7 +188,9 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             if type(v) is bytes:return dict(hex=v.hex())
             if type(v) is Decimal:return dict(decimal=str(v))
             raise TypeError(type(v).__name__)
-        with (out/'frames.ndjson').open('wb') as frames:
+        seal_ms=[]
+        with ((out/'frames.ndjson').open('wb') if segments is None else SegmentedFrames(out,segments)) as frames:
+            segmenter=None if segments is None else EvidenceSegments(out,segments,frames,evidence)
             for frame in prefix:frames.write((json.dumps(asdict(frame),default=binary,separators=(',',':'))+'\n').encode())
             count=source.metrics['consumed']; written=frames.tell()
             schedule=DecisionSchedule(origin_ns=start,cadence_ms=1000,mode='ABSOLUTE',min_spacing_ms=t.min_spacing_ms)
@@ -210,8 +219,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if scenario=='fills' and index>=5:
                     prints=deal(price='99.00',quantity='0.1',side=2,time=event_time+1,trade_id=f'f{index}')+prints
                 source.handle_message(client,wrapper(prints,send=event_time+3))
-                _,count,written=adapter.drain(frames,count=count,written_bytes=written,max_frames=plan['max_frames'],
-                    max_bytes=plan['max_bytes'],metrics=defaultdict(list))
+                # Segmented: capacity is per segment (the writer fails closed); the plan's single-file caps do not apply.
+                _,count,written=adapter.drain(frames,count=count,written_bytes=written,
+                    max_frames=plan['max_frames'] if segments is None else 2**62,
+                    max_bytes=plan['max_bytes'] if segments is None else 2**62,metrics=defaultdict(list))
                 frames.flush()
                 slot=dict(phase='ARMING') if index==0 else schedule.start(at)
                 offsets=(10,66,80,90) if scenario=='route_fault' and index==fault_index else (
@@ -246,6 +257,13 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     renewer.step(market)
                     if fault_after_renewal and fault_index is None and len(renewer.results)>renewals:
                         fault_index=index+1
+                if segmenter is not None and not trial.stop_reason:
+                    # D-LR-10 between cycles, after any barrier (a seal never shares a boundary with one).
+                    local=owner.clock_view.local_ms(clock.observation(clock.at))
+                    if segmenter.due(local):
+                        sealing=time.perf_counter_ns()
+                        if segmenter.seal(owner,local) is not None:
+                            seal_ms.append((time.perf_counter_ns()-sealing)/1e6)
                 if progressive and not trial.stop_reason:
                     # D-LR-9 between cycles (and after any barrier): outside loop_ms, measured separately.
                     verification.append(owner.advance_verification()['elapsed_ms'])
@@ -286,9 +304,14 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         journal=records(snapshot.journal_path)
         expected=manifest(out)
         (out.parent/(out.name+'_MANIFEST.json')).write_text(json.dumps(expected,indent=1))
-        verified=verify_epoch_trial_evidence(out/'trial_evidence.ndjson',snapshot.journal_path,
-            verified_config=private_session(owner).risk.risk_config, verified_genesis=private_session(owner).genesis, frames_path=out/'frames.ndjson',
-            expected_final_sha256=evidence.previous)
+        if segments is None:
+            verified=verify_epoch_trial_evidence(out/'trial_evidence.ndjson',snapshot.journal_path,
+                verified_config=private_session(owner).risk.risk_config, verified_genesis=private_session(owner).genesis, frames_path=out/'frames.ndjson',
+                expected_final_sha256=evidence.previous)
+        else:
+            verified=verify_epoch_trial_evidence_streaming(sorted(out.glob('evidence-*.ndjson')),snapshot.journal_path,
+                verified_config=private_session(owner).risk.risk_config, verified_genesis=private_session(owner).genesis,
+                frames_paths=sorted(out.glob('frames-*.ndjson')),expected_final_sha256=evidence.previous)
         if verifier is not None:
             economic=verifier(out=out,owner=owner,snapshot=snapshot,plan=plan,expected=expected,verified=verified,end=end)
         elif False:
@@ -317,7 +340,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         metrics={key:quantiles([r[key] for r in rows if r[key] is not None]) for key in
             ('physical_D_to_route_ms','physical_D_to_feedback_ms','physical_D_to_completion_ms','lateness_ms')
             if any(r[key] is not None for r in rows)}
-        cycle_rows=[r['payload'] for r in read_epoch_evidence(out/'trial_evidence.ndjson') if r['kind']=='CYCLE']
+        cycle_rows=([r['payload'] for r in read_epoch_evidence(out/'trial_evidence.ndjson') if r['kind']=='CYCLE'] if segments is None
+                    else list(_Rows(sorted(out.glob('evidence-*.ndjson'))).payloads('CYCLE')))
         placements,cancels,acks,confirms={},{},{},{}
         for row in cycle_rows:
             for kind,cid,*_ in row['intents']:
@@ -326,7 +350,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 if response['type'] in ('ORDER_ACCEPTED','CANCEL_CONFIRMED'):
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
-        result=dict(q0_only=q0_only,trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
+        result=dict(segments=None if segments is None else dict(policy=segments,sealed=segmenter.sealed,
+                seal_ms=quantiles(seal_ms) if seal_ms else None),q0_only=q0_only,trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
                 file_bytes=(out/'trade_ids.sqlite').stat().st_size,stored=source.metrics.get('trade_ids_stored'),
                 in_ram_ids=len(source._trade_ids)),parent_profile=parent,progressive=progressive,
             verification_ms=quantiles(verification) if verification else None,heap=heap_report,fault_index=fault_index,feed_trade_identity=dict(ids=len(source._trade_ids),accounted_bytes=source._trade_id_bytes,
@@ -369,11 +394,19 @@ def main():
     p.add_argument('--trade-id-store',action='store_true')
     p.add_argument('--q0-only',action='store_true')
     p.add_argument('--pace-ms',type=int,default=0)
+    p.add_argument('--segments',action='store_true',help='D-LR-10 sealed segments with the default policy')
+    p.add_argument('--segment-frames',type=int);p.add_argument('--segment-bytes',type=int);p.add_argument('--segment-seconds',type=int)
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
+    segments=None
+    if a.segments or a.segment_frames or a.segment_bytes or a.segment_seconds:
+        segments=dict(DEFAULT_POLICY)
+        segments.update({k:v for k,v in (('max_frames',a.segment_frames),('max_bytes',a.segment_bytes),
+                                         ('max_seconds',a.segment_seconds)) if v is not None})
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
-                              progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only,pace_ms=a.pace_ms)
+                              progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only,pace_ms=a.pace_ms,
+                              segments=segments)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

@@ -38,13 +38,52 @@ class EpochTrialEvidence(TrialEvidence):
         return super().append(kind, dict(payload, clock_authority=authority))
 
 
+class SegmentedEpochTrialEvidence(EpochTrialEvidence):
+    """V2 evidence written as D-LR-10 segments: evidence-k.ndjson, one chain across all files.
+
+    The capacity is per segment (HARD_FACTOR x the policy target); a segment closes only when
+    sealed. Rows are the same bytes as EpochTrialEvidence writes into one file.
+    """
+
+    def __init__(self, directory, *, owner, policy):
+        from pathlib import Path
+        from recovery.recovery_files.evidence_segments import HARD_FACTOR, validate_segment_policy
+        if owner.clock_status is None:
+            raise TrialEvidenceError('owned Multi-Epoch Clock required')
+        self.owner, self.directory = owner, Path(directory)
+        self.policy = validate_segment_policy(policy)
+        self.max_bytes, self.index = HARD_FACTOR * self.policy['max_bytes'], 0
+        self.sequence, self.previous, self.failed = 0, '0' * 64, None
+        self._open()
+
+    def _open(self):
+        from recovery.recovery_files.evidence_segments import SegmentFile, segment_names
+        self.path = self.directory / segment_names(self.index)[1]
+        self._file, self.first, self.bytes = SegmentFile(self.path), self.sequence, 0
+
+    def due(self):
+        return self.bytes >= self.policy['max_bytes']
+
+    def close_segment(self):
+        """Close evidence segment `index` (fsync) and open the next; returns its sealed description."""
+        from recovery.recovery_files.evidence_segments import segment_names
+        if self.failed or self._file is None:
+            raise TrialEvidenceError('evidence writer is failed or closed: ' + str(self.failed))
+        current = self._file
+        sealed = dict(name=segment_names(self.index)[1], sha256=current.close(), bytes=current.bytes, rows=current.rows,
+                      first=self.first, last=self.sequence - 1, tail_sha256=self.previous)
+        self.index += 1
+        self._open()
+        return sealed
+
+
 def read_epoch_evidence(path):
     return _read_evidence_schema(path, SCHEMA)
 
 
 class EpochSupervisedTrial(SupervisedTrial):
     def __init__(self, **arguments):
-        if type(arguments.get('evidence')) is not EpochTrialEvidence:
+        if type(arguments.get('evidence')) not in (EpochTrialEvidence, SegmentedEpochTrialEvidence):
             raise TrialEvidenceError('explicit V2 evidence writer required')
         self.initial_ref = arguments['qualification'].qualification_ref
         self.offered_bindings = []

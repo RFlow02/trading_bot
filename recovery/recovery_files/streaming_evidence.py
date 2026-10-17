@@ -136,6 +136,17 @@ class _StoredIdentities:
         self.work.put("INSERT INTO trade_identity VALUES (?, ?)", (_key(key), identity_text(content)))
 
 
+def _closed(files, start):
+    """Per-file statistics as a seal states them: numbers continue over files, an empty file keeps the tail."""
+    result, running, tail = [], start, GENESIS_SHA
+    for stats in files:
+        tail = stats["tail_sha256"] if stats["rows"] else tail
+        result.append(dict(sha256=stats["sha256"].hexdigest(), bytes=stats["bytes"], rows=stats["rows"], first=running,
+                           last=running + stats["rows"] - 1, tail_sha256=tail))
+        running += stats["rows"]
+    return result
+
+
 def _lines(paths):
     """(file, offset, line) over the concatenated files."""
     for index, path in enumerate(paths):
@@ -150,10 +161,11 @@ class _Rows:
     """Evidence rows from disk; every pass re-checks the chain and must end on the same tail."""
 
     def __init__(self, paths):
-        self.paths, self.tail, self.count, self.last = list(paths), None, 0, None
+        self.paths, self.tail, self.count, self.last, self.files = list(paths), None, 0, None, None
 
     def __iter__(self):
         previous, number, last = GENESIS_SHA, 0, None
+        files = [dict(sha256=hashlib.sha256(), bytes=0, rows=0, tail_sha256=GENESIS_SHA) for _ in self.paths]
         for index, offset, raw in _lines(self.paths):
             if not raw.endswith(b"\n"):
                 raise TrialEvidenceError(f"row {number} is truncated")
@@ -162,10 +174,17 @@ class _Rows:
                     or _line(row).encode("utf-8") != raw[:-1]):
                 raise TrialEvidenceError(f"row {number} breaks the evidence chain")
             previous, last = hashlib.sha256(raw[:-1]).hexdigest(), row
+            if self.files is None:
+                stats = files[index]
+                stats["sha256"].update(raw)
+                stats["bytes"] += len(raw)
+                stats["rows"] += 1
+                stats["tail_sha256"] = previous
             yield index, offset, len(raw), row
             number += 1
         if self.tail is None:
             self.tail, self.count, self.last = previous, number, last
+            self.files = _closed(files, 0)
         elif (previous, number) != (self.tail, self.count):
             raise TrialEvidenceError("evidence changed during verification")
 
@@ -191,8 +210,13 @@ class _Capture:
     def index(self):
         """captured_events' complete verification, frame by frame; the events go to the index."""
         frames, number, position, db = CaptureFrames(identity=_StoredIdentities(self.work)), 0, 0, self.work.db
+        files = [dict(sha256=hashlib.sha256(), bytes=0, rows=0, tail_sha256=GENESIS_SHA) for _ in self.paths]
         for file, offset, line in _lines(self.paths):
             number += 1
+            stats = files[file]
+            stats["sha256"].update(line)
+            stats["bytes"] += len(line)
+            stats["rows"] += 1
             # captured_events splits on \n, \r\n and a lone \r; a lone \r leaves a piece without \n.
             if not line.endswith(b"\n") or b"\r" in line.replace(b"\r\n", b""):
                 raise ValueError("capture truncated or capacity exceeded")
@@ -204,6 +228,8 @@ class _Capture:
                     position, number, item_index, item.event.exchange_timestamp_ms, item.provenance.receipt_sequence,
                     item.available.monotonic_after_ns, inputs_digest((item,))))
                 position += 1
+            stats["tail_sha256"] = frames.previous
+        self.files = _closed(files, 1)
         self.indexed = True
 
     def frame(self, number):
@@ -309,6 +335,8 @@ def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verif
         if not capture.indexed:
             capture.index()
         _epoch_checks(rows, journal, capture, cursor, problems, journal_path, verified_config, verified_genesis, work)
+        if getattr(cursor, "segments", None) is not None:
+            problems += _segment_problems(rows, capture, journal, evidence_paths, frames_paths)
         result.update(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", clock=cursor.state(),
                       clock_schema=SCHEMA)
         return result
@@ -721,6 +749,34 @@ def _clock_cursor(journal, reference, config):
     if pending or window.count == 1:
         _history(window, reference, config, _cursor=cursor, _bounded=True)
     return cursor.get("clock")
+
+
+def _segment_problems(rows, capture, journal, evidence_paths, frames_paths):
+    """D-LR-10: every sealed segment's files match their EVIDENCE_SEGMENT_SEALED record and manifest.
+
+    Sealed segments 0..S-1, then one open last segment S (anchored by the final evidence
+    digest and the clean halt, as a single file is today); the files must be exactly these.
+    """
+    from recovery.recovery_files.evidence_segments import SEGMENT_SEALED, manifest_bytes, segment_names
+    problems = []
+    seals = [json.loads(record.payload_json) for record in journal.of_type(SEGMENT_SEALED)]
+    count = len(seals) + 1
+    names = ([Path(p).name for p in frames_paths], [Path(p).name for p in evidence_paths])
+    if names != ([segment_names(k)[0] for k in range(count)], [segment_names(k)[1] for k in range(count)]):
+        return [f"SEGMENT_FILES_DIFFER_FROM_SEALS: seals={len(seals)}"]
+    keys = ("sha256", "bytes", "rows", "first", "last", "tail_sha256")
+    for k, seal in enumerate(seals):
+        for kind, observed in (("frames", capture.files[k]), ("evidence", rows.files[k])):
+            if {key: observed[key] for key in keys} != {key: seal[kind][key] for key in keys}:
+                problems.append(f"SEGMENT_{k}: {kind} file differs from its seal")
+        manifest = Path(evidence_paths[k]).with_name(segment_names(k)[2])
+        try:
+            content = manifest.read_bytes()
+        except OSError:
+            content = None
+        if content != manifest_bytes(seal) or hashlib.sha256(content).hexdigest() != seal["manifest_sha256"]:
+            problems.append(f"SEGMENT_{k}: manifest missing or differs from its seal")
+    return problems
 
 
 def _epoch_checks(rows, journal, capture, cursor, problems, journal_path, verified_config, verified_genesis, work):
