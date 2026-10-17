@@ -38,10 +38,10 @@ MUTATIONS = [
                      "                if type(record.sequence) is not int or record.sequence <= previous:",
                      "                record = JournalRecord(*row)\n"
                      "                if type(record.sequence) is not int or record.sequence <= previous:")],
-         tests=[T + ".SessionEquivalenceTests.test_records_seal_and_certificate_are_identical"]),
+         tests=[T + ".JournalTests.test_reopen_append_and_read"]),  # reopening validates through iter_checked
     dict(id="J08", invariant="a decoded payload must be valid UTF-8 canonical text",
          sites=[(CODEC, '        return data.decode("utf-8")', '        return data.decode("latin-1")')],
-         tests=[T + ".JournalTests.test_an_altered_payload_or_dictionary_is_refused_by_every_reader"]),
+         tests=[T + ".CodecTests.test_every_malformed_payload_is_refused"]),
 ]
 
 if __name__ == "__main__":

@@ -64,6 +64,9 @@ class CodecTests(unittest.TestCase):
         for name, (value, dictionary, sequence) in cases.items():
             with self.subTest(name), self.assertRaises(JournalCodecError):
                 decode(value, dictionary, sequence=sequence)
+        # The stored form is refused by its tag, not only by what zlib makes of a raw body.
+        with self.assertRaisesRegex(JournalCodecError, "must be compressed"):
+            decode(cases["raw_after_genesis"][0], DICTIONARY, sequence=5)
 
     def test_expansion_beyond_the_bound_is_refused(self):
         bomb = encode("{" + '"a":"' + "x" * 200_000 + '"}', DICTIONARY, sequence=3)
