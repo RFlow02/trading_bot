@@ -21,7 +21,7 @@ decisioni); questo documento li consolida e li aggiorna.
 | Attesa del consenso Paper (mai generato), consenso legacy solo ETH | implementato |
 | **A1 inventory carry nativo** (`CLEAN_WITH_INVENTORY`, certificato v5) | implementato in Recovery **opt-in, solo offline** |
 | **B1 rotazione da flat** (`FLAT_USDT_REBIND`) | implementato in Recovery **opt-in, solo offline** |
-| **C consenso multi-symbol** (`STARK_ORCHESTRATED_CONSENT_V1`) | verificatore implementato e testato; **non collegato** ad alcun runner |
+| **C consenso multi-symbol** (`STARK_ORCHESTRATED_CONSENT_V1`) | **collegato** al runner (`authorize_execution`, stesso registro one-shot) e al controller; dietro il gate `ORCHESTRATED_CONSENT_RELEASED = False` |
 | **D budget di perdita** su equity mark-to-market (best bid fresco, età massima dichiarata) | implementato; se l'inventario non ha un mark fresco, nessun nuovo avvio; esaurito → STOPPED |
 
 ## 2. Estensioni A1 e B1: come funzionano
@@ -44,8 +44,15 @@ decisioni); questo documento li consolida e li aggiorna.
 - **`paper_failed: true`** nel caso HALT_NOT_CLEAN: è un artefatto della quarantena, che chiama
   `paper.invalidate_run()` prima di fotografare il marker. Non è un'incoerenza contabile. Nel nuovo esito il
   flag viene letto prima di qualsiasi quarantena; un Paper davvero fallito rifiuta il carry (test unitario).
-- Nessun percorso pubblico può attivarle: lo schema del piano pubblico non ha il campo; il controller rifiuta
-  `succession_extension` fuori da PAPER_FIXTURE.
+- Integrazione completa: il piano orchestrato pubblico porta `domain_id` e un eventuale `succession_contract`.
+  Il runner lo passa a Recovery; planner e controller lo dichiarano.
+- **Attivazione pubblica disabilitata** da due gate di rilascio nel runner:
+  - `SUCCESSION_CONTRACT_RELEASED = False` e `ORCHESTRATED_CONSENT_RELEASED = False` rifiutano il lancio prima
+    di qualsiasi consenso, directory o rete;
+  - il controller applica gli stessi gate.
+  Metterli a `True` è la tua decisione di rilascio.
+- Con un contratto, la prima sessione di un dominio deve partire flat: nessun inventario senza un
+  predecessore certificato.
 
 ## 3. Verifiche eseguite
 
@@ -60,15 +67,23 @@ decisioni); questo documento li consolida e li aggiorna.
 
 ### 3.1 Stato all'ultimo commit
 
-`FINAL_STATUS`
+Commit fa30376 (A1, B1 e C integrati dietro i gate di rilascio):
+
+| Prova | Esito |
+|---|---|
+| Suite completa | **4098 test**; `IDENTICAL_HISTORICAL_PROBLEMS` rispetto al baseline (gli stessi 8 problemi storici "environment differs from frozen pin"), nessun ID nuovo o mancante |
+| Mutazioni (`orchestration/mutations.py`) | **36/36 rilevate**, 0 sopravvissute, 0 rilevazioni non valide: 22 sul nucleo dell'orchestratore e 14 dedicate ad A1, B1, C e D |
+| Differenziale dei journal ETH legacy, master e2b0702 contro fa30376 | **identici** per flat, churn e fills senza segmenti; evidenza QUALIFIED_EVIDENCE e replay FINAL_REPLAY_VERIFIED. Con segmenti il digest varia anche fra due run di master |
+| Test nativi del contratto, gate di rilascio, crash test | verdi (inclusi nella suite) |
+
+Evidenze: `stark_evidence/orchestrator_20261017/` (QUALIFY_fa30376.log, mutations_fa30376/, full_suite_fa30376.log,
+SUITE_COMPARISON_fa30376.json, differential_fa30376.json).
 
 ## 4. Cosa resta da decidere o da qualificare
 
-1. **Rilascio di A1, B1 e C** (contratti nativi): oggi solo offline. Prima del rilascio:
-   - suite completa e mutazioni dedicate agli invarianti I-C1…I-C6 e I-X1…I-X5;
-   - crash test fra halt e certificato v5;
-   - poi la tua approvazione esplicita.
-2. **Collegare il consenso orchestrato al runner** (C): decisione separata.
+1. **Rilascio pubblico di A1, B1 e C**: sono integrati e qualificati offline (§3.1), con crash test e 14 mutanti
+   dedicati. Mancano la qualificazione sul feed reale e la tua decisione di mettere a `True` i due gate di rilascio.
+2. *(chiuso)* Il consenso orchestrato è collegato al runner, dietro il suo gate.
 3. **Qualificazione live**, in sequenza, ciascuna con la tua autorizzazione: Research orchestrata, Shadow ETH,
    Paper ETH con consenso, una seconda coppia che superi il gate di attività con una policy propria.
 4. **Mark per il budget di perdita durante il cooldown**: oggi il mark viene dalla rivalutazione; se il

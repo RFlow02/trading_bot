@@ -96,7 +96,9 @@ class EquityTests(unittest.TestCase):
         for name, marks, now in (("stale", fresh, 11_001), ("future", fresh, 9_999), ("missing", {}, 10_000),
                                  ("zero", {"ETH/USDT": dict(bid=0.0, ask=1.0, observed_at_ms=10_000)}, 10_000)):
             with self.subTest(name):
-                self.assertEqual(equity_check(self.VIEW, marks, now, budget)["reasons"], ["CAMPAIGN_EQUITY_MARK_UNAVAILABLE"])
+                refusal = equity_check(self.VIEW, marks, now, budget)
+                self.assertIsNotNone(refusal, "an unusable mark must refuse new launches")
+                self.assertEqual(refusal["reasons"], ["CAMPAIGN_EQUITY_MARK_UNAVAILABLE"])
         flat = dict(self.VIEW, head_accounting=dict(base_quantity="0", quote_quantity="999"))
         self.assertIsNone(equity_check(flat, {}, 0, budget))  # no inventory: no mark needed
 
