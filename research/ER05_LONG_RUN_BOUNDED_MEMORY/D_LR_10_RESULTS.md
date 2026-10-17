@@ -83,3 +83,57 @@ archiviato per sessione, e byte cancellati uguali all'archiviato della sessione 
 5. **Verificatore a flusso più severo nei casi malformati.** Con più righe malformate insieme, o valori di tipo
    inatteso, può riportare un primo problema diverso dal one-shot. Il verdetto non cambia e non è mai più
    permissivo.
+
+## 5. Aggiornamento 2026-10-17: verifica provvisoria e runner live
+
+**Verifica provvisoria per segmento (§3.3), ora implementata.**
+- `segment_verifier.ProvisionalSegmentVerifier` porta con sé il proprio stato da un segmento all'altro:
+  - journal tramite lo StreamingVerifier D-LR-9;
+  - indice incrementale della cattura;
+  - catena dell'evidenza;
+  - replay nativo Paper;
+  - controlli per riga della verifica finale.
+- Per ogni segmento scrive `segment-k.verified.json`: `SEGMENT_VERIFIED_PROVISIONAL` con il digest del proprio
+  stato, oppure `SEGMENT_REFUSED`, che blocca la verifica dei segmenti successivi. Un marker provvisorio non
+  qualifica mai la sessione.
+- Prove:
+  - a ogni sigillo la catena dei cicli rigiocati coincide con quella della verifica finale allo stesso numero di
+    cicli;
+  - un restart dall'inizio produce marker identici;
+  - un segmento alterato o un manifest mancante vengono rifiutati;
+  - i segmenti già archiviati si verificano dagli `.xz`.
+- In modalità `--follow` gira come processo separato sul journal vivo.
+
+**Runner live (chiave di piano opzionale `multi_epoch`, approvata il 2026-10-17).**
+- La chiave è rifiutata dai profili congelati e richiede checkpoint v4, recovery incrementale e diagnostica V3.
+- La Q0 diventa l'epoca 0.
+- `LiveRenewer` esegue, tra un ciclo e l'altro, campagne limitate sull'endpoint PUBBLICO del tempo di MEXC e
+  installa la nuova epoca tramite la barriera dell'owner.
+- Opzionali: segmenti sigillati, drain per budget del disco, processo di verifica provvisoria.
+- Verifica finale con il verificatore a flusso.
+- Senza la chiave, il percorso del runner resta invariato. Nessuna esecuzione live: qualificato offline e con la
+  cadenza fisica.
+
+**Run fisica di 180 s con il `LiveRenewer` del runner, segmenti da 60 frame e verifica provvisoria**
+(`physical_180_live_renewer`):
+
+| Voce | Risultato |
+|---|---|
+| Arresto | DRAINED, halt CLEAN |
+| Rinnovi | 5, barriere 8,7–12,7 ms |
+| Sigilli | 6, al massimo 6,4 ms |
+| Marker provvisori | 6 su 6 `SEGMENT_VERIFIED_PROVISIONAL` |
+| Chiamata supervisionata p99 | 23,4 ms |
+| Decisioni oltre lo slot | 0 su 183 |
+| Evidenza | QUALIFIED_EVIDENCE |
+| Replay finale | FINAL_REPLAY_VERIFIED |
+
+La prima esecuzione è conservata come `physical_180_live_renewer_postprocess_failed`. La sessione era identica
+(DRAINED, CLEAN, 5 rinnovi, 6 sigilli, 6 marker provvisori), ma il post-processing della fixture fisica cercava
+ancora un file `trial_evidence.ndjson` unico. Correzione: legge i segmenti.
+
+**Nota S10.** La run di S10 (`physical_180_segments`) aveva lo stesso limite nel post-processing: mancava il
+conteggio delle decisioni oltre lo slot. La run qui sopra lo include, con 0 violazioni.
+
+**Punti ancora aperti:** il journal vivo, per il quale il prototipo del contenitore 7 è su un branch separato;
+il formato compatto dei frame (fase 2).
