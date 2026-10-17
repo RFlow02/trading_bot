@@ -20,6 +20,8 @@ and it is never more permissive: it refuses where the one-shot verifier refuses.
 CAPTURE_MAX_* the one-shot verifier refuses by construction and this one is the reference.
 """
 from collections import OrderedDict
+import lzma
+import shutil
 from dataclasses import asdict
 from decimal import Decimal
 import hashlib
@@ -67,7 +69,7 @@ CREATE TABLE journal_cycle(cycle_id TEXT NOT NULL, event_type TEXT NOT NULL, seq
                            raw TEXT, PRIMARY KEY(cycle_id, event_type)) WITHOUT ROWID;
 CREATE TABLE keyed(kind TEXT NOT NULL, key TEXT NOT NULL, sequence INTEGER NOT NULL, PRIMARY KEY(kind, key));
 CREATE TABLE lifecycle(client TEXT NOT NULL, kind TEXT NOT NULL, at_ms NOT NULL, PRIMARY KEY(client, kind)) WITHOUT ROWID;
-CREATE TABLE replayed(cycle_id TEXT PRIMARY KEY, value BLOB NOT NULL) WITHOUT ROWID;
+CREATE TABLE replayed(cycle_id TEXT PRIMARY KEY, value BLOB NOT NULL);  -- rowid: replay order
 CREATE TABLE member(kind TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY(kind, key)) WITHOUT ROWID;
 CREATE TABLE clock_point(sequence INTEGER PRIMARY KEY, state BLOB NOT NULL);
 """
@@ -97,6 +99,25 @@ class _Work:
         self.db.executescript(_WORK + _INDEXES)
         self.db.execute("BEGIN")
 
+    def plain(self, path, limit=4):
+        """A seekable copy of an archived file for random access: decompressed into the work area (bounded LRU)."""
+        path = Path(path)
+        if path.suffix != ".xz":
+            return path
+        cache = self.__dict__.setdefault("_plain", OrderedDict())
+        copy = cache.get(path)
+        if copy is None:
+            copy = Path(self.path + f".plain{len(cache)}-{abs(hash(str(path)))}")
+            with lzma.open(path, "rb") as source, copy.open("wb") as target:
+                shutil.copyfileobj(source, target, 1 << 20)
+            cache[path] = copy
+            while len(cache) > limit:
+                _, old = cache.popitem(last=False)
+                old.unlink(missing_ok=True)
+        else:
+            cache.move_to_end(path)
+        return copy
+
     def one(self, sql, arguments=()):
         return self.db.execute(sql, arguments).fetchone()
 
@@ -113,6 +134,8 @@ class _Work:
         db, self.db = getattr(self, "db", None), None
         if db is not None:
             db.close()
+        for copy in self.__dict__.get("_plain", {}).values():
+            copy.unlink(missing_ok=True)
         try:
             os.unlink(self.path)
         except OSError:
@@ -147,10 +170,16 @@ def _closed(files, start):
     return result
 
 
+def _open(path):
+    """A segment file, or its lossless .xz archive (D-LR-10) read back transparently."""
+    path = Path(path)
+    return lzma.open(path, "rb") if path.suffix == ".xz" else path.open("rb")
+
+
 def _lines(paths):
-    """(file, offset, line) over the concatenated files."""
+    """(file, offset, line) over the concatenated files; offsets are in the original (decompressed) bytes."""
     for index, path in enumerate(paths):
-        with Path(path).open("rb") as stream:
+        with _open(path) as stream:
             offset = 0
             for line in stream:
                 yield index, offset, line
@@ -160,8 +189,9 @@ def _lines(paths):
 class _Rows:
     """Evidence rows from disk; every pass re-checks the chain and must end on the same tail."""
 
-    def __init__(self, paths):
+    def __init__(self, paths, work=None):
         self.paths, self.tail, self.count, self.last, self.files = list(paths), None, 0, None, None
+        self.work = work
 
     def __iter__(self):
         previous, number, last = GENESIS_SHA, 0, None
@@ -192,7 +222,8 @@ class _Rows:
         return (row["payload"] for _, _, _, row in self if row["kind"] == kind)
 
     def read(self, file, offset, length):
-        with Path(self.paths[file]).open("rb") as stream:
+        path = self.paths[file] if self.work is None else self.work.plain(self.paths[file])
+        with Path(path).open("rb") as stream:
             stream.seek(offset)
             raw = stream.read(length)
         row = json.loads(raw[:-1])
@@ -230,14 +261,14 @@ class _Capture:
                 position += 1
             stats["tail_sha256"] = frames.previous
         self.files = _closed(files, 1)
-        self.indexed = True
+        self.tail, self.events, self.indexed = frames.previous, position, True
 
     def frame(self, number):
         events = self.cache.get(number)
         if events is None:
             file, offset, length, sha = self.work.one("SELECT file, offset, length, sha256 FROM frame WHERE number=?",
                                                       (number,))
-            with Path(self.paths[file]).open("rb") as stream:
+            with self.work.plain(self.paths[file]).open("rb") as stream:
                 stream.seek(offset)
                 line = stream.read(length)
             if hashlib.sha256(line).hexdigest() != sha:
@@ -311,8 +342,13 @@ class _Journal:
 
 
 def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verified_config, verified_genesis,
-                                          expected_final_sha256, frames_paths, work_directory=None):
-    """Bounded form of epoch_trial.verify_epoch_trial_evidence (same contract, same results)."""
+                                          expected_final_sha256, frames_paths, work_directory=None, digests=False):
+    """Bounded form of epoch_trial.verify_epoch_trial_evidence (same contract, same results).
+
+    digests=True adds result["digests"]: the evidence tail, the capture tail and event count, and a
+    chain over every natively replayed cycle (its unmodeled items and order views), so that two
+    verifications (e.g. original files and their lossless archive) can be compared beyond the verdict.
+    """
     if isinstance(evidence_paths, (str, os.PathLike)):
         evidence_paths = [evidence_paths]
     if isinstance(frames_paths, (str, os.PathLike)):
@@ -320,7 +356,7 @@ def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verif
     work = journal = None
     try:
         work = _Work(work_directory)
-        rows = _Rows(evidence_paths)
+        rows = _Rows(evidence_paths, work)
         for _ in rows:  # read_epoch_evidence: the whole chain first
             pass
         capture = _Capture(frames_paths, work)
@@ -339,6 +375,13 @@ def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verif
             problems += _segment_problems(rows, capture, journal, evidence_paths, frames_paths)
         result.update(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", clock=cursor.state(),
                       clock_schema=SCHEMA)
+        if digests:
+            chain = GENESIS_SHA
+            for cycle_id, value in work.db.execute("SELECT cycle_id, value FROM replayed ORDER BY rowid"):
+                chain = hashlib.sha256((chain + cycle_id + digest(pickle.loads(value))).encode("utf-8")).hexdigest()
+            result["digests"] = dict(evidence_tail=rows.tail, capture_tail=capture.tail, capture_events=capture.events,
+                                     replayed_cycles=work.db.execute("SELECT COUNT(*) FROM replayed").fetchone()[0],
+                                     replayed_chain=chain)
         return result
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as error:
         return dict(status="UNQUALIFIED", cycles=0, problems=[f"CLOCK_EVIDENCE_INVALID: {type(error).__name__}: {error}"])
@@ -761,7 +804,7 @@ def _segment_problems(rows, capture, journal, evidence_paths, frames_paths):
     problems = []
     seals = [json.loads(record.payload_json) for record in journal.of_type(SEGMENT_SEALED)]
     count = len(seals) + 1
-    names = ([Path(p).name for p in frames_paths], [Path(p).name for p in evidence_paths])
+    names = ([Path(p).name.removesuffix(".xz") for p in frames_paths], [Path(p).name.removesuffix(".xz") for p in evidence_paths])
     if names != ([segment_names(k)[0] for k in range(count)], [segment_names(k)[1] for k in range(count)]):
         return [f"SEGMENT_FILES_DIFFER_FROM_SEALS: seals={len(seals)}"]
     keys = ("sha256", "bytes", "rows", "first", "last", "tail_sha256")
@@ -769,7 +812,7 @@ def _segment_problems(rows, capture, journal, evidence_paths, frames_paths):
         for kind, observed in (("frames", capture.files[k]), ("evidence", rows.files[k])):
             if {key: observed[key] for key in keys} != {key: seal[kind][key] for key in keys}:
                 problems.append(f"SEGMENT_{k}: {kind} file differs from its seal")
-        manifest = Path(evidence_paths[k]).with_name(segment_names(k)[2])
+        manifest = Path(evidence_paths[k]).with_name(segment_names(k)[2])  # kept beside the file or its archive
         try:
             content = manifest.read_bytes()
         except OSError:
