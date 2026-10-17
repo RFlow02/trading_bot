@@ -37,7 +37,8 @@ def run(plan, output):
                                    progressive=plan["progressive"], trade_id_store=plan["trade_id_store"],
                                    segments=segments, journal_dictionary=plan["journal_dictionary"],
                                    instrument=instrument, session_root=plan["recovery_root"],
-                                   initial_accounting=plan["initial_accounting"])
+                                   initial_accounting=plan["initial_accounting"],
+                                   succession_contract=plan["succession_contract"])
 
 
 def main(argv=None):

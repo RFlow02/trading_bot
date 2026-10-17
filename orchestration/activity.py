@@ -61,12 +61,13 @@ class ActivityRecorder:
 
     def _row(self, symbol):
         return self.rows.setdefault(symbol, dict(samples=0, quotable=0, trade_fresh=0, book_fresh=0,
-                                                 skipped=0, run=0, longest_unquotable_run=0))
+                                                 skipped=0, run=0, longest_unquotable_run=0, mark=None))
 
     def observe(self, state):
         """on_market_state hook of observe_pair_profiles (and of offline fixtures)."""
         row = self._row(state.symbol)
         now = state.local_timestamp_ms
+        row["mark"] = dict(bid=state.best_bid, ask=state.best_ask, observed_at_ms=now)  # last observed top only
         trade_age = None if state.trade_received_ms is None else now - state.trade_received_ms
         book_ages = [now - value for value in (state.depth_received_ms, state.ticker_received_ms) if value is not None]
         trade_ok = trade_age is not None and 0 <= trade_age <= self.limits.max_trade_age_ms
@@ -91,6 +92,10 @@ class ActivityRecorder:
         else:
             row["run"] += 1
             row["longest_unquotable_run"] = max(row["longest_unquotable_run"], row["run"])
+
+    def marks(self):
+        """{symbol: {bid, ask, observed_at_ms}}: the last observed top per symbol (for prudent valuation)."""
+        return {symbol: row["mark"] for symbol, row in self.rows.items() if row["mark"] is not None}
 
     def summary(self, symbol):
         row = self.rows.get(symbol)

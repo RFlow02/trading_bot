@@ -60,7 +60,8 @@ def _entry(instrument, *qualified):
         caps[name] = dict(state="QUALIFIED", scope="OFFLINE_FIXTURE", evidence=["offline demo"],
                           source_manifest_sha256=None)
     return dict(instrument=instrument.payload(), status="DEMO", capabilities=caps, plan_profile="DEMO",
-                valid_until_utc=None, revoked=None)
+                valid_until_utc=None, revoked=None,
+                activity_policy=dict(min_samples=20, min_quotable_fraction=0.8, basis="offline demo"))
 
 
 def campaign(base, name, domain, windows, scenario, cycles):

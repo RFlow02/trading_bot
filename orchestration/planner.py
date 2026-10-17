@@ -15,7 +15,8 @@ from orchestration.contracts import ContractError, canonical_sha256, exact_keys,
 FIXTURE_SCHEMA = "STARK_ORCHESTRATED_FIXTURE_PLAN_V1"
 ORCHESTRATED_SCHEMA = "STARK_ORCHESTRATED_PAPER_PLAN_V1"
 FIXTURE_KEYS = {"schema", "instrument", "market", "initial_accounting", "recovery_root", "decision_id", "cycles",
-                "scenario", "segment_frames", "journal_dictionary", "trade_id_store", "progressive"}
+                "scenario", "segment_frames", "journal_dictionary", "trade_id_store", "progressive",
+                "succession_contract"}
 FIXTURE_SCENARIOS = ("flat", "churn", "fills")
 ACCOUNTING_KEYS = {"symbol", "base_quantity", "quote_quantity", "average_cost", "realized_pnl", "fees_paid_quote"}
 DICTIONARY = "783ced56088fae507fb7f60d7801b75818a5159e23cfee3d3295926cabf85009"
@@ -32,13 +33,13 @@ def instrument_market(instrument, reference_market):
     return market
 
 
-def fixture_plan(*, instrument, market, initial_accounting, recovery_root, decision_id, session):
+def fixture_plan(*, instrument, market, initial_accounting, recovery_root, decision_id, session, succession_contract=None):
     exact_keys(session, {"cycles", "scenario", "segment_frames"}, "fixture session")
     plan = dict(schema=FIXTURE_SCHEMA, instrument=instrument.payload(), market=market,
                 initial_accounting=dict(initial_accounting), recovery_root=str(Path(recovery_root).resolve()),
                 decision_id=decision_id, cycles=session["cycles"], scenario=session["scenario"],
                 segment_frames=session["segment_frames"], journal_dictionary=DICTIONARY, trade_id_store=True,
-                progressive=True)
+                progressive=True, succession_contract=succession_contract)
     validate_fixture_plan(plan)
     return plan
 
@@ -57,6 +58,12 @@ def validate_fixture_plan(plan):
         raise ContractError("unknown fixture scenario")
     if plan["segment_frames"] is not None and (type(plan["segment_frames"]) is not int or plan["segment_frames"] < 10):
         raise ContractError("segment_frames must be null or >= 10")
+    if plan["succession_contract"] is not None:
+        from recovery.recovery_files.succession_contract import SuccessionContractError, validate_contract
+        try:
+            validate_contract(plan["succession_contract"])
+        except SuccessionContractError as error:
+            raise ContractError(str(error)) from error
     if not Path(plan["recovery_root"]).is_absolute():
         raise ContractError("recovery_root must be absolute")
     text(plan["decision_id"], "decision_id")

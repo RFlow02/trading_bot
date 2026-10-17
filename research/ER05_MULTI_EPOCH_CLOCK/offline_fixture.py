@@ -111,7 +111,7 @@ class Timeline:
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
         heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None,
         provisional=False,live_renewer=False,journal_dictionary=None,disabled=False,instrument=ETH_USDT,
-        session_root=None,initial_accounting=None):
+        session_root=None,initial_accounting=None,succession_contract=None):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -206,7 +206,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             snapshot,constraints=initialize(owner,out/'recovery' if session_root is None else Path(session_root),
                                             market(start),source,q,plan,t,venue,clock.observation(start),clock.sample,
                                             evidence_segments=segments,journal_dictionary=journal_dictionary,
-                                            initial_accounting=initial_accounting)
+                                            initial_accounting=initial_accounting,succession_contract=succession_contract)
         if getattr(clock,'physical',False):
             # Real time passed during initialization: the first slot starts now, never in the past.
             start=clock.at

@@ -15,7 +15,7 @@ from orchestration.portfolio import inspect
 from recovery.recovery_files.durable_journal import fetch_record, read_only_journal_uri
 from recovery.recovery_files.streaming_evidence import verify_epoch_trial_evidence_streaming
 
-TECHNICAL = ("VERIFIED_CLEAN", "VERIFIED_NOT_CLEAN", "INSUFFICIENT_EVIDENCE", "REPLAY_MISMATCH", "RUNNER_UNRESOLVED",
+TECHNICAL = ("VERIFIED_CLEAN", "VERIFIED_CLEAN_WITH_INVENTORY", "VERIFIED_NOT_CLEAN", "INSUFFICIENT_EVIDENCE", "REPLAY_MISMATCH", "RUNNER_UNRESOLVED",
              "NO_SESSION_CREATED")
 
 
@@ -61,12 +61,12 @@ def classify(*, mode, launch, recovery_root, risk_config, evidence_dir, sessions
     report["evidence"] = _evidence(evidence_dir, journal, risk_config)
     if session["state"] == "UNVERIFIABLE":
         report["technical_verdict"] = "REPLAY_MISMATCH"
-    elif session["state"] != "CLEAN":
+    elif session["state"] not in ("CLEAN", "CLEAN_WITH_INVENTORY"):
         report["technical_verdict"] = "VERIFIED_NOT_CLEAN"
     elif report["evidence"]["status"] != "QUALIFIED_EVIDENCE" or (report["reconciliation"] or {}).get("status") != "RECONCILED":
         report["technical_verdict"] = "INSUFFICIENT_EVIDENCE"
-    else:
-        report["technical_verdict"] = "VERIFIED_CLEAN"
+    else:  # CLEAN_WITH_INVENTORY: technically concluded, economically still exposed (never "clean")
+        report["technical_verdict"] = "VERIFIED_CLEAN" if session["state"] == "CLEAN" else "VERIFIED_CLEAN_WITH_INVENTORY"
     rec = report["reconciliation"] or {}
     moved = any(rec.get(k) not in (None, "0") for k in ("quote_change", "realized_pnl_change", "fees_change", "residual_base"))
     report["economic_status"] = ("CONDITIONAL_PAPER_MEASUREMENT" if moved and mode in ("PAPER", "PAPER_FIXTURE")

@@ -20,12 +20,15 @@ import sqlite3
 from orchestration import succession_extensions
 from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files.durable_journal import JournalRecord, fetch_record, read_only_journal_uri
-from recovery.recovery_files.fresh_session import FreshSessionError, inspect_successor, verify_halted_session_offline
+from recovery.recovery_files.fresh_session import (FreshSessionError, halt_certificate, inspect_successor,
+                                                   verify_halted_session_offline)
+from recovery.recovery_files.succession_contract import INVENTORY_HALT_FILE, INVENTORY_OUTCOME, link_refusal
 from recovery.recovery_files.session_lineage import LINEAGE_FILE
 from recovery.recovery_files.state_bridge import RecoveryIncompleteError, RecoveryStateError
 from recovery.recovery_files.streaming_replay import replay_journal
 
-STATUSES = ("EMPTY", "READY", "BLOCKED_RESIDUAL_INVENTORY", "BLOCKED_UNRESOLVED", "BLOCKED_INCONSISTENT")
+STATUSES = ("EMPTY", "READY", "READY_WITH_INVENTORY", "BLOCKED_RESIDUAL_INVENTORY", "BLOCKED_UNRESOLVED",
+            "BLOCKED_INCONSISTENT")
 
 
 def _decimal(value):
@@ -33,32 +36,35 @@ def _decimal(value):
 
 
 def reconcile(initial, final):
-    """Exact Accounting identity of one session that starts flat (Recovery only admits flat starts).
+    """Exact Accounting identity of one session (flat or carried start).
 
-    Fees are inside cash flows and realized P&L (accounting_models): for a flat start,
-    quote change + base * average_cost == realized P&L change, to the last Decimal digit.
+    Fees are inside cash flows and realized P&L (accounting_models), and the average cost carries the
+    cost basis: quote change + cost-basis change == realized P&L change, within one unit of the stored
+    average costs' last digit times the base (exact when flat).
     """
     i = {k: _decimal(v) if k != "symbol" else v for k, v in initial.items()}
     f = {k: _decimal(v) if k != "symbol" else v for k, v in final.items()}
     problems = []
     if f["symbol"] != i["symbol"]:
         problems.append("SESSION_SYMBOL_CHANGED")
-    if i["base_quantity"] != 0:
-        problems.append("SESSION_STARTED_WITH_INVENTORY")
     if f["base_quantity"] < 0 or f["quote_quantity"] < 0:
         problems.append("NEGATIVE_BALANCE")
     if (f["base_quantity"] == 0) != (f["average_cost"] is None):
         problems.append("AVERAGE_COST_INCONSISTENT")
     if f["fees_paid_quote"] < i["fees_paid_quote"]:
         problems.append("FEES_DECREASED")
+    if (i["base_quantity"] == 0) != (i["average_cost"] is None):
+        problems.append("AVERAGE_COST_INCONSISTENT")
     inventory_cost = f["base_quantity"] * (f["average_cost"] or Decimal(0))
+    initial_cost = i["base_quantity"] * (i["average_cost"] or Decimal(0))
     quote_change = f["quote_quantity"] - i["quote_quantity"]
     realized_change = f["realized_pnl"] - i["realized_pnl"]
-    # The average cost is a stored Decimal of finite precision: the identity holds within base * one unit
-    # of its last digit, and exactly when flat. Anything beyond is a mismatch, never repaired.
-    tolerance = Decimal(0) if f["average_cost"] is None else f["base_quantity"] * Decimal(1).scaleb(
-        f["average_cost"].as_tuple().exponent)
-    if not problems and abs(quote_change + inventory_cost - realized_change) > tolerance:
+    # Stored average costs have finite precision: the identity holds within base * one unit of their last
+    # digit, and exactly when flat. Anything beyond is a mismatch, never repaired.
+    tolerance = sum((q * Decimal(1).scaleb(a.as_tuple().exponent) for q, a in
+                     ((f["base_quantity"], f["average_cost"]), (i["base_quantity"], i["average_cost"])) if a is not None),
+                    Decimal(0))
+    if not problems and abs(quote_change + inventory_cost - initial_cost - realized_change) > tolerance:
         problems.append("ACCOUNTING_IDENTITY_DIFFERS")
     return dict(status="RECONCILED" if not problems else "MISMATCH", problems=problems,
                 quote_change=str(quote_change), realized_pnl_change=str(realized_change),
@@ -74,19 +80,24 @@ def _session(directory, config):
         genesis = fetch_record(connection, 1)
     payload = json.loads(genesis.payload_json)
     initial = payload["initial_state"]["accounting"]
-    certificate = directory / "clean_halt.json"
+    certified = (directory / "clean_halt.json").is_file() or (directory / INVENTORY_HALT_FILE).is_file()
     row = dict(session_id=genesis.session_id, directory=str(directory), symbol=initial["symbol"],
-               initial_accounting=initial, problems=[])
-    if certificate.is_file() and not (directory / "quarantine.json").exists():
-        data = json.loads(certificate.read_text(encoding="utf-8"))
+               initial_accounting=initial, problems=[], contract=payload["configuration"].get("succession_contract"))
+    if certified and not (directory / "quarantine.json").exists():
+        try:
+            data = halt_certificate(directory)
+        except FreshSessionError as error:
+            row.update(state="UNVERIFIABLE", final_accounting=None, problems=["HALT_CERTIFICATE_INVALID: " + str(error)])
+            return row
         row["certificate_version"] = data.get("version")
-        if data.get("version") in (3, 4):
+        if data.get("version") in (3, 4, 5):
             try:
                 verify_halted_session_offline(directory, config)  # independent full replay vs the seal/witness
             except (FreshSessionError, RecoveryStateError, ValueError) as error:
                 row.update(state="UNVERIFIABLE", final_accounting=None, problems=["OFFLINE_HALT_VERIFICATION_FAILED: " + str(error)])
                 return row
-            row.update(state="CLEAN", final_accounting=data["final_witness"]["working_set"]["accounting"])
+            row.update(state=INVENTORY_OUTCOME if data["version"] == 5 else "CLEAN",
+                       final_accounting=data["final_witness"]["working_set"]["accounting"])
         elif JournalRecord(**data["last_record"]) == genesis:
             row.update(state="CLEAN", final_accounting=initial)  # GENESIS-only (execution-disabled): no cycle
         else:
@@ -130,7 +141,9 @@ def inspect_domain(recovery_root, risk_config):
             continue
         sessions.append(_session(directory, risk_config))
     for previous, current in zip(sessions, sessions[1:]):
-        if previous["final_accounting"] != current["initial_accounting"]:
+        # The native rule, with the contract the successor's GENESIS declared (STRICT when absent).
+        if previous["final_accounting"] is None or link_refusal(previous["final_accounting"], previous["state"],
+                                                                current["initial_accounting"], current["contract"]):
             problems.append("ACCOUNTING_CHAIN_BREAK:" + current["session_id"])
     for row in sessions:
         problems += [f"{row['session_id']}:{p}" for p in row["problems"]]
@@ -139,23 +152,27 @@ def inspect_domain(recovery_root, risk_config):
     head = sessions[-1] if sessions else None
     if head is None and not problems:
         status = "EMPTY"
-    elif head is not None and head["state"] != "CLEAN" and head["final_accounting"] is not None \
+    elif head is not None and head["state"] not in ("CLEAN", INVENTORY_OUTCOME) and head["final_accounting"] is not None \
             and Decimal(head["final_accounting"]["base_quantity"]) != 0:
         status = "BLOCKED_RESIDUAL_INVENTORY"
     elif problems and any("CHAIN_BREAK" in p or "MISMATCH" in p for p in problems):
         status = "BLOCKED_INCONSISTENT"
-    elif problems or any(row["state"] != "CLEAN" for row in sessions):
+    elif problems or any(row["state"] not in ("CLEAN", INVENTORY_OUTCOME) for row in sessions):
         status = "BLOCKED_UNRESOLVED"
+    elif head["state"] == INVENTORY_OUTCOME:
+        status = "READY_WITH_INVENTORY"  # certified, reconciled inventory: only an inventory-carry successor
     else:
         status = "READY"
     return dict(status=status, problems=problems, sessions=sessions,
                 symbol=None if not sessions else sessions[0]["symbol"],
                 head_accounting=None if head is None else head["final_accounting"],
-                residual_inventory=None if status != "BLOCKED_RESIDUAL_INVENTORY" else dict(
+                residual_inventory=None if status not in ("BLOCKED_RESIDUAL_INVENTORY", "READY_WITH_INVENTORY") else dict(
                     symbol=head["symbol"], base_quantity=head["final_accounting"]["base_quantity"],
                     average_cost=head["final_accounting"]["average_cost"],
                     cost_basis=head["reconciliation"]["inventory_cost_basis"], mark="NOT_EVALUATED",
-                    resolution="OPERATOR_DECISION_REQUIRED: " + succession_extensions.INVENTORY_CARRY.status))
+                    certified=status == "READY_WITH_INVENTORY",
+                    resolution=("INVENTORY_CARRY_SUCCESSOR_ONLY" if status == "READY_WITH_INVENTORY"
+                                else "OPERATOR_DECISION_REQUIRED: " + succession_extensions.INVENTORY_CARRY.status)))
 
 
 def succession_gate(portfolio, symbol, *, initial_quote, risk_config, fee_schedule, mode):

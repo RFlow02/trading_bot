@@ -609,8 +609,8 @@ class SupervisedTrial:
         if self.owner.state is RecoveryState.RUNNING:
             drain = self.owner.drain_status()
             try:
-                self.owner.halt()
-                halt = "CLEAN"
+                outcome = self.owner.halt()
+                halt = "CLEAN" if outcome in (None, "CLEAN") else outcome
             except BaseException as error:
                 halt = f"HALT_NOT_CLEAN: {type(error).__name__}: {error}"
         else:

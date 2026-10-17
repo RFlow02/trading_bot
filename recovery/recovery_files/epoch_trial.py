@@ -193,10 +193,10 @@ def verify_epoch_trial_evidence(evidence_path, journal_path, *, verified_config,
                     if r.event_type == 'RECOVERY_CYCLE_STARTED'), None)
                 if proof is None:
                     from pathlib import Path
-                    from recovery.recovery_files.fresh_session import verify_halted_session_offline
+                    from recovery.recovery_files.fresh_session import halt_certificate, verify_halted_session_offline
                     directory=Path(journal_path).parent
                     verify_halted_session_offline(directory,verified_config)
-                    certificate=json.loads((directory/'clean_halt.json').read_text(encoding='utf-8'))
+                    certificate=halt_certificate(directory)
                     if certificate['genesis'] != __import__('dataclasses').asdict(verified_genesis):
                         raise TrialEvidenceError('clean certificate GENESIS differs from the retained reference')
                     proof=certificate['barrier_complete']

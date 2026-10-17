@@ -453,7 +453,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         source = MexcCausalDriver(dict(newUpdates=True, enableRateLimit=True, timeout=plan["http_timeout_ms"]),
             supervisor=supervisor.book_supervisor, frame_buffer=MexcFrameBuffer(source_id, provenance="CCXT_SHARED_CLIENT",
                 max_frames=512, max_bytes=8 * 1024 * 1024, wall_monotonic_tolerance_ns=plan["clock"]["wall_tolerance_ns"]),
-            instrument=instrument, **ledger)
+            **({} if orchestration is None else dict(instrument=instrument)), **ledger)  # legacy: unchanged kwargs
         require_public_only(source)
         recorder = PublicRESTRecorder(source, directory / "public_rest.ndjson", max_requests=plan["max_rest_requests"],
                                       max_bytes=plan["max_rest_bytes"])

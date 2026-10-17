@@ -51,7 +51,7 @@ def configure(plan, opening_cycles):
 
 
 def initialize(owner, root, market, source, q, plan, t, venue, session_start, sampler, evidence_segments=None,
-               journal_dictionary=None, initial_accounting=None):
+               journal_dictionary=None, initial_accounting=None, succession_contract=None):
     v=plan['owner_inputs']; ic=native.InstrumentConstraints(**v['instrument_constraints'])
     ec=native.ExecutionConstraints(ic, **v['execution_constraints'])
     # initial_accounting (orchestrated domain): the verified predecessor's final balances, re-checked by Recovery.
@@ -77,7 +77,8 @@ def initialize(owner, root, market, source, q, plan, t, venue, session_start, sa
         opening_window=OpeningWindow(t.opening_cycles,q.local_ms(session_start)+t.opening_deadline_ms),venue=venue,
         place_arrival_policy=native.PlaceArrivalPolicy(v['place_arrival_policy']),incremental_recovery=True,checkpoint_version=4,
         **({} if evidence_segments is None else dict(evidence_segments=evidence_segments)),
-        **({} if journal_dictionary is None else dict(journal_dictionary=journal_dictionary))),ec
+        **({} if journal_dictionary is None else dict(journal_dictionary=journal_dictionary)),
+        **({} if succession_contract is None else dict(succession_contract=succession_contract))),ec
 
 
 class Renewer:

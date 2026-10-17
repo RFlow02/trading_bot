@@ -27,6 +27,7 @@ from recovery.recovery_files import state_codec as codec
 from recovery.recovery_files import checkpoint_v3 as v3
 from recovery.recovery_files.epoch_journal import (
     GENESIS_CLOCK_KEYS, START_V3_EXTRA, TRANSITION, ClockCursor, EpochJournalError)
+from recovery.recovery_files.succession_contract import SuccessionContractError, validate_contract
 from recovery.recovery_files.evidence_segments import (
     SEGMENT_SEALED, EvidenceSegmentError, SegmentCursor, validate_segment_policy)
 from recovery.recovery_files.feedback_batch_journal import _response
@@ -191,7 +192,7 @@ def record_session_genesis(
     journal, *, session_id, genesis_id, order_store, audit_trail, accounting_state,
     processed_fill_ids, risk_session, fee_schedule, id_generator, local_time_guard, trial=None,
     place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST, checkpoint_version=2, clock=None,
-    evidence_segments=None,
+    evidence_segments=None, succession_contract=None,
 ):
     """Record a new, initially empty OMS/audit/dedup session once.
 
@@ -240,6 +241,12 @@ def record_session_genesis(
             configuration["evidence_segments"] = dict(validate_segment_policy(evidence_segments))
         except EvidenceSegmentError as error:
             raise RecoveryStateError(str(error)) from error
+    if succession_contract is not None:  # opt-in, multi-epoch only; absent = byte-identical GENESIS
+        _require(clock is not None, "a succession contract requires the multi-epoch Clock")
+        try:
+            configuration["succession_contract"] = dict(validate_contract(dict(succession_contract)))
+        except SuccessionContractError as error:
+            raise RecoveryStateError(str(error)) from error
     return journal.append(session_id=session_id, record_id=genesis_id, event_type="SESSION_GENESIS",
         correlation_id=session_id, payload=dict(version=1 if clock is None else 2, session_id=session_id,
             configuration=configuration, configuration_fingerprint=codec.digest(configuration),
@@ -271,8 +278,14 @@ def _genesis(records, reference, config):
     _require(codec.digest(configuration) == payload["configuration_fingerprint"], "configuration fingerprint mismatch")
     known = {"risk_config", "fee_schedule", "decimal_context", "trial", "place_arrival_policy", "checkpoint_version"}
     _require({"risk_config", "fee_schedule", "decimal_context"} <= set(configuration)
-             <= (known | GENESIS_CLOCK_KEYS | {"evidence_segments"} if payload["version"] == 2 else known),
+             <= (known | GENESIS_CLOCK_KEYS | {"evidence_segments", "succession_contract"} if payload["version"] == 2
+                 else known),
              "unknown restoration configuration")
+    if "succession_contract" in configuration:  # opt-in inventory carry / flat USDT rebind
+        try:
+            validate_contract(configuration["succession_contract"])
+        except SuccessionContractError as error:
+            raise RecoveryStateError(str(error)) from error
     if "evidence_segments" in configuration:  # D-LR-10: the declared policy that admits segment seals
         try:
             validate_segment_policy(configuration["evidence_segments"])

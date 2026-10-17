@@ -28,7 +28,10 @@
   "orchestration/domain.py",
   "orchestration/supervisor.py",
   "orchestration/decision.py",
-  "orchestration/activity.py"
+  "orchestration/activity.py",
+  "recovery/recovery_files/succession_contract.py",
+  "recovery/recovery_files/state_bridge.py",
+  "orchestration/succession.py"
  ],
  "entries": [
   {
@@ -48,10 +51,10 @@
      "state": "QUALIFIED",
      "scope": "OFFLINE_FIXTURE",
      "evidence": [
-      "docs/STARK_SESSION_ORCHESTRATOR/04_IMPLEMENTATION_AND_QUALIFICATION_REPORT.md",
-      "stark_evidence/orchestrator_20261017 (offline demo, e2e, mutations, differential, suite)"
+      "docs/STARK_SESSION_ORCHESTRATOR/07_CONSOLIDATED_REPORT.md",
+      "stark_evidence/orchestrator_20261017"
      ],
-     "source_manifest_sha256": "00e13f694ef5ef96185077ae3dc70268fb89bf27e51269152efed1185686eb8f"
+     "source_manifest_sha256": "cf26f69c7a414ffa6cb64bc1c4adde2c6567efcabe254d91be5d0676cd56f6d9"
     },
     "CAUSAL_SHADOW": {
      "state": "NOT_QUALIFIED",
@@ -64,7 +67,12 @@
    },
    "plan_profile": "STARK_LIVE_MULTI_EPOCH_PAPER_V1",
    "valid_until_utc": null,
-   "revoked": null
+   "revoked": null,
+   "activity_policy": {
+    "min_samples": 60,
+    "min_quotable_fraction": 0.8,
+    "basis": "ETH/USDT captures stark_evidence/er05_e2a: 82-88% of 1 s grid points with lastTrade age <= 2 s; ETH only, never inherited by another instrument"
+   }
   }
  ]
 }

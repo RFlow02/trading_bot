@@ -965,10 +965,10 @@ class _EpochRows:
             following = journal.next_of_type(START, record.sequence)
             proof = None if following is None else json.loads(following.payload_json)['barrier']
             if following is None:
-                from recovery.recovery_files.fresh_session import verify_halted_session_offline
+                from recovery.recovery_files.fresh_session import halt_certificate, verify_halted_session_offline
                 directory = Path(self.journal_path).parent
                 verify_halted_session_offline(directory, self.verified_config)
-                certificate = json.loads((directory / 'clean_halt.json').read_text(encoding='utf-8'))
+                certificate = halt_certificate(directory)
                 if certificate['genesis'] != asdict(self.verified_genesis):
                     raise TrialEvidenceError('clean certificate GENESIS differs from the retained reference')
                 proof = certificate['barrier_complete']

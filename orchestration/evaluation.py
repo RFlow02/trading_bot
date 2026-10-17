@@ -56,8 +56,10 @@ class FixtureResearchSource:
         members = [spec["symbol"] for spec in window["symbols"]]
         selection = selection_payload(results, self.config, quality_status=window.get("quality", "COMPLETE"),
                                       observed_at_ms=now_ms, ttl_ms=ttl_ms, members=members)
+        # Fixture marks are observed "now" (synthetic windows carry no wall time of their own).
+        marks = {s: dict(m, observed_at_ms=now_ms) for s, m in recorder.marks().items()}
         return dict(selection=selection, activity={s: recorder.summary(s) for s in members},
-                    metadata={s: self.metadata[s] for s in members if s in self.metadata})
+                    metadata={s: self.metadata[s] for s in members if s in self.metadata}, marks=marks)
 
 
 def synthetic_profile(spec):
@@ -109,7 +111,8 @@ class LiveResearchSource:
         finally:
             await exchange.close()
         return dict(selection=selection, activity={s: recorder.summary(s) for s in members},
-                    metadata={s: markets[s] for s in members if s in markets}, legacy_report=report)
+                    metadata={s: markets[s] for s in members if s in markets}, marks=recorder.marks(),
+                    legacy_report=report)
 
 
 def _result_from_report(row):

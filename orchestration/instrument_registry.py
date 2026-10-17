@@ -53,7 +53,14 @@ class InstrumentRegistry:
             raise RegistryError("code_sources must list repository-relative source files")
         self.code_sources, self.repo_root, self.entries = tuple(sources), Path(repo_root), {}
         for entry in value["entries"]:
-            exact_keys(entry, ENTRY_KEYS, "registry entry")
+            # activity_policy (optional): this instrument's own activity eligibility; without it the activity
+            # gate is UNKNOWN for the instrument (no reference fraction is inherited from another market).
+            exact_keys({k: v for k, v in entry.items() if k != "activity_policy"}, ENTRY_KEYS, "registry entry")
+            if "activity_policy" in entry:
+                from orchestration.activity import ActivityPolicy
+                exact_keys(entry["activity_policy"], {"min_samples", "min_quotable_fraction", "basis"}, "activity_policy")
+                text(entry["activity_policy"]["basis"], "activity_policy.basis")
+                ActivityPolicy(entry["activity_policy"]["min_samples"], entry["activity_policy"]["min_quotable_fraction"])
             try:
                 instrument = Instrument.from_payload(entry["instrument"])
             except InstrumentError as error:
@@ -91,6 +98,13 @@ class InstrumentRegistry:
         if self._manifest is None:
             self._manifest = source_manifest(self.repo_root, self.code_sources)["sha256"]
         return self._manifest
+
+    def activity_policy(self, symbol):
+        """The instrument's declared activity policy (ActivityPolicy), or None when not declared."""
+        from orchestration.activity import ActivityPolicy
+        found = self.entries.get(symbol)
+        value = None if found is None else found[1].get("activity_policy")
+        return None if value is None else ActivityPolicy(value["min_samples"], value["min_quotable_fraction"])
 
     def instrument(self, symbol):
         found = self.entries.get(symbol)

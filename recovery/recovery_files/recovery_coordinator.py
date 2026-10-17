@@ -114,7 +114,8 @@ class RecoveryCoordinator:
             opening_window: OpeningWindow | None = None, venue: VenueContract | None = None,
             place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
             incremental_recovery: bool = False, checkpoint_version: int = 2,
-            evidence_segments: dict | None = None, journal_dictionary: str | None = None) -> SessionSnapshot:
+            evidence_segments: dict | None = None, journal_dictionary: str | None = None,
+            succession_contract: dict | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -132,7 +133,8 @@ class RecoveryCoordinator:
                 market_data_source=market_data_source, health_policy=health_policy,
                 opening_window=opening_window, venue=venue, place_arrival_policy=place_arrival_policy,
                 incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version,
-                evidence_segments=evidence_segments, journal_dictionary=journal_dictionary)
+                evidence_segments=evidence_segments, journal_dictionary=journal_dictionary,
+                succession_contract=succession_contract)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
@@ -358,11 +360,15 @@ class RecoveryCoordinator:
                     base_quantity=str(session.accounting.base_quantity),
                     complete=session.openings_closed and not active and pending == 0)
 
-    def halt(self) -> None:
-        """Terminal stop; clean succession requires verified flat, NORMAL evidence."""
+    def halt(self):
+        """Terminal stop; clean succession requires verified flat, NORMAL evidence.
+
+        Returns the certified outcome ("CLEAN", or the opt-in CLEAN_WITH_INVENTORY), None without a session.
+        """
         self.__gate.transition_to(RecoveryState.HALTED)
         if self.__session is not None:
-            self.__session.halt()
+            return self.__session.halt()
+        return None
 
     def run_paper_step(
         self,

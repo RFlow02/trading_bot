@@ -56,6 +56,8 @@ from recovery.recovery_files.paper_reconciliation import ComparisonStatus, recon
 from recovery.recovery_files.prepared_batch_journal import make_journal_before_route, _risk
 from recovery.recovery_files.session_ownership import SessionLease
 from recovery.recovery_files.trial_contract import OpeningWindow, VenueContract, trial_payload
+from recovery.recovery_files.succession_contract import (INVENTORY_HALT_FILE, INVENTORY_OUTCOME,
+    SuccessionContractError, link_refusal, validate_contract)
 from recovery.recovery_files.session_lineage import LINEAGE_FILE, SessionLineageError, verify_lineage, register_session
 from recovery.recovery_files.state_bridge import (begin_recovery_cycle, record_session_genesis, record_state_checkpoint, _state,
                                                   _verified_history, cycle_identity_check, _genesis, RecoveryStateError)
@@ -197,12 +199,15 @@ def _market_preflight(market, now, config, *, live=False, local_now=None, exchan
                  or reading.status is SignalStatus.AVAILABLE, f"critical {name} observation is unavailable")
 
 
-def _verify_previous(root, config, initial_accounting, fee_schedule):
+def _verify_previous(root, config, initial_accounting, fee_schedule, succession_contract=None):
     """Only explicitly clean, flat, NORMAL prior sessions may precede a fresh one.
 
     No clean certificate after crash => deny, even if the journal ends in a CP.
     Certificates are control files produced here under the domain lease, not
     caller DTOs; trusted persistent domain/filesystem provenance is required.
+    Opt-in (succession_contract.py): a CLEAN_WITH_INVENTORY predecessor (certificate v5) and the
+    flat USDT rebind are admitted only for a successor whose own contract declares them; every
+    historical link is judged by the contract its successor's GENESIS declared.
     """
     verified = {}
     for directory in root.iterdir():
@@ -210,16 +215,20 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
             continue
         _require(directory.is_dir() and not directory.is_symlink() and directory.name.startswith("session-"),
                  "unrecognized entry in Paper session domain")
-        certificate = directory / "clean_halt.json"
-        _require(certificate.is_file() and not (directory / "quarantine.json").exists(),
+        clean, inventory = directory / "clean_halt.json", directory / INVENTORY_HALT_FILE
+        _require(clean.is_file() != inventory.is_file() and not (directory / "quarantine.json").exists(),
                  "previous session is quarantined or unresolved; new session refused")
+        certificate = clean if clean.is_file() else inventory
         data = json.loads(certificate.read_text(encoding="utf-8"))
-        _require(type(data) is dict and type(data.get("version")) is int and data["version"] in (1, 2, 3, 4)
+        _require(type(data) is dict and type(data.get("version")) is int
+                 and data["version"] in ((1, 2, 3, 4) if certificate == clean else (5,))
                  and set(data) == ({"version", "session_id", "genesis", "last_record"}
                      | ({"lineage_sha256"} if data["version"] >= 2 else set())
                      | ({"seal", "final_witness"} if data["version"] >= 3 else set())
-                     | ({"last_checkpoint", "clock", "barrier_complete"} if data["version"] == 4 else set())),
+                     | ({"last_checkpoint", "clock", "barrier_complete"} if data["version"] in (4, 5) else set())
+                     | ({"outcome", "inventory_witness"} if data["version"] == 5 else set())),
                  "invalid clean-halt certificate")
+        _require(data["version"] != 5 or data["outcome"] == INVENTORY_OUTCOME, "invalid inventory halt outcome")
         genesis, last = JournalRecord(**data["genesis"]), JournalRecord(**data["last_record"])
         _require(data["session_id"] == genesis.session_id and directory.name == "session-" + genesis.session_id,
                  "previous session identity differs")
@@ -229,15 +238,15 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
             indexed = schema_version(connection) in INDEXED_SCHEMA_VERSIONS
             sealed = checkpoint_record = None
             # Container 4 is the multi-epoch Clock and only certificate 4 certifies it, and vice versa.
-            _require((schema_version(connection) in (4, 7)) == (data["version"] == 4),
+            _require((schema_version(connection) in (4, 7)) == (data["version"] in (4, 5)),
                      "clean-halt certificate and journal container versions differ")
             if indexed:  # v4: never materialize the history; ends and replay are streamed
                 final = connection.execute("SELECT MAX(sequence) FROM journal_records").fetchone()[0]
                 ends = (fetch_record(connection, 1), fetch_record(connection, final)) if final else ()
                 single = final == 1
-                if data["version"] in (3, 4):
+                if data["version"] in (3, 4, 5):
                     sealed = journal_seal(connection)  # D-LR-8: bytes only, no transition is re-executed
-                if data["version"] == 4:
+                if data["version"] in (4, 5):
                     reference = JournalRecord(**data["last_checkpoint"])
                     checkpoint_record = fetch_record(connection, reference.sequence)
                     _require(checkpoint_record == reference, "last execution checkpoint differs from the certificate")
@@ -248,12 +257,12 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
         _require(data["version"] < 3 or (indexed and not single), "a sealed clean halt requires a v4 journal with cycles")
         if indexed:
             _genesis((genesis,), genesis, config)  # same RiskConfig/fingerprint checks as the full inspection
-            if data["version"] == 4:
+            if data["version"] in (4, 5):
                 _require(last == checkpoint_record
                          or (_seal_tail(last, checkpoint_record) and data["barrier_complete"] is None)
                          or _barrier_completed(last, checkpoint_record, data["barrier_complete"], json.loads(genesis.payload_json)["configuration"]),
                          "a final barrier without its verified completion proof is not clean")
-            if data["version"] in (3, 4):
+            if data["version"] in (3, 4, 5):
                 # D-LR-8: the halt replayed this exact journal; the seal binds its bytes and the
                 # witness binds the final owners to the last checkpoint (offline: full replay).
                 record = last if data["version"] == 3 else checkpoint_record
@@ -276,16 +285,22 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
             inspection = inspect_recovery_history(path, config, verified_genesis=genesis)
             _require(not inspection.tail_records, "previous session has an unresolved tail")
             owners = (payload["initial_state"] if single else inspection.candidate.read_snapshot()["owners"])
+        contract = payload["configuration"].get("succession_contract")
+        carried = (data["version"] == 5 and contract is not None and contract["inventory_carry"]
+                   and codec.accounting(owners["accounting"]).base_quantity > 0
+                   and data["inventory_witness"]["accounting"] == owners["accounting"])
         _require(not any(value["status"] not in ("FILLED", "CANCELLED", "REJECTED") for value in owners["orders"])
                  and owners["risk_session"]["latch"]["phase"] == "NORMAL"
-                 and codec.accounting(owners["accounting"]).base_quantity == 0, "prior exposure or HARD_STOP is unresolved")
+                 and (codec.accounting(owners["accounting"]).base_quantity == 0 if data["version"] != 5 else carried),
+                 "prior exposure or HARD_STOP is unresolved")
         _require(payload["configuration"]["fee_schedule"] == dict(
             maker_rate=str(fee_schedule.maker_rate), taker_rate=str(fee_schedule.taker_rate)),
             "prior clean fee configuration differs")
         initial = payload["initial_state"]["accounting"]
         codec.accounting(initial)  # validate complete native Accounting, not only quote balance
         verified[genesis.session_id] = dict(genesis=genesis, version=data["version"],
-            lineage_sha256=data.get("lineage_sha256"), initial_accounting=initial, final_accounting=owners["accounting"])
+            lineage_sha256=data.get("lineage_sha256"), initial_accounting=initial, final_accounting=owners["accounting"],
+            outcome=INVENTORY_OUTCOME if data["version"] == 5 else "CLEAN", contract=contract)
     try:
         links, expected_bytes = verify_lineage(root, verified)
     except SessionLineageError as error:
@@ -293,22 +308,32 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
     previous = None
     for link in links:
         current = verified[link["session_id"]]
-        _require(previous is None or current["initial_accounting"] == previous["final_accounting"],
+        _require(previous is None or link_refusal(previous["final_accounting"], previous["outcome"],
+                                                  current["initial_accounting"], current["contract"]) is None,
                  "historical accounting succession differs")
         previous = current
-    _require(previous is None or previous["final_accounting"] == codec.accounting_payload(initial_accounting),
-             "new accounting must explicitly preserve immediate predecessor balances")
+    refusal = None if previous is None else link_refusal(previous["final_accounting"], previous["outcome"],
+                                                         codec.accounting_payload(initial_accounting), succession_contract)
+    _require(refusal is None, str(refusal))
     return links, expected_bytes
 
 
-def inspect_successor(root, config, initial_accounting, fee_schedule):
+def inspect_successor(root, config, initial_accounting, fee_schedule, succession_contract=None):
     """Read-only: would a fresh session with this initial Accounting be admitted after the domain's history?
 
     The same predecessor verification initialize runs under the lease (no lease, no write, no
     authorization here): planners ask Recovery itself instead of re-implementing its rules.
     GENESIS re-runs it under the domain lease; this answer never authorizes anything.
     """
-    return _verify_previous(Path(root), config, initial_accounting, fee_schedule)
+    return _verify_previous(Path(root), config, initial_accounting, fee_schedule, succession_contract)
+
+
+def halt_certificate(directory):
+    """The one terminal certificate of a halted session: clean_halt.json, or the opt-in inventory_halt.json."""
+    directory = Path(directory)
+    clean, inventory = directory / "clean_halt.json", directory / INVENTORY_HALT_FILE
+    _require(clean.is_file() != inventory.is_file(), "exactly one halt certificate is required")
+    return json.loads((clean if clean.is_file() else inventory).read_text(encoding="utf-8"))
 
 
 def _seal_tail(last, checkpoint):
@@ -344,20 +369,23 @@ def verify_halted_session_offline(directory, config):
     Required before a sealed session is declared economically valid.
     """
     directory = Path(directory)
-    data = json.loads((directory / "clean_halt.json").read_text(encoding="utf-8"))
-    _require(type(data) is dict and data.get("version") in (3, 4), "not a sealed clean halt")
+    data = halt_certificate(directory)
+    _require(type(data) is dict and data.get("version") in (3, 4, 5), "not a sealed clean halt")
     genesis = JournalRecord(**data["genesis"])
     try:
         replay = replay_journal(directory / "journal.sqlite3", config, verified_genesis=genesis)
     except RecoveryStateError as error:
         raise FreshSessionError("offline replay of the sealed session failed: " + str(error)) from error
     if replay.control_tail and replay.control_tail[-1].event_type == SEGMENT_SEALED:
-        _require(data["version"] == 4 and data.get("barrier_complete") is None
+        _require(data["version"] in (4, 5) and data.get("barrier_complete") is None
                  and _seal_tail(replay.control_tail[-1], replay.checkpoint_record), "sealed control tail is not a segment seal")
     elif replay.control_tail:
-        _require(data["version"] == 4 and _barrier_completed(replay.control_tail[-1], replay.checkpoint_record,
+        _require(data["version"] in (4, 5) and _barrier_completed(replay.control_tail[-1], replay.checkpoint_record,
                  data.get("barrier_complete"), json.loads(genesis.payload_json)["configuration"]), "sealed control tail lacks a valid barrier completion")
-    last_checkpoint = data["last_checkpoint"] if data["version"] == 4 else data["last_record"]
+    last_checkpoint = data["last_checkpoint"] if data["version"] in (4, 5) else data["last_record"]
+    _require(data["version"] != 5 or (codec.accounting_payload(replay.accounting_state)
+                                      == data["inventory_witness"]["accounting"]),
+             "offline replay differs from the inventory witness")
     _require(data["version"] == 3 or (replay.clock == data["clock"] and (replay.control_tail[-1] if replay.control_tail
              else replay.checkpoint_record) == JournalRecord(**data["last_record"])),
              "offline Clock chain differs from the sealed clean halt")
@@ -375,8 +403,10 @@ class _FreshPaperSession:
                  execution_constraints, inventory_config, latency_config,
                  volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None,
                  opening_window=None, venue=None, place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
-                 incremental_recovery=False, checkpoint_version=2, evidence_segments=None, journal_dictionary=None):
+                 incremental_recovery=False, checkpoint_version=2, evidence_segments=None, journal_dictionary=None,
+                 succession_contract=None):
         self.lease = self.journal = self.directory = None
+        self.succession_contract = None  # opt-in inventory carry / flat USDT rebind (succession_contract.py)
         self.evidence_segments = False  # D-LR-10: GENESIS declares a segment policy (opt-in, multi-epoch only)
         self.multi_epoch, self.barrier_proof = False, None
         self.last_cycle_completion = None
@@ -448,6 +478,13 @@ class _FreshPaperSession:
             codec_dictionary = None if journal_dictionary is None else journal_codec.dictionary_file(journal_dictionary)
             if evidence_segments is not None:
                 evidence_segments = dict(validate_segment_policy(copy.deepcopy(evidence_segments)))
+            if succession_contract is not None:
+                _require(self.multi_epoch, "a succession contract requires the multi-epoch Clock")
+                try:
+                    succession_contract = dict(validate_contract(copy.deepcopy(succession_contract)))
+                except SuccessionContractError as error:
+                    raise FreshSessionError(str(error)) from error
+            self.succession_contract = succession_contract
             _require(opening_window is None or type(opening_window) is OpeningWindow, "explicit OpeningWindow required")
             _require(venue is None or (type(venue) is VenueContract and timed_profile is not None),
                      "a venue contract requires a Clock-owned session")
@@ -497,7 +534,8 @@ class _FreshPaperSession:
                 volatility_config=volatility_config, sizing_config=sizing_config)
             self.accounting, self.risk, self.fills = accounting_state, risk_session, frozenset()
             self.lease = SessionLease(session_root)
-            links, lineage_bytes = _verify_previous(self.lease.root, risk_session.risk_config, accounting_state, fee_schedule)
+            links, lineage_bytes = _verify_previous(self.lease.root, risk_session.risk_config, accounting_state, fee_schedule,
+                                                    succession_contract)
             self.session_id = uuid4().hex
             directory = self.lease.root / ("session-" + self.session_id)
             directory.mkdir()  # exclusive registration; no identity retry/reuse
@@ -522,7 +560,8 @@ class _FreshPaperSession:
                 checkpoint_version=checkpoint_version, **self.owners(),
                 **(dict(clock=genesis_clock(self.session_id, timed_profile.local, timed_profile.q0, timed_profile.policy))
                    if self.multi_epoch else {}),
-                **(dict(evidence_segments=evidence_segments) if evidence_segments is not None else {}))
+                **(dict(evidence_segments=evidence_segments) if evidence_segments is not None else {}),
+                **(dict(succession_contract=succession_contract) if succession_contract is not None else {}))
             self.evidence_segments = evidence_segments is not None
             _require(json.loads(self.genesis.payload_json)["configuration"].get("trial") == self.trial,
                      "declared trial contract differs from GENESIS")
@@ -592,12 +631,25 @@ class _FreshPaperSession:
         self.require_operational()
         _require(type(self.market_data_source) is MexcCausalDriver and get_ident() == self.market_data_source._health_thread,
                  "Shadow requires the native feed publisher thread")
-        _require(self.completed_cycles == 0 and self.accounting.base_quantity == 0
+        _require(self.completed_cycles == 0 and (self.accounting.base_quantity == 0 or self._carried_genesis())
                  and not self.store.active_orders(self.accounting.symbol)
                  and self.paper.orders_snapshot() == () and self.paper.execution_responses_snapshot() == ()
                  and self.paper.event_queue.peek_next() is None, "Shadow requires effect-free genesis owners")
         return self._timed_preflight(market_state=market_state, risk_control=risk_control,
                                      market_events=(), shadow=True)
+
+    def _carried_genesis(self):
+        """Opt-in inventory carry: the GENESIS base itself is not an effect (owners still equal GENESIS)."""
+        return (self.succession_contract is not None and self.succession_contract["inventory_carry"]
+                and codec.accounting_payload(self.accounting)
+                == json.loads(self.genesis.payload_json)["initial_state"]["accounting"])
+
+    def _inventory_halt_admissible(self):
+        """CLEAN_WITH_INVENTORY: base is the only open fact. Paper is checked here, before any quarantine."""
+        return (self.succession_contract is not None and self.succession_contract["inventory_carry"]
+                and self.multi_epoch and self.checkpoint_version == 4 and self.completed_cycles > 0
+                and self.accounting.base_quantity > 0 and self.risk.latch.phase is LatchPhase.NORMAL
+                and not self.paper.failed and self.paper.execution_evidence_complete)
 
     def _timed_preflight(self, *, market_state, risk_control, market_events, shadow):
         """One Clock-owned cycle. The session samples D, derives the frontier target,
@@ -1413,7 +1465,9 @@ class _FreshPaperSession:
             self.require_operational()
             v4 = self.checkpoint_version == 4 and self.completed_cycles > 0 and (self._bounded() or self.multi_epoch)
             rows = None if v4 else self.journal.read_records()
-            _require(not self.store.active_orders(self.accounting.symbol) and self.accounting.base_quantity == 0
+            inventory = self.accounting.base_quantity != 0
+            _require(not self.store.active_orders(self.accounting.symbol)
+                     and (not inventory or self._inventory_halt_admissible())
                      and self.paper.event_queue.peek_next() is None, "active exposure cannot be silently abandoned")
             if v4:
                 rows = (self._halt_v4(),)
@@ -1443,7 +1497,12 @@ class _FreshPaperSession:
                     certificate.update(version=4, last_record=asdict(last), last_checkpoint=asdict(rows[-1]),
                         clock=replay.clock, barrier_complete=self.barrier_proof if replay.control_tail
                         and replay.control_tail[-1].event_type == TRANSITION else None)
-            _save_new(self.directory / "clean_halt.json", certificate)
+            if inventory:  # a distinct terminal outcome, never CLEAN: base, cost and cash are certified, not settled
+                certificate.update(version=5, outcome=INVENTORY_OUTCOME, inventory_witness=dict(
+                    accounting=codec.accounting_payload(self.accounting), latch=self.risk.latch.phase.value,
+                    paper_failed=self.paper.failed, contract=self.succession_contract))
+            _save_new(self.directory / (INVENTORY_HALT_FILE if inventory else "clean_halt.json"), certificate)
+            return INVENTORY_OUTCOME if inventory else "CLEAN"
         except BaseException:
             self.quarantine("HALT_NOT_CLEAN")
             raise

@@ -25,7 +25,7 @@ from orchestration.decision import decide
 from orchestration.domain import Domain, DomainError
 from orchestration.economic import economic_evaluator
 from orchestration.instrument_registry import InstrumentRegistry
-from orchestration.portfolio import inspect, succession_gate
+from orchestration.succession import LOSS_EXHAUSTED, NativeExtendedSuccession, NativeStrictSuccession
 from orchestration.results import classify
 from orchestration.supervisor import child_argv, launch_once
 
@@ -44,8 +44,21 @@ def load_config(path):
     return value
 
 
+OPTIONAL_CONFIG_KEYS = {"succession_extension", "campaign_loss"}
+
+
 def validate_config(value):
-    exact_keys(value, CONFIG_KEYS, "orchestrator configuration")
+    exact_keys({k: v for k, v in value.items() if k not in OPTIONAL_CONFIG_KEYS}, CONFIG_KEYS, "orchestrator configuration")
+    if "succession_extension" in value:
+        exact_keys(value["succession_extension"], {"inventory_carry", "flat_usdt_rebind"}, "succession_extension")
+        if value["mode"] != "PAPER_FIXTURE":
+            raise ContractError("SUCCESSION_EXTENSION_IS_OFFLINE_ONLY: not released for public modes")
+    if "campaign_loss" in value:
+        from orchestration.contracts import decimal_text
+        exact_keys(value["campaign_loss"], {"max_loss_quote", "max_mark_age_ms"}, "campaign_loss")
+        if decimal_text(value["campaign_loss"]["max_loss_quote"], "max_loss_quote") <= 0:
+            raise ContractError("max_loss_quote must be positive")
+        positive_int(value["campaign_loss"]["max_mark_age_ms"], "max_mark_age_ms")
     if value["schema"] != CONFIG_SCHEMA:
         raise ContractError("unknown configuration schema")
     text(value["campaign_id"], "campaign_id")
@@ -112,6 +125,14 @@ class Orchestrator:
         root = Path(self.config["domain_root"])
         self.domain = Domain.open(root)
         try:
+            from research.run_mexc_supervised_paper import risk_config
+            reference = strict_loads(check_ref(self.config["reference_plan"], name="reference_plan"))
+            budget = self.config.get("campaign_loss")
+            config = risk_config(reference["risk_config"])
+            self.succession = (NativeStrictSuccession(self.domain, config, loss_budget=budget)
+                               if "succession_extension" not in self.config else
+                               NativeExtendedSuccession(self.domain, config, self.config["succession_extension"],
+                                                        loss_budget=budget))
             return self._run()
         finally:
             self.domain.close()
@@ -134,16 +155,20 @@ class Orchestrator:
         if altered:
             self._to("BOOT_ARTIFACT_ALTERED", "QUARANTINED", reason_codes=["ARTIFACT_ALTERED"] + altered[:8])
             return "QUARANTINED"
-        reference = strict_loads(check_ref(self.config["reference_plan"], name="reference_plan"))
-        from research.run_mexc_supervised_paper import risk_config
-        portfolio = inspect(self.domain.recovery_root, risk_config(reference["risk_config"]))
+        try:
+            portfolio = self.succession.view()
+        except ContractError as error:  # an unverifiable history: hold, never repair
+            self._to("BOOT_SUCCESSION_UNVERIFIABLE", "QUARANTINED", reason_codes=["SUCCESSION_UNVERIFIABLE: " + str(error)])
+            return "QUARANTINED"
         self.summary["boot_portfolio"] = dict(status=portfolio["status"], problems=portfolio["problems"],
-                                              residual_inventory=portfolio["residual_inventory"])
-        if portfolio["status"] == "BLOCKED_RESIDUAL_INVENTORY":
-            self._to("BOOT_RESIDUAL_INVENTORY", "BLOCKED_INVENTORY", reason_codes=["RESIDUAL_INVENTORY_REQUIRES_DECISION"])
+                                              residual_inventory=portfolio.get("residual_inventory"),
+                                              backend=self.succession.name, contract=self.succession.contract)
+        hold, reasons = self.succession.boot_hold(portfolio)
+        if hold == "BLOCKED_INVENTORY":
+            self._to("BOOT_RESIDUAL_INVENTORY", "BLOCKED_INVENTORY", reason_codes=reasons)
             return "BLOCKED_INVENTORY"
-        if portfolio["status"] not in ("EMPTY", "READY"):
-            self._to("BOOT_DOMAIN_BLOCKED", "QUARANTINED", reason_codes=["DOMAIN_" + portfolio["status"]])
+        if hold is not None:
+            self._to("BOOT_DOMAIN_BLOCKED", "QUARANTINED", reason_codes=reasons)
             return "QUARANTINED"
         self._to("BOOT_OK", "IDLE")
         return "IDLE"
@@ -178,23 +203,30 @@ class Orchestrator:
         selection_ref = self._artifact("selection", dict(selection=selection, activity=observed["activity"]))
         from research.run_mexc_supervised_paper import risk_config
         from research.run_mexc_supervised_paper import FeeSchedule
-        reference = strict_loads(check_ref(self.config["reference_plan"], name="reference_plan"))
-        portfolio = inspect(self.domain.recovery_root, risk_config(reference["risk_config"]))
+        portfolio = self.succession.view()
         trials = self.domain.counters.get("trials", {})
         trial = self.config["qualification_trial"]
-        registry, activity, economic, operational, accounting = {}, {}, {}, {}, {}
+        registry, activity, economic, operational, accounting, transforms = {}, {}, {}, {}, {}, {}
         for row in selection["results"]:
             symbol = row["symbol"]
             registry[symbol] = self.registry.resolve(symbol, self.mode, now_utc=_utc(now), trial=trial,
                 trials_used=trials.get(trial["trial_id"], 0) if trial else 0)
             plan = self._candidate_plan(symbol, metadata)
             limits_of = self.limits if plan is None else ActivityLimits.from_plan(plan)
-            activity[symbol] = activity_gate(observed["activity"].get(symbol), self.policy, limits_of)
+            own = self.registry.activity_policy(symbol)
+            if own is None:  # the campaign floor never stands in for an instrument's own declared policy
+                activity[symbol] = dict(status="UNKNOWN", reasons=["ACTIVITY_POLICY_NOT_DECLARED_FOR_INSTRUMENT"],
+                                        evidence=observed["activity"].get(symbol))
+            else:  # the stricter of the instrument's policy and the campaign floor
+                effective = ActivityPolicy(max(own.min_samples, self.policy.min_samples),
+                                           max(own.min_quotable_fraction, self.policy.min_quotable_fraction))
+                activity[symbol] = activity_gate(observed["activity"].get(symbol), effective, limits_of)
             economic[symbol] = self.economic.evaluate(symbol=symbol, selection=row, activity=activity[symbol])
             if plan is None:
                 operational[symbol] = dict(status="UNKNOWN", reasons=["VENUE_METADATA_UNAVAILABLE"], evidence=None)
                 continue
-            gate, initial = succession_gate(portfolio, symbol, initial_quote=plan["owner_inputs"]["quote_quantity"],
+            gate, initial, transforms[symbol] = self.succession.gate(portfolio, symbol,
+                initial_quote=plan["owner_inputs"]["quote_quantity"], marks=observed.get("marks"), now_ms=now,
                 risk_config=risk_config(plan["risk_config"]), mode=self.mode,
                 fee_schedule=FeeSchedule(**{k: Decimal(v) for k, v in plan["owner_inputs"]["fee_schedule"].items()}))
             if self.mode == "PAPER" and symbol != ETH_USDT.symbol:
@@ -215,11 +247,14 @@ class Orchestrator:
                      refs=[dict(role="decision", **decision_ref), dict(role="selection", **selection_ref)])
             self._to("NO_SESSION_COOLDOWN", "COOLDOWN")
             result["outcome"] = "NO_SESSION"
+            if any(LOSS_EXHAUSTED in gate["reasons"] for gate in operational.values()):
+                result["terminal"] = LOSS_EXHAUSTED  # the campaign stops; nothing is liquidated
             return result
         symbol = decision["selected_instrument"]
-        return self._session(result, decision, symbol, metadata[symbol], accounting[symbol], registry[symbol], portfolio)
+        return self._session(result, decision, symbol, metadata[symbol], accounting[symbol], registry[symbol], portfolio,
+                             transforms[symbol])
 
-    def _session(self, result, decision, symbol, market, initial, resolution, portfolio):
+    def _session(self, result, decision, symbol, market, initial, resolution, portfolio, transform):
         limits = self.config["limits"]
         self._to("CANDIDATE_SELECTED", "PLANNING", refs=[dict(role="decision", **result["decision_ref"])])
         instrument = self.registry.instrument(symbol)
@@ -228,12 +263,14 @@ class Orchestrator:
             self._to("NO_SESSION_COOLDOWN", "COOLDOWN")
             return dict(result, outcome="NO_SESSION")
         generation = self.domain.counters.get("launches", 0) + 1
+        root = self.succession.root(decision["decision_id"])  # the native Recovery root of this session
         if self.mode == "PAPER_FIXTURE":
             runner_plan = planner.fixture_plan(instrument=instrument, market=market, initial_accounting=initial,
-                recovery_root=self.domain.recovery_root, decision_id=decision["decision_id"], session=self.config["session"])
+                recovery_root=root, decision_id=decision["decision_id"], session=self.config["session"],
+                succession_contract=self.succession.contract)
         else:
             runner_plan = planner.orchestrated_plan(instrument=instrument, market=market, hours=self.config["session"]["hours"],
-                initial_accounting=initial, recovery_root=self.domain.recovery_root,
+                initial_accounting=initial, recovery_root=root,
                 decision_id=decision["decision_id"], stop_file=self.domain.root / "control" / "STOP")
         plan_sha = canonical_sha256(runner_plan)
         output = self.domain.root / "evidence" / f"{plan_sha[:24]}-g{generation}"
@@ -266,7 +303,7 @@ class Orchestrator:
             argv = child_argv("research.run_mexc_supervised_paper", ["--live", "--plan", plan_ref["path"], "--output", output]
                               + (["--execution", "paper-simulated", "--consent", str(consent)] if consent else []),
                               python=self.python)
-        before = [row["session_id"] for row in portfolio["sessions"]]
+        before = self.succession.sessions_before(portfolio)
         trial_ref = ([dict(role="qualification_trial", trial_id=resolution["trial_id"])]
                      if resolution["status"] == "QUALIFICATION_TRIAL" else [])
         launch = launch_once(self.domain, launch_key=key, campaign_id=self.campaign, argv=argv,
@@ -275,7 +312,7 @@ class Orchestrator:
                              timeout_s=limits["child_timeout_s"], native_session_before=before)
         self._to("CHILD_ENDED", "VERIFYING", launch_key=key, refs=trial_ref + [dict(role="launch_result", status=launch["status"])])
         from research.run_mexc_supervised_paper import risk_config
-        report, after = classify(mode=self.mode, launch=launch, recovery_root=self.domain.recovery_root,
+        report, _ = classify(mode=self.mode, launch=launch, recovery_root=root,
                                  risk_config=risk_config(self._plan_risk(runner_plan, market)),
                                  evidence_dir=output, sessions_before=before)
         report_ref = self._artifact("session_qualification", report)
@@ -285,10 +322,14 @@ class Orchestrator:
             return dict(result, outcome="LAUNCHED", terminal="QUARANTINED_RUNNER_UNRESOLVED")
         self._to("VERIFIED", "RECONCILING", launch_key=key, native_session_id=report["native_session_id"],
                  refs=[dict(role="qualification_report", **report_ref)])
-        if after["status"] == "BLOCKED_RESIDUAL_INVENTORY":
+        after, hold = self.succession.closed(report=report, root=root, launch_key=key)
+        result["succession"] = dict(backend=self.succession.name, transform=transform, status=after["status"],
+                                    contract=self.succession.contract, residual_inventory=after.get("residual_inventory"))
+        if hold == "BLOCKED_INVENTORY":
             self._to("RESIDUAL_INVENTORY", "BLOCKED_INVENTORY", launch_key=key, reason_codes=["RESIDUAL_INVENTORY_REQUIRES_DECISION"])
             return dict(result, outcome="LAUNCHED", terminal="BLOCKED_INVENTORY")
-        if after["status"] not in ("READY", "EMPTY") or report["technical_verdict"] not in ("VERIFIED_CLEAN", "NO_SESSION_CREATED"):
+        if hold is not None or report["technical_verdict"] not in ("VERIFIED_CLEAN", "VERIFIED_CLEAN_WITH_INVENTORY",
+                                                                    "NO_SESSION_CREATED"):
             self._to("NOT_SUCCESSOR_ELIGIBLE", "QUARANTINED", launch_key=key,
                      reason_codes=[report["technical_verdict"], "DOMAIN_" + after["status"]])
             return dict(result, outcome="LAUNCHED", terminal="QUARANTINED_" + report["technical_verdict"])
@@ -319,10 +360,7 @@ class Orchestrator:
             reasons.append("UNRESOLVED_START_INTENT")
         if shutil.disk_usage(self.domain.root).free < self.config["limits"]["min_free_disk_bytes"]:
             reasons.append("DISK_ADMISSION_REFUSED")
-        from research.run_mexc_supervised_paper import risk_config
-        reference = strict_loads(check_ref(self.config["reference_plan"], name="reference_plan"))
-        now = inspect(self.domain.recovery_root, risk_config(reference["risk_config"]))
-        if (now["status"], now["head_accounting"]) != (portfolio["status"], portfolio["head_accounting"]):
+        if self.succession.fingerprint(self.succession.view()) != self.succession.fingerprint(portfolio):
             reasons.append("PREDECESSOR_CHANGED")
         return reasons
 
