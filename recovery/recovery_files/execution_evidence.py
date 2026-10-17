@@ -170,14 +170,36 @@ class CapturedEvents:
 CAPTURE_MAX_BYTES, CAPTURE_MAX_FRAMES = 256 * 1024 * 1024, 200000
 
 
-def captured_events(*, path=None, data=None):
-    raw = Path(path).read_bytes() if data is None else data
-    if type(raw) is not bytes or len(raw) > CAPTURE_MAX_BYTES:
-        raise ValueError("capture capacity or type invalid")
-    decoder, previous, identity, source, result, excluded = MexcD1Decoder(), "0" * 64, {}, None, [], Counter()
-    for number, line in enumerate(raw.splitlines(keepends=True), start=1):
-        if number > CAPTURE_MAX_FRAMES or not line.endswith(b"\n"):
-            raise ValueError("capture truncated or capacity exceeded")
+class DictTradeIdentities:
+    """captured_events' in-memory identity map: exact tuple equality, as before."""
+
+    def __init__(self):
+        self._identity = {}
+
+    def get(self, key):
+        return self._identity.get(key)
+
+    def same(self, stored, content):
+        return stored == content
+
+    def put(self, key, content):
+        self._identity[key] = content
+
+
+class CaptureFrames:
+    """captured_events one frame at a time: the same checks, in the same order, with the same errors.
+
+    D-LR-10: the bounded streaming verifier feeds frames from disk and keeps the trade
+    identities in its own store; captured_events keeps them in memory, unchanged.
+    """
+
+    def __init__(self, identity=None):
+        self.decoder, self.previous, self.source = MexcD1Decoder(), "0" * 64, None
+        self.identity = DictTradeIdentities() if identity is None else identity
+        self.excluded = Counter()
+
+    def frame(self, number, line):
+        """Verify frame `number` (one complete line) and return its timed events."""
         frame = json.loads(line)
         r = frame["receipt"]
         received = ReceiveClock(**r["clock"])
@@ -192,58 +214,88 @@ def captured_events(*, path=None, data=None):
             if not decoded.monotonic_before_ns <= applied.monotonic_before_ns <= available.monotonic_after_ns:
                 raise ValueError("capture application timing invalid")
         binding = (r["source_id"], r["provenance"], r["transport_generation"])
-        if source is not None and source != binding:
+        if self.source is not None and self.source != binding:
             raise ValueError("capture source changed")
-        source = binding
-        envelope = decoder.decode(receipt.frame, receive_wall_ms=received.wall_ms,
-                                  receive_monotonic_ns=received.monotonic_after_ns)
+        self.source = binding
+        envelope = self.decoder.decode(receipt.frame, receive_wall_ms=received.wall_ms,
+                                       receive_monotonic_ns=received.monotonic_after_ns)
         wire = json.loads(json.dumps(asdict(envelope), default=_json_frame))
         if digest(wire) != digest(frame["envelope"]):
             raise ValueError("captured envelope differs from original wire")
-        accepted = []
+        accepted, identity = [], self.identity
         for index, trade in enumerate(envelope.trades):
             key = trade.trade_id
             content = MexcCausalDriver._identity(None, envelope, index)
-            if key in identity:
-                if identity[key] != content:
+            stored = identity.get(key)
+            if stored is not None:
+                if not identity.same(stored, content):
                     raise ValueError("conflicting captured trade identity")
             else:
-                identity[key] = content
+                identity.put(key, content)
                 accepted.append(index)
         if accepted != frame["accepted_trade_indices"]:
             raise ValueError("captured admission differs from native trade identity")
         semantic = [*binding, number, envelope.raw_sha256, frame["disposition"], accepted,
                     frame["book_nonce"], frame["book_state"]]
-        previous = hashlib.sha256(bytes.fromhex(previous) + json.dumps(semantic, separators=(",", ":"),
-                                                                      ensure_ascii=True).encode()).hexdigest()
-        if previous != frame["prefix_sha256"]:
+        self.previous = hashlib.sha256(bytes.fromhex(self.previous) + json.dumps(semantic, separators=(",", ":"),
+                                                                                ensure_ascii=True).encode()).hexdigest()
+        if self.previous != frame["prefix_sha256"]:
             raise ValueError("capture prefix digest differs")
-        def add(event, item, semantics, price, quantity):
-            origin = MarketEventProvenance(r["source_id"], r["transport_generation"], number,
-                envelope.raw_sha256, previous, item, semantics, price, quantity)
-            result.append(TimedMarketEvent(event, received, available, origin))
         if envelope.symbol != "ETHUSDT":
             raise ValueError("unsupported capture symbol")
-        for index in accepted:
-            t = envelope.trades[index]
-            add(AggressiveTradeEvent("ETH/USDT", t.side, exact_float(t.price), exact_float(t.quantity),
-                t.exchange_timestamp_ms, t.trade_id), f"deals[{index}]", "TRADE_TIME", t.price.text, t.quantity.text)
-        excluded["trades_not_accepted_by_driver"] += len(envelope.trades) - len(accepted)
-        if envelope.depth is not None:
-            if frame["disposition"] != "APPLIED" or frame["book_state"] != "ACTIVE":
-                excluded[f"depth_frames_{frame['disposition']}_{frame['book_state']}"] += 1
-                continue
-            for side, levels in (("ASK", envelope.depth.asks), ("BID", envelope.depth.bids)):
-                for index, level in enumerate(levels):
-                    add(BookLevelUpdate("ETH/USDT", side, exact_float(level.price), exact_float(level.quantity), envelope.send_time_ms),
-                        f"depth.{side.lower()}s[{index}]", "DEPTH_PUBLICATION_TIME", level.price.text, level.quantity.text)
-            if frame["top"] is not None:
-                bid, ask, _, _ = frame["top"]
-                add(TopOfBookUpdate("ETH/USDT", bid, ask, envelope.send_time_ms), "depth.top",
-                    "DEPTH_PUBLICATION_TIME", f"{bid!r}/{ask!r}", None)
-        elif envelope.book_ticker is not None:
-            excluded["book_ticker_frames_not_a_paper_source"] += 1
-    return CapturedEvents(tuple(result), raw, dict(excluded))
+        return _frame_events(frame, number, envelope, accepted, self.previous, self.excluded)
+
+
+def verified_frame_events(number, line):
+    """The timed events of a frame CaptureFrames already verified (bounded re-reads, no check repeated)."""
+    frame = json.loads(line)
+    r = frame["receipt"]
+    received = ReceiveClock(**r["clock"])
+    envelope = MexcD1Decoder().decode(bytes.fromhex(r["frame"]["hex"]), receive_wall_ms=received.wall_ms,
+                                      receive_monotonic_ns=received.monotonic_after_ns)
+    return _frame_events(frame, number, envelope, frame["accepted_trade_indices"], frame["prefix_sha256"], Counter())
+
+
+def _frame_events(frame, number, envelope, accepted, previous, excluded):
+    r, result = frame["receipt"], []
+    received, available = ReceiveClock(**r["clock"]), ReceiveClock(**frame["available_at"])
+
+    def add(event, item, semantics, price, quantity):
+        origin = MarketEventProvenance(r["source_id"], r["transport_generation"], number,
+            envelope.raw_sha256, previous, item, semantics, price, quantity)
+        result.append(TimedMarketEvent(event, received, available, origin))
+    for index in accepted:
+        t = envelope.trades[index]
+        add(AggressiveTradeEvent("ETH/USDT", t.side, exact_float(t.price), exact_float(t.quantity),
+            t.exchange_timestamp_ms, t.trade_id), f"deals[{index}]", "TRADE_TIME", t.price.text, t.quantity.text)
+    excluded["trades_not_accepted_by_driver"] += len(envelope.trades) - len(accepted)
+    if envelope.depth is not None:
+        if frame["disposition"] != "APPLIED" or frame["book_state"] != "ACTIVE":
+            excluded[f"depth_frames_{frame['disposition']}_{frame['book_state']}"] += 1
+            return result
+        for side, levels in (("ASK", envelope.depth.asks), ("BID", envelope.depth.bids)):
+            for index, level in enumerate(levels):
+                add(BookLevelUpdate("ETH/USDT", side, exact_float(level.price), exact_float(level.quantity), envelope.send_time_ms),
+                    f"depth.{side.lower()}s[{index}]", "DEPTH_PUBLICATION_TIME", level.price.text, level.quantity.text)
+        if frame["top"] is not None:
+            bid, ask, _, _ = frame["top"]
+            add(TopOfBookUpdate("ETH/USDT", bid, ask, envelope.send_time_ms), "depth.top",
+                "DEPTH_PUBLICATION_TIME", f"{bid!r}/{ask!r}", None)
+    elif envelope.book_ticker is not None:
+        excluded["book_ticker_frames_not_a_paper_source"] += 1
+    return result
+
+
+def captured_events(*, path=None, data=None):
+    raw = Path(path).read_bytes() if data is None else data
+    if type(raw) is not bytes or len(raw) > CAPTURE_MAX_BYTES:
+        raise ValueError("capture capacity or type invalid")
+    frames, result = CaptureFrames(), []
+    for number, line in enumerate(raw.splitlines(keepends=True), start=1):
+        if number > CAPTURE_MAX_FRAMES or not line.endswith(b"\n"):
+            raise ValueError("capture truncated or capacity exceeded")
+        result.extend(frames.frame(number, line))
+    return CapturedEvents(tuple(result), raw, dict(frames.excluded))
 
 
 def _float(value):
