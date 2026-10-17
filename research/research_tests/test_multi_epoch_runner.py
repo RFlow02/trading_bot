@@ -34,13 +34,14 @@ def plan(**multi_changes):
 
 
 SEGMENTS = dict(version=1, max_frames=50_000, max_bytes=64 << 20, max_seconds=1800)
+DICTIONARY = "783ced56088fae507fb7f60d7801b75818a5159e23cfee3d3295926cabf85009"
 
 
 class MultiEpochPlanTests(unittest.TestCase):
     def test_a_complete_declaration_is_accepted(self):
         runner.validate_paper_plan(plan())
         runner.validate_paper_plan(plan(evidence_segments=SEGMENTS, segment_budget_bytes=16 << 30,
-                                        provisional_verification=True))
+                                        provisional_verification=True, journal_dictionary=DICTIONARY))
         self.assertEqual(set(plan()["multi_epoch"]["clock_policy_limits"]), set(LIMITS))
         RenewalLimits(**plan()["multi_epoch"]["renewal"])
 
@@ -83,6 +84,8 @@ class MultiEpochPlanTests(unittest.TestCase):
             budget_without_segments=plan(segment_budget_bytes=16 << 30),
             small_budget=plan(evidence_segments=SEGMENTS, segment_budget_bytes=1000),
             provisional_without_segments=plan(provisional_verification=True),
+            unknown_dictionary=plan(journal_dictionary="0" * 64),
+            dictionary_not_text=plan(journal_dictionary=7),
             unknown=plan(extra=1),
         )
         for name, value in cases.items():

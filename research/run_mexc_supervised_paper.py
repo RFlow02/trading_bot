@@ -87,7 +87,7 @@ PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms
 # A4 (opt-in): the driver's trade-ID ledger on disk. Absent = today's in-RAM ledger, byte for byte.
 OPTIONAL_PLAN_KEYS = {"trade_id_store", "multi_epoch"}
 MULTI_EPOCH_KEYS = {"clock_policy_limits", "renewal", "exchange_width_limit_ms"}
-MULTI_EPOCH_OPTIONAL = {"evidence_segments", "segment_budget_bytes", "provisional_verification"}
+MULTI_EPOCH_OPTIONAL = {"evidence_segments", "segment_budget_bytes", "provisional_verification", "journal_dictionary"}
 TRADE_ID_STORE_BOUNDS = (("max_rows", 1, 50_000_000), ("max_bytes", 1 << 20, 8 << 30), ("cache_kib", 64, 65536))
 # Outside the repository and outside every trial directory; never created implicitly.
 DEFAULT_CONSENT_REGISTRY = Path(__file__).resolve().parents[2] / "stark_consent_registry"
@@ -192,6 +192,12 @@ def validate_multi_epoch(plan, timing):
     provisional = value.get("provisional_verification", False)
     if type(provisional) is not bool or (provisional and "evidence_segments" not in value):
         raise TrialContractError("provisional verification is bool and requires evidence segments")
+    if "journal_dictionary" in value:  # journal container 7: a dictionary shipped with the code, by digest
+        from recovery.recovery_files.journal_codec import JournalCodecError, dictionary_file
+        try:
+            dictionary_file(value["journal_dictionary"])
+        except (OSError, TypeError, JournalCodecError) as error:
+            raise TrialContractError("journal_dictionary must name a shipped dictionary") from error
     return value
 
 
@@ -293,7 +299,9 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
         incremental_recovery=values.get("incremental_recovery", False),
         checkpoint_version=values.get("checkpoint_version", 2),
         **({} if multi is None or "evidence_segments" not in multi else
-           dict(evidence_segments=multi["evidence_segments"]))), execution
+           dict(evidence_segments=multi["evidence_segments"])),
+        **({} if multi is None or "journal_dictionary" not in multi else
+           dict(journal_dictionary=multi["journal_dictionary"]))), execution
 
 
 def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms):

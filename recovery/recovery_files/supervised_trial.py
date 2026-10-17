@@ -23,7 +23,7 @@ from integration.integration_files.timing_envelope import opening_plan, timing_e
 from integration.integration_files.venue_preflight import check_candidate
 from oms.oms_files.action_planner import CommandType
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
-from recovery.recovery_files.durable_journal import read_only_journal_uri
+from recovery.recovery_files.durable_journal import decoded_records, read_only_journal_uri
 from recovery.recovery_files.execution_evidence import (
     DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS, OrdersDigestCache, inputs_digest, orders_chain_start,
     orders_chain_step, orders_delta)
@@ -512,8 +512,9 @@ class SupervisedTrial:
     def _records(self, cycle_id):
         names = {cycle_id + suffix: suffix for suffix in (":start", ":intent", ":feedback", ":checkpoint")}
         with closing(sqlite3.connect(read_only_journal_uri(self.journal_path), uri=True)) as connection:
-            rows = connection.execute("SELECT record_id, payload_json FROM journal_records WHERE record_id IN (?,?,?,?)",
-                                      tuple(names)).fetchall()
+            rows = connection.execute("SELECT sequence, session_id, record_id, event_type, correlation_id, payload_json, "
+                                      "schema_version FROM journal_records WHERE record_id IN (?,?,?,?)", tuple(names)).fetchall()
+            rows = [(record.record_id, record.payload_json) for record in decoded_records(connection, rows)]
         return {names[record]: (json.loads(payload), hashlib.sha256(payload.encode()).hexdigest()) for record, payload in rows}
 
     def _cycle_row(self, cycle_id, result, market, schedule, returned, owner_ns, offered):

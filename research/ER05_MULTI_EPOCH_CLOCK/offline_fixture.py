@@ -109,7 +109,7 @@ class Timeline:
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
         heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None,
-        provisional=False,live_renewer=False):
+        provisional=False,live_renewer=False,journal_dictionary=None):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -191,7 +191,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         clock.at=start
         with patch.object(runner,'sample_receive_clock',clock.sample):
             snapshot,constraints=initialize(owner,out/'recovery',market(start),source,q,plan,t,venue,clock.observation(start),clock.sample,
-                                            evidence_segments=segments)
+                                            evidence_segments=segments,journal_dictionary=journal_dictionary)
         if getattr(clock,'physical',False):
             # Real time passed during initialization: the first slot starts now, never in the past.
             start=clock.at
@@ -441,6 +441,7 @@ def main():
     p.add_argument('--segments',action='store_true',help='D-LR-10 sealed segments with the default policy')
     p.add_argument('--segment-frames',type=int);p.add_argument('--segment-bytes',type=int);p.add_argument('--segment-seconds',type=int)
     p.add_argument('--segment-budget-bytes',type=int)
+    p.add_argument('--journal-dictionary',help='PROTOTYPE: container 7 with the shipped dictionary of this SHA-256')
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     segments=None
@@ -451,7 +452,7 @@ def main():
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
                               progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only,pace_ms=a.pace_ms,
-                              segments=segments,segment_budget=a.segment_budget_bytes)
+                              segments=segments,segment_budget=a.segment_budget_bytes,journal_dictionary=a.journal_dictionary)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

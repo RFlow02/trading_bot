@@ -15,7 +15,7 @@ verify_halted_session_offline), required before declaring a session economically
 import hashlib
 import struct
 
-from recovery.recovery_files.durable_journal import DurableJournal, JournalIntegrityError
+from recovery.recovery_files.durable_journal import DurableJournal, JournalIntegrityError, decoded_records
 
 SEAL_SCHEMA = "STARK_JOURNAL_SEAL_V1"
 SEAL_SCHEMA_V2 = "STARK_JOURNAL_SEAL_V2"  # multi-epoch Clock containers (user_version 4): new domain separator
@@ -67,8 +67,8 @@ class SealDigest:
 
 
 def seal_schema_for(container_version):
-    """V1 for the long-run container 3, V2 for the multi-epoch container 4."""
-    return SEAL_SCHEMA_V2 if container_version == 4 else SEAL_SCHEMA
+    """V1 for the long-run container 3, V2 for the multi-epoch containers 4 and 7 (7: on the decoded text)."""
+    return SEAL_SCHEMA_V2 if container_version in (4, 7) else SEAL_SCHEMA
 
 
 def record_row(record):
@@ -84,8 +84,8 @@ def journal_seal(connection, *, batch=1024):
     digest = SealDigest(seal_schema_for(connection.execute("PRAGMA user_version").fetchone()[0]))
     cursor = connection.execute(_RECORDS)
     while rows := cursor.fetchmany(batch):
-        for row in rows:
-            digest.record(row)
+        for record in decoded_records(connection, rows):  # container 7: the canonical text, as every reader sees it
+            digest.record(record_row(record))
     cursor = connection.execute(_INDEX)
     while rows := cursor.fetchmany(batch):
         for sequence, *row in rows:

@@ -114,7 +114,7 @@ class RecoveryCoordinator:
             opening_window: OpeningWindow | None = None, venue: VenueContract | None = None,
             place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
             incremental_recovery: bool = False, checkpoint_version: int = 2,
-            evidence_segments: dict | None = None) -> SessionSnapshot:
+            evidence_segments: dict | None = None, journal_dictionary: str | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -132,7 +132,7 @@ class RecoveryCoordinator:
                 market_data_source=market_data_source, health_policy=health_policy,
                 opening_window=opening_window, venue=venue, place_arrival_policy=place_arrival_policy,
                 incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version,
-                evidence_segments=evidence_segments)
+                evidence_segments=evidence_segments, journal_dictionary=journal_dictionary)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
