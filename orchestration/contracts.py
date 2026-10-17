@@ -159,5 +159,6 @@ def semantic_id(prefix, payload):
 def source_manifest(root, relative_paths):
     """Digest of the exact source files a capability was qualified with (code compatibility)."""
     root = Path(root)
-    files = {rel: sha256_bytes((root / rel).read_bytes()) for rel in sorted(relative_paths)}
+    # Line endings normalized: a Windows checkout (CRLF) and the committed blob (LF) are the same source.
+    files = {rel: sha256_bytes((root / rel).read_bytes().replace(b"\r\n", b"\n")) for rel in sorted(relative_paths)}
     return dict(files=files, sha256=canonical_sha256(files))

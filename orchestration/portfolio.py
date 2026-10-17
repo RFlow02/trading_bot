@@ -54,7 +54,11 @@ def reconcile(initial, final):
     inventory_cost = f["base_quantity"] * (f["average_cost"] or Decimal(0))
     quote_change = f["quote_quantity"] - i["quote_quantity"]
     realized_change = f["realized_pnl"] - i["realized_pnl"]
-    if not problems and quote_change + inventory_cost != realized_change:
+    # The average cost is a stored Decimal of finite precision: the identity holds within base * one unit
+    # of its last digit, and exactly when flat. Anything beyond is a mismatch, never repaired.
+    tolerance = Decimal(0) if f["average_cost"] is None else f["base_quantity"] * Decimal(1).scaleb(
+        f["average_cost"].as_tuple().exponent)
+    if not problems and abs(quote_change + inventory_cost - realized_change) > tolerance:
         problems.append("ACCOUNTING_IDENTITY_DIFFERS")
     return dict(status="RECONCILED" if not problems else "MISMATCH", problems=problems,
                 quote_change=str(quote_change), realized_pnl_change=str(realized_change),

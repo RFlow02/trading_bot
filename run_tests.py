@@ -21,7 +21,7 @@ LIVE_TEST_FILES = {
 def load_tests(loader, tests, pattern):
     root = Path(__file__).resolve().parent
     suite = unittest.TestSuite()
-    for folder in ("market_data/market_tests", "pair_selection/selector_tests", "quote_engine/quote_tests", "research/research_tests", "replay/replay_tests", "oms/oms_tests", "paper_execution/paper_tests", "accounting/accounting_tests", "integration/integration_tests", "risk/risk_tests", "recovery/recovery_tests"):
+    for folder in ("market_data/market_tests", "pair_selection/selector_tests", "quote_engine/quote_tests", "research/research_tests", "replay/replay_tests", "oms/oms_tests", "paper_execution/paper_tests", "accounting/accounting_tests", "integration/integration_tests", "risk/risk_tests", "recovery/recovery_tests", "orchestration/orchestration_tests"):
         for path in sorted((root / folder).glob("*test*.py")):
             if path.name in LIVE_TEST_FILES:
                 continue

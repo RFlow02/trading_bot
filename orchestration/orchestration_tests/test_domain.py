@@ -45,7 +45,9 @@ class DomainTests(unittest.TestCase):
         log = self.root / "control" / "events.ndjson"
         original = log.read_bytes()
         lines = original.splitlines(keepends=True)
+        edited_time = lines[0] + lines[1].replace(b'"utc":"', b'"utc":"1', 1) + b"".join(lines[2:])
         cases = dict(truncated=original[:-3], edited=original.replace(b'"EVALUATING"', b'"PLANNING"', 1),
+                     edited_time=edited_time,
                      reordered=lines[1] + lines[0] + b"".join(lines[2:]), dropped=lines[0] + b"".join(lines[2:]),
                      appended_forged=original + lines[-1])
         for name, data in cases.items():

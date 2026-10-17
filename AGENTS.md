@@ -5,6 +5,10 @@
 System architecture: Pair Selection → Market Data → Research → Validation →
 Quote Engine → OMS → Paper Execution → Risk → Capital.
 
+Above them, the Session Orchestrator (orchestration/) is a serial, finite control plane:
+Discovery → Pair Selector → Ranking → Eligibility → Planning → Preflight → Shadow/Paper →
+Monitoring → HALT → Verification → Portfolio Reconciliation → Reevaluation.
+
 Current development phase: Execution Architecture / Quote Engine v1.
 This describes layer responsibilities, not a claim that every layer is implemented.
 
@@ -40,6 +44,26 @@ This describes layer responsibilities, not a claim that every layer is implement
 - Freshness and stream-health supervision belong outside Quote Engine; callers
   must check state usability before generating quotes.
 
+## Session Orchestrator Boundaries
+
+- The orchestrator decides and supervises; it never places/cancels orders, calls private
+  endpoints, generates or edits consents, or weakens Risk, Health, Clock, venue, OMS, Paper,
+  Accounting or Recovery. It may only add vetoes.
+- Ranking (Pair Selector score), operational eligibility and economic evaluation stay separate.
+  A rank is relative to one cohort, never expected profit. The economic evaluator is replaceable
+  (orchestration/economic.py); the frozen baseline never claims an edge.
+- Instruments are deny-by-default: only config/instrument_qualifications_v1.json grants a mode,
+  bound to the exact sources it was qualified with. Accepting a symbol in code is not support.
+- The causal path receives one Instrument (common/instrument.py); ETH_USDT stays the default and
+  legacy plans/consents stay ETH-only. Never derive a market id from the symbol spelling.
+- Activity eligibility measures candidates against the frozen freshness limits of the plan;
+  never relax Health/Risk/venue limits to admit a quiet market.
+- One persistent domain per campaign history: no new Recovery root to escape a predecessor,
+  no balance reset, no automatic liquidation. Residual inventory or an ambiguous launch holds
+  the domain (BLOCKED_INVENTORY / QUARANTINED) until an explicit operator decision.
+- Cross-symbol (flat USDT) and inventory-carry successions are prepared but not approved
+  (orchestration/succession_extensions.py): keep them fail-closed until approved and qualified.
+
 ## Research Signals
 
 - Flow Imbalance and Order Book Imbalance are research-only in Quote Engine v1.
@@ -64,10 +88,15 @@ This describes layer responsibilities, not a claim that every layer is implement
   do not change tests to accommodate unintended behavior changes.
 - Keep network/live tests opt-in.
 - Historical baseline before the orchestration refactor: 343/343 deterministic tests.
+- run_tests.py collects orchestration/orchestration_tests; the offline orchestrator workflow is
+  `python -E -s -B -m orchestration.offline_demo --output DIR` (DIR outside the repository).
+- Orchestrator mutation matrix: `python -B -s -m orchestration.mutations --checkout CLEAN_CHECKOUT --output DIR`.
 
 ## Repository Layout
 
-- Code packages: market_data/, pair_selection/, quote_engine/, research/, common/.
+- Code packages: market_data/, pair_selection/, quote_engine/, research/, common/, integration/,
+  oms/, paper_execution/, accounting/, risk/, recovery/, orchestration/.
+- Versioned configuration (instrument registry): config/.
 - Project documents (roadmap, fix notes, issues): docs/.
 - Research run outputs (UTF-8 text): research/outputs/.
 

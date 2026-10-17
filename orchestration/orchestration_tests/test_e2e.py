@@ -63,7 +63,9 @@ class Clock:
         return self.now
 
 
-class E2E(unittest.TestCase):
+class CampaignCase(unittest.TestCase):
+    """Helpers only (no tests): a fresh domain and one finite campaign per call."""
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="stark-orch-e2e-")
         self.addCleanup(tmp.cleanup)
@@ -98,6 +100,9 @@ class E2E(unittest.TestCase):
     def events(self):
         return [json.loads(line) for line in (self.root / "control" / "events.ndjson").read_text().splitlines()]
 
+
+
+class E2E(CampaignCase):
     def test_full_cycle_twice_then_no_session(self):
         """rank 1 unqualified -> rank 2 ETH session -> CLEAN -> new decision -> ETH again (strict succession) ->
         quiet markets -> NO_SESSION; the accounting chain and lineage are native and reconciled."""

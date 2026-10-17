@@ -185,3 +185,17 @@ class DecisionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProductionRegistryTests(unittest.TestCase):
+    def test_only_eth_and_no_public_capability_is_qualified(self):
+        reg = InstrumentRegistry.load(REPO / "config" / "instrument_qualifications_v1.json")
+        self.assertEqual(sorted(reg.entries), ["ETH/USDT"])
+        for mode in ("SHADOW", "PAPER", "RESEARCH"):
+            with self.subTest(mode):
+                self.assertEqual(reg.resolve("ETH/USDT", mode, now_utc=NOW)["status"], "REFUSED")
+        fixture = reg.resolve("ETH/USDT", "PAPER_FIXTURE", now_utc=NOW)
+        # Bound to the qualified sources: any later change to them refuses until requalified (both are safe).
+        self.assertIn((fixture["status"], tuple(fixture["reasons"])),
+                      {("QUALIFIED", ()), ("REFUSED", ("CODE_COMPATIBILITY_DIFFERS",))})
+        self.assertEqual(reg.resolve("BTC/USDT", "PAPER_FIXTURE", now_utc=NOW)["reasons"], ["INSTRUMENT_NOT_IN_REGISTRY"])

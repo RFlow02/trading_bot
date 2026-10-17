@@ -131,3 +131,19 @@ class InstrumentRegistry:
             return dict(status="REFUSED", capability=capability,
                         reasons=reasons + ["QUALIFICATION_TRIAL_PREREQUISITE_MISSING:" + ",".join(missing)])
         return dict(status="QUALIFICATION_TRIAL", capability=capability, reasons=reasons, trial_id=text(trial["trial_id"], "trial_id"))
+
+
+def main(argv=None):
+    """Print the source manifest of a registry's code_sources (to bind a newly qualified capability)."""
+    import argparse
+    import json
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--registry", required=True)
+    args = parser.parse_args(argv)
+    registry = InstrumentRegistry.load(args.registry)
+    print(json.dumps(source_manifest(registry.repo_root, registry.code_sources), indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

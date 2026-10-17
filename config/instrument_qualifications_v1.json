@@ -1,0 +1,70 @@
+{
+ "schema": "STARK_INSTRUMENT_REGISTRY_V1",
+ "registry_id": "STARK_INSTRUMENT_QUALIFICATIONS_V1_20261017",
+ "code_sources": [
+  "common/instrument.py",
+  "market_data/market_files/mexc_d1_decoder.py",
+  "market_data/market_files/mexc_causal_driver.py",
+  "integration/integration_files/market_event_adapter.py",
+  "integration/integration_files/shadow_consumer.py",
+  "integration/integration_files/venue_preflight.py",
+  "recovery/recovery_files/health_evidence.py",
+  "recovery/recovery_files/trial_contract.py",
+  "recovery/recovery_files/supervised_trial.py",
+  "recovery/recovery_files/fresh_session.py",
+  "recovery/recovery_files/execution_evidence.py",
+  "recovery/recovery_files/streaming_evidence.py",
+  "recovery/recovery_files/segment_verifier.py",
+  "recovery/recovery_files/epoch_trial.py",
+  "recovery/recovery_files/trial_evidence.py",
+  "research/run_mexc_supervised_paper.py",
+  "research/ER05_MULTI_EPOCH_CLOCK/offline_fixture.py",
+  "research/ER05_MULTI_EPOCH_CLOCK/offline_plan.py",
+  "orchestration/fixture_child.py",
+  "orchestration/planner.py",
+  "orchestration/controller.py",
+  "orchestration/portfolio.py",
+  "orchestration/results.py",
+  "orchestration/domain.py",
+  "orchestration/supervisor.py",
+  "orchestration/decision.py",
+  "orchestration/activity.py"
+ ],
+ "entries": [
+  {
+   "instrument": {
+    "symbol": "ETH/USDT",
+    "market_id": "ETHUSDT",
+    "base": "ETH",
+    "quote": "USDT"
+   },
+   "status": "CODE_SUPPORTED_LEGACY",
+   "capabilities": {
+    "RESEARCH_OBSERVATION": {
+     "state": "NOT_QUALIFIED",
+     "reason": "ORCHESTRATED_RESEARCH_NOT_RUN_PUBLICLY: run once under an operator qualification trial; research.run_pair_selection alone was used before"
+    },
+    "PAPER_FIXTURE": {
+     "state": "QUALIFIED",
+     "scope": "OFFLINE_FIXTURE",
+     "evidence": [
+      "docs/STARK_SESSION_ORCHESTRATOR/04_IMPLEMENTATION_AND_QUALIFICATION_REPORT.md",
+      "stark_evidence/orchestrator_20261017 (offline demo, e2e, mutations, differential, suite)"
+     ],
+     "source_manifest_sha256": "00e13f694ef5ef96185077ae3dc70268fb89bf27e51269152efed1185686eb8f"
+    },
+    "CAUSAL_SHADOW": {
+     "state": "NOT_QUALIFIED",
+     "reason": "ORCHESTRATED_PUBLIC_SHADOW_NOT_RUN: historical ETH shadow runs predate the orchestrated runner (instrument wiring, persistent domain); first public run is a one-shot qualification trial"
+    },
+    "PUBLIC_PAPER": {
+     "state": "NOT_QUALIFIED",
+     "reason": "STARK_LIVE_MULTI_EPOCH_PAPER_V1 DECLARED_NOT_QUALIFIED_LIVE; needs CAUSAL_SHADOW first, then a consented one-shot trial"
+    }
+   },
+   "plan_profile": "STARK_LIVE_MULTI_EPOCH_PAPER_V1",
+   "valid_until_utc": null,
+   "revoked": null
+  }
+ ]
+}
