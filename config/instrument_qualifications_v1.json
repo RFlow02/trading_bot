@@ -54,7 +54,7 @@
       "docs/STARK_SESSION_ORCHESTRATOR/07_CONSOLIDATED_REPORT.md",
       "stark_evidence/orchestrator_20261017"
      ],
-     "source_manifest_sha256": "cf26f69c7a414ffa6cb64bc1c4adde2c6567efcabe254d91be5d0676cd56f6d9"
+     "source_manifest_sha256": "b2d66827a93fcf7b91f1ce4b9dfcad5d68885424930fe8471789060e5ceca4a5"
     },
     "CAUSAL_SHADOW": {
      "state": "NOT_QUALIFIED",
