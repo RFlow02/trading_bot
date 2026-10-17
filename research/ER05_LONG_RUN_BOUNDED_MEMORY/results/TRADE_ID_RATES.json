@@ -1,0 +1,930 @@
+{
+ "summary": {
+  "captures": 25,
+  "distinct_ids": 33739,
+  "hours": 3.54,
+  "pooled_ids_per_hour": 9541,
+  "dup_identical": 0,
+  "dup_conflict": 0,
+  "exchange_ts_regressions": 0
+ },
+ "captures": [
+  {
+   "path": "stark_evidence/d1_4b10/shadow_disabled/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T09:28Z",
+   "last_receipt_utc": "2026-10-12T09:29Z",
+   "duration_s": 71.5,
+   "deals": 172,
+   "distinct_ids": 172,
+   "rate_ids_per_hour": 8660,
+   "hours_to_cap_at_mean_rate": 1.15,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    172
+   ],
+   "peak_new_ids_60s": 150,
+   "peak_new_ids_600s": 172,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.6,
+   "window_ledger_peak": {
+    "10000": 50,
+    "60000": 149,
+    "300000": 172
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 48,
+    "p50": 62,
+    "p99": 73,
+    "p999": 74,
+    "max": 76
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b4/d14a_original/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T08:42Z",
+   "last_receipt_utc": "2026-10-11T08:44Z",
+   "duration_s": 85.5,
+   "deals": 361,
+   "distinct_ids": 361,
+   "rate_ids_per_hour": 15199,
+   "hours_to_cap_at_mean_rate": 0.66,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    361
+   ],
+   "peak_new_ids_60s": 281,
+   "peak_new_ids_600s": 361,
+   "deals_per_frame_max": 7,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.2,
+   "window_ledger_peak": {
+    "10000": 63,
+    "60000": 279,
+    "300000": 361
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 53,
+    "p50": 62,
+    "p99": 65,
+    "p999": 72,
+    "max": 76
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b4/public_shadow/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T12:35Z",
+   "last_receipt_utc": "2026-10-11T12:36Z",
+   "duration_s": 61.2,
+   "deals": 100,
+   "distinct_ids": 100,
+   "rate_ids_per_hour": 5882,
+   "hours_to_cap_at_mean_rate": 1.7,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    100
+   ],
+   "peak_new_ids_60s": 100,
+   "peak_new_ids_600s": 100,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.1,
+   "window_ledger_peak": {
+    "10000": 35,
+    "60000": 100,
+    "300000": 100
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 60,
+    "p50": 62,
+    "p99": 65,
+    "p999": 65,
+    "max": 74
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b4/public_shadow_bounded/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T12:41Z",
+   "last_receipt_utc": "2026-10-11T12:42Z",
+   "duration_s": 81.6,
+   "deals": 137,
+   "distinct_ids": 137,
+   "rate_ids_per_hour": 6044,
+   "hours_to_cap_at_mean_rate": 1.65,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    137
+   ],
+   "peak_new_ids_60s": 121,
+   "peak_new_ids_600s": 137,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 568.8,
+   "window_ledger_peak": {
+    "10000": 48,
+    "60000": 121,
+    "300000": 137
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 60,
+    "p50": 63,
+    "p99": 74,
+    "p999": 75,
+    "max": 75
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b4/public_shadow_final/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T12:52Z",
+   "last_receipt_utc": "2026-10-11T12:54Z",
+   "duration_s": 79.8,
+   "deals": 153,
+   "distinct_ids": 153,
+   "rate_ids_per_hour": 6902,
+   "hours_to_cap_at_mean_rate": 1.45,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    153
+   ],
+   "peak_new_ids_60s": 117,
+   "peak_new_ids_600s": 153,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.0,
+   "window_ledger_peak": {
+    "10000": 35,
+    "60000": 115,
+    "300000": 153
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 56,
+    "p50": 62,
+    "p99": 64,
+    "p999": 65,
+    "max": 72
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b4/public_shadow_owner_close/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T12:59Z",
+   "last_receipt_utc": "2026-10-11T13:00Z",
+   "duration_s": 81.9,
+   "deals": 157,
+   "distinct_ids": 157,
+   "rate_ids_per_hour": 6900,
+   "hours_to_cap_at_mean_rate": 1.45,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    157
+   ],
+   "peak_new_ids_60s": 137,
+   "peak_new_ids_600s": 157,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 572.4,
+   "window_ledger_peak": {
+    "10000": 36,
+    "60000": 139,
+    "300000": 157
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 53,
+    "p50": 62,
+    "p99": 75,
+    "p999": 76,
+    "max": 85
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b5/public_shadow/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T16:33Z",
+   "last_receipt_utc": "2026-10-11T16:35Z",
+   "duration_s": 79.4,
+   "deals": 312,
+   "distinct_ids": 312,
+   "rate_ids_per_hour": 14146,
+   "hours_to_cap_at_mean_rate": 0.71,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    312
+   ],
+   "peak_new_ids_60s": 248,
+   "peak_new_ids_600s": 312,
+   "deals_per_frame_max": 8,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 569.8,
+   "window_ledger_peak": {
+    "10000": 54,
+    "60000": 247,
+    "300000": 312
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 59,
+    "p50": 62,
+    "p99": 76,
+    "p999": 76,
+    "max": 79
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b6/public_shadow/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T18:06Z",
+   "last_receipt_utc": "2026-10-11T18:12Z",
+   "duration_s": 352.4,
+   "deals": 1345,
+   "distinct_ids": 1345,
+   "rate_ids_per_hour": 13740,
+   "hours_to_cap_at_mean_rate": 0.73,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    1345
+   ],
+   "peak_new_ids_60s": 278,
+   "peak_new_ids_600s": 1345,
+   "deals_per_frame_max": 9,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.7,
+   "window_ledger_peak": {
+    "10000": 60,
+    "60000": 279,
+    "300000": 1153
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 52,
+    "p50": 62,
+    "p99": 74,
+    "p999": 78,
+    "max": 90
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b7/shadow_disabled_1/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T19:18Z",
+   "last_receipt_utc": "2026-10-11T19:19Z",
+   "duration_s": 72.0,
+   "deals": 338,
+   "distinct_ids": 338,
+   "rate_ids_per_hour": 16900,
+   "hours_to_cap_at_mean_rate": 0.59,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    338
+   ],
+   "peak_new_ids_60s": 286,
+   "peak_new_ids_600s": 338,
+   "deals_per_frame_max": 9,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.3,
+   "window_ledger_peak": {
+    "10000": 62,
+    "60000": 285,
+    "300000": 338
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 59,
+    "p50": 62,
+    "p99": 74,
+    "p999": 75,
+    "max": 76
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b7/shadow_disabled_2/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T19:20Z",
+   "last_receipt_utc": "2026-10-11T19:21Z",
+   "duration_s": 71.2,
+   "deals": 305,
+   "distinct_ids": 305,
+   "rate_ids_per_hour": 15420,
+   "hours_to_cap_at_mean_rate": 0.65,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    305
+   ],
+   "peak_new_ids_60s": 261,
+   "peak_new_ids_600s": 305,
+   "deals_per_frame_max": 9,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.7,
+   "window_ledger_peak": {
+    "10000": 58,
+    "60000": 261,
+    "300000": 305
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 59,
+    "p50": 62,
+    "p99": 73,
+    "p999": 74,
+    "max": 78
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b7/shadow_disabled_final/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T19:38Z",
+   "last_receipt_utc": "2026-10-11T19:39Z",
+   "duration_s": 71.9,
+   "deals": 301,
+   "distinct_ids": 301,
+   "rate_ids_per_hour": 15070,
+   "hours_to_cap_at_mean_rate": 0.66,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    301
+   ],
+   "peak_new_ids_60s": 260,
+   "peak_new_ids_600s": 301,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 569.8,
+   "window_ledger_peak": {
+    "10000": 57,
+    "60000": 260,
+    "300000": 301
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 55,
+    "p50": 62,
+    "p99": 75,
+    "p999": 76,
+    "max": 80
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b8/shadow_disabled_1/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T06:50Z",
+   "last_receipt_utc": "2026-10-12T06:51Z",
+   "duration_s": 70.5,
+   "deals": 77,
+   "distinct_ids": 77,
+   "rate_ids_per_hour": 3931,
+   "hours_to_cap_at_mean_rate": 2.54,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    77
+   ],
+   "peak_new_ids_60s": 65,
+   "peak_new_ids_600s": 77,
+   "deals_per_frame_max": 4,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.9,
+   "window_ledger_peak": {
+    "10000": 17,
+    "60000": 65,
+    "300000": 77
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 59,
+    "p50": 63,
+    "p99": 72,
+    "p999": 72,
+    "max": 74
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/d1_4b8/shadow_disabled_2/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T06:51Z",
+   "last_receipt_utc": "2026-10-12T06:53Z",
+   "duration_s": 71.3,
+   "deals": 129,
+   "distinct_ids": 129,
+   "rate_ids_per_hour": 6513,
+   "hours_to_cap_at_mean_rate": 1.54,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    129
+   ],
+   "peak_new_ids_60s": 119,
+   "peak_new_ids_600s": 129,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 570.8,
+   "window_ledger_peak": {
+    "10000": 38,
+    "60000": 119,
+    "300000": 129
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 56,
+    "p50": 62,
+    "p99": 79,
+    "p999": 79,
+    "max": 79
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/er05_e2a/run_20261014_091824/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-14T07:18Z",
+   "last_receipt_utc": "2026-10-14T08:14Z",
+   "duration_s": 3378.8,
+   "deals": 9315,
+   "distinct_ids": 9315,
+   "rate_ids_per_hour": 9925,
+   "hours_to_cap_at_mean_rate": 1.01,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    1007,
+    1662,
+    1704,
+    1493,
+    2107,
+    1342
+   ],
+   "peak_new_ids_60s": 389,
+   "peak_new_ids_600s": 2457,
+   "deals_per_frame_max": 21,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 570.0,
+   "window_ledger_peak": {
+    "10000": 111,
+    "60000": 389,
+    "300000": 1481
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 46,
+    "p50": 63,
+    "p99": 76,
+    "p999": 83,
+    "max": 97
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/er05_e2a/run_20261014_102759/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-14T08:28Z",
+   "last_receipt_utc": "2026-10-14T10:28Z",
+   "duration_s": 7205.9,
+   "deals": 18314,
+   "distinct_ids": 18314,
+   "rate_ids_per_hour": 9149,
+   "hours_to_cap_at_mean_rate": 1.09,
+   "measured_s_to_cap": 4241.3,
+   "new_ids_per_10min": [
+    1325,
+    1896,
+    1326,
+    1325,
+    966,
+    1405,
+    1666,
+    1528,
+    1295,
+    2546,
+    1719,
+    1306,
+    11
+   ],
+   "peak_new_ids_60s": 616,
+   "peak_new_ids_600s": 2759,
+   "deals_per_frame_max": 65,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 571.8,
+   "window_ledger_peak": {
+    "10000": 388,
+    "60000": 616,
+    "300000": 1684
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 40,
+    "p50": 63,
+    "p99": 83,
+    "p999": 8631,
+    "max": 39038572
+   },
+   "ids_without_recent_component": 22
+  },
+  {
+   "path": "stark_evidence/final_paper_trial_qualification/public_disabled_preflight/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T20:13Z",
+   "last_receipt_utc": "2026-10-11T20:14Z",
+   "duration_s": 71.1,
+   "deals": 162,
+   "distinct_ids": 162,
+   "rate_ids_per_hour": 8202,
+   "hours_to_cap_at_mean_rate": 1.22,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    162
+   ],
+   "peak_new_ids_60s": 149,
+   "peak_new_ids_600s": 162,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 568.4,
+   "window_ledger_peak": {
+    "10000": 36,
+    "60000": 149,
+    "300000": 162
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 59,
+    "p50": 63,
+    "p99": 76,
+    "p999": 76,
+    "max": 76
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/first_supervised_paper_broute65/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-11T20:50Z",
+   "last_receipt_utc": "2026-10-11T20:51Z",
+   "duration_s": 62.2,
+   "deals": 128,
+   "distinct_ids": 128,
+   "rate_ids_per_hour": 7408,
+   "hours_to_cap_at_mean_rate": 1.35,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    128
+   ],
+   "peak_new_ids_60s": 128,
+   "peak_new_ids_600s": 128,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.7,
+   "window_ledger_peak": {
+    "10000": 43,
+    "60000": 128,
+    "300000": 128
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 49,
+    "p50": 62,
+    "p99": 74,
+    "p999": 74,
+    "max": 74
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/prepaper_stress/shadow_gaps_1/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T06:17Z",
+   "last_receipt_utc": "2026-10-12T06:23Z",
+   "duration_s": 346.1,
+   "deals": 803,
+   "distinct_ids": 803,
+   "rate_ids_per_hour": 8352,
+   "hours_to_cap_at_mean_rate": 1.2,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    803
+   ],
+   "peak_new_ids_60s": 214,
+   "peak_new_ids_600s": 803,
+   "deals_per_frame_max": 10,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 571.8,
+   "window_ledger_peak": {
+    "10000": 61,
+    "60000": 214,
+    "300000": 710
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 56,
+    "p50": 62,
+    "p99": 77,
+    "p999": 82,
+    "max": 83
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial2/gate0_shadow_disabled/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T07:50Z",
+   "last_receipt_utc": "2026-10-12T07:51Z",
+   "duration_s": 4.0,
+   "deals": 12,
+   "distinct_ids": 12,
+   "rate_ids_per_hour": 10808,
+   "hours_to_cap_at_mean_rate": 0.93,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    12
+   ],
+   "peak_new_ids_60s": 12,
+   "peak_new_ids_600s": 12,
+   "deals_per_frame_max": 4,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 573.3,
+   "window_ledger_peak": {
+    "10000": 12,
+    "60000": 12,
+    "300000": 12
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 61,
+    "p50": 62,
+    "p99": 75,
+    "p999": 75,
+    "max": 75
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial2/gate0_shadow_disabled_2/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T07:52Z",
+   "last_receipt_utc": "2026-10-12T07:53Z",
+   "duration_s": 71.3,
+   "deals": 261,
+   "distinct_ids": 261,
+   "rate_ids_per_hour": 13177,
+   "hours_to_cap_at_mean_rate": 0.76,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    261
+   ],
+   "peak_new_ids_60s": 229,
+   "peak_new_ids_600s": 261,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.7,
+   "window_ledger_peak": {
+    "10000": 56,
+    "60000": 228,
+    "300000": 261
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 60,
+    "p50": 62,
+    "p99": 74,
+    "p999": 74,
+    "max": 77
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial2/paper_trial2/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T08:02Z",
+   "last_receipt_utc": "2026-10-12T08:03Z",
+   "duration_s": 66.1,
+   "deals": 289,
+   "distinct_ids": 289,
+   "rate_ids_per_hour": 15738,
+   "hours_to_cap_at_mean_rate": 0.64,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    289
+   ],
+   "peak_new_ids_60s": 269,
+   "peak_new_ids_600s": 289,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 568.7,
+   "window_ledger_peak": {
+    "10000": 68,
+    "60000": 270,
+    "300000": 289
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 58,
+    "p50": 62,
+    "p99": 76,
+    "p999": 76,
+    "max": 77
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial3/paper_trial3/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T08:23Z",
+   "last_receipt_utc": "2026-10-12T08:24Z",
+   "duration_s": 67.6,
+   "deals": 163,
+   "distinct_ids": 163,
+   "rate_ids_per_hour": 8680,
+   "hours_to_cap_at_mean_rate": 1.15,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    163
+   ],
+   "peak_new_ids_60s": 148,
+   "peak_new_ids_600s": 163,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 573.2,
+   "window_ledger_peak": {
+    "10000": 48,
+    "60000": 147,
+    "300000": 163
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 54,
+    "p50": 63,
+    "p99": 75,
+    "p999": 75,
+    "max": 76
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial3_prep/shadow_disabled/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T08:13Z",
+   "last_receipt_utc": "2026-10-12T08:15Z",
+   "duration_s": 71.6,
+   "deals": 163,
+   "distinct_ids": 163,
+   "rate_ids_per_hour": 8196,
+   "hours_to_cap_at_mean_rate": 1.22,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    163
+   ],
+   "peak_new_ids_60s": 150,
+   "peak_new_ids_600s": 163,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 568.7,
+   "window_ledger_peak": {
+    "10000": 55,
+    "60000": 150,
+    "300000": 163
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 57,
+    "p50": 62,
+    "p99": 77,
+    "p999": 77,
+    "max": 83
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial4/paper_trial4/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T08:37Z",
+   "last_receipt_utc": "2026-10-12T08:38Z",
+   "duration_s": 68.1,
+   "deals": 129,
+   "distinct_ids": 129,
+   "rate_ids_per_hour": 6819,
+   "hours_to_cap_at_mean_rate": 1.47,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    129
+   ],
+   "peak_new_ids_60s": 114,
+   "peak_new_ids_600s": 129,
+   "deals_per_frame_max": 10,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 567.7,
+   "window_ledger_peak": {
+    "10000": 31,
+    "60000": 116,
+    "300000": 129
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 52,
+    "p50": 62,
+    "p99": 74,
+    "p999": 75,
+    "max": 77
+   },
+   "ids_without_recent_component": 0
+  },
+  {
+   "path": "stark_evidence/trial5/paper_trial5/frames.ndjson",
+   "live": true,
+   "first_receipt_utc": "2026-10-12T11:54Z",
+   "last_receipt_utc": "2026-10-12T11:55Z",
+   "duration_s": 67.7,
+   "deals": 113,
+   "distinct_ids": 113,
+   "rate_ids_per_hour": 6009,
+   "hours_to_cap_at_mean_rate": 1.66,
+   "measured_s_to_cap": null,
+   "new_ids_per_10min": [
+    113
+   ],
+   "peak_new_ids_60s": 100,
+   "peak_new_ids_600s": 113,
+   "deals_per_frame_max": 6,
+   "dup_identical": 0,
+   "dup_conflict": 0,
+   "exchange_ts_regressions": 0,
+   "exchange_ts_regression_ms_max": 0,
+   "accounted_identity_bytes_per_id": 568.8,
+   "window_ledger_peak": {
+    "10000": 31,
+    "60000": 100,
+    "300000": 113
+   },
+   "trade_ts_minus_newer_id_time_ms": {
+    "min": 59,
+    "p50": 63,
+    "p99": 74,
+    "p999": 74,
+    "max": 80
+   },
+   "ids_without_recent_component": 0
+  }
+ ]
+}

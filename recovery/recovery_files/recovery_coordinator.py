@@ -113,7 +113,8 @@ class RecoveryCoordinator:
             market_data_source: MexcCausalDriver | None = None, health_policy: TimedHealthPolicy | None = None,
             opening_window: OpeningWindow | None = None, venue: VenueContract | None = None,
             place_arrival_policy: PlaceArrivalPolicy = PlaceArrivalPolicy.HISTORICAL_REST,
-            incremental_recovery: bool = False, checkpoint_version: int = 2) -> SessionSnapshot:
+            incremental_recovery: bool = False, checkpoint_version: int = 2,
+            evidence_segments: dict | None = None, journal_dictionary: str | None = None) -> SessionSnapshot:
         """Verify and create a new owned session; no caller flags, IDs or callbacks.
 
         Acquiring the domain lease, checking all prior evidence and confirming
@@ -130,7 +131,8 @@ class RecoveryCoordinator:
                 volatility_config=volatility_config, sizing_config=sizing_config, timed_profile=timed_profile,
                 market_data_source=market_data_source, health_policy=health_policy,
                 opening_window=opening_window, venue=venue, place_arrival_policy=place_arrival_policy,
-                incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version)
+                incremental_recovery=incremental_recovery, checkpoint_version=checkpoint_version,
+                evidence_segments=evidence_segments, journal_dictionary=journal_dictionary)
             self.__session.require_operational()
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.READY_BLOCKED)
             self.__gate._fresh_transition(self.__fresh_key, RecoveryState.RUNNING)
@@ -219,6 +221,124 @@ class RecoveryCoordinator:
             if self.__session is not None:
                 self.__session.quarantine("SHADOW_FAILED", risk_decision=getattr(error, "risk_decision", None),
                     manual_stop_requested=type(risk_control) is ControlInputs and risk_control.manual_kill_switch)
+            raise
+
+    def renew_clock_epoch(self, **arguments) -> dict:
+        """STARK_MULTI_EPOCH_CLOCK_V1: one durable barrier between completed cycles (fresh_session.renew_clock_epoch).
+
+        Any failure, before or after the COMMIT, halts and quarantines the session without retry.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return self.__session.renew_clock_epoch(**arguments)
+        except BaseException as error:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                control = arguments.get("risk_control")
+                self.__session.quarantine("EPOCH_TRANSITION_FAILED", risk_decision=getattr(error, "risk_decision", None),
+                    manual_stop_requested=type(control) is ControlInputs and control.manual_kill_switch)
+            raise
+
+    def evidence_seal_ready(self):
+        """D-LR-10: whether a segment seal may be appended now (read-only)."""
+        return (self.state is RecoveryState.RUNNING and self.__session is not None
+                and self.__session.evidence_seal_ready())
+
+    def prepare_evidence_seal(self, **arguments):
+        """D-LR-10: the seal payload for two closed segment files; nothing is journaled.
+
+        The caller has already closed the segment files: any failure halts and quarantines.
+        """
+        return self.__sealing(lambda session: session.prepare_evidence_seal(**arguments))
+
+    def commit_evidence_seal(self, payload):
+        """D-LR-10: append the prepared seal. Any failure halts and quarantines the session without retry."""
+        return self.__sealing(lambda session: session.commit_evidence_seal(payload))
+
+    def __sealing(self, step):
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return step(self.__session)
+        except BaseException:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("EVIDENCE_SEAL_FAILED")
+            raise
+
+    @property
+    def clock_view(self):
+        """Immutable read view of the current owned Clock; metadata never authorizes a transition."""
+        if self.__session is None or self.__session.timed_profile is None:
+            return None
+        if self.__session.multi_epoch:
+            prefix = self.__session.journal._verified_prefix
+            cursor = None if prefix is None else prefix.history.get("clock")
+            return None if cursor is None else cursor.view
+        return self.__session._qualification()
+
+    @property
+    def clock_status(self):
+        """Small copied Clock facts, not mutable owners or operational adoption."""
+        if self.__session is None or not self.__session.multi_epoch:
+            return None
+        prefix = self.__session.journal._verified_prefix
+        cursor = None if prefix is None else prefix.history.get("clock")
+        return None if cursor is None else dict(cursor.state(), clock_root=cursor.root, journal_sequence=prefix.count)
+
+    def request_clock_drain(self):
+        """One-way closure of openings; ordinary native cycles own every CANCEL."""
+        self.__gate.require_running()
+        if self.__session is None or not self.__session.multi_epoch:
+            raise FreshSessionError("multi-epoch owned session required")
+        self.__session.openings_closed = True
+
+    def certify_clock_events(self, events):
+        """Read-only original receipt/availability bindings for bounded offered inputs."""
+        self.__gate.require_running()
+        if self.__session is None or not self.__session.multi_epoch:
+            raise FreshSessionError("multi-epoch owned session required")
+        return self.__session._certify_events(events)
+
+    def epoch_timing_forecast(self, observation, *, first_decision_delay_ms=None):
+        """Read-only segment forecast from the owned frontier and immutable policy."""
+        self.__gate.require_running()
+        if self.__session is None or not self.__session.multi_epoch:
+            raise FreshSessionError("multi-epoch owned session required")
+        return self.__session._segment_forecast(self.clock_view, observation, first_decision_delay_ms=first_decision_delay_ms)
+
+    def fail_clock_renewal(self, reason):
+        """Terminal acquisition/closure failure before the barrier; no fallback, even when flat."""
+        if type(reason) is not str or not reason.strip():
+            raise ValueError("explicit Clock acquisition failure required")
+        if self.state is RecoveryState.HALTED:
+            return
+        self.__gate.require_running()
+        self.__gate.transition_to(RecoveryState.HALTED)
+        if self.__session is not None:
+            self.__session.quarantine("EPOCH_ACQUISITION_FAILED")
+
+    def advance_verification(self, max_records: int | None = None) -> dict:
+        """D-LR-9: progressive independent verification between cycles (v4 sessions).
+
+        Never inside a cycle; the halt still finishes it and re-reads every byte.
+        A failed verification halts and quarantines the session, without retry.
+        """
+        self.__gate.require_running()
+        try:
+            if self.__session is None:
+                raise FreshSessionError("RUNNING is not bound to an owned fresh session")
+            return self.__session.advance_verification(max_records)
+        except BaseException:
+            if self.state is not RecoveryState.HALTED:
+                self.__gate.transition_to(RecoveryState.HALTED)
+            if self.__session is not None:
+                self.__session.quarantine("VERIFICATION_FAILED")
             raise
 
     def drain_status(self) -> dict:

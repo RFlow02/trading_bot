@@ -77,8 +77,9 @@ def make_journal_before_apply_feedback(
             not isinstance(event, ScheduledEvent) for event in advance_result.processed_events
         ):
             raise JournalValidationError("processed_events must be a tuple of ScheduledEvent")
+        epoch = observed is not None and "epoch_id" in observed  # multi-epoch Clock: FEEDBACK v3
         payload = dict(
-            version=1 if observed is None else 2, session_id=session_id, feedback_batch_id=feedback_batch_id,
+            version=1 if observed is None else 3 if epoch else 2, session_id=session_id, feedback_batch_id=feedback_batch_id,
             observing_cycle_id=observing_cycle_id, feedback_processed_at_ms=bound,
             final_time_ms=advance_result.final_time_ms,
             execution_responses=[_response(response) for response in advance_result.execution_responses],
@@ -86,6 +87,8 @@ def make_journal_before_apply_feedback(
         )
         if observed is not None:
             payload["clock"] = observed["clock"]
+        if epoch:
+            payload.update(epoch_index=observed["epoch_index"], epoch_id=observed["epoch_id"])
         return journal.append(
             session_id=session_id, record_id=feedback_batch_id, event_type="PAPER_FEEDBACK_OBSERVED",
             correlation_id=observing_cycle_id, payload=payload,

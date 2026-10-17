@@ -32,6 +32,12 @@ INDEX_TABLE = """CREATE TABLE journal_index (
 INDEX_BY_SEQUENCE = "CREATE INDEX journal_index_by_sequence ON journal_index(sequence)"
 # 3 since D-LR-6 (TRADE rows); the unreleased schema 2 has no TRADE rows and is refused.
 INDEXED_SCHEMA_VERSION = 3
+# 4: the same DDL, reserved for STARK_MULTI_EPOCH_CLOCK_V1 sessions (GENESIS v2). A container-3
+# reader refuses it; 3 is never reinterpreted as 4. No in-place migration exists.
+EPOCH_SCHEMA_VERSION = 4
+COMPRESSED_EPOCH_SCHEMA_VERSION = 7  # PROTOTYPE: container 4 with dictionary-compressed payloads (journal_codec)
+EPOCH_SCHEMA_VERSIONS = (EPOCH_SCHEMA_VERSION, COMPRESSED_EPOCH_SCHEMA_VERSION)
+INDEXED_SCHEMA_VERSIONS = (INDEXED_SCHEMA_VERSION, EPOCH_SCHEMA_VERSION, COMPRESSED_EPOCH_SCHEMA_VERSION)
 
 
 def _sha256(value):

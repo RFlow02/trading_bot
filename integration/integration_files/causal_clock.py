@@ -102,20 +102,21 @@ class ClockQualification:
                 - self.anchor.monotonic_before_ns) // NS_PER_MS
 
 
-class CycleClock:
-    """Timing evidence for one cycle, privately owned by the serial consumer.
+class _CycleClockCore:
+    """Shared, unchanged CycleClock arithmetic and gates (structure only).
 
-    No second LocalTimeGuard, frontier owner, event buffer or session lifecycle.
-    The proposed frozen functions consume pre_route/pre_advance/observe_feedback.
-    Recovery must check_completion after carry/checkpoint before publication.
-    Any rejected evidence invalidates this context; it cannot be reset/retried.
+    Concrete clocks admit exactly one qualification type: CycleClock the legacy
+    ClockQualification, epoch_clock.EpochCycleClock the opt-in multi-epoch view.
+    Neither is a subtype of the other; owners gate on the exact concrete type.
     """
+
+    _QUALIFICATION = None
 
     def __init__(self, *, qualification, decision, previous_frontier_ms,
                  target_frontier_ms, publication_delay_ms, completeness_ref,
                  routing_budget_ms, feedback_deadline_monotonic_ns, base_latency,
                  clock_sampler=sample_receive_clock):
-        if type(qualification) is not ClockQualification or type(decision) is not ReceiveClock:
+        if type(qualification) is not self._QUALIFICATION or type(decision) is not ReceiveClock:
             raise ValueError("qualified Clock and original decision observation are required")
         for value, name in ((previous_frontier_ms, "previous frontier"),
                             (target_frontier_ms, "target frontier"),
@@ -289,6 +290,18 @@ class CycleClock:
     def check_completion(self):
         self._require(self._feedback is not None, "feedback has not been observed")
         return self._observe(self._feedback_deadline)
+
+
+class CycleClock(_CycleClockCore):
+    """Timing evidence for one cycle, privately owned by the serial consumer.
+
+    No second LocalTimeGuard, frontier owner, event buffer or session lifecycle.
+    The proposed frozen functions consume pre_route/pre_advance/observe_feedback.
+    Recovery must check_completion after carry/checkpoint before publication.
+    Any rejected evidence invalidates this context; it cannot be reset/retried.
+    """
+
+    _QUALIFICATION = ClockQualification
 
 
 @dataclass(frozen=True)

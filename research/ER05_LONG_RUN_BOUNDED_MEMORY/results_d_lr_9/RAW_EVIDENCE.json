@@ -1,0 +1,8 @@
+{
+ "bytes": 4448078576,
+ "files": 51,
+ "manifest": "MANIFEST.json",
+ "manifest_sha256": "81f899bed03dc5cc59f6e30b4d856f06ad97c031a062c2196cb03bf92f79894a",
+ "note": "D-LR-9 progressive verification evidence (journals, results, host samples, suite logs) kept outside the repository; verify each file against MANIFEST.json.",
+ "root": "stark_evidence\\halt_progressive_20261016"
+}

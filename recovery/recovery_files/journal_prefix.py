@@ -6,7 +6,7 @@ view and fail closed; it is never repaired or silently promoted to authority.
 """
 from pathlib import Path
 
-from recovery.recovery_files.durable_journal import JournalIntegrityError, JournalRecord
+from recovery.recovery_files.durable_journal import JournalIntegrityError, JournalRecord, decoded_records
 
 
 class VerifiedJournalPrefix:
@@ -58,7 +58,7 @@ class VerifiedJournalPrefix:
             raise JournalIntegrityError('unexpected incremental append coverage')
         row = connection.execute('SELECT sequence,session_id,record_id,event_type,correlation_id,payload_json,schema_version '
                                  'FROM journal_records WHERE sequence=?', (record.sequence,)).fetchone()
-        if row is None or JournalRecord(*row) != record:
+        if row is None or decoded_records(connection, (row,))[0] != record:
             raise JournalIntegrityError('incremental COMMIT observation differs')
         self.records += (record,)
         self.payload_bytes += len(record.payload_json.encode('utf-8'))
@@ -138,7 +138,7 @@ class BoundedJournalPrefix(VerifiedJournalPrefix):
             raise JournalIntegrityError('unexpected incremental append coverage')
         row = connection.execute('SELECT sequence,session_id,record_id,event_type,correlation_id,payload_json,schema_version '
                                  'FROM journal_records WHERE sequence=?', (record.sequence,)).fetchone()
-        if row is None or JournalRecord(*row) != record:
+        if row is None or decoded_records(connection, (row,))[0] != record:
             raise JournalIntegrityError('incremental COMMIT observation differs')
         self.retained.append(record)
         self.count += 1

@@ -23,7 +23,7 @@ from integration.integration_files.timing_envelope import opening_plan, timing_e
 from integration.integration_files.venue_preflight import check_candidate
 from oms.oms_files.action_planner import CommandType
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
-from recovery.recovery_files.durable_journal import read_only_journal_uri
+from recovery.recovery_files.durable_journal import decoded_records, read_only_journal_uri
 from recovery.recovery_files.execution_evidence import (
     DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS, OrdersDigestCache, inputs_digest, orders_chain_start,
     orders_chain_step, orders_delta)
@@ -150,9 +150,14 @@ class MarketReadiness:
     at every D. Readiness never substitutes for the native preflight.
     """
 
-    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms):
+    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms, required_q0_ms=None):
+        """required_q0_ms (multi-epoch only): Q0 must cover the first renewal procedure and the stop reserve,
+        not the whole trial; later epochs come from renewals. None: the whole trial, as before."""
         if type(policy) is not ReadinessPolicy or type(timing) is not TrialTiming:
             raise TrialContractError("explicit ReadinessPolicy and TrialTiming required")
+        if required_q0_ms is not None and (type(required_q0_ms) is not int or required_q0_ms < 1):
+            raise TrialContractError("explicit positive Q0 requirement required")
+        self.required_q0_ms = required_q0_ms
         if policy.max_last_trade_age_ms > venue_max_age_ms:
             raise TrialContractError("readiness lastTrade age cannot be looser than the venue gate")
         self.policy, self.timing, self.q = policy, timing, qualification
@@ -174,6 +179,8 @@ class MarketReadiness:
         venue = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
                                                 best_bid=market.best_bid, best_ask=market.best_ask)
         q0 = q0_margin(self.q, observation, self.timing)
+        if self.required_q0_ms is not None:
+            q0 = dict(q0, required_ms=self.required_q0_ms, sufficient=q0["remaining_ms"] >= self.required_q0_ms)
         if self.first_ns is None:
             self.first_ns = observation.monotonic_before_ns
         self.evaluations += 1
@@ -246,7 +253,7 @@ class SupervisedTrial:
         """All prerequisites before the first PLACE; records the outcome, never forces it."""
         now = self.clock()
         checks = dict(backlog_frames=backlog_frames, adapter_failure=self.adapter.failure,
-                      q0=q0_margin(self.q, now, self.timing))
+                      q0=self._qualification_margin(now))
         observation = self.owner.observe_timed_shadow(market_state=market, risk_control=ControlInputs(False))
         checks["health"] = dict(status=observation.status, causes=None if observation.health is None else
             [s.cause for s in (observation.health.stream_health, observation.health.reconciliation,
@@ -268,6 +275,9 @@ class SupervisedTrial:
         elif not ok and self.execution and self.preflights >= self.timing.preflight_attempts:
             self.stop_reason = "PREFLIGHT_NOT_SATISFIED"
         return ok
+
+    def _qualification_margin(self, observation):
+        return q0_margin(self.q, observation, self.timing)
 
     def timing_forecast(self, decision, *, first_decision_delay_ms=None):
         """Native forecast from THIS Q0 and the OWNED Paper frontier: window, drain and Risk deadlines must fit.
@@ -509,8 +519,9 @@ class SupervisedTrial:
     def _records(self, cycle_id):
         names = {cycle_id + suffix: suffix for suffix in (":start", ":intent", ":feedback", ":checkpoint")}
         with closing(sqlite3.connect(read_only_journal_uri(self.journal_path), uri=True)) as connection:
-            rows = connection.execute("SELECT record_id, payload_json FROM journal_records WHERE record_id IN (?,?,?,?)",
-                                      tuple(names)).fetchall()
+            rows = connection.execute("SELECT sequence, session_id, record_id, event_type, correlation_id, payload_json, "
+                                      "schema_version FROM journal_records WHERE record_id IN (?,?,?,?)", tuple(names)).fetchall()
+            rows = [(record.record_id, record.payload_json) for record in decoded_records(connection, rows)]
         return {names[record]: (json.loads(payload), hashlib.sha256(payload.encode()).hexdigest()) for record, payload in rows}
 
     def _cycle_row(self, cycle_id, result, market, schedule, returned, owner_ns, offered):
@@ -585,7 +596,7 @@ class SupervisedTrial:
                                                  best_bid=market.best_bid, best_ask=market.best_ask)
         self.evidence.append("SHADOW", dict(schedule=schedule, decision=_clock(observation.decision), status=observation.status,
             cutoff_ms=self.q.exchange_interval(observation.decision.monotonic_before_ns)[0] - self.timing.publication_delay_ms,
-            venue=reason, q0=q0_margin(self.q, observation.decision, self.timing),
+            venue=reason, q0=self._qualification_margin(observation.decision),
             durations_ms=dict(owner_call=observation.elapsed_ns / 1e6), market_top=self._top(market)))
         return observation.status
 
