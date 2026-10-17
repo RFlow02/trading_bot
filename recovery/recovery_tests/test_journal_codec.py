@@ -22,7 +22,7 @@ from recovery.recovery_files.durable_journal import (DurableJournal, JournalInte
 from recovery.recovery_files.journal_codec import JournalCodecError, decode, encode
 from recovery.recovery_files.journal_seal import journal_seal
 from recovery.recovery_files.streaming_replay import replay_journal
-from recovery.recovery_tests.test_evidence_segments import JournalSealTests
+from recovery.recovery_tests import test_evidence_segments as segment_tests
 from recovery.recovery_tests.test_supervised_session import private_session
 from research.ER05_FWD01_LIVE_PAPER_VALIDATION.offline import offline_only
 from research.ER05_MULTI_EPOCH_CLOCK.offline_fixture import run
@@ -142,8 +142,10 @@ class JournalTests(unittest.TestCase):
                         read()
 
 
-class SessionEquivalenceTests(JournalSealTests):
+class SessionEquivalenceTests(segment_tests._MultiEpoch):
     """The same deterministic owned session in container 4 and container 7."""
+    # The session builder only: importing (or inheriting) the seal test class would collect its tests twice.
+    flattened = segment_tests.JournalSealTests.flattened
 
     def session(self, name, dictionary):
         with patch.object(fresh_session, "uuid4", return_value=UUID(int=7)):
