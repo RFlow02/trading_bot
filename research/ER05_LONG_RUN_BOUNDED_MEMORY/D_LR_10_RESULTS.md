@@ -137,3 +137,43 @@ conteggio delle decisioni oltre lo slot. La run qui sopra lo include, con 0 viol
 
 **Punti ancora aperti:** il journal vivo, per il quale il prototipo del contenitore 7 è su un branch separato;
 il formato compatto dei frame (fase 2).
+
+## 6. Aggiornamento 2026-10-17: contenitore 7 integrato nel candidato (46e327f → 27461c1)
+
+Batteria di qualificazione integrata su 46e327f (`stark_evidence/d_lr_10_int7_46e327f/`), sequenziale:
+
+| Gate | Risultato |
+|---|---|
+| Crash probe del codec (contenitore 7) | 12/12 ok |
+| Crash probe del sigillo | 5/5 ok |
+| Fisico 180 s, `LiveRenewer` + segmenti da 60 frame + verifica provvisoria + contenitore 7 | DRAINED, CLEAN; 5 rinnovi (barriere 8,9–12,2 ms); 6 sigilli (max 6,8 ms); 6/6 `SEGMENT_VERIFIED_PROVISIONAL`; chiamata p99 24,1 ms; lateness max 0,65 ms, 0 violazioni; QUALIFIED_EVIDENCE, FINAL_REPLAY_VERIFIED |
+| Long run 20k, flat, segmenti da 2000 frame + A4 + contenitore 7 | DRAINED, CLEAN; 59 rinnovi; 20 sigilli; 0 violazioni; loop p99 19,3 ms; RSS di sessione 157 → 163 MiB |
+| Mutazioni D-LR-10 | 16/16 rilevate |
+| Mutazioni codec | 8/8 rilevate |
+| Mutazioni MEC | 17/17 rilevate (rilancio su ab6427e, vedi sotto) |
+| Suite completa (27461c1, finale) | 4038 test; `IDENTICAL_HISTORICAL_PROBLEMS` rispetto al baseline 0bf9ecd (gli stessi 8 problemi storici "environment differs from frozen pin"), nessun ID nuovo o mancante. 4043 − 5 duplicati − 5 ereditati + 5 nuovi |
+
+Correzioni emerse dalla batteria (ab6427e, nessuna modifica al codice di produzione):
+
+- **Suite:** un fallimento nuovo, `test_standard_runner_discovers_all_recovery_tests_once`. `test_journal_codec`
+  importava `JournalSealTests`, quindi i suoi 5 test venivano raccolti due volte. Ora prende in prestito solo il
+  costruttore della sessione.
+- **Mutazioni MEC:** M16 cercava le liste di versioni del journal precedenti al contenitore 7. Il run si è fermato
+  dopo M15, quindi M16 e M17 non erano state eseguite. Siti aggiornati, stessa invariante; rilancio completo 17/17.
+- **Long run 20k:** il primo run è partito mentre nel worktree c'erano, per circa 2 minuti, modifiche non committate
+  al runner. Le modifiche erano neutre per la fixture, ma il run è stato ripetuto su ab6427e pulito: è quello in
+  tabella (`rerun_ab6427e/`). Il primo run aveva dato un risultato equivalente (p99 19,7 ms).
+- **Picco RSS:** il picco del processo (circa 1,17 GiB) arriva dopo la chiusura, nel post-processing della fixture
+  (lettura completa del journal e replay finale), come in tutti i run precedenti. Durante la sessione l'RSS resta
+  piatto.
+
+**Piano live multi-epoch (c822540, unito in 27461c1).** `research/live_multi_epoch_plan.py`, piani da 1 h e 24 h,
+`docs/LIVE_PAPER_MULTI_EPOCH_RUNBOOK.md`. Dichiarato, non qualificato live.
+
+- Con `multi_epoch` la readiness richiede un Q0 che copra solo la soglia di DRAIN del monitor di rinnovo più il
+  margine di sicurezza Q0, cioè 512 345 ms, e non l'intera sessione.
+- In execution-disabled la sessione si ferma con `DISABLED_Q0_WINDOW_COMPLETE` prima di quella soglia.
+- Sonda offline `offline_fixture --disabled` con segmenti, contenitore 7 e A4: stop pulito, CLEAN, 288
+  osservazioni, QUALIFIED_EVIDENCE, journal con solo GENESIS (`stark_evidence/live_plan_20261017/`).
+- Una prima sonda con segmenti artificiali da 100 frame si è fermata in modo fail-closed per capacità: senza
+  checkpoint non si sigilla. Con la policy reale l'intera finestra disabled sta in un segmento, e un test lo verifica.
