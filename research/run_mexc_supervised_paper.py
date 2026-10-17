@@ -91,7 +91,13 @@ OPTIONAL_PLAN_KEYS = {"trade_id_store", "multi_epoch"}
 # Orchestrated plans (opt-in, separate schema): one explicit instrument, the persistent Recovery domain and
 # the verified predecessor's Accounting. Plans of PLAN_SCHEMA stay ETH/USDT-only and are validated as before.
 ORCHESTRATED_PLAN_SCHEMA = "STARK_ORCHESTRATED_PAPER_PLAN_V1"
-ORCHESTRATION_KEYS = {"instrument", "recovery_root", "initial_accounting", "decision_id", "stop_file"}
+ORCHESTRATION_KEYS = {"instrument", "recovery_root", "initial_accounting", "decision_id", "stop_file", "domain_id"}
+ORCHESTRATION_OPTIONAL = {"succession_contract"}
+# Release gates of the integrated multi-symbol consent (C) and succession contract (A1/B1): wired end to end and
+# qualified offline; False keeps every public activation refused before any effect. Setting either to True is the
+# operator's explicit release decision after crash tests, mutations, regressions and real-feed qualification.
+ORCHESTRATED_CONSENT_RELEASED = False
+SUCCESSION_CONTRACT_RELEASED = False
 ACCOUNTING_KEYS = {"symbol", "base_quantity", "quote_quantity", "average_cost", "realized_pnl", "fees_paid_quote"}
 MULTI_EPOCH_KEYS = {"clock_policy_limits", "renewal", "exchange_width_limit_ms"}
 MULTI_EPOCH_OPTIONAL = {"evidence_segments", "segment_budget_bytes", "provisional_verification", "journal_dictionary"}
@@ -176,8 +182,14 @@ def validate_orchestration(plan):
     (or that the domain is empty): a plan cannot invent balances. Frozen profiles are not admitted.
     """
     value = plan["orchestration"]
-    if type(value) is not dict or set(value) != ORCHESTRATION_KEYS:
+    if type(value) is not dict or not ORCHESTRATION_KEYS <= set(value) <= ORCHESTRATION_KEYS | ORCHESTRATION_OPTIONAL:
         raise TrialContractError("explicit orchestration declaration required")
+    if "succession_contract" in value:
+        from recovery.recovery_files.succession_contract import SuccessionContractError, validate_contract
+        try:
+            validate_contract(value["succession_contract"])
+        except SuccessionContractError as error:
+            raise TrialContractError(str(error)) from error
     try:
         instrument = Instrument.from_payload(value["instrument"])
     except InstrumentError as error:
@@ -202,8 +214,9 @@ def validate_orchestration(plan):
     for name in ("recovery_root", "stop_file"):
         if type(value[name]) is not str or not Path(value[name]).is_absolute():
             raise TrialContractError(name + " must be an absolute path")
-    if type(value["decision_id"]) is not str or not value["decision_id"]:
-        raise TrialContractError("decision_id required")
+    for name in ("decision_id", "domain_id"):
+        if type(value[name]) is not str or not value[name]:
+            raise TrialContractError(name + " required")
     return instrument
 
 
@@ -376,10 +389,12 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
         **({} if multi is None or "evidence_segments" not in multi else
            dict(evidence_segments=multi["evidence_segments"])),
         **({} if multi is None or "journal_dictionary" not in multi else
-           dict(journal_dictionary=multi["journal_dictionary"]))), execution
+           dict(journal_dictionary=multi["journal_dictionary"])),
+        **({} if "succession_contract" not in plan.get("orchestration", {}) else
+           dict(succession_contract=plan["orchestration"]["succession_contract"]))), execution
 
 
-def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms):
+def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms, plan=None):
     """Execution-disabled needs no consent and never touches the registry.
 
     Otherwise: verify the consent, then spend it durably. The receipt exists before
@@ -387,8 +402,18 @@ def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, regist
     """
     if consent is None:
         return False
-    verified = verify_consent(consent, plan_sha256=plan_sha256, runtime_manifest_sha256=runtime_manifest_sha256,
-                              now_wall_ms=now_wall_ms)
+    from recovery.recovery_files.orchestrated_consent import SCHEMA as ORCHESTRATED_CONSENT, verify_orchestrated_consent
+    if type(consent) is dict and consent.get("schema") == ORCHESTRATED_CONSENT:
+        # STARK_ORCHESTRATED_CONSENT_V1: one plan, instrument, domain and runtime; spent in the same one-shot registry.
+        if not ORCHESTRATED_CONSENT_RELEASED:
+            raise TrialContractError("ORCHESTRATED_CONSENT_NOT_RELEASED")
+        if type(plan) is not dict or "orchestration" not in plan or canonical_sha256(plan) != plan_sha256:
+            raise TrialContractError("CONSENT_REQUIRES_THE_EXACT_ORCHESTRATED_PLAN")
+        verified = verify_orchestrated_consent(consent, plan=plan, domain_id=plan["orchestration"]["domain_id"],
+                                               runtime_manifest_sha256=runtime_manifest_sha256, now_wall_ms=now_wall_ms)
+    else:
+        verified = verify_consent(consent, plan_sha256=plan_sha256, runtime_manifest_sha256=runtime_manifest_sha256,
+                                  now_wall_ms=now_wall_ms)
     registry, output = Path(registry).resolve(), Path(output).resolve()
     repo = Path(__file__).resolve().parents[1]
     if registry == repo or repo in registry.parents or registry == output or output in registry.parents:
@@ -408,11 +433,14 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
     if directory.exists():
         raise TrialContractError("trial output already exists")  # before a consent could be spent
     instrument, orchestration = plan_instrument(plan), plan.get("orchestration")
-    if consent is not None and instrument != ETH_USDT:
-        # The consent statement names ETH/USDT: no consent can authorize another instrument (decision pending).
+    if (consent is not None and instrument != ETH_USDT
+            and not (type(consent) is dict and consent.get("schema") == "STARK_ORCHESTRATED_CONSENT_V1")):
+        # The released consent statement names ETH/USDT: it can never authorize another instrument.
         raise TrialContractError("CONSENT_CONTRACT_NAMES_ETH_USDT_ONLY")
+    if orchestration is not None and "succession_contract" in orchestration and not SUCCESSION_CONTRACT_RELEASED:
+        raise TrialContractError("SUCCESSION_CONTRACT_NOT_RELEASED")  # before any consent, directory or network
     execution = authorize_execution(consent, plan_sha256=plan_sha256, runtime_manifest_sha256=attestation["manifest_sha256"],
-        registry=consent_registry, output=directory, now_wall_ms=time.time_ns() // NS_PER_MS)
+        registry=consent_registry, output=directory, now_wall_ms=time.time_ns() // NS_PER_MS, plan=plan)
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "plan.json").write_text(json.dumps(plan, indent=1, sort_keys=True, allow_nan=False))
     (directory / "runtime_attestation.json").write_text(json.dumps(attestation, indent=1, sort_keys=True))

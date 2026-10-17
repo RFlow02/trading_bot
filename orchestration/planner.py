@@ -86,7 +86,8 @@ def validate_accounting(value, instrument):
     return value
 
 
-def orchestrated_plan(*, instrument, market, hours, initial_accounting, recovery_root, decision_id, stop_file):
+def orchestrated_plan(*, instrument, market, hours, initial_accounting, recovery_root, decision_id, stop_file,
+                      domain_id="unbound-domain", succession_contract=None):
     """SHADOW/PAPER runner plan: the live multi-epoch declaration plus the allowlisted orchestration diff."""
     from research.live_multi_epoch_plan import build
     from research.run_mexc_supervised_paper import validate_paper_plan
@@ -99,7 +100,8 @@ def orchestrated_plan(*, instrument, market, hours, initial_accounting, recovery
     plan.update(schema=ORCHESTRATED_SCHEMA, symbol=instrument.symbol, orchestration=dict(
         instrument=instrument.payload(), recovery_root=str(Path(recovery_root).resolve()),
         initial_accounting=dict(initial_accounting), decision_id=decision_id,
-        stop_file=str(Path(stop_file).resolve())))
+        stop_file=str(Path(stop_file).resolve()), domain_id=domain_id,
+        **({} if succession_contract is None else dict(succession_contract=dict(succession_contract)))))
     validate_paper_plan(plan)
     return plan
 

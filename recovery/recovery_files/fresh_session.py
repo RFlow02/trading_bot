@@ -314,6 +314,8 @@ def _verify_previous(root, config, initial_accounting, fee_schedule, succession_
         previous = current
     refusal = None if previous is None else link_refusal(previous["final_accounting"], previous["outcome"],
                                                          codec.accounting_payload(initial_accounting), succession_contract)
+    if previous is None and succession_contract is not None and initial_accounting.base_quantity != 0:
+        refusal = "a first session starts flat: carried inventory needs a certified predecessor"
     _require(refusal is None, str(refusal))
     return links, expected_bytes
 

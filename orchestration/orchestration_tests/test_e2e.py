@@ -180,7 +180,7 @@ class E2E(CampaignCase):
         self.assertFalse(list((self.root / "control" / "consent-inbox").iterdir()))
         aaa = self.campaign([dict(symbols=[spec(AAA, spread=12.0, depth=900.0)])],
                             [entry(AAA, "PAPER_FIXTURE", "CAUSAL_SHADOW", "PUBLIC_PAPER")], mode="PAPER")
-        self.assertIn("operational:CONSENT_CONTRACT_NAMES_ETH_USDT_ONLY", aaa["iterations"][0]["candidates"]["AAA/USDT"])
+        self.assertIn("operational:MULTI_SYMBOL_CONSENT_NOT_RELEASED", aaa["iterations"][0]["candidates"]["AAA/USDT"])
 
     def test_a_plan_altered_while_waiting_is_never_launched_and_the_domain_then_holds(self):
         def tamper(_):

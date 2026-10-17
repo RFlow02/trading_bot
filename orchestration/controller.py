@@ -51,7 +51,8 @@ def validate_config(value):
     exact_keys({k: v for k, v in value.items() if k not in OPTIONAL_CONFIG_KEYS}, CONFIG_KEYS, "orchestrator configuration")
     if "succession_extension" in value:
         exact_keys(value["succession_extension"], {"inventory_carry", "flat_usdt_rebind"}, "succession_extension")
-        if value["mode"] != "PAPER_FIXTURE":
+        from research.run_mexc_supervised_paper import SUCCESSION_CONTRACT_RELEASED
+        if value["mode"] != "PAPER_FIXTURE" and not SUCCESSION_CONTRACT_RELEASED:
             raise ContractError("SUCCESSION_EXTENSION_IS_OFFLINE_ONLY: not released for public modes")
     if "campaign_loss" in value:
         from orchestration.contracts import decimal_text
@@ -229,9 +230,10 @@ class Orchestrator:
                 initial_quote=plan["owner_inputs"]["quote_quantity"], marks=observed.get("marks"), now_ms=now,
                 risk_config=risk_config(plan["risk_config"]), mode=self.mode,
                 fee_schedule=FeeSchedule(**{k: Decimal(v) for k, v in plan["owner_inputs"]["fee_schedule"].items()}))
-            if self.mode == "PAPER" and symbol != ETH_USDT.symbol:
-                # The native consent statement names ETH/USDT: no consent could authorize this instrument.
-                gate = dict(status="FAIL", reasons=["CONSENT_CONTRACT_NAMES_ETH_USDT_ONLY"], evidence=None)
+            from research import run_mexc_supervised_paper as runner_module
+            if self.mode == "PAPER" and symbol != ETH_USDT.symbol and not runner_module.ORCHESTRATED_CONSENT_RELEASED:
+                # Only the released ETH consent exists; the multi-symbol consent is wired but not released.
+                gate = dict(status="FAIL", reasons=["MULTI_SYMBOL_CONSENT_NOT_RELEASED"], evidence=None)
             if self.domain.counters.get("launches", 0) >= limits["max_launches"]:
                 gate = dict(status="FAIL", reasons=["CAMPAIGN_LAUNCH_BUDGET_EXHAUSTED"], evidence=None)
             operational[symbol], accounting[symbol] = gate, initial
@@ -270,7 +272,8 @@ class Orchestrator:
                 succession_contract=self.succession.contract)
         else:
             runner_plan = planner.orchestrated_plan(instrument=instrument, market=market, hours=self.config["session"]["hours"],
-                initial_accounting=initial, recovery_root=root,
+                initial_accounting=initial, recovery_root=root, domain_id=self.domain.identity["domain_id"],
+                succession_contract=self.succession.contract,
                 decision_id=decision["decision_id"], stop_file=self.domain.root / "control" / "STOP")
         plan_sha = canonical_sha256(runner_plan)
         output = self.domain.root / "evidence" / f"{plan_sha[:24]}-g{generation}"

@@ -163,6 +163,35 @@ class NativeSuccessionTests(unittest.TestCase):
         back = halt_certificate(self.last(root))["final_witness"]["working_set"]["accounting"]
         inspect_successor(root, CONFIG, codec.accounting(dict(back, symbol="ETH/USDT")), FEES, REBIND)
 
+    def test_crash_cuts_and_inventory_from_nowhere_are_refused(self):
+        root = self.base / "crash"
+        self.session(root, FLAT, scenario="fills", contract=CARRY)
+        directory = self.last(root)
+        path = directory / INVENTORY_HALT_FILE
+        original = path.read_bytes()
+        held = json.loads(original)["inventory_witness"]["accounting"]
+        cases = dict(truncated=lambda: path.write_bytes(original[: len(original) // 2]),
+                     quarantined_too=lambda: (directory / "quarantine.json").write_text("{}"),
+                     orphan_successor=lambda: (root / "session-orphan").mkdir())
+        for name, cut in cases.items():
+            with self.subTest(name):
+                cut()
+                with self.assertRaises((FreshSessionError, ValueError)):
+                    inspect_successor(root, CONFIG, codec.accounting(held), FEES, CARRY)
+                path.write_bytes(original)
+                for extra in (directory / "quarantine.json", root / "session-orphan"):
+                    if extra.is_file():
+                        extra.unlink()
+                    elif extra.is_dir():
+                        extra.rmdir()
+        inspect_successor(root, CONFIG, codec.accounting(held), FEES, CARRY)  # restored: admitted again
+        empty = self.base / "empty"
+        empty.mkdir()
+        with self.assertRaisesRegex(FreshSessionError, "first session starts flat"):
+            inspect_successor(empty, CONFIG, codec.accounting(held), FEES, CARRY)
+        with self.assertRaisesRegex(FreshSessionError, "effect-free genesis owners"):
+            self.session(self.base / "nowhere", held, scenario="flat")  # no contract: refused at the native preflight
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -75,3 +75,52 @@ class OrchestratedPlanTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReleaseGateTests(unittest.TestCase):
+    """C and A1/B1 are wired into the runner; their public activation is refused before any effect until released."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="stark-release-")
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+
+    def consent(self, value, **changes):
+        from recovery.recovery_files.orchestrated_consent import SCHEMA, STATEMENT, instrument_sha256
+        instrument = Instrument.from_payload(value["orchestration"]["instrument"])
+        return dict(dict(schema=SCHEMA, statement=STATEMENT, execution="PAPER_SIMULATED_ONLY", symbol=instrument.symbol,
+                         instrument_sha256=instrument_sha256(instrument), domain_id=value["orchestration"]["domain_id"],
+                         plan_sha256=runner.canonical_sha256(value), runtime_manifest_sha256="r" * 64,
+                         not_after_wall_ms=10_000, operator="op"), **changes)
+
+    def test_public_activation_is_refused_before_any_effect(self):
+        value = plan(AAA, root=self.base / "recovery")
+        registry = self.base / "registry"
+        with self.assertRaisesRegex(runner.TrialContractError, "ORCHESTRATED_CONSENT_NOT_RELEASED"):
+            asyncio.run(runner.run_supervised_paper(self.base / "out", value, consent=self.consent(value),
+                                                    consent_registry=registry))
+        with_contract = copy.deepcopy(value)
+        with_contract["orchestration"]["succession_contract"] = dict(version=1, inventory_carry=True, flat_usdt_rebind=False)
+        runner.validate_paper_plan(with_contract)
+        with self.assertRaisesRegex(runner.TrialContractError, "SUCCESSION_CONTRACT_NOT_RELEASED"):
+            asyncio.run(runner.run_supervised_paper(self.base / "out", with_contract, consent_registry=registry))
+        self.assertFalse((self.base / "out").exists() or registry.exists())
+
+    def test_the_wired_consent_path_spends_exactly_once_when_released(self):
+        from unittest.mock import patch
+        from recovery.recovery_files.consent_registry import ConsentRegistryError, initialize_registry
+        registry = self.base / "registry"
+        initialize_registry(registry)
+        value = plan(AAA, root=self.base / "recovery")
+        sha = runner.canonical_sha256(value)
+        arguments = dict(plan_sha256=sha, runtime_manifest_sha256="r" * 64, registry=registry, now_wall_ms=1000, plan=value)
+        with patch.object(runner, "ORCHESTRATED_CONSENT_RELEASED", True):
+            for name, consent in dict(domain=self.consent(value, domain_id="other"),
+                                      plan=self.consent(value, plan_sha256="0" * 64),
+                                      symbol=self.consent(value, symbol="ETH/USDT")).items():
+                with self.subTest(name), self.assertRaises(runner.TrialContractError):
+                    runner.authorize_execution(consent, output=self.base / f"o-{name}", **arguments)
+            granted = runner.authorize_execution(self.consent(value), output=self.base / "o1", **arguments)
+            self.assertEqual((granted["symbol"], granted["execution"]), ("AAA/USDT", "PAPER_SIMULATED_ONLY"))
+            with self.assertRaisesRegex(ConsentRegistryError, "CONSENT_ALREADY_CONSUMED"):
+                runner.authorize_execution(self.consent(value), output=self.base / "o2", **arguments)

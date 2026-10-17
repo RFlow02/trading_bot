@@ -110,7 +110,8 @@ class NativeExtendedSuccession(NativeStrictSuccession):
         return _hold(status)
 
     def gate(self, view, symbol, *, initial_quote, risk_config, fee_schedule, mode, marks=None, now_ms=0):
-        if mode != "PAPER_FIXTURE":
+        from research.run_mexc_supervised_paper import SUCCESSION_CONTRACT_RELEASED
+        if mode != "PAPER_FIXTURE" and not SUCCESSION_CONTRACT_RELEASED:
             raise ContractError("SUCCESSION_EXTENSION_IS_OFFLINE_ONLY")
         budget = equity_check(view, marks, now_ms, self.loss_budget)
         if budget is not None:
