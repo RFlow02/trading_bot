@@ -1,6 +1,7 @@
 import asyncio
 from copy import deepcopy
 from pathlib import Path
+import platform
 import tempfile
 import time
 from types import SimpleNamespace
@@ -16,8 +17,13 @@ from research.research_tests.test_mexc_book_coverage_models import seed, update
 from research.run_mexc_book_coverage_ab import canonical_sha256, create_exchange, load_config, main, run_campaign, run_smoke, run_trial, validate_config
 
 
+def host_environment(config):
+    # The frozen file pins the campaign host; behaviour tests run on this host. Enforcement is tested separately.
+    return dict(config, python_version=platform.python_version(), os=platform.platform())
+
+
 def tiny_config():
-    config = load_config()
+    config = host_environment(load_config())
     config.update(shallow_depth=2, trial_duration_seconds=.3, sample_times_seconds=[0, .05, .1, .15],
         independent_reference_times_seconds=[.05, .1, .15], selected_concurrency=2,
         start_stagger_seconds=.002, cohort_cooldown_seconds=0)
@@ -270,6 +276,18 @@ def test_source_pins_checked_before_exchange_factory():
     with pytest.raises(ValueError, match='implementation hash'):
         asyncio.run(run_campaign(config, factory=lambda x: calls.append(x)))
     assert calls == []
+
+
+def test_frozen_environment_pin_is_enforced():
+    frozen = load_config()
+    assert frozen['os'] and frozen['python_version']
+    for key, value in (('os', 'OTHER-HOST-' + platform.platform()), ('python_version', '0.' + platform.python_version())):
+        config = tiny_config()
+        config[key] = value
+        with pytest.raises(ValueError, match='environment differs from frozen pin'):
+            validate_config(config, verify_sources=False)
+        with pytest.raises(ValueError, match='environment differs from frozen pin'):
+            asyncio.run(run_smoke(config, factory=FakeDeep))
 
 
 def test_config_rejects_hidden_retries_or_changed_installed_source():

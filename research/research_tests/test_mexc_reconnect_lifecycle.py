@@ -2,6 +2,7 @@ import asyncio
 import ast
 from copy import deepcopy
 from pathlib import Path
+import platform
 from types import SimpleNamespace
 import tempfile
 import time
@@ -248,8 +249,16 @@ def test_existing_output_refused_before_network():
         with pytest.raises(FileExistsError): main(['--mode','smoke','--output',str(output)])
 
 
+def test_frozen_environment_pin_is_enforced():
+    frozen=load_config(); assert frozen['os'] and frozen['python_version']
+    for key,value in (('os','OTHER-HOST-'+platform.platform()),('python_version','0.'+platform.python_version())):
+        config=dict(frozen,python_version=platform.python_version(),os=platform.platform()); config[key]=value
+        with pytest.raises(ValueError,match='environment differs from frozen pin'): validate_config(config,False)
+
+
 def test_config_rejects_changed_source_and_hidden_snapshot_retries():
-    config=load_config(); config['watch_max_retries']=2
+    # The frozen file pins the campaign host; this behaviour test runs on this host (enforcement tested above).
+    config=dict(load_config(),python_version=platform.python_version(),os=platform.platform()); config['watch_max_retries']=2
     with pytest.raises(ValueError,match='single-attempt'): validate_config(config,False)
     config['watch_max_retries']=1; config['installed_source_sha256']['client']='wrong'
     with pytest.raises(ValueError,match='lifecycle source'): validate_config(config,False)
