@@ -1,0 +1,56 @@
+{
+  "schema": "STARK_DISCOVERY_MUTATIONS_V1",
+  "baseline_revision": "9e5997b",
+  "source_sha256": {
+    "orchestration/evaluation.py": "0f1a7bcb7cb67558486a5da07805bdb3958098636bdd7a9a6bd1bff637fa8133",
+    "pair_selection/selector_files/discovery_policy.py": "73f21f3eb685b1a1e45e2ac101b3cbc1bc149d83291e1c2eb18b874744c0ca0a",
+    "pair_selection/selector_files/listing_risk.py": "38fdfc917b84df3cfa6d278715635768b6b8e23eff0a38451b66a40f52da2f83",
+    "research/research_files/balanced_discovery.py": "e1da028d1530c629f667f5d1390f11c57248d7e522ae54724d0e9be8ae63ead6"
+  },
+  "cases": [
+    {
+      "name": "baseline",
+      "status": "PASS",
+      "returncode": 0,
+      "log_sha256": "cc718b21446252eca6d64c0ea016867e731b6cbaaa1878cf46a0b480a8538fab"
+    },
+    {
+      "name": "spread_sort_replaces_coverage",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "94e1824985a554448a76dfd5599bfe5e159b580106525460eb9e069cefe22b90"
+    },
+    {
+      "name": "invalid_metrics_allowed",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "f85097f147ddf628b4f2f43e78047e84cfacded799f331bdc394f87db2a06f9d"
+    },
+    {
+      "name": "observation_budget_ignored",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "83db0a045d5536a4983dddf3228114924e7883a0cfaa6e25fa61878854f604bc"
+    },
+    {
+      "name": "activity_windows_mixed",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "f6099b194c6b12ce3cfe7402120c5bd75388e6d35ef4e01fd8866366111f52b5"
+    },
+    {
+      "name": "unknown_listing_passes",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "a3965013e974f2607ce6a20a83f930dc8d2c66b0ef897dadff92e8a1cc077a07"
+    },
+    {
+      "name": "invalid_observation_counts_ignored",
+      "status": "KILLED",
+      "returncode": 1,
+      "log_sha256": "3d4ae8d5316780edf6b0ce8e949e4e58f111c82969bf43ba2267c95d4b072d73"
+    }
+  ],
+  "external_acquisitions": 0,
+  "passed": true
+}

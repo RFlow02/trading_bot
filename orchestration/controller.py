@@ -201,7 +201,10 @@ class Orchestrator:
         self._to("EVALUATION_START", "EVALUATING")
         observed = self.research.observe(now, limits["selection_ttl_ms"])
         selection, metadata = observed["selection"], observed["metadata"]
-        selection_ref = self._artifact("selection", dict(selection=selection, activity=observed["activity"]))
+        research_refs = {}
+        if "legacy_report" in observed:
+            research_refs["research_report_ref"] = self._artifact("research_report", observed["legacy_report"])
+        selection_ref = self._artifact("selection", dict(selection=selection, activity=observed["activity"], **research_refs))
         from research.run_mexc_supervised_paper import risk_config
         from research.run_mexc_supervised_paper import FeeSchedule
         portfolio = self.succession.view()
@@ -237,6 +240,9 @@ class Orchestrator:
             if self.domain.counters.get("launches", 0) >= limits["max_launches"]:
                 gate = dict(status="FAIL", reasons=["CAMPAIGN_LAUNCH_BUDGET_EXHAUSTED"], evidence=None)
             operational[symbol], accounting[symbol] = gate, initial
+        if "listing_risk" in observed:
+            from pair_selection.selector_files.listing_risk import session_veto
+            operational = {s: session_veto(gate, observed["listing_risk"].get(s)) for s, gate in operational.items()}
         decision = decide(mode=self.mode, selection=selection, activity=activity, registry_resolutions=registry,
                           economic=economic, operational=operational, now_ms=now, policy_sha256=self.policy_sha256)
         decision_ref = self._artifact("decision", decision)

@@ -1,0 +1,255 @@
+{
+  "source_sha256": "30393fa54bf96723c0744976beff0f9943e49a22f352d5461d5a6df26fe1f497",
+  "cases": [
+    {
+      "bins": 2,
+      "budget": 3,
+      "coverage": {
+        "selected_count": 3,
+        "occupied_cells": 4,
+        "selected_cells": 3,
+        "occupied_cell_coverage": 0.75,
+        "spread_bins": {
+          "0": 2,
+          "1": 1
+        },
+        "volume_bins": {
+          "0": 1,
+          "1": 2
+        }
+      },
+      "selected": [
+        "SCR/USDT",
+        "UMX/USDT",
+        "ACN/USDT"
+      ]
+    },
+    {
+      "bins": 2,
+      "budget": 5,
+      "coverage": {
+        "selected_count": 5,
+        "occupied_cells": 4,
+        "selected_cells": 4,
+        "occupied_cell_coverage": 1.0,
+        "spread_bins": {
+          "0": 3,
+          "1": 2
+        },
+        "volume_bins": {
+          "0": 3,
+          "1": 2
+        }
+      },
+      "selected": [
+        "SCR/USDT",
+        "UMX/USDT",
+        "ACN/USDT",
+        "CCD/USDT",
+        "MCDX/USDT"
+      ]
+    },
+    {
+      "bins": 2,
+      "budget": 10,
+      "coverage": {
+        "selected_count": 10,
+        "occupied_cells": 4,
+        "selected_cells": 4,
+        "occupied_cell_coverage": 1.0,
+        "spread_bins": {
+          "0": 5,
+          "1": 5
+        },
+        "volume_bins": {
+          "0": 5,
+          "1": 5
+        }
+      },
+      "selected": [
+        "SCR/USDT",
+        "UMX/USDT",
+        "ACN/USDT",
+        "CCD/USDT",
+        "MCDX/USDT",
+        "FUEL/USDT",
+        "RLC/USDT",
+        "PUMPBTC/USDT",
+        "SFP/USDT",
+        "INTCON/USDT"
+      ]
+    },
+    {
+      "bins": 3,
+      "budget": 3,
+      "coverage": {
+        "selected_count": 3,
+        "occupied_cells": 9,
+        "selected_cells": 3,
+        "occupied_cell_coverage": 0.3333333333333333,
+        "spread_bins": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        },
+        "volume_bins": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        }
+      },
+      "selected": [
+        "FORM/USDT",
+        "XAN/USDT",
+        "PDDON/USDT"
+      ]
+    },
+    {
+      "bins": 3,
+      "budget": 5,
+      "coverage": {
+        "selected_count": 5,
+        "occupied_cells": 9,
+        "selected_cells": 5,
+        "occupied_cell_coverage": 0.5555555555555556,
+        "spread_bins": {
+          "0": 2,
+          "1": 2,
+          "2": 1
+        },
+        "volume_bins": {
+          "0": 2,
+          "1": 2,
+          "2": 1
+        }
+      },
+      "selected": [
+        "FORM/USDT",
+        "XAN/USDT",
+        "PDDON/USDT",
+        "BOME/USDT",
+        "HOLO/USDT"
+      ]
+    },
+    {
+      "bins": 3,
+      "budget": 10,
+      "coverage": {
+        "selected_count": 10,
+        "occupied_cells": 9,
+        "selected_cells": 8,
+        "occupied_cell_coverage": 0.8888888888888888,
+        "spread_bins": {
+          "0": 3,
+          "1": 4,
+          "2": 3
+        },
+        "volume_bins": {
+          "0": 3,
+          "1": 3,
+          "2": 4
+        }
+      },
+      "selected": [
+        "FORM/USDT",
+        "XAN/USDT",
+        "PDDON/USDT",
+        "BOME/USDT",
+        "HOLO/USDT",
+        "RDDTON/USDT",
+        "WFI/USDT",
+        "ORDER/USDT",
+        "OPN/USDT",
+        "MUBARAK/USDT"
+      ]
+    },
+    {
+      "bins": 4,
+      "budget": 3,
+      "coverage": {
+        "selected_count": 3,
+        "occupied_cells": 16,
+        "selected_cells": 3,
+        "occupied_cell_coverage": 0.1875,
+        "spread_bins": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        },
+        "volume_bins": {
+          "0": 1,
+          "1": 1,
+          "2": 1
+        }
+      },
+      "selected": [
+        "NEWT/USDT",
+        "XEC/USDT",
+        "TAKE/USDT"
+      ]
+    },
+    {
+      "bins": 4,
+      "budget": 5,
+      "coverage": {
+        "selected_count": 5,
+        "occupied_cells": 16,
+        "selected_cells": 5,
+        "occupied_cell_coverage": 0.3125,
+        "spread_bins": {
+          "0": 2,
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "volume_bins": {
+          "0": 1,
+          "1": 2,
+          "2": 1,
+          "3": 1
+        }
+      },
+      "selected": [
+        "NEWT/USDT",
+        "XEC/USDT",
+        "TAKE/USDT",
+        "SLVON/USDT",
+        "BNT/USDT"
+      ]
+    },
+    {
+      "bins": 4,
+      "budget": 10,
+      "coverage": {
+        "selected_count": 10,
+        "occupied_cells": 16,
+        "selected_cells": 10,
+        "occupied_cell_coverage": 0.625,
+        "spread_bins": {
+          "0": 3,
+          "1": 3,
+          "2": 2,
+          "3": 2
+        },
+        "volume_bins": {
+          "0": 2,
+          "1": 2,
+          "2": 3,
+          "3": 3
+        }
+      },
+      "selected": [
+        "NEWT/USDT",
+        "XEC/USDT",
+        "TAKE/USDT",
+        "SLVON/USDT",
+        "BNT/USDT",
+        "CHR/USDT",
+        "CATE/USDT",
+        "FIRO/USDT",
+        "STORM/USDT",
+        "MSFTON/USDT"
+      ]
+    }
+  ]
+}

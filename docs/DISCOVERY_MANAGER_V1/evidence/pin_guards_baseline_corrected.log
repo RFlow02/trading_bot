@@ -1,0 +1,21 @@
+test_checksums_must_match_pin_and_manifest (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_checksums_must_match_pin_and_manifest) ... ok
+test_each_runtime_defect_is_refused_with_its_reason (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_each_runtime_defect_is_refused_with_its_reason) ... ok
+test_observation_reports_the_library_actually_loaded (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded) ... ok
+test_qualified_facts_pass (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_qualified_facts_pass) ... ok
+test_archive_members_cannot_escape_output (recovery.recovery_tests.test_runtime_attestation.RuntimeBuildTests.test_archive_members_cannot_escape_output) ... ok
+test_build_refuses_unverified_python_archive_without_creating_output (recovery.recovery_tests.test_runtime_attestation.RuntimeBuildTests.test_build_refuses_unverified_python_archive_without_creating_output) ... ok
+test_distribution_copy_verifies_every_recorded_file (recovery.recovery_tests.test_runtime_attestation.RuntimeBuildTests.test_distribution_copy_verifies_every_recorded_file) ... ok
+test_sqlite_archive_and_library_digests_are_pinned (recovery.recovery_tests.test_runtime_attestation.RuntimeBuildTests.test_sqlite_archive_and_library_digests_are_pinned) ... ok
+test_tampered_distribution_file_is_refused (recovery.recovery_tests.test_runtime_attestation.RuntimeBuildTests.test_tampered_distribution_file_is_refused) ... ok
+test_verify_detects_changed_extra_and_missing_files (recovery.recovery_tests.test_runtime_attestation.RuntimeBuildTests.test_verify_detects_changed_extra_and_missing_files) ... ok
+test_a_complete_orchestrated_plan_validates_and_carries_the_accounting (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_a_complete_orchestrated_plan_validates_and_carries_the_accounting) ... ok
+test_legacy_plans_are_unchanged (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_legacy_plans_are_unchanged) ... ok
+test_no_consent_can_authorize_another_instrument_and_nothing_is_touched (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched) ... ok
+test_refusals (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_refusals) ... ok
+test_public_activation_is_refused_before_any_effect (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect) ... ok
+test_the_wired_consent_path_spends_exactly_once_when_released (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_the_wired_consent_path_spends_exactly_once_when_released) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.859s
+
+OK

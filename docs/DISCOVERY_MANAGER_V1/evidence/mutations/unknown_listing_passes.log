@@ -1,0 +1,29 @@
+.......................F.F
+======================================================================
+FAIL: test_unknown_listing_stops_qualified_fixture_and_full_research_report_is_durable (orchestration.orchestration_tests.test_balanced_discovery.PipelineTests.test_unknown_listing_stops_qualified_fixture_and_full_research_report_is_durable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\orchestration\orchestration_tests\test_balanced_discovery.py", line 61, in test_unknown_listing_stops_qualified_fixture_and_full_research_report_is_durable
+    self.assertEqual(result["iterations"][0]["outcome"], "NO_SESSION")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'LAUNCHED' != 'NO_SESSION'
+- LAUNCHED
++ NO_SESSION
+
+
+======================================================================
+FAIL: test_listing_veto_cannot_weaken_native_failure (orchestration.orchestration_tests.test_balanced_discovery.WindowIsolationTests.test_listing_veto_cannot_weaken_native_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\orchestration\orchestration_tests\test_balanced_discovery.py", line 44, in test_listing_veto_cannot_weaken_native_failure
+    self.assertEqual(result["status"], "FAIL" if native_status == "FAIL" else "UNKNOWN")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PASS' != 'UNKNOWN'
+- PASS
++ UNKNOWN
+
+
+----------------------------------------------------------------------
+Ran 26 tests in 6.388s
+
+FAILED (failures=2)

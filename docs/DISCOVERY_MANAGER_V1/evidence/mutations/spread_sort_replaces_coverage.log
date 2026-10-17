@@ -1,0 +1,14 @@
+...F......................
+======================================================================
+FAIL: test_joint_and_marginal_diversity_without_utility_weights (research.research_tests.test_balanced_discovery_v1.AllocationTests.test_joint_and_marginal_diversity_without_utility_weights)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\research\research_tests\test_balanced_discovery_v1.py", line 27, in test_joint_and_marginal_diversity_without_utility_weights
+    self.assertEqual(len(result["coverage"]["spread_bins"]), 3)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 3
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.738s
+
+FAILED (failures=1)

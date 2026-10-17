@@ -1,7 +1,7 @@
 """Research: the cohort the existing Pair Selector ranks, plus activity measured on the same observation.
 
 The live source reuses research.run_pair_selection (ValidatedMexc, prescreen, history, observer,
-select_pairs) unchanged in behavior, attaching the activity recorder to the observer's own
+select_pairs), preserving its legacy default and supporting opt-in balanced discovery. It attaches the activity recorder to the observer's own
 on_market_state hook and counting the samples it skipped. The fixture source feeds the real
 build_pair_profile / select_pairs with scripted synthetic windows (offline qualification only).
 Either way the selection keeps the selector's own semantics: a relative rank in one cohort.
@@ -92,9 +92,13 @@ class LiveResearchSource:
 
     async def _observe(self, now_ms, ttl_ms):
         from market_data.market_files.validated_mexc import ValidatedMexc
-        from research.run_pair_selection import run_selection
+        from research.run_pair_selection import run_selection, strict_report
+        from pair_selection.selector_files.discovery_policy import BALANCED
         recorder = ActivityRecorder(self.limits)
-        report = await run_selection(self.args, self.config, self.evidence, [], on_market_state=recorder.observe)
+        windows = ({"on_observation_window": lambda members: recorder.rows.clear()}
+                   if getattr(self.args, "discovery_policy", None) == BALANCED else {})
+        report = await run_selection(self.args, self.config, self.evidence, [], on_market_state=recorder.observe,
+                                     **windows)
         members = list(report["live_observation_symbols"])
         for symbol in members:
             row = report["observation_diagnostics"].get(symbol, {})
@@ -105,14 +109,19 @@ class LiveResearchSource:
         selection = selection_payload(results, self.config, quality_status=quality, observed_at_ms=now_ms,
                                       ttl_ms=ttl_ms, members=members)
         # Metadata for planning only: the runner re-reads and compares every used field before arming.
-        exchange = ValidatedMexc({"enableRateLimit": True})
-        try:
-            markets = await exchange.load_markets()
-        finally:
-            await exchange.close()
+        if "discovery" in report:
+            markets = report["discovery"]["raw_market_metadata"]
+        else:
+            exchange = ValidatedMexc({"enableRateLimit": True})
+            try:
+                markets = await exchange.load_markets()
+            finally:
+                await exchange.close()
+        listing = ({r["symbol"]: r["listing_risk"] for r in report["discovery"]["universe_audit"]}
+                   if "discovery" in report else None)
         return dict(selection=selection, activity={s: recorder.summary(s) for s in members},
                     metadata={s: markets[s] for s in members if s in markets}, marks=recorder.marks(),
-                    legacy_report=report)
+                    legacy_report=strict_report(report), **({"listing_risk": listing} if listing is not None else {}))
 
 
 def _result_from_report(row):

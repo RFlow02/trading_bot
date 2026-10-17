@@ -1,0 +1,19 @@
+.....E....................
+======================================================================
+ERROR: test_missing_nonfinite_bool_and_enormous_integer_rejected (research.research_tests.test_balanced_discovery_v1.AllocationTests.test_missing_nonfinite_bool_and_enormous_integer_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\research\research_tests\test_balanced_discovery_v1.py", line 59, in test_missing_nonfinite_bool_and_enormous_integer_rejected
+    result = allocate([dict(symbol="X", spread_bps=value, quote_volume=10),
+                       dict(symbol="Y", spread_bps=1, quote_volume=value)], 5)
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\pair_selection\selector_files\discovery_policy.py", line 141, in allocate
+    clean, rejected = prepare(rows, config)
+                      ~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\pair_selection\selector_files\discovery_policy.py", line 80, in prepare
+    spreads = sorted(r["spread_bps"] for r in clean)
+TypeError: '<' not supported between instances of 'int' and 'NoneType'
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.760s
+
+FAILED (errors=1)

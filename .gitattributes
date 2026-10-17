@@ -5,3 +5,15 @@
 /research/outputs/adoption_v1/phase_[abc]/*.analysis.json -text whitespace=cr-at-eol
 /research/outputs/adoption_v1/phase_[abc]/*.report.md -text whitespace=cr-at-eol
 *.zdict binary
+
+# Discovery evidence is hashed as original bytes, including its line endings.
+/docs/DISCOVERY_MANAGER_V1/evidence/** -text whitespace=cr-at-eol
+# New discovery sources use stable LF bytes for reproducible source manifests.
+/pair_selection/selector_files/discovery_policy.py text eol=lf
+/pair_selection/selector_files/listing_risk.py text eol=lf
+/research/research_files/balanced_discovery.py text eol=lf
+/research/compare_balanced_discovery.py text eol=lf
+/research/qualify_discovery_mutations.py text eol=lf
+/research/research_tests/test_balanced_discovery_v1.py text eol=lf
+/orchestration/orchestration_tests/test_balanced_discovery.py text eol=lf
+/config/balanced_discovery_v1.example.json text eol=lf

@@ -1,0 +1,7 @@
+{
+  "spread_bins": 3,
+  "volume_bins": 3,
+  "max_windows": 2,
+  "max_candidate_observations": 10,
+  "min_recorded_fraction": 0.5
+}

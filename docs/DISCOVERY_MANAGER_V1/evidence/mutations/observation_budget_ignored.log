@@ -1,0 +1,20 @@
+.........F................
+======================================================================
+FAIL: test_budget_caps_observation_even_when_all_candidates_fail (research.research_tests.test_balanced_discovery_v1.BalancedRunnerTests.test_budget_caps_observation_even_when_all_candidates_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\research\research_tests\test_balanced_discovery_v1.py", line 267, in test_budget_caps_observation_even_when_all_candidates_fail
+    self.assertEqual(result["discovery"]["candidate_observations"], 3)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 3
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.740s
+
+FAILED (failures=1)

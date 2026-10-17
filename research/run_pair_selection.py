@@ -25,6 +25,7 @@ from pair_selection.selector_files.market_history import (
     history_evidence_fields, market_history_configuration, validate_min_market_history_days,
 )
 from research.research_files.market_history_gate import fetch_market_history_evidence
+from pair_selection.selector_files.discovery_policy import BALANCED, LEGACY, DiscoveryConfig, allocate
 
 FORMAT = "pair_selector_live_runner_v1"
 SCORE_MEANING = (
@@ -75,6 +76,9 @@ def parser():
     result.add_argument("--live-candidate-count", type=int, default=5)
     result.add_argument("--prescreen-only", action="store_true",
                         help="save the complete cheap prescreen and stop; live counts and history acquisition are not applicable")
+    result.add_argument("--discovery-policy", choices=(LEGACY, BALANCED), default=LEGACY)
+    result.add_argument("--discovery-config", type=Path,
+                        help="exact DiscoveryConfig JSON; valid only with BALANCED_DISCOVERY_V1")
     result.add_argument("--budget", type=float, default=10.0)
     result.add_argument("--max-depth-participation-ratio", type=float, default=0.01)
     result.add_argument("--min-market-history-days", type=int, default=None,
@@ -88,6 +92,7 @@ def parser():
 
 
 def validate_arguments(args):
+    discovery = load_discovery_config(args)
     validate_min_market_history_days(getattr(args, "min_market_history_days", None))
     for name in ("duration_seconds", "sample_interval_seconds", "budget",
                  "min_quote_volume", "min_spread_bps", "max_spread_bps",
@@ -107,10 +112,30 @@ def validate_arguments(args):
         raise ValueError("candidate counts must be positive")
     if args.live_candidate_count > args.prescreen_count:
         raise ValueError("live-candidate-count must not exceed prescreen-count")
+    if discovery is not None and discovery.max_candidate_observations < args.live_candidate_count:
+        raise ValueError("discovery observation budget must cover the first whole cohort")
     attempts = args.duration_seconds / args.sample_interval_seconds
     if not math.isfinite(attempts):
         raise ValueError("duration/sample interval must be finite")
     return math.ceil(attempts)
+
+
+def load_discovery_config(args):
+    policy = getattr(args, "discovery_policy", LEGACY)
+    path = getattr(args, "discovery_config", None)
+    if policy == LEGACY:
+        if path is not None:
+            raise ValueError("discovery-config requires BALANCED_DISCOVERY_V1")
+        return None
+    if policy != BALANCED:
+        raise ValueError("unknown discovery policy")
+    if path is None:
+        return DiscoveryConfig()
+    from orchestration.contracts import strict_loads
+    contents = strict_loads(Path(path).read_bytes())
+    if type(contents) is not dict or set(contents) != {f.name for f in fields(DiscoveryConfig)}:
+        raise ValueError("discovery config must contain exactly the DiscoveryConfig fields")
+    return DiscoveryConfig(**contents)
 
 
 def load_selector_config(path):
@@ -191,7 +216,8 @@ def observation_parameters(args, attempts):
     )
 
 
-async def run_selection(args, config, config_evidence, cli_args, *, exchange=None, on_market_state=None):
+async def run_selection(args, config, config_evidence, cli_args, *, exchange=None, on_market_state=None,
+                        on_observation_window=None):
     """Own one validated adapter; reuse universe primitives, observer and selector."""
     attempts = validate_arguments(args)
     started, clock_start = utc_now(), monotonic()
@@ -199,6 +225,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     derived_required_depth = args.budget / args.max_depth_participation_ratio
     min_history_days = getattr(args, "min_market_history_days", None)
     prescreen_only = getattr(args, "prescreen_only", False)
+    discovery_config = load_discovery_config(args)
     counts = {name: None for name in (
         "total_markets", "spot_usdt_markets", "active_spot_usdt_markets",
         "api_enabled_spot_usdt", "limit_maker_supported", "eligible_markets",
@@ -273,6 +300,15 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         counts["total_markets"] = len(markets)
         api_symbols = await fetch_mexc_api_symbols(exchange)
         tickers = await exchange.fetch_tickers()
+        if discovery_config is not None:
+            from research.research_files.balanced_discovery import audit_universe
+            original_markets = markets
+            report["discovery"] = dict(policy=BALANCED, universe_audit=[],
+                universe_count=len(original_markets), snapshot_at_ms=utc_now_ms(),
+                raw_market_metadata=original_markets, raw_tickers=tickers,
+                api_symbols=sorted(api_symbols), observation_windows=[], replacements=[])
+            markets, audit = audit_universe(markets, api_symbols, tickers, args)
+            report["discovery"]["universe_audit"] = audit
         eligible, gate_counts = filter_gate0(markets, api_symbols)
         counts.update(gate_counts)
         compatible = filter_budget_compatible(eligible, tickers, args.budget)
@@ -280,8 +316,20 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         candidates = prescreen_market_making_candidates(
             compatible, tickers, args.min_quote_volume, args.min_spread_bps, args.max_spread_bps,
         )
+        if discovery_config is not None:
+            candidates = [dict(row, legacy_prescreen_rank=rank) for rank, row in enumerate(candidates, 1)]
+            allocation = allocate([dict(r, market_id=markets[r["symbol"]]["id"]) for r in candidates],
+                                  args.live_candidate_count, discovery_config)
+            report["discovery"]["allocation"] = allocation
+            ordered = {r["symbol"]: r for r in candidates}
+            candidates = [ordered[r["symbol"]] for r in allocation["candidates"]]
+            counts["total_markets"] = len(original_markets)
+            for name in gate_counts:
+                if name != "total_markets":
+                    counts[name] = sum(row["gate_counts"].get(name, 0) for row in audit)
+            counts["budget_compatible_markets"] = sum(row["budget_compatible"] for row in audit)
         live = ([row["symbol"] for row in candidates[:args.prescreen_count][:args.live_candidate_count]]
-                if min_history_days is None and not prescreen_only else [])
+                if min_history_days is None and not prescreen_only and discovery_config is None else [])
         counts["prescreen_candidate_count"] = len(candidates)
         report["live_observation_symbols"] = live
         report["prescreen_candidates"] = [
@@ -306,7 +354,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 row.update(history_evidence_fields(history), request_attempted=False, request_succeeded=None,
                            history_gate_status="PRESCREEN_COUNT_CUTOFF" if not row["within_prescreen_count"]
                            else "HISTORY_NOT_CHECKED")
-            for row in report["prescreen_candidates"]:
+            for row in report["prescreen_candidates"] if discovery_config is None else []:
                 if not row["within_prescreen_count"]:
                     continue
                 if len(live) == args.live_candidate_count:
@@ -332,14 +380,30 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                   if min_history_days is not None else
                   f"only {len(live)} prescreen candidates available for requested {args.live_candidate_count}")
         )
-        if not live:
+        if not live and (discovery_config is None or not candidates):
             report["metadata"]["status"] = "NO_CANDIDATES"
             return report
         stage = "OBSERVATION"
         diagnostics = report["observation_diagnostics"]
         # on_market_state (orchestrator activity measurement) observes samples only; it never changes them.
-        profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
-                                               **observation)
+        if discovery_config is None:
+            profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
+                                                   **observation)
+        else:
+            from research.research_files.balanced_discovery import observe_windows
+            profiles = await observe_windows(exchange=exchange, candidates=candidates, args=args,
+                config=discovery_config, report=report, observation=observation, observer=observe_pair_profiles,
+                history_fetch=fetch_market_history_evidence, history_fields=history_evidence_fields,
+                on_market_state=on_market_state, on_observation_window=on_observation_window)
+            live = report["live_observation_symbols"]
+            diagnostics = report["observation_diagnostics"]
+            counts["live_observation_candidate_count"] = len(live)
+            report["configuration"]["live_count_availability"] = (
+                f"final frozen window: {len(live)} of {args.live_candidate_count}; "
+                f"{report['discovery']['candidate_observations']} total candidate observations")
+            if not live:
+                report["metadata"]["status"] = "NO_CANDIDATES"
+                return report
         report["profiles"] = [asdict(profile) for profile in profiles]
         consistency = report["configuration"]["profile_required_depth_consistency"]
         consistency["per_symbol"] = {
@@ -372,6 +436,10 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 "SELECTOR_UNRANKABLE" if not result.rankable else "RANKED"
             )
         report["metadata"]["status"] = "COMPLETE" if len(profiles) == len(live) else "PARTIAL"
+        if discovery_config is not None:
+            final = report["discovery"]["observation_windows"][-1]
+            if any(final["failures"].values()):
+                report["metadata"]["status"] = "PARTIAL"
     except Exception as error:
         report["metadata"].update(status=f"{stage}_FAILED")
         report["metadata"]["errors"].append(f"{stage}: {type(error).__name__}: {error}")

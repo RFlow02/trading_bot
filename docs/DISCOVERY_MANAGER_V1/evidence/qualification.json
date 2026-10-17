@@ -1,0 +1,272 @@
+{
+  "schema": "STARK_DISCOVERY_QUALIFICATION_V1",
+  "status": "OFFLINE_QUALIFIED_WITH_BASELINE_ENVIRONMENT_LIMITATIONS",
+  "baseline_revision": "9e5997b5495e0abbf06cbf6b8f71cb199481697d",
+  "raw_full_suites": {
+    "baseline": {
+      "tests": 4098,
+      "seconds": 1166.025,
+      "nonpassing": [
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "test_observation_reports_the_library_actually_loaded (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "test_no_consent_can_authorize_another_instrument_and_nothing_is_touched (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "test_public_activation_is_refused_before_any_effect (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect)"
+        },
+        {
+          "kind": "FAIL",
+          "test": "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "kind": "FAIL",
+          "test": "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        }
+      ],
+      "skipped": [
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay) ... skipped 'v2 acceleration API (inspect_verified_prefix); covered by V3MutationTests'",
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay) ... skipped 'v2 acceleration API (inspect_verified_prefix); v4 is covered by TwinDifferentialTests'",
+        "test_v3_rows_equal_v2_rows_except_the_declared_state_commitment (recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment) ... skipped 'V2 diagnostics are refused on v4 sessions (test_v2_or_full_digest_is_refused_on_v4)'"
+      ],
+      "log_sha256": "63abbcee5ed95045c40757671d34241ad9a1954b3e8c18be4f0d157508d3c0f3",
+      "summary": "FAILED (failures=2, errors=9, skipped=3)"
+    },
+    "branch": {
+      "tests": 4124,
+      "seconds": 1105.722,
+      "nonpassing": [
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "test_observation_reports_the_library_actually_loaded (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "test_no_consent_can_authorize_another_instrument_and_nothing_is_touched (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched)"
+        },
+        {
+          "kind": "ERROR",
+          "test": "test_public_activation_is_refused_before_any_effect (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect)"
+        },
+        {
+          "kind": "FAIL",
+          "test": "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "kind": "FAIL",
+          "test": "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        }
+      ],
+      "skipped": [
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay) ... skipped 'v2 acceleration API (inspect_verified_prefix); covered by V3MutationTests'",
+        "test_incremental_inspection_is_identical_to_independent_full_replay (recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay) ... skipped 'v2 acceleration API (inspect_verified_prefix); v4 is covered by TwinDifferentialTests'",
+        "test_v3_rows_equal_v2_rows_except_the_declared_state_commitment (recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment) ... skipped 'V2 diagnostics are refused on v4 sessions (test_v2_or_full_digest_is_refused_on_v4)'"
+      ],
+      "log_sha256": "bfe9a3280425a198a351ff84ab7ecfb7f493e3a6bcf5466a30edc0c7f61ec304",
+      "summary": "FAILED (failures=2, errors=9, skipped=3)"
+    },
+    "new_nonpassing_tests": [],
+    "new_skips": []
+  },
+  "full_suite_source_sha256": {
+    "orchestration/controller.py": "16f7e604228c7b9ace2b731575f5127a64f0a5365b10b29aa7b6d9b1a43a3968",
+    "orchestration/evaluation.py": "0f1a7bcb7cb67558486a5da07805bdb3958098636bdd7a9a6bd1bff637fa8133",
+    "research/run_pair_selection.py": "3a6f85d70c10ed9f8893b9485481d4353280627cecdbc7ff620eecc99417d8ac",
+    "research/research_files/balanced_discovery.py": "e1da028d1530c629f667f5d1390f11c57248d7e522ae54724d0e9be8ae63ead6",
+    "pair_selection/selector_files/discovery_policy.py": "55b0032e96f72fd35de94fd86da95cacdd0a0bab93971a5da9b858b3390d6f0f",
+    "pair_selection/selector_files/listing_risk.py": "38fdfc917b84df3cfa6d278715635768b6b8e23eff0a38451b66a40f52da2f83",
+    "research/compare_balanced_discovery.py": "cd8e8a16a14278bb8dce012f037082b879f1ba599725d3cf26d0b098e650f92a",
+    "research/qualify_discovery_mutations.py": "a3cb2763f5f184294e3b4f3e1b19fcec09983c39b76a6b8bdd00c431ab8c2c0d",
+    "research/research_tests/test_balanced_discovery_v1.py": "997adc309fd81de10dbfdf5d264ac42638d7a13dd1508d7fe91cf81812adbd3b",
+    "orchestration/orchestration_tests/test_balanced_discovery.py": "83c4328cb16330a0267cd1a81d729ce4f5cf31bff4f0e177f7ace25cf0bd8074",
+    "config/balanced_discovery_v1.example.json": "b7276aca2a403ec9cc3a90fc3984b335bc1ee2f62fecfa45513356a64c2ddd6a"
+  },
+  "post_full_suite_fix": {
+    "scope": "canonical duplicate equality including numeric representation and signed zero",
+    "changed_paths": [
+      "pair_selection/selector_files/discovery_policy.py",
+      "research/research_tests/test_balanced_discovery_v1.py"
+    ],
+    "verification": "116 targeted tests and 6 mutations rerun on final sources"
+  },
+  "known_baseline_environment_nonpassing": [
+    {
+      "kind": "ERROR",
+      "test": "unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+    },
+    {
+      "kind": "ERROR",
+      "test": "unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+    },
+    {
+      "kind": "ERROR",
+      "test": "unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+    },
+    {
+      "kind": "ERROR",
+      "test": "unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+    },
+    {
+      "kind": "ERROR",
+      "test": "unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+    },
+    {
+      "kind": "ERROR",
+      "test": "unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+    },
+    {
+      "kind": "FAIL",
+      "test": "unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+    },
+    {
+      "kind": "FAIL",
+      "test": "unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+    }
+  ],
+  "initial_harness_anomaly": {
+    "cause": "RUNTIME_IMPORT_PATH_OUTSIDE_RUNTIME: external harness directory remained on sys.path",
+    "affected_tests": [
+      {
+        "kind": "ERROR",
+        "test": "test_observation_reports_the_library_actually_loaded (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded)"
+      },
+      {
+        "kind": "ERROR",
+        "test": "test_no_consent_can_authorize_another_instrument_and_nothing_is_touched (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched)"
+      },
+      {
+        "kind": "ERROR",
+        "test": "test_public_activation_is_refused_before_any_effect (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect)"
+      }
+    ],
+    "corrected_module_reruns": {
+      "baseline": {
+        "tests": 16,
+        "seconds": 1.859,
+        "nonpassing": [],
+        "skipped": [],
+        "log_sha256": "5a35299833ebf4bfa04860a3f2eb5cfab0c243fee42e4cf98c1c3403fa164c24",
+        "summary": "OK"
+      },
+      "branch": {
+        "tests": 16,
+        "seconds": 1.976,
+        "nonpassing": [],
+        "skipped": [],
+        "log_sha256": "ca6dabf61d3b86feb67e6a0141fddb8f389fde6a6d617f18492032e5683bade1",
+        "summary": "OK"
+      }
+    },
+    "interpretation": "Raw full-suite logs retain all 11 nonpassing outcomes; 3 were rechecked PASS after fixing the harness only. The 8 frozen-environment failures remain unresolved."
+  },
+  "targeted": {
+    "tests": 116,
+    "seconds": 6.879,
+    "nonpassing": [],
+    "skipped": [],
+    "log_sha256": "834dcc6acdf2f80a89f5a8d1035639ac370db2b25635aad13ac0526f6f296ad2",
+    "summary": "OK"
+  },
+  "new_tests": 26,
+  "mutations_killed": 6,
+  "packaging": {
+    "fresh_index_checkout_verified": true,
+    "source_files": 11,
+    "evidence_files": 14,
+    "new_source_eol": "LF",
+    "evidence_original_bytes_preserved": true
+  },
+  "legacy_differential": {
+    "cases": 5,
+    "byte_identical": true,
+    "sha256": "45c8989aed075a212961a77bf9205c9d88c2a6eb28d369d294a7e19aee445330"
+  },
+  "protected_paths_unchanged": [
+    "quote_engine",
+    "oms",
+    "paper_execution",
+    "risk",
+    "recovery",
+    "accounting",
+    "market_data",
+    "common",
+    "pair_selection/selector_files/market_universe_updated.py",
+    "pair_selection/selector_files/pair_selector.py",
+    "config/instrument_qualifications_v1.json"
+  ],
+  "source_sha256": {
+    "orchestration/controller.py": "16f7e604228c7b9ace2b731575f5127a64f0a5365b10b29aa7b6d9b1a43a3968",
+    "orchestration/evaluation.py": "0f1a7bcb7cb67558486a5da07805bdb3958098636bdd7a9a6bd1bff637fa8133",
+    "research/run_pair_selection.py": "3a6f85d70c10ed9f8893b9485481d4353280627cecdbc7ff620eecc99417d8ac",
+    "research/research_files/balanced_discovery.py": "e1da028d1530c629f667f5d1390f11c57248d7e522ae54724d0e9be8ae63ead6",
+    "pair_selection/selector_files/discovery_policy.py": "73f21f3eb685b1a1e45e2ac101b3cbc1bc149d83291e1c2eb18b874744c0ca0a",
+    "pair_selection/selector_files/listing_risk.py": "38fdfc917b84df3cfa6d278715635768b6b8e23eff0a38451b66a40f52da2f83",
+    "research/compare_balanced_discovery.py": "cd8e8a16a14278bb8dce012f037082b879f1ba599725d3cf26d0b098e650f92a",
+    "research/qualify_discovery_mutations.py": "a3cb2763f5f184294e3b4f3e1b19fcec09983c39b76a6b8bdd00c431ab8c2c0d",
+    "research/research_tests/test_balanced_discovery_v1.py": "30c60fd39c9796c3853773dafb4aa330d83e07774656a290ace018b47f201d47",
+    "orchestration/orchestration_tests/test_balanced_discovery.py": "83c4328cb16330a0267cd1a81d729ce4f5cf31bff4f0e177f7ace25cf0bd8074",
+    "config/balanced_discovery_v1.example.json": "b7276aca2a403ec9cc3a90fc3984b335bc1ee2f62fecfa45513356a64c2ddd6a"
+  },
+  "acquisitions": {
+    "mexc_live_calls": 0,
+    "orders": 0,
+    "public_strategy_qualification": false
+  },
+  "limitations": [
+    "Snapshot diversity only; usable/rankable/PnL improvements not measurable offline.",
+    "Listing announcement coverage UNKNOWN; opt-in adds a fail-closed session veto.",
+    "No qualification-registry hash or public-release gate was changed."
+  ]
+}

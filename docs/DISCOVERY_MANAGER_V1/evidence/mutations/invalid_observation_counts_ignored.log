@@ -1,0 +1,23 @@
+..............F...........
+======================================================================
+FAIL: test_missing_observation_diagnostics_cannot_pass_as_valid_data (research.research_tests.test_balanced_discovery_v1.BalancedRunnerTests.test_missing_observation_diagnostics_cannot_pass_as_valid_data)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\AppData\Local\Temp\stark-discovery-mutations-qby5kcxc\checkout\research\research_tests\test_balanced_discovery_v1.py", line 255, in test_missing_observation_diagnostics_cannot_pass_as_valid_data
+    self.assertEqual(result["metadata"]["status"], "OBSERVATION_FAILED")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'PARTIAL' != 'OBSERVATION_FAILED'
+- PARTIAL
++ OBSERVATION_FAILED
+
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.751s
+
+FAILED (failures=1)
