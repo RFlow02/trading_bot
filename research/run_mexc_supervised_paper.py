@@ -201,6 +201,23 @@ def validate_multi_epoch(plan, timing):
     return value
 
 
+def multi_epoch_q0_floor_ms(multi, timing):
+    """Q0 a multi-epoch session needs at readiness, and keeps while execution-disabled observes.
+
+    The renewal monitor's DRAIN threshold (first renewal procedure, reaction and stop reserve) plus the
+    trial's Q0 safety margin, not the whole trial: later epochs come from renewals, and the owned segment
+    forecast at preflight stays authoritative.
+    """
+    limits = RenewalLimits(**multi["renewal"])
+    return limits.procedure_ms + limits.reaction_ms + limits.stop_reserve_ms + timing.q0_safety_margin_ms
+
+
+def disabled_q0_window_complete(q, now_monotonic_ns, floor_ms):
+    """Execution-disabled multi-epoch: no completed cycle, hence no renewal. Observation ends cleanly while
+    Q0 still holds the floor (renewal procedure, stop reserve and safety margin), never on Q0 expiry."""
+    return (q.expires_monotonic_ns - now_monotonic_ns) // NS_PER_MS < floor_ms
+
+
 class LiveRenewer:
     """Between completed cycles: margin, one bounded PUBLIC-time campaign, the owner's durable barrier.
 
@@ -401,8 +418,10 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
             raise TrialContractError("REFRESHED_VENUE_DIFFERS_FROM_PLAN")
         market_json = json.dumps(market_meta, sort_keys=True, allow_nan=False)
         venue = VenueContract(market_json, plan["venue_last_trade_max_age_ms"], tracker)
+        first_epoch_ms = None if multi is None else multi_epoch_q0_floor_ms(multi, timing)
         readiness = MarketReadiness(policy=ReadinessPolicy(**plan["readiness"]), timing=timing, qualification=q,
-                                    market_json=market_json, venue_max_age_ms=plan["venue_last_trade_max_age_ms"])
+                                    market_json=market_json, venue_max_age_ms=plan["venue_last_trade_max_age_ms"],
+                                    required_q0_ms=first_epoch_ms)
         result["readiness"] = dict(evaluations=0, not_ready=Counter())
         await supervisor.start()
         stream = supervisor.streams["ETH/USDT"]
@@ -515,6 +534,8 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                     result["counts"]["SHADOW_" + trial.observe(market, schedule=slot)] += 1
                     if result["counts"]["SHADOW_OBSERVED"] + result["counts"]["SHADOW_HEALTH_VETO"] >= timing.max_trial_cycles:
                         stop = "DISABLED_HORIZON_COMPLETE"
+                    elif multi is not None and disabled_q0_window_complete(q, time.monotonic_ns(), first_epoch_ms):
+                        stop = "DISABLED_Q0_WINDOW_COMPLETE"
                 else:
                     stop = None if trial.cycle(market, schedule=slot) in ("CONTINUE", "SKIPPED") else trial.stop_reason
                     if stop is None and renewer is not None:
@@ -653,7 +674,7 @@ def main():
     result = asyncio.run(run_supervised_paper(args.output, json.loads(Path(args.plan).read_text()), consent=consent))
     print(json.dumps({k: result.get(k) for k in ("execution", "stop_reason", "error", "recovery_state")}, indent=1,
                      default=json_scalar))
-    return 0 if result.get("stop_reason") in ("DRAINED", "DISABLED_HORIZON_COMPLETE") else 1
+    return 0 if result.get("stop_reason") in ("DRAINED", "DISABLED_HORIZON_COMPLETE", "DISABLED_Q0_WINDOW_COMPLETE") else 1
 
 
 if __name__ == "__main__":

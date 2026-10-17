@@ -109,13 +109,15 @@ class Timeline:
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
         heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None,
-        provisional=False,live_renewer=False,journal_dictionary=None):
+        provisional=False,live_renewer=False,journal_dictionary=None,disabled=False):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
     first cycle of Q1 (the START that carries the barrier completion proof).
     segments (D-LR-10): a segment policy; frames and evidence are written as sealed segments
-    and the evidence is verified by the bounded streaming verifier over the segment files."""
+    and the evidence is verified by the bounded streaming verifier over the segment files.
+    disabled: the live runner's execution-disabled path (native shadow observations only, no cycle,
+    renewal or seal), stopped by its DISABLED_Q0_WINDOW_COMPLETE predicate."""
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
@@ -201,7 +203,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                   else SegmentedEpochTrialEvidence(out,owner=owner,policy=segments))
         trial=EpochSupervisedTrial(owner=owner,adapter=adapter,tracker=tracker,venue=venue,timing=t,qualification=owner.clock_view,
             evidence=evidence,clock=lambda:clock.observation(clock.at+35*MS),
-            execution_enabled=dict(consent_sha256='OFFLINE_TEST_ONLY',execution='PAPER_SIMULATED_ONLY'),
+            execution_enabled=False if disabled else dict(consent_sha256='OFFLINE_TEST_ONLY',execution='PAPER_SIMULATED_ONLY'),
             header=dict(offline_fixture=True,checkpoint_version=plan['owner_inputs']['checkpoint_version'],
                         safety_profile=plan['owner_inputs']['safety_profile']),
             latency=PaperLatencyConfig(**plan['owner_inputs']['latency_config']),
@@ -215,7 +217,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             if type(v) is bytes:return dict(hex=v.hex())
             if type(v) is Decimal:return dict(decimal=str(v))
             raise TypeError(type(v).__name__)
-        seal_ms=[];drain_requested_at=None;provisional_verifier=None;markers=[]
+        seal_ms=[];drain_requested_at=None;provisional_verifier=None;markers=[];disabled_stop=None
+        floor_ms=runner.multi_epoch_q0_floor_ms(dict(renewal=plan['renewal']),t) if disabled else None
         with ((out/'frames.ndjson').open('wb') if segments is None else SegmentedFrames(out,segments)) as frames:
             segmenter=None if segments is None else EvidenceSegments(out,segments,frames,evidence)
             for frame in prefix:frames.write((json.dumps(asdict(frame),default=binary,separators=(',',':'))+'\n').encode())
@@ -263,6 +266,21 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     preflight_ms=(time.perf_counter_ns()-iteration_started)/1e6
                     schedule=DecisionSchedule(origin_ns=at,cadence_ms=1000,mode='ABSOLUTE',min_spacing_ms=t.min_spacing_ms)
                     if trial.stop_reason:break
+                    continue
+                if disabled:
+                    clock.queue=clock.queue[:2]
+                    outcome=trial.observe(market(at),schedule=slot)
+                    clock.queue=[]
+                    record(**dict(index=index,supervised_call_ms=(time.perf_counter_ns()-started)/1e6,
+                        loop_ms=(time.perf_counter_ns()-iteration_started)/1e6,physical_D_to_route_ms=None,
+                        physical_D_to_feedback_ms=None,physical_D_to_completion_ms=None,synthetic_D_to_route_ms=None,
+                        synthetic_D_to_feedback_ms=None,synthetic_D_to_completion_ms=None,outcome=outcome,
+                        lateness_ms=slot['lateness_ns']/1e6,rss_mib=memory()[0]/2**20,
+                        supervised_cpu_mcycles=(thread_cycles()-cpu_started)/1e6))
+                    clock.at=at+40*MS
+                    if runner.disabled_q0_window_complete(q,clock.at,floor_ms):
+                        disabled_stop='DISABLED_Q0_WINDOW_COMPLETE';break
+                    schedule.next_due(clock.at)
                     continue
                 outcome=trial.cycle(market(at),schedule=slot)
                 elapsed=(time.perf_counter_ns()-started)/1e6
@@ -332,7 +350,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             provisional_verifier.close()
         finish_started=time.perf_counter_ns()
         renewer.close()
-        end=trial.finish('FIXTURE_LIMIT' if not trial.stop_reason else None)
+        end=trial.finish(disabled_stop or ('FIXTURE_LIMIT' if not trial.stop_reason else None))
         native_finish_ms=(time.perf_counter_ns()-finish_started)/1e6
         rows=[{name:(int(columns[name][i]) if name=='index' else None if columns[name][i]!=columns[name][i]
                      else columns[name][i]) for name in COLUMNS}|dict(outcome=outcomes[i]) for i in range(len(outcomes))]
@@ -358,6 +376,11 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             economic=verifier(out=out,owner=owner,snapshot=snapshot,plan=plan,expected=expected,verified=verified,end=end)
         elif False:
             economic=report(out,expected)
+        elif disabled:
+            # No cycle, hence no checkpoint to replay: the journal holds the session's GENESIS only.
+            economic=dict(L1=verified,L2=dict(status='NOT_APPLICABLE_EXECUTION_DISABLED',
+                journal_record_types=sorted({r.event_type for r in journal})),L3='NOT_EXECUTED',L4='NOT_EXECUTED',
+                valid_for_economics=False)
         else:
             # Full final replay is independent. Per-checkpoint report's O(n^2)
             # cost is offline and separately exercised on the short v3 cases.
@@ -437,6 +460,7 @@ def main():
     p.add_argument('--progressive',action='store_true')
     p.add_argument('--trade-id-store',action='store_true')
     p.add_argument('--q0-only',action='store_true')
+    p.add_argument('--disabled',action='store_true',help="the live runner's execution-disabled path")
     p.add_argument('--pace-ms',type=int,default=0)
     p.add_argument('--segments',action='store_true',help='D-LR-10 sealed segments with the default policy')
     p.add_argument('--segment-frames',type=int);p.add_argument('--segment-bytes',type=int);p.add_argument('--segment-seconds',type=int)
@@ -452,7 +476,8 @@ def main():
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
                               progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only,pace_ms=a.pace_ms,
-                              segments=segments,segment_budget=a.segment_budget_bytes,journal_dictionary=a.journal_dictionary)
+                              segments=segments,segment_budget=a.segment_budget_bytes,journal_dictionary=a.journal_dictionary,
+                              disabled=a.disabled)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

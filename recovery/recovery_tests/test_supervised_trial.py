@@ -404,13 +404,13 @@ class ReadinessGatedArmingTests(SupervisedTrialTests):
         self.assertTrue(self.trial.convert_backlog((), bound_ms=300, timer=lambda: next(ticks)))
         self.assertIsNone(self.trial.stop_reason)
 
-    def readiness(self, expires_ms=100000, **policy):
+    def readiness(self, expires_ms=100000, required_q0_ms=None, **policy):
         self.timing = timing()
         self.q = ClockQualification(ClockSample(999980, 10 * MS, 2000, 1000280, 310 * MS), observation(330),
                                     expires_ms * MS, 1, 50, 100, 0, "SYNTHETIC_300MS_RTT_NOT_PUBLIC_QUALIFICATION")
         values = dict(max_last_trade_age_ms=1700, max_wait_ms=30000, conversion_bound_ms=300) | policy
         return MarketReadiness(policy=ReadinessPolicy(**values), timing=self.timing, qualification=self.q,
-                               market_json=_venue_market(), venue_max_age_ms=2000)
+                               market_json=_venue_market(), venue_max_age_ms=2000, required_q0_ms=required_q0_ms)
 
     def trade_frames(self, at, age_ms):
         """One deals frame received at at-10 whose trade is age_ms older than the Q0 upper bound at at."""
@@ -452,6 +452,22 @@ class ReadinessGatedArmingTests(SupervisedTrialTests):
         readiness_row = short.evaluate(observation(5000), self.market_at(5000))
         self.assertIsNone(readiness_row["venue"])
         self.assertEqual((readiness_row["ready"], readiness_row["q0"]["sufficient"], readiness_row["expired"]), (False, False, True))
+
+    def test_a_multi_epoch_q0_requirement_replaces_only_the_whole_trial_margin(self):
+        # 10 s left at D: insufficient for the whole trial (15.087 s), sufficient for a declared 9 s floor.
+        for required, sufficient in ((None, False), (9000, True), (10000, True), (10001, False)):
+            with self.subTest(required_q0_ms=required):
+                self.setUp()  # a fresh feed: the same trade id is a duplicate on the shared one
+                readiness = self.readiness(expires_ms=15000, required_q0_ms=required)
+                readiness.observe_frames(self.trade_frames(5000, 300))
+                row = readiness.evaluate(observation(5000), self.market_at(5000))
+                self.assertEqual(row["q0"]["remaining_ms"], 10000)
+                self.assertEqual(row["q0"]["required_ms"], 15087 if required is None else required)
+                self.assertEqual((row["ready"], row["q0"]["sufficient"]), (sufficient, sufficient))
+                self.assertFalse((self.root / "domain").exists())
+        for invalid in (0, -1, 1.5, True, "9000"):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(TrialContractError, "Q0 requirement"):
+                self.readiness(required_q0_ms=invalid)
 
     def test_readiness_wait_deadline_applies_even_with_a_fresh_trade(self):
         for waited, expected in ((29999, (True, False)), (30000, (False, True)),
