@@ -50,7 +50,8 @@ def configure(plan, opening_cycles):
     return plan
 
 
-def initialize(owner, root, market, source, q, plan, t, venue, session_start, sampler, evidence_segments=None):
+def initialize(owner, root, market, source, q, plan, t, venue, session_start, sampler, evidence_segments=None,
+               journal_dictionary=None):
     v=plan['owner_inputs']; ic=native.InstrumentConstraints(**v['instrument_constraints'])
     ec=native.ExecutionConstraints(ic, **v['execution_constraints'])
     account=native.AccountingState('ETH/USDT',Decimal(v['base_quantity']),Decimal(v['quote_quantity']),None,Decimal(0),Decimal(0))
@@ -73,7 +74,8 @@ def initialize(owner, root, market, source, q, plan, t, venue, session_start, sa
         timed_profile=profile,market_data_source=source,health_policy=native.TimedHealthPolicy(**plan['health_policy']),
         opening_window=OpeningWindow(t.opening_cycles,q.local_ms(session_start)+t.opening_deadline_ms),venue=venue,
         place_arrival_policy=native.PlaceArrivalPolicy(v['place_arrival_policy']),incremental_recovery=True,checkpoint_version=4,
-        **({} if evidence_segments is None else dict(evidence_segments=evidence_segments))),ec
+        **({} if evidence_segments is None else dict(evidence_segments=evidence_segments)),
+        **({} if journal_dictionary is None else dict(journal_dictionary=journal_dictionary))),ec
 
 
 class Renewer:

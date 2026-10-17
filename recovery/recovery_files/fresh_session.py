@@ -49,6 +49,7 @@ from recovery.recovery_files.epoch_journal import (
     TRANSITION, EpochJournalError, campaign_sha256, carry_orders, genesis_clock, manifest_digest, policy_sha256,
     validate_policy)
 from recovery.recovery_files.evidence_segments import SEGMENT_SEALED, validate_segment_policy
+from recovery.recovery_files import journal_codec
 from recovery.recovery_files.feedback_batch_journal import make_journal_before_apply_feedback
 from recovery.recovery_files.history_inspection import inspect_recovery_history, inspect_verified_prefix
 from recovery.recovery_files.paper_reconciliation import ComparisonStatus, reconcile_paper_state, verified_pending_cancels
@@ -228,7 +229,7 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
             indexed = schema_version(connection) in INDEXED_SCHEMA_VERSIONS
             sealed = checkpoint_record = None
             # Container 4 is the multi-epoch Clock and only certificate 4 certifies it, and vice versa.
-            _require((schema_version(connection) == 4) == (data["version"] == 4),
+            _require((schema_version(connection) in (4, 7)) == (data["version"] == 4),
                      "clean-halt certificate and journal container versions differ")
             if indexed:  # v4: never materialize the history; ends and replay are streamed
                 final = connection.execute("SELECT MAX(sequence) FROM journal_records").fetchone()[0]
@@ -364,7 +365,7 @@ class _FreshPaperSession:
                  execution_constraints, inventory_config, latency_config,
                  volatility_config=None, sizing_config=None, timed_profile=None, market_data_source=None, health_policy=None,
                  opening_window=None, venue=None, place_arrival_policy=PlaceArrivalPolicy.HISTORICAL_REST,
-                 incremental_recovery=False, checkpoint_version=2, evidence_segments=None):
+                 incremental_recovery=False, checkpoint_version=2, evidence_segments=None, journal_dictionary=None):
         self.lease = self.journal = self.directory = None
         self.evidence_segments = False  # D-LR-10: GENESIS declares a segment policy (opt-in, multi-epoch only)
         self.multi_epoch, self.barrier_proof = False, None
@@ -431,6 +432,10 @@ class _FreshPaperSession:
                 except EpochJournalError as error:
                     raise FreshSessionError(str(error)) from error
             _require(evidence_segments is None or self.multi_epoch, "evidence segments require the multi-epoch Clock")
+            # PROTOTYPE (opt-in): container 7, payloads compressed with the shipped dictionary of this digest.
+            _require(journal_dictionary is None or (self.multi_epoch and type(journal_dictionary) is str),
+                     "a journal dictionary (by digest) requires the multi-epoch Clock")
+            codec_dictionary = None if journal_dictionary is None else journal_codec.dictionary_file(journal_dictionary)
             if evidence_segments is not None:
                 evidence_segments = dict(validate_segment_policy(copy.deepcopy(evidence_segments)))
             _require(opening_window is None or type(opening_window) is OpeningWindow, "explicit OpeningWindow required")
@@ -500,7 +505,8 @@ class _FreshPaperSession:
                      and self.paper.event_queue.peek_next() is None, "Paper is not a coherent fresh instance")
             self.initial_time = initial_exchange_ms
             # v4 (long-run): indexed journal schema 3, physically bounded owners.
-            self.journal = DurableJournal(self.path, indexed=checkpoint_version == 4, epoch_container=self.multi_epoch)
+            self.journal = DurableJournal(self.path, indexed=checkpoint_version == 4, epoch_container=self.multi_epoch,
+                                          codec_dictionary=codec_dictionary)
             self.genesis = record_session_genesis(self.journal, session_id=self.session_id, genesis_id="genesis",
                 fee_schedule=fee_schedule, trial=self.trial, place_arrival_policy=place_arrival_policy,
                 checkpoint_version=checkpoint_version, **self.owners(),
