@@ -1,7 +1,14 @@
 # D-LR-10 — Evidenza a segmenti, compressione e retention: design e piano di qualificazione
 
-**Stato (2026-10-16):** proposta di design. Nessun cambiamento di comportamento in questo branch: solo
-documento e uno script di misura offline (`research/ER05_LONG_RUN_BOUNDED_MEMORY/lr_storage_volume.py`).
+**Stato (2026-10-17):** fase 1 implementata sul branch `feat/d-lr-10-segmented-evidence`; decisioni del §7 approvate.
+Risultati e gate S1–S11: `research/ER05_LONG_RUN_BOUNDED_MEMORY/D_LR_10_RESULTS.md`.
+**Deviazione approvata dal §3.4:** *archiviazione lossless anticipata di segmenti sigillati*: un segmento sigillato può
+essere archiviato prima della verifica finale della sessione, perché l'archivio contiene gli stessi byte vincolati al
+sigillo e viene riletto prima di rimuovere la copia operativa. Non è una cancellazione anticipata delle evidenze: la
+cancellazione (retention) richiede sempre la verifica finale. La verifica dall'archivio dà gli stessi digest, decisioni e
+verdetti dei file originali (vedi i risultati, §1).
+
+**Stato precedente (2026-10-16):** proposta di design, con lo script di misura `lr_storage_volume.py`.
 
 **Decisioni dell'utente già prese (2026-10-16):**
 - retention del dettaglio: **14 giorni mobili**;
