@@ -1,8 +1,9 @@
-"""ETH/USDT public receipt consumer on the pinned, single CCXT book.
+"""Single-instrument (ETH/USDT by default) public receipt consumer on the pinned, single CCXT book.
 
 This delivers immutable observations and native application evidence, never
 quotes, historical book snapshots or an operational Paper clock frontier.
 """
+from common.instrument import ETH_USDT, Instrument
 from collections import Counter, deque
 from dataclasses import dataclass
 import hashlib
@@ -78,7 +79,10 @@ class MexcCausalDriver(FrameTapMexc):
                       "PAPER_FRONTIER_AND_DURABLE_OWNER_NOT_IMPLEMENTED")
 
     def __init__(self, config=None, *, max_trade_ids=10000, max_trade_id_bytes=8 * 1024 * 1024,
-                 max_book_levels=8192, trade_id_store=None, **kwargs):
+                 max_book_levels=8192, trade_id_store=None, instrument=ETH_USDT, **kwargs):
+        if type(instrument) is not Instrument:
+            raise FeedEvidenceError("explicit Instrument required")
+        self.instrument = instrument  # one market per driver and source generation
         self._verify_upstream_methods()
         self._health_thread = get_ident()
         self._health_book = None
@@ -96,7 +100,7 @@ class MexcCausalDriver(FrameTapMexc):
             raise FeedEvidenceError("D1.2 requires fail-stop supervision")
         if len(self.frame_buffer) or self.frame_buffer.total_frames or self.frame_buffer.failure:
             raise FeedEvidenceError("driver requires an empty, exclusively owned tap FIFO")
-        self.decoder = MexcD1Decoder()
+        self.decoder = MexcD1Decoder(instrument=self.instrument)
         self.max_trade_ids, self.max_book_levels = max_trade_ids, max_book_levels
         self.max_trade_id_bytes, self._trade_id_bytes = max_trade_id_bytes, 0
         self._pending, self._output = deque(), deque()
@@ -117,7 +121,7 @@ class MexcCausalDriver(FrameTapMexc):
         self._last_publication_ms = self._max_event_ms = None
         self.failure = None
         self.metrics = Counter()
-        supervisor.register("ETH/USDT")
+        supervisor.register(self.instrument.symbol)
         supervisor.listeners.append(self._transition)
 
     def _verify_upstream_methods(self):
@@ -205,11 +209,11 @@ class MexcCausalDriver(FrameTapMexc):
             self._check()
             if not self.book_supervisor.transport_healthy or getattr(self._capture_connection, "closed", None) is not False:
                 raise FeedEvidenceError("HEALTH_CONNECTION_NOT_CONFIRMED_OPEN")
-            status = self.book_supervisor.books.get("ETH/USDT")
+            status = self.book_supervisor.books.get(self.instrument.symbol)
             if status is None or status.state is not BookValidity.ACTIVE:
                 raise FeedEvidenceError("HEALTH_BOOK_NOT_ACTIVE")
             if evidence is not None and (status.nonce != evidence.frame.book_nonce
-                    or self.orderbooks.get("ETH/USDT", {}).get("nonce") != evidence.frame.book_nonce):
+                    or self.orderbooks.get(self.instrument.symbol, {}).get("nonce") != evidence.frame.book_nonce):
                 raise FeedEvidenceError("HEALTH_OBSERVATION_SUPERSEDED")
         if evidence is not None and not evidence.transport_open:
             raise FeedEvidenceError("HEALTH_TRANSPORT_NOT_OBSERVED_OPEN")
@@ -316,7 +320,7 @@ class MexcCausalDriver(FrameTapMexc):
             self.metrics["publication_ahead_of_local_wall"] += 1
         entry = dict(receipt=receipt, envelope=envelope, decoded_at=self._sample(),
                      accepted=tuple(accepted), ready=False, applied_at=None, nonce=None,
-                     state=self.book_supervisor.register("ETH/USDT").state.value)
+                     state=self.book_supervisor.register(self.instrument.symbol).state.value)
         self._pending.append(entry)
         if depth is not None:
             self._depth_entries[id(depth)] = entry
@@ -411,7 +415,7 @@ class MexcCausalDriver(FrameTapMexc):
                 if (quantity == 0 and price in actual) or (quantity > 0 and actual.get(price) != quantity):
                     self._fail("AUTHORITATIVE_BOOK_DIFFERS_FROM_RAW")
         entry.update(ready=True, disposition="APPLIED", applied_at=self._sample(), nonce=book["nonce"],
-                     state=self.book_supervisor.register("ETH/USDT").state.value)
+                     state=self.book_supervisor.register(self.instrument.symbol).state.value)
         del self._depth_entries[id(delta)]
         self.metrics["applied_depth"] += 1
         self._publish()
@@ -434,7 +438,7 @@ class MexcCausalDriver(FrameTapMexc):
             # must cover this copy as well as native application, never backdate it.
             health_top = None
             if entry["disposition"] == "APPLIED" and entry["state"] == "ACTIVE":
-                book = self.orderbooks.get("ETH/USDT")
+                book = self.orderbooks.get(self.instrument.symbol)
                 if book is not None and book.get("nonce") == entry["nonce"] and book["bids"] and book["asks"]:
                     health_top = (book["bids"][0][0], book["asks"][0][0], book["bids"][0][1], book["asks"][0][1])
             transport_open = getattr(self._capture_connection, "closed", None) is False
@@ -452,13 +456,13 @@ class MexcCausalDriver(FrameTapMexc):
         self._fail("D1.2_RESEED_REQUIRES_NEW_SESSION")
 
     async def watch_order_book(self, symbol, *args, **kwargs):
-        if symbol != "ETH/USDT":
+        if symbol != self.instrument.symbol:
             self._fail("D1.2_SINGLE_PAIR_REQUIRED")
         self._check()
         return await super().watch_order_book(symbol, *args, **kwargs)
 
     async def watch_trades(self, symbol, *args, **kwargs):
-        if symbol != "ETH/USDT":
+        if symbol != self.instrument.symbol:
             self._fail("D1.2_SINGLE_PAIR_REQUIRED")
         self._check()
         return await super().watch_trades(symbol, *args, **kwargs)

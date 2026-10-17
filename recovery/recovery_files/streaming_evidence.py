@@ -19,6 +19,7 @@ once, or values of an unexpected type) this verifier may report a different firs
 and it is never more permissive: it refuses where the one-shot verifier refuses. Beyond
 CAPTURE_MAX_* the one-shot verifier refuses by construction and this one is the reference.
 """
+from common.instrument import ETH_USDT
 from collections import OrderedDict
 import lzma
 import shutil
@@ -42,7 +43,7 @@ from paper_execution.paper_files.paper_models import (AggressiveTradeEvent, Book
 from recovery.recovery_files.durable_journal import (fetch_record, index_lookup, iter_checked, iter_checked_from,
                                                      read_only_journal_uri, schema_version)
 from recovery.recovery_files.epoch_journal import ClockCursor, TRANSITION
-from recovery.recovery_files.execution_evidence import (
+from recovery.recovery_files.execution_evidence import (genesis_instrument, 
     ACTIVE, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS, MAX_ORDERS, MAX_UNMODELED, CaptureFrames, _event_metadata,
     _float, _response, digest, inputs_digest, opportunity_view, order_view, orders_chain_start, orders_chain_step,
     orders_delta, orders_digest, replay_result, verified_frame_events)
@@ -235,7 +236,8 @@ class _Rows:
 class _Capture:
     """The verified capture: an event index in the work file plus a bounded cache of re-decoded frames."""
 
-    def __init__(self, paths, work):
+    def __init__(self, paths, work, instrument=ETH_USDT):
+        self.instrument = instrument
         self.paths, self.work, self.cache, self.indexed = list(paths), work, OrderedDict(), False
         self._frames, self.number, self.events, self.tail, self.files = None, 0, 0, GENESIS_SHA, []
 
@@ -248,7 +250,7 @@ class _Capture:
     def extend(self, paths):
         """Verify and index further capture files, continuing numbers, chain and trade identities (segments)."""
         if self._frames is None:
-            self._frames = CaptureFrames(identity=_StoredIdentities(self.work))
+            self._frames = CaptureFrames(identity=_StoredIdentities(self.work), instrument=self.instrument)
         frames, number, position, db = self._frames, self.number, self.events, self.work.db
         base, paths = len(self.paths), list(paths)
         self.paths += paths
@@ -286,7 +288,7 @@ class _Capture:
                 line = stream.read(length)
             if hashlib.sha256(line).hexdigest() != sha:
                 raise ValueError("capture changed during verification")
-            events = self.cache[number] = verified_frame_events(number, line)
+            events = self.cache[number] = verified_frame_events(number, line, self.instrument)
             if len(self.cache) > FRAME_CACHE:
                 self.cache.popitem(last=False)
         else:
@@ -379,7 +381,7 @@ def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verif
         rows = _Rows(evidence_paths, work)
         for _ in rows:  # read_epoch_evidence: the whole chain first
             pass
-        capture = _Capture(frames_paths, work)
+        capture = _Capture(frames_paths, work, genesis_instrument(json.loads(verified_genesis.payload_json)))
         result = _verify(rows, journal_path, work, capture, expected_final_sha256)
         problems = result["problems"]
         if journal_path is None:
@@ -503,7 +505,8 @@ def _verify(rows, journal_path, work, capture, expected_final_sha256):
                 elif all_recorded:
                     capture.index()
                     step = float(first_cycle["execution_diagnostics"]["amount_step"])
-                    replayed = _native_replay(journal, capture, rows, step, expected_final_sha256, work)
+                    replayed = _native_replay(journal, capture, rows, step, expected_final_sha256, work,
+                                              symbol=capture.instrument.symbol)
                     problems += replayed["mismatches"] if replayed["status"] == "NOT_FAITHFUL" else []
                     problems += _replay_problems(rows, work)
                     if replayed["status"] == "INSUFFICIENT_EVIDENCE":

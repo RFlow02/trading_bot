@@ -1,0 +1,192 @@
+"""Portfolio reconciliation and succession status of the persistent Recovery domain (read-only).
+
+The domain's Accounting chain is the ledger: GENESIS initial balances, final balances certified
+by the clean halt (or replayed from the last checkpoint when the halt was not clean), and the
+native rule that a successor starts exactly from its predecessor's final balances. Nothing here
+writes the domain, resets a balance, liquidates inventory or chooses a new root.
+
+Succession today (Recovery contract, unchanged): STRICT_SAME_SYMBOL, predecessor CLEAN, flat,
+NORMAL, same fee and Risk configuration. Residual inventory, a non-clean halt, a quarantine or an
+orphan session BLOCK the domain: the orchestrator stops and reports, it never restarts around it.
+Cross-symbol (flat USDT) and inventory-carry successions are prepared in succession_extensions.py
+and refused until approved and qualified.
+"""
+from contextlib import closing
+from decimal import Decimal
+import json
+from pathlib import Path
+import sqlite3
+
+from orchestration import succession_extensions
+from recovery.recovery_files import state_codec as codec
+from recovery.recovery_files.durable_journal import JournalRecord, fetch_record, read_only_journal_uri
+from recovery.recovery_files.fresh_session import FreshSessionError, inspect_successor, verify_halted_session_offline
+from recovery.recovery_files.session_lineage import LINEAGE_FILE
+from recovery.recovery_files.state_bridge import RecoveryIncompleteError, RecoveryStateError
+from recovery.recovery_files.streaming_replay import replay_journal
+
+STATUSES = ("EMPTY", "READY", "BLOCKED_RESIDUAL_INVENTORY", "BLOCKED_UNRESOLVED", "BLOCKED_INCONSISTENT")
+
+
+def _decimal(value):
+    return None if value is None else Decimal(value)
+
+
+def reconcile(initial, final):
+    """Exact Accounting identity of one session that starts flat (Recovery only admits flat starts).
+
+    Fees are inside cash flows and realized P&L (accounting_models): for a flat start,
+    quote change + base * average_cost == realized P&L change, to the last Decimal digit.
+    """
+    i = {k: _decimal(v) if k != "symbol" else v for k, v in initial.items()}
+    f = {k: _decimal(v) if k != "symbol" else v for k, v in final.items()}
+    problems = []
+    if f["symbol"] != i["symbol"]:
+        problems.append("SESSION_SYMBOL_CHANGED")
+    if i["base_quantity"] != 0:
+        problems.append("SESSION_STARTED_WITH_INVENTORY")
+    if f["base_quantity"] < 0 or f["quote_quantity"] < 0:
+        problems.append("NEGATIVE_BALANCE")
+    if (f["base_quantity"] == 0) != (f["average_cost"] is None):
+        problems.append("AVERAGE_COST_INCONSISTENT")
+    if f["fees_paid_quote"] < i["fees_paid_quote"]:
+        problems.append("FEES_DECREASED")
+    inventory_cost = f["base_quantity"] * (f["average_cost"] or Decimal(0))
+    quote_change = f["quote_quantity"] - i["quote_quantity"]
+    realized_change = f["realized_pnl"] - i["realized_pnl"]
+    if not problems and quote_change + inventory_cost != realized_change:
+        problems.append("ACCOUNTING_IDENTITY_DIFFERS")
+    return dict(status="RECONCILED" if not problems else "MISMATCH", problems=problems,
+                quote_change=str(quote_change), realized_pnl_change=str(realized_change),
+                fees_change=str(f["fees_paid_quote"] - i["fees_paid_quote"]),
+                residual_base=str(f["base_quantity"]), inventory_cost_basis=str(inventory_cost),
+                mark="NOT_EVALUATED")
+
+
+def _session(directory, config):
+    """One session's verified facts: state, initial and final Accounting, reconciliation."""
+    path = directory / "journal.sqlite3"
+    with closing(sqlite3.connect(read_only_journal_uri(path), uri=True)) as connection:
+        genesis = fetch_record(connection, 1)
+    payload = json.loads(genesis.payload_json)
+    initial = payload["initial_state"]["accounting"]
+    certificate = directory / "clean_halt.json"
+    row = dict(session_id=genesis.session_id, directory=str(directory), symbol=initial["symbol"],
+               initial_accounting=initial, problems=[])
+    if certificate.is_file() and not (directory / "quarantine.json").exists():
+        data = json.loads(certificate.read_text(encoding="utf-8"))
+        row["certificate_version"] = data.get("version")
+        if data.get("version") in (3, 4):
+            try:
+                verify_halted_session_offline(directory, config)  # independent full replay vs the seal/witness
+            except (FreshSessionError, RecoveryStateError, ValueError) as error:
+                row.update(state="UNVERIFIABLE", final_accounting=None, problems=["OFFLINE_HALT_VERIFICATION_FAILED: " + str(error)])
+                return row
+            row.update(state="CLEAN", final_accounting=data["final_witness"]["working_set"]["accounting"])
+        elif JournalRecord(**data["last_record"]) == genesis:
+            row.update(state="CLEAN", final_accounting=initial)  # GENESIS-only (execution-disabled): no cycle
+        else:
+            row.update(state="CLEAN", final_accounting=codec.accounting_payload(
+                replay_journal(path, config, verified_genesis=genesis).accounting_state))
+    else:
+        row["state"] = "QUARANTINED" if (directory / "quarantine.json").exists() else "NOT_CLEAN"
+        try:
+            replay = replay_journal(path, config, verified_genesis=genesis, allow_incomplete=True)
+            row.update(final_accounting=codec.accounting_payload(replay.accounting_state),
+                       unresolved_tail=len(replay.tail_records))
+        except RecoveryIncompleteError:
+            row.update(final_accounting=initial, unresolved_tail=None)  # no completed checkpoint
+        except (RecoveryStateError, ValueError) as error:
+            row.update(final_accounting=None, problems=["REPLAY_FAILED: " + str(error)])
+            return row
+    row["reconciliation"] = reconcile(initial, row["final_accounting"])
+    return row
+
+
+def inspect_domain(recovery_root, risk_config):
+    """The whole domain in lineage order, its status, and the head balances a successor must start from."""
+    root = Path(recovery_root)
+    lineage = []
+    if (root / LINEAGE_FILE).is_file():
+        lineage = [json.loads(line) for line in (root / LINEAGE_FILE).read_bytes().splitlines()]
+    known = {link["session_id"] for link in lineage}
+    problems = []
+    for entry in root.iterdir():
+        if entry.name in (".ownership.lock", LINEAGE_FILE):
+            continue
+        if not (entry.is_dir() and not entry.is_symlink() and entry.name.startswith("session-")):
+            problems.append("UNRECOGNIZED_DOMAIN_ENTRY:" + entry.name)
+        elif entry.name[len("session-"):] not in known:
+            problems.append("ORPHAN_SESSION_WITHOUT_LINEAGE:" + entry.name)
+    sessions = []
+    for link in lineage:
+        directory = root / ("session-" + link["session_id"])
+        if not directory.is_dir():
+            problems.append("LINEAGE_SESSION_MISSING:" + link["session_id"])
+            continue
+        sessions.append(_session(directory, risk_config))
+    for previous, current in zip(sessions, sessions[1:]):
+        if previous["final_accounting"] != current["initial_accounting"]:
+            problems.append("ACCOUNTING_CHAIN_BREAK:" + current["session_id"])
+    for row in sessions:
+        problems += [f"{row['session_id']}:{p}" for p in row["problems"]]
+        if row.get("reconciliation", {}).get("status") == "MISMATCH":
+            problems.append(f"{row['session_id']}:RECONCILIATION_MISMATCH")
+    head = sessions[-1] if sessions else None
+    if head is None and not problems:
+        status = "EMPTY"
+    elif head is not None and head["state"] != "CLEAN" and head["final_accounting"] is not None \
+            and Decimal(head["final_accounting"]["base_quantity"]) != 0:
+        status = "BLOCKED_RESIDUAL_INVENTORY"
+    elif problems and any("CHAIN_BREAK" in p or "MISMATCH" in p for p in problems):
+        status = "BLOCKED_INCONSISTENT"
+    elif problems or any(row["state"] != "CLEAN" for row in sessions):
+        status = "BLOCKED_UNRESOLVED"
+    else:
+        status = "READY"
+    return dict(status=status, problems=problems, sessions=sessions,
+                symbol=None if not sessions else sessions[0]["symbol"],
+                head_accounting=None if head is None else head["final_accounting"],
+                residual_inventory=None if status != "BLOCKED_RESIDUAL_INVENTORY" else dict(
+                    symbol=head["symbol"], base_quantity=head["final_accounting"]["base_quantity"],
+                    average_cost=head["final_accounting"]["average_cost"],
+                    cost_basis=head["reconciliation"]["inventory_cost_basis"], mark="NOT_EVALUATED",
+                    resolution="OPERATOR_DECISION_REQUIRED: " + succession_extensions.INVENTORY_CARRY.status))
+
+
+def succession_gate(portfolio, symbol, *, initial_quote, risk_config, fee_schedule, mode):
+    """Operational gate for one candidate: may a session on `symbol` follow this domain's history?
+
+    Returns the gate and, when it passes, the exact initial Accounting the plan must declare.
+    The native Recovery check (inspect_successor) confirms it read-only; GENESIS re-checks under lease.
+    """
+    if mode == "RESEARCH":
+        return dict(status="PASS", reasons=[], evidence=dict(succession="NOT_APPLICABLE_NO_SESSION")), None
+    status = portfolio["status"]
+    if status == "EMPTY":
+        accounting = dict(symbol=symbol, base_quantity="0", quote_quantity=str(initial_quote), average_cost=None,
+                          realized_pnl="0", fees_paid_quote="0")
+    elif status == "READY":
+        if portfolio["symbol"] != symbol:
+            reason = "CROSS_SYMBOL_SUCCESSION_REQUIRES_RECOVERY_EXTENSION:" + succession_extensions.FLAT_USDT.status
+            return dict(status="FAIL", reasons=[reason], evidence=dict(domain_symbol=portfolio["symbol"])), None
+        accounting = dict(portfolio["head_accounting"])
+    else:
+        reasons = ["DOMAIN_" + status] + portfolio["problems"][:8]
+        return dict(status="FAIL", reasons=reasons, evidence=dict(residual_inventory=portfolio["residual_inventory"])), None
+    try:
+        inspect_successor(portfolio_root(portfolio), risk_config, codec.accounting(accounting), fee_schedule)
+    except FreshSessionError as error:
+        return dict(status="FAIL", reasons=["NATIVE_SUCCESSION_REFUSED: " + str(error)], evidence=None), None
+    return dict(status="PASS", reasons=[], evidence=dict(succession="STRICT_SAME_SYMBOL" if status == "READY"
+                                                         else "EMPTY_DOMAIN", initial_accounting=accounting)), accounting
+
+
+def portfolio_root(portfolio):
+    return portfolio["recovery_root"]
+
+
+def inspect(recovery_root, risk_config):
+    value = inspect_domain(recovery_root, risk_config)
+    value["recovery_root"] = str(Path(recovery_root))
+    return value

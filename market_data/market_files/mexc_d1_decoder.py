@@ -17,6 +17,8 @@ from google.protobuf.message import DecodeError
 from google.protobuf.unknown_fields import UnknownFieldSet
 
 
+from common.instrument import ETH_USDT, Instrument
+
 SCHEMA_COMMIT = "0c9c4f35dd0fadc3a46a350e909a93379d81e811"
 DESCRIPTOR_SHA256 = "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c"
 _DECIMAL_TEXT = re.compile(r"[0-9]+(?:\.[0-9]+)?\Z", re.ASCII)
@@ -26,6 +28,8 @@ _CHANNELS = {
     "publicAggreDepths": "spot@public.aggre.depth.v3.api.pb@100ms@ETHUSDT",
     "publicAggreBookTicker": "spot@public.aggre.bookTicker.v3.api.pb@100ms@ETHUSDT",
 }
+if _CHANNELS != ETH_USDT.channels():
+    raise RuntimeError("legacy ETH channel allowlist differs from the instrument contract")
 
 
 class MexcDecodeError(ValueError):
@@ -148,7 +152,7 @@ def _version(text):
 
 
 class MexcD1Decoder:
-    """ETHUSDT 100ms aggregate public channels using an independent pool.
+    """One instrument's 100ms aggregate public channels (ETHUSDT by default) using an independent pool.
 
     The pinned descriptor includes the official wrapper's complete import
     closure. Private message definitions in that closure do not grant access:
@@ -156,9 +160,13 @@ class MexcD1Decoder:
     No registration in protobuf's default pool and no CCXT monkeypatching.
     """
 
-    def __init__(self, *, limits=DecodeLimits(), schema_directory=None):
+    def __init__(self, *, limits=DecodeLimits(), schema_directory=None, instrument=ETH_USDT):
         if not isinstance(limits, DecodeLimits):
             raise MexcDecodeError("explicit decoder limits must be DecodeLimits")
+        if type(instrument) is not Instrument:
+            raise MexcDecodeError("explicit Instrument required")
+        # Exactly this market's three public channels: no generic channel from an unqualified string.
+        self.instrument, self.channels = instrument, instrument.channels()
         limits.__post_init__()
         self.limits = limits
         directory = (Path(schema_directory) if schema_directory is not None
@@ -234,7 +242,8 @@ class MexcD1Decoder:
         except DecodeError as error:
             raise MexcDecodeError("malformed protobuf frame") from error
         body = message.WhichOneof("body")
-        if body not in _CHANNELS or message.channel != _CHANNELS[body] or message.symbol != "ETHUSDT":
+        if (body not in self.channels or message.channel != self.channels[body]
+                or message.symbol != self.instrument.market_id):
             raise MexcDecodeError("D1 public channel, symbol and body differ")
         if not message.HasField("sendTime"):
             raise MexcDecodeError("wrapper publication time is absent")

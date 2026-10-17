@@ -5,6 +5,7 @@ digests, every journal event and the complete responses. Legacy metadata alone
 can only support INSUFFICIENT_EVIDENCE. Hashes certify consistency with the
 runner's anchored evidence, not authenticity against a filesystem administrator.
 """
+from common.instrument import ETH_USDT, Instrument, venue_instrument
 from bisect import bisect_right
 from collections import Counter
 from dataclasses import asdict, dataclass
@@ -186,6 +187,19 @@ class DictTradeIdentities:
         self._identity[key] = content
 
 
+def genesis_instrument(genesis):
+    """The instrument of a verified GENESIS payload: its venue market row, which its accounting must name.
+
+    Legacy sessions without a venue contract are ETH/USDT, as their code was.
+    """
+    trial = genesis["configuration"].get("trial")
+    venue = None if trial is None else trial.get("venue")
+    instrument = ETH_USDT if venue is None else venue_instrument(venue["market"])
+    if genesis["initial_state"]["accounting"]["symbol"] != instrument.symbol:
+        raise ValueError("GENESIS accounting and venue instrument differ")
+    return instrument
+
+
 class CaptureFrames:
     """captured_events one frame at a time: the same checks, in the same order, with the same errors.
 
@@ -193,8 +207,11 @@ class CaptureFrames:
     identities in its own store; captured_events keeps them in memory, unchanged.
     """
 
-    def __init__(self, identity=None):
-        self.decoder, self.previous, self.source = MexcD1Decoder(), "0" * 64, None
+    def __init__(self, identity=None, instrument=ETH_USDT):
+        if type(instrument) is not Instrument:
+            raise ValueError("explicit Instrument required")
+        self.instrument = instrument
+        self.decoder, self.previous, self.source = MexcD1Decoder(instrument=instrument), "0" * 64, None
         self.identity = DictTradeIdentities() if identity is None else identity
         self.excluded = Counter()
 
@@ -241,22 +258,23 @@ class CaptureFrames:
                                                                                 ensure_ascii=True).encode()).hexdigest()
         if self.previous != frame["prefix_sha256"]:
             raise ValueError("capture prefix digest differs")
-        if envelope.symbol != "ETHUSDT":
+        if envelope.symbol != self.instrument.market_id:
             raise ValueError("unsupported capture symbol")
-        return _frame_events(frame, number, envelope, accepted, self.previous, self.excluded)
+        return _frame_events(frame, number, envelope, accepted, self.previous, self.excluded, self.instrument.symbol)
 
 
-def verified_frame_events(number, line):
+def verified_frame_events(number, line, instrument=ETH_USDT):
     """The timed events of a frame CaptureFrames already verified (bounded re-reads, no check repeated)."""
     frame = json.loads(line)
     r = frame["receipt"]
     received = ReceiveClock(**r["clock"])
-    envelope = MexcD1Decoder().decode(bytes.fromhex(r["frame"]["hex"]), receive_wall_ms=received.wall_ms,
-                                      receive_monotonic_ns=received.monotonic_after_ns)
-    return _frame_events(frame, number, envelope, frame["accepted_trade_indices"], frame["prefix_sha256"], Counter())
+    envelope = MexcD1Decoder(instrument=instrument).decode(bytes.fromhex(r["frame"]["hex"]), receive_wall_ms=received.wall_ms,
+                                                           receive_monotonic_ns=received.monotonic_after_ns)
+    return _frame_events(frame, number, envelope, frame["accepted_trade_indices"], frame["prefix_sha256"], Counter(),
+                         instrument.symbol)
 
 
-def _frame_events(frame, number, envelope, accepted, previous, excluded):
+def _frame_events(frame, number, envelope, accepted, previous, excluded, symbol=ETH_USDT.symbol):
     r, result = frame["receipt"], []
     received, available = ReceiveClock(**r["clock"]), ReceiveClock(**frame["available_at"])
 
@@ -266,7 +284,7 @@ def _frame_events(frame, number, envelope, accepted, previous, excluded):
         result.append(TimedMarketEvent(event, received, available, origin))
     for index in accepted:
         t = envelope.trades[index]
-        add(AggressiveTradeEvent("ETH/USDT", t.side, exact_float(t.price), exact_float(t.quantity),
+        add(AggressiveTradeEvent(symbol, t.side, exact_float(t.price), exact_float(t.quantity),
             t.exchange_timestamp_ms, t.trade_id), f"deals[{index}]", "TRADE_TIME", t.price.text, t.quantity.text)
     excluded["trades_not_accepted_by_driver"] += len(envelope.trades) - len(accepted)
     if envelope.depth is not None:
@@ -275,22 +293,22 @@ def _frame_events(frame, number, envelope, accepted, previous, excluded):
             return result
         for side, levels in (("ASK", envelope.depth.asks), ("BID", envelope.depth.bids)):
             for index, level in enumerate(levels):
-                add(BookLevelUpdate("ETH/USDT", side, exact_float(level.price), exact_float(level.quantity), envelope.send_time_ms),
+                add(BookLevelUpdate(symbol, side, exact_float(level.price), exact_float(level.quantity), envelope.send_time_ms),
                     f"depth.{side.lower()}s[{index}]", "DEPTH_PUBLICATION_TIME", level.price.text, level.quantity.text)
         if frame["top"] is not None:
             bid, ask, _, _ = frame["top"]
-            add(TopOfBookUpdate("ETH/USDT", bid, ask, envelope.send_time_ms), "depth.top",
+            add(TopOfBookUpdate(symbol, bid, ask, envelope.send_time_ms), "depth.top",
                 "DEPTH_PUBLICATION_TIME", f"{bid!r}/{ask!r}", None)
     elif envelope.book_ticker is not None:
         excluded["book_ticker_frames_not_a_paper_source"] += 1
     return result
 
 
-def captured_events(*, path=None, data=None):
+def captured_events(*, path=None, data=None, instrument=ETH_USDT):
     raw = Path(path).read_bytes() if data is None else data
     if type(raw) is not bytes or len(raw) > CAPTURE_MAX_BYTES:
         raise ValueError("capture capacity or type invalid")
-    frames, result = CaptureFrames(), []
+    frames, result = CaptureFrames(instrument=instrument), []
     for number, line in enumerate(raw.splitlines(keepends=True), start=1):
         if number > CAPTURE_MAX_FRAMES or not line.endswith(b"\n"):
             raise ValueError("capture truncated or capacity exceeded")
@@ -331,15 +349,24 @@ def admitted_inputs(timed, index, previous, target, first_sequence, start):
                  and i.available.monotonic_after_ns <= start["decision_clock"]["monotonic_before_ns"])
 
 
-def native_replay(records, events, amount_step, symbol="ETH/USDT", *, evidence_rows=None, expected_final_sha256=None):
-    """Replay verified inputs with the frozen native Paper model; no invented payloads or times."""
+def native_replay(records, events, amount_step, symbol=None, *, evidence_rows=None, expected_final_sha256=None):
+    """Replay verified inputs with the frozen native Paper model; no invented payloads or times.
+
+    The instrument is the one of the journal's GENESIS (ETH/USDT for legacy sessions without a venue);
+    an explicit symbol must agree with it.
+    """
     try:
+        genesis = next((p for _, k, p in records if k == "SESSION_GENESIS"), None)
+        instrument = ETH_USDT if genesis is None else genesis_instrument(genesis)
+        if symbol is not None and symbol != instrument.symbol:
+            return replay_result("NOT_FAITHFUL", ["REPLAY_SYMBOL_DIFFERS_FROM_GENESIS"])
+        symbol = instrument.symbol
         starts = [p for _, k, p in records if k == "RECOVERY_CYCLE_STARTED"]
         if not starts:
             return replay_result("NO_CYCLES")
         if type(events) is not CapturedEvents:
             return replay_result("NOT_FAITHFUL", ["ORIGINAL_CAPTURE_REQUIRED"])
-        original = captured_events(data=events.raw)
+        original = captured_events(data=events.raw, instrument=instrument)
         if inputs_digest(events.timed) != inputs_digest(original.timed):
             return replay_result("NOT_FAITHFUL", ["EVENT_PAYLOAD_DIFFERS_FROM_CAPTURE"])
         anchored = evidence_rows is not None and expected_final_sha256 is not None

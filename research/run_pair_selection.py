@@ -191,7 +191,7 @@ def observation_parameters(args, attempts):
     )
 
 
-async def run_selection(args, config, config_evidence, cli_args, *, exchange=None):
+async def run_selection(args, config, config_evidence, cli_args, *, exchange=None, on_market_state=None):
     """Own one validated adapter; reuse universe primitives, observer and selector."""
     attempts = validate_arguments(args)
     started, clock_start = utc_now(), monotonic()
@@ -337,7 +337,9 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             return report
         stage = "OBSERVATION"
         diagnostics = report["observation_diagnostics"]
-        profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, **observation)
+        # on_market_state (orchestrator activity measurement) observes samples only; it never changes them.
+        profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
+                                               **observation)
         report["profiles"] = [asdict(profile) for profile in profiles]
         consistency = report["configuration"]["profile_required_depth_consistency"]
         consistency["per_symbol"] = {

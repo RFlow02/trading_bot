@@ -30,6 +30,7 @@ from recovery.recovery_files.execution_evidence import (
 from recovery.recovery_files.fresh_session import TimedCycleResult
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.trial_contract import LastTradeTracker, VenueContract
+from common.instrument import ETH_USDT
 from risk.risk_files.risk_models import ControlInputs
 
 NS_PER_MS = 1_000_000
@@ -150,7 +151,8 @@ class MarketReadiness:
     at every D. Readiness never substitutes for the native preflight.
     """
 
-    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms, required_q0_ms=None):
+    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms, required_q0_ms=None,
+                 instrument=ETH_USDT):
         """required_q0_ms (multi-epoch only): Q0 must cover the first renewal procedure and the stop reserve,
         not the whole trial; later epochs come from renewals. None: the whole trial, as before."""
         if type(policy) is not ReadinessPolicy or type(timing) is not TrialTiming:
@@ -162,7 +164,7 @@ class MarketReadiness:
             raise TrialContractError("readiness lastTrade age cannot be looser than the venue gate")
         self.policy, self.timing, self.q = policy, timing, qualification
         self.tracker = LastTradeTracker()
-        self.venue = VenueContract(market_json, policy.max_last_trade_age_ms, self.tracker)
+        self.venue = VenueContract(market_json, policy.max_last_trade_age_ms, self.tracker, instrument)
         self.first_ns, self.evaluations = None, 0
 
     def observe_frames(self, frames):
@@ -545,7 +547,7 @@ class SupervisedTrial:
                 for last in prices or ():
                     venue.append(dict(client_order_id=p.order.client_order_id, last_price=last, recomputed=True,
                         **check_candidate(desired.symbol, desired.side, desired.price, desired.quantity,
-                                          self.venue.market, last_price=last)))
+                                          self.venue.market, last_price=last, instrument=self.venue.instrument)))
         from market_data.market_files.mexc_feed_evidence import ReceiveClock
         original = ReceiveClock(decision["wall_ns"], decision["monotonic_before_ns"], decision["monotonic_after_ns"])
         reference = self.tracker.reference(original)

@@ -17,6 +17,7 @@ segment is verified. A provisional marker proves that this stretch is coherent; 
 qualifies the session: SESSION_VERIFIED_FINAL needs the qualified halt and the final verification.
 A verifier that stops is restarted from the beginning of the session.
 """
+from recovery.recovery_files.execution_evidence import genesis_instrument
 import hashlib
 import json
 import os
@@ -64,7 +65,7 @@ class ProvisionalSegmentVerifier:
         self.archive_directory = None if archive_directory is None else Path(archive_directory)
         self.config, self.reference = verified_config, verified_genesis
         self.work = _Work(work_directory)
-        self.capture = _Capture([], self.work)
+        self.capture = _Capture([], self.work, genesis_instrument(json.loads(verified_genesis.payload_json)))
         self.journal = _Journal(self.journal_path, self.work, scan=False)
         DurableJournal._check_schema(self.journal.connection)
         self.history = StreamingVerifier(self.journal_path, verified_config, verified_genesis=verified_genesis)
@@ -227,7 +228,8 @@ class ProvisionalSegmentVerifier:
                     raise TrialEvidenceError("the first cycle records no execution diagnostics")
                 self.first_sequence = d.get("capture_first_sequence")
                 self.replayer = _NativeCycles(json.loads(journal.genesis.payload_json), start, float(d["amount_step"]),
-                                              self.declared == DIAGNOSTICS_SCHEMA_V3, self.first_sequence, self.capture, work)
+                                              self.declared == DIAGNOSTICS_SCHEMA_V3, self.first_sequence, self.capture, work,
+                                              symbol=self.capture.instrument.symbol)
             first = d.get("capture_first_sequence") if type(d) is dict else self.first_sequence
             if type(first) is not int or first < 1 or first != self.first_sequence:
                 mismatches.append("CAPTURE_SCOPE_CHANGED")

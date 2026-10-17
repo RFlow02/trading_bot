@@ -3,6 +3,7 @@
 Explicit limits are conditional trial inputs, not measured guarantees. No
 callback authority, cached reconciliation, queue, polling or extra owner.
 """
+from common.instrument import ETH_USDT
 from dataclasses import dataclass
 
 from market_data.market_files.mexc_causal_driver import BookHealthEvidence
@@ -59,7 +60,7 @@ def stream_health(source, market, qualification, decision, policy):
     if type(evidence) is not BookHealthEvidence:
         return signal(HealthState.UNAVAILABLE, "BOOK_EVIDENCE_MISSING")
     frame, receipt = evidence.frame, evidence.frame.receipt
-    if (market.symbol != "ETH/USDT" or receipt.source_id != source.frame_buffer.source_id
+    if (market.symbol != getattr(source, "instrument", ETH_USDT).symbol or receipt.source_id != source.frame_buffer.source_id
             or receipt.provenance != "CCXT_SHARED_CLIENT" or receipt.transport_generation != source.frame_buffer.generation
             or evidence.client is not source._capture_client or evidence.connection is not source._capture_connection
             or evidence.client is None or evidence.connection is None):

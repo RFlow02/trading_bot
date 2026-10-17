@@ -17,10 +17,11 @@ from integration.integration_files.shadow_consumer import drain_frames
 from market_data.market_files.mexc_causal_driver import CausalFrame, MexcCausalDriver
 from market_data.market_files.mexc_d1_decoder import exact_float
 from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
+from common.instrument import ETH_USDT
 from oms.oms_files.order_normalizer import ExecutionConstraints
 from paper_execution.paper_files.paper_models import AggressiveTradeEvent, BookLevelUpdate, TopOfBookUpdate
 
-SYMBOLS = {"ETHUSDT": "ETH/USDT"}
+SYMBOLS = {"ETHUSDT": "ETH/USDT"}  # legacy name; the mapping is the source driver's own Instrument
 
 
 class MarketEventAdapterError(ValueError):
@@ -141,7 +142,8 @@ class MarketEventAdapter:
         if clock_anomalies(receipt.clock, frame.available_at,
                            tolerance_ns=self.source.frame_buffer.wall_monotonic_tolerance_ns):
             raise MarketEventAdapterError("FRAME_AVAILABILITY_PRECEDES_OR_DISAGREES_WITH_RECEIPT")
-        symbol = SYMBOLS.get(envelope.symbol)
+        instrument = getattr(self.source, "instrument", ETH_USDT)
+        symbol = instrument.symbol if envelope.symbol == instrument.market_id else None
         if symbol is None:
             raise MarketEventAdapterError("UNSUPPORTED_SYMBOL")
         self.next_sequence = receipt.sequence + 1

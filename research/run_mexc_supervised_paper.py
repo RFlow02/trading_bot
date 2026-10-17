@@ -76,6 +76,8 @@ from recovery.recovery_files.epoch_trial import EpochSupervisedTrial, EpochTrial
 from recovery.recovery_files.evidence_segments import (EvidenceSegmentError, EvidenceSegments, SegmentedFrames,
                                                        validate_segment_policy)
 from research.public_rest import PublicRESTRecorder
+from common.instrument import ETH_USDT, Instrument, InstrumentError
+from recovery.recovery_files import state_codec
 from research.run_mexc_recovery_shadow import json_scalar, risk_config
 from risk.risk_files.risk_models import ControlInputs, LatchPhase, RiskLatch
 
@@ -86,6 +88,11 @@ PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms
              "risk_config", "readiness"}
 # A4 (opt-in): the driver's trade-ID ledger on disk. Absent = today's in-RAM ledger, byte for byte.
 OPTIONAL_PLAN_KEYS = {"trade_id_store", "multi_epoch"}
+# Orchestrated plans (opt-in, separate schema): one explicit instrument, the persistent Recovery domain and
+# the verified predecessor's Accounting. Plans of PLAN_SCHEMA stay ETH/USDT-only and are validated as before.
+ORCHESTRATED_PLAN_SCHEMA = "STARK_ORCHESTRATED_PAPER_PLAN_V1"
+ORCHESTRATION_KEYS = {"instrument", "recovery_root", "initial_accounting", "decision_id", "stop_file"}
+ACCOUNTING_KEYS = {"symbol", "base_quantity", "quote_quantity", "average_cost", "realized_pnl", "fees_paid_quote"}
 MULTI_EPOCH_KEYS = {"clock_policy_limits", "renewal", "exchange_width_limit_ms"}
 MULTI_EPOCH_OPTIONAL = {"evidence_segments", "segment_budget_bytes", "provisional_verification", "journal_dictionary"}
 TRADE_ID_STORE_BOUNDS = (("max_rows", 1, 50_000_000), ("max_bytes", 1 << 20, 8 << 30), ("cache_kib", 64, 65536))
@@ -95,9 +102,14 @@ DEFAULT_CONSENT_REGISTRY = Path(__file__).resolve().parents[2] / "stark_consent_
 
 def validate_paper_plan(plan):
     """Strict, explicit plan; trial timing must equal the Risk deadlines and the session profile."""
-    if (type(plan) is not dict or set(plan) - OPTIONAL_PLAN_KEYS != PLAN_KEYS or plan["schema"] != PLAN_SCHEMA
-            or plan["symbol"] != "ETH/USDT"):
+    orchestrated = type(plan) is dict and plan.get("schema") == ORCHESTRATED_PLAN_SCHEMA
+    if (type(plan) is not dict
+            or set(plan) - OPTIONAL_PLAN_KEYS != PLAN_KEYS | ({"orchestration"} if orchestrated else set())
+            or plan["schema"] != (ORCHESTRATED_PLAN_SCHEMA if orchestrated else PLAN_SCHEMA)
+            or (not orchestrated and plan["symbol"] != "ETH/USDT")):
         raise TrialContractError("complete explicit supervised Paper plan required")
+    if orchestrated:
+        validate_orchestration(plan)
     if "trade_id_store" in plan:
         store = plan["trade_id_store"]
         if type(store) is not dict or set(store) != {name for name, _, _ in TRADE_ID_STORE_BOUNDS}:
@@ -155,6 +167,49 @@ def validate_paper_plan(plan):
     if timing.preflight_attempts != 1:
         raise TrialContractError("readiness-gated arming allows exactly one native preflight")
     return timing
+
+
+def validate_orchestration(plan):
+    """One explicit instrument; the persistent domain; the initial Accounting exactly as declared by the plan.
+
+    Recovery re-verifies at GENESIS that this Accounting equals the verified predecessor's final one
+    (or that the domain is empty): a plan cannot invent balances. Frozen profiles are not admitted.
+    """
+    value = plan["orchestration"]
+    if type(value) is not dict or set(value) != ORCHESTRATION_KEYS:
+        raise TrialContractError("explicit orchestration declaration required")
+    try:
+        instrument = Instrument.from_payload(value["instrument"])
+    except InstrumentError as error:
+        raise TrialContractError("invalid orchestrated instrument: " + str(error)) from error
+    if plan["symbol"] != instrument.symbol or "safety_profile" in plan["owner_inputs"] or "multi_epoch" not in plan:
+        raise TrialContractError("orchestrated plans name their instrument, admit no frozen profile and are multi-epoch")
+    accounting = value["initial_accounting"]
+    if type(accounting) is not dict or set(accounting) != ACCOUNTING_KEYS or accounting["symbol"] != instrument.symbol:
+        raise TrialContractError("explicit initial Accounting of the planned instrument required")
+    try:
+        state = state_codec.accounting(accounting)
+    except (TypeError, ValueError, ArithmeticError) as error:
+        raise TrialContractError("invalid initial Accounting") from error
+    values = plan["owner_inputs"]
+    if (not all(Decimal(v).is_finite() for v in (accounting["base_quantity"], accounting["quote_quantity"],
+                                                    accounting["realized_pnl"], accounting["fees_paid_quote"]))
+            or state.base_quantity < 0 or state.quote_quantity < 0 or state.fees_paid_quote < 0
+            or (state.base_quantity == 0) != (state.average_cost is None)
+            or Decimal(str(values["base_quantity"])) != state.base_quantity
+            or Decimal(str(values["quote_quantity"])) != state.quote_quantity):
+        raise TrialContractError("initial Accounting must be finite, consistent and equal the owner inputs")
+    for name in ("recovery_root", "stop_file"):
+        if type(value[name]) is not str or not Path(value[name]).is_absolute():
+            raise TrialContractError(name + " must be an absolute path")
+    if type(value["decision_id"]) is not str or not value["decision_id"]:
+        raise TrialContractError("decision_id required")
+    return instrument
+
+
+def plan_instrument(plan):
+    orchestration = plan.get("orchestration")
+    return ETH_USDT if orchestration is None else Instrument.from_payload(orchestration["instrument"])
 
 
 def validate_multi_epoch(plan, timing):
@@ -281,8 +336,11 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
     values = plan["owner_inputs"]
     constraints = InstrumentConstraints(**values["instrument_constraints"])
     execution = ExecutionConstraints(constraints, **values["execution_constraints"])
-    account = AccountingState("ETH/USDT", Decimal(values["base_quantity"]), Decimal(values["quote_quantity"]), None,
-                              Decimal(0), Decimal(0))
+    if "orchestration" in plan:  # the verified predecessor's final Accounting (Recovery re-checks at GENESIS)
+        account = state_codec.accounting(plan["orchestration"]["initial_accounting"])
+    else:
+        account = AccountingState("ETH/USDT", Decimal(values["base_quantity"]), Decimal(values["quote_quantity"]), None,
+                                  Decimal(0), Decimal(0))
     risk = start_risk_session(account, market, risk_config(plan["risk_config"]), RiskLatch(LatchPhase.NORMAL, None, (), None))
     multi = plan.get("multi_epoch")
     if multi is None:
@@ -349,6 +407,10 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         raise TrialContractError("trial output must stay outside the repository")
     if directory.exists():
         raise TrialContractError("trial output already exists")  # before a consent could be spent
+    instrument, orchestration = plan_instrument(plan), plan.get("orchestration")
+    if consent is not None and instrument != ETH_USDT:
+        # The consent statement names ETH/USDT: no consent can authorize another instrument (decision pending).
+        raise TrialContractError("CONSENT_CONTRACT_NAMES_ETH_USDT_ONLY")
     execution = authorize_execution(consent, plan_sha256=plan_sha256, runtime_manifest_sha256=attestation["manifest_sha256"],
         registry=consent_registry, output=directory, now_wall_ms=time.time_ns() // NS_PER_MS)
     directory.mkdir(parents=True, exist_ok=False)
@@ -358,7 +420,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                   stop_reason=None, counts=Counter(), paper_qualified=False)
     metrics = {k: [] for k in ("receipt_to_consumer_ms", "receive_to_available_ms", "publication_minus_receive_wall_ms",
                                "loop_block_ms", "lateness_ms", "verification_ms")}
-    supervisor = MexcStreamSupervisor(("ETH/USDT",), startup_timeout_seconds=min(20, plan["bootstrap_seconds"]),
+    supervisor = MexcStreamSupervisor((instrument.symbol,), startup_timeout_seconds=min(20, plan["bootstrap_seconds"]),
                                       exchange_factory=lambda shared: source)
     source = trial = adapter = q = None
     owner, tracker = RecoveryCoordinator(), LastTradeTracker()
@@ -391,7 +453,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         source = MexcCausalDriver(dict(newUpdates=True, enableRateLimit=True, timeout=plan["http_timeout_ms"]),
             supervisor=supervisor.book_supervisor, frame_buffer=MexcFrameBuffer(source_id, provenance="CCXT_SHARED_CLIENT",
                 max_frames=512, max_bytes=8 * 1024 * 1024, wall_monotonic_tolerance_ns=plan["clock"]["wall_tolerance_ns"]),
-            **ledger)
+            instrument=instrument, **ledger)
         require_public_only(source)
         recorder = PublicRESTRecorder(source, directory / "public_rest.ndjson", max_requests=plan["max_rest_requests"],
                                       max_bytes=plan["max_rest_bytes"])
@@ -409,22 +471,29 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         result["q0"] = dict(selection={k: v for k, v in selection.items() if k != "rows"}, qualification=asdict(q),
                             horizon_ms=horizon_ms)
         async with asyncio.timeout(c["timeout_seconds"]):
-            source.set_markets(await source.fetch_spot_markets({"symbol": "ETHUSDT"}))
-        market_meta = source.market("ETH/USDT")
+            source.set_markets(await source.fetch_spot_markets({"symbol": instrument.market_id}))
+        market_meta = source.market(instrument.symbol)
         (directory / "market_metadata.json").write_text(json.dumps(market_meta, indent=1, allow_nan=False))
         values = plan["owner_inputs"]
         if (market_meta.get("active") is not True or market_meta["precision"]["price"] != values["instrument_constraints"]["tick_size"]
                 or market_meta["precision"]["amount"] != values["execution_constraints"]["amount_step"]):
             raise TrialContractError("REFRESHED_VENUE_DIFFERS_FROM_PLAN")
+        if orchestration is not None:
+            try:
+                refreshed = Instrument.from_market(market_meta)
+            except InstrumentError:
+                refreshed = None
+            if refreshed != instrument:
+                raise TrialContractError("REFRESHED_VENUE_DIFFERS_FROM_PLAN")
         market_json = json.dumps(market_meta, sort_keys=True, allow_nan=False)
-        venue = VenueContract(market_json, plan["venue_last_trade_max_age_ms"], tracker)
+        venue = VenueContract(market_json, plan["venue_last_trade_max_age_ms"], tracker, instrument)
         first_epoch_ms = None if multi is None else multi_epoch_q0_floor_ms(multi, timing)
         readiness = MarketReadiness(policy=ReadinessPolicy(**plan["readiness"]), timing=timing, qualification=q,
                                     market_json=market_json, venue_max_age_ms=plan["venue_last_trade_max_age_ms"],
-                                    required_q0_ms=first_epoch_ms)
+                                    required_q0_ms=first_epoch_ms, instrument=instrument)
         result["readiness"] = dict(evaluations=0, not_ready=Counter())
         await supervisor.start()
-        stream = supervisor.streams["ETH/USDT"]
+        stream = supervisor.streams[instrument.symbol]
         stream["raw_state"]["trade_retention_limit"] = plan["trade_retention_limit"]
         bootstrap_deadline = started + plan["bootstrap_seconds"] * 1_000_000_000
         state, schedule, stop = "BOOTSTRAP", None, None
@@ -433,7 +502,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
             check_live_clock(view(), sample_receive_clock())  # local only (multi-epoch: renewal campaigns only)
             if source.failure or source.frame_buffer.failure:
                 raise TrialContractError("FEED_FAULT: " + str(source.failure or source.frame_buffer.failure))
-            status = supervisor.book_supervisor.books["ETH/USDT"]
+            status = supervisor.book_supervisor.books[instrument.symbol]
             if status.state in (BookValidity.INVALID, BookValidity.FAIL_STOP):
                 raise TrialContractError("BOOK_INVALID: " + str(status.invalidation_reason))
             if adapter is None:
@@ -461,7 +530,8 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                             # Genesis only now: the owned frontier starts at this instant, not at feature readiness.
                             result["readiness"]["ready"] = ready
                             session_start = sample_receive_clock()
-                            snapshot, execution_constraints = initialize_paper_owner(owner, directory / "recovery", market,
+                            snapshot, execution_constraints = initialize_paper_owner(owner, directory / "recovery" if orchestration is None
+                                else Path(orchestration["recovery_root"]), market,
                                 source, q, plan, timing, venue, session_start, q0_campaign=dict(rows=selection["rows"],
                                     anchor=selection["anchor"], selected_index=selection["selected_index"]))
                             if multi is not None:
@@ -536,6 +606,8 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                         stop = "DISABLED_HORIZON_COMPLETE"
                     elif multi is not None and disabled_q0_window_complete(q, time.monotonic_ns(), first_epoch_ms):
                         stop = "DISABLED_Q0_WINDOW_COMPLETE"
+                    elif orchestration is not None and Path(orchestration["stop_file"]).exists():
+                        stop = "OPERATOR_STOP"
                 else:
                     stop = None if trial.cycle(market, schedule=slot) in ("CONTINUE", "SKIPPED") else trial.stop_reason
                     if stop is None and renewer is not None:
@@ -553,6 +625,12 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                             owner.request_clock_drain()
                             evidence.append("DISK_BUDGET_DRAIN", dict(budget_bytes=budget, written=segmenter.written_bytes()))
                             drain_requested = True
+                    if (stop is None and orchestration is not None and not drain_requested
+                            and Path(orchestration["stop_file"]).exists()):
+                        # Cooperative operator stop: the owned drain (openings close, effects settle, then halt).
+                        owner.request_clock_drain()
+                        result["operator_stop_drain"] = True
+                        drain_requested = True
                     if stop is None and values.get("progressive_verification"):
                         # D-LR-9: in the slack before the next slot, never inside a cycle.
                         verified = owner.advance_verification()
@@ -674,7 +752,8 @@ def main():
     result = asyncio.run(run_supervised_paper(args.output, json.loads(Path(args.plan).read_text()), consent=consent))
     print(json.dumps({k: result.get(k) for k in ("execution", "stop_reason", "error", "recovery_state")}, indent=1,
                      default=json_scalar))
-    return 0 if result.get("stop_reason") in ("DRAINED", "DISABLED_HORIZON_COMPLETE", "DISABLED_Q0_WINDOW_COMPLETE") else 1
+    return 0 if result.get("stop_reason") in ("DRAINED", "DISABLED_HORIZON_COMPLETE", "DISABLED_Q0_WINDOW_COMPLETE",
+                                              "OPERATOR_STOP") else 1
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ import sqlite3
 from contextlib import closing
 
 from recovery.recovery_files.durable_journal import DurableJournal, read_only_journal_uri
-from recovery.recovery_files.execution_evidence import (DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS,
+from recovery.recovery_files.execution_evidence import (genesis_instrument, DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS,
                                                         MAX_UNMODELED, captured_events, native_replay, digest)
 
 SCHEMA = "STARK_TRIAL_EVIDENCE_V1"
@@ -190,7 +190,8 @@ def _verify_trial_evidence(evidence_path, journal_path=None, *, expected_final_s
             elif all(type(p.get("execution_diagnostics")) is dict and p["execution_diagnostics"].get("status") == "RECORDED"
                      for p in cycles):
                 frames_path = frames_path or Path(evidence_path).with_name("frames.ndjson")
-                source = captured_events(path=frames_path, data=frame_bytes)
+                source = captured_events(path=frames_path, data=frame_bytes,
+                                         instrument=genesis_instrument(json.loads(records[0].payload_json)))
                 step = float(cycles[0]["execution_diagnostics"]["amount_step"])
                 replayed = native_replay([(r.record_id, r.event_type, json.loads(r.payload_json)) for r in records],
                                         source, step, evidence_rows=rows, expected_final_sha256=expected_final_sha256)

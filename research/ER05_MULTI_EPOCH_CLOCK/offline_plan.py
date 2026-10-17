@@ -51,10 +51,12 @@ def configure(plan, opening_cycles):
 
 
 def initialize(owner, root, market, source, q, plan, t, venue, session_start, sampler, evidence_segments=None,
-               journal_dictionary=None):
+               journal_dictionary=None, initial_accounting=None):
     v=plan['owner_inputs']; ic=native.InstrumentConstraints(**v['instrument_constraints'])
     ec=native.ExecutionConstraints(ic, **v['execution_constraints'])
-    account=native.AccountingState('ETH/USDT',Decimal(v['base_quantity']),Decimal(v['quote_quantity']),None,Decimal(0),Decimal(0))
+    # initial_accounting (orchestrated domain): the verified predecessor's final balances, re-checked by Recovery.
+    account=(native.AccountingState('ETH/USDT',Decimal(v['base_quantity']),Decimal(v['quote_quantity']),None,Decimal(0),Decimal(0))
+             if initial_accounting is None else native.state_codec.accounting(initial_accounting))
     risk=native.start_risk_session(account,market,native.risk_config(plan['risk_config']),native.RiskLatch(native.LatchPhase.NORMAL,None,(),None))
     policy={name:getattr(q,name) for name in ('quantization_ms','server_event_skew_ms','drift_ppm','wall_monotonic_tolerance_ns','local_drift_ppm')}
     policy.update(plan['clock_policy_limits'])

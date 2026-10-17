@@ -1,8 +1,10 @@
 """Read-only candidate checks. No Risk duplication, price repair or routing."""
 from decimal import Decimal, InvalidOperation, localcontext
 
+from common.instrument import ETH_USDT
 
-def check_candidate(symbol, side, price, quantity, market, *, last_price=None):
+
+def check_candidate(symbol, side, price, quantity, market, *, last_price=None, instrument=ETH_USDT):
     reasons=[]
     def decimal(value):
         result=Decimal(str(value))
@@ -10,7 +12,8 @@ def check_candidate(symbol, side, price, quantity, market, *, last_price=None):
         return result
     try:
         p,q=decimal(price),decimal(quantity)
-        if symbol!='ETH/USDT' or market['symbol']!=symbol or not market['active'] or not market['spot']:
+        if (symbol!=instrument.symbol or market['symbol']!=symbol or market.get('id',instrument.market_id)!=instrument.market_id
+                or not market['active'] or not market['spot']):
             reasons.append('VENUE_SYMBOL_NOT_ACTIVE_SPOT')
         if side not in ('BID','ASK'): reasons.append('VENUE_SIDE_INVALID')
         for value,step,code in ((p,market['precision']['price'],'VENUE_PRICE_OFF_GRID'),(q,market['precision']['amount'],'VENUE_QUANTITY_OFF_GRID')):

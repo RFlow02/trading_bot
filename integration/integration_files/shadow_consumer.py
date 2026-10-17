@@ -24,7 +24,7 @@ def build_shadow_market(source, raw_state, qualification):
     proof = source.health_book()
     if type(proof) is not BookHealthEvidence:
         raise FeedEvidenceError("SHADOW_BOOK_EVIDENCE_MISSING")
-    book = source.orderbooks['ETH/USDT']
+    book = source.orderbooks[source.instrument.symbol]
     if book.get('nonce') != proof.frame.book_nonce:
         raise FeedEvidenceError("SHADOW_BOOK_NONCE_DIFFERS")
     depth = calculate_depth(book)
@@ -48,7 +48,7 @@ def build_shadow_market(source, raw_state, qualification):
     if any(type(value) is not int or not 0 <= value <= local
            for value in (values['trade_received_ms'], values['volatility_updated_ms']) if value is not None):
         raise FeedEvidenceError("SHADOW_FEATURE_TIMESTAMP_AFTER_COPY")
-    market = MarketState('ETH/USDT', local, exchange_ms, received_ms,
+    market = MarketState(source.instrument.symbol, local, exchange_ms, received_ms,
         exchange_ms, received_ms, values['trade_timestamp_ms'], values['trade_received_ms'],
         *proof.top, *depth, values['buy_volume_5s'], values['sell_volume_5s'],
         values['volatility_bps'], values['volatility_updated_ms'])

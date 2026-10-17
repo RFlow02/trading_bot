@@ -16,6 +16,7 @@ import time
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+from common.instrument import ETH_USDT
 from integration.integration_files.causal_clock import ClockQualification
 from integration.integration_files.decision_schedule import DecisionSchedule
 from integration.integration_files.market_event_adapter import MarketEventAdapter
@@ -109,7 +110,8 @@ class Timeline:
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
         heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None,
-        provisional=False,live_renewer=False,journal_dictionary=None,disabled=False):
+        provisional=False,live_renewer=False,journal_dictionary=None,disabled=False,instrument=ETH_USDT,
+        session_root=None,initial_accounting=None):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -117,7 +119,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     segments (D-LR-10): a segment policy; frames and evidence are written as sealed segments
     and the evidence is verified by the bounded streaming verifier over the segment files.
     disabled: the live runner's execution-disabled path (native shadow observations only, no cycle,
-    renewal or seal), stopped by its DISABLED_Q0_WINDOW_COMPLETE predicate."""
+    renewal or seal), stopped by its DISABLED_Q0_WINDOW_COMPLETE predicate.
+    instrument / session_root / initial_accounting (orchestrator): the synthetic feed of another
+    instrument (its own market row in `metadata`), a persistent Recovery domain instead of
+    out/recovery, and the verified predecessor's Accounting. Defaults are the ETH fixture, byte for byte."""
     out=Path(output).resolve()
     if out.is_relative_to(HERE.parents[1]): raise ValueError('external evidence required')
     out.mkdir(parents=True,exist_ok=False)
@@ -155,13 +160,19 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 max_bytes=max(1<<20,capacity['max_trade_ids']*512),cache_kib=4096,
                 binding=dict(source_id='offline',provenance='CCXT_SHARED_CLIENT',transport_generation=1))
             ledger=dict(capacity,trade_id_store=store)
-        source,client=driver(clock_sampler=clock.sample,**ledger)
+        source,client=driver(clock_sampler=clock.sample,instrument=instrument,**ledger)
+        if instrument!=ETH_USDT:
+            source.set_markets([dict(id=instrument.market_id,symbol=instrument.symbol,base=instrument.base,
+                quote=instrument.quote,spot=True,type='spot',contract=False,
+                precision=dict(amount=metadata['precision']['amount'],price=metadata['precision']['price']))])
+            client.subscriptions={f'orderbook:{instrument.symbol}':{}}
         client.connection=SimpleNamespace(closed=False)
-        source.fetch_order_book=AsyncMock(return_value=dict(symbol='ETH/USDT',bids=[[99.95,10.]],asks=[[100.05,10.]],
+        source.fetch_order_book=AsyncMock(return_value=dict(symbol=instrument.symbol,bids=[[99.95,10.]],asks=[[100.05,10.]],
             timestamp=q.exchange_interval(clock.at)[0]-1100,datetime=None,nonce=100))
-        send_depth(source,client,bids=(('99.95','10'),))
-        send_depth(source,client,103,105,bids=(('99.95','10'),))
-        await source.load_order_book(client,'orderbook:ETH/USDT','ETH/USDT')
+        for head,tail in ((99,102),(103,105)):
+            source.handle_message(client,wrapper(depth(head=str(head),tail=str(tail),asks=(),bids=(('99.95','10'),)),'depth',
+                symbol=instrument.market_id,channel=instrument.channels()['publicAggreDepths']))
+        await source.load_order_book(client,f'orderbook:{instrument.symbol}',instrument.symbol)
         return source,client,drain(source)
     source,client,prefix=loop.run_until_complete(create())
     # The offline transport stub records every resolved message key; the harness keeps only their count.
@@ -169,7 +180,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
     def resolve(value,key):client.resolved_count+=1
     client.resolve=resolve
     owner=RecoveryCoordinator(); tracker=LastTradeTracker()
-    venue=VenueContract(json.dumps(metadata),plan['venue_last_trade_max_age_ms'],tracker)
+    venue=VenueContract(json.dumps(metadata),plan['venue_last_trade_max_age_ms'],tracker,instrument)
     # Per-cycle measurements in typed columns (not GC-tracked); dict rows are built after the session ends,
     # so the harness itself does not grow the heap the soak measures.
     from array import array
@@ -188,12 +199,14 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             view=owner.clock_view or q
             local=view.local_ms(clock.observation(at)); timestamp=view.exchange_interval(at)[0]-1100
             top=source.health_book().top
-            return replace(market_at(local),symbol='ETH/USDT',best_bid=top[0],best_ask=top[1],bid_quantity=top[2],ask_quantity=top[3],
+            return replace(market_at(local),symbol=instrument.symbol,best_bid=top[0],best_ask=top[1],bid_quantity=top[2],ask_quantity=top[3],
                 ticker_timestamp_ms=timestamp,depth_timestamp_ms=timestamp,trade_timestamp_ms=timestamp)
         clock.at=start
         with patch.object(runner,'sample_receive_clock',clock.sample):
-            snapshot,constraints=initialize(owner,out/'recovery',market(start),source,q,plan,t,venue,clock.observation(start),clock.sample,
-                                            evidence_segments=segments,journal_dictionary=journal_dictionary)
+            snapshot,constraints=initialize(owner,out/'recovery' if session_root is None else Path(session_root),
+                                            market(start),source,q,plan,t,venue,clock.observation(start),clock.sample,
+                                            evidence_segments=segments,journal_dictionary=journal_dictionary,
+                                            initial_accounting=initial_accounting)
         if getattr(clock,'physical',False):
             # Real time passed during initialization: the first slot starts now, never in the past.
             start=clock.at
@@ -239,16 +252,18 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                 clock.at=at-10*MS
                 shift=.2 if scenario=='churn' and index%4>=2 else 0.
                 bid,ask=99.95+shift,100.05+shift
-                old=source.health_book().top; nonce=source.orderbooks['ETH/USDT']['nonce']
+                old=source.health_book().top; nonce=source.orderbooks[instrument.symbol]['nonce']
                 event_time=owner.clock_view.exchange_interval(at)[0]-1010
                 raw=wrapper(depth(head=str(nonce+1),tail=str(nonce+1),
                     bids=(((str(old[0]),'0'),) if old[0]!=bid else ())+((str(bid),str(10+index%2)),),
-                    asks=(((str(old[1]),'0'),) if old[1]!=ask else ())+((str(ask),'10'),)), 'depth',send=event_time)
+                    asks=(((str(old[1]),'0'),) if old[1]!=ask else ())+((str(ask),'10'),)), 'depth',send=event_time,
+                    symbol=instrument.market_id,channel=instrument.channels()['publicAggreDepths'])
                 source.handle_message(client,raw)
                 prints=deal(price='100.00',quantity='0.1',side=1,time=event_time+2,trade_id=f't{index}')
                 if scenario=='fills' and index>=5:
                     prints=deal(price='99.00',quantity='0.1',side=2,time=event_time+1,trade_id=f'f{index}')+prints
-                source.handle_message(client,wrapper(prints,send=event_time+3))
+                source.handle_message(client,wrapper(prints,send=event_time+3,symbol=instrument.market_id,
+                                                     channel=instrument.channels()['publicAggreDeals']))
                 # Segmented: capacity is per segment (the writer fails closed); the plan's single-file caps do not apply.
                 _,count,written=adapter.drain(frames,count=count,written_bytes=written,
                     max_frames=plan['max_frames'] if segments is None else 2**62,

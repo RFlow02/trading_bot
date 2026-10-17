@@ -301,6 +301,16 @@ def _verify_previous(root, config, initial_accounting, fee_schedule):
     return links, expected_bytes
 
 
+def inspect_successor(root, config, initial_accounting, fee_schedule):
+    """Read-only: would a fresh session with this initial Accounting be admitted after the domain's history?
+
+    The same predecessor verification initialize runs under the lease (no lease, no write, no
+    authorization here): planners ask Recovery itself instead of re-implementing its rules.
+    GENESIS re-runs it under the domain lease; this answer never authorizes anything.
+    """
+    return _verify_previous(Path(root), config, initial_accounting, fee_schedule)
+
+
 def _seal_tail(last, checkpoint):
     """D-LR-10: the one evidence-segment seal right after the last checkpoint (no barrier, no proof)."""
     return last.event_type == SEGMENT_SEALED and last.sequence == checkpoint.sequence + 1
@@ -1228,7 +1238,7 @@ class _FreshPaperSession:
                         desired = value.command.desired_order
                         for last in venue_reference.prices:
                             verdict = check_candidate(desired.symbol, desired.side, desired.price, desired.quantity,
-                                                      self.venue.market, last_price=last)
+                                                      self.venue.market, last_price=last, instrument=self.venue.instrument)
                             _require(verdict["allowed"], "venue rejects PLACE: " + ",".join(verdict["reasons"]))
             return journal_before_route(prepared_commands, risk_result)
         before_feedback = make_journal_before_apply_feedback(self.journal, session_id=self.session_id,

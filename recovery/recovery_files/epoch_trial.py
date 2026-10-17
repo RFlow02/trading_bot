@@ -13,7 +13,7 @@ import sqlite3
 from integration.integration_files.epoch_clock import chain_step
 from recovery.recovery_files.durable_journal import DurableJournal, read_only_journal_uri
 from recovery.recovery_files.epoch_journal import ClockCursor, TRANSITION
-from recovery.recovery_files.execution_evidence import captured_events, inputs_digest
+from recovery.recovery_files.execution_evidence import genesis_instrument, captured_events, inputs_digest
 from recovery.recovery_files.state_bridge import _history
 from recovery.recovery_files.supervised_trial import SupervisedTrial
 from recovery.recovery_files.trial_evidence import (TrialEvidence, TrialEvidenceError, _read_evidence_schema,
@@ -145,7 +145,7 @@ def verify_epoch_trial_evidence(evidence_path, journal_path, *, verified_config,
         cursor = history['clock']
         if cursor is None:
             raise TrialEvidenceError('V2 evidence requires the new journal contract')
-        original = captured_events(path=frames_path)
+        original = captured_events(path=frames_path, instrument=genesis_instrument(json.loads(records[0].payload_json)))
         by_digest = {inputs_digest((item,)): item for item in original.timed}
         initial = ClockCursor(records[0].session_id, json.loads(records[0].payload_json)['configuration'])
         state = initial.state()

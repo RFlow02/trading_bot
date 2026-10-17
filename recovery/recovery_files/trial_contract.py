@@ -6,6 +6,7 @@ Paper semantics: a closed window only feeds the frozen loop a zero-target quote
 configuration (native QuoteEngine/OMS then plan CANCELs only) and forbids PLACE
 before PREPARED. Venue checks inspect the effective PLACE commands only.
 """
+from common.instrument import ETH_USDT, Instrument
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 import json
@@ -60,13 +61,17 @@ class VenueContract:
     market_json: str
     max_last_trade_age_ms: int
     last_trades: LastTradeTracker
+    instrument: Instrument = ETH_USDT  # not in payload(): the market row itself carries the identity
 
     def __post_init__(self):
         _positive_int(self.max_last_trade_age_ms, "max_last_trade_age_ms")
         if type(self.last_trades) is not LastTradeTracker or type(self.market_json) is not str:
             raise TrialContractError("canonical market and native last-trade tracker required")
+        if type(self.instrument) is not Instrument:
+            raise TrialContractError("explicit Instrument required")
         market = self.market
-        if market.get("symbol") != "ETH/USDT":
+        if (market.get("symbol") != self.instrument.symbol
+                or market.get("id", self.instrument.market_id) != self.instrument.market_id):
             raise TrialContractError("venue contract symbol differs")
         bands = [rule for rule in market["info"]["filters"] if rule.get("filterType") == "PERCENT_PRICE_BY_SIDE"]
         if len(bands) != 1:
