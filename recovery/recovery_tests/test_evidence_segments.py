@@ -357,6 +357,20 @@ class SegmentedEvidenceTests(unittest.TestCase):
                 self.assertEqual(result["status"], "UNQUALIFIED")
                 self.assertTrue(any("SEGMENT" in p for p in result["problems"]), result["problems"])
 
+    def test_a_budget_too_small_for_the_declared_duration_closes_openings_and_drains(self):
+        out = self.directory / "budget"
+        with offline_only():
+            result = run(out, json.loads(_venue_market()), duration=1800, scenario="flat",
+                         segments=dict(POLICY, max_frames=150), segment_budget=4 << 20)
+        segments = result["segments"]
+        self.assertIsNotNone(segments["drain_requested_at"])
+        self.assertLess(segments["drain_requested_at"], 300)
+        self.assertEqual((result["summary"]["stop_reason"], result["summary"]["halt"]), ("DRAINED", "CLEAN"))
+        self.assertLess(result["summary"]["completed_cycles"], 1800)
+        self.assertEqual(result["evidence"]["status"], "QUALIFIED_EVIDENCE")
+        files = sorted(p.name for p in out.glob("*-0*.ndjson"))  # nothing was deleted to make room
+        self.assertEqual(files, sorted(segment_names(k)[i] for k in range(segments["sealed"] + 1) for i in (0, 1)))
+
     def test_altered_or_reordered_segment_content_is_refused(self):
         directory = self.copy("content")
         path = directory / segment_names(1)[1]

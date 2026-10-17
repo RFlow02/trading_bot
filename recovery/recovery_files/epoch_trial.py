@@ -52,9 +52,12 @@ class SegmentedEpochTrialEvidence(EpochTrialEvidence):
             raise TrialEvidenceError('owned Multi-Epoch Clock required')
         self.owner, self.directory = owner, Path(directory)
         self.policy = validate_segment_policy(policy)
-        self.max_bytes, self.index = HARD_FACTOR * self.policy['max_bytes'], 0
+        self.max_bytes, self.index, self.sealed_bytes = HARD_FACTOR * self.policy['max_bytes'], 0, 0
         self.sequence, self.previous, self.failed = 0, '0' * 64, None
         self._open()
+
+    def total_bytes(self):
+        return self.sealed_bytes + self.bytes
 
     def _open(self):
         from recovery.recovery_files.evidence_segments import SegmentFile, segment_names
@@ -72,6 +75,7 @@ class SegmentedEpochTrialEvidence(EpochTrialEvidence):
         current = self._file
         sealed = dict(name=segment_names(self.index)[1], sha256=current.close(), bytes=current.bytes, rows=current.rows,
                       first=self.first, last=self.sequence - 1, tail_sha256=self.previous)
+        self.sealed_bytes += current.bytes
         self.index += 1
         self._open()
         return sealed

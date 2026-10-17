@@ -90,7 +90,7 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None):
+        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -143,6 +143,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         await source.load_order_book(client,'orderbook:ETH/USDT','ETH/USDT')
         return source,client,drain(source)
     source,client,prefix=loop.run_until_complete(create())
+    # The offline transport stub records every resolved message key; the harness keeps only their count.
+    client.resolved_count=0
+    def resolve(value,key):client.resolved_count+=1
+    client.resolve=resolve
     owner=RecoveryCoordinator(); tracker=LastTradeTracker()
     venue=VenueContract(json.dumps(metadata),plan['venue_last_trade_max_age_ms'],tracker)
     # Per-cycle measurements in typed columns (not GC-tracked); dict rows are built after the session ends,
@@ -188,14 +192,14 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             if type(v) is bytes:return dict(hex=v.hex())
             if type(v) is Decimal:return dict(decimal=str(v))
             raise TypeError(type(v).__name__)
-        seal_ms=[]
+        seal_ms=[];drain_requested_at=None
         with ((out/'frames.ndjson').open('wb') if segments is None else SegmentedFrames(out,segments)) as frames:
             segmenter=None if segments is None else EvidenceSegments(out,segments,frames,evidence)
             for frame in prefix:frames.write((json.dumps(asdict(frame),default=binary,separators=(',',':'))+'\n').encode())
             count=source.metrics['consumed']; written=frames.tell()
             schedule=DecisionSchedule(origin_ns=start,cadence_ms=1000,mode='ABSOLUTE',min_spacing_ms=t.min_spacing_ms)
             fault_index=None if fault_after_renewal else 5
-            verification=[]
+            verification=array('d')  # typed: the harness retains no float objects per cycle (heap profiles)
             heap=[]
             if heap_marks:
                 # Separate profiling run: tracemalloc slows every cycle, its timings are not comparable.
@@ -264,6 +268,10 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                         sealing=time.perf_counter_ns()
                         if segmenter.seal(owner,local) is not None:
                             seal_ms.append((time.perf_counter_ns()-sealing)/1e6)
+                    # S7: the projected evidence of the declared duration must fit the budget, else close and drain.
+                    if (segment_budget is not None and drain_requested_at is None and segmenter.budget_exceeded(local,
+                            declared_end_ms=segmenter.started_ms+t.max_trial_cycles*1000,budget_bytes=segment_budget)):
+                        owner.request_clock_drain();drain_requested_at=index
                 if progressive and not trial.stop_reason:
                     # D-LR-9 between cycles (and after any barrier): outside loop_ms, measured separately.
                     verification.append(owner.advance_verification()['elapsed_ms'])
@@ -351,6 +359,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     (acks if response['type']=='ORDER_ACCEPTED' else confirms).setdefault(response['client_order_id'],row['decision_local_ms'])
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
         result=dict(segments=None if segments is None else dict(policy=segments,sealed=segmenter.sealed,
+                budget_bytes=segment_budget,drain_requested_at=drain_requested_at,written_bytes=segmenter.written_bytes(),
                 seal_ms=quantiles(seal_ms) if seal_ms else None),q0_only=q0_only,trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
                 file_bytes=(out/'trade_ids.sqlite').stat().st_size,stored=source.metrics.get('trade_ids_stored'),
                 in_ram_ids=len(source._trade_ids)),parent_profile=parent,progressive=progressive,
@@ -396,6 +405,7 @@ def main():
     p.add_argument('--pace-ms',type=int,default=0)
     p.add_argument('--segments',action='store_true',help='D-LR-10 sealed segments with the default policy')
     p.add_argument('--segment-frames',type=int);p.add_argument('--segment-bytes',type=int);p.add_argument('--segment-seconds',type=int)
+    p.add_argument('--segment-budget-bytes',type=int)
     p.add_argument('--scenario',choices=('flat','churn','fills','route_fault','feedback_fault','completion_fault','late','expiry'),default='churn')
     a=p.parse_args();meta=json.loads(Path(a.metadata).read_bytes());meta=meta.get('markets',meta).get('ETH/USDT',meta)
     segments=None
@@ -406,7 +416,7 @@ def main():
     with offline_only():r=run(a.output,meta,duration=a.duration,scenario=a.scenario,limit=a.limit,
                               fault_after_renewal=a.fault_after_renewal,heap_marks=tuple(a.heap_marks),
                               progressive=a.progressive,trade_id_store=a.trade_id_store,q0_only=a.q0_only,pace_ms=a.pace_ms,
-                              segments=segments)
+                              segments=segments,segment_budget=a.segment_budget_bytes)
     print(json.dumps({k:r[k] for k in ('scenario','summary','loop_ms','checkpoint_versions','genesis_checkpoint_version')}))
 
 

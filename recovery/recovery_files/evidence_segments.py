@@ -253,10 +253,28 @@ class EvidenceSegments:
     evidence: object
     opened_ms: int | None = None
     sealed: int = 0
+    started_ms: int | None = None
+
+    def written_bytes(self):
+        return self.frames.total + self.evidence.total_bytes()
+
+    def budget_exceeded(self, local_ms, *, declared_end_ms, budget_bytes):
+        """S7: the evidence written so far plus its projection to the declared end exceed the budget.
+
+        The projection uses the measured rate since the first cycle; the caller then closes the
+        openings and drains. Nothing is ever deleted to make room.
+        """
+        if self.started_ms is None:
+            self.started_ms = local_ms
+        written, elapsed = self.written_bytes(), max(1, local_ms - self.started_ms)
+        projected = written + written * max(0, declared_end_ms - local_ms) // elapsed
+        return projected > budget_bytes
 
     def due(self, local_ms):
         if self.opened_ms is None:
             self.opened_ms = local_ms
+        if self.started_ms is None:
+            self.started_ms = local_ms
         return (self.frames.due() or self.evidence.due()
                 or local_ms - self.opened_ms >= self.policy["max_seconds"] * 1000)
 
