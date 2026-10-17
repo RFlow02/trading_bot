@@ -159,9 +159,9 @@ class _StoredIdentities:
         self.work.put("INSERT INTO trade_identity VALUES (?, ?)", (_key(key), identity_text(content)))
 
 
-def _closed(files, start):
+def _closed(files, start, tail=GENESIS_SHA):
     """Per-file statistics as a seal states them: numbers continue over files, an empty file keeps the tail."""
-    result, running, tail = [], start, GENESIS_SHA
+    result, running = [], start
     for stats in files:
         tail = stats["tail_sha256"] if stats["rows"] else tail
         result.append(dict(sha256=stats["sha256"].hexdigest(), bytes=stats["bytes"], rows=stats["rows"], first=running,
@@ -237,14 +237,27 @@ class _Capture:
 
     def __init__(self, paths, work):
         self.paths, self.work, self.cache, self.indexed = list(paths), work, OrderedDict(), False
+        self._frames, self.number, self.events, self.tail, self.files = None, 0, 0, GENESIS_SHA, []
 
     def index(self):
         """captured_events' complete verification, frame by frame; the events go to the index."""
-        frames, number, position, db = CaptureFrames(identity=_StoredIdentities(self.work)), 0, 0, self.work.db
-        files = [dict(sha256=hashlib.sha256(), bytes=0, rows=0, tail_sha256=GENESIS_SHA) for _ in self.paths]
-        for file, offset, line in _lines(self.paths):
+        paths, self.paths = self.paths, []
+        self.extend(paths)
+        self.indexed = True
+
+    def extend(self, paths):
+        """Verify and index further capture files, continuing numbers, chain and trade identities (segments)."""
+        if self._frames is None:
+            self._frames = CaptureFrames(identity=_StoredIdentities(self.work))
+        frames, number, position, db = self._frames, self.number, self.events, self.work.db
+        base, paths = len(self.paths), list(paths)
+        self.paths += paths
+        files = [dict(sha256=hashlib.sha256(), bytes=0, rows=0, tail_sha256=GENESIS_SHA) for _ in paths]
+        start, tail = number + 1, frames.previous
+        for local, offset, line in _lines(paths):
+            file = base + local
             number += 1
-            stats = files[file]
+            stats = files[local]
             stats["sha256"].update(line)
             stats["bytes"] += len(line)
             stats["rows"] += 1
@@ -260,8 +273,8 @@ class _Capture:
                     item.available.monotonic_after_ns, inputs_digest((item,))))
                 position += 1
             stats["tail_sha256"] = frames.previous
-        self.files = _closed(files, 1)
-        self.tail, self.events, self.indexed = frames.previous, position, True
+        self.files += _closed(files, start, tail)
+        self.tail, self.events, self.number = frames.previous, position, number
 
     def frame(self, number):
         events = self.cache.get(number)
@@ -298,23 +311,28 @@ class _Capture:
 class _Journal:
     """Read-only journal: one checked pass builds the indexes; records are re-fetched by sequence."""
 
-    def __init__(self, path, work):
+    def __init__(self, path, work, *, scan=True):
         self.connection = sqlite3.connect(read_only_journal_uri(path), uri=True)
         self.work, self.records, self.genesis, self.transitions = work, 0, None, OrderedDict()
-        db = work.db
-        for record in iter_checked(self.connection):  # the checks of DurableJournal._read_checked
-            self.records += 1
-            if self.genesis is None:
-                self.genesis = record
-            payload = json.loads(record.payload_json)
-            cycle_id = payload.get("cycle_id") or payload.get("decision_id") or payload.get("observing_cycle_id")
-            if record.event_type == CHECKPOINT:
-                cycle_id = record.record_id.rsplit(":checkpoint", 1)[0]
-            if cycle_id:
-                db.execute("INSERT INTO journal_cycle VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET sequence=excluded.sequence",
-                           (_key(cycle_id), record.event_type, record.sequence, cycle_id if type(cycle_id) is str else None))
-            if record.event_type == TRANSITION:
-                self.transitions[record.record_id] = record.sequence
+        if scan:
+            for record in iter_checked(self.connection):  # the checks of DurableJournal._read_checked
+                self.index_record(record)
+
+    def index_record(self, record):
+        """Index one validated record (in sequence order): cycle bindings and barriers."""
+        self.records += 1
+        if self.genesis is None:
+            self.genesis = record
+        payload = json.loads(record.payload_json)
+        cycle_id = payload.get("cycle_id") or payload.get("decision_id") or payload.get("observing_cycle_id")
+        if record.event_type == CHECKPOINT:
+            cycle_id = record.record_id.rsplit(":checkpoint", 1)[0]
+        if cycle_id:
+            self.work.db.execute("INSERT INTO journal_cycle VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET sequence=excluded.sequence",
+                                 (_key(cycle_id), record.event_type, record.sequence, cycle_id if type(cycle_id) is str else None))
+        if record.event_type == TRANSITION:
+            self.transitions[record.record_id] = record.sequence
+        return payload
 
     def at(self, sequence):
         return fetch_record(self.connection, sequence)
@@ -342,12 +360,14 @@ class _Journal:
 
 
 def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verified_config, verified_genesis,
-                                          expected_final_sha256, frames_paths, work_directory=None, digests=False):
+                                          expected_final_sha256, frames_paths, work_directory=None, digests=False,
+                                          chain_points=()):
     """Bounded form of epoch_trial.verify_epoch_trial_evidence (same contract, same results).
 
     digests=True adds result["digests"]: the evidence tail, the capture tail and event count, and a
     chain over every natively replayed cycle (its unmodeled items and order views), so that two
     verifications (e.g. original files and their lossless archive) can be compared beyond the verdict.
+    chain_points: replayed-cycle counts at which the chain is also reported (provisional cross-checks).
     """
     if isinstance(evidence_paths, (str, os.PathLike)):
         evidence_paths = [evidence_paths]
@@ -376,12 +396,14 @@ def verify_epoch_trial_evidence_streaming(evidence_paths, journal_path, *, verif
         result.update(status="QUALIFIED_EVIDENCE" if not problems else "UNQUALIFIED", clock=cursor.state(),
                       clock_schema=SCHEMA)
         if digests:
-            chain = GENESIS_SHA
-            for cycle_id, value in work.db.execute("SELECT cycle_id, value FROM replayed ORDER BY rowid"):
+            chain, points, wanted = GENESIS_SHA, {}, set(chain_points)
+            for count, (cycle_id, value) in enumerate(work.db.execute("SELECT cycle_id, value FROM replayed ORDER BY rowid"), 1):
                 chain = hashlib.sha256((chain + cycle_id + digest(pickle.loads(value))).encode("utf-8")).hexdigest()
+                if count in wanted:
+                    points[count] = chain
             result["digests"] = dict(evidence_tail=rows.tail, capture_tail=capture.tail, capture_events=capture.events,
                                      replayed_cycles=work.db.execute("SELECT COUNT(*) FROM replayed").fetchone()[0],
-                                     replayed_chain=chain)
+                                     replayed_chain=chain, **(dict(replayed_chain_at=points) if wanted else {}))
         return result
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as error:
         return dict(status="UNQUALIFIED", cycles=0, problems=[f"CLOCK_EVIDENCE_INVALID: {type(error).__name__}: {error}"])
@@ -526,9 +548,13 @@ def _binding_problems(rows, journal):
     return problems
 
 
-def _diagnostic_problems(schema, rows, journal, work):
-    """trial_evidence._diagnostic_problems; the placed and seen sets live in the work file."""
-    problems, expected = [], 0
+def _diagnostic_problems(schema, rows, journal, work, state=None):
+    """trial_evidence._diagnostic_problems; the placed and seen sets live in the work file.
+
+    state carries the unmodeled counter across calls (provisional verification, one segment per call).
+    """
+    state = dict(expected=0) if state is None else state
+    problems, expected = [], state["expected"]
     for payload in rows.payloads("CYCLE"):
         cycle_id = payload["cycle_id"]
         for value in payload["intents"]:
@@ -583,6 +609,7 @@ def _diagnostic_problems(schema, rows, journal, work):
                  or Decimal(item["available_quantity"]) <= 0)) if bad]
             if reasons:
                 problems.append(f"{cycle_id}: unmodeled {item['index']} {','.join(reasons)}")
+    state["expected"] = expected
     return problems
 
 
@@ -633,125 +660,155 @@ def _native_replay(journal, capture, rows, amount_step, expected_final_sha256, w
         first_sequence = min(firsts(), default=1)
         if any(type(v) is not int or v < 1 or v != first_sequence for v in firsts()):
             return replay_result("NOT_FAITHFUL", ["CAPTURE_SCOPE_CHANGED"])
-        genesis = json.loads(journal.genesis.payload_json)
-        start0 = json.loads(first_start.payload_json)
-        exchange = PaperExchange(SimulatedClock(start0["previous_frontier_ms"]), EventQueue(),
-            max_book_age_ms=1000, amount_steps={symbol: amount_step}, execution_session_id=genesis["session_id"],
-            place_arrival_policy=PlaceArrivalPolicy(genesis['configuration'].get('place_arrival_policy',
-                PlaceArrivalPolicy.HISTORICAL_REST.value)))
-        if chained:
-            exchange.enable_evidence_tracking()
-            chain_hash, chain_index = orders_chain_start(genesis["session_id"]), 0
+        replayer = _NativeCycles(json.loads(journal.genesis.payload_json), json.loads(first_start.payload_json),
+                                 amount_step, chained, first_sequence, capture, work, symbol=symbol)
         for (sequence,) in db.execute("SELECT sequence FROM keyed WHERE kind='feedback' ORDER BY rowid").fetchall():
-            for e in json.loads(journal.at(sequence).payload_json)["processed_event_metadata"]:
-                if e["client_order_id"]:
-                    at_ms = e["scheduled_at_ms"]
-                    if e["event_type"] == "PLACE_ARRIVAL" and type(at_ms) is not int:
-                        raise TypeError("journal PLACE_ARRIVAL time is not an integer")
-                    db.execute("INSERT INTO lifecycle VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET at_ms=excluded.at_ms",
-                               (_key(e["client_order_id"]), e["event_type"], pickle.dumps(at_ms)
-                                if e["event_type"] != "PLACE_ARRIVAL" else at_ms))
-
-        def lifecycle(client, event):
-            row = work.one("SELECT at_ms FROM lifecycle WHERE client=? AND kind=?", (_key(client), event))
-            if row is None:
-                raise KeyError((client, event))
-            return row[0] if event == "PLACE_ARRIVAL" else pickle.loads(row[0])
-
-        def known(kind, key):
-            return work.one("SELECT 1 FROM keyed WHERE kind=? AND key=?", (kind, _key(key))) is not None
+            _add_lifecycle(work, json.loads(journal.at(sequence).payload_json))
 
         def keyed(kind, key):
             return json.loads(journal.at(work.one("SELECT sequence FROM keyed WHERE kind=? AND key=?",
                                                   (kind, _key(key)))[0]).payload_json)
-        mismatches, missing, seen, statuses = [], [], 0, {}
+        mismatches, missing = [], []
         if expected_final_sha256 is None:
             missing.append("SEMANTIC_PROOF_NOT_ANCHORED")
         for record in journal.of_type(START):
             start = json.loads(record.payload_json)
-            key, previous, target = start["cycle_id"], start["previous_frontier_ms"], start["target_exchange_ms"]
-            if not known("feedback", key) or not known("prepared", key):
+            key = start["cycle_id"]
+            if not _known(work, "feedback", key) or not _known(work, "prepared", key):
                 missing.append(key + ": incomplete journal cycle")
                 break
-            if exchange.current_time_ms != previous or target <= previous:
-                mismatches.append(key + ": frontier differs")
+            located = (lambda: work.one("SELECT file, offset, length FROM row_at WHERE cycle_id=?", (key,))
+                       if type(key) is str else None)
+            proof = lambda: (lambda at: None if at is None else rows.read(*at)["payload"].get("execution_diagnostics"))(located())
+            if not replayer.cycle(start, proof, lambda: keyed("prepared", key), lambda: keyed("feedback", key),
+                                  mismatches, missing):
                 break
-            admitted = capture.admitted(previous, target, first_sequence, start)
-            located = work.one("SELECT file, offset, length FROM row_at WHERE cycle_id=?", (key,)) \
-                if type(key) is str else None
-            d = None if located is None else rows.read(*located)["payload"].get("execution_diagnostics")
-            required = (("inputs_sha256", "paper_orders_chain_sha256", "paper_orders_delta_count")
-                        if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 else ("inputs_sha256", "paper_orders_sha256"))
-            if type(d) is not dict or d.get("schema") not in DIAGNOSTICS_SCHEMAS or not all(
-                    name in d for name in required + ("capture_first_sequence", "base_latency")):
-                missing.append(key + ": complete semantic input/state proof not recorded")
-            elif inputs_digest(admitted) != d["inputs_sha256"]:
-                mismatches.append(key + ": semantic input digest differs")
-            if (type(d) is dict and d.get("schema") in DIAGNOSTICS_SCHEMAS
-                    and Decimal(d["amount_step"]) != Decimal(str(amount_step))):
-                mismatches.append(key + ": declared amount grid differs")
-            for item in admitted:
-                e = item.event
-                kind, field = ((PaperEventType.MARKET_TRADE, "trade") if type(e) is AggressiveTradeEvent else
-                    (PaperEventType.BOOK_UPDATE, "book_update") if type(e) is BookLevelUpdate else
-                    (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
-                exchange.event_queue.schedule(e.exchange_timestamp_ms, kind, None, previous, **{field: e})
-            prepared = keyed("prepared", key)
-            for command in prepared["commands"]:
-                client = command["order"]["client_order_id"]
-                base = d.get("base_latency") if type(d) is dict and d.get("schema") in DIAGNOSTICS_SCHEMAS else None
-
-                def latency(name, event):
-                    return base[name] + start["compensation_ms"] if base is not None else lifecycle(client, event) - previous
-                if command["command_type"] == "PLACE":
-                    order = command["order"]
-                    exchange.submit_place(client, order["symbol"], order["side"], _float(order["price"]),
-                        _float(order["original_quantity"]), latency("place_arrival_ms", "PLACE_ARRIVAL"),
-                        latency("place_ack_ms", "ORDER_ACK"))
-                else:
-                    exchange.submit_cancel(client, latency("cancel_arrival_ms", "CANCEL_ARRIVAL"),
-                                           latency("cancel_effective_ms", "CANCEL_EFFECTIVE"))
-            processed, responses = [], []
-            stops = [t for (t,) in db.execute("SELECT DISTINCT at_ms FROM lifecycle WHERE kind='PLACE_ARRIVAL' "
-                                              "AND at_ms > ? AND at_ms <= ? ORDER BY at_ms", (previous, target))]
-            for stop in stops + [target]:
-                result = exchange.advance_to(stop)
-                processed.extend(result.processed_events)
-                responses.extend(result.execution_responses)
-            feedback = keyed("feedback", key)
-            if digest([_event_metadata(e) for e in processed]) != digest(feedback["processed_event_metadata"]):
-                mismatches.append(key + ": complete processed event metadata differs")
-            if digest([_response(r) for r in responses]) != digest(feedback["execution_responses"]):
-                mismatches.append(key + ": complete responses differ")
-            orders = exchange.orders_snapshot()
-            if type(d) is dict and "paper_orders_sha256" in d and orders_digest(orders) != d["paper_orders_sha256"]:
-                mismatches.append(key + ": complete Paper order state differs")
-            if chained:
-                chain_index += 1
-                texts, _ = orders_delta(exchange.drain_evidence_changes())
-                chain_hash = orders_chain_step(chain_hash, chain_index, texts)
-                if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 and (
-                        d.get("paper_orders_chain_sha256") != chain_hash or d.get("paper_orders_delta_count") != len(texts)):
-                    mismatches.append(key + ": Paper order delta chain differs")
-            opportunities = exchange.unmodeled_fill_opportunities()
-            new = opportunities[seen:]
-            by_identity = {id(i.event): i for i in admitted}
-            by_order = {o.client_order_id: o for o in orders}
-            items = [opportunity_view(n, u, by_order[u.client_order_id], by_identity.get(id(u.trade)))
-                     for n, u in enumerate(new, start=seen)]
-            changed = [o for o in orders if o.status.value in ACTIVE or statuses.get(o.client_order_id) != o.status.value]
-            if type(key) is str:
-                db.execute("INSERT INTO replayed VALUES (?, ?) ON CONFLICT DO UPDATE SET value=excluded.value",
-                           (key, pickle.dumps(dict(items=items, orders=[order_view(o) for o in changed[:MAX_ORDERS]],
-                                                   orders_truncated=max(0, len(changed) - MAX_ORDERS), first_index=seen,
-                                                   total=len(opportunities)))))
-            statuses = {o.client_order_id: o.status.value for o in orders}
-            seen = len(opportunities)
         status = "NOT_FAITHFUL" if mismatches else "INSUFFICIENT_EVIDENCE" if missing else "FAITHFUL"
         return dict(status=status, mismatches=mismatches + missing)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as error:
         db.execute("DELETE FROM replayed")
         return replay_result("NOT_FAITHFUL", [f"REPLAY_INVALID: {type(error).__name__}: {error}"])
+
+
+def _known(work, kind, key):
+    return work.one("SELECT 1 FROM keyed WHERE kind=? AND key=?", (kind, _key(key))) is not None
+
+
+def _add_lifecycle(work, feedback):
+    """The lifecycle times of one FEEDBACK (the one-shot verifier's lifecycle dict, last value wins)."""
+    for e in feedback["processed_event_metadata"]:
+        if e["client_order_id"]:
+            at_ms = e["scheduled_at_ms"]
+            if e["event_type"] == "PLACE_ARRIVAL" and type(at_ms) is not int:
+                raise TypeError("journal PLACE_ARRIVAL time is not an integer")
+            work.db.execute("INSERT INTO lifecycle VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET at_ms=excluded.at_ms",
+                            (_key(e["client_order_id"]), e["event_type"], pickle.dumps(at_ms)
+                             if e["event_type"] != "PLACE_ARRIVAL" else at_ms))
+
+
+class _NativeCycles:
+    """The per-cycle body of execution_evidence.native_replay, on its own PaperExchange.
+
+    Shared by the final verification (every START of the journal) and the provisional one
+    (the STARTs of each sealed segment, in order); the replayed cycles go to the work file.
+    """
+
+    def __init__(self, genesis, start0, amount_step, chained, first_sequence, capture, work, *, symbol="ETH/USDT"):
+        self.amount_step, self.chained, self.first_sequence = amount_step, chained, first_sequence
+        self.capture, self.work = capture, work
+        self.exchange = PaperExchange(SimulatedClock(start0["previous_frontier_ms"]), EventQueue(),
+            max_book_age_ms=1000, amount_steps={symbol: amount_step}, execution_session_id=genesis["session_id"],
+            place_arrival_policy=PlaceArrivalPolicy(genesis['configuration'].get('place_arrival_policy',
+                PlaceArrivalPolicy.HISTORICAL_REST.value)))
+        if chained:
+            self.exchange.enable_evidence_tracking()
+            self.chain_hash, self.chain_index = orders_chain_start(genesis["session_id"]), 0
+        self.seen, self.statuses = 0, {}
+
+    def lifecycle(self, client, event):
+        row = self.work.one("SELECT at_ms FROM lifecycle WHERE client=? AND kind=?", (_key(client), event))
+        if row is None:
+            raise KeyError((client, event))
+        return row[0] if event == "PLACE_ARRIVAL" else pickle.loads(row[0])
+
+    def cycle(self, start, proof, prepared_of, feedback_of, mismatches, missing):
+        """Replay one START; appends to mismatches/missing in the one-shot order. False ends the replay."""
+        exchange, work, db, amount_step = self.exchange, self.work, self.work.db, self.amount_step
+        key, previous, target = start["cycle_id"], start["previous_frontier_ms"], start["target_exchange_ms"]
+        if exchange.current_time_ms != previous or target <= previous:
+            mismatches.append(key + ": frontier differs")
+            return False
+        admitted = self.capture.admitted(previous, target, self.first_sequence, start)
+        d = proof()
+        required = (("inputs_sha256", "paper_orders_chain_sha256", "paper_orders_delta_count")
+                    if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 else ("inputs_sha256", "paper_orders_sha256"))
+        if type(d) is not dict or d.get("schema") not in DIAGNOSTICS_SCHEMAS or not all(
+                name in d for name in required + ("capture_first_sequence", "base_latency")):
+            missing.append(key + ": complete semantic input/state proof not recorded")
+        elif inputs_digest(admitted) != d["inputs_sha256"]:
+            mismatches.append(key + ": semantic input digest differs")
+        if (type(d) is dict and d.get("schema") in DIAGNOSTICS_SCHEMAS
+                and Decimal(d["amount_step"]) != Decimal(str(amount_step))):
+            mismatches.append(key + ": declared amount grid differs")
+        for item in admitted:
+            e = item.event
+            kind, field = ((PaperEventType.MARKET_TRADE, "trade") if type(e) is AggressiveTradeEvent else
+                (PaperEventType.BOOK_UPDATE, "book_update") if type(e) is BookLevelUpdate else
+                (PaperEventType.TOP_OF_BOOK_UPDATE, "top_of_book"))
+            exchange.event_queue.schedule(e.exchange_timestamp_ms, kind, None, previous, **{field: e})
+        prepared = prepared_of()
+        for command in prepared["commands"]:
+            client = command["order"]["client_order_id"]
+            base = d.get("base_latency") if type(d) is dict and d.get("schema") in DIAGNOSTICS_SCHEMAS else None
+
+            def latency(name, event):
+                return base[name] + start["compensation_ms"] if base is not None else self.lifecycle(client, event) - previous
+            if command["command_type"] == "PLACE":
+                order = command["order"]
+                exchange.submit_place(client, order["symbol"], order["side"], _float(order["price"]),
+                    _float(order["original_quantity"]), latency("place_arrival_ms", "PLACE_ARRIVAL"),
+                    latency("place_ack_ms", "ORDER_ACK"))
+            else:
+                exchange.submit_cancel(client, latency("cancel_arrival_ms", "CANCEL_ARRIVAL"),
+                                       latency("cancel_effective_ms", "CANCEL_EFFECTIVE"))
+        processed, responses = [], []
+        stops = [t for (t,) in db.execute("SELECT DISTINCT at_ms FROM lifecycle WHERE kind='PLACE_ARRIVAL' "
+                                          "AND at_ms > ? AND at_ms <= ? ORDER BY at_ms", (previous, target))]
+        for stop in stops + [target]:
+            result = exchange.advance_to(stop)
+            processed.extend(result.processed_events)
+            responses.extend(result.execution_responses)
+        feedback = feedback_of()
+        if digest([_event_metadata(e) for e in processed]) != digest(feedback["processed_event_metadata"]):
+            mismatches.append(key + ": complete processed event metadata differs")
+        if digest([_response(r) for r in responses]) != digest(feedback["execution_responses"]):
+            mismatches.append(key + ": complete responses differ")
+        orders = exchange.orders_snapshot()
+        if type(d) is dict and "paper_orders_sha256" in d and orders_digest(orders) != d["paper_orders_sha256"]:
+            mismatches.append(key + ": complete Paper order state differs")
+        if self.chained:
+            self.chain_index += 1
+            texts, _ = orders_delta(exchange.drain_evidence_changes())
+            self.chain_hash = orders_chain_step(self.chain_hash, self.chain_index, texts)
+            if type(d) is dict and d.get("schema") == DIAGNOSTICS_SCHEMA_V3 and (
+                    d.get("paper_orders_chain_sha256") != self.chain_hash or d.get("paper_orders_delta_count") != len(texts)):
+                mismatches.append(key + ": Paper order delta chain differs")
+        opportunities = exchange.unmodeled_fill_opportunities()
+        seen = self.seen
+        new = opportunities[seen:]
+        by_identity = {id(i.event): i for i in admitted}
+        by_order = {o.client_order_id: o for o in orders}
+        items = [opportunity_view(n, u, by_order[u.client_order_id], by_identity.get(id(u.trade)))
+                 for n, u in enumerate(new, start=seen)]
+        changed = [o for o in orders if o.status.value in ACTIVE or self.statuses.get(o.client_order_id) != o.status.value]
+        if type(key) is str:
+            db.execute("INSERT INTO replayed VALUES (?, ?) ON CONFLICT DO UPDATE SET value=excluded.value",
+                       (key, pickle.dumps(dict(items=items, orders=[order_view(o) for o in changed[:MAX_ORDERS]],
+                                               orders_truncated=max(0, len(changed) - MAX_ORDERS), first_index=seen,
+                                               total=len(opportunities)))))
+        self.statuses = {o.client_order_id: o.status.value for o in orders}
+        self.seen = len(opportunities)
+        return True
 
 
 def _clock_cursor(journal, reference, config):
@@ -824,13 +881,26 @@ def _segment_problems(rows, capture, journal, evidence_paths, frames_paths):
 
 def _epoch_checks(rows, journal, capture, cursor, problems, journal_path, verified_config, verified_genesis, work):
     """The Clock part of epoch_trial.verify_epoch_trial_evidence over streamed rows and records."""
-    from recovery.recovery_files.epoch_trial import _check_original_certificate
-    db = work.db
-    genesis = journal.genesis
-    state = ClockCursor(genesis.session_id, json.loads(genesis.payload_json)['configuration']).state()
-    db.execute("INSERT INTO clock_point VALUES (?, ?)", (genesis.sequence, pickle.dumps(state)))
-    transitions = OrderedDict()
-    for record in iter_checked_from(journal.connection, genesis.sequence):
+    points = _ClockPoints(journal.genesis, work)
+    for record in iter_checked_from(journal.connection, journal.genesis.sequence):
+        points.record(record, problems)
+    checker = _EpochRows(cursor, capture, journal, points, lambda: journal.records, journal_path, verified_config,
+                         verified_genesis)
+    for _, _, _, row in rows:
+        checker.row(row, problems)
+    checker.finish(problems)
+
+
+class _ClockPoints:
+    """The expected Clock authority at each journal sequence: the state changes at TRANSITION and START."""
+
+    def __init__(self, genesis, work):
+        self.db, self.transitions = work.db, OrderedDict()
+        self.state = ClockCursor(genesis.session_id, json.loads(genesis.payload_json)['configuration']).state()
+        self.db.execute("INSERT INTO clock_point VALUES (?, ?)", (genesis.sequence, pickle.dumps(self.state)))
+
+    def record(self, record, problems):
+        state = self.state
         if record.event_type == TRANSITION:
             payload = json.loads(record.payload_json)
             if set(payload['campaign']) != {'rows', 'anchor', 'selected_index', 'warmup', 'procedure'}:
@@ -838,27 +908,39 @@ def _epoch_checks(rows, journal, capture, cursor, problems, journal_path, verifi
             state.update(active_index=payload['index'], active_epoch_id=payload['successor_epoch_id'],
                 clock_chain=chain_step(state['clock_chain'], payload), transitions=state['transitions'] + 1,
                 pending_barrier=dict(sequence=record.sequence, transition_id=record.record_id))
-            transitions[record.record_id] = record.sequence
+            self.transitions[record.record_id] = record.sequence
         elif record.event_type == START:
             state.update(cycles=state['cycles'] + 1, pending_barrier=None)
         else:
-            continue
-        db.execute("INSERT INTO clock_point VALUES (?, ?)", (record.sequence, pickle.dumps(state)))
+            return
+        self.db.execute("INSERT INTO clock_point VALUES (?, ?)", (record.sequence, pickle.dumps(state)))
 
-    def expected(sequence):
-        if not 1 <= sequence <= journal.records:
+    def expected(self, sequence, records, root):
+        if not 1 <= sequence <= records:
             return None
-        point = db.execute("SELECT state FROM clock_point WHERE sequence<=? ORDER BY sequence DESC LIMIT 1",
-                           (sequence,)).fetchone()
-        return dict(pickle.loads(point[0]), clock_root=cursor.root, journal_sequence=sequence)
-    seen, last_sequence = [], 0
-    for _, _, _, row in rows:
+        point = self.db.execute("SELECT state FROM clock_point WHERE sequence<=? ORDER BY sequence DESC LIMIT 1",
+                                (sequence,)).fetchone()
+        return dict(pickle.loads(point[0]), clock_root=root, journal_sequence=sequence)
+
+
+class _EpochRows:
+    """The per-row Clock checks of the epoch verifier; last sequence and seen renewals carry across calls."""
+
+    def __init__(self, cursor, capture, journal, points, records, journal_path, verified_config, verified_genesis):
+        self.cursor, self.capture, self.journal, self.points, self.records = cursor, capture, journal, points, records
+        self.journal_path, self.verified_config, self.verified_genesis = journal_path, verified_config, verified_genesis
+        self.seen, self.last_sequence = [], 0
+
+    def row(self, row, problems):
+        from recovery.recovery_files.epoch_trial import _check_original_certificate
+        cursor, capture, journal = self.cursor, self.capture, self.journal
         payload = row['payload']
         authority = payload['clock_authority']
         sequence = authority['journal_sequence']
-        if type(sequence) is not int or sequence < last_sequence or expected(sequence) != authority:
+        if (type(sequence) is not int or sequence < self.last_sequence
+                or self.points.expected(sequence, self.records(), cursor.root) != authority):
             problems.append(f"row {row['sequence']}: CLOCK_AUTHORITY_DIFFERS_FROM_JOURNAL")
-        last_sequence = sequence
+        self.last_sequence = sequence
         bindings = payload.get('event_clock_bindings', [])
         if row['kind'] == 'CYCLE':
             if len(bindings) != payload['admitted_events'] + payload['deferred_events']:
@@ -874,26 +956,32 @@ def _epoch_checks(rows, journal, capture, cursor, problems, journal_path, verifi
             if len(admitted) != payload['admitted_events'] or inputs_digest(admitted) != payload['execution_diagnostics']['inputs_sha256']:
                 problems.append(payload['cycle_id'] + ': ADMITTED_CLOCK_BINDINGS_DIFFER_FROM_NATIVE_INPUTS')
         if row['kind'] == 'RENEWAL':
-            record = journal.at(transitions[payload['transition_id']])
+            record = journal.at(self.points.transitions[payload['transition_id']])
             if payload['transition_sha256'] != hashlib.sha256(record.payload_json.encode()).hexdigest():
                 problems.append('RENEWAL_PAYLOAD_DIFFERS')
             following = journal.next_of_type(START, record.sequence)
             proof = None if following is None else json.loads(following.payload_json)['barrier']
             if following is None:
                 from recovery.recovery_files.fresh_session import verify_halted_session_offline
-                directory = Path(journal_path).parent
-                verify_halted_session_offline(directory, verified_config)
+                directory = Path(self.journal_path).parent
+                verify_halted_session_offline(directory, self.verified_config)
                 certificate = json.loads((directory / 'clean_halt.json').read_text(encoding='utf-8'))
-                if certificate['genesis'] != asdict(verified_genesis):
+                if certificate['genesis'] != asdict(self.verified_genesis):
                     raise TrialEvidenceError('clean certificate GENESIS differs from the retained reference')
                 proof = certificate['barrier_complete']
                 if proof is None or proof['complete'] != payload['complete'] or proof['transition_id'] != record.record_id:
                     problems.append('RENEWAL_COMPLETION_DIFFERS')
             elif proof['complete'] != payload['complete'] or proof['transition_id'] != record.record_id:
                 problems.append('RENEWAL_COMPLETION_DIFFERS')
-            seen.append(record.record_id)
-    if seen != list(transitions):
-        problems.append('RENEWAL_ROWS_NOT_CONTIGUOUS_OR_COMPLETE')
-    for sequence in transitions.values():
-        for certificate in json.loads(journal.at(sequence).payload_json)['carry']['public_events']:
-            _check_original_certificate(certificate, cursor, capture)
+            self.seen.append(record.record_id)
+
+    def carries(self, sequences):
+        from recovery.recovery_files.epoch_trial import _check_original_certificate
+        for sequence in sequences:
+            for certificate in json.loads(self.journal.at(sequence).payload_json)['carry']['public_events']:
+                _check_original_certificate(certificate, self.cursor, self.capture)
+
+    def finish(self, problems):
+        if self.seen != list(self.points.transitions):
+            problems.append('RENEWAL_ROWS_NOT_CONTIGUOUS_OR_COMPLETE')
+        self.carries(self.points.transitions.values())

@@ -18,10 +18,22 @@ sticky window closure and native drain -> halt -> feed shutdown -> one independe
 closure observation -> evidence verification.
 No private client, credential, order endpoint, second book/reducer/deduplicator or
 execution engine exists in this path. PaperExchange is the only venue.
+
+Multi-epoch (opt-in plan key `multi_epoch`, approved 2026-10-17; never in a frozen safety profile):
+Q0 is epoch 0 of a renewable Clock. Between completed cycles, when the margin requires it, one
+bounded campaign against the PUBLIC MEXC time endpoint (the same one Q0 uses; no private client)
+selects a candidate, which the owner installs through its durable barrier (D-MEC). With
+`evidence_segments` the frames and evidence are written as sealed segments (D-LR-10); with
+`provisional_verification` a separate process verifies each sealed segment while the session runs.
+Without the key the runner is unchanged: one Q0, no HTTP while ACTIVE.
 """
 import argparse
 import asyncio
 from collections import Counter, deque
+from contextlib import closing
+import sqlite3
+import subprocess
+import sys
 from dataclasses import asdict, fields, replace
 from decimal import Decimal
 import json
@@ -31,6 +43,8 @@ from uuid import uuid4
 
 from accounting.accounting_files.accounting_models import AccountingState, FeeSchedule
 from integration.integration_files.causal_clock import TimedProfile
+from integration.integration_files.epoch_clock import EpochTimedProfile, ExchangeEpoch, SessionLocalClock
+from integration.integration_files.epoch_renewal import ClockCampaign, EpochRenewalError, EpochRenewalMonitor, RenewalLimits
 from integration.integration_files.decision_schedule import DecisionSchedule, NS_PER_MS
 from integration.integration_files.market_event_adapter import MarketEventAdapter
 from integration.integration_files.public_clock import acquire_clock, check_live_clock, closure_check
@@ -48,6 +62,7 @@ from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig
 from recovery.recovery_files.health_evidence import TimedHealthPolicy
 from recovery.recovery_files.consent_registry import ConsentRegistryError, reserve_consent
+from recovery.recovery_files.durable_journal import fetch_record, read_only_journal_uri
 from recovery.recovery_files.recovery_coordinator import RecoveryCoordinator
 from recovery.recovery_files.recovery_gate import RecoveryState
 from recovery.recovery_files.runtime_attestation import attest_runtime
@@ -56,6 +71,10 @@ from recovery.recovery_files.supervised_trial import (MarketReadiness, Readiness
                                                       TrialTiming, canonical_sha256, require_public_only, verify_consent)
 from recovery.recovery_files.trial_contract import LastTradeTracker, OpeningWindow, VenueContract
 from recovery.recovery_files.trial_evidence import TrialEvidence, verify_trial_evidence
+from recovery.recovery_files.epoch_journal import ASSUMPTIONS, LIMITS, campaign_sha256
+from recovery.recovery_files.epoch_trial import EpochSupervisedTrial, EpochTrialEvidence, SegmentedEpochTrialEvidence
+from recovery.recovery_files.evidence_segments import (EvidenceSegmentError, EvidenceSegments, SegmentedFrames,
+                                                       validate_segment_policy)
 from research.public_rest import PublicRESTRecorder
 from research.run_mexc_recovery_shadow import json_scalar, risk_config
 from risk.risk_files.risk_models import ControlInputs, LatchPhase, RiskLatch
@@ -66,7 +85,9 @@ PLAN_KEYS = {"schema", "symbol", "trial", "clock", "bootstrap_seconds", "poll_ms
              "max_rest_bytes", "venue_last_trade_max_age_ms", "completeness_ref", "health_policy", "owner_inputs",
              "risk_config", "readiness"}
 # A4 (opt-in): the driver's trade-ID ledger on disk. Absent = today's in-RAM ledger, byte for byte.
-OPTIONAL_PLAN_KEYS = {"trade_id_store"}
+OPTIONAL_PLAN_KEYS = {"trade_id_store", "multi_epoch"}
+MULTI_EPOCH_KEYS = {"clock_policy_limits", "renewal", "exchange_width_limit_ms"}
+MULTI_EPOCH_OPTIONAL = {"evidence_segments", "segment_budget_bytes", "provisional_verification"}
 TRADE_ID_STORE_BOUNDS = (("max_rows", 1, 50_000_000), ("max_bytes", 1 << 20, 8 << 30), ("cache_kib", 64, 65536))
 # Outside the repository and outside every trial directory; never created implicitly.
 DEFAULT_CONSENT_REGISTRY = Path(__file__).resolve().parents[2] / "stark_consent_registry"
@@ -88,6 +109,8 @@ def validate_paper_plan(plan):
             # Frozen safety profiles stay byte-identical: none of them declares the on-disk ledger.
             raise TrialContractError("a frozen safety profile does not admit trade_id_store")
     timing = TrialTiming(**plan["trial"])
+    if "multi_epoch" in plan:
+        validate_multi_epoch(plan, timing)
     clock = plan["clock"]
     if set(clock) != {"samples", "timeout_seconds", "campaign_seconds", "quantization_ms", "server_event_skew_ms",
                       "drift_ppm", "local_drift_ppm", "wall_tolerance_ns"}:
@@ -134,17 +157,127 @@ def validate_paper_plan(plan):
     return timing
 
 
-def initialize_paper_owner(owner, root, market, source, qualification, plan, timing, venue, session_start):
+def validate_multi_epoch(plan, timing):
+    """The opt-in multi-epoch declaration: explicit limits, the long-run v4/V3 owners, never a frozen profile."""
+    value, inputs = plan["multi_epoch"], plan["owner_inputs"]
+    if type(value) is not dict or not MULTI_EPOCH_KEYS <= set(value) <= MULTI_EPOCH_KEYS | MULTI_EPOCH_OPTIONAL:
+        raise TrialContractError("explicit multi_epoch declaration required")
+    if "safety_profile" in inputs:
+        raise TrialContractError("a frozen safety profile does not admit multi_epoch")
+    if (inputs.get("checkpoint_version") != 4 or inputs.get("incremental_recovery") is not True
+            or inputs.get("execution_diagnostics") != "V3"):
+        raise TrialContractError("multi_epoch requires checkpoint v4, incremental recovery and diagnostics V3")
+    limits = value["clock_policy_limits"]
+    if type(limits) is not dict or set(limits) != set(LIMITS) or any(type(v) is not int or v < 1 for v in limits.values()):
+        raise TrialContractError("explicit Clock policy limits required")
+    if limits["cadence_ms"] != timing.cadence_ms or limits["max_total_cycles"] < timing.max_trial_cycles:
+        raise TrialContractError("Clock policy cadence and capacity must cover the declared trial")
+    try:
+        renewal = RenewalLimits(**value["renewal"])
+    except (TypeError, EpochRenewalError) as error:
+        raise TrialContractError("invalid renewal limits: " + str(error)) from error
+    if renewal.samples != plan["clock"]["samples"]:
+        raise TrialContractError("a renewal campaign uses the same fixed attempt count as Q0")
+    width = value["exchange_width_limit_ms"]
+    if type(width) is not int or not 1 <= width <= 60_000:
+        raise TrialContractError("invalid exchange width limit")
+    if "evidence_segments" in value:
+        try:
+            validate_segment_policy(value["evidence_segments"])
+        except EvidenceSegmentError as error:
+            raise TrialContractError(str(error)) from error
+    budget = value.get("segment_budget_bytes")
+    if budget is not None and (type(budget) is not int or budget < (1 << 20) or "evidence_segments" not in value):
+        raise TrialContractError("a segment budget is at least 1 MiB and requires evidence segments")
+    provisional = value.get("provisional_verification", False)
+    if type(provisional) is not bool or (provisional and "evidence_segments" not in value):
+        raise TrialContractError("provisional verification is bool and requires evidence segments")
+    return value
+
+
+class LiveRenewer:
+    """Between completed cycles: margin, one bounded PUBLIC-time campaign, the owner's durable barrier.
+
+    The campaign is nonblocking (one probe task at a time, harvested by poll); the selected candidate
+    is installed only by trial.renew (the owner's barrier). DRAIN closes the openings instead of rescuing.
+    Every failure is terminal for the session (the owner quarantines it), never a fallback.
+    """
+
+    def __init__(self, owner, trial, fetch_time, limits, exchange_width_limit_ms, sampler=sample_receive_clock):
+        self.owner, self.trial, self.fetch, self.limits, self.width, self.sampler = (
+            owner, trial, fetch_time, limits, exchange_width_limit_ms, sampler)
+        self.monitor = EpochRenewalMonitor(owner.clock_view)
+        self.campaign, self.results, self.draining = None, [], False
+
+    async def step(self, market_of):
+        if self.draining or self.trial.stop_reason:
+            return
+        try:
+            observed = self.sampler()
+            self.monitor.observe(observed)
+            status = self.monitor.assess(observed, self.limits, exchange_width_limit_ms=self.width,
+                remaining_campaign_ms=None if self.campaign is None else
+                max(0, (self.campaign.deadline - observed.monotonic_after_ns) // NS_PER_MS))
+            if status["action"] == "DRAIN":
+                if self.campaign is not None:
+                    raise EpochRenewalError("campaign no longer fits the reserved margin")
+                self.owner.request_clock_drain()
+                self.trial.evidence.append("CLOCK_DRAIN", dict(reason=status["reason"]))
+                self.draining = True
+                return
+            if self.campaign is None and status["action"] == "ACQUIRE_CANDIDATE":
+                self.campaign = ClockCampaign(fetch_time=self.fetch, clock_sampler=self.sampler,
+                    view=self.owner.clock_view, limits=self.limits, qualification_ref="MEXC_PUBLIC_TIME_RENEWAL")
+                self.campaign.start(observed)
+            if self.campaign is None or self.campaign.poll() != "READY":
+                return
+            candidate, campaign = self.campaign.take()
+            closure = await self.campaign.independent_closure()
+            started = time.monotonic_ns()
+            result = self.trial.renew(market=market_of(), candidate=candidate, campaign=campaign, closure=closure)
+            self.monitor.adopt_view(self.owner.clock_view)
+            self.results.append(dict(epoch=result["epoch_index"], prepare_ms=result["prepare_ms"],
+                commit_to_complete_ms=result["commit_to_complete_ms"], barrier_ms=(time.monotonic_ns() - started) / 1e6,
+                carried_orders=result["carried_orders"], carried_events=result["carried_public_events"]))
+            await self.close()
+        except BaseException as error:
+            await self.close()
+            if self.owner.state is RecoveryState.RUNNING:
+                self.owner.fail_clock_renewal(f"{type(error).__name__}: {error}")
+            self.trial.stop_reason = "CLOCK_RENEWAL_FAILED"
+            self.trial.evidence.append("RENEWAL_FAILED", dict(error=f"{type(error).__name__}: {error}"))
+
+    async def close(self):
+        campaign, self.campaign = self.campaign, None
+        if campaign is not None:
+            await campaign.close()
+
+
+def initialize_paper_owner(owner, root, market, source, qualification, plan, timing, venue, session_start,
+                           q0_campaign=None):
     values = plan["owner_inputs"]
     constraints = InstrumentConstraints(**values["instrument_constraints"])
     execution = ExecutionConstraints(constraints, **values["execution_constraints"])
     account = AccountingState("ETH/USDT", Decimal(values["base_quantity"]), Decimal(values["quote_quantity"]), None,
                               Decimal(0), Decimal(0))
     risk = start_risk_session(account, market, risk_config(plan["risk_config"]), RiskLatch(LatchPhase.NORMAL, None, (), None))
-    profile = TimedProfile(qualification=qualification, clock_sampler=sample_receive_clock,
-        publication_delay_ms=timing.publication_delay_ms, routing_budget_ms=timing.routing_budget_ms,
-        feedback_budget_ms=timing.feedback_budget_ms, max_step_ms=timing.max_step_ms,
-        expiry_margin_ms=timing.expiry_margin_ms, completeness_ref=plan["completeness_ref"])
+    multi = plan.get("multi_epoch")
+    if multi is None:
+        profile = TimedProfile(qualification=qualification, clock_sampler=sample_receive_clock,
+            publication_delay_ms=timing.publication_delay_ms, routing_budget_ms=timing.routing_budget_ms,
+            feedback_budget_ms=timing.feedback_budget_ms, max_step_ms=timing.max_step_ms,
+            expiry_margin_ms=timing.expiry_margin_ms, completeness_ref=plan["completeness_ref"])
+    else:
+        # Q0 becomes epoch 0 of the session Clock; A0 is Q0's anchor, the horizon the declared session duration.
+        policy = {name: getattr(qualification, name) for name in ASSUMPTIONS} | dict(multi["clock_policy_limits"])
+        horizon = qualification.anchor.monotonic_before_ns + policy["max_session_duration_ms"] * NS_PER_MS
+        local = SessionLocalClock(qualification.anchor, qualification.wall_monotonic_tolerance_ns,
+                                  qualification.local_drift_ppm, horizon)
+        profile = EpochTimedProfile(local=local, q0=ExchangeEpoch(0, qualification, campaign_sha256(q0_campaign), None),
+            policy=policy, clock_sampler=sample_receive_clock, publication_delay_ms=timing.publication_delay_ms,
+            routing_budget_ms=timing.routing_budget_ms, feedback_budget_ms=timing.feedback_budget_ms,
+            max_step_ms=timing.max_step_ms, expiry_margin_ms=timing.expiry_margin_ms,
+            completeness_ref=plan["completeness_ref"])
     observed = sample_receive_clock()
     initial = qualification.exchange_interval(observed.monotonic_before_ns)[0] - timing.publication_delay_ms
     window = OpeningWindow(timing.opening_cycles, qualification.local_ms(session_start) + timing.opening_deadline_ms)
@@ -158,7 +291,9 @@ def initialize_paper_owner(owner, root, market, source, qualification, plan, tim
         opening_window=window, venue=venue,
         place_arrival_policy=PlaceArrivalPolicy(values.get("place_arrival_policy", PlaceArrivalPolicy.HISTORICAL_REST.value)),
         incremental_recovery=values.get("incremental_recovery", False),
-        checkpoint_version=values.get("checkpoint_version", 2)), execution
+        checkpoint_version=values.get("checkpoint_version", 2),
+        **({} if multi is None or "evidence_segments" not in multi else
+           dict(evidence_segments=multi["evidence_segments"]))), execution
 
 
 def authorize_execution(consent, *, plan_sha256, runtime_manifest_sha256, registry, output, now_wall_ms):
@@ -202,7 +337,19 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                                       exchange_factory=lambda shared: source)
     source = trial = adapter = q = None
     owner, tracker = RecoveryCoordinator(), LastTradeTracker()
-    frames_file = (directory / "frames.ndjson").open("xb")
+    multi = plan.get("multi_epoch")
+    segments = None if multi is None else multi.get("evidence_segments")
+    # D-LR-10: per-segment capacity (the writer fails closed); the plan's single-file caps apply otherwise.
+    frames_file = (directory / "frames.ndjson").open("xb") if segments is None else SegmentedFrames(directory, segments)
+    frame_caps = dict(max_frames=plan["max_frames"], max_bytes=plan["max_bytes"]) if segments is None else \
+        dict(max_frames=2 ** 62, max_bytes=2 ** 62)
+    renewer = segmenter = provisional = genesis = closure_view = None
+    drain_requested = False
+
+    def view():
+        """The Clock of the next decision: Q0, or the owned active epoch (multi-epoch)."""
+        current = owner.clock_view if multi is not None and owner.state is RecoveryState.RUNNING else None
+        return current or q
     buffer, progress = deque(), dict(frames=0, bytes=0)
     count = written = 0
     trade_store = None
@@ -224,7 +371,9 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         recorder = PublicRESTRecorder(source, directory / "public_rest.ndjson", max_requests=plan["max_rest_requests"],
                                       max_bytes=plan["max_rest_bytes"])
         started = time.monotonic_ns()
-        horizon_ms = plan["bootstrap_seconds"] * 1000 + timing.required_q0_ms(0)
+        # Multi-epoch: Q0 covers the bootstrap and one epoch lifetime; renewals cover the rest of the session.
+        horizon_ms = plan["bootstrap_seconds"] * 1000 + (timing.required_q0_ms(0) if multi is None
+                                                         else multi["renewal"]["epoch_lifetime_ms"])
         c = plan["clock"]
         q, selection = await acquire_clock(source.fetch_time, samples=c["samples"], timeout_seconds=c["timeout_seconds"],
             campaign_seconds=c["campaign_seconds"], expires_monotonic_ns=started + horizon_ms * NS_PER_MS,
@@ -254,7 +403,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         state, schedule, stop = "BOOTSTRAP", None, None
         while stop is None:
             loop_start = time.monotonic_ns()
-            check_live_clock(q, sample_receive_clock())  # local only; no HTTP while ACTIVE
+            check_live_clock(view(), sample_receive_clock())  # local only (multi-epoch: renewal campaigns only)
             if source.failure or source.frame_buffer.failure:
                 raise TrialContractError("FEED_FAULT: " + str(source.failure or source.frame_buffer.failure))
             status = supervisor.book_supervisor.books["ETH/USDT"]
@@ -262,7 +411,7 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                 raise TrialContractError("BOOK_INVALID: " + str(status.invalidation_reason))
             if adapter is None:
                 batch, count, written = drain_frames(source, frames_file, count=count, written_bytes=written,
-                    max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
+                    metrics=metrics, progress=progress, **frame_caps)
                 if len(buffer) + len(batch) > plan["max_frames"]:
                     raise TrialContractError("CONVERSION_BACKLOG_CAPACITY_EXCEEDED")
                 buffer.extend(batch)
@@ -286,25 +435,53 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                             result["readiness"]["ready"] = ready
                             session_start = sample_receive_clock()
                             snapshot, execution_constraints = initialize_paper_owner(owner, directory / "recovery", market,
-                                source, q, plan, timing, venue, session_start)
+                                source, q, plan, timing, venue, session_start, q0_campaign=dict(rows=selection["rows"],
+                                    anchor=selection["anchor"], selected_index=selection["selected_index"]))
+                            if multi is not None:
+                                # The externally retained GENESIS (and Risk config) for the evidence verifiers.
+                                with closing(sqlite3.connect(read_only_journal_uri(snapshot.journal_path), uri=True)) as connection:
+                                    genesis = fetch_record(connection, 1)
+                                (directory / "genesis.json").write_text(json.dumps(asdict(genesis)), encoding="utf-8")
+                                (directory / "risk_config.json").write_text(json.dumps(plan["risk_config"]), encoding="utf-8")
                             adapter = MarketEventAdapter(source, execution_constraints=execution_constraints,
                                 start_frontier_ms=snapshot.paper_time_ms, session_start=session_start,
                                 max_pending_events=plan["max_pending_events"], last_trades=tracker)
-                            evidence = TrialEvidence(directory / "trial_evidence.ndjson", max_bytes=plan["evidence_max_bytes"])
-                            trial = SupervisedTrial(owner=owner, adapter=adapter, tracker=tracker, venue=venue, timing=timing,
-                                qualification=q, evidence=evidence, clock=sample_receive_clock, execution_enabled=execution,
+                            if multi is None:
+                                evidence = TrialEvidence(directory / "trial_evidence.ndjson", max_bytes=plan["evidence_max_bytes"])
+                            elif segments is None:
+                                evidence = EpochTrialEvidence(directory / "trial_evidence.ndjson",
+                                                              max_bytes=plan["evidence_max_bytes"], owner=owner)
+                            else:
+                                evidence = SegmentedEpochTrialEvidence(directory, owner=owner, policy=segments)
+                            trial = (SupervisedTrial if multi is None else EpochSupervisedTrial)(owner=owner, adapter=adapter,
+                                tracker=tracker, venue=venue, timing=timing,
+                                qualification=q if multi is None else owner.clock_view, evidence=evidence,
+                                clock=sample_receive_clock, execution_enabled=execution,
                                 header=dict(plan_sha256=plan_sha256, runtime=attestation, q0=result["q0"],
                                             session_start=asdict(session_start), private_client=False, readiness=ready),
                                 latency=PaperLatencyConfig(**plan["owner_inputs"]["latency_config"]),
                                 diagnostics=DIAGNOSTICS_SCHEMA_V3 if plan["owner_inputs"].get("execution_diagnostics") == "V3"
                                 else DIAGNOSTICS_SCHEMA)
+                            if multi is not None:
+                                renewer = LiveRenewer(owner, trial, source.fetch_time, RenewalLimits(**multi["renewal"]),
+                                                      multi["exchange_width_limit_ms"])
+                                if segments is not None:
+                                    segmenter = EvidenceSegments(directory, segments, frames_file, evidence)
+                                if multi.get("provisional_verification"):
+                                    provisional = subprocess.Popen([sys.executable, "-E", "-s", "-B", "-m",
+                                        "recovery.recovery_files.segment_verifier", "--directory", str(directory),
+                                        "--journal", str(snapshot.journal_path), "--genesis", str(directory / "genesis.json"),
+                                        "--risk-config", str(directory / "risk_config.json"),
+                                        "--stop-file", str(directory / "PROVISIONAL_STOP")],
+                                        stdout=(directory / "provisional.log").open("w"), stderr=subprocess.STDOUT,
+                                        cwd=Path(__file__).resolve().parents[1])
                             # One bounded synchronous conversion, then the single native preflight, no yield between.
                             if trial.convert_backlog(tuple(buffer), bound_ms=plan["readiness"]["conversion_bound_ms"]):
                                 buffer.clear()
                                 _, count, written = adapter.drain(frames_file, count=count, written_bytes=written,
-                                    max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
+                                    metrics=metrics, progress=progress, **frame_caps)
                                 stream["trade_events"].clear()
-                                market, _, missing = build_shadow_market(source, stream["raw_state"], q)
+                                market, _, missing = build_shadow_market(source, stream["raw_state"], view())
                                 if missing:
                                     stop = "FEATURES_INCOMPLETE_AT_ARMING"
                                 else:
@@ -320,9 +497,9 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                 slot = schedule.start(time.monotonic_ns())
                 metrics["lateness_ms"].append(slot["lateness_ns"] / 1e6)
                 _, count, written = adapter.drain(frames_file, count=count, written_bytes=written,
-                    max_frames=plan["max_frames"], max_bytes=plan["max_bytes"], metrics=metrics, progress=progress)
+                    metrics=metrics, progress=progress, **frame_caps)
                 stream["trade_events"].clear()
-                market, _, missing = build_shadow_market(source, stream["raw_state"], q)
+                market, _, missing = build_shadow_market(source, stream["raw_state"], view())
                 slot = {k: v for k, v in slot.items()} | dict(missing_features=list(missing))
                 if missing:
                     result["counts"]["FEATURES_INCOMPLETE"] += 1
@@ -332,6 +509,21 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                         stop = "DISABLED_HORIZON_COMPLETE"
                 else:
                     stop = None if trial.cycle(market, schedule=slot) in ("CONTINUE", "SKIPPED") else trial.stop_reason
+                    if stop is None and renewer is not None:
+                        # Between cycles: renewal first (a barrier follows the checkpoint), then a seal, then the budget.
+                        await renewer.step(lambda: build_shadow_market(source, stream["raw_state"], view())[0])
+                        stop = trial.stop_reason
+                    if stop is None and segmenter is not None:
+                        local = owner.clock_view.local_ms(sample_receive_clock())
+                        if segmenter.due(local):
+                            segmenter.seal(owner, local)
+                        budget = multi.get("segment_budget_bytes")
+                        if (budget is not None and not drain_requested and segmenter.budget_exceeded(local,
+                                declared_end_ms=segmenter.started_ms + timing.max_trial_cycles * timing.cadence_ms,
+                                budget_bytes=budget)):
+                            owner.request_clock_drain()
+                            evidence.append("DISK_BUDGET_DRAIN", dict(budget_bytes=budget, written=segmenter.written_bytes()))
+                            drain_requested = True
                     if stop is None and values.get("progressive_verification"):
                         # D-LR-9: in the slack before the next slot, never inside a cycle.
                         verified = owner.advance_verification()
@@ -350,6 +542,13 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         if adapter is not None and adapter.outstanding is not None:
             adapter.abandon(error)
     finally:
+        closure_view = view()
+        if renewer is not None:
+            try:
+                await renewer.close()
+            except BaseException as error:
+                result["renewal_close_error"] = f"{type(error).__name__}: {error}"
+            result["renewals"] = renewer.results
         if trial is not None:
             try:
                 result["trial"] = trial.finish(result["stop_reason"])
@@ -363,13 +562,14 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
         result["recovery_state"] = owner.state.value
         if q is not None and source is not None:
             # After halt (the ACTIVE window is over) and before the feed closes the shared client.
+            q_closure = closure_view or q  # multi-epoch: the last installed epoch
             before = sample_receive_clock()
-            remaining = (q.expires_monotonic_ns - before.monotonic_after_ns) // NS_PER_MS
+            remaining = (q_closure.expires_monotonic_ns - before.monotonic_after_ns) // NS_PER_MS
             if remaining > timing.closure_ms:
                 try:  # one independent observation, never a renewal or a retroactive correction
                     async with asyncio.timeout(timing.closure_ms / 1000):
                         server = await source.fetch_time()
-                    result["closure"] = closure_check(q, before, sample_receive_clock(), server)
+                    result["closure"] = closure_check(q_closure, before, sample_receive_clock(), server)
                 except BaseException as error:
                     result["closure"] = dict(status="CLOSURE_FAILED", error=f"{type(error).__name__}: {error}")
             else:
@@ -385,6 +585,16 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
             except BaseException as error:
                 result["driver_close_error"] = f"{type(error).__name__}: {error}"
         frames_file.close()
+        if provisional is not None:
+            (directory / "PROVISIONAL_STOP").write_text("stop", encoding="utf-8")
+            try:
+                result["provisional_exit"] = provisional.wait(timeout=600)
+            except BaseException as error:
+                provisional.kill()
+                result["provisional_exit"] = f"{type(error).__name__}: {error}"
+        if segmenter is not None:
+            result["segments"] = dict(policy=segments, sealed=segmenter.sealed, written_bytes=segmenter.written_bytes(),
+                                      drain_requested=drain_requested)
         if trade_store is not None:
             if not trade_store.closed:  # the driver was never built or never closed: close without claiming a count
                 try:
@@ -396,7 +606,17 @@ async def run_supervised_paper(output, plan, *, consent=None, consent_registry=D
                 rows=metrics_of.get("trade_id_store_rows"), file_bytes=metrics_of.get("trade_id_store_file_bytes"),
                 driver_failure=getattr(source, "failure", None))
         snapshot = owner.session_snapshot
-        if snapshot is not None and (directory / "trial_evidence.ndjson").exists():
+        if snapshot is not None and multi is not None and genesis is not None:
+            # Multi-epoch: the bounded streaming verifier over the single file or the sealed segments.
+            from recovery.recovery_files.streaming_evidence import verify_epoch_trial_evidence_streaming
+            evidence_paths = ([directory / "trial_evidence.ndjson"] if segments is None
+                              else sorted(directory.glob("evidence-*.ndjson")))
+            frames_paths = [directory / "frames.ndjson"] if segments is None else sorted(directory.glob("frames-*.ndjson"))
+            result["evidence_final_sha256"] = trial.evidence.previous if trial is not None else None
+            result["evidence_verification"] = verify_epoch_trial_evidence_streaming(evidence_paths, snapshot.journal_path,
+                verified_config=risk_config(plan["risk_config"]), verified_genesis=genesis,
+                expected_final_sha256=result["evidence_final_sha256"], frames_paths=frames_paths)
+        elif snapshot is not None and (directory / "trial_evidence.ndjson").exists():
             result["evidence_final_sha256"] = trial.evidence.previous if trial is not None else None
             result["evidence_verification"] = verify_trial_evidence(directory / "trial_evidence.ndjson", snapshot.journal_path,
                                                                     expected_final_sha256=result["evidence_final_sha256"])

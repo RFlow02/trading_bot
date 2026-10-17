@@ -1,0 +1,94 @@
+"""The opt-in `multi_epoch` plan key of the supervised Paper runner (approved 2026-10-17).
+
+Validation only (no network): a valid declaration is accepted; frozen safety profiles, missing
+long-run owners, incomplete limits and inconsistent segment options are refused; plans without
+the key validate exactly as before. LiveRenewer itself runs in the physical fixture (--live-renewer).
+"""
+import copy
+import json
+from pathlib import Path
+import unittest
+
+from integration.integration_files.epoch_renewal import RenewalLimits
+from recovery.recovery_files.epoch_journal import LIMITS
+from research import run_mexc_supervised_paper as runner
+
+TrialContractError = runner.TrialContractError
+REPO = Path(__file__).resolve().parents[2]
+
+
+def plan(**multi_changes):
+    value = json.loads((REPO / "docs" / "D1_4B_7_TRIAL_PLAN_CANDIDATE.json").read_text())
+    value["owner_inputs"].update(checkpoint_version=4, incremental_recovery=True, execution_diagnostics="V3")
+    timing = value["trial"]
+    renewal = dict(samples=value["clock"]["samples"], request_timeout_ms=1000, campaign_budget_ms=30_000,
+                   verification_budget_ms=30, barrier_budget_ms=65, boundary_closure_ms=1000, reaction_ms=1250,
+                   drain_bound_ms=20_000, halt_bound_ms=400_000, shutdown_bound_ms=5000, final_closure_ms=15_000,
+                   safety_margin_ms=10_000, epoch_lifetime_ms=800_000)
+    limits = dict(max_epochs=512, max_total_cycles=timing["max_trial_cycles"], max_session_duration_ms=7 * 86_400_000,
+                  max_manifest_orders=128, max_manifest_events=value["max_pending_events"], max_transition_bytes=8_000_000,
+                  max_campaign_rows=50, stop_reserve_ms=450_000, commit_budget_ms=65, segment_cycles=349,
+                  cadence_ms=timing["cadence_ms"], drain_cycles=20)
+    value["multi_epoch"] = dict(clock_policy_limits=limits, renewal=renewal, exchange_width_limit_ms=1000) | multi_changes
+    return value
+
+
+SEGMENTS = dict(version=1, max_frames=50_000, max_bytes=64 << 20, max_seconds=1800)
+
+
+class MultiEpochPlanTests(unittest.TestCase):
+    def test_a_complete_declaration_is_accepted(self):
+        runner.validate_paper_plan(plan())
+        runner.validate_paper_plan(plan(evidence_segments=SEGMENTS, segment_budget_bytes=16 << 30,
+                                        provisional_verification=True))
+        self.assertEqual(set(plan()["multi_epoch"]["clock_policy_limits"]), set(LIMITS))
+        RenewalLimits(**plan()["multi_epoch"]["renewal"])
+
+    def test_plans_without_the_key_are_unchanged(self):
+        value = plan()
+        del value["multi_epoch"]
+        runner.validate_paper_plan(value)
+
+    def test_a_frozen_safety_profile_never_admits_the_key(self):
+        value = plan()
+        value["owner_inputs"]["safety_profile"] = "FWD_L_SAFETY_V2"
+        with self.assertRaisesRegex(TrialContractError, "frozen safety profile does not admit multi_epoch"):
+            runner.validate_paper_plan(value)
+
+    def test_refusals(self):
+        def owners(**changes):
+            value = plan()
+            value["owner_inputs"].update(changes)
+            return value
+
+        def limits(**changes):
+            value = plan()
+            value["multi_epoch"]["clock_policy_limits"].update(changes)
+            return value
+
+        def renewal(**changes):
+            value = plan()
+            value["multi_epoch"]["renewal"].update(changes)
+            return value
+        cases = dict(
+            checkpoint=owners(checkpoint_version=3),
+            diagnostics=owners(execution_diagnostics="V2", checkpoint_version=2),
+            cadence=limits(cadence_ms=999),
+            capacity=limits(max_total_cycles=1),
+            missing_limit=plan(clock_policy_limits={k: 1 for k in LIMITS if k != "drain_cycles"}),
+            renewal_samples=renewal(samples=21 if plan()["clock"]["samples"] != 21 else 22),
+            renewal_bound=renewal(campaign_budget_ms=120_000),
+            width=plan(exchange_width_limit_ms=0),
+            segments=plan(evidence_segments=dict(SEGMENTS, max_bytes=10)),
+            budget_without_segments=plan(segment_budget_bytes=16 << 30),
+            small_budget=plan(evidence_segments=SEGMENTS, segment_budget_bytes=1000),
+            provisional_without_segments=plan(provisional_verification=True),
+            unknown=plan(extra=1),
+        )
+        for name, value in cases.items():
+            with self.subTest(name), self.assertRaises(TrialContractError):
+                runner.validate_paper_plan(value)
+
+
+if __name__ == "__main__":
+    unittest.main()

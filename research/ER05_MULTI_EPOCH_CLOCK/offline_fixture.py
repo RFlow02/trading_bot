@@ -67,6 +67,24 @@ def _thread_cycles():
 thread_cycles=_thread_cycles() if __import__('os').name=='nt' else time.thread_time_ns  # elsewhere: thread CPU ns
 
 
+class _LiveRenewerAdapter:
+    def __init__(self,base,owner,trial,loop,plan,clock):
+        from integration.integration_files.epoch_renewal import RenewalLimits
+        from research.run_mexc_supervised_paper import LiveRenewer
+        self.loop,self.clock=loop,clock
+        self.live=LiveRenewer(owner,trial,base.endpoint,RenewalLimits(**plan['renewal']),1000,sampler=clock.sample)
+
+    @property
+    def results(self):return self.live.results
+
+    def step(self,market):
+        self.loop.run_until_complete(self.live.step(lambda:market(self.clock.at)))
+        for _ in range(3):  # the event loop of the live runner keeps running between slots
+            self.loop.run_until_complete(asyncio.sleep(0))
+
+    def close(self):self.loop.run_until_complete(self.live.close())
+
+
 def archived_shape():
     value=json.loads((HERE.parent/'ER05_FWD01_LIVE_PAPER_VALIDATION/engineering_results/TIMING_DECLARATION.json').read_bytes())
     return dict(supervised_diagnostics=dict(local_discipline_declaration=value['assumptions']))
@@ -90,7 +108,8 @@ class Timeline:
 
 
 def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None,verifier=None,fault_after_renewal=False,
-        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None):
+        heap_marks=(),progressive=False,trade_id_store=False,q0_only=False,pace_ms=0,segments=None,segment_budget=None,
+        provisional=False,live_renewer=False):
     """variant(plan) may return a declared storage variant of the validated plan;
     verifier(**context) replaces the L2 check (long-run v4). None keeps G3 behavior.
     fault_after_renewal moves the route/feedback/completion/late fault from cycle 5 to the
@@ -188,11 +207,15 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
             latency=PaperLatencyConfig(**plan['owner_inputs']['latency_config']),
             **(dict(diagnostics=DIAGNOSTICS_SCHEMA_V3) if plan['owner_inputs'].get('execution_diagnostics')=='V3' else {}))
         renewer=Renewer(owner,trial,clock,loop,plan)
+        if live_renewer:
+            # The live runner's renewer (research.run_mexc_supervised_paper.LiveRenewer) on this fixture's event
+            # loop and public-time endpoint; physical cadence only (it samples the real clock continuously).
+            renewer=_LiveRenewerAdapter(renewer,owner,trial,loop,plan,clock)
         def binary(v):
             if type(v) is bytes:return dict(hex=v.hex())
             if type(v) is Decimal:return dict(decimal=str(v))
             raise TypeError(type(v).__name__)
-        seal_ms=[];drain_requested_at=None
+        seal_ms=[];drain_requested_at=None;provisional_verifier=None;markers=[]
         with ((out/'frames.ndjson').open('wb') if segments is None else SegmentedFrames(out,segments)) as frames:
             segmenter=None if segments is None else EvidenceSegments(out,segments,frames,evidence)
             for frame in prefix:frames.write((json.dumps(asdict(frame),default=binary,separators=(',',':'))+'\n').encode())
@@ -268,6 +291,15 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                         sealing=time.perf_counter_ns()
                         if segmenter.seal(owner,local) is not None:
                             seal_ms.append((time.perf_counter_ns()-sealing)/1e6)
+                            if provisional:
+                                # D-LR-10 §3.3 on the live journal (here in-process between cycles; outside every timed span).
+                                if provisional_verifier is None:
+                                    from recovery.recovery_files.segment_verifier import ProvisionalSegmentVerifier
+                                    session=private_session(owner)
+                                    provisional_verifier=ProvisionalSegmentVerifier(out,session.path,
+                                        verified_config=session.risk.risk_config,verified_genesis=session.genesis)
+                                markers+=[dict(index=m['index'],status=m['status'],problems=m['problems'][:3])
+                                          for m in provisional_verifier.advance()]
                     # S7: the projected evidence of the declared duration must fit the budget, else close and drain.
                     if (segment_budget is not None and drain_requested_at is None and segmenter.budget_exceeded(local,
                             declared_end_ms=segmenter.started_ms+t.max_trial_cycles*1000,budget_bytes=segment_budget)):
@@ -296,6 +328,8 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
                     top_growth=[dict(file=str(x.traceback[0].filename),size_diff_kib=x.size_diff/1024,count_diff=x.count_diff)
                                 for x in stats[:20]])
             heap.clear()
+        if provisional_verifier is not None:
+            provisional_verifier.close()
         finish_started=time.perf_counter_ns()
         renewer.close()
         end=trial.finish('FIXTURE_LIMIT' if not trial.stop_reason else None)
@@ -360,6 +394,7 @@ def run(output,metadata,*,duration=1800,scenario='churn',limit=None,variant=None
         restricted=[c for c in cycle_rows if 'RECONCILIATION_UNAVAILABLE' in c['risk']['reasons']]
         result=dict(segments=None if segments is None else dict(policy=segments,sealed=segmenter.sealed,
                 budget_bytes=segment_budget,drain_requested_at=drain_requested_at,written_bytes=segmenter.written_bytes(),
+                provisional=markers if provisional else None,
                 seal_ms=quantiles(seal_ms) if seal_ms else None),q0_only=q0_only,trade_id_store=None if not trade_id_store else dict(rows=source._trade_id_store.rows,
                 file_bytes=(out/'trade_ids.sqlite').stat().st_size,stored=source.metrics.get('trade_ids_stored'),
                 in_ram_ids=len(source._trade_ids)),parent_profile=parent,progressive=progressive,

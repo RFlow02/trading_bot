@@ -97,7 +97,10 @@ def run(output,metadata,*,duration=180,scenario='churn',**options):
     result.update(qualification='PHYSICAL_1S_LOCAL_SYNTHETIC_NOT_PUBLIC_CAPTURE',
                   physical_elapsed_s=(time.monotonic_ns()-started)/1e9)
     path=Path(output).resolve();rows=[]
-    with (path/'trial_evidence.ndjson').open() as stream:
+    # One evidence file, or (D-LR-10) its sealed segments in order.
+    files=[path/'trial_evidence.ndjson'] if (path/'trial_evidence.ndjson').exists() else sorted(path.glob('evidence-*.ndjson'))
+    for name in files:
+      with name.open() as stream:
         for raw in stream:
             row=json.loads(raw)
             if row['kind']=='CYCLE':

@@ -35,6 +35,8 @@ def main():
     parser.add_argument('--duration',type=int,default=180)
     parser.add_argument('--progressive',action='store_true');parser.add_argument('--trade-id-store',action='store_true')
     parser.add_argument('--segment-frames',type=int,help='D-LR-10: sealed segments of this many frames (default policy otherwise)')
+    parser.add_argument('--live-renewer',action='store_true',help="renew with the live runner's LiveRenewer")
+    parser.add_argument('--provisional',action='store_true',help='D-LR-10 provisional verification after each seal')
     args=parser.parse_args();meta=json.loads(Path(args.metadata).read_bytes())
     meta=meta.get('markets',meta).get('ETH/USDT',meta)
     segments=None
@@ -42,7 +44,7 @@ def main():
         from recovery.recovery_files.evidence_segments import DEFAULT_POLICY
         segments=dict(DEFAULT_POLICY,max_frames=args.segment_frames)
     result=run(args.output,meta,duration=args.duration,progressive=args.progressive,trade_id_store=args.trade_id_store,
-               **({} if segments is None else dict(segments=segments)))
+               live_renewer=args.live_renewer,provisional=args.provisional,**({} if segments is None else dict(segments=segments)))
     print(json.dumps({k:result[k] for k in ('summary','evidence','physical_elapsed_s','renewals','violations')}))
 
 
