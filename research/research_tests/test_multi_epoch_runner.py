@@ -7,13 +7,17 @@ the key validate exactly as before. LiveRenewer itself runs in the physical fixt
 import copy
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 from integration.integration_files.epoch_renewal import RenewalLimits
 from recovery.recovery_files.epoch_journal import LIMITS
+from recovery.recovery_files.supervised_trial import TrialTiming
+from research import live_multi_epoch_plan
 from research import run_mexc_supervised_paper as runner
 
 TrialContractError = runner.TrialContractError
+NS = 1_000_000  # ns per ms
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -91,6 +95,61 @@ class MultiEpochPlanTests(unittest.TestCase):
         for name, value in cases.items():
             with self.subTest(name), self.assertRaises(TrialContractError):
                 runner.validate_paper_plan(value)
+
+
+class LivePlanTests(unittest.TestCase):
+    """The shipped live multi-epoch plans: declared (not qualified), valid, and runnable on Q0 alone."""
+    def shipped(self, hours):
+        name = f"LIVE_PAPER_MULTI_EPOCH_PLAN_{hours}H"
+        return (json.loads((REPO / "docs" / f"{name}.json").read_text(encoding="utf-8")),
+                json.loads((REPO / "docs" / f"{name}_DECLARATION.json").read_text(encoding="utf-8")))
+
+    def test_shipped_plans_validate_and_match_their_declarations(self):
+        for hours in (1, 24):
+            with self.subTest(hours=hours):
+                value, declaration = self.shipped(hours)
+                runner.validate_paper_plan(value)
+                self.assertEqual(declaration["plan_sha256"], runner.canonical_sha256(value))
+                self.assertEqual((declaration["profile"], declaration["status"], declaration["hours"]),
+                                 (live_multi_epoch_plan.NAME, "DECLARED_NOT_QUALIFIED_LIVE_NOT_AN_AUTHORIZATION", hours))
+                self.assertNotIn("safety_profile", value["owner_inputs"])
+                self.assertEqual(value["trial"]["opening_cycles"], hours * 3600)
+                self.assertEqual(value["multi_epoch"]["journal_dictionary"], live_multi_epoch_plan.DICTIONARY)
+                self.assertTrue(value["multi_epoch"]["provisional_verification"])
+
+    def test_q0_alone_reaches_readiness(self):
+        """Q0 (bootstrap + one epoch lifetime, from before acquisition) still covers the readiness floor after
+        the longest acquisition campaign, the bootstrap and the longest readiness wait."""
+        for hours in (1, 24):
+            with self.subTest(hours=hours):
+                value, _ = self.shipped(hours)
+                floor = runner.multi_epoch_q0_floor_ms(value["multi_epoch"], TrialTiming(**value["trial"]))
+                worst = (value["multi_epoch"]["renewal"]["epoch_lifetime_ms"] - value["clock"]["campaign_seconds"] * 1000
+                         - value["readiness"]["max_wait_ms"])
+                self.assertGreater(worst, floor)
+                # Above the DRAIN threshold of the renewal monitor, below the whole-trial requirement it replaces.
+                limits = RenewalLimits(**value["multi_epoch"]["renewal"])
+                self.assertGreater(floor, limits.procedure_ms + limits.reaction_ms + limits.stop_reserve_ms)
+                self.assertLess(floor, TrialTiming(**value["trial"]).required_q0_ms(0))
+
+    def test_execution_disabled_stops_on_the_q0_floor_inside_one_segment(self):
+        """Disabled observes without cycles, hence without renewals or seals: it stops while Q0 still holds the
+        floor, and the whole window (at most one epoch lifetime) fits one evidence segment."""
+        q = SimpleNamespace(expires_monotonic_ns=10_000 * NS)
+        self.assertFalse(runner.disabled_q0_window_complete(q, 9_000 * NS, 1000))
+        self.assertTrue(runner.disabled_q0_window_complete(q, 9_000 * NS + 1, 1000))
+        self.assertTrue(runner.disabled_q0_window_complete(q, 10_000 * NS, 1))
+        for hours in (1, 24):
+            with self.subTest(hours=hours):
+                value, _ = self.shipped(hours)
+                lifetime = value["multi_epoch"]["renewal"]["epoch_lifetime_ms"]
+                self.assertLessEqual(lifetime + value["bootstrap_seconds"] * 1000,
+                                     value["multi_epoch"]["evidence_segments"]["max_seconds"] * 1000)
+
+    def test_declared_hours_are_bounded(self):
+        for hours in (0, 25, "1", 1.0, True):
+            with self.subTest(hours=hours), self.assertRaises(ValueError):
+                live_multi_epoch_plan.build({}, hours)
 
 
 if __name__ == "__main__":

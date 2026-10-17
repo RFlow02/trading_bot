@@ -150,9 +150,14 @@ class MarketReadiness:
     at every D. Readiness never substitutes for the native preflight.
     """
 
-    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms):
+    def __init__(self, *, policy, timing, qualification, market_json, venue_max_age_ms, required_q0_ms=None):
+        """required_q0_ms (multi-epoch only): Q0 must cover the first renewal procedure and the stop reserve,
+        not the whole trial; later epochs come from renewals. None: the whole trial, as before."""
         if type(policy) is not ReadinessPolicy or type(timing) is not TrialTiming:
             raise TrialContractError("explicit ReadinessPolicy and TrialTiming required")
+        if required_q0_ms is not None and (type(required_q0_ms) is not int or required_q0_ms < 1):
+            raise TrialContractError("explicit positive Q0 requirement required")
+        self.required_q0_ms = required_q0_ms
         if policy.max_last_trade_age_ms > venue_max_age_ms:
             raise TrialContractError("readiness lastTrade age cannot be looser than the venue gate")
         self.policy, self.timing, self.q = policy, timing, qualification
@@ -174,6 +179,8 @@ class MarketReadiness:
         venue = self.venue.opening_precondition(reference, exchange_upper_ms=upper,
                                                 best_bid=market.best_bid, best_ask=market.best_ask)
         q0 = q0_margin(self.q, observation, self.timing)
+        if self.required_q0_ms is not None:
+            q0 = dict(q0, required_ms=self.required_q0_ms, sufficient=q0["remaining_ms"] >= self.required_q0_ms)
         if self.first_ns is None:
             self.first_ns = observation.monotonic_before_ns
         self.evaluations += 1

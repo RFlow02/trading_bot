@@ -1,0 +1,100 @@
+{
+ "changes_from_parent": [
+  "owner_inputs.safety_profile removed (frozen profiles refuse the long-run keys)",
+  "owner_inputs.progressive_verification=True",
+  "trial.opening_cycles=86400, max_trial_cycles=86420",
+  "trade_id_store (A4)",
+  "multi_epoch (Clock renewal, segments, budget, provisional verification, journal container 7)"
+ ],
+ "hours": 24,
+ "parent_declaration": {
+  "economic_policy": "E3B4_UNCHANGED_EXCEPT_DECLARED_HEALTH_AND_TIMEOUTS",
+  "parent_protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+  "profile": "FWD_L_SAFETY_V2",
+  "ram_qualification": "SEE_G2_RESIDUALS_DISPOSITION_NOT_AN_ENFORCED_RSS_LIMIT",
+  "resource_limits": {
+   "evidence_bytes": 67108864,
+   "frame_bytes": 268435456,
+   "frames": 200000,
+   "max_scheduled_active_ms": 1820000,
+   "max_trial_cycles": 1820,
+   "pending_events": 50000,
+   "trade_ids": 10000
+  },
+  "risk_diff": [
+   {
+    "after": 4120,
+    "before": 3000,
+    "path": "cancel_pending_timeout.limit"
+   },
+   {
+    "after": "HARD_STOP",
+    "before": "RECORD_ONLY",
+    "path": "exchange_clock_anomaly.unavailable_policy.name"
+   },
+   {
+    "after": 3120,
+    "before": 3000,
+    "path": "pending_new_timeout.limit"
+   },
+   {
+    "after": "VETO_NEW_ORDERS",
+    "before": "RECORD_ONLY",
+    "path": "reconciliation_mismatch.unavailable_policy.name"
+   },
+   {
+    "after": "HARD_STOP",
+    "before": "RECORD_ONLY",
+    "path": "stream_failure.unavailable_policy.name"
+   }
+  ],
+  "status": "OFFLINE_DECLARATION_NOT_AUTHORIZATION",
+  "timing": {
+   "arming_reserve_ms": 1000,
+   "assumptions": {
+    "anchor": {
+     "monotonic_after_ns": 105329945980600,
+     "monotonic_before_ns": 105329945980400,
+     "wall_ns": 1791742001504922300
+    },
+    "drift_ppm": 100,
+    "expires_monotonic_ns": 105713743828300,
+    "local_drift_ppm": 100,
+    "qualification_ref": "D14B6_CONDITIONAL_EXPERIMENT_NO_EXECUTION",
+    "quantization_ms": 1,
+    "sample": {
+     "request_started_monotonic_ns": 105328243301500,
+     "request_started_wall_clock_ms": 1791741999802,
+     "response_received_monotonic_ns": 105328516396700,
+     "response_received_wall_clock_ms": 1791742000075,
+     "server_timestamp_ms": 1791741999853
+    },
+    "server_event_skew_ms": 50,
+    "wall_monotonic_tolerance_ns": 5000000
+   },
+   "cancel_pending_timeout_ms": 4120,
+   "compensation_ms": [
+    2465,
+    2829
+   ],
+   "declared_bootstrap_s": 120,
+   "declared_duration_s": 1800,
+   "effective_venue_timing": "SCENARIO_DEPENDENT",
+   "final_opening_round_trip_cycle": 1805,
+   "forecast_cycles": 1820,
+   "historical_pending_timeout_ms": 3000,
+   "historical_protocol_sha256": "f84c827d79bb8ab133cede5a47fb52e20cb754eb319a9bdcb31fbd8d860c625a",
+   "opening_deadline_ms": 1801000,
+   "pending_new_timeout_ms": 3120,
+   "physical_software_timing": "NOT_QUALIFIED_BY_FORECAST",
+   "real_exchange_order_latency": "NOT_EVALUABLE",
+   "status": "DRAFT_NOT_AUTHORIZATION",
+   "version": "FWD_L_TIMING_V1"
+  }
+ },
+ "parent_plan_sha256": "d42f703b55b33bbfb24498dfd57abdf1873c78a0aae4607e7f7f18ad500bc0aa",
+ "parent_profile": "FWD_L_SAFETY_V2",
+ "plan_sha256": "b6f63cf7ad047e21825cf6e6c364407ec1a211e9a37c3d17e14858358b7db25a",
+ "profile": "STARK_LIVE_MULTI_EPOCH_PAPER_V1",
+ "status": "DECLARED_NOT_QUALIFIED_LIVE_NOT_AN_AUTHORIZATION"
+}
