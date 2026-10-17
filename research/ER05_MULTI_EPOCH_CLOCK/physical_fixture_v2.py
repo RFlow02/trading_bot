@@ -34,9 +34,15 @@ def main():
     parser.add_argument('--output',required=True);parser.add_argument('--metadata',required=True)
     parser.add_argument('--duration',type=int,default=180)
     parser.add_argument('--progressive',action='store_true');parser.add_argument('--trade-id-store',action='store_true')
+    parser.add_argument('--segment-frames',type=int,help='D-LR-10: sealed segments of this many frames (default policy otherwise)')
     args=parser.parse_args();meta=json.loads(Path(args.metadata).read_bytes())
     meta=meta.get('markets',meta).get('ETH/USDT',meta)
-    result=run(args.output,meta,duration=args.duration,progressive=args.progressive,trade_id_store=args.trade_id_store)
+    segments=None
+    if args.segment_frames:
+        from recovery.recovery_files.evidence_segments import DEFAULT_POLICY
+        segments=dict(DEFAULT_POLICY,max_frames=args.segment_frames)
+    result=run(args.output,meta,duration=args.duration,progressive=args.progressive,trade_id_store=args.trade_id_store,
+               **({} if segments is None else dict(segments=segments)))
     print(json.dumps({k:result[k] for k in ('summary','evidence','physical_elapsed_s','renewals','violations')}))
 
 
