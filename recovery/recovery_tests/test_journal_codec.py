@@ -11,6 +11,7 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
+import zlib
 from unittest.mock import patch
 from uuid import UUID
 
@@ -45,6 +46,11 @@ class CodecTests(unittest.TestCase):
             self.assertEqual(stored[0], 0 if sequence == 1 else 1)
             self.assertEqual(decode(stored, DICTIONARY, sequence=sequence), self.TEXT)
 
+    @staticmethod
+    def compressed(data):
+        compressor = zlib.compressobj(6, zlib.DEFLATED, 15, 9, zlib.Z_DEFAULT_STRATEGY, DICTIONARY)
+        return b"\x01" + compressor.compress(data) + compressor.flush()
+
     def test_every_malformed_payload_is_refused(self):
         stored = encode(self.TEXT, DICTIONARY, sequence=5)
         flipped = bytearray(stored)
@@ -54,7 +60,7 @@ class CodecTests(unittest.TestCase):
                      trailing=(stored + b"x", DICTIONARY, 5), wrong_dictionary=(stored, other, 5),
                      raw_after_genesis=(encode(self.TEXT, DICTIONARY, sequence=1), DICTIONARY, 5),
                      compressed_genesis=(stored, DICTIONARY, 1), empty=(b"\x01", DICTIONARY, 5),
-                     not_bytes=(self.TEXT, DICTIONARY, 5))
+                     not_bytes=(self.TEXT, DICTIONARY, 5), not_utf8=(self.compressed(b'{"a":"\xff"}'), DICTIONARY, 5))
         for name, (value, dictionary, sequence) in cases.items():
             with self.subTest(name), self.assertRaises(JournalCodecError):
                 decode(value, dictionary, sequence=sequence)
@@ -128,7 +134,8 @@ class JournalTests(unittest.TestCase):
                 self.write()
                 self.tamper(sql, arguments)
                 for read in self.readers():
-                    with self.assertRaises(JournalIntegrityError):
+                    # An altered dictionary is refused by its digest, before any decompression is attempted.
+                    with self.assertRaisesRegex(JournalIntegrityError, "invalid journal codec" if name == "dictionary_bytes" else ""):
                         read()
 
 
