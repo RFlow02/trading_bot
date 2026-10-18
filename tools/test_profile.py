@@ -60,7 +60,10 @@ class TimingResult(unittest.TextTestResult):
     def _finish(self, test, status):
         key = test_id(test)
         row = self.rows.setdefault(key, dict(module=module_of(test), status=status, seconds=0.0))
-        row["status"] = status if row["status"] in ("ok", status) or status != "ok" else row["status"]
+        # Subtests may report several outcomes for one test: the worst one wins (a later skip never hides a FAIL).
+        rank = dict(ok=0, skip=0, expected_failure=0, unexpected_success=1, FAIL=2, ERROR=3)
+        if rank[status] >= rank[row["status"]]:
+            row["status"] = status
         row["end"] = time.perf_counter()
 
     def addSuccess(self, test):
@@ -75,6 +78,11 @@ class TimingResult(unittest.TextTestResult):
         super().addError(test, err)
         if isinstance(test, unittest.TestCase) or isinstance(test, unittest.FunctionTestCase):
             self._finish(test, "ERROR")
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        if err is not None:
+            self._finish(test, "FAIL" if issubclass(err[0], test.failureException) else "ERROR")
 
     def addSkip(self, test, reason):
         super().addSkip(test, reason)

@@ -121,6 +121,22 @@ class WorkerResultTests(unittest.TestCase):
         case = unittest.FunctionTestCase(test_function)
         self.assertEqual(test_id(case), f"{__name__}.test_function")
 
+    def test_a_later_skip_or_milder_failure_never_hides_a_worse_outcome(self):
+        class Case(unittest.TestCase):
+            def test_fail_then_skip(self):
+                with self.subTest(i=1):
+                    self.fail("boom")
+                self.skipTest("skipped after a failure")
+
+            def test_error_then_fail(self):
+                with self.subTest(i=1):
+                    raise RuntimeError("error")
+                with self.subTest(i=2):
+                    self.fail("fail")
+        rows = self.run_cases(Case("test_fail_then_skip"), Case("test_error_then_fail"))
+        status = {r["id"].rsplit(".", 1)[-1]: r["status"] for r in rows if r["kind"] == "TEST"}
+        self.assertEqual(status, {"test_fail_then_skip": "FAIL", "test_error_then_fail": "ERROR"})
+
     def test_class_fixture_error_is_recorded_not_lost(self):
         class Broken(unittest.TestCase):
             @classmethod
