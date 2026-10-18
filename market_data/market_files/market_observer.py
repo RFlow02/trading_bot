@@ -282,6 +282,7 @@ async def observe_pair_profiles(
     diagnostics=None,
     sample_evidence=None,
     attempt_telemetry=None,
+    research_observation=None,
 ):
     """Observe existing profiles; optional diagnostics never change sampling or failures.
 
@@ -366,6 +367,9 @@ async def observe_pair_profiles(
 
             now_ms = int(time.time() * 1000)
 
+            if research_observation is not None:
+                for symbol in symbols:
+                    research_observation.capture(symbol, streams[symbol], now_ms, "WARMUP")
             for symbol in symbols:
                 if symbol in warmed_symbols:
                     if attempt_telemetry is not None:
@@ -398,6 +402,12 @@ async def observe_pair_profiles(
 
                 if ready and fresh:
                     warmed_symbols.add(symbol)
+                elif research_observation is not None and research_observation.quotes_ready(raw_state, now_ms):
+                    # Explicit Research capability mode only. Native ready/fresh
+                    # tests and profile construction below remain unchanged.
+                    warmed_symbols.add(symbol)
+                    if diagnostics is not None:
+                        diagnostics[symbol]["research_quotes_only_admission"] = True
 
                 if diagnostics is not None:
                     diagnostics[symbol].update(
@@ -554,6 +564,8 @@ async def observe_pair_profiles(
                 raw_state = streams[
                     symbol
                 ]["raw_state"]
+                if research_observation is not None:
+                    research_observation.capture(symbol, streams[symbol], now_ms, "OBSERVATION")
                 if attempt_telemetry is not None:
                     telemetry_call(attempt_telemetry, "evaluation_start", symbol)
 

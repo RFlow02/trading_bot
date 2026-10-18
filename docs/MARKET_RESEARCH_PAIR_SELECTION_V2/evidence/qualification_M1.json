@@ -1,0 +1,77 @@
+{
+ "phase": "M1",
+ "test_identity_comparison": {
+  "reference": {
+   "kind": "parallel",
+   "wall_seconds": 210.13,
+   "identity_problems": [],
+   "fixture_errors": 0
+  },
+  "candidate": {
+   "kind": "parallel",
+   "wall_seconds": 193.8,
+   "identity_problems": [],
+   "fixture_errors": 0
+  },
+  "reference_tests": 4304,
+  "candidate_tests": 4318,
+  "only_in_reference": [],
+  "only_in_candidate": [
+   "research.research_tests.test_research_v2_bootstrap.ArgumentsTests.test_research_adapter_flag_cannot_enter_discovery_or_default",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_close_cancels_pending_experiment_without_fetch_or_revival",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_first_delta_seed_preserves_two_push_validation_and_original_delay",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_native_delay_is_26th_callback_and_observe_does_not_change_it",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_rest_failure_or_incompatible_seed_never_recovers_silently",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_slow_rest_single_flight_even_when_native_threshold_is_reached",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_trace_capacity_reports_loss_without_changing_seed_outcome",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_active_is_not_fresh_and_future_missing_or_nonfinite_clocks_fail",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_checkpoint_is_copied_and_capacity_failure_is_explicit",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_flag_cannot_be_enabled_in_default_discovery",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_no_status_no_lineage_or_disconnect_cannot_grant_book_ready",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_quotes_can_be_ready_without_a_trade_but_v1_and_markouts_cannot",
+   "research.research_tests.test_research_v2_readiness.ObserverTests.test_no_trade_research_collects_quotes_without_native_profile_or_proxy",
+   "research.research_tests.test_research_v2_readiness.ObserverTests.test_off_retains_the_original_warmup_failure"
+  ],
+  "status_changed": [],
+  "reference_non_ok": [
+   [
+    "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+    "skip"
+   ]
+  ],
+  "candidate_non_ok": [
+   [
+    "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+    "skip"
+   ]
+  ],
+  "identical": false
+ },
+ "off_differential_sha256": "d89ec541219f04dc2e8cca113ad332796ffddb1c5326322cae4f295afa9b7ff8",
+ "off_cases": [
+  "LEGACY",
+  "BALANCED",
+  "TARGETED",
+  "NATIVE_OBSERVER_BUFFERS_PROFILES_SELECTOR"
+ ],
+ "live": false,
+ "orders": false,
+ "paper": false,
+ "master_changed": false
+}

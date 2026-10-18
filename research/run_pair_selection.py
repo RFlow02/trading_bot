@@ -76,6 +76,8 @@ def parser():
                         help="opt-in temporal evidence for TARGETED_RESEARCH; bounded sidecar beside --output")
     result.add_argument("--research-bootstrap", choices=("OBSERVE", "FIRST_DELTA_SEED"), default=None,
                         help="Targeted Research only: bounded bootstrap trace or experimental native first-delta seed")
+    result.add_argument("--research-capabilities", action="store_true",
+                        help="Targeted Research only: study valid quotes/depth independently of first-trade readiness")
     result.add_argument("--experimental-warmup-seconds", type=float, default=None,
                         help="explicit nominal sleep budget, ceil(seconds/interval); requires targeted attempt telemetry")
     result.add_argument("--prescreen-count", type=int, default=10)
@@ -119,6 +121,8 @@ def validate_arguments(args):
     warmup_seconds = getattr(args, "experimental_warmup_seconds", None)
     if getattr(args, "research_bootstrap", None) is not None and targets is None:
         raise ValueError("research-bootstrap requires explicit target-symbols")
+    if getattr(args, "research_capabilities", False) and targets is None:
+        raise ValueError("research-capabilities requires explicit target-symbols")
     if telemetry and targets is None:
         raise ValueError("attempt-telemetry currently requires explicit target-symbols Research")
     if telemetry and Path(args.output).exists():
@@ -367,6 +371,10 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     }
     stage = "ADAPTER_SETUP"
     attempt_telemetry = None
+    research_observation = None
+    if getattr(args, "research_capabilities", False):
+        from research.research_files.research_readiness import CapabilityObservation
+        research_observation = CapabilityObservation()
     if getattr(args, "attempt_telemetry", False):
         report["attempt_telemetry"] = dict(status="NOT_STARTED", requested=True,
             sidecar=str(Path(str(args.output)+".attempts").resolve()),
@@ -534,6 +542,7 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 status="OBSERVING", simultaneous=True))
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics,
                 on_market_state=on_market_state, sample_evidence=evidence["sample_evidence"],
+                **({} if research_observation is None else {"research_observation": research_observation}),
                 **({} if attempt_telemetry is None else {"attempt_telemetry": attempt_telemetry}), **observation)
         elif discovery_config is None:
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
@@ -634,6 +643,8 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 report["metadata"]["errors"].append(f"CLEANUP: {type(error).__name__}: {error}")
                 report["metadata"]["status"] = "CLEANUP_FAILED"
         report["metadata"].update(utc_end=utc_now(), elapsed_wall_seconds=monotonic() - clock_start)
+        if research_observation is not None:
+            report["research_capabilities"] = research_observation.summary()
         if getattr(args, "research_bootstrap", None) is not None and hasattr(exchange, "bootstrap_report"):
             report["research_bootstrap"] = exchange.bootstrap_report()
         if targets is not None:
