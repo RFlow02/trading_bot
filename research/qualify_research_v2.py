@@ -91,10 +91,18 @@ def adversarial_matrix():
         ('12','Good spread, unknown unwind',s+'AdversarialPropertyTests.test_unknown_unwind_fees_and_execution_cannot_become_profit_claim','explicit unknown execution/unwind','unwind cost not measurable here'),
         ('13','Only one favorable regime',s+'ContractTests.test_negative_markouts_and_regime_heterogeneity_remain_visible_without_profit_claims','per-regime medians retained','regime forecasts unidentified'),
         ('14','Misclassified stock token',s+'ContractTests.test_instrument_is_never_classified_by_ticker_name_and_stock_tag_has_precedence','stock excluded, ambiguity unknown','venue tags can be wrong'),
-        ('15','Selective missing observations',s+'StatisticalTests.test_unknown_dependence_or_missingness_is_insufficient_and_no_imputation','insufficiency, no imputation','MNAR cannot be disproved'),
+        ('15','Selective missing observations',s+'StatisticalTests.test_unknown_dependence_or_missingness_is_not_assessable_and_no_imputation','not assessable, no imputation','MNAR cannot be disproved'),
         ('16','Duplicated snapshots and trades',e+'test_duplicate_snapshots_or_trades_do_not_inflate_information','same distinct evidence','duration is not information N'),
         ('17','Torn / incompatible recorder digest',e+'test_hash_tampering_truncation_and_open_manifest_are_rejected','UNAVAILABLE','no partial promotion'),
         ('18','Ranking sensitivity',s+'ContractTests.test_ranking_sensitivity_is_reported_without_changing_native_ranks','small perturbation, rank displacement','no economic ranking guarantee'),
+        ('19','Invalid design or unqualified assumption at terminal budget',s+'ContractTests.test_only_an_observational_shortfall_at_terminal_budget_is_budget_exhausted','CAMPAIGN_INVALID / NOT_ASSESSABLE, never BUDGET_EXHAUSTED','none'),
+        ('20','Reason classes mixed into one state',s+'ReviewTaxonomyTests.test_reason_classes_are_disjoint_and_map_to_distinct_states','one class per state','none'),
+        ('21','Failed or clockless window',s+'ReviewTaxonomyTests.test_failed_or_clockless_windows_are_classified_not_crashed','classified, no crash','none'),
+        ('22','Declared independence contradicted by the data',s+'ReviewTaxonomyTests.test_declared_independence_contradicted_by_positive_lag_one_is_not_a_candidate','NOT_ASSESSABLE','passing the test does not prove independence'),
+        ('23','Windows scored under different V1 configurations',s+'ReviewTaxonomyTests.test_windows_scored_under_different_selector_configurations_are_an_invalid_campaign','CAMPAIGN_INVALID','none'),
+        ('24','Candidate resting on vacuous property gates',s+'ReviewTaxonomyTests.test_a_candidate_cannot_rest_on_vacuous_property_gates','NOT_ASSESSABLE','gate thresholds are not calibrated here'),
+        ('25','Window-end censoring counted as missingness',s+'ReviewTaxonomyTests.test_window_end_censoring_is_not_missing_outcome','censored, not missing','MNAR cannot be disproved'),
+        ('26','Torn compressed recording relinked to valid digests',e+'test_relinked_torn_compressed_stream_is_rejected','UNAVAILABLE','no partial promotion'),
     ]
     rows = []
     for ident,title,test,known,unknown in definitions:

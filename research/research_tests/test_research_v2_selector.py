@@ -11,7 +11,7 @@ from pair_selection.selector_files.research_selector_v2 import (
 
 
 def campaign():
-    config = SelectorConfig(1.,.8,1.,0.,0.,1000.,1.,3)
+    config = SelectorConfig(1.,.8,1.,.5,.5,1000.,1.,3)
     native = asdict(select_pairs([profile('X/USDT')],config)[0])
     windows = []
     for i in range(3):
@@ -63,16 +63,17 @@ class StatisticalTests(unittest.TestCase):
         self.assertIsNone(row['effective_independent_n'])
 
     def test_missing_bad_windows_and_optional_extension_cannot_improve_the_design(self):
+        # An incomplete or extended fixed design is invalid, not a shortfall that more time could repair.
         windows,plan,_ = campaign()
-        self.assertEqual(evaluate_campaign(windows[:-1],plan)['state'],'INSUFFICIENT_EVIDENCE')
+        self.assertEqual(evaluate_campaign(windows[:-1],plan)['state'],'CAMPAIGN_INVALID')
         extra = copy.deepcopy(windows[0]); extra['id'] = 'unplanned'
-        self.assertEqual(evaluate_campaign(windows+[extra],plan)['state'],'INSUFFICIENT_EVIDENCE')
+        self.assertEqual(evaluate_campaign(windows+[extra],plan)['state'],'CAMPAIGN_INVALID')
 
-    def test_unknown_dependence_or_missingness_is_insufficient_and_no_imputation(self):
+    def test_unknown_dependence_or_missingness_is_not_assessable_and_no_imputation(self):
         for key in ('independent_blocks_assumption','missingness_assumption'):
             windows,plan,_ = campaign()
             plan[key] = 'UNKNOWN'
-            self.assertEqual(evaluate_campaign(windows,plan)['state'],'INSUFFICIENT_EVIDENCE')
+            self.assertEqual(evaluate_campaign(windows,plan)['state'],'NOT_ASSESSABLE')
         windows,plan,_ = campaign()
         for w in windows:
             for row in w['channel']['markouts'][:100]: row['post_fill_bps'] = None
@@ -106,10 +107,21 @@ class ContractTests(unittest.TestCase):
         windows[0]['acquisition_status'] = 'OBSERVATION_FAILED'
         self.assertEqual(evaluate_campaign(windows,plan)['state'],'ACQUISITION_FAILURE')
 
-    def test_insufficient_at_fixed_terminal_budget_is_budget_exhausted(self):
+    def test_only_an_observational_shortfall_at_terminal_budget_is_budget_exhausted(self):
+        windows,plan,_ = campaign()
+        plan['terminal_budget'] = True
+        for w in windows: w['channel']['markouts'] = w['channel']['markouts'][:2]
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'BUDGET_EXHAUSTED')
+        self.assertEqual((result['reason_classes']['design'],result['reason_classes']['assumption']),([],[]))
+        # Waiting longer cannot qualify an assumption or repair a design: never BUDGET_EXHAUSTED.
         windows,plan,_ = campaign()
         plan.update(terminal_budget=True,independent_blocks_assumption='UNKNOWN')
-        self.assertEqual(evaluate_campaign(windows,plan)['state'],'BUDGET_EXHAUSTED')
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'NOT_ASSESSABLE')
+        windows,plan,_ = campaign()
+        plan['terminal_budget'] = True
+        windows[1]['id'] = windows[0]['id']; plan['windows'][1]['id'] = plan['windows'][0]['id']
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'CAMPAIGN_INVALID')
 
     def test_v1_unavailable_is_preserved_and_never_passes(self):
         windows,plan,_ = campaign()
@@ -240,3 +252,115 @@ class AdversarialPropertyTests(unittest.TestCase):
         self.assertEqual(research['spread_capture'],'NOT_ESTABLISHED')
         self.assertEqual(research['execution_model'],'UNAVAILABLE')
         self.assertEqual(research['unwind_liquidity'],'UNIDENTIFIED')
+
+
+class ReviewTaxonomyTests(unittest.TestCase):
+    """Adversarial review of the V2 decision contract: design, assumptions and observations never mix."""
+
+    def test_reason_classes_are_disjoint_and_map_to_distinct_states(self):
+        windows,plan,_ = campaign()
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'RESEARCH_CANDIDATE')
+        self.assertEqual(result['reason_classes'],dict(design=[],assumption=[],instrument=[],observation=[]))
+        windows,plan,_ = campaign()
+        plan.pop('clock_domain_id')
+        plan['independent_blocks_assumption'] = 'UNKNOWN'
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'CAMPAIGN_INVALID')
+        self.assertIn('CLOCK_DOMAIN_UNDECLARED',result['reason_classes']['design'])
+        self.assertIn('BLOCK_INDEPENDENCE_UNQUALIFIED',result['reason_classes']['assumption'])
+
+    def test_failed_or_clockless_windows_are_classified_not_crashed(self):
+        windows,plan,_ = campaign()
+        windows[0]['acquisition_status'] = 'OBSERVATION_FAILED'
+        del windows[0]['channel']
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'ACQUISITION_FAILURE')
+        windows,plan,_ = campaign()
+        windows[0]['start_ns'] = None
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'CAMPAIGN_INVALID')
+        self.assertIn('WINDOW_CLOCK_UNAVAILABLE',result['reason_classes']['design'])
+        self.assertIsNone(result['dimensions']['statistical_sufficiency']['by_side_and_horizon'])
+
+    def test_declared_independence_contradicted_by_positive_lag_one_is_not_a_candidate(self):
+        windows,plan,_ = campaign()
+        for w in windows:
+            for row in w['channel']['markouts']:
+                row['post_fill_bps'] = 10. if row['fill_time']-w['start_ns']/1e9 < 40 else -10.
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'NOT_ASSESSABLE')
+        self.assertTrue(any(r.startswith('BLOCK_INDEPENDENCE_CONTRADICTED_BY_LAG1')
+                            for r in result['reason_classes']['assumption']))
+        stats = result['dimensions']['statistical_sufficiency']['by_side_and_horizon']['BID']['1.0']
+        self.assertGreater(stats['lag_one_block_correlation'],stats['independence_falsification']['bound'])
+
+    def test_lag_one_falsification_controls_the_familywise_false_alarm_over_all_cells(self):
+        # Four side x horizon cells are tested on one campaign: each bound is Bonferroni-corrected so a campaign
+        # that satisfies independence is refused at most 5% of the time overall, not about 5% per cell.
+        from statistics import NormalDist
+        windows,plan,_ = campaign()
+        cells = evaluate_campaign(windows,plan)['dimensions']['statistical_sufficiency']['by_side_and_horizon']
+        rows = [row for horizons in cells.values() for row in horizons.values()]
+        self.assertEqual(len(rows),4)
+        for row in rows:
+            test = row['independence_falsification']
+            self.assertEqual((test['family_size'],test['familywise_alpha']),(len(rows),.05))
+            self.assertAlmostEqual(test['bound'],NormalDist().inv_cdf(1-.05/len(rows))/row['populated_blocks']**.5)
+
+    def test_negative_or_absent_dependence_signal_does_not_block_the_fixed_design(self):
+        windows,plan,_ = campaign()  # alternating -1/0/1 block medians: negative lag-1
+        stats = evaluate_campaign(windows,plan)['dimensions']['statistical_sufficiency']['by_side_and_horizon']['BID']['1.0']
+        self.assertFalse(stats['independence_falsification']['contradicted'])
+
+    def test_windows_scored_under_different_selector_configurations_are_an_invalid_campaign(self):
+        windows,plan,_ = campaign()
+        windows[0]['v1_selector']['gate_results']['coverage_ratio']['threshold'] = .1
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'CAMPAIGN_INVALID')
+        windows,plan,_ = campaign()
+        for i,w in enumerate(windows): w['selector_config_sha256'] = str(i)*64
+        result = evaluate_campaign(windows,plan)
+        self.assertIn('V1_SELECTOR_CONFIGURATION_DIFFERS_ACROSS_WINDOWS',result['reason_classes']['design'])
+
+    def test_a_candidate_cannot_rest_on_vacuous_property_gates(self):
+        config = SelectorConfig(1.,.8,0.,0.,0.,1000.,1.,3)
+        vacuous = asdict(select_pairs([profile('X/USDT')],config)[0])
+        windows,plan,_ = campaign()
+        for w in windows: w['v1_selector'] = copy.deepcopy(vacuous)
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'NOT_ASSESSABLE')
+        self.assertEqual(result['dimensions']['market_opportunity_research']['v1_vacuous_property_gates'],
+                         ['spread_mean_bps','spread_persistence_ratio','two_sided_depth_persistence'])
+        self.assertTrue(any(r.startswith('CANDIDATE_WOULD_REST_ON_VACUOUS') for r in result['reason_classes']['assumption']))
+
+    def test_an_observed_property_failure_is_still_unsuitable_with_other_gates_vacuous(self):
+        config = SelectorConfig(1.,.8,50.,0.,0.,1000.,1.,3)
+        failing = asdict(select_pairs([profile('X/USDT')],config)[0])
+        self.assertEqual(failing['gate_results']['spread_mean_bps']['status'],'FAIL')
+        windows,plan,_ = campaign()
+        for w in windows: w['v1_selector'] = copy.deepcopy(failing)
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'OBSERVED_UNSUITABLE')
+
+    def test_window_end_censoring_is_not_missing_outcome(self):
+        windows,plan,_ = campaign()
+        for w in windows:
+            end = w['end_ns']/1e9
+            w['channel']['markouts'] += [dict(side=s,horizon_seconds=h,fill_time=end-.5,post_fill_bps=None,gross_bps=None,
+                                              lag_ms=None,horizon_within_window=False)
+                                         for s in ('BID','ASK') for h in (1.,5.) for _ in range(30)]
+        result = evaluate_campaign(windows,plan)
+        row = result['dimensions']['statistical_sufficiency']['by_side_and_horizon']['BID']['5.0']
+        self.assertEqual((row['missing_ratio'],row['censored_by_window_end']),(0.,90))
+        self.assertEqual(result['state'],'RESEARCH_CANDIDATE')
+        windows[0]['channel']['markouts'][-1]['post_fill_bps'] = 1.  # a censored horizon cannot carry a value
+        with self.assertRaisesRegex(ValueError,'future horizon crosses window'):
+            evaluate_campaign(windows,plan)
+
+    def test_v1_admission_provenance_is_reported_per_window(self):
+        windows,plan,_ = campaign()
+        windows[0]['v1_admission'] = 'RESEARCH_QUOTES_ONLY'
+        provenance = evaluate_campaign(windows,plan)['v1_provenance']
+        self.assertEqual([p['admission'] for p in provenance],['RESEARCH_QUOTES_ONLY','NATIVE_WARMUP','NATIVE_WARMUP'])
+
+
+if __name__ == '__main__':
+    unittest.main()

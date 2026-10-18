@@ -19,6 +19,13 @@ PROPERTY_GATES = frozenset({'spread_mean_bps','spread_persistence_ratio',
                             'two_sided_depth_persistence','volatility_to_spread_ratio'})
 INDEPENDENCE = 'PREREGISTERED_INDEPENDENT_REPRESENTATIVE_BLOCKS'
 MISSINGNESS = 'PREREGISTERED_NONINFORMATIVE'
+# Min-rule property gates on metrics that cannot be negative: a threshold <= 0 can never fail (vacuous PASS).
+NONNEGATIVE_MIN_PROPERTY_GATES = frozenset({'spread_mean_bps','spread_persistence_ratio','two_sided_depth_persistence'})
+# One-sided normal bound for the lag-1 autocorrelation of an independent series (falsification only), Bonferroni
+# over the family of 4 side x horizon cells so a campaign that satisfies independence is refused at most 5% of the
+# time (inv_cdf(1 - .05/4)). Measured: evidence/selector_rigor_battery.py.
+LAG_ONE_FALSIFICATION_FAMILY = 4
+LAG_ONE_FALSIFICATION_Z = 2.2414027276049464
 
 
 def classify_instrument(market, admission):
@@ -72,12 +79,24 @@ def lag_one(values):
     return sum((x-ma)*(y-mb) for x,y in zip(a,b))/sqrt(va*vb) if va and vb else None
 
 
+def censored_by_window_end(row, window, horizon):
+    """A horizon that ends after the window cannot be observed by design: censoring, not missingness."""
+    if row.get('horizon_within_window') is False:
+        return True
+    return round(row['fill_time']*1e9)+round(horizon*1e9) > window['end_ns']
+
+
 def summarize_side(windows, side, horizon):
-    blocks,all_values,by_window,by_regime,missing,total = {},[],{}, {},0,0
+    blocks,all_values,by_window,by_regime,missing,total,censored = {},[],{}, {},0,0,0
     for window in windows:
         values = []
         for row in window['channel']['markouts']:
             if row['side'] != side or row['horizon_seconds'] != horizon: continue
+            if censored_by_window_end(row, window, horizon):
+                if row['post_fill_bps'] is not None:
+                    raise ValueError('future horizon crosses window')
+                censored += 1
+                continue
             total += 1
             value = row['post_fill_bps']
             if value is None:
@@ -102,11 +121,20 @@ def summarize_side(windows, side, horizon):
     ordered = sorted(all_values)
     trim = max(1,len(ordered)//20)
     sensitivity = sorted({min(len(block_values),n) for n in (6,10,20,50,len(block_values)) if n and block_values})
+    lag = lag_one(block_values)
+    bound = LAG_ONE_FALSIFICATION_Z/sqrt(len(block_values)) if block_values else None
     return dict(raw_proxy_count=total,valid_count=len(all_values),missing_count=missing,
+                censored_by_window_end=censored,
                 missing_ratio=missing/total if total else 1.,temporal_block_seconds=10.,
                 populated_blocks=len(block_values),effective_independent_n=None,
                 effective_n_reason='NOT_IDENTIFIABLE_WITHOUT_A_VALIDATED_DEPENDENCE_MODEL',
-                kish_block_occupancy=kish,lag_one_block_correlation=lag_one(block_values),
+                kish_block_occupancy=kish,lag_one_block_correlation=lag,
+                independence_falsification=dict(
+                    test='ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION', bound=bound,
+                    family_size=LAG_ONE_FALSIFICATION_FAMILY, familywise_alpha=.05,
+                    contradicted=lag is not None and bound is not None and len(block_values) >= 20 and lag > bound,
+                    meaning='a significant positive lag-1 correlation contradicts the declared independence; '
+                            'passing it does not prove independence'),
                 raw_median_bps=median(all_values) if all_values else None,
                 block_median_bps=median(block_values) if block_values else None,
                 negative_ratio=sum(x<0 for x in all_values)/len(all_values) if all_values else None,
@@ -122,80 +150,123 @@ def summarize_side(windows, side, horizon):
                 missingness='UNIDENTIFIED_FROM_OBSERVED_OUTCOMES; NO_IMPUTATION')
 
 
+def _structurally_complete(window):
+    channel = window.get('channel')
+    return (type(window.get('start_ns')) is int and type(window.get('end_ns')) is int
+            and window['end_ns'] > window['start_ns'] and isinstance(channel, dict)
+            and isinstance(channel.get('markouts'), list))
+
+
+def _threshold_signature(result):
+    return tuple(sorted((name, g.get('rule'), g.get('threshold')) for name, g in result.get('gate_results', {}).items()))
+
+
 def evaluate_campaign(windows, plan):
     """All planned windows, favorable or unfavorable, must be present once.
 
+    Reasons are kept in four classes that never mix:
+    - design: the campaign/evidence contract is invalid (more observation cannot repair it) -> CAMPAIGN_INVALID;
+    - assumption: a statistical or selection premise is missing or contradicted by the data -> NOT_ASSESSABLE;
+    - instrument: venue metadata cannot type the instrument -> NOT_ASSESSABLE;
+    - observation: genuine shortfall of observations -> INSUFFICIENT_EVIDENCE, or BUDGET_EXHAUSTED only when the
+      preregistered terminal budget is reached and every remaining reason is observational.
     Callers must build channel evidence from verified recordings; the CLI does so.
-    This pure function cannot authenticate an operator's statistical assumptions.
+    This pure function cannot authenticate an operator's statistical assumptions; it can only falsify them.
     """
     expected = plan.get('windows',[])
     expected_ids = [w['id'] for w in expected]
-    actual_ids = [w['id'] for w in windows]
-    reasons = []
+    actual_ids = [w.get('id') for w in windows]
+    design, assumption, instrument_reasons, observation = [], [], [], []
     if (len(expected_ids)<3 or len(set(expected_ids))!=len(expected_ids)
-            or sorted(actual_ids)!=sorted(expected_ids) or len(set(actual_ids))!=len(actual_ids)):
-        reasons.append('FIXED_WINDOW_DESIGN_INCOMPLETE_OR_DUPLICATED')
+            or sorted(map(str,actual_ids))!=sorted(map(str,expected_ids)) or len(set(actual_ids))!=len(actual_ids)):
+        design.append('FIXED_WINDOW_DESIGN_INCOMPLETE_OR_DUPLICATED')
     declared = {w['id']:w['regime'] for w in expected}
-    if len(set(declared.values())) < 2 or any(declared.get(w['id'])!=w['regime'] for w in windows):
-        reasons.append('REGIME_DESIGN_INCOMPLETE')
-    if not plan.get('preregistered'):
-        reasons.append('PREREGISTRATION_NOT_DECLARED')
-    if plan.get('independent_blocks_assumption') != INDEPENDENCE:
-        reasons.append('BLOCK_INDEPENDENCE_UNQUALIFIED')
-    if plan.get('missingness_assumption') != MISSINGNESS:
-        reasons.append('MISSINGNESS_ASSUMPTION_UNQUALIFIED')
+    if len(set(declared.values())) < 2 or any(declared.get(w.get('id'))!=w.get('regime') for w in windows):
+        design.append('REGIME_DESIGN_INCOMPLETE')
+    structural = [_structurally_complete(w) for w in windows]
     known_clocks = all(type(w.get('start_ns')) is int and type(w.get('end_ns')) is int
                        and w['end_ns'] > w['start_ns'] for w in windows)
-    if not known_clocks: reasons.append('WINDOW_CLOCK_UNAVAILABLE')
+    if not known_clocks: design.append('WINDOW_CLOCK_UNAVAILABLE')
+    elif not all(structural): design.append('CHANNEL_EVIDENCE_MISSING')
     ordered = sorted(windows,key=lambda w:w['start_ns']) if known_clocks else []
     if any(a['end_ns'] >= b['start_ns'] for a,b in zip(ordered,ordered[1:])):
-        reasons.append('OVERLAPPING_WINDOWS_OR_CLOCK_DOMAIN_AMBIGUITY')
+        design.append('OVERLAPPING_WINDOWS_OR_CLOCK_DOMAIN_AMBIGUITY')
     if not plan.get('clock_domain_id'):
-        reasons.append('CLOCK_DOMAIN_UNDECLARED')
-    digests = [w['recording_sha256'] for w in windows]
-    if len(set(digests)) != len(digests): reasons.append('REUSED_RECORDING_NOT_INDEPENDENT_WINDOW')
-    if len({w['symbol'] for w in windows}) != 1: reasons.append('MIXED_INSTRUMENT_CAMPAIGN')
+        design.append('CLOCK_DOMAIN_UNDECLARED')
+    digests = [w.get('recording_sha256') for w in windows]
+    if len(set(digests)) != len(digests): design.append('REUSED_RECORDING_NOT_INDEPENDENT_WINDOW')
+    if len({w.get('symbol') for w in windows}) != 1: design.append('MIXED_INSTRUMENT_CAMPAIGN')
+    native = [copy.deepcopy(w.get('v1_selector') or {}) for w in windows]
+    if any(len(result.get('gate_results',{})) != 7 for result in native): design.append('SEVEN_V1_GATES_REQUIRED')
+    elif len({_threshold_signature(r) for r in native}) != 1:
+        design.append('V1_SELECTOR_CONFIGURATION_DIFFERS_ACROSS_WINDOWS')
+    configs = {w.get('selector_config_sha256') for w in windows if w.get('selector_config_sha256') is not None}
+    if len(configs) > 1: design.append('V1_SELECTOR_CONFIGURATION_DIFFERS_ACROSS_WINDOWS')
+    if not plan.get('preregistered'):
+        assumption.append('PREREGISTRATION_NOT_DECLARED')
+    if plan.get('independent_blocks_assumption') != INDEPENDENCE:
+        assumption.append('BLOCK_INDEPENDENCE_UNQUALIFIED')
+    if plan.get('missingness_assumption') != MISSINGNESS:
+        assumption.append('MISSINGNESS_ASSUMPTION_UNQUALIFIED')
     invalid = any(w.get('data_status') != 'QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE' for w in windows)
     failed = any(w.get('acquisition_status') not in ('COMPLETE','PARTIAL') for w in windows)
-    instruments = [classify_instrument(w['market'],w['admission']) for w in windows]
-    if not instruments or any(i['status']=='UNKNOWN' for i in instruments): reasons.append('INSTRUMENT_CATEGORY_UNAVAILABLE')
+    instruments = [classify_instrument(w.get('market') or {},w.get('admission') or {}) for w in windows]
+    if not instruments or any(i['status']=='UNKNOWN' for i in instruments):
+        instrument_reasons.append('INSTRUMENT_CATEGORY_UNAVAILABLE')
     excluded = any(i['status']=='EXCLUDED' for i in instruments)
-    if any(w['channel'].get('simultaneous_coverage_lower_bound',0) is None or
-           w['channel'].get('simultaneous_coverage_lower_bound',0)<.8 for w in windows):
-        reasons.append('CAUSAL_SIMULTANEOUS_COVERAGE_BELOW_80_PERCENT')
-    stats = {side:{str(h):summarize_side(windows,side,h) for h in (1.,5.)} for side in ('BID','ASK')}
-    for side, horizons in stats.items():
-        for h, row in horizons.items():
-            if row['populated_blocks'] < 20 or row['missing_ratio'] > .2:
-                reasons.append('STATISTICAL_SUFFICIENCY:'+side+':'+h)
-    native = [copy.deepcopy(w['v1_selector']) for w in windows]
+    stats = None
+    if known_clocks and all(structural) and not invalid:
+        if any(w['channel'].get('simultaneous_coverage_lower_bound',0) is None or
+               w['channel'].get('simultaneous_coverage_lower_bound',0)<.8 for w in windows):
+            observation.append('CAUSAL_SIMULTANEOUS_COVERAGE_BELOW_80_PERCENT')
+        stats = {side:{str(h):summarize_side(windows,side,h) for h in (1.,5.)} for side in ('BID','ASK')}
+        for side, horizons in stats.items():
+            for h, row in horizons.items():
+                if row['populated_blocks'] < 20 or row['missing_ratio'] > .2:
+                    observation.append('STATISTICAL_SUFFICIENCY:'+side+':'+h)
+                if plan.get('independent_blocks_assumption') == INDEPENDENCE and row['independence_falsification']['contradicted']:
+                    assumption.append('BLOCK_INDEPENDENCE_CONTRADICTED_BY_LAG1:'+side+':'+h)
     gates = [g for result in native for g in result.get('gate_results',{}).values()]
-    if any(len(result.get('gate_results',{})) != 7 for result in native): reasons.append('SEVEN_V1_GATES_REQUIRED')
-    if any(g['status']=='UNAVAILABLE' for g in gates): reasons.append('V1_UNAVAILABLE_PRESERVED')
-    property_failure = any(g['name'] in PROPERTY_GATES and g['status']=='FAIL' for g in gates)
+    if any(g.get('status')=='UNAVAILABLE' for g in gates): observation.append('V1_UNAVAILABLE_PRESERVED')
+    property_failure = any(g.get('name') in PROPERTY_GATES and g.get('status')=='FAIL' for g in gates)
     native_pass = bool(native) and all(r.get('eligible') and r.get('rankable') and
-                           all(g['status']=='PASS' for g in r.get('gate_results',{}).values()) for r in native)
+                           all(g.get('status')=='PASS' for g in r.get('gate_results',{}).values()) for r in native)
+    vacuous = sorted({g['name'] for g in gates if g.get('name') in NONNEGATIVE_MIN_PROPERTY_GATES
+                      and g.get('rule') == 'min' and type(g.get('threshold')) in (int,float) and g['threshold'] <= 0})
     if invalid: state = 'DATA_INVALID'
     elif failed: state = 'ACQUISITION_FAILURE'
+    elif design: state = 'CAMPAIGN_INVALID'
     elif excluded: state = 'OBSERVED_UNSUITABLE'
-    elif reasons: state = 'BUDGET_EXHAUSTED' if plan.get('terminal_budget',False) else 'INSUFFICIENT_EVIDENCE'
+    elif assumption or instrument_reasons: state = 'NOT_ASSESSABLE'
+    elif observation: state = 'BUDGET_EXHAUSTED' if plan.get('terminal_budget',False) else 'INSUFFICIENT_EVIDENCE'
     elif property_failure: state = 'OBSERVED_UNSUITABLE'
+    elif native_pass and vacuous: state = 'NOT_ASSESSABLE'  # a candidate cannot rest on gates that cannot fail
     elif native_pass: state = 'RESEARCH_CANDIDATE'
     else: state = 'INSUFFICIENT_EVIDENCE'
+    if state == 'NOT_ASSESSABLE' and vacuous and not (assumption or instrument_reasons):
+        assumption.append('CANDIDATE_WOULD_REST_ON_VACUOUS_V1_PROPERTY_GATES:'+','.join(vacuous))
+    reasons = sorted(set(design+assumption+instrument_reasons+observation))
+    sufficiency_status = ('CAMPAIGN_INVALID' if design else 'NOT_ASSESSABLE' if assumption or instrument_reasons
+                          else 'INSUFFICIENT_EVIDENCE' if observation else 'CONDITIONAL_FIXED_DESIGN')
     return dict(schema=SCHEMA,state=state,operational_use=False,economic_status='NOT_DEMONSTRATED',
                 plan_sha256=digest(plan),window_ids=actual_ids,
+                reason_classes=dict(design=sorted(set(design)),assumption=sorted(set(assumption)),
+                                    instrument=sorted(set(instrument_reasons)),observation=sorted(set(observation))),
                 dimensions=dict(instrument_eligibility=instruments,
                                 data_quality=dict(status='DATA_INVALID' if invalid else 'VALID_NORMALIZED_EVIDENCE',
                                                   wire_continuity='NATIVE_PROVENANCE; NOT_REPROVED_FROM_NORMALIZED_BOOKS'),
-                                statistical_sufficiency=dict(status='INSUFFICIENT_EVIDENCE' if reasons else 'CONDITIONAL_FIXED_DESIGN',
-                                    reasons=sorted(set(reasons)),inference_scope='CONDITIONAL_ON_DECLARED_ASSUMPTIONS_NOT_EMPIRICALLY_VALIDATED',
+                                statistical_sufficiency=dict(status=sufficiency_status,
+                                    reasons=reasons,inference_scope='CONDITIONAL_ON_DECLARED_ASSUMPTIONS_NOT_EMPIRICALLY_VALIDATED',
                                     by_side_and_horizon=stats),
                                 market_opportunity_research=dict(v1_property_gate_failure=property_failure,
+                                    v1_vacuous_property_gates=vacuous,
                                     execution_model='UNAVAILABLE',queue_position='UNIDENTIFIED',fill_probability='UNIDENTIFIED',
                                     fees='UNAVAILABLE_UNVERIFIED_TIER',slippage='UNAVAILABLE',unwind_liquidity='UNIDENTIFIED',
                                     inventory_risk='NOT_ESTIMATED',spread_capture='NOT_ESTABLISHED',
-                                    tick_sizes=[tick_size(w['market']) for w in windows])),
+                                    tick_sizes=[tick_size(w.get('market') or {}) for w in windows])),
                 v1_results=native,v1_results_sha256=digest(native),v1_modified=False,
+                v1_provenance=[dict(window=w.get('id'),admission=w.get('v1_admission','NATIVE_WARMUP'),
+                                    selector_config_sha256=w.get('selector_config_sha256')) for w in windows],
                 no_optional_stopping='FIXED_DESIGN_ONLY; ALL_WINDOWS_RETAINED; NO_ACQUISITION_CONTROLLER')
 
 

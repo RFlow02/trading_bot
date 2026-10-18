@@ -38,7 +38,11 @@ def analyze_plan(path, expected_sha256):
             report = read_json(report_path,32*1024*1024)
             window['acquisition_report_sha256'] = hashlib.sha256(report_path.read_bytes()).hexdigest()
             target = report['targeted_research']
+            diagnostics = report.get('observation_diagnostics',{}).get(symbol,{})
             window.update(acquisition_status=report['metadata']['status'],
+                          selector_config_sha256=report['configuration']['selector_config']['sha256'],
+                          v1_admission=('RESEARCH_QUOTES_ONLY' if diagnostics.get('research_quotes_only_admission')
+                                        else 'NATIVE_WARMUP'),
                           market=target['raw_market_metadata'].get(symbol,{}),
                           admission=next((r for r in target['admission'] if r['symbol']==symbol),{}),
                           v1_selector=next((r for r in report['selector_results'] if r['symbol']==symbol),{}))
