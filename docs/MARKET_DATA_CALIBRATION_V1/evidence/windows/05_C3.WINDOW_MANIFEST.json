@@ -1,0 +1,96 @@
+{
+ "schema": "STARK_MARKET_DATA_CALIBRATION_LEDGER_V1",
+ "index": 5,
+ "label": "C3",
+ "config": "C",
+ "treatment": {
+  "sample_interval_seconds": 0.2,
+  "nominal_attempts": 600,
+  "warmup_attempts": 300
+ },
+ "plan_sha256": "3e9b504528a29624e2dfc8f04cbfeae49bbb94b145657ba9b309463e4a73ac7d",
+ "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+ "python": "3.14.7",
+ "host": "Windows-11-10.0.26300-SP0",
+ "started_utc": "2026-10-18T12:37:35.592890+00:00",
+ "ended_utc": "2026-10-18T12:40:13.164671+00:00",
+ "command": [
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "-B",
+  "-s",
+  "-m",
+  "research.run_pair_selection",
+  "--target-symbols",
+  "ZK/USDT",
+  "--duration-seconds",
+  "120.0",
+  "--sample-interval-seconds",
+  "0.2",
+  "--attempt-telemetry",
+  "--experimental-warmup-seconds",
+  "60.0",
+  "--selector-config",
+  "research/pair_selector_EXPLORATORY_UNVALIDATED_v1.json",
+  "--output",
+  "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\market_data_calibration_20261018\\campaign\\windows\\05_C3\\session.json"
+ ],
+ "runner": {
+  "exit_code": 0,
+  "wall_seconds": 150.7265855000005,
+  "cpu_seconds": 4.671875,
+  "peak_working_set": 184451072
+ },
+ "acquisition_sha256": "6010ab76644d0c6cf4cb10d0435460935bb54d6605a9f79767a0138809c0e60f",
+ "readout_exit": 0,
+ "window_class": "QUALIFIED",
+ "qualified": true,
+ "reasons": [
+  "runner_exit=0",
+  "native=COMPLETE",
+  "telemetry=COMPLETE",
+  "readout_exit=0"
+ ],
+ "evidence_bytes": 822750,
+ "files": {
+  "readout/temporal.json": {
+   "sha256": "00b0cb6627d29bb6e219885741a79b4f8eb70c75762987b03673e5c369f43fff",
+   "bytes": 35098
+  },
+  "readout/temporal.md": {
+   "sha256": "a8d16cae41bd4730cd5eca61842a236a8ed947389ef123f899dd3ca092fb75d1",
+   "bytes": 1105
+  },
+  "readout.stderr.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "readout.stdout.log": {
+   "sha256": "23ec23c84fe85740b9bcf62b11dc4dbcdb4034b76163c8e6d0f6cffa60aaabc5",
+   "bytes": 146
+  },
+  "runner.stderr.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "runner.stdout.log": {
+   "sha256": "8d4983294add9e82d72cd3849cf02b05ac6b0cc33319f7a0848fdc1c57ca4331",
+   "bytes": 3235
+  },
+  "session.json": {
+   "sha256": "6010ab76644d0c6cf4cb10d0435460935bb54d6605a9f79767a0138809c0e60f",
+   "bytes": 268236
+  },
+  "session.json.attempts/attempts.ndjson": {
+   "sha256": "cb0ba9cd9add4d846f8e9bf8decd56f5ee808e97b4d316285d5d0d3c5b6be4c2",
+   "bytes": 512385
+  },
+  "session.json.attempts/manifest.json": {
+   "sha256": "e51687acb7061cc5796cf6367e999784c3e11295ee405f82188ad7df62d8b641",
+   "bytes": 2481
+  },
+  "session.json.sha256": {
+   "sha256": "0184177cbddbce3948a7dd75d1e4b3f7611eebb926423aa2cb084a8c57991d5b",
+   "bytes": 64
+  }
+ }
+}

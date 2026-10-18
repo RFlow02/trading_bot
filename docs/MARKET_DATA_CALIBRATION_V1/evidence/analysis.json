@@ -1,0 +1,1669 @@
+{
+ "schema": "STARK_MARKET_DATA_CALIBRATION_ANALYSIS_V1",
+ "plan_sha256": "3e9b504528a29624e2dfc8f04cbfeae49bbb94b145657ba9b309463e4a73ac7d",
+ "windows": [
+  {
+   "label": "A1",
+   "config": "A",
+   "index": 1,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:25:40.342027+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 174.54934849997517,
+    "cpu_seconds": 4.46875,
+    "peak_working_set": 184438784
+   },
+   "evidence_bytes": 427672,
+   "metrics": {
+    "observation_span_seconds": 122.3070338,
+    "attempts": 240,
+    "accepted": 185,
+    "accepted_fraction": 0.7708333333333334,
+    "accepted_per_second": 1.5125867601573704,
+    "distinct_snapshots_per_second": 0.4823925343204587,
+    "new_watch_return_records_per_second": 1.5044106155078711,
+    "identical_ratio": 0.6847826086956522,
+    "rejections": {
+     "DEPTH_STALE": 55
+    },
+    "rejection_fraction": 0.22916666666666666,
+    "ages_ms": {
+     "ticker": {
+      "p50": 61.0,
+      "p95": 101,
+      "p99": 103,
+      "max": 104
+     },
+     "depth": {
+      "p50": 672.5,
+      "p95": 6096,
+      "p99": 8643,
+      "max": 9153
+     },
+     "flow_heartbeat": {
+      "p50": 61.0,
+      "p95": 109,
+      "p99": 110,
+      "max": 112
+     },
+     "last_trade": {
+      "p50": 10620.0,
+      "p95": 31061,
+      "p99": 36170,
+      "max": 37181
+     }
+    },
+    "oversleep_p95_ms": 14.1838,
+    "oversleep_p50_ms": 10.4391,
+    "final_drift_ms": 2306.9164,
+    "drift_per_attempt_ms": 9.612151666666668,
+    "loop_body_p95_ms": 0.1039,
+    "callback_p95_ms": 0.0021,
+    "record_p95_ms": 0.0125,
+    "record_wall_gap_p95_s": 1.0049998760223389,
+    "record_wall_gap_max_s": 8.151000022888184,
+    "gaps_over_one_second": 10,
+    "native_coverage": 0.7280183903675128,
+    "intersection_coverage": 0.7280183903675128,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 5,
+      "matches": 4,
+      "post_fill": 4,
+      "lag_p95_ms": 223.9999771118164
+     },
+     "1.0s_ASK": {
+      "raw": 1,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 203.00006866455078
+     },
+     "5.0s_BID": {
+      "raw": 5,
+      "matches": 3,
+      "post_fill": 3,
+      "lag_p95_ms": 204.9999237060547
+     },
+     "5.0s_ASK": {
+      "raw": 1,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 5,
+      "lag_p50_ms": 203.00006866455078,
+      "lag_p95_ms": 223.9999771118164,
+      "raw_proxies": 6
+     },
+     "5.0": {
+      "samples": 3,
+      "lag_p50_ms": 93.00017356872559,
+      "lag_p95_ms": 204.9999237060547,
+      "raw_proxies": 6
+     }
+    },
+    "warmup_attempts": 80,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 79,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 40.7529271,
+    "runner_wall_seconds": 174.54934849997517,
+    "runner_cpu_seconds": 4.46875,
+    "runner_peak_working_set": 184438784,
+    "observation_cpu_seconds": 0.5,
+    "writer_cpu_seconds": 0.078125,
+    "telemetry_bytes": 238471,
+    "evidence_bytes": 427672,
+    "session_json_bytes": 148017,
+    "profile_build_ms": 3.9984
+   }
+  },
+  {
+   "label": "C1",
+   "config": "C",
+   "index": 2,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:28:41.726336+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 165.3929098000517,
+    "cpu_seconds": 4.28125,
+    "peak_working_set": 184406016
+   },
+   "evidence_bytes": 928297,
+   "metrics": {
+    "observation_span_seconds": 123.1924717,
+    "attempts": 600,
+    "accepted": 548,
+    "accepted_fraction": 0.9133333333333333,
+    "accepted_per_second": 4.4483237687973105,
+    "distinct_snapshots_per_second": 0.9659681176767883,
+    "new_watch_return_records_per_second": 4.4402063896571695,
+    "identical_ratio": 0.7842778793418648,
+    "rejections": {
+     "DEPTH_STALE": 52
+    },
+    "rejection_fraction": 0.08666666666666667,
+    "ages_ms": {
+     "ticker": {
+      "p50": 51.0,
+      "p95": 100,
+      "p99": 105,
+      "max": 115
+     },
+     "depth": {
+      "p50": 395.5,
+      "p95": 2707,
+      "p99": 4603,
+      "max": 5745
+     },
+     "flow_heartbeat": {
+      "p50": 48.0,
+      "p95": 95,
+      "p99": 108,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 25095.5,
+      "p95": 52696,
+      "p99": 55188,
+      "max": 55995
+     }
+    },
+    "oversleep_p95_ms": 15.3455,
+    "oversleep_p50_ms": 2.44785,
+    "final_drift_ms": 3192.3553,
+    "drift_per_attempt_ms": 5.320592166666667,
+    "loop_body_p95_ms": 0.1055,
+    "callback_p95_ms": 0.0018,
+    "record_p95_ms": 0.0126,
+    "record_wall_gap_p95_s": 0.21599984169006348,
+    "record_wall_gap_max_s": 4.0950000286102295,
+    "gaps_over_one_second": 5,
+    "native_coverage": 0.9119847138235276,
+    "intersection_coverage": 0.9119847138235276,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 4,
+      "matches": 4,
+      "post_fill": 4,
+      "lag_p95_ms": 154.00004386901855
+     },
+     "1.0s_ASK": {
+      "raw": 1,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 194.0000057220459
+     },
+     "5.0s_BID": {
+      "raw": 4,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 79.99992370605469
+     },
+     "5.0s_ASK": {
+      "raw": 1,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 5,
+      "lag_p50_ms": 136.99984550476074,
+      "lag_p95_ms": 194.0000057220459,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 2,
+      "lag_p50_ms": 53.50005626678467,
+      "lag_p95_ms": 79.99992370605469,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 150,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 149,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 30.9256422,
+    "runner_wall_seconds": 165.3929098000517,
+    "runner_cpu_seconds": 4.28125,
+    "runner_peak_working_set": 184406016,
+    "observation_cpu_seconds": 0.609375,
+    "writer_cpu_seconds": 0.125,
+    "telemetry_bytes": 564884,
+    "evidence_bytes": 928297,
+    "session_json_bytes": 326940,
+    "profile_build_ms": 16.7605
+   }
+  },
+  {
+   "label": "C2",
+   "config": "C",
+   "index": 3,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:31:30.911780+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 166.37340380001115,
+    "cpu_seconds": 4.6875,
+    "peak_working_set": 184651776
+   },
+   "evidence_bytes": 939023,
+   "metrics": {
+    "observation_span_seconds": 123.0245193,
+    "attempts": 600,
+    "accepted": 555,
+    "accepted_fraction": 0.925,
+    "accepted_per_second": 4.511295822636878,
+    "distinct_snapshots_per_second": 1.040443000536073,
+    "new_watch_return_records_per_second": 4.503167361695191,
+    "identical_ratio": 0.7707581227436823,
+    "rejections": {
+     "DEPTH_STALE": 45
+    },
+    "rejection_fraction": 0.075,
+    "ages_ms": {
+     "ticker": {
+      "p50": 52.5,
+      "p95": 104,
+      "p99": 117,
+      "max": 193
+     },
+     "depth": {
+      "p50": 378.0,
+      "p95": 2219,
+      "p99": 3055,
+      "max": 3671
+     },
+     "flow_heartbeat": {
+      "p50": 47.0,
+      "p95": 95,
+      "p99": 108,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 25385.0,
+      "p95": 53036,
+      "p99": 56109,
+      "max": 57346
+     }
+    },
+    "oversleep_p95_ms": 15.4601,
+    "oversleep_p50_ms": 2.3071,
+    "final_drift_ms": 3024.4081,
+    "drift_per_attempt_ms": 5.040680166666667,
+    "loop_body_p95_ms": 0.1026,
+    "callback_p95_ms": 0.0019,
+    "record_p95_ms": 0.0116,
+    "record_wall_gap_p95_s": 0.21600008010864258,
+    "record_wall_gap_max_s": 2.062999963760376,
+    "gaps_over_one_second": 6,
+    "native_coverage": 0.9314206087679033,
+    "intersection_coverage": 0.9314206087679033,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 2,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 80.00016212463379
+     },
+     "1.0s_ASK": {
+      "raw": 3,
+      "matches": 3,
+      "post_fill": 3,
+      "lag_p95_ms": 108.99996757507324
+     },
+     "5.0s_BID": {
+      "raw": 2,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 187.99996376037598
+     },
+     "5.0s_ASK": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 182.00016021728516
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 4,
+      "lag_p50_ms": 61.00010871887207,
+      "lag_p95_ms": 108.99996757507324,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 4,
+      "lag_p50_ms": 157.00006484985352,
+      "lag_p95_ms": 187.99996376037598,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 154,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 153,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 31.5514494,
+    "runner_wall_seconds": 166.37340380001115,
+    "runner_cpu_seconds": 4.6875,
+    "runner_peak_working_set": 184651776,
+    "observation_cpu_seconds": 0.78125,
+    "writer_cpu_seconds": 0.09375,
+    "telemetry_bytes": 568211,
+    "evidence_bytes": 939023,
+    "session_json_bytes": 333523,
+    "profile_build_ms": 18.9259
+   }
+  },
+  {
+   "label": "A2",
+   "config": "A",
+   "index": 4,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:34:20.957874+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 165.92645670002094,
+    "cpu_seconds": 4.59375,
+    "peak_working_set": 184614912
+   },
+   "evidence_bytes": 418554,
+   "metrics": {
+    "observation_span_seconds": 122.2906795,
+    "attempts": 240,
+    "accepted": 189,
+    "accepted_fraction": 0.7875,
+    "accepted_per_second": 1.5454979952090298,
+    "distinct_snapshots_per_second": 0.49881152226323183,
+    "new_watch_return_records_per_second": 1.5373207571391407,
+    "identical_ratio": 0.6808510638297872,
+    "rejections": {
+     "DEPTH_STALE": 51
+    },
+    "rejection_fraction": 0.2125,
+    "ages_ms": {
+     "ticker": {
+      "p50": 62.0,
+      "p95": 103,
+      "p99": 107,
+      "max": 111
+     },
+     "depth": {
+      "p50": 662.5,
+      "p95": 5162,
+      "p99": 8416,
+      "max": 9437
+     },
+     "flow_heartbeat": {
+      "p50": 62.0,
+      "p95": 108,
+      "p99": 109,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 18840.5,
+      "p95": 46348,
+      "p99": 48948,
+      "max": 49962
+     }
+    },
+    "oversleep_p95_ms": 13.919,
+    "oversleep_p50_ms": 10.4199,
+    "final_drift_ms": 2290.5335,
+    "drift_per_attempt_ms": 9.543889583333334,
+    "loop_body_p95_ms": 0.1071,
+    "callback_p95_ms": 0.0019,
+    "record_p95_ms": 0.0123,
+    "record_wall_gap_p95_s": 1.5120000839233398,
+    "record_wall_gap_max_s": 8.14299988746643,
+    "gaps_over_one_second": 10,
+    "native_coverage": 0.7449294645578239,
+    "intersection_coverage": 0.7449294645578239,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 2,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 111.9999885559082
+     },
+     "1.0s_ASK": {
+      "raw": 3,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 7.999897003173828
+     },
+     "5.0s_BID": {
+      "raw": 2,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 99.99990463256836
+     },
+     "5.0s_ASK": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 82.99994468688965
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 2,
+      "lag_p50_ms": 59.999942779541016,
+      "lag_p95_ms": 111.9999885559082,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 3,
+      "lag_p50_ms": 82.99994468688965,
+      "lag_p95_ms": 99.99990463256836,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 63,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 62,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 32.0933797,
+    "runner_wall_seconds": 165.92645670002094,
+    "runner_cpu_seconds": 4.59375,
+    "runner_peak_working_set": 184614912,
+    "observation_cpu_seconds": 0.78125,
+    "writer_cpu_seconds": 0.0625,
+    "telemetry_bytes": 226198,
+    "evidence_bytes": 418554,
+    "session_json_bytes": 151071,
+    "profile_build_ms": 4.192
+   }
+  },
+  {
+   "label": "C3",
+   "config": "C",
+   "index": 5,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:37:35.592890+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 150.7265855000005,
+    "cpu_seconds": 4.671875,
+    "peak_working_set": 184451072
+   },
+   "evidence_bytes": 822750,
+   "metrics": {
+    "observation_span_seconds": 122.7520892,
+    "attempts": 600,
+    "accepted": 432,
+    "accepted_fraction": 0.72,
+    "accepted_per_second": 3.5192883706943867,
+    "distinct_snapshots_per_second": 0.6924525729375529,
+    "new_watch_return_records_per_second": 3.5111418698362975,
+    "identical_ratio": 0.8051044083526682,
+    "rejections": {
+     "DEPTH_STALE": 168
+    },
+    "rejection_fraction": 0.28,
+    "ages_ms": {
+     "ticker": {
+      "p50": 52.0,
+      "p95": 101,
+      "p99": 105,
+      "max": 114
+     },
+     "depth": {
+      "p50": 695.0,
+      "p95": 6558,
+      "p99": 9721,
+      "max": 10985
+     },
+     "flow_heartbeat": {
+      "p50": 47.0,
+      "p95": 94,
+      "p99": 107,
+      "max": 109
+     },
+     "last_trade": {
+      "p50": 21098.5,
+      "p95": 48532,
+      "p99": 50995,
+      "max": 51816
+     }
+    },
+    "oversleep_p95_ms": 15.2627,
+    "oversleep_p50_ms": 2.09655,
+    "final_drift_ms": 2752.0126,
+    "drift_per_attempt_ms": 4.586687666666666,
+    "loop_body_p95_ms": 0.0968,
+    "callback_p95_ms": 0.0018,
+    "record_p95_ms": 0.0121,
+    "record_wall_gap_p95_s": 0.21599984169006348,
+    "record_wall_gap_max_s": 9.276000022888184,
+    "gaps_over_one_second": 9,
+    "native_coverage": 0.7080228804163801,
+    "intersection_coverage": 0.7080228804163801,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 1,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 62.00003623962402
+     },
+     "1.0s_ASK": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 156.00013732910156
+     },
+     "5.0s_BID": {
+      "raw": 1,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 149.99985694885254
+     },
+     "5.0s_ASK": {
+      "raw": 3,
+      "matches": 3,
+      "post_fill": 3,
+      "lag_p95_ms": 155.99989891052246
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 3,
+      "lag_p50_ms": 62.00003623962402,
+      "lag_p95_ms": 156.00013732910156,
+      "raw_proxies": 4
+     },
+     "5.0": {
+      "samples": 4,
+      "lag_p50_ms": 108.50000381469727,
+      "lag_p95_ms": 155.99989891052246,
+      "raw_proxies": 4
+     }
+    },
+    "warmup_attempts": 81,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 80,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 16.8545502,
+    "runner_wall_seconds": 150.7265855000005,
+    "runner_cpu_seconds": 4.671875,
+    "runner_peak_working_set": 184451072,
+    "observation_cpu_seconds": 0.859375,
+    "writer_cpu_seconds": 0.03125,
+    "telemetry_bytes": 512385,
+    "evidence_bytes": 822750,
+    "session_json_bytes": 268236,
+    "profile_build_ms": 12.3683
+   }
+  },
+  {
+   "label": "A3",
+   "config": "A",
+   "index": 6,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:40:13.170362+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 154.60890400002245,
+    "cpu_seconds": 4.59375,
+    "peak_working_set": 184487936
+   },
+   "evidence_bytes": 392260,
+   "metrics": {
+    "observation_span_seconds": 122.2869097,
+    "attempts": 240,
+    "accepted": 163,
+    "accepted_fraction": 0.6791666666666667,
+    "accepted_per_second": 1.3329308950555645,
+    "distinct_snapshots_per_second": 0.44976195845433165,
+    "new_watch_return_records_per_second": 1.3247534049018495,
+    "identical_ratio": 0.6666666666666666,
+    "rejections": {
+     "DEPTH_STALE": 77
+    },
+    "rejection_fraction": 0.32083333333333336,
+    "ages_ms": {
+     "ticker": {
+      "p50": 60.0,
+      "p95": 102,
+      "p99": 104,
+      "max": 113
+     },
+     "depth": {
+      "p50": 959.5,
+      "p95": 8103,
+      "p99": 11166,
+      "max": 12180
+     },
+     "flow_heartbeat": {
+      "p50": 60.0,
+      "p95": 108,
+      "p99": 110,
+      "max": 113
+     },
+     "last_trade": {
+      "p50": 20234.0,
+      "p95": 47702,
+      "p99": 50250,
+      "max": 51276
+     }
+    },
+    "oversleep_p95_ms": 13.8856,
+    "oversleep_p50_ms": 10.34965,
+    "final_drift_ms": 2286.8125,
+    "drift_per_attempt_ms": 9.528385416666667,
+    "loop_body_p95_ms": 0.1101,
+    "callback_p95_ms": 0.0019,
+    "record_p95_ms": 0.013,
+    "record_wall_gap_p95_s": 1.5329999923706055,
+    "record_wall_gap_max_s": 11.19700002670288,
+    "gaps_over_one_second": 14,
+    "native_coverage": 0.6191758764174884,
+    "intersection_coverage": 0.6191758764174884,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "1.0s_ASK": {
+      "raw": 3,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_BID": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_ASK": {
+      "raw": 3,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 8.00013542175293
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 0,
+      "lag_p50_ms": null,
+      "lag_p95_ms": null,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 1,
+      "lag_p50_ms": 8.00013542175293,
+      "lag_p95_ms": 8.00013542175293,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 41,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 40,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 20.8901058,
+    "runner_wall_seconds": 154.60890400002245,
+    "runner_cpu_seconds": 4.59375,
+    "runner_peak_working_set": 184487936,
+    "observation_cpu_seconds": 0.8125,
+    "writer_cpu_seconds": 0.140625,
+    "telemetry_bytes": 210072,
+    "evidence_bytes": 392260,
+    "session_json_bytes": 136952,
+    "profile_build_ms": 3.2172
+   }
+  },
+  {
+   "label": "A4",
+   "config": "A",
+   "index": 7,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:42:51.395235+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 167.250589400006,
+    "cpu_seconds": 4.3125,
+    "peak_working_set": 184717312
+   },
+   "evidence_bytes": 408526,
+   "metrics": {
+    "observation_span_seconds": 122.2526953,
+    "attempts": 240,
+    "accepted": 171,
+    "accepted_fraction": 0.7125,
+    "accepted_per_second": 1.398742167445694,
+    "distinct_snapshots_per_second": 0.654382300559389,
+    "new_watch_return_records_per_second": 1.3905623886887015,
+    "identical_ratio": 0.5352941176470588,
+    "rejections": {
+     "DEPTH_STALE": 69
+    },
+    "rejection_fraction": 0.2875,
+    "ages_ms": {
+     "ticker": {
+      "p50": 63.5,
+      "p95": 108,
+      "p99": 120,
+      "max": 126
+     },
+     "depth": {
+      "p50": 782.0,
+      "p95": 6947,
+      "p99": 9441,
+      "max": 10462
+     },
+     "flow_heartbeat": {
+      "p50": 61.0,
+      "p95": 108,
+      "p99": 109,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 19539.5,
+      "p95": 47041,
+      "p99": 49605,
+      "max": 50619
+     }
+    },
+    "oversleep_p95_ms": 14.5751,
+    "oversleep_p50_ms": 10.0216,
+    "final_drift_ms": 2252.6025,
+    "drift_per_attempt_ms": 9.38584375,
+    "loop_body_p95_ms": 0.1035,
+    "callback_p95_ms": 0.0017,
+    "record_p95_ms": 0.0124,
+    "record_wall_gap_p95_s": 1.0240001678466797,
+    "record_wall_gap_max_s": 9.167999982833862,
+    "gaps_over_one_second": 9,
+    "native_coverage": 0.6878622910831625,
+    "intersection_coverage": 0.6878622910831625,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 1,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "1.0s_ASK": {
+      "raw": 4,
+      "matches": 4,
+      "post_fill": 4,
+      "lag_p95_ms": 235.0001335144043
+     },
+     "5.0s_BID": {
+      "raw": 1,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_ASK": {
+      "raw": 4,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 244.99988555908203
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 4,
+      "lag_p50_ms": 163.99991512298584,
+      "lag_p95_ms": 235.0001335144043,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 2,
+      "lag_p50_ms": 229.99989986419678,
+      "lag_p95_ms": 244.99988555908203,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 66,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 65,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 33.6246424,
+    "runner_wall_seconds": 167.250589400006,
+    "runner_cpu_seconds": 4.3125,
+    "runner_peak_working_set": 184717312,
+    "observation_cpu_seconds": 0.515625,
+    "writer_cpu_seconds": 0.078125,
+    "telemetry_bytes": 227749,
+    "evidence_bytes": 408526,
+    "session_json_bytes": 140489,
+    "profile_build_ms": 3.5062
+   }
+  },
+  {
+   "label": "C4",
+   "config": "C",
+   "index": 8,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:45:42.585228+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 158.9650191999972,
+    "cpu_seconds": 4.375,
+    "peak_working_set": 184659968
+   },
+   "evidence_bytes": 855313,
+   "metrics": {
+    "observation_span_seconds": 122.763731,
+    "attempts": 600,
+    "accepted": 449,
+    "accepted_fraction": 0.7483333333333333,
+    "accepted_per_second": 3.6574320146721506,
+    "distinct_snapshots_per_second": 0.82271856009329,
+    "new_watch_return_records_per_second": 3.6492862863543953,
+    "identical_ratio": 0.7767857142857143,
+    "rejections": {
+     "DEPTH_STALE": 151
+    },
+    "rejection_fraction": 0.25166666666666665,
+    "ages_ms": {
+     "ticker": {
+      "p50": 48.0,
+      "p95": 100,
+      "p99": 105,
+      "max": 109
+     },
+     "depth": {
+      "p50": 660.0,
+      "p95": 6288,
+      "p99": 9430,
+      "max": 10657
+     },
+     "flow_heartbeat": {
+      "p50": 47.5,
+      "p95": 94,
+      "p99": 108,
+      "max": 109
+     },
+     "last_trade": {
+      "p50": 21036.0,
+      "p95": 48704,
+      "p99": 51194,
+      "max": 52432
+     }
+    },
+    "oversleep_p95_ms": 15.4853,
+    "oversleep_p50_ms": 2.2112,
+    "final_drift_ms": 2763.6432,
+    "drift_per_attempt_ms": 4.606072,
+    "loop_body_p95_ms": 0.1,
+    "callback_p95_ms": 0.0017,
+    "record_p95_ms": 0.0113,
+    "record_wall_gap_p95_s": 0.21600008010864258,
+    "record_wall_gap_max_s": 8.968999862670898,
+    "gaps_over_one_second": 8,
+    "native_coverage": 0.7384393190125392,
+    "intersection_coverage": 0.7384393190125392,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 148.9999294281006
+     },
+     "1.0s_ASK": {
+      "raw": 2,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 166.0001277923584
+     },
+     "5.0s_BID": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 161.99994087219238
+     },
+     "5.0s_ASK": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 3,
+      "lag_p50_ms": 148.9999294281006,
+      "lag_p95_ms": 166.0001277923584,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 2,
+      "lag_p50_ms": 101.49991512298584,
+      "lag_p95_ms": 161.99994087219238,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 118,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 117,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 24.1337537,
+    "runner_wall_seconds": 158.9650191999972,
+    "runner_cpu_seconds": 4.375,
+    "runner_peak_working_set": 184659968,
+    "observation_cpu_seconds": 0.5625,
+    "writer_cpu_seconds": 0.125,
+    "telemetry_bytes": 537418,
+    "evidence_bytes": 855313,
+    "session_json_bytes": 276836,
+    "profile_build_ms": 13.2925
+   }
+  },
+  {
+   "label": "A5",
+   "config": "A",
+   "index": 9,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:48:25.597879+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 164.64095430000452,
+    "cpu_seconds": 4.375,
+    "peak_working_set": 184856576
+   },
+   "evidence_bytes": 394828,
+   "metrics": {
+    "observation_span_seconds": 122.2859484,
+    "attempts": 240,
+    "accepted": 145,
+    "accepted_fraction": 0.6041666666666666,
+    "accepted_per_second": 1.1857453934584687,
+    "distinct_snapshots_per_second": 0.43341038519516445,
+    "new_watch_return_records_per_second": 1.1775678390208242,
+    "identical_ratio": 0.6388888888888888,
+    "rejections": {
+     "DEPTH_STALE": 95
+    },
+    "rejection_fraction": 0.3958333333333333,
+    "ages_ms": {
+     "ticker": {
+      "p50": 61.0,
+      "p95": 105,
+      "p99": 110,
+      "max": 117
+     },
+     "depth": {
+      "p50": 1278.0,
+      "p95": 7473,
+      "p99": 10972,
+      "max": 11992
+     },
+     "flow_heartbeat": {
+      "p50": 61.0,
+      "p95": 108,
+      "p99": 110,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 24046.0,
+      "p95": 51354,
+      "p99": 53901,
+      "max": 54874
+     }
+    },
+    "oversleep_p95_ms": 14.1328,
+    "oversleep_p50_ms": 10.2985,
+    "final_drift_ms": 2285.8635,
+    "drift_per_attempt_ms": 9.52443125,
+    "loop_body_p95_ms": 0.1038,
+    "callback_p95_ms": 0.0018,
+    "record_p95_ms": 0.0121,
+    "record_wall_gap_p95_s": 2.552000045776367,
+    "record_wall_gap_max_s": 10.702000141143799,
+    "gaps_over_one_second": 13,
+    "native_coverage": 0.5552349011408282,
+    "intersection_coverage": 0.5552349011408282,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 3,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "1.0s_ASK": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_BID": {
+      "raw": 3,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 10.999917984008789
+     },
+     "5.0s_ASK": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 0,
+      "lag_p50_ms": null,
+      "lag_p95_ms": null,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 1,
+      "lag_p50_ms": 10.999917984008789,
+      "lag_p95_ms": 10.999917984008789,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 61,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 60,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 31.0624101,
+    "runner_wall_seconds": 164.64095430000452,
+    "runner_cpu_seconds": 4.375,
+    "runner_peak_working_set": 184856576,
+    "observation_cpu_seconds": 0.59375,
+    "writer_cpu_seconds": 0.0625,
+    "telemetry_bytes": 223065,
+    "evidence_bytes": 394828,
+    "session_json_bytes": 127383,
+    "profile_build_ms": 2.7488
+   }
+  },
+  {
+   "label": "C5",
+   "config": "C",
+   "index": 10,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:51:17.063142+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 164.35593570000492,
+    "cpu_seconds": 4.46875,
+    "peak_working_set": 184221696
+   },
+   "evidence_bytes": 852888,
+   "metrics": {
+    "observation_span_seconds": 122.9953814,
+    "attempts": 600,
+    "accepted": 396,
+    "accepted_fraction": 0.66,
+    "accepted_per_second": 3.2196330910357256,
+    "distinct_snapshots_per_second": 0.4878231956114736,
+    "new_watch_return_records_per_second": 3.2115027044422013,
+    "identical_ratio": 0.850632911392405,
+    "rejections": {
+     "DEPTH_STALE": 204
+    },
+    "rejection_fraction": 0.34,
+    "ages_ms": {
+     "ticker": {
+      "p50": 50.0,
+      "p95": 100,
+      "p99": 103,
+      "max": 116
+     },
+     "depth": {
+      "p50": 989.0,
+      "p95": 10096,
+      "p99": 15002,
+      "max": 16228
+     },
+     "flow_heartbeat": {
+      "p50": 47.0,
+      "p95": 94,
+      "p99": 106,
+      "max": 114
+     },
+     "last_trade": {
+      "p50": 16741.0,
+      "p95": 47329,
+      "p99": 52278,
+      "max": 53500
+     }
+    },
+    "oversleep_p95_ms": 15.5185,
+    "oversleep_p50_ms": 2.2696,
+    "final_drift_ms": 2995.2692,
+    "drift_per_attempt_ms": 4.9921153333333335,
+    "loop_body_p95_ms": 0.1005,
+    "callback_p95_ms": 0.0018,
+    "record_p95_ms": 0.0117,
+    "record_wall_gap_p95_s": 0.21600008010864258,
+    "record_wall_gap_max_s": 14.467000007629395,
+    "gaps_over_one_second": 10,
+    "native_coverage": 0.6570614097323552,
+    "intersection_coverage": 0.6570614097323552,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 2,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 87.00013160705566
+     },
+     "1.0s_ASK": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 112.0002269744873
+     },
+     "5.0s_BID": {
+      "raw": 2,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 125.99992752075195
+     },
+     "5.0s_ASK": {
+      "raw": 3,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 194.0000057220459
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 4,
+      "lag_p50_ms": 86.50004863739014,
+      "lag_p95_ms": 112.0002269744873,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 3,
+      "lag_p50_ms": 125.99992752075195,
+      "lag_p95_ms": 194.0000057220459,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 147,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 146,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 30.0850731,
+    "runner_wall_seconds": 164.35593570000492,
+    "runner_cpu_seconds": 4.46875,
+    "runner_peak_working_set": 184221696,
+    "observation_cpu_seconds": 0.71875,
+    "writer_cpu_seconds": 0.046875,
+    "telemetry_bytes": 556750,
+    "evidence_bytes": 852888,
+    "session_json_bytes": 252380,
+    "profile_build_ms": 10.3199
+   }
+  },
+  {
+   "label": "C6",
+   "config": "C",
+   "index": 11,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:54:05.228348+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 176.24455860001035,
+    "cpu_seconds": 4.546875,
+    "peak_working_set": 184393728
+   },
+   "evidence_bytes": 901792,
+   "metrics": {
+    "observation_span_seconds": 122.7982209,
+    "attempts": 600,
+    "accepted": 417,
+    "accepted_fraction": 0.695,
+    "accepted_per_second": 3.3958146701455996,
+    "distinct_snapshots_per_second": 0.8224874860544498,
+    "new_watch_return_records_per_second": 3.387671229689615,
+    "identical_ratio": 0.7596153846153846,
+    "rejections": {
+     "DEPTH_STALE": 183
+    },
+    "rejection_fraction": 0.305,
+    "ages_ms": {
+     "ticker": {
+      "p50": 51.0,
+      "p95": 102,
+      "p99": 107,
+      "max": 161
+     },
+     "depth": {
+      "p50": 811.5,
+      "p95": 9892,
+      "p99": 14811,
+      "max": 16039
+     },
+     "flow_heartbeat": {
+      "p50": 47.0,
+      "p95": 94,
+      "p99": 108,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 13796.5,
+      "p95": 41121,
+      "p99": 43617,
+      "max": 44868
+     }
+    },
+    "oversleep_p95_ms": 15.3811,
+    "oversleep_p50_ms": 2.1532999999999998,
+    "final_drift_ms": 2798.1022,
+    "drift_per_attempt_ms": 4.663503666666666,
+    "loop_body_p95_ms": 0.0967,
+    "callback_p95_ms": 0.0017,
+    "record_p95_ms": 0.0113,
+    "record_wall_gap_p95_s": 0.21600008010864258,
+    "record_wall_gap_max_s": 14.417999982833862,
+    "gaps_over_one_second": 7,
+    "native_coverage": 0.6993458208885617,
+    "intersection_coverage": 0.6993458208885617,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 3,
+      "matches": 3,
+      "post_fill": 3,
+      "lag_p95_ms": 113.00015449523926
+     },
+     "1.0s_ASK": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_BID": {
+      "raw": 3,
+      "matches": 2,
+      "post_fill": 2,
+      "lag_p95_ms": 206.00008964538574
+     },
+     "5.0s_ASK": {
+      "raw": 2,
+      "matches": 1,
+      "post_fill": 1,
+      "lag_p95_ms": 39.00003433227539
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 3,
+      "lag_p50_ms": 111.9999885559082,
+      "lag_p95_ms": 113.00015449523926,
+      "raw_proxies": 5
+     },
+     "5.0": {
+      "samples": 3,
+      "lag_p50_ms": 169.00014877319336,
+      "lag_p95_ms": 206.00008964538574,
+      "raw_proxies": 5
+     }
+    },
+    "warmup_attempts": 207,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 206,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 42.304219,
+    "runner_wall_seconds": 176.24455860001035,
+    "runner_cpu_seconds": 4.546875,
+    "runner_peak_working_set": 184393728,
+    "observation_cpu_seconds": 0.796875,
+    "writer_cpu_seconds": 0.09375,
+    "telemetry_bytes": 599001,
+    "evidence_bytes": 901792,
+    "session_json_bytes": 262062,
+    "profile_build_ms": 11.2963
+   }
+  },
+  {
+   "label": "A6",
+   "config": "A",
+   "index": 12,
+   "window_class": "QUALIFIED",
+   "qualified": true,
+   "reasons": [
+    "runner_exit=0",
+    "native=COMPLETE",
+    "telemetry=COMPLETE",
+    "readout_exit=0"
+   ],
+   "started_utc": "2026-10-18T12:57:05.133373+00:00",
+   "git_head": "e7182fe1ba86a1be2eb0567e585604f13ab92dbb",
+   "runner": {
+    "exit_code": 0,
+    "wall_seconds": 144.16201039997395,
+    "cpu_seconds": 4.328125,
+    "peak_working_set": 185827328
+   },
+   "evidence_bytes": 381884,
+   "metrics": {
+    "observation_span_seconds": 122.3511116,
+    "attempts": 240,
+    "accepted": 185,
+    "accepted_fraction": 0.7708333333333334,
+    "accepted_per_second": 1.5120418407379637,
+    "distinct_snapshots_per_second": 0.5639507405995647,
+    "new_watch_return_records_per_second": 1.5038686415988394,
+    "identical_ratio": 0.6304347826086957,
+    "rejections": {
+     "DEPTH_STALE": 55
+    },
+    "rejection_fraction": 0.22916666666666666,
+    "ages_ms": {
+     "ticker": {
+      "p50": 61.0,
+      "p95": 102,
+      "p99": 105,
+      "max": 110
+     },
+     "depth": {
+      "p50": 645.0,
+      "p95": 7504,
+      "p99": 12625,
+      "max": 13644
+     },
+     "flow_heartbeat": {
+      "p50": 61.0,
+      "p95": 108,
+      "p99": 109,
+      "max": 110
+     },
+     "last_trade": {
+      "p50": 25782.0,
+      "p95": 53273,
+      "p99": 55894,
+      "max": 56919
+     }
+    },
+    "oversleep_p95_ms": 14.143,
+    "oversleep_p50_ms": 10.77935,
+    "final_drift_ms": 2350.9875,
+    "drift_per_attempt_ms": 9.795781250000001,
+    "loop_body_p95_ms": 0.107,
+    "callback_p95_ms": 0.0018,
+    "record_p95_ms": 0.0127,
+    "record_wall_gap_p95_s": 1.0169999599456787,
+    "record_wall_gap_max_s": 12.242000102996826,
+    "gaps_over_one_second": 10,
+    "native_coverage": 0.7280017082369589,
+    "intersection_coverage": 0.7280017082369589,
+    "markouts": {
+     "1.0s_BID": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "1.0s_ASK": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_BID": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     },
+     "5.0s_ASK": {
+      "raw": 2,
+      "matches": 0,
+      "post_fill": 0,
+      "lag_p95_ms": null
+     }
+    },
+    "pooled_markout": {
+     "1.0": {
+      "samples": 0,
+      "lag_p50_ms": null,
+      "lag_p95_ms": null,
+      "raw_proxies": 4
+     },
+     "5.0": {
+      "samples": 0,
+      "lag_p50_ms": null,
+      "lag_p95_ms": null,
+      "raw_proxies": 4
+     }
+    },
+    "warmup_attempts": 21,
+    "warmup_outcomes": {
+     "WARMUP_REJECTED": 20,
+     "WARMUP_READY": 1
+    },
+    "warmup_seconds": 10.7067653,
+    "runner_wall_seconds": 144.16201039997395,
+    "runner_cpu_seconds": 4.328125,
+    "runner_peak_working_set": 185827328,
+    "observation_cpu_seconds": 0.6875,
+    "writer_cpu_seconds": 0.109375,
+    "telemetry_bytes": 197182,
+    "evidence_bytes": 381884,
+    "session_json_bytes": 143655,
+    "profile_build_ms": 3.9113
+   }
+  }
+ ],
+ "decision": {
+  "blocks": {
+   "block1": {
+    "status": "COMPARED",
+    "qualified_A": 2,
+    "qualified_C": 2,
+    "criteria": {
+     "c1_markout_lag_p95_lower": true,
+     "c1_record_gap_p95_lower": true,
+     "c2_new_watch_return_rate_higher": true,
+     "c3_costs_within_budget": true,
+     "c4_reliability_not_worse": true,
+     "c5_readouts_complete": true
+    },
+    "values": {
+     "markout_lag_p95_1s_ms": {
+      "A": 167.9999828338623,
+      "C": 151.49998664855957
+     },
+     "record_gap_p95_s": {
+      "A": 1.2584999799728394,
+      "C": 0.21599996089935303
+     },
+     "new_watch_return_records_per_s": {
+      "A": 1.520865686323506,
+      "C": 4.4716868756761805
+     },
+     "secondary_distinct_snapshots_per_s": {
+      "A": 0.4906020282918453,
+      "C": 1.0032055591064306
+     },
+     "failures": {
+      "A": 0,
+      "C": 0
+     }
+    }
+   },
+   "block2": {
+    "status": "COMPARED",
+    "qualified_A": 2,
+    "qualified_C": 2,
+    "criteria": {
+     "c1_markout_lag_p95_lower": true,
+     "c1_record_gap_p95_lower": true,
+     "c2_new_watch_return_rate_higher": true,
+     "c3_costs_within_budget": true,
+     "c4_reliability_not_worse": true,
+     "c5_readouts_complete": true
+    },
+    "values": {
+     "markout_lag_p95_1s_ms": {
+      "A": 235.0001335144043,
+      "C": 161.00013256072998
+     },
+     "record_gap_p95_s": {
+      "A": 1.2785000801086426,
+      "C": 0.21599996089935303
+     },
+     "new_watch_return_records_per_s": {
+      "A": 1.3576578967952755,
+      "C": 3.5802140780953464
+     },
+     "secondary_distinct_snapshots_per_s": {
+      "A": 0.5520721295068602,
+      "C": 0.7575855665154214
+     },
+     "failures": {
+      "A": 0,
+      "C": 0
+     }
+    }
+   },
+   "block3": {
+    "status": "COMPARED",
+    "qualified_A": 2,
+    "qualified_C": 2,
+    "criteria": {
+     "c1_markout_lag_p95_lower": null,
+     "c1_record_gap_p95_lower": true,
+     "c2_new_watch_return_rate_higher": true,
+     "c3_costs_within_budget": true,
+     "c4_reliability_not_worse": true,
+     "c5_readouts_complete": true
+    },
+    "values": {
+     "markout_lag_p95_1s_ms": {
+      "A": null,
+      "C": 112.50019073486328
+     },
+     "record_gap_p95_s": {
+      "A": 1.784500002861023,
+      "C": 0.21600008010864258
+     },
+     "new_watch_return_records_per_s": {
+      "A": 1.3407182403098319,
+      "C": 3.299586967065908
+     },
+     "secondary_distinct_snapshots_per_s": {
+      "A": 0.4986805628973646,
+      "C": 0.6551553408329617
+     },
+     "failures": {
+      "A": 0,
+      "C": 0
+     }
+    }
+   }
+  },
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "caveats": [
+   "block-level sign agreement over <=3 blocks: one-sided sign test cannot go below p=0.125",
+   "windows at different times: no causal attribution to the sampling interval alone",
+   "criterion 2 saturates when the ticker channel returns at every attempt (see report)"
+  ]
+ }
+}

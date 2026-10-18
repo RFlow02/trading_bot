@@ -1,0 +1,67 @@
+{
+ "reference": {
+  "kind": "parallel",
+  "wall_seconds": 208.09,
+  "identity_problems": [],
+  "fixture_errors": 0
+ },
+ "candidate": {
+  "kind": "parallel",
+  "wall_seconds": 201.14,
+  "identity_problems": [],
+  "fixture_errors": 0
+ },
+ "reference_tests": 4286,
+ "candidate_tests": 4304,
+ "only_in_reference": [],
+ "only_in_candidate": [
+  "research.research_tests.test_market_data_calibration_analysis.DecisionTests.test_c_recommended_only_when_every_criterion_agrees_in_every_block",
+  "research.research_tests.test_market_data_calibration_analysis.DecisionTests.test_cost_or_reliability_failures_block_a_recommendation",
+  "research.research_tests.test_market_data_calibration_analysis.DecisionTests.test_inconsistent_sign_is_not_demonstrated",
+  "research.research_tests.test_market_data_calibration_analysis.DecisionTests.test_missing_measure_or_too_few_blocks_is_insufficient",
+  "research.research_tests.test_market_data_calibration_analysis.DecisionTests.test_unqualified_windows_never_enter_the_comparison",
+  "research.research_tests.test_market_data_calibration_analysis.MetricsTests.test_metrics_come_from_the_verified_readout_and_acquisition",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_command_is_public_research_with_telemetry_and_the_frozen_values",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_cpu_budget_is_enforced",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_every_failure_is_kept_and_classified_never_qualified",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_plan_freezes_the_two_treatments_and_the_shared_parameters",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_qualified_window_keeps_hashes_manifest_and_ledger",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_stop_rules",
+  "research.research_tests.test_market_data_calibration_campaign.CampaignTests.test_windows_are_never_repeated_or_overwritten_and_the_budget_is_hard",
+  "research.research_tests.test_temporal_readout_origin.ReadoutOriginTests.test_end_to_end_markdown_file_of_a_saved_acquisition",
+  "research.research_tests.test_temporal_readout_origin.ReadoutOriginTests.test_origin_changes_only_the_label_never_a_metric",
+  "research.research_tests.test_temporal_readout_origin.ReadoutOriginTests.test_saved_acquisition_is_not_described_as_a_fixture",
+  "research.research_tests.test_temporal_readout_origin.ReadoutOriginTests.test_synthetic_fixture_is_still_described_as_simulated",
+  "research.research_tests.test_temporal_readout_origin.ReadoutOriginTests.test_unknown_origin_is_flagged_not_qualified"
+ ],
+ "status_changed": [],
+ "reference_non_ok": [
+  [
+   "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+   "skip"
+  ]
+ ],
+ "candidate_non_ok": [
+  [
+   "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+   "skip"
+  ]
+ ],
+ "identical": false
+}
