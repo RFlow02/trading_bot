@@ -1,0 +1,188 @@
+{
+ "capture": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\adoption_v1\\captures\\validated_dot_nmr_aster_20261006_183433.raw.jsonl",
+ "records": 3000,
+ "queue_capacity": 256,
+ "switch_interval_s": 0.005,
+ "rows": [
+  {
+   "write_batch": 1,
+   "target_records_per_s": 200,
+   "loop_busy_share": 0.25,
+   "loop_work_us_per_record": 1250,
+   "offered_records_per_s": 200,
+   "peak_backlog": 7,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 200,
+   "loop_busy_share": 0.25,
+   "loop_work_us_per_record": 1250,
+   "offered_records_per_s": 200,
+   "peak_backlog": 7,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 200,
+   "loop_busy_share": 0.5,
+   "loop_work_us_per_record": 2500,
+   "offered_records_per_s": 200,
+   "peak_backlog": 7,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 200,
+   "loop_busy_share": 0.5,
+   "loop_work_us_per_record": 2500,
+   "offered_records_per_s": 200,
+   "peak_backlog": 7,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 200,
+   "loop_busy_share": 0.8,
+   "loop_work_us_per_record": 4000,
+   "offered_records_per_s": 200,
+   "peak_backlog": 37,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 200,
+   "loop_busy_share": 0.8,
+   "loop_work_us_per_record": 4000,
+   "offered_records_per_s": 200,
+   "peak_backlog": 15,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 1000,
+   "loop_busy_share": 0.25,
+   "loop_work_us_per_record": 250,
+   "offered_records_per_s": 1000,
+   "peak_backlog": 39,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 1000,
+   "loop_busy_share": 0.25,
+   "loop_work_us_per_record": 250,
+   "offered_records_per_s": 995,
+   "peak_backlog": 39,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 1000,
+   "loop_busy_share": 0.5,
+   "loop_work_us_per_record": 500,
+   "offered_records_per_s": 1000,
+   "peak_backlog": 39,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 1000,
+   "loop_busy_share": 0.5,
+   "loop_work_us_per_record": 500,
+   "offered_records_per_s": 998,
+   "peak_backlog": 39,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 1000,
+   "loop_busy_share": 0.8,
+   "loop_work_us_per_record": 800,
+   "offered_records_per_s": 1000,
+   "peak_backlog": 98,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 1000,
+   "loop_busy_share": 0.8,
+   "loop_work_us_per_record": 800,
+   "offered_records_per_s": 1000,
+   "peak_backlog": 59,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 3000,
+   "loop_busy_share": 0.25,
+   "loop_work_us_per_record": 83,
+   "offered_records_per_s": 3000,
+   "peak_backlog": 118,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 3000,
+   "loop_busy_share": 0.25,
+   "loop_work_us_per_record": 83,
+   "offered_records_per_s": 2960,
+   "peak_backlog": 119,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 3000,
+   "loop_busy_share": 0.5,
+   "loop_work_us_per_record": 167,
+   "offered_records_per_s": 3000,
+   "peak_backlog": 135,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 3000,
+   "loop_busy_share": 0.5,
+   "loop_work_us_per_record": 167,
+   "offered_records_per_s": 2962,
+   "peak_backlog": 119,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  },
+  {
+   "write_batch": 1,
+   "target_records_per_s": 3000,
+   "loop_busy_share": 0.8,
+   "loop_work_us_per_record": 267,
+   "offered_records_per_s": 3000,
+   "peak_backlog": 256,
+   "dropped": 1766,
+   "dropped_ratio": 0.5887
+  },
+  {
+   "write_batch": 512,
+   "target_records_per_s": 3000,
+   "loop_busy_share": 0.8,
+   "loop_work_us_per_record": 267,
+   "offered_records_per_s": 2994,
+   "peak_backlog": 121,
+   "dropped": 0,
+   "dropped_ratio": 0.0
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "capture": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\outputs\\adoption_v1\\captures\\validated_dot_nmr_aster_20261006_183433.raw.jsonl",
+ "results": {
+  "PER_RECORD": {
+   "records": 40000,
+   "wall_seconds": 5.12104569998337,
+   "cpu_seconds": 5.625,
+   "records_per_second": 7810.904714271521,
+   "peak_backlog": 40002,
+   "complete": true,
+   "dropped": 0,
+   "file_bytes": 33670609
+  },
+  "BATCHED": {
+   "records": 40000,
+   "wall_seconds": 1.93436469999142,
+   "cpu_seconds": 1.90625,
+   "records_per_second": 20678.623839743057,
+   "peak_backlog": 39936,
+   "complete": true,
+   "dropped": 0,
+   "file_bytes": 33670609
+  },
+  "BATCHED_GZ": {
+   "records": 40000,
+   "wall_seconds": 2.1022749999538064,
+   "cpu_seconds": 2.125,
+   "records_per_second": 19027.0064577084,
+   "peak_backlog": 39360,
+   "complete": true,
+   "dropped": 0,
+   "file_bytes": 3173196,
+   "uncompressed_bytes": 33670609
+  }
+ }
+}

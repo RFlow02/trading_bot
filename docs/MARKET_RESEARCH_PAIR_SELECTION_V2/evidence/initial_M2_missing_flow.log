@@ -1,0 +1,28 @@
+======================================================================
+ERROR: test_same_input_replays_byte_identically_and_reconciles_native_buffers (research.research_tests.test_research_v2_evidence.EvidenceTests.test_same_input_replays_byte_identically_and_reconciles_native_buffers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 37, in test_same_input_replays_byte_identically_and_reconciles_native_buffers
+    a, b = build(self.root,acquisition=self.report), build(self.root,acquisition=self.report)
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 258, in build
+    duplicates=duplicates,observed_reconciliation=reconcile_observed(checkpoints,acquisition,manifest),
+                                                  ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 145, in reconcile_observed
+    ready, fresh = is_state_ready(raw), is_state_fresh(raw, row['wall_ms'], *limits)
+                                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\market_data\market_files\mexc_client.py", line 499, in is_state_fresh
+    flow_updated_ms = raw_state["flow_updated_ms"]
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+KeyError: 'flow_updated_ms'
+
+----------------------------------------------------------------------
+Ran 16 tests in 10.293s
+
+FAILED (errors=1)

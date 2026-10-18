@@ -1,0 +1,29 @@
+{
+ "schema": "STARK_RESEARCH_V2_DELIVERY_CHECKS_V1",
+ "full_test_ids_preserved": 4304,
+ "new_test_ids": 57,
+ "prior_outcomes_identical": true,
+ "skips_unchanged": 3,
+ "frozen_python_sources_unchanged": 717,
+ "collection_modules_unchanged": 253,
+ "protected_paths_unchanged": [
+  "quote_engine",
+  "oms",
+  "risk",
+  "recovery",
+  "accounting",
+  "orchestration",
+  "config",
+  "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS",
+  "market_data/market_files/validated_mexc.py",
+  "market_data/market_files/mexc_client.py",
+  "market_data/market_files/book_integrity.py",
+  "pair_selection/selector_files/pair_selector.py"
+ ],
+ "local_master_ref_unchanged": true,
+ "powershell_blocks_parsed_not_executed": 4,
+ "no_live_acquisition": true,
+ "no_orders": true,
+ "no_paper": true,
+ "operational_promotion": false
+}

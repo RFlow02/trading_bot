@@ -1,0 +1,360 @@
+{
+ "scope": "EXTERNAL_SYNTHETIC_DATASETS_AND_DIAGNOSTIC_ITERATIONS; NOT_MEXC",
+ "files": [
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_CAPABILITIES\\worker.json",
+   "bytes": 398,
+   "sha256": "2c3b391a17608da9007bbb66a0f259b090aa545b3c60a7a6d73e269346bf6882"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_CAPABILITIES.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_NATIVE\\worker.json",
+   "bytes": 392,
+   "sha256": "d8d8a365ec49bd6b3b0f68bb8b12538f9624614bcb3d5bc0c7e0ec6ecf5a7a5d"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_NATIVE.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_RECORD\\builder.json",
+   "bytes": 52025,
+   "sha256": "6f352bee84b73956b8198321601dca002d95ce271f0c38504c9a92eb56723036"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_RECORD\\recording\\checkpoints.json",
+   "bytes": 39742,
+   "sha256": "0f51d874af94497378d2195c7bd065069c72e9604a4fdfdd0142fca790582983"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_RECORD\\recording\\events.jsonl",
+   "bytes": 75898,
+   "sha256": "f12f3a54cfe074ce6850c653767910b4196fa3f123bcee8138d274b70245546f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_RECORD\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "81db0d996e8402ea2795536d14eca1d888f04c5df377de3042351ff94a2f7d2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_RECORD\\worker.json",
+   "bytes": 773,
+   "sha256": "d56371c35d4c0897eb8605b25a503a0dc942128bc4c76a91a06a5241a7c07591"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\0_RECORD.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_CAPABILITIES\\worker.json",
+   "bytes": 396,
+   "sha256": "e5baecf84b71aa1c8b219c918774ea2e6852c556091aa258062257f91f85566e"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_CAPABILITIES.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_NATIVE\\worker.json",
+   "bytes": 391,
+   "sha256": "ea48554082fa49595d9ffd9e8a21c200a10c053e3ea73210afbb20ab1c89f1aa"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_NATIVE.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_RECORD\\builder.json",
+   "bytes": 52025,
+   "sha256": "6f352bee84b73956b8198321601dca002d95ce271f0c38504c9a92eb56723036"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_RECORD\\recording\\checkpoints.json",
+   "bytes": 39742,
+   "sha256": "0f51d874af94497378d2195c7bd065069c72e9604a4fdfdd0142fca790582983"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_RECORD\\recording\\events.jsonl",
+   "bytes": 75898,
+   "sha256": "f12f3a54cfe074ce6850c653767910b4196fa3f123bcee8138d274b70245546f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_RECORD\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "81db0d996e8402ea2795536d14eca1d888f04c5df377de3042351ff94a2f7d2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_RECORD\\worker.json",
+   "bytes": 771,
+   "sha256": "43cab164529005238ef6dcaeb19d01e178a99fd2869dc6363924a45a790277e7"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\1_RECORD.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_CAPABILITIES\\worker.json",
+   "bytes": 397,
+   "sha256": "04567eeff3bfc8e068fdcec1dfa3654e5a6b8c32484fcdc4cc80d5b7adb79046"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_CAPABILITIES.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_NATIVE\\worker.json",
+   "bytes": 392,
+   "sha256": "a462b099bbc5c26d3b1e4e19f3f6b337dd0dbdd546afe75c8c7ad8f3477d30c1"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_NATIVE.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_RECORD\\builder.json",
+   "bytes": 52025,
+   "sha256": "6f352bee84b73956b8198321601dca002d95ce271f0c38504c9a92eb56723036"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_RECORD\\recording\\checkpoints.json",
+   "bytes": 39742,
+   "sha256": "0f51d874af94497378d2195c7bd065069c72e9604a4fdfdd0142fca790582983"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_RECORD\\recording\\events.jsonl",
+   "bytes": 75898,
+   "sha256": "f12f3a54cfe074ce6850c653767910b4196fa3f123bcee8138d274b70245546f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_RECORD\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "81db0d996e8402ea2795536d14eca1d888f04c5df377de3042351ff94a2f7d2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_RECORD\\worker.json",
+   "bytes": 778,
+   "sha256": "5c71bedede1e72bf3895aed0437d6fcdd9f76107a73fee6bc2ad795d15e33727"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\2_RECORD.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources\\qualification.json",
+   "bytes": 13470,
+   "sha256": "0de2919e46afdfddaba074f0b055c4e6e0d8d61a7adc531efd9e2797bda81367"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_CAPABILITIES\\worker.json",
+   "bytes": 397,
+   "sha256": "33d5b3b7b95ad110d3a57e571a8f777971794dc1cb51f80653e9d7135605b00a"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_CAPABILITIES.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_NATIVE\\worker.json",
+   "bytes": 392,
+   "sha256": "e3600bc81c0aed0c0ac7d2479c2856283ae7352301a7b55abe794efb971b7dcf"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_NATIVE.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_RECORD\\builder.json",
+   "bytes": 54866,
+   "sha256": "fb740ec1b0aea6999b5738cfda09270e47293a18e88f37f3ab435f6abf2c7f26"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_RECORD\\recording\\checkpoints.json",
+   "bytes": 39742,
+   "sha256": "0f51d874af94497378d2195c7bd065069c72e9604a4fdfdd0142fca790582983"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_RECORD\\recording\\events.jsonl",
+   "bytes": 75898,
+   "sha256": "f12f3a54cfe074ce6850c653767910b4196fa3f123bcee8138d274b70245546f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_RECORD\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "81db0d996e8402ea2795536d14eca1d888f04c5df377de3042351ff94a2f7d2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_RECORD\\worker.json",
+   "bytes": 774,
+   "sha256": "5073adf14fdb7d15fd205552119969b54c0dea76f7d131b7e40ea66501c197f6"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\0_RECORD.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_CAPABILITIES\\worker.json",
+   "bytes": 398,
+   "sha256": "38d31a5c2c5f9502423ac51681e6d1948ea470ac9dbfcae1c5f036b93f986b4b"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_CAPABILITIES.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_NATIVE\\worker.json",
+   "bytes": 391,
+   "sha256": "802346f61c967e1b6aaa17479cd9a64d282eb89ea844cafcbfa113ec561d899a"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_NATIVE.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_RECORD\\builder.json",
+   "bytes": 54866,
+   "sha256": "fb740ec1b0aea6999b5738cfda09270e47293a18e88f37f3ab435f6abf2c7f26"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_RECORD\\recording\\checkpoints.json",
+   "bytes": 39742,
+   "sha256": "0f51d874af94497378d2195c7bd065069c72e9604a4fdfdd0142fca790582983"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_RECORD\\recording\\events.jsonl",
+   "bytes": 75898,
+   "sha256": "f12f3a54cfe074ce6850c653767910b4196fa3f123bcee8138d274b70245546f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_RECORD\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "81db0d996e8402ea2795536d14eca1d888f04c5df377de3042351ff94a2f7d2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_RECORD\\worker.json",
+   "bytes": 773,
+   "sha256": "d556cc9ee4b465e29412e5b39ec477d2dda465d385437dcabf2e1c543b10bee9"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\1_RECORD.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_CAPABILITIES\\worker.json",
+   "bytes": 398,
+   "sha256": "d6f5c6e6a0d7074d4e82eeaf21eea98564e0d0f6b2b4f783e8ddd9f5a0b80bf2"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_CAPABILITIES.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_NATIVE\\worker.json",
+   "bytes": 392,
+   "sha256": "7eb3209fc0d634dde83686a75201c7cd6748eb41efa3c9cbde43d38b19371f1d"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_NATIVE.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_RECORD\\builder.json",
+   "bytes": 54866,
+   "sha256": "fb740ec1b0aea6999b5738cfda09270e47293a18e88f37f3ab435f6abf2c7f26"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_RECORD\\recording\\checkpoints.json",
+   "bytes": 39742,
+   "sha256": "0f51d874af94497378d2195c7bd065069c72e9604a4fdfdd0142fca790582983"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_RECORD\\recording\\events.jsonl",
+   "bytes": 75898,
+   "sha256": "f12f3a54cfe074ce6850c653767910b4196fa3f123bcee8138d274b70245546f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_RECORD\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "81db0d996e8402ea2795536d14eca1d888f04c5df377de3042351ff94a2f7d2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_RECORD\\worker.json",
+   "bytes": 772,
+   "sha256": "5a5ad2722a0b355c44a18d3e24024d106d0368a68ad4664cf847b535a0e511e5"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\2_RECORD.log",
+   "bytes": 4,
+   "sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_adversarial_resources_final\\qualification.json",
+   "bytes": 13468,
+   "sha256": "d0c94ab0ca36b3ea2bc264311fb079493582a1dbda23b7ca1a3ee26bb99f9fc8"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_same_stream_sparse_depth\\acquisition.json",
+   "bytes": 12572,
+   "sha256": "fd9c087552387e3e0696353a54da3b62b963a5323fd33a91236be67b067458ae"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_same_stream_sparse_depth\\builder.json",
+   "bytes": 55185,
+   "sha256": "40cf0bbb289ebca31786e299cbcbe3442382336ad8ba7f08e5db7e95b13ee9cf"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_same_stream_sparse_depth\\comparison.json",
+   "bytes": 1400,
+   "sha256": "ed11ad773bc273e441395835806d0133770ea69368dca7cc01bd4b89937e50b4"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_same_stream_sparse_depth\\recording\\checkpoints.json",
+   "bytes": 39790,
+   "sha256": "bd2b2164f1c84298707ad794542fef7eb832d7e3de3f5839db87ef09b9354fae"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_same_stream_sparse_depth\\recording\\events.jsonl",
+   "bytes": 49523,
+   "sha256": "220e7352441d5e527b92c761420f9fb6840d5641646d0787af71582e840aa4ed"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_same_stream_sparse_depth\\recording\\manifest.json",
+   "bytes": 699,
+   "sha256": "eac1515a6e4b3eca10792b358c4651adfdfd6cb3b256bbf373f9fd39103fa46d"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_debug_recording\\checkpoints.json",
+   "bytes": 38328,
+   "sha256": "869b1d821aff19b9f66926cfd52d187683c2dcd484e35dffb242182108e3ae41"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_debug_recording\\events.jsonl",
+   "bytes": 35419,
+   "sha256": "16b4af8f36cbc014862aadd39ed8942be9044fadd89438dcc409623ed0a4c2f0"
+  },
+  {
+   "path": "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\mrps_v2_debug_recording\\manifest.json",
+   "bytes": 777,
+   "sha256": "59f9e577ed367a727fcfa443415300476f1ebc25ae8a60474bd830be7641e855"
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "schema": "STARK_RESEARCH_V2_DELIVERY_MANIFEST_V1",
+ "base_commit": "d76e24e343e7f2fd039de86ba67f082ea15ac0b1",
+ "frozen_protocol_commit": "ee7bbb6fc000c8c49d4fea8352ad5deec0c90baa",
+ "branch": "feat/market-research-pair-selector-v2",
+ "manifest_self_excluded": true,
+ "historical_evidence_unchanged": true,
+ "files": {
+  ".gitattributes": {
+   "bytes": 3910,
+   "sha256": "c57f43383e5821c68a3140dffe3e17a12c0799a1bba47f4de637f61a95db5d26"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/ARCHITECTURE.md": {
+   "bytes": 6685,
+   "sha256": "5ff6bf4444192218e1e824e78f19421001e730fb6b2493e44434c7f44f75fefb"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/CHANGED_FILES.txt": {
+   "bytes": 2964,
+   "sha256": "55c91f21ce7c2d95483b001260020ecd5cb71d90dac608db1016b642e78a3586"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/PROTOCOL_V1.md": {
+   "bytes": 12719,
+   "sha256": "c73651ad4ab88a35326349e52119fe59124cfa96af5b005223f35b1d5251abf9"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/README.md": {
+   "bytes": 5369,
+   "sha256": "9ca4a67876488a658e7eae060f210763eb54d851b637241847505660bf9c9ff4"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/REPORT.md": {
+   "bytes": 9383,
+   "sha256": "e92f29ef097e754db8f8e703e8cec54e6d5b99851514baf8c76ad110d665132d"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/RISKS_AND_ROLLBACK.md": {
+   "bytes": 2637,
+   "sha256": "b672f8bccce0b09d0d47999ce855d914fa3de835288bafbd76837e5ebd19ce46"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/DELIVERY_CHECKS.json": {
+   "bytes": 801,
+   "sha256": "9d84b2d65cdd58c6fa492604d3db53e3469435d6250472da8b79a3276b14290f"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/EXTERNAL_DATASETS.json": {
+   "bytes": 18599,
+   "sha256": "a2a0596bf3e51990605582ca8c7324ab7831dc7dea27bbbc38f94cdc53de069b"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/adversarial_resources.json": {
+   "bytes": 13468,
+   "sha256": "d0c94ab0ca36b3ea2bc264311fb079493582a1dbda23b7ca1a3ee26bb99f9fc8"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/adversarial_resources_initial.json": {
+   "bytes": 13470,
+   "sha256": "0de2919e46afdfddaba074f0b055c4e6e0d8d61a7adc531efd9e2797bda81367"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/audit_rechecked.json": {
+   "bytes": 8274,
+   "sha256": "a9991bddda7d1741226af35e2612bb16a2645821f32f2408baec4c9ac7f444e9"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/full_M0.json": {
+   "bytes": 562649,
+   "sha256": "9213150648658ac631ca35449a43a1615f2d7f0cd98f6e4fd673881364456fa5"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/full_M1.json": {
+   "bytes": 564677,
+   "sha256": "1062d086d353adc21a53829312ba8d86942ba152cd0da4f855431393cbf1db7d"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/full_M2.json": {
+   "bytes": 566988,
+   "sha256": "13f099b73eb6527751bebde66cdc31d0ed784cfbddb88cbdf7624d3f8d468301"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/full_M3.json": {
+   "bytes": 569298,
+   "sha256": "77433fa30902a03d13d1a5a3a2589b9d58a7102018bb209017010e33eb03c1d3"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/full_M4.json": {
+   "bytes": 570706,
+   "sha256": "d4115323ddfbc08902e66109e73844c3b043b8d0fd350038c0af8efe618cd7c0"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/full_source_freeze.json": {
+   "bytes": 85845,
+   "sha256": "89b313fde1e238292870243c84334a990b96f2ec38e4cd603ffe7c2c316e91a3"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/initial_M2_failed.log": {
+   "bytes": 20092,
+   "sha256": "96dee23a62440f3e121841162fb868460586963316c9bf4abcf9474ee942ce1f"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/initial_M2_missing_flow.log": {
+   "bytes": 2434,
+   "sha256": "48359be510a97fb0f5dedea3d792919009afc25d67851359878072305337d143"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/off_baseline.json": {
+   "bytes": 77933,
+   "sha256": "d89ec541219f04dc2e8cca113ad332796ffddb1c5326322cae4f295afa9b7ff8"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/off_candidate.json": {
+   "bytes": 77933,
+   "sha256": "d89ec541219f04dc2e8cca113ad332796ffddb1c5326322cae4f295afa9b7ff8"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/off_differential.py": {
+   "bytes": 2834,
+   "sha256": "4c6e316b0cb5c1352dc99699adc4ff1d0d1ef5c2409ff0dc8a18a7849a445c20"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/qualification_M1.json": {
+   "bytes": 3780,
+   "sha256": "68e70ce2a70b03686a660bd53fbeff43b0eaf7e2b01eb991583f7c63dfdbac01"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/qualification_M2.json": {
+   "bytes": 6045,
+   "sha256": "f36f59348f6270d5e7bbcf41491bd07e13669d357b9102b49f31d43754bd30a1"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/qualification_M3.json": {
+   "bytes": 8308,
+   "sha256": "a8f4231a8a815466afd87a41d568d5bd0e685b8a4f271e3f7bf362312cb51626"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/qualification_M4.json": {
+   "bytes": 9723,
+   "sha256": "4ada68709d4fed47d1c9c03c679a6489572c5ab42978f510592746efe79ee7ac"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/same_stream_sparse_depth.json": {
+   "bytes": 1400,
+   "sha256": "ed11ad773bc273e441395835806d0133770ea69368dca7cc01bd4b89937e50b4"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/same_stream_sparse_depth.py": {
+   "bytes": 3463,
+   "sha256": "0cfa9f65dfc6e6b1c0d95fd6706e96c6f44fde284e9e49a01d3f2285ea91f250"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M1.log": {
+   "bytes": 2402,
+   "sha256": "6bed89b558dcd800ef713eecb6e3ce15a9af52295b9e4cf252dea91578753d0f"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M2.log": {
+   "bytes": 2403,
+   "sha256": "2701a08db370a8729cd40e59c3aa976ac1cb6605022b34a8067ad501439971bf"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M3.log": {
+   "bytes": 2852,
+   "sha256": "3840fc2a0848380138a408d9bed6fc0e5fa08d1143255226e8be276b48c1b685"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M4.log": {
+   "bytes": 1951,
+   "sha256": "80df4b1a4b8209f5b625dc564bed0c7582f981e588140caf06be006470ad516c"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/verify_audit.py": {
+   "bytes": 5380,
+   "sha256": "c36b96c5eafa686fbf67bf72e946ea888d5bf05d3ee59dd045b30dad6640e7f5"
+  },
+  "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/plan.example.json": {
+   "bytes": 834,
+   "sha256": "f31d1f0cba3e7d0bddbde9ae0ddd57eafe8b84cf1a7b788ce68c1108a5202c32"
+  },
+  "market_data/market_files/market_observer.py": {
+   "bytes": 34141,
+   "sha256": "ca50518af07beef2234698689dbf5a2098099cf90a68dadbb5dc596eb5bbefc6"
+  },
+  "pair_selection/selector_files/research_selector_v2.py": {
+   "bytes": 13814,
+   "sha256": "f65a59dee68749d5a650c4c8c3d15d35d3be011d8e0227f9de5bf53cd7fa8359"
+  },
+  "research/build_research_evidence.py": {
+   "bytes": 1112,
+   "sha256": "88637034de913c1c2ccec7699362c5184c88b55bacbe5637860636a18ba97ed8"
+  },
+  "research/qualify_research_v2.py": {
+   "bytes": 9897,
+   "sha256": "49b0d2a41a2ff2e321d8555f9e03a350f6f9b4f0b93b32fd9122ff4a7a0a1c46"
+  },
+  "research/research_files/research_bootstrap.py": {
+   "bytes": 4837,
+   "sha256": "121f39c274f09023e72daaa0d7b1ae7f453ea18699beb0b7f654e0cfba54853b"
+  },
+  "research/research_files/research_evidence.py": {
+   "bytes": 25448,
+   "sha256": "c6b113ef1087f56a6386147cc2f49f87da7955126738494376e259d8dd698c65"
+  },
+  "research/research_files/research_readiness.py": {
+   "bytes": 5286,
+   "sha256": "320355787ebe6d64722dd9740ab9f7e877da70af5e092a4995ef698dadaf1d1e"
+  },
+  "research/research_files/research_recording.py": {
+   "bytes": 4130,
+   "sha256": "ba99f397a35b009a57eb512837b6dec91827fb057539a085927f60b843488516"
+  },
+  "research/research_tests/test_research_v2_bootstrap.py": {
+   "bytes": 6059,
+   "sha256": "13545930d05c03cbe34a53bf99740ae2c37cf29c7e1fe9e2da6685a157140cee"
+  },
+  "research/research_tests/test_research_v2_evidence.py": {
+   "bytes": 12227,
+   "sha256": "ac7ac19868ef2de44553609b48828ede17ae7f6aa5d18c19e354805e913534db"
+  },
+  "research/research_tests/test_research_v2_readiness.py": {
+   "bytes": 5269,
+   "sha256": "9681f252c2246176d604eab631d07606bbb412b8fa55fbed56b61aa499c82600"
+  },
+  "research/research_tests/test_research_v2_selector.py": {
+   "bytes": 13797,
+   "sha256": "9f78d9a85491a7d96aa402b34be50a008fc2e8c6115253aa4e318306f71e02aa"
+  },
+  "research/research_v2_fixture.py": {
+   "bytes": 7052,
+   "sha256": "6ec9c12fa36decb7edfb85c7b4e758ddcd5f4849cea5c21d8d11f23f16465446"
+  },
+  "research/run_pair_selection.py": {
+   "bytes": 50637,
+   "sha256": "fe140097370f2dc38b4b4c4c15190dbcd1c5802cc71f08fca0c977764af4821e"
+  },
+  "research/run_pair_selection_v2.py": {
+   "bytes": 4213,
+   "sha256": "728a7f2ecf7dae4a7ffe83b2b201c33c11a2cd0ae55232d9045daaf601f1edd8"
+  }
+ }
+}

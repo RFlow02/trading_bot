@@ -54,3 +54,18 @@
 /docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/*.md text eol=lf
 /docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/** -text whitespace=cr-at-eol
 /docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/**/*.log -whitespace
+
+/docs/MARKET_RESEARCH_PAIR_SELECTION_V2/*.md text eol=lf
+/docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/** -text whitespace=cr-at-eol
+/research/research_files/research_*.py text eol=lf
+/research/research_tests/test_research_v2*.py text eol=lf
+
+/pair_selection/selector_files/research_selector_v2.py text eol=lf
+/research/build_research_evidence.py text eol=lf
+/research/research_v2_fixture.py text eol=lf
+/research/run_pair_selection_v2.py text eol=lf
+/research/qualify_research_v2.py text eol=lf
+
+/docs/MARKET_RESEARCH_PAIR_SELECTION_V2/*.json text eol=lf
+/docs/MARKET_RESEARCH_PAIR_SELECTION_V2/CHANGED_FILES.txt text eol=lf
+/docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/*.log -whitespace

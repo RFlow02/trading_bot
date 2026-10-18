@@ -74,6 +74,14 @@ def parser():
     result.add_argument("--sample-interval-seconds", type=float, default=0.5)
     result.add_argument("--attempt-telemetry", action="store_true",
                         help="opt-in temporal evidence for TARGETED_RESEARCH; bounded sidecar beside --output")
+    result.add_argument("--research-bootstrap", choices=("OBSERVE", "FIRST_DELTA_SEED"), default=None,
+                        help="Targeted Research only: bounded bootstrap trace or experimental native first-delta seed")
+    result.add_argument("--research-capabilities", action="store_true",
+                        help="Targeted Research only: study valid quotes/depth independently of first-trade readiness")
+    result.add_argument("--record-market-events", type=Path, default=None,
+                        help="Targeted Research only: new external directory for bounded schema-2 events and checkpoints")
+    result.add_argument("--record-max-mib", type=int, default=64,
+                        help="event file budget for --record-market-events, 4..512 MiB; exceeding it makes the recording UNAVAILABLE")
     result.add_argument("--experimental-warmup-seconds", type=float, default=None,
                         help="explicit nominal sleep budget, ceil(seconds/interval); requires targeted attempt telemetry")
     result.add_argument("--prescreen-count", type=int, default=10)
@@ -115,6 +123,22 @@ def validate_arguments(args):
     targets = getattr(args, "target_symbols", None)
     telemetry = getattr(args, "attempt_telemetry", False)
     warmup_seconds = getattr(args, "experimental_warmup_seconds", None)
+    if getattr(args, "research_bootstrap", None) is not None and targets is None:
+        raise ValueError("research-bootstrap requires explicit target-symbols")
+    if getattr(args, "research_capabilities", False) and targets is None:
+        raise ValueError("research-capabilities requires explicit target-symbols")
+    event_directory = getattr(args, "record_market_events", None)
+    if event_directory is not None:
+        if targets is None:
+            raise ValueError("record-market-events requires explicit target-symbols")
+        budget = getattr(args, "record_max_mib", 64)
+        if type(budget) is not int or not 4 <= budget <= 512:
+            raise ValueError("record-max-mib must be an integer in [4,512]")
+        if Path(event_directory).exists() or Path(args.output).exists():
+            raise ValueError("Research recording requires fresh event directory and output JSON")
+        repo = Path(__file__).resolve().parents[1]
+        if Path(event_directory).resolve().is_relative_to(repo):
+            raise ValueError("extended Research event datasets must be outside the repository")
     if telemetry and targets is None:
         raise ValueError("attempt-telemetry currently requires explicit target-symbols Research")
     if telemetry and Path(args.output).exists():
@@ -157,6 +181,12 @@ def validate_arguments(args):
     attempts = args.duration_seconds / args.sample_interval_seconds
     if not math.isfinite(attempts):
         raise ValueError("duration/sample interval must be finite")
+    if getattr(args, "research_capabilities", False) or getattr(args, "record_market_events", None) is not None:
+        # Fail before any connection: the Research checkpoint ledger holds at most 4096 rows per symbol
+        # (one per warm-up and per observation attempt); exceeding it would only surface after the live window.
+        warmup = (60 if warmup_seconds is None else math.ceil(warmup_seconds / args.sample_interval_seconds))
+        if warmup + math.ceil(attempts) > 4096:
+            raise ValueError("Research checkpoint capacity: warm-up + observation attempts exceed 4096 per symbol")
     return math.ceil(attempts)
 
 
@@ -363,6 +393,15 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
     }
     stage = "ADAPTER_SETUP"
     attempt_telemetry = None
+    research_observation = None
+    event_recorder = None
+    event_directory = getattr(args, "record_market_events", None)
+    if getattr(args, "research_capabilities", False) or event_directory is not None:
+        from research.research_files.research_readiness import CapabilityObservation
+        limits = tuple(observation[k] for k in ("max_ticker_age_ms", "max_depth_age_ms", "max_flow_age_ms"))
+        research_observation = CapabilityObservation(limits, allow_quote_admission=getattr(args, "research_capabilities", False))
+    if event_directory is not None:
+        report["research_recording"] = dict(status="NOT_STARTED", directory=str(Path(event_directory).resolve()))
     if getattr(args, "attempt_telemetry", False):
         report["attempt_telemetry"] = dict(status="NOT_STARTED", requested=True,
             sidecar=str(Path(str(args.output)+".attempts").resolve()),
@@ -377,7 +416,16 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         report["configuration"]["duration_policy"] = "stop after cheap public prescreen; no warmup or sampling"
     try:
         if exchange is None:
-            exchange = ValidatedMexc({"newUpdates": True, "enableRateLimit": True})
+            if getattr(args, "research_bootstrap", None) is not None or event_directory is not None:
+                from research.research_files.research_bootstrap import ResearchMexc
+                exchange = ResearchMexc({"newUpdates": True, "enableRateLimit": True},
+                                        policy=getattr(args, "research_bootstrap", None) or "OBSERVE")
+            else:
+                exchange = ValidatedMexc({"newUpdates": True, "enableRateLimit": True})
+        if getattr(args, "research_bootstrap", None) is not None:
+            from research.research_files.research_bootstrap import ResearchMexc
+            if not isinstance(exchange, ResearchMexc) or exchange.research_policy != args.research_bootstrap:
+                raise ValueError("research-bootstrap requires the matching ResearchMexc adapter")
         require_validated_public_exchange(exchange)
         report["metadata"]["validated_mexc"]["source_verification"] = "VERIFIED_BY_ADAPTER_CONSTRUCTOR"
         stage = "PRESCREEN"
@@ -508,6 +556,20 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 return report
         stage = "OBSERVATION"
         diagnostics = report["observation_diagnostics"]
+        if event_directory is not None:
+            try:
+                from research.research_files.research_recording import ResearchRecording
+                event_recorder = ResearchRecording(event_directory, live, exchange.book_supervisor,
+                                                   max_bytes=getattr(args, "record_max_mib", 64)*1024*1024)
+                await event_recorder.start()
+            except Exception as error:
+                report["research_recording"].update(status="UNAVAILABLE", error=f"SETUP: {type(error).__name__}: {error}")
+                if event_recorder is not None:
+                    try:
+                        await event_recorder.close()
+                    except Exception:
+                        pass  # Setup/cleanup evidence remains UNAVAILABLE; native acquisition proceeds.
+                event_recorder = None
         if getattr(args, "attempt_telemetry", False):
             try:
                 from market_data.market_files.attempt_telemetry import AttemptTelemetry
@@ -522,6 +584,8 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 status="OBSERVING", simultaneous=True))
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics,
                 on_market_state=on_market_state, sample_evidence=evidence["sample_evidence"],
+                **({} if research_observation is None else {"research_observation": research_observation}),
+                **({} if event_recorder is None else {"recorder": event_recorder}),
                 **({} if attempt_telemetry is None else {"attempt_telemetry": attempt_telemetry}), **observation)
         elif discovery_config is None:
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
@@ -622,6 +686,28 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 report["metadata"]["errors"].append(f"CLEANUP: {type(error).__name__}: {error}")
                 report["metadata"]["status"] = "CLEANUP_FAILED"
         report["metadata"].update(utc_end=utc_now(), elapsed_wall_seconds=monotonic() - clock_start)
+        if research_observation is not None:
+            from research.research_files.research_readiness import safe_summary
+            report["research_capabilities"] = safe_summary(research_observation)
+        if event_recorder is not None:
+            try:
+                bootstrap = exchange.bootstrap_report() if hasattr(exchange, "bootstrap_report") else dict(status="UNAVAILABLE")
+                summary = await event_recorder.finish(report["research_capabilities"], bootstrap,
+                                                      report["targeted_research"]["sample_evidence"])
+                if type(summary) is not dict or summary.get("status") not in ("COMPLETE", "UNAVAILABLE"):
+                    raise ValueError("malformed recording finalizer result")
+                report["research_recording"].update(summary)
+            except Exception as error:
+                report["research_recording"].update(status="UNAVAILABLE", error=f"FINALIZE: {type(error).__name__}: {error}")
+            finally:
+                try:
+                    await event_recorder.close()
+                except Exception as error:
+                    report["research_recording"].update(status="UNAVAILABLE", error=f"CLOSE: {type(error).__name__}")
+        elif "research_recording" in report and report["research_recording"]["status"] == "NOT_STARTED":
+            report["research_recording"].update(status="UNAVAILABLE", error="OBSERVATION_NOT_STARTED")
+        if getattr(args, "research_bootstrap", None) is not None and hasattr(exchange, "bootstrap_report"):
+            report["research_bootstrap"] = exchange.bootstrap_report()
         if targets is not None:
             from research.research_files.targeted_research import finalize
             finalize(report)
@@ -719,7 +805,7 @@ def main(argv=None):
         argument_parser.error(str(error))
     report = strict_report(asyncio.run(run_selection(args, config, evidence, cli_args)))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    if getattr(args, "attempt_telemetry", False):
+    if getattr(args, "attempt_telemetry", False) or getattr(args, "record_market_events", None) is not None:
         with args.output.open("x", encoding="utf-8", newline="\n") as destination:
             destination.write(json.dumps(report, indent=2, allow_nan=False)+"\n")
     else:
@@ -728,6 +814,9 @@ def main(argv=None):
     print("JSON:", args.output.resolve())
     if "attempt_telemetry" in report and report["attempt_telemetry"]["status"] != "COMPLETE":
         return 2  # Native outcomes remain in the JSON; this experiment's diagnostics are unqualified.
+    if any(report.get(name, {}).get("status", "COMPLETE") != "COMPLETE"
+           for name in ("research_recording", "research_capabilities", "research_bootstrap")):
+        return 2
     return 0 if report["metadata"]["status"] in ("COMPLETE", "PARTIAL", "PRESCREEN_COMPLETE") else 1
 
 

@@ -212,6 +212,14 @@ class RawMarketRecorder:
         if output.write(line) != len(line):
             raise OSError("short JSONL record write")
 
+    WRITE_BATCH = 512  # records per thread hop; output bytes and order are identical to one-by-one writes
+
+    def _write_batch(self, output, records, written):
+        """Write in order; `written` collects each record type as soon as its line is fully written."""
+        for record in records:
+            self._write_record(output, record)
+            written.append(record.record_type)
+
     def _end_record(self):
         if self._active:
             self.mark_incomplete("streams not stopped before recorder close")
@@ -232,7 +240,7 @@ class RawMarketRecorder:
         self._complete = False
         self.mark_incomplete("writer failed; SESSION_END may be absent")
         if inflight is not None:
-            self._dropped += 1
+            self._dropped += len(inflight) if isinstance(inflight, list) else 1
         while not self._queue.empty():
             if self._queue.get_nowait() is not None:
                 self._dropped += 1
@@ -247,14 +255,25 @@ class RawMarketRecorder:
             await asyncio.to_thread(self._write_record, output, start)
             self._counts[RawRecordType.SESSION_START] += 1
             self._ready.set()
-            while True:
-                inflight = await self._queue.get()
-                if inflight is None:
-                    break
-                if inflight.timing is not None:
-                    inflight = replace(inflight, timing=replace(inflight.timing, writer_dequeued_monotonic_ns=time.monotonic_ns()))
-                await asyncio.to_thread(self._write_record, output, inflight)
-                self._counts[inflight.record_type] += 1
+            stop = False
+            while not stop:
+                # One thread hop per available batch instead of per record. The close sentinel (None) is only
+                # enqueued on an empty queue, so it can only be the last element of a batch.
+                batch = [await self._queue.get()]
+                while len(batch) < self.WRITE_BATCH and not self._queue.empty():
+                    batch.append(self._queue.get_nowait())
+                stop = batch[-1] is None
+                dequeued = time.monotonic_ns()
+                inflight = [record if record.timing is None else
+                            replace(record, timing=replace(record.timing, writer_dequeued_monotonic_ns=dequeued))
+                            for record in batch if record is not None]
+                written = []
+                try:
+                    await asyncio.to_thread(self._write_batch, output, inflight, written)
+                finally:
+                    for kind in written:
+                        self._counts[kind] += 1
+                    inflight = inflight[len(written):] or None
                 inflight = None
                 if self._closing and self._queue.empty():
                     break
