@@ -69,3 +69,7 @@
 /docs/MARKET_RESEARCH_PAIR_SELECTION_V2/*.json text eol=lf
 /docs/MARKET_RESEARCH_PAIR_SELECTION_V2/CHANGED_FILES.txt text eol=lf
 /docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/*.log -whitespace
+
+# Research V2 trade-ID root cause and fix.
+/docs/RESEARCH_V2_TRADE_ID/*.md text eol=lf
+/docs/RESEARCH_V2_TRADE_ID/evidence/** -text whitespace=cr-at-eol

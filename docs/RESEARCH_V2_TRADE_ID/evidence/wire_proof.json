@@ -1,0 +1,77 @@
+{
+ "ccxt_version": "4.5.78",
+ "ccxt_bundled_item_fields": [
+  "price",
+  "quantity",
+  "tradeType",
+  "time"
+ ],
+ "official_schema_sha256": "dd6ccca25be0f5eaa9f7ac2347a6c9f0756bce0ff70a4e3041decc158ef31a0c",
+ "files": [
+  {
+   "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\d1_4b4\\public_shadow\\frames.ndjson",
+   "aggregated_deal_payloads": 50,
+   "deal_items": 100,
+   "ccxt_trade_ids": 0,
+   "ccxt_unknown_field_5": 100,
+   "official_schema_trade_ids": 100,
+   "price_quantity_time_identical_payloads": 50
+  },
+  {
+   "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\d1_4b6\\public_shadow\\frames.ndjson.xz",
+   "aggregated_deal_payloads": 450,
+   "deal_items": 1345,
+   "ccxt_trade_ids": 0,
+   "ccxt_unknown_field_5": 1345,
+   "official_schema_trade_ids": 1345,
+   "price_quantity_time_identical_payloads": 450
+  },
+  {
+   "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_evidence\\d1_4b10\\shadow_disabled\\frames.ndjson.xz",
+   "aggregated_deal_payloads": 52,
+   "deal_items": 172,
+   "ccxt_trade_ids": 0,
+   "ccxt_unknown_field_5": 172,
+   "official_schema_trade_ids": 172,
+   "price_quantity_time_identical_payloads": 52
+  }
+ ],
+ "examples": [
+  {
+   "file": "frames.ndjson",
+   "payload_sha256": "b1c6411d2a00ec966568cc500165b3dc3fc7da0782735735cf9a402c106af677",
+   "ccxt_deal": {
+    "price": "2505.51",
+    "quantity": "0.0032",
+    "tradeType": 1,
+    "time": "1791722141122"
+   },
+   "ccxt_parsed_id": null,
+   "official_trade_id": "737945448391626752X0_737945448391626753X0"
+  },
+  {
+   "file": "frames.ndjson",
+   "payload_sha256": "8d7ecf0a11d425376e69c11731bf22d3b8710f9cee6b6157a4d026338e850f2a",
+   "ccxt_deal": {
+    "price": "2505.5",
+    "quantity": "0.01549",
+    "tradeType": 2,
+    "time": "1791722142119"
+   },
+   "ccxt_parsed_id": null,
+   "official_trade_id": "737945452585930752X0_737945452585930753X0"
+  },
+  {
+   "file": "frames.ndjson",
+   "payload_sha256": "c94114e19c65c6a73c7b45bf019766bc5b91b137cd74ccbd9f56ddade034b2de",
+   "ccxt_deal": {
+    "price": "2505.51",
+    "quantity": "0.2243",
+    "tradeType": 2,
+    "time": "1791722143620"
+   },
+   "ccxt_parsed_id": null,
+   "official_trade_id": "737945458864803840X0_737945458864803841X0"
+  }
+ ]
+}
