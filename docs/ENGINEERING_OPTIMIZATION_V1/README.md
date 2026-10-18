@@ -1,6 +1,7 @@
 # STARK — Engineering Optimization & Market Discovery Review (V1)
 
 Branch `feat/engineering-optimization-v1`, basato su `feat/targeted-research-observation-v1` @ `3d0059b`.
+Codice qualificato dopo la review avversariale: **`edb7873`** (vedi [Correzioni dopo la review](#correzioni-dopo-la-review)).
 Nessuna modifica a master. Nessuna chiamata MEXC live, nessun ordine, nessuna sessione Shadow/Paper.
 Le evidenze grezze (profili, report delle corse, confronti) sono elencate nel
 [manifest macchina](evidence/MACHINE_REPORT.json) con i relativi SHA-256.
@@ -11,8 +12,11 @@ Le evidenze grezze (profili, report delle corse, confronti) sono elencate nel
    - Prima: `python -B -s run_tests.py` impiega **1.091 s** (base pulita `3d0059b`, 4.145 test).
    - Dopo: `python -B -s -m tools.run_suite FULL` impiega **191 s** di mediana su tre corse a macchina
      libera (187–193 s), cioè circa **5,7× più veloce**, sotto il target di 5 minuti.
-   - La suite finale ha 4.186 test (4.145 originali + 41 nuovi) ed è **completamente verde**: 0 FAIL, 0 ERROR,
-     3 skip documentati, anche in sequenziale (1.091 s).
+   - La suite finale ha 4.191 test (4.145 originali + 46 nuovi) ed è **completamente verde**: 0 FAIL, 0 ERROR,
+     3 skip documentati, sia in sequenziale sia in FULL.
+   - Dopo la review (`edb7873`, fase seriale estesa a 6 moduli): FULL 190, 207 e 213 s, tutte e tre identiche al
+     sequenziale. Durante questa verifica la macchina aveva un carico esterno: il sequenziale ha impiegato 1.258 s
+     invece di 1.091.
    - Ogni test è confrontato **per identità ed esito** con il riferimento sequenziale, non solo per numero.
    - Nessun test è stato escluso, rinominato o indebolito. I 4 moduli che misurano tempo fisico girano da soli
      in una fase seriale finale.
@@ -51,12 +55,14 @@ di classe e di modulo mantengono la loro semantica e due worker non condividono 
 
 - **Pianificazione:** ordinamento LPT con i tempi misurati (`tools/suite_schedule.json`); i moduli piccoli sono
   raggruppati fino a circa 6 s.
-- **Fase seriale:** dopo la fase parallela, da soli, girano i moduli che misurano **tempo fisico**
-  (`test_long_run_timed`, `test_shadow_consumer`, `test_raw_market_recorder`, `test_mexc_scoped_recovery`).
-  I primi due sono stati osservati fallire sotto carico; nessuna soglia è stata toccata.
+- **Fase seriale:** dopo la fase parallela, da soli, girano i moduli che **eseguono codice con un budget di tempo
+  fisico**: il ciclo shadow con budget di blocco dell'event loop, le corse temporizzate di `lr_timed`, le asserzioni
+  dirette su delta di `monotonic`. I moduli sono `test_long_run_timed`, `test_fwd_safety_v2`, `test_shadow_consumer`,
+  `test_trial_qualification`, `test_raw_market_recorder` e `test_mexc_scoped_recovery`. Tre di questi sono stati
+  osservati fallire sotto carico; nessuna soglia è stata toccata.
 - **Verifica d'identità:** ogni modulo della raccolta gira una sola volta e gli ID eseguiti coincidono con
   quelli raccolti, ciascuno una volta sola. Moduli mancanti o doppi, test doppi, crash dei worker ed errori di
-  fixture vengono riportati e rendono la corsa non verde. Lo provano 11 test e 3 mutazioni dedicate.
+  fixture vengono riportati e rendono la corsa non verde. Lo provano 16 test e 7 mutazioni dedicate.
 - **Riferimento sequenziale:** resta `python -B run_tests.py` (stessa raccolta, stesso ordine). In alternativa
   `tools.run_suite FULL --sequential` (un solo interprete, ordine di raccolta).
 
@@ -112,8 +118,25 @@ Opzioni: `--jobs N` (predefinito 16 o il numero di CPU), `--output DIR` (predefi
 - CPU totale e picco di RAM per worker;
 - i file cambiati che hanno determinato la selezione FAST/INTEGRATION.
 
-**FAST** è un'analisi statica degli import (sovra-approssimazione conservativa); non sostituisce FULL prima di un
-merge. **INTEGRATION** aggiunge sempre tutti i test integration/recovery/orchestration.
+**FAST** non può produrre un falso verde (correzione della review, commit `378d5a3`):
+
+- **Selezione vuota:** `NO_TESTS_SELECTED`, exit code **2**, nessun worker avviato, verdetto scritto nel report.
+  Una corsa che non esegue alcun test termina con `NO_TESTS_EXECUTED`, sempre con exit code 2. Ogni report riporta
+  `verdict` = `PASS` / `FAIL` / `NO_TESTS_*`.
+- **Selezione ristretta:** avviene solo se ogni modifica è un modulo Python con almeno un test dipendente
+  tracciabile staticamente.
+- **Ritorno all'intera raccolta (`ESCALATED_TO_FULL`), con il motivo registrato:**
+  - file non Python (configurazione, dati, documentazione);
+  - moduli rimossi o rinominati (`git diff --name-status --no-renames`);
+  - modifiche al runner o a `run_tests.py`;
+  - file fuori dal grafo degli import;
+  - moduli modificati senza test dipendenti tracciabili.
+- **Dipendenze implicite:** i nomi di modulo scritti in stringhe (`importlib`, `-m nome`, `runpy`) contano come
+  dipendenze. Un modulo che importa con un nome non letterale (`run_tests` e altri due) dipende da tutto, quindi i
+  suoi dipendenti sono sempre selezionati.
+
+FAST resta un'analisi statica conservativa e non sostituisce FULL prima di un merge. **INTEGRATION** aggiunge sempre
+tutti i test integration/recovery/orchestration.
 
 ### Problemi d'ambiente (8) e skip (3)
 
@@ -210,10 +233,61 @@ Metrica pre-registrata sulla campagna Balanced: **2,0 profili completi per slot-
 7. **Pre-registrazione** della metrica di informatività e del protocollo multi-campagna.
 
 **Qualifica:**
-- 41 nuovi test deterministici: 16 per la policy Probed, 12 per l'arricchimento, 11 per il runner, 2 per i pin
+- 46 nuovi test deterministici: 16 per la policy Probed, 12 per l'arricchimento, 16 per il runner, 2 per i pin
   d'ambiente;
-- **16/16 mutazioni avversarie rilevate** (`evidence/mutation_runner.py`);
+- mutazioni avversarie: vedi la sezione **Mutazioni** qui sotto (20/20 rilevate con evidenza di esecuzione);
 - differenziale Legacy/Balanced identico byte per byte.
+
+## Correzioni dopo la review
+
+Una review avversariale indipendente ha trovato due difetti, entrambi corretti.
+
+- **A. FAST fail-open** (`378d5a3`): su un albero pulito FAST eseguiva zero test e restituiva exit code 0. Ora:
+  - una selezione vuota produce `NO_TESTS_SELECTED` con exit code 2;
+  - le modifiche non tracciabili staticamente fanno ripartire l'intera raccolta;
+  - 5 test avversariali su repository git sintetici ne verificano il comportamento (dettagli sopra).
+- **B. Conteggio delle mutazioni d'ambiente** (`docs`): vedi la sezione **Mutazioni**.
+- **Durante la verifica:** una corsa FULL su `378d5a3` ha avuto 1 FAIL in `test_trial_qualification`
+  (`SHADOW_LOOP_BLOCK_BUDGET_EXCEEDED`). Quel modulo esegue il ciclo shadow di `test_shadow_consumer`, che era già
+  seriale, ma lui girava in parallelo. In `edb7873` la fase seriale segue una regola esplicita invece dei fallimenti
+  osservati: entrano `test_trial_qualification` e, per prudenza, `test_fwd_safety_v2`, che esegue corse `lr_timed`.
+- **Verifica finale su `edb7873`:**
+  - sequenziale (stesso codice dei test di `378d5a3`): 4.191 test, 0 FAIL, 0 ERROR, 3 skip;
+  - FULL ×3: 190, 207 e 213 s, tutte identiche al sequenziale per identità ed esito;
+  - FAST su albero pulito: exit code 2, `NO_TESTS_SELECTED`.
+- **Nota:** il commit `edb7873` contiene anche la rinomina del vecchio `mutations.json` in
+  `mutations_v1_SUPERSEDED_invalid_count.json`, che era già in staging e non è citata nel suo messaggio.
+
+## Mutazioni (harness V2, dopo la review)
+
+**Correzione di un errore di questo lavoro.** Il primo conteggio "16/16" era sbagliato. Il mutation runner V1 usava
+`python -m unittest`, che non raccoglie i test funzionali di Stark. Le mutazioni `environment_pin_not_enforced` e
+`reconnect_environment_pin_not_enforced` terminavano con `NO TESTS RAN` (exit code 5) e venivano contate come
+rilevate: le rilevazioni valide erano 14 su 16. Quel risultato è conservato come
+`evidence/mutations_v1_SUPERSEDED_invalid_count.json` e non va usato.
+
+L'harness V2 (`evidence/mutation_runner.py`) applica regole rigorose:
+
+- usa la raccolta reale (`tools.suite_worker`, quindi `run_tests.module_suite`);
+- dichiara per ogni mutazione i test bersaglio, che devono essere raccolti, eseguiti e verdi nella copia pulita;
+- considera **KILLED** solo un test bersaglio realmente eseguito che fallisce un'asserzione (FAIL, oppure
+  `AssertionError` / `Failed: DID NOT RAISE` di pytest);
+- tiene a parte un'eccezione generica nel corpo del test (**KILLED_BY_EXCEPTION**);
+- classifica come **INVALID**, mai come rilevamento, errori di import, raccolta o fixture, bersagli non eseguiti e
+  ancore ambigue;
+- usa un watchdog (`faulthandler`, 120 s) che registra lo stack: il blocco conta come **KILLED_WATCHDOG** solo se il
+  test in corso è un bersaglio e lo stack passa dal file mutato. Altrimenti è un problema dell'harness (INVALID).
+
+Esito (`evidence/mutations.json`):
+
+- **20 mutazioni su 20 rilevate:** 19 KILLED da asserzione, 1 KILLED_WATCHDOG; 0 sopravvissute, 0 INVALID.
+- **Baseline pulita:** 98 test eseguiti, tutti i bersagli verdi.
+- **Mutazioni d'ambiente:** intercettate da `DID NOT RAISE ValueError`.
+- **`probe_budget_unbounded`:** il test bersaglio resta bloccato in `settle()` nel `probed_discovery.py` mutato, mentre
+  nella copia pulita termina in millisecondi.
+- **Prima esecuzione V2:** aveva 1 INVALID (`fast_empty_selection_reported_green`), perché l'ancora compariva due
+  volte nel file e la mutazione non era mai stata applicata. L'ancora è stata resa univoca e la mutazione rieseguita;
+  quel risultato è conservato come `evidence/mutations_v2_run1_anchor_invalid.json`.
 
 ## Decisioni aperte (per l'operatore)
 

@@ -22,6 +22,31 @@ def load(path):
     return json.loads(Path(path).read_bytes())
 
 
+def full_runs(evidence, prefix, compare_prefix, count, sha):
+    runs = [load(evidence / f"{prefix}{r}" / "SUITE_REPORT.json") for r in range(1, count + 1)]
+    compares = [load(evidence / f"{compare_prefix}{r}.json") for r in range(1, count + 1)]
+    return dict(code_sha=sha, wall_seconds=[r["wall_seconds"] for r in runs], tests=[r["tests"] for r in runs],
+                status_counts=[r["status_counts"] for r in runs], verdicts=[r.get("verdict") for r in runs],
+                identity_problems=[r["identity_problems"] for r in runs],
+                identical_to_sequential=[c["identical"] for c in compares],
+                status_changed=[c["status_changed"] for c in compares])
+
+
+def review_fix(evidence):
+    """Verification of the review fixes: sequential reference, FULL runs per commit, FAST on a clean tree."""
+    sequential = load(evidence / "review_fix_sequential.json")
+    fast = load(evidence / "review_fix_fast_clean" / "SUITE_REPORT.json")
+    return dict(
+        sequential=dict(code_sha="378d5a3", wall_seconds=round(sequential["wall_seconds"], 2),
+                        tests=sequential["tests_run"], failures=len(sequential["failures"]),
+                        errors=len(sequential["errors"]), skipped=len(sequential["skipped"])),
+        full_before_serial_rule=full_runs(evidence, "review_fix_full_", "compare_review_fix_", 2, "378d5a3"),
+        full_after_serial_rule=full_runs(evidence, "review_fix2_full_", "compare_review_fix2_", 3, "edb7873"),
+        fast_clean_tree=dict(verdict=fast["verdict"], tests=fast["tests"], selection=fast["selection"]),
+        note="test code is identical in 378d5a3 and edb7873 (edb7873 changes only the serial list), so the "
+             "378d5a3 sequential run is the reference for both")
+
+
 def main():
     evidence, qualified, output = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
     baseline_start = float((evidence / "baseline_original_run_tests.start").read_text())
@@ -34,7 +59,7 @@ def main():
     artifacts = {}
     for path in sorted(evidence.rglob("*")):
         relative = path.relative_to(evidence).as_posix()
-        if path.is_file() and not relative.startswith(("base_tree/", "stress_tree/", "runner_tree/")):
+        if path.is_file() and not relative.startswith(("base_tree/", "stress_tree/", "runner_tree/", "verify_tree/")):
             artifacts[relative] = dict(sha256=sha(path), bytes=path.stat().st_size)
     report = dict(
         schema="STARK_ENGINEERING_OPTIMIZATION_MACHINE_REPORT_V1", qualified_code_sha=qualified,
@@ -61,7 +86,10 @@ def main():
                        max_worker_peak_working_set=[r["max_worker_peak_working_set"] for r in runs],
                        identity_problems=[r["identity_problems"] for r in runs],
                        identical_to_sequential=[c["identical"] for c in compares])),
-        mutations=load(evidence / "mutations.json") | dict(results=None),
+        mutations=dict(current=load(evidence / "mutations_v2.json") | dict(results=None),
+                       superseded_v1=dict(file="mutations.json (V1)", note="python -m unittest did not collect the "
+                                          "function-style environment tests: 2 of the 16 'detected' ran no test")),
+        review_fix=review_fix(evidence),
         differential=dict(base_sha256=sha(evidence / "differential_base.json"),
                           branch_sha256=sha(evidence / "differential_branch.json")),
         artifacts=artifacts)

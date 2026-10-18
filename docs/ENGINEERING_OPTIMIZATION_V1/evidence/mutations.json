@@ -1,0 +1,494 @@
+{
+ "schema": "STARK_MUTATIONS_V2",
+ "harness": "tools.suite_worker (run_tests.module_suite), watchdog 120 s",
+ "baseline": {
+  "modules": [
+   "research.research_tests.test_discovery_enrichment",
+   "research.research_tests.test_mexc_book_coverage_runner",
+   "research.research_tests.test_mexc_reconnect_lifecycle",
+   "research.research_tests.test_probed_discovery",
+   "tools.tools_tests.test_suite_runner"
+  ],
+  "executed_tests": 98,
+  "exit_code": 0,
+  "non_ok_targets": {},
+  "harness_errors": []
+ },
+ "mutations": 20,
+ "detected": 20,
+ "by_verdict": {
+  "KILLED": 19,
+  "KILLED_WATCHDOG": 1,
+  "KILLED_BY_EXCEPTION": 0,
+  "SURVIVED": 0,
+  "INVALID": 0
+ },
+ "results": [
+  {
+   "name": "probe_ignores_failures",
+   "file": "research/research_files/probed_discovery.py",
+   "targets": [
+    "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_quiet_and_low_coverage_candidates_are_rejected_before_the_window"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_quiet_and_low_coverage_candidates_are_rejected_before_the_window": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_quiet_and_low_coverage_candidates_are_rejected_before_the_window": "y.py\", line 119, in test_quiet_and_low_coverage_candidates_are_rejected_before_the_window\n    self.assertEqual(probe[\"rejected\"], {quiet: \"WARMUP_NOT_READY_OR_FRESH\",\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                         thin: \"INSUFFICIENT_READY_FRESH_OBSERVATION\"})\n                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {} != {'D/USDT': 'WARMUP_NOT_READY_OR_FRESH', 'C[42 chars]ION'}\n- {}\n+ {'C/USDT': 'INSUFFICIENT_READY_FRESH_OBSERVATION',\n+  'D/USDT': 'WARMUP_NOT_READY_OR_FRESH'}\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_quiet_and_low_coverage_candidates_are_rejected_before_the_window": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "probe_feeds_activity_recorder",
+   "file": "research/research_files/probed_discovery.py",
+   "targets": [
+    "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_window_callback_once_and_probe_samples_never_reach_activity"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_window_callback_once_and_probe_samples_never_reach_activity": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_window_callback_once_and_probe_samples_never_reach_activity": "ents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\asyncio\\base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\probe_feeds_activity_recorder\\research\\research_tests\\test_probed_discovery.py\", line 166, in test_window_callback_once_and_probe_samples_never_reach_activity\n    self.assertIsNone(self.calls[0][\"on_market_state\"])\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: <built-in method append of list object at 0x0000027B927617C0> is not None\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_window_callback_once_and_probe_samples_never_reach_activity": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "region_takes_first_not_most_observable",
+   "file": "research/research_files/probed_discovery.py",
+   "targets": [
+    "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_region_members_compete_on_observability_within_a_finite_budget"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_region_members_compete_on_observability_within_a_finite_budget": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_region_members_compete_on_observability_within_a_finite_budget": "720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\region_takes_first_not_most_observable\\research\\research_tests\\test_probed_discovery.py\", line 214, in test_region_members_compete_on_observability_within_a_finite_budget\n    self.assertEqual(probe[\"admitted\"], [best])            # one representative per region\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['C/USDT'] != ['B/USDT']\n\nFirst differing element 0:\n'C/USDT'\n'B/USDT'\n\n- ['C/USDT']\n?   ^\n\n+ ['B/USDT']\n?   ^\n\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_region_members_compete_on_observability_within_a_finite_budget": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "probe_budget_unbounded",
+   "file": "research/research_files/probed_discovery.py",
+   "targets": [
+    "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_probe_batches_and_budget_are_bounded"
+   ],
+   "verdict": "KILLED_WATCHDOG",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 5,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_probe_batches_and_budget_are_bounded": "NOT_EXECUTED"
+    },
+    "exit_code": 1,
+    "watchdog_running_test": "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_probe_batches_and_budget_are_bounded",
+    "watchdog_stack_in_mutated_file": true,
+    "watchdog_stack_tail": [
+     "Timeout (0:02:00)!",
+     "Thread 0x0000c6d0 (most recent call first):",
+     "  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\probe_budget_unbounded\\research\\research_files\\probed_discovery.py\", line ??? in settle",
+     "  <invalid frame>"
+    ]
+   }
+  },
+  {
+   "name": "feasibility_veto_ignored",
+   "file": "research/research_files/probed_discovery.py",
+   "targets": [
+    "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_feasibility_vetoes_only_near_impossible_candidates"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_feasibility_vetoes_only_near_impossible_candidates": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_feasibility_vetoes_only_near_impossible_candidates": "ite3.54.0\\Lib\\asyncio\\base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\feasibility_veto_ignored\\research\\research_tests\\test_probed_discovery.py\", line 237, in test_trade_feasibility_vetoes_only_near_impossible_candidates\n    self.assertEqual(probe[\"rejected\"].get(\"B/USDT\"), \"POST_FILL_SAMPLES_INFEASIBLE_IN_WINDOW\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'POST_FILL_SAMPLES_INFEASIBLE_IN_WINDOW'\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_feasibility_vetoes_only_near_impossible_candidates": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "trade_request_failure_hidden",
+   "file": "research/research_files/probed_discovery.py",
+   "targets": [
+    "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_request_failure_is_technical"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_request_failure_is_technical": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_request_failure_is_technical": "Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\asyncio\\base_events.py\", line 720, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\trade_request_failure_hidden\\research\\research_tests\\test_probed_discovery.py\", line 246, in test_trade_request_failure_is_technical\n    self.assertEqual(result[\"metadata\"][\"status\"], \"OBSERVATION_FAILED\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'NO_CANDIDATES' != 'OBSERVATION_FAILED'\n- NO_CANDIDATES\n+ OBSERVATION_FAILED\n\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_probed_discovery.ProbedRunnerTests.test_trade_request_failure_is_technical": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "balanced_always_enriched",
+   "file": "research/research_files/discovery_enrichment.py",
+   "targets": [
+    "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_balanced_without_options_is_untouched"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 12,
+    "executed_tests": 12,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_balanced_without_options_is_untouched": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_balanced_without_options_is_untouched": ", 'discovery_rank': 4, 'selected': False, 'selection_reason': 'OBSERVATION_BUDGET_CUTOFF'}], 'rejected': [], 'selected_symbols': ['D/USDT', 'C/USDT'], 'coverage': {'selected_count': 2, 'occupied_cells': 3, 'selected_cells': 2, 'occupied_cell_coverage': 0.6666666666666666, 'spread_bins': {'0': 1, '1': 1}, 'volume_bins': {'1': 1, '2': 1}}, 'allocation_sha256': 'd2f2a5f7e8cfce0c95f2e62666c470081eecb1c93100017e2625718b36f6c2bf'}, 'candidate_observations': 2, 'final_cohort_frozen': True, 'unfilled_slots': 0, 'final_cohort_sha256': 'e51629e287b5729013f07b1ce36db8eeec5236defb2b2c5bc6ea8e5f426d4cb4'}\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_balanced_without_options_is_untouched": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "unstable_snapshot_kept",
+   "file": "research/research_files/discovery_enrichment.py",
+   "targets": [
+    "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_snapshots_set_median_coordinates_and_exclude_unstable"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 12,
+    "executed_tests": 12,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_snapshots_set_median_coordinates_and_exclude_unstable": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_snapshots_set_median_coordinates_and_exclude_unstable": "20, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\unstable_snapshot_kept\\research\\research_tests\\test_discovery_enrichment.py\", line 150, in test_snapshots_set_median_coordinates_and_exclude_unstable\n    self.assertEqual([r[\"symbol\"] for r in enrichment[\"excluded\"]], [\"A/USDT\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['A/USDT']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'A/USDT'\n\n- []\n+ ['A/USDT']\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_snapshots_set_median_coordinates_and_exclude_unstable": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "unknown_tags_pass_exclusion",
+   "file": "research/research_files/discovery_enrichment.py",
+   "targets": [
+    "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_declared_vetoes_and_unknown_tags"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 12,
+    "executed_tests": 12,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_declared_vetoes_and_unknown_tags": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_declared_vetoes_and_unknown_tags": "\",\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                               \"C/USDT\": \"VENUE_LISTING_AGE_UNKNOWN\"})\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'A/U[28 chars]E', 'C/USDT': 'VENUE_LISTING_AGE_UNKNOWN'} != {'A/U[28 chars]E', 'B/USDT': 'CONCEPT_PLATES_UNKNOWN', 'C/USD[27 chars]OWN'}\n- {'A/USDT': 'EXCLUDED_CONCEPT_PLATE', 'C/USDT': 'VENUE_LISTING_AGE_UNKNOWN'}\n+ {'A/USDT': 'EXCLUDED_CONCEPT_PLATE',\n+  'B/USDT': 'CONCEPT_PLATES_UNKNOWN',\n+  'C/USDT': 'VENUE_LISTING_AGE_UNKNOWN'}\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_discovery_enrichment.EnrichmentRunnerTests.test_declared_vetoes_and_unknown_tags": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "announcement_absence_marks_safe",
+   "file": "research/research_files/listing_announcements.py",
+   "targets": [
+    "research.research_tests.test_discovery_enrichment.AnnouncementTests.test_veto_only_and_unknown_never_becomes_safe"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 12,
+    "executed_tests": 12,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_discovery_enrichment.AnnouncementTests.test_veto_only_and_unknown_never_becomes_safe": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_discovery_enrichment.AnnouncementTests.test_veto_only_and_unknown_never_becomes_safe": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\announcement_absence_marks_safe\\research\\research_tests\\test_discovery_enrichment.py\", line 95, in test_veto_only_and_unknown_never_becomes_safe\n    self.assertEqual(audit[1][\"listing_risk\"][\"status\"], \"UNKNOWN\")  # no announcement is not safety\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'SAFE' != 'UNKNOWN'\n- SAFE\n+ UNKNOWN\n\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_discovery_enrichment.AnnouncementTests.test_veto_only_and_unknown_never_becomes_safe": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "poisson_tail_off_by_one",
+   "file": "pair_selection/selector_files/discovery_features.py",
+   "targets": [
+    "research.research_tests.test_discovery_enrichment.FeatureTests.test_poisson_tail_is_exact"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 12,
+    "executed_tests": 12,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_discovery_enrichment.FeatureTests.test_poisson_tail_is_exact": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_discovery_enrichment.FeatureTests.test_poisson_tail_is_exact": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\poisson_tail_off_by_one\\research\\research_tests\\test_discovery_enrichment.py\", line 41, in test_poisson_tail_is_exact\n    self.assertAlmostEqual(features.poisson_at_least(3, mean), expected, places=15)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.7127025048163542 != 0.4561868841166704 within 15 places (0.2565156206996838 difference)\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_discovery_enrichment.FeatureTests.test_poisson_tail_is_exact": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "runner_ignores_identity_mismatch",
+   "file": "tools/run_suite.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported",
+    "tools.tools_tests.test_suite_runner.MergeTests.test_crash_mid_module_is_an_identity_problem_not_a_pass"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported": "FAIL",
+     "tools.tools_tests.test_suite_runner.MergeTests.test_crash_mid_module_is_an_identity_problem_not_a_pass": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported": "test_every_identity_problem_is_reported (tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported) [IDENTITY_MISMATCH:m1]\nTraceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\runner_ignores_identity_mismatch\\tools\\tools_tests\\test_suite_runner.py\", line 64, in test_every_identity_problem_is_reported\n    self.assertTrue(any(p.startswith(expected) for p in problems), problems)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : []\n",
+     "tools.tools_tests.test_suite_runner.MergeTests.test_crash_mid_module_is_an_identity_problem_not_a_pass": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\runner_ignores_identity_mismatch\\tools\\tools_tests\\test_suite_runner.py\", line 69, in test_crash_mid_module_is_an_identity_problem_not_a_pass\n    self.assertTrue(any(p.startswith(\"IDENTITY_MISMATCH:m1\") for p in problems))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported": "ASSERTION",
+     "tools.tools_tests.test_suite_runner.MergeTests.test_crash_mid_module_is_an_identity_problem_not_a_pass": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "runner_ignores_missing_module",
+   "file": "tools/run_suite.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported": "test_every_identity_problem_is_reported (tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported) [MODULE_NOT_RUN:m2]\nTraceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\runner_ignores_missing_module\\tools\\tools_tests\\test_suite_runner.py\", line 64, in test_every_identity_problem_is_reported\n    self.assertTrue(any(p.startswith(expected) for p in problems), problems)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : []\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.MergeTests.test_every_identity_problem_is_reported": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "worker_subtest_failure_lost",
+   "file": "tools/suite_worker.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.WorkerResultTests.test_a_later_skip_or_milder_failure_never_hides_a_worse_outcome"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.WorkerResultTests.test_a_later_skip_or_milder_failure_never_hides_a_worse_outcome": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.WorkerResultTests.test_a_later_skip_or_milder_failure_never_hides_a_worse_outcome": "  self.assertEqual(status, {\"test_fail_then_skip\": \"FAIL\", \"test_error_then_fail\": \"ERROR\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'test_fail_then_skip': 'skip', 'test_error_then_fail': 'FAIL'} != {'test_fail_then_skip': 'FAIL', 'test_error_then_fail': 'ERROR'}\n- {'test_error_then_fail': 'FAIL', 'test_fail_then_skip': 'skip'}\n?                           ^^^^                           ^^^^\n\n+ {'test_error_then_fail': 'ERROR', 'test_fail_then_skip': 'FAIL'}\n?                           ^^^^^                           ^^^^\n\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.WorkerResultTests.test_a_later_skip_or_milder_failure_never_hides_a_worse_outcome": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "fast_empty_selection_reported_green",
+   "file": "tools/run_suite.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.FastSelectionTests.test_main_never_reports_an_empty_selection_as_green"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_main_never_reports_an_empty_selection_as_green": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_main_never_reports_an_empty_selection_as_green": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\fast_empty_selection_reported_green\\tools\\tools_tests\\test_suite_runner.py\", line 187, in test_main_never_reports_an_empty_selection_as_green\n    self.assertEqual(code, run_suite.EXIT_NO_TESTS)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_main_never_reports_an_empty_selection_as_green": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "fast_unsafe_changes_not_escalated",
+   "file": "tools/run_suite.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.FastSelectionTests.test_every_unsafe_change_escalates_to_the_whole_collection"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_every_unsafe_change_escalates_to_the_whole_collection": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_every_unsafe_change_escalates_to_the_whole_collection": "runner.FastSelectionTests.test_every_unsafe_change_escalates_to_the_whole_collection) [NON_PYTHON_CHANGE:config/settings.json]\nTraceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\fast_unsafe_changes_not_escalated\\tools\\tools_tests\\test_suite_runner.py\", line 178, in test_every_unsafe_change_escalates_to_the_whole_collection\n    self.assertEqual(evidence[\"status\"], \"ESCALATED_TO_FULL\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'NO_TESTS_SELECTED' != 'ESCALATED_TO_FULL'\n- NO_TESTS_SELECTED\n+ ESCALATED_TO_FULL\n\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_every_unsafe_change_escalates_to_the_whole_collection": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "fast_dynamic_dependents_dropped",
+   "file": "tools/run_suite.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.FastSelectionTests.test_static_named_and_dynamic_dependents_are_selected"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_static_named_and_dynamic_dependents_are_selected": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_static_named_and_dynamic_dependents_are_selected": "-10nus48u\\fast_dynamic_dependents_dropped\\tools\\tools_tests\\test_suite_runner.py\", line 155, in test_static_named_and_dynamic_dependents_are_selected\n    self.assertEqual(selected, [\"tests.test_loader\", \"tests.test_mid\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['tests.test_mid'] != ['tests.test_loader', 'tests.test_mid']\n\nFirst differing element 0:\n'tests.test_mid'\n'tests.test_loader'\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'tests.test_mid'\n\n- ['tests.test_mid']\n+ ['tests.test_loader', 'tests.test_mid']\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_static_named_and_dynamic_dependents_are_selected": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "fast_executed_nothing_reported_green",
+   "file": "tools/run_suite.py",
+   "targets": [
+    "tools.tools_tests.test_suite_runner.FastSelectionTests.test_a_run_that_executes_nothing_is_not_green"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 16,
+    "executed_tests": 16,
+    "harness_errors": [],
+    "targets": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_a_run_that_executes_nothing_is_not_green": "FAIL"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_a_run_that_executes_nothing_is_not_green": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\AppData\\Local\\Temp\\stark-mutations-10nus48u\\fast_executed_nothing_reported_green\\tools\\tools_tests\\test_suite_runner.py\", line 196, in test_a_run_that_executes_nothing_is_not_green\n    self.assertEqual(code, run_suite.EXIT_NO_TESTS)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2\n"
+    },
+    "target_failure_kind": {
+     "tools.tools_tests.test_suite_runner.FastSelectionTests.test_a_run_that_executes_nothing_is_not_green": "ASSERTION"
+    }
+   }
+  },
+  {
+   "name": "environment_pin_not_enforced",
+   "file": "research/run_mexc_book_coverage_ab.py",
+   "targets": [
+    "research.research_tests.test_mexc_book_coverage_runner.test_frozen_environment_pin_is_enforced"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 21,
+    "executed_tests": 21,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_mexc_book_coverage_runner.test_frozen_environment_pin_is_enforced": "ERROR"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_mexc_book_coverage_runner.test_frozen_environment_pin_is_enforced": "om frozen pin'):\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\_pytest\\raises.py\", line 699, in __exit__\n    fail(f\"DID NOT RAISE {self.expected_exceptions[0].__name__}\")\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\_pytest\\outcomes.py\", line 162, in __call__\n    raise Failed(msg=reason, pytrace=pytrace)\nFailed: DID NOT RAISE ValueError\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_mexc_book_coverage_runner.test_frozen_environment_pin_is_enforced": "PYTEST_OR_ASSERTION_ERROR"
+    }
+   }
+  },
+  {
+   "name": "reconnect_environment_pin_not_enforced",
+   "file": "research/run_mexc_reconnect_integrity.py",
+   "targets": [
+    "research.research_tests.test_mexc_reconnect_lifecycle.test_frozen_environment_pin_is_enforced"
+   ],
+   "verdict": "KILLED",
+   "evidence": {
+    "collected_tests": 33,
+    "executed_tests": 33,
+    "harness_errors": [],
+    "targets": {
+     "research.research_tests.test_mexc_reconnect_lifecycle.test_frozen_environment_pin_is_enforced": "ERROR"
+    },
+    "exit_code": 0,
+    "target_failure_detail": {
+     "research.research_tests.test_mexc_reconnect_lifecycle.test_frozen_environment_pin_is_enforced": "fig(config,False)\n         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\_pytest\\raises.py\", line 699, in __exit__\n    fail(f\"DID NOT RAISE {self.expected_exceptions[0].__name__}\")\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\_pytest\\outcomes.py\", line 162, in __call__\n    raise Failed(msg=reason, pytrace=pytrace)\nFailed: DID NOT RAISE ValueError\n"
+    },
+    "target_failure_kind": {
+     "research.research_tests.test_mexc_reconnect_lifecycle.test_frozen_environment_pin_is_enforced": "PYTEST_OR_ASSERTION_ERROR"
+    }
+   }
+  }
+ ]
+}
