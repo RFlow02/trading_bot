@@ -2,8 +2,10 @@
 import io
 import json
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from tools import compare_runs, run_suite
 from tools.suite_worker import StreamingResult, flatten, test_id
@@ -95,6 +97,105 @@ class SchedulingTests(unittest.TestCase):
         self.assertIn("research.research_tests.test_balanced_discovery_v1", hit)
         self.assertIn("quote_engine.quote_tests.test_inventory", tests)
         self.assertNotIn("quote_engine.quote_tests.test_inventory", hit)
+
+
+def synthetic_repo(root):
+    """pkg.core <- pkg.mid <- tests.test_mid; pkg.loader imports by a non-literal name; tests.test_cli names pkg.cli."""
+    files = {
+        "pkg/__init__.py": "",
+        "pkg/core.py": "VALUE = 1\n",
+        "pkg/mid.py": "from pkg.core import VALUE\n",
+        "pkg/loader.py": "import importlib\ndef load(name):\n    return importlib.import_module(name)\n",
+        "pkg/cli.py": "print('cli')\n",
+        "pkg/orphan.py": "X = 1\n",
+        "tests/__init__.py": "",
+        "tests/test_mid.py": "import pkg.mid\n",
+        "tests/test_loader.py": "from pkg import loader\n",
+        "tests/test_cli.py": "import subprocess\nARGS = ['-m', 'pkg.cli']\n",
+        "tests/test_other.py": "X = 2\n",
+        "config/settings.json": "{}\n",
+    }
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding="utf-8")
+    tests = ["tests.test_cli", "tests.test_loader", "tests.test_mid", "tests.test_other"]
+    return tests
+
+
+def git(root, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True,
+                   capture_output=True)
+
+
+class FastSelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.tests = synthetic_repo(self.root)
+        git(self.root, "init", "-q")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "base")
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def plan(self):
+        changes = run_suite.changed_files("HEAD", self.root)
+        return run_suite.plan(changes, self.tests, run_suite.import_graph(self.root), self.root)
+
+    def test_clean_tree_selects_nothing_and_says_so(self):
+        selected, evidence = self.plan()
+        self.assertEqual((selected, evidence["status"]), ([], "NO_TESTS_SELECTED"))
+
+    def test_static_named_and_dynamic_dependents_are_selected(self):
+        (self.root / "pkg/core.py").write_text("VALUE = 2\n", encoding="utf-8")
+        selected, evidence = self.plan()
+        self.assertEqual(evidence["status"], "NARROWED")
+        # test_mid imports it statically; test_loader reaches a non-literal importer; test_other is unrelated
+        self.assertEqual(selected, ["tests.test_loader", "tests.test_mid"])
+        (self.root / "pkg/core.py").write_text("VALUE = 1\n", encoding="utf-8")
+        (self.root / "pkg/cli.py").write_text("print('changed')\n", encoding="utf-8")
+        self.assertIn("tests.test_cli", self.plan()[0])  # named in a string literal ('-m', 'pkg.cli')
+
+    def test_every_unsafe_change_escalates_to_the_whole_collection(self):
+        cases = {
+            "NON_PYTHON_CHANGE:config/settings.json": lambda: (self.root / "config/settings.json").write_text(
+                '{"a": 1}\n', encoding="utf-8"),
+            "MODULE_REMOVED:pkg/mid.py": lambda: (self.root / "pkg/mid.py").unlink(),
+            "MODULE_REMOVED:pkg/core.py": lambda: git(self.root, "mv", "pkg/core.py", "pkg/core2.py"),
+            "NO_STATIC_TEST_DEPENDENT:pkg.orphan": lambda: (self.root / "pkg/orphan.py").write_text(
+                "X = 3\n", encoding="utf-8"),
+            "NON_PYTHON_CHANGE:notes.txt": lambda: (self.root / "notes.txt").write_text("new", encoding="utf-8"),
+            "RUNNER_OR_COLLECTION_CHANGED:run_tests.py": lambda: (self.root / "run_tests.py").write_text(
+                "", encoding="utf-8"),
+        }
+        for reason, change in cases.items():
+            with self.subTest(reason):
+                git(self.root, "reset", "-q", "--hard", "HEAD")
+                git(self.root, "clean", "-qfd")
+                change()
+                selected, evidence = self.plan()
+                self.assertEqual(evidence["status"], "ESCALATED_TO_FULL")
+                self.assertIn(reason, evidence["escalation_reasons"])
+                self.assertEqual(selected, self.tests)
+
+    def test_main_never_reports_an_empty_selection_as_green(self):
+        with TemporaryDirectory() as out, patch.object(run_suite, "changed_files", return_value=[]), \
+                patch.object(run_suite, "run_workers", side_effect=AssertionError("nothing may run")):
+            code = run_suite.main(["FAST", "--output", str(Path(out) / "run")])
+            report = json.loads((Path(out) / "run" / "SUITE_REPORT.json").read_text(encoding="utf-8"))
+        self.assertEqual(code, run_suite.EXIT_NO_TESTS)
+        self.assertNotEqual(code, 0)
+        self.assertEqual((report["verdict"], report["selection"]["status"]), ("NO_TESTS_SELECTED",) * 2)
+
+    def test_a_run_that_executes_nothing_is_not_green(self):
+        with TemporaryDirectory() as out, patch.object(run_suite, "collection", return_value=["m1"]), \
+                patch.object(run_suite, "run_workers", return_value=0.0):
+            code = run_suite.main(["FULL", "--output", str(Path(out) / "run")])
+            report = json.loads((Path(out) / "run" / "SUITE_REPORT.json").read_text(encoding="utf-8"))
+        self.assertEqual(code, run_suite.EXIT_NO_TESTS)
+        self.assertEqual(report["verdict"], "NO_TESTS_EXECUTED")
+        self.assertIn("MODULE_NOT_RUN:m1", report["identity_problems"])
 
 
 class WorkerResultTests(unittest.TestCase):

@@ -2,7 +2,8 @@
 
   python -B -s -m tools.run_suite FULL                 every collected test (the run_tests.py collection)
   python -B -s -m tools.run_suite INTEGRATION          FAST + every integration/recovery/orchestration test
-  python -B -s -m tools.run_suite FAST [--base REF]    test modules that import (transitively) a changed module
+  python -B -s -m tools.run_suite FAST [--base REF]    test modules that import (transitively) a changed module;
+                                                       unsafe narrowing escalates to FULL; nothing selected = exit 2
   options: --jobs N (default 16 or the CPU count), --output DIR (default %TEMP%/stark_suite/<stamp>),
            --sequential (one worker, no serial split), --temp-root DIR (TMP/TEMP of the workers, e.g. a Dev Drive)
 
@@ -46,27 +47,38 @@ def load_schedule():
 
 
 # ------------------------------------------------------------------ change impact (FAST / INTEGRATION)
-def _module_name(path):
-    parts = list(path.relative_to(REPO).with_suffix("").parts)
+# FAST narrows the run only when every change is a Python module whose test dependents are statically traceable.
+# Anything else escalates to the whole collection with its reason: non-Python files (data, configuration, docs),
+# removed modules, the runner or the collection itself, files outside the import graph, a changed module with no
+# traceable test dependent. Module names written in string literals (importlib, "-m name", runpy) are dependencies;
+# a module importing by a non-literal name depends on every module. An empty selection is never a qualification.
+EXIT_NO_TESTS = 2
+DYNAMIC = "*"
+DYNAMIC_IMPORTERS = ("import_module", "__import__", "run_module", "run_path")
+
+
+def _module_name(path, root=REPO):
+    parts = list(path.relative_to(root).with_suffix("").parts)
     if parts[-1] == "__init__":
         parts = parts[:-1]
     return ".".join(parts)
 
 
-def import_graph():
-    """module -> repository modules it imports (static, from source; conservative over-approximation)."""
-    files = [p for p in REPO.rglob("*.py") if not any(part in ("docs", ".git", "__pycache__", ".claude")
-                                                       for part in p.relative_to(REPO).parts)]
-    known = {_module_name(p): p for p in files}
+def import_graph(root=REPO):
+    """module -> repository modules it imports or names (static, conservative); DYNAMIC marks a non-literal import."""
+    files = [p for p in root.rglob("*.py") if not any(part in ("docs", ".git", "__pycache__", ".claude")
+                                                      for part in p.relative_to(root).parts)]
+    known = {_module_name(p, root): p for p in files}
+    by_path = {p.relative_to(root).as_posix(): name for name, p in known.items()}
     graph = {}
     for name, path in known.items():
         try:
             tree = ast.parse(path.read_bytes())
         except SyntaxError:
-            graph[name] = set()
+            graph[name] = {DYNAMIC}  # unparseable: assume it can reach anything
             continue
         package = name if path.name == "__init__.py" else name.rpartition(".")[0]
-        targets = set()
+        targets, dynamic = set(), False
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 targets.update(alias.name for alias in node.names)
@@ -78,22 +90,36 @@ def import_graph():
                     base = ".".join([p for p in anchor if p] + ([base] if base else []))
                 targets.add(base)
                 targets.update(f"{base}.{alias.name}" for alias in node.names)
+            elif isinstance(node, ast.Constant) and type(node.value) is str and len(node.value) < 300:
+                text = node.value.strip().replace("\\", "/")
+                if text in known:
+                    targets.add(text)
+                elif text in by_path:
+                    targets.add(by_path[text])
+            elif isinstance(node, ast.Call):
+                function = node.func
+                called = function.attr if isinstance(function, ast.Attribute) else getattr(function, "id", None)
+                if called in DYNAMIC_IMPORTERS and node.args and not (
+                        isinstance(node.args[0], ast.Constant) and type(node.args[0].value) is str):
+                    dynamic = True
         resolved = set()
         for target in targets:
             while target and target not in known:
                 target = target.rpartition(".")[0]
             if target and target != name:
                 resolved.add(target)
-        graph[name] = resolved
+        graph[name] = resolved | ({DYNAMIC} if dynamic else set())
     return graph
 
 
-def changed_modules(base):
-    names = subprocess.run(["git", "diff", "--name-only", base, "--"], cwd=REPO, capture_output=True, text=True,
-                           check=True).stdout.split()
-    names += subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=REPO, capture_output=True,
-                            text=True, check=True).stdout.split()
-    return {_module_name(REPO / n) for n in names if n.endswith(".py") and (REPO / n).is_file()}, names
+def changed_files(base, root=REPO):
+    """(status, path) of every change against base, working tree included; renames are a removal plus an addition."""
+    diff = subprocess.run(["git", "diff", "--name-status", "--no-renames", base, "--"], cwd=root,
+                          capture_output=True, text=True, check=True).stdout.splitlines()
+    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=root,
+                               capture_output=True, text=True, check=True).stdout.splitlines()
+    changes = [(line.split("\t", 1)[0][0], line.split("\t", 1)[1]) for line in diff if line.strip()]
+    return changes + [("A", path) for path in untracked if path.strip()]
 
 
 def affected(test_modules, changed, graph):
@@ -102,12 +128,41 @@ def affected(test_modules, changed, graph):
         for target in targets:
             reverse[target].add(module)
     seen, frontier = set(changed), list(changed)
+    if changed:  # a non-literal importer may load any changed module
+        frontier.extend(m for m in reverse[DYNAMIC] if m not in seen)
+        seen.update(reverse[DYNAMIC])
     while frontier:
         for dependent in reverse[frontier.pop()]:
             if dependent not in seen:
                 seen.add(dependent)
                 frontier.append(dependent)
     return [m for m in test_modules if m in seen]
+
+
+def plan(changes, test_modules, graph, root=REPO):
+    """(selected test modules, selection evidence); escalates to the whole collection whenever narrowing is unsafe."""
+    reasons, changed = [], set()
+    for status, path in changes:
+        if path == "run_tests.py" or path.startswith("tools/"):
+            reasons.append("RUNNER_OR_COLLECTION_CHANGED:" + path)
+        elif not path.endswith(".py"):
+            reasons.append("NON_PYTHON_CHANGE:" + path)
+        elif status == "D":
+            reasons.append("MODULE_REMOVED:" + path)
+        elif _module_name(root / path, root) not in graph:
+            reasons.append("FILE_OUTSIDE_IMPORT_GRAPH:" + path)
+        else:
+            changed.add(_module_name(root / path, root))
+    if not reasons:
+        static = {m: {t for t in ts if t != DYNAMIC} for m, ts in graph.items()}
+        reasons += ["NO_STATIC_TEST_DEPENDENT:" + name for name in sorted(changed)
+                    if not affected(test_modules, {name}, static)]
+    evidence = dict(changed_files=[f"{s} {p}" for s, p in changes], changed_modules=sorted(changed),
+                    escalation_reasons=reasons)
+    if reasons:
+        return list(test_modules), dict(evidence, status="ESCALATED_TO_FULL")
+    selected = affected(test_modules, changed, graph)
+    return selected, dict(evidence, status="NARROWED" if selected else "NO_TESTS_SELECTED")
 
 
 # ------------------------------------------------------------------ scheduling and execution
@@ -213,14 +268,26 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=False)
     modules = collection()
     schedule = load_schedule()
-    selection = dict(mode=args.mode)
+    selection = dict(mode=args.mode, status="FULL_COLLECTION")
     if args.mode != "FULL":
-        changed, files = changed_modules(args.base)
-        chosen = set(affected(modules, changed, import_graph()))
+        try:
+            changes = changed_files(args.base)
+        except subprocess.CalledProcessError as error:
+            parser.error(f"cannot list changes against {args.base}: {error.stderr.strip()}")
+        chosen, evidence = plan(changes, modules, import_graph())
+        chosen = set(chosen)
         if args.mode == "INTEGRATION":
             chosen |= {m for m in modules if m.replace(".", "/").rpartition("/")[0] in INTEGRATION_FOLDERS}
-        selection.update(base=args.base, changed_files=files, changed_modules=sorted(changed))
+        selection.update(evidence, base=args.base)
         modules = [m for m in modules if m in chosen]
+    if not modules:  # never a green qualification: nothing was verified
+        selection["status"] = "NO_TESTS_SELECTED"
+        (out / "SUITE_REPORT.json").write_text(json.dumps(dict(
+            schema="STARK_SUITE_RUN_V1", mode=args.mode, selection=selection, tests=0, modules=0,
+            verdict="NO_TESTS_SELECTED"), indent=1), encoding="utf-8")
+        print(json.dumps(dict(mode=args.mode, verdict="NO_TESTS_SELECTED", selection=selection)))
+        print("NO_TESTS_SELECTED: nothing was run; this is not a qualification (exit 2)")
+        return EXIT_NO_TESTS
     env = dict(os.environ, PYTHONHASHSEED="0")
     if args.temp_root:
         temp_root = Path(args.temp_root).resolve()
@@ -248,6 +315,8 @@ def main(argv=None):
                   worker_cpu_seconds=round(sum(w.get("cpu_seconds") or 0 for w in workers if w["kind"] == "WORKER_END"), 1),
                   max_worker_peak_working_set=max((w.get("peak_working_set") or 0 for w in workers if w["kind"] == "WORKER_END"), default=None),
                   module_seconds=module_seconds, test_ids=sorted(tests))
+    report["verdict"] = ("NO_TESTS_EXECUTED" if not tests else
+                         "PASS" if not failing and not fixture_errors and not problems else "FAIL")
     (out / "SUITE_REPORT.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     for key in failing:
         print(f"{tests[key]['status']}: {key}\n{(tests[key]['detail'] or '')[-1500:]}\n")
@@ -256,8 +325,11 @@ def main(argv=None):
     for problem in problems:
         print("IDENTITY:", problem)
     print(json.dumps({k: report[k] for k in ("mode", "jobs", "wall_seconds", "parallel_phase_seconds", "serial_phase_seconds",
-                                             "modules", "tests", "status_counts")}))
+                                             "modules", "tests", "status_counts", "verdict")}))
     print("report:", out / "SUITE_REPORT.json")
+    if not tests:  # a run that executed nothing is never green
+        print("NO_TESTS_EXECUTED: this is not a qualification (exit 2)")
+        return EXIT_NO_TESTS
     return 0 if not failing and not fixture_errors and not problems else 1
 
 
