@@ -37,7 +37,8 @@ def capabilities(raw, now, limits=(2000, 2000, 2000)):
 
 
 class CapabilityObservation:
-    def __init__(self, limits=(2000, 2000, 2000), *, row_limit=4096, byte_limit=8*1024*1024):
+    def __init__(self, limits=(2000, 2000, 2000), *, row_limit=4096, byte_limit=8*1024*1024,
+                 allow_quote_admission=True):
         if type(row_limit) is not int or not 1 <= row_limit <= 4096:
             raise ValueError('checkpoint row limit must be in [1,4096] per symbol')
         if type(byte_limit) is not int or not 1024 <= byte_limit <= 8*1024*1024:
@@ -45,10 +46,11 @@ class CapabilityObservation:
         self.limits, self.row_limit, self.byte_limit = limits, row_limit, byte_limit
         self.rows, self.errors, self.counts = [], [], {}
         self.bytes = 0
+        self.allow_quote_admission = allow_quote_admission
 
     def quotes_ready(self, raw, now):
         caps = capabilities(raw, now, self.limits)
-        return caps['BOOK_READY'] and caps['TICKER_READY']
+        return self.allow_quote_admission and caps['BOOK_READY'] and caps['TICKER_READY']
 
     def capture(self, symbol, stream, now, phase):
         try:
@@ -63,6 +65,7 @@ class CapabilityObservation:
                 raise ValueError('CHECKPOINT_TRADE_CAPACITY')
             snapshot = {f.name: raw.get(f.name) for f in fields(MarketState)
                         if f.name not in ('symbol', 'local_timestamp_ms')}
+            snapshot['flow_updated_ms'] = raw.get('flow_updated_ms')
             row = dict(sequence=len(self.rows)+1, symbol=symbol, phase=phase,
                        wall_ms=now, monotonic_ns=time.monotonic_ns(), raw=snapshot,
                        pending_trade_events=list(pending), capabilities=capabilities(raw, now, self.limits),
@@ -85,3 +88,13 @@ class CapabilityObservation:
                     errors=list(self.errors), limits_ms=list(self.limits),
                     checkpoint_bytes=self.bytes, checkpoints=list(self.rows),
                     meaning='RESEARCH_CHANNEL_EVIDENCE_NOT_V1_PROMOTION; MARKOUT_READY_IS_NOT_A_MATCH')
+
+
+def safe_summary(observation):
+    try:
+        result = observation.summary()
+        if not isinstance(result,dict) or result.get('status') not in ('COMPLETE','UNAVAILABLE'):
+            raise ValueError('malformed capability summary')
+        return result
+    except Exception as error:
+        return dict(status='UNAVAILABLE',errors=[type(error).__name__+': '+str(error)],checkpoints=[])
