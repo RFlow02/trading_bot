@@ -1,0 +1,2 @@
+{"mode": "FULL", "jobs": 16, "wall_seconds": 205.08, "parallel_phase_seconds": 172.64, "serial_phase_seconds": 32.08, "modules": 244, "tests": 4210, "status_counts": {"ok": 4207, "skip": 3}, "verdict": "PASS"}
+report: ..\coverage_full_baseline\SUITE_REPORT.json

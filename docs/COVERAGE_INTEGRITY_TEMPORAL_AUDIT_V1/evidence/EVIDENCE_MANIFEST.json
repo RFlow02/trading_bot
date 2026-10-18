@@ -1,0 +1,18 @@
+{
+  "../../../.gitattributes": "ba9492e1be865e382783bb7931b917d02fd64858f66662a9708e7f3fb324a401",
+  "../../../research/coverage_integrity_diagnostic.py": "a40a1b501f9f8c9879e795f9f064867bef0dc9fc04f67d9022a7004d38ab7ee9",
+  "../../../research/research_tests/test_coverage_integrity_diagnostic.py": "215e0ddee48a55af2c155b0ebcf74bad1013768aeac0608757167d74379fd6c0",
+  "../../MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/source_targeted.json": "7cfe7181f7301f94f786ae22599cfad5e17c931e623abcbabb95553cb4688489",
+  "../ANALYSIS.md": "1bcea6b1ff662b0afacea0106b8e329548091e3486153766b814069783dad401",
+  "../FUTURE_ACQUISITION_PROTOCOL.md": "6760131d9ddbe8520c3364c4858e498135cebcdeefec0d0d274f879b3392f108",
+  "../QUALIFICATION.md": "4f12dd8ca804e424de4df53881379742a2d0c066fa52b19a9387a817cb19d4a7",
+  "../README.md": "e46bd7d78322b0de4c7d7a679adc5fbf3e20cb07ee250177e5a03be7069f9a1f",
+  "coverage.json": "12e1d76d3134611c83f2bbea34dce19fb46864482707f83c4cfb69ed662afeb8",
+  "coverage.md": "a85d1bc10984ec97246666a269d5b841e4bb5e9a3c7abcf2d4926c02391379e7",
+  "full_baseline.json": "29cddd8c74bf4d8bf3aa43b1c740dcb57fd8887d78ffb884906ad19d819e06dc",
+  "full_baseline.log": "b50ac49d7a55b14234be73b5dd2bbd93cf284c737ea5df0fe38739b5221d44cb",
+  "full_candidate.json": "0601e0e373add07c29707705156189b3bf91eff18b5d19b7058fc57d50b8f15c",
+  "full_candidate.log": "e4f95ad204aa1fbe412f87e05e632db968555a0c0e941f366f616871b06ac92e",
+  "qualification.json": "0820126560e5f0d8b57aebaa865abee49a00c10ba1fc486fee019a1217522193",
+  "targeted_tests.log": "38fd25393a86e7daf1fa17a048c7efc8b78ae1601e7a76e481853dc09cadee37"
+}

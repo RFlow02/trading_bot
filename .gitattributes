@@ -33,3 +33,11 @@
 /docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/*.md text eol=lf
 /docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/** -text whitespace=cr-at-eol
 /docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/**/*.log -whitespace
+
+# Coverage audit: keep source and qualification evidence byte reproducible.
+/.gitattributes text eol=lf
+/research/coverage_integrity_diagnostic.py text eol=lf
+/research/research_tests/test_coverage_integrity_diagnostic.py text eol=lf
+/docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/*.md text eol=lf
+/docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/** -text whitespace=cr-at-eol
+/docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/**/*.log -whitespace
