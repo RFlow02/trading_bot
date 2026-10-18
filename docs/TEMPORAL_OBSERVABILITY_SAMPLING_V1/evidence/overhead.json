@@ -1,0 +1,969 @@
+{
+  "baseline_commit": "ce13cd5fac57f03e99d85dbdde33863203dab874",
+  "checks": [
+    {
+      "complete_telemetry": true,
+      "interval_seconds": 0.5,
+      "source_off_current_off_on_identical": true
+    },
+    {
+      "complete_telemetry": true,
+      "interval_seconds": 0.2,
+      "source_off_current_off_on_identical": true
+    }
+  ],
+  "clock": "simulated wall/monotonic; CPU, memory, elapsed harness time and serialization/dispatch costs measured locally",
+  "harness_idle_every_attempts": 16,
+  "harness_idle_seconds": 0.001,
+  "limits": "artificial idle, fixture price process and local disk; no claim about venue freshness, scheduler jitter or economic information in a future live window",
+  "repetitions": 3,
+  "rows": [
+    {
+      "acquisition_sha256": "95eca14873821ea46c3cae420bc080d9edb89995af25693a3667085b3ef85bf5",
+      "actual_process_cpu_seconds": 0.46875,
+      "actual_wall_seconds": 1.3315197,
+      "interval_seconds": 0.5,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 144801792,
+        "rss_bytes": 144801792,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 142102528,
+        "rss_bytes": 138588160,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "SOURCE_OFF",
+      "native_json_bytes": 1623319,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.3520413554527207,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": "96e9351509e71fb9cde0765a7e6db76db614578499737bfb16534e9025a31918",
+      "repetition": 0,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "95eca14873821ea46c3cae420bc080d9edb89995af25693a3667085b3ef85bf5",
+      "actual_process_cpu_seconds": 0.171875,
+      "actual_wall_seconds": 1.3299631,
+      "interval_seconds": 0.5,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 148967424,
+        "rss_bytes": 148967424,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 143052800,
+        "rss_bytes": 143052800,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "OFF",
+      "native_json_bytes": 1623319,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.12923290879273266,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": null,
+      "repetition": 0,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "964d7fe317dfe93a87ab07361d18e3866dbfc406eaa61160462193832c0b3d11",
+      "actual_process_cpu_seconds": 0.84375,
+      "actual_wall_seconds": 1.3429291,
+      "interval_seconds": 0.5,
+      "lost_rows": 0,
+      "markout_costs": {
+        "markout:IOTX/USDT": {
+          "process_cpu_ns": 31250000,
+          "wall_ns": 31897800
+        },
+        "markout:ZK/USDT": {
+          "process_cpu_ns": 31250000,
+          "wall_ns": 28619900
+        }
+      },
+      "memory_after": {
+        "peak_rss_bytes": 147251200,
+        "rss_bytes": 145522688,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141271040,
+        "rss_bytes": 139567104,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "ON",
+      "native_json_bytes": 1627040,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": {
+        "OBSERVATION": {
+          "monotonic_span_ns": 600000000000,
+          "process_cpu_ns": 640625000,
+          "wall_cost_ns": 1153969800
+        },
+        "PROFILE_BUILD": {
+          "monotonic_span_ns": 0,
+          "process_cpu_ns": 171875000,
+          "wall_cost_ns": 171921600
+        },
+        "WARMUP": {
+          "monotonic_span_ns": 500000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 118000
+        }
+      },
+      "process_cpu_core_equivalents": 0.6282908010556923,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": null,
+      "repetition": 0,
+      "sidecar_bytes": 1733821,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": {
+        "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+        "elapsed_monotonic_ns": 600500000000,
+        "memory_end": {
+          "peak_rss_bytes": 147251200,
+          "rss_bytes": 145518592,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "memory_start": {
+          "peak_rss_bytes": 141271040,
+          "rss_bytes": 139730944,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "process_cpu_ns": 843750000,
+        "producer_dispatch_ns": 6030900,
+        "serialization_ns": 17917500,
+        "writer_thread_cpu_ns": 15625000
+      },
+      "telemetry_status": "COMPLETE"
+    },
+    {
+      "acquisition_sha256": "879325e29885f7270cfc9dbdd5d7128f00c6e14d8f2112886f07bd34bd61a035",
+      "actual_process_cpu_seconds": 1.171875,
+      "actual_wall_seconds": 3.8362508,
+      "interval_seconds": 0.2,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 153198592,
+        "rss_bytes": 153198592,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 140959744,
+        "rss_bytes": 137428992,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "SOURCE_OFF",
+      "native_json_bytes": 4036048,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.3054740320940435,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": "96e9351509e71fb9cde0765a7e6db76db614578499737bfb16534e9025a31918",
+      "repetition": 0,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "879325e29885f7270cfc9dbdd5d7128f00c6e14d8f2112886f07bd34bd61a035",
+      "actual_process_cpu_seconds": 0.984375,
+      "actual_wall_seconds": 3.8393358,
+      "interval_seconds": 0.2,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 158838784,
+        "rss_bytes": 158838784,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 143548416,
+        "rss_bytes": 143548416,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "OFF",
+      "native_json_bytes": 4036048,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.2563920040544513,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": null,
+      "repetition": 0,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "27d784de3db7893a0e80c705334195f8f04e9018b1094a92f22e2d1c6e1e562f",
+      "actual_process_cpu_seconds": 1.078125,
+      "actual_wall_seconds": 3.8467901,
+      "interval_seconds": 0.2,
+      "lost_rows": 0,
+      "markout_costs": {
+        "markout:IOTX/USDT": {
+          "process_cpu_ns": 171875000,
+          "wall_ns": 166142200
+        },
+        "markout:ZK/USDT": {
+          "process_cpu_ns": 171875000,
+          "wall_ns": 166535000
+        }
+      },
+      "memory_after": {
+        "peak_rss_bytes": 157847552,
+        "rss_bytes": 153497600,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 142225408,
+        "rss_bytes": 137678848,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "ON",
+      "native_json_bytes": 4039775,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": {
+        "OBSERVATION": {
+          "monotonic_span_ns": 600000000000,
+          "process_cpu_ns": 171875000,
+          "wall_cost_ns": 2893317100
+        },
+        "PROFILE_BUILD": {
+          "monotonic_span_ns": 0,
+          "process_cpu_ns": 890625000,
+          "wall_cost_ns": 899544500
+        },
+        "WARMUP": {
+          "monotonic_span_ns": 200000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 116100
+        }
+      },
+      "process_cpu_core_equivalents": 0.28026613669407124,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": null,
+      "repetition": 0,
+      "sidecar_bytes": 4356967,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": {
+        "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+        "elapsed_monotonic_ns": 600200000000,
+        "memory_end": {
+          "peak_rss_bytes": 157847552,
+          "rss_bytes": 153489408,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "memory_start": {
+          "peak_rss_bytes": 142225408,
+          "rss_bytes": 137846784,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "process_cpu_ns": 1078125000,
+        "producer_dispatch_ns": 15069300,
+        "serialization_ns": 44044300,
+        "writer_thread_cpu_ns": 46875000
+      },
+      "telemetry_status": "COMPLETE"
+    },
+    {
+      "acquisition_sha256": "d7f161210962700db816bc71a4e70bd9a3e369433d632b40226b6a2ce9e55321",
+      "actual_process_cpu_seconds": 0.171875,
+      "actual_wall_seconds": 1.3546942,
+      "interval_seconds": 0.5,
+      "lost_rows": 0,
+      "markout_costs": {
+        "markout:IOTX/USDT": {
+          "process_cpu_ns": 31250000,
+          "wall_ns": 28280200
+        },
+        "markout:ZK/USDT": {
+          "process_cpu_ns": 31250000,
+          "wall_ns": 30625400
+        }
+      },
+      "memory_after": {
+        "peak_rss_bytes": 150085632,
+        "rss_bytes": 148357120,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 142405632,
+        "rss_bytes": 142405632,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "ON",
+      "native_json_bytes": 1627025,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": {
+        "OBSERVATION": {
+          "monotonic_span_ns": 600000000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 1166986800
+        },
+        "PROFILE_BUILD": {
+          "monotonic_span_ns": 0,
+          "process_cpu_ns": 171875000,
+          "wall_cost_ns": 168784100
+        },
+        "WARMUP": {
+          "monotonic_span_ns": 500000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 142300
+        }
+      },
+      "process_cpu_core_equivalents": 0.12687365163296632,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": null,
+      "repetition": 1,
+      "sidecar_bytes": 1733806,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": {
+        "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+        "elapsed_monotonic_ns": 600500000000,
+        "memory_end": {
+          "peak_rss_bytes": 150085632,
+          "rss_bytes": 148353024,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "memory_start": {
+          "peak_rss_bytes": 142573568,
+          "rss_bytes": 142573568,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "process_cpu_ns": 171875000,
+        "producer_dispatch_ns": 5976000,
+        "serialization_ns": 18037500,
+        "writer_thread_cpu_ns": 0
+      },
+      "telemetry_status": "COMPLETE"
+    },
+    {
+      "acquisition_sha256": "95eca14873821ea46c3cae420bc080d9edb89995af25693a3667085b3ef85bf5",
+      "actual_process_cpu_seconds": 0.296875,
+      "actual_wall_seconds": 1.3330905,
+      "interval_seconds": 0.5,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 145342464,
+        "rss_bytes": 145342464,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141312000,
+        "rss_bytes": 139440128,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "OFF",
+      "native_json_bytes": 1623319,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.22269680865627653,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": null,
+      "repetition": 1,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "95eca14873821ea46c3cae420bc080d9edb89995af25693a3667085b3ef85bf5",
+      "actual_process_cpu_seconds": 0.234375,
+      "actual_wall_seconds": 1.3341133,
+      "interval_seconds": 0.5,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 144379904,
+        "rss_bytes": 144379904,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141357056,
+        "rss_bytes": 138334208,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "SOURCE_OFF",
+      "native_json_bytes": 1623319,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.17567848247971143,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": "96e9351509e71fb9cde0765a7e6db76db614578499737bfb16534e9025a31918",
+      "repetition": 1,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "d5f7813c3fdfeaf0b170d186d23fb2357adaf2b9093ea97a081c7ec004c71e82",
+      "actual_process_cpu_seconds": 1.6875,
+      "actual_wall_seconds": 3.8685643,
+      "interval_seconds": 0.2,
+      "lost_rows": 0,
+      "markout_costs": {
+        "markout:IOTX/USDT": {
+          "process_cpu_ns": 171875000,
+          "wall_ns": 173106900
+        },
+        "markout:ZK/USDT": {
+          "process_cpu_ns": 171875000,
+          "wall_ns": 167813700
+        }
+      },
+      "memory_after": {
+        "peak_rss_bytes": 159703040,
+        "rss_bytes": 155348992,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141709312,
+        "rss_bytes": 140021760,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "ON",
+      "native_json_bytes": 4039776,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": {
+        "OBSERVATION": {
+          "monotonic_span_ns": 600000000000,
+          "process_cpu_ns": 781250000,
+          "wall_cost_ns": 2903838500
+        },
+        "PROFILE_BUILD": {
+          "monotonic_span_ns": 0,
+          "process_cpu_ns": 906250000,
+          "wall_cost_ns": 912065300
+        },
+        "WARMUP": {
+          "monotonic_span_ns": 200000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 117100
+        }
+      },
+      "process_cpu_core_equivalents": 0.43620833703087214,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": null,
+      "repetition": 1,
+      "sidecar_bytes": 4356968,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": {
+        "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+        "elapsed_monotonic_ns": 600200000000,
+        "memory_end": {
+          "peak_rss_bytes": 159703040,
+          "rss_bytes": 155344896,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "memory_start": {
+          "peak_rss_bytes": 141709312,
+          "rss_bytes": 140185600,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "process_cpu_ns": 1687500000,
+        "producer_dispatch_ns": 14911200,
+        "serialization_ns": 43479200,
+        "writer_thread_cpu_ns": 187500000
+      },
+      "telemetry_status": "COMPLETE"
+    },
+    {
+      "acquisition_sha256": "879325e29885f7270cfc9dbdd5d7128f00c6e14d8f2112886f07bd34bd61a035",
+      "actual_process_cpu_seconds": 1.296875,
+      "actual_wall_seconds": 3.8298104,
+      "interval_seconds": 0.2,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 155254784,
+        "rss_bytes": 155254784,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 142417920,
+        "rss_bytes": 139763712,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "OFF",
+      "native_json_bytes": 4036048,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.33862642390860914,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": null,
+      "repetition": 1,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "879325e29885f7270cfc9dbdd5d7128f00c6e14d8f2112886f07bd34bd61a035",
+      "actual_process_cpu_seconds": 1.140625,
+      "actual_wall_seconds": 3.8283186,
+      "interval_seconds": 0.2,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 154550272,
+        "rss_bytes": 154550272,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 142168064,
+        "rss_bytes": 139141120,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "SOURCE_OFF",
+      "native_json_bytes": 4036048,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.2979441157274632,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": "96e9351509e71fb9cde0765a7e6db76db614578499737bfb16534e9025a31918",
+      "repetition": 1,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "95eca14873821ea46c3cae420bc080d9edb89995af25693a3667085b3ef85bf5",
+      "actual_process_cpu_seconds": 0.265625,
+      "actual_wall_seconds": 1.3314608,
+      "interval_seconds": 0.5,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 145547264,
+        "rss_bytes": 145547264,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141758464,
+        "rss_bytes": 139177984,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "SOURCE_OFF",
+      "native_json_bytes": 1623319,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.1994989262920846,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": "96e9351509e71fb9cde0765a7e6db76db614578499737bfb16534e9025a31918",
+      "repetition": 2,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "95eca14873821ea46c3cae420bc080d9edb89995af25693a3667085b3ef85bf5",
+      "actual_process_cpu_seconds": 0.1875,
+      "actual_wall_seconds": 1.3317804,
+      "interval_seconds": 0.5,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 144936960,
+        "rss_bytes": 144936960,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 142626816,
+        "rss_bytes": 139051008,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "OFF",
+      "native_json_bytes": 1623319,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.14078897692142037,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": null,
+      "repetition": 2,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "d54be6573cfd5a51463f4007e9428fe396edc2a466f2623f5651df223221c126",
+      "actual_process_cpu_seconds": 0.296875,
+      "actual_wall_seconds": 1.3347139,
+      "interval_seconds": 0.5,
+      "lost_rows": 0,
+      "markout_costs": {
+        "markout:IOTX/USDT": {
+          "process_cpu_ns": 31250000,
+          "wall_ns": 28939700
+        },
+        "markout:ZK/USDT": {
+          "process_cpu_ns": 15625000,
+          "wall_ns": 28092600
+        }
+      },
+      "memory_after": {
+        "peak_rss_bytes": 147148800,
+        "rss_bytes": 145420288,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 140869632,
+        "rss_bytes": 139362304,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "ON",
+      "native_json_bytes": 1627033,
+      "native_results_sha256": "674640e9b1d3979e763ed3eb8bdc148bc96ee6fc81434e860bf96a32d06b08db",
+      "nominal_attempts_per_symbol": 1200,
+      "nominal_duration_seconds": 600,
+      "phase_costs": {
+        "OBSERVATION": {
+          "monotonic_span_ns": 600000000000,
+          "process_cpu_ns": 125000000,
+          "wall_cost_ns": 1151374800
+        },
+        "PROFILE_BUILD": {
+          "monotonic_span_ns": 0,
+          "process_cpu_ns": 171875000,
+          "wall_cost_ns": 166039200
+        },
+        "WARMUP": {
+          "monotonic_span_ns": 500000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 122000
+        }
+      },
+      "process_cpu_core_equivalents": 0.22242594461629567,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 1196,
+        "ZK/USDT": 1196
+      },
+      "reference_source_sha256": null,
+      "repetition": 2,
+      "sidecar_bytes": 1733814,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": {
+        "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+        "elapsed_monotonic_ns": 600500000000,
+        "memory_end": {
+          "peak_rss_bytes": 147148800,
+          "rss_bytes": 145416192,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "memory_start": {
+          "peak_rss_bytes": 140869632,
+          "rss_bytes": 139530240,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "process_cpu_ns": 296875000,
+        "producer_dispatch_ns": 5802100,
+        "serialization_ns": 17699200,
+        "writer_thread_cpu_ns": 0
+      },
+      "telemetry_status": "COMPLETE"
+    },
+    {
+      "acquisition_sha256": "879325e29885f7270cfc9dbdd5d7128f00c6e14d8f2112886f07bd34bd61a035",
+      "actual_process_cpu_seconds": 1.1875,
+      "actual_wall_seconds": 3.8435434,
+      "interval_seconds": 0.2,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 154419200,
+        "rss_bytes": 154419200,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141987840,
+        "rss_bytes": 138989568,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "SOURCE_OFF",
+      "native_json_bytes": 4036048,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.30895969588895494,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": "96e9351509e71fb9cde0765a7e6db76db614578499737bfb16534e9025a31918",
+      "repetition": 2,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "879325e29885f7270cfc9dbdd5d7128f00c6e14d8f2112886f07bd34bd61a035",
+      "actual_process_cpu_seconds": 1.140625,
+      "actual_wall_seconds": 3.8937871,
+      "interval_seconds": 0.2,
+      "lost_rows": null,
+      "markout_costs": null,
+      "memory_after": {
+        "peak_rss_bytes": 156585984,
+        "rss_bytes": 156585984,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 141180928,
+        "rss_bytes": 141180928,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "OFF",
+      "native_json_bytes": 4036048,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": null,
+      "process_cpu_core_equivalents": 0.29293460857169107,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": null,
+      "repetition": 2,
+      "sidecar_bytes": 0,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": null,
+      "telemetry_status": "OFF"
+    },
+    {
+      "acquisition_sha256": "6b4221b83c890050f265dea02467e250ce8be2e349d92beda1b07e66df9aa42b",
+      "actual_process_cpu_seconds": 1.25,
+      "actual_wall_seconds": 3.828274,
+      "interval_seconds": 0.2,
+      "lost_rows": 0,
+      "markout_costs": {
+        "markout:IOTX/USDT": {
+          "process_cpu_ns": 171875000,
+          "wall_ns": 170912700
+        },
+        "markout:ZK/USDT": {
+          "process_cpu_ns": 156250000,
+          "wall_ns": 164754800
+        }
+      },
+      "memory_after": {
+        "peak_rss_bytes": 158588928,
+        "rss_bytes": 154234880,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "memory_before": {
+        "peak_rss_bytes": 143118336,
+        "rss_bytes": 138915840,
+        "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+      },
+      "mode": "ON",
+      "native_json_bytes": 4039775,
+      "native_results_sha256": "091255adac55d0b8a20e3057ae3e05845dfd812a07fdd5c6025b1ad678ee2bee",
+      "nominal_attempts_per_symbol": 3000,
+      "nominal_duration_seconds": 600,
+      "phase_costs": {
+        "OBSERVATION": {
+          "monotonic_span_ns": 600000000000,
+          "process_cpu_ns": 343750000,
+          "wall_cost_ns": 2882146400
+        },
+        "PROFILE_BUILD": {
+          "monotonic_span_ns": 0,
+          "process_cpu_ns": 906250000,
+          "wall_cost_ns": 904075300
+        },
+        "WARMUP": {
+          "monotonic_span_ns": 200000000,
+          "process_cpu_ns": 0,
+          "wall_cost_ns": 119400
+        }
+      },
+      "process_cpu_core_equivalents": 0.3265179033684632,
+      "recorded_per_symbol": {
+        "IOTX/USDT": 2996,
+        "ZK/USDT": 2996
+      },
+      "reference_source_sha256": null,
+      "repetition": 2,
+      "sidecar_bytes": 4356967,
+      "synthetic_idle_seconds": 0.001,
+      "telemetry_measurements": {
+        "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+        "elapsed_monotonic_ns": 600200000000,
+        "memory_end": {
+          "peak_rss_bytes": 158588928,
+          "rss_bytes": 154230784,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "memory_start": {
+          "peak_rss_bytes": 143118336,
+          "rss_bytes": 139079680,
+          "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+        },
+        "process_cpu_ns": 1250000000,
+        "producer_dispatch_ns": 14914800,
+        "serialization_ns": 44723700,
+        "writer_thread_cpu_ns": 62500000
+      },
+      "telemetry_status": "COMPLETE"
+    }
+  ],
+  "schema": "STARK_TEMPORAL_OVERHEAD_QUALIFICATION_V1",
+  "scope": "SYNTHETIC OFFLINE PROCESS-ISOLATED BENCHMARK; NOT A LIVE 200/500ms EXPERIMENT",
+  "summaries": [
+    {
+      "interval_seconds": 0.5,
+      "max_cpu_seconds": 0.46875,
+      "max_peak_rss_bytes": 145547264,
+      "max_sidecar_bytes": 0,
+      "median_cpu_seconds": 0.265625,
+      "median_wall_seconds": 1.3315197,
+      "min_cpu_seconds": 0.234375,
+      "mode": "SOURCE_OFF"
+    },
+    {
+      "interval_seconds": 0.5,
+      "max_cpu_seconds": 0.296875,
+      "max_peak_rss_bytes": 148967424,
+      "max_sidecar_bytes": 0,
+      "median_cpu_seconds": 0.1875,
+      "median_wall_seconds": 1.3317804,
+      "min_cpu_seconds": 0.171875,
+      "mode": "OFF"
+    },
+    {
+      "interval_seconds": 0.5,
+      "max_cpu_seconds": 0.84375,
+      "max_peak_rss_bytes": 150085632,
+      "max_sidecar_bytes": 1733821,
+      "median_cpu_seconds": 0.296875,
+      "median_wall_seconds": 1.3429291,
+      "min_cpu_seconds": 0.171875,
+      "mode": "ON"
+    },
+    {
+      "interval_seconds": 0.2,
+      "max_cpu_seconds": 1.1875,
+      "max_peak_rss_bytes": 154550272,
+      "max_sidecar_bytes": 0,
+      "median_cpu_seconds": 1.171875,
+      "median_wall_seconds": 3.8362508,
+      "min_cpu_seconds": 1.140625,
+      "mode": "SOURCE_OFF"
+    },
+    {
+      "interval_seconds": 0.2,
+      "max_cpu_seconds": 1.296875,
+      "max_peak_rss_bytes": 158838784,
+      "max_sidecar_bytes": 0,
+      "median_cpu_seconds": 1.140625,
+      "median_wall_seconds": 3.8393358,
+      "min_cpu_seconds": 0.984375,
+      "mode": "OFF"
+    },
+    {
+      "interval_seconds": 0.2,
+      "max_cpu_seconds": 1.6875,
+      "max_peak_rss_bytes": 159703040,
+      "max_sidecar_bytes": 4356968,
+      "median_cpu_seconds": 1.25,
+      "median_wall_seconds": 3.8467901,
+      "min_cpu_seconds": 1.078125,
+      "mode": "ON"
+    }
+  ],
+  "verdict": "PASS"
+}

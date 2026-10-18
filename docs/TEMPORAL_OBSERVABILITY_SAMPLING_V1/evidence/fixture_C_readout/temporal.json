@@ -1,0 +1,1511 @@
+{
+  "schema": "STARK_TEMPORAL_SAMPLING_READOUT_V1",
+  "status": "COMPLETE_OFFLINE_READOUT",
+  "pairs": [
+    {
+      "symbol": "IOTX/USDT",
+      "native_counter_checks": {
+        "attempts": true,
+        "records": true,
+        "not_ready": true,
+        "not_fresh": true,
+        "record_rejected": true,
+        "warmup": true,
+        "attempt_order": true
+      },
+      "warmup": {
+        "attempt_rows": 1,
+        "native_evaluations": 1,
+        "outcomes": {
+          "WARMUP_READY": 1
+        },
+        "reasons": {},
+        "overlapping_reasons": {},
+        "multi_reason_attempts": 0,
+        "ages_ms": {
+          "ticker": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "depth": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "flow_heartbeat": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 1,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "callback_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "identical_comparisons": 0,
+        "identical_count": 0,
+        "identical_ratio": null,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 2,
+            "last": 2,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "observation": {
+        "attempt_rows": 3000,
+        "native_evaluations": 3000,
+        "outcomes": {
+          "ACCEPTED": 2996,
+          "REJECTED_NATIVE": 3,
+          "RECORD_REJECTED": 1
+        },
+        "reasons": {
+          "TICKER_STALE": 3,
+          "RECORD_REJECTED": 1,
+          "DEPTH_STALE": 1
+        },
+        "overlapping_reasons": {
+          "TICKER_STALE": 2,
+          "RECORD_REJECTED": 1,
+          "TICKER_STALE+DEPTH_STALE": 1
+        },
+        "multi_reason_attempts": 1,
+        "ages_ms": {
+          "ticker": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "depth": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "flow_heartbeat": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 2999,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 2997,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "callback_ms": {
+          "count": 2997,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "identical_comparisons": 2995,
+        "identical_count": 1496,
+        "identical_ratio": 0.4994991652754591,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 4,
+            "last": 6002,
+            "between_first_last": 5998,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "record_wall_gaps_seconds": {
+        "count": 2995,
+        "p50": 0.20000004768371582,
+        "p95": 0.20000004768371582,
+        "p99": 0.20000004768371582,
+        "min": 0.19999980926513672,
+        "max": 0.40000009536743164
+      },
+      "gaps_over_one_second": 0,
+      "record_monotonic_gaps_ms": {
+        "count": 2995,
+        "p50": 200.0,
+        "p95": 200.0,
+        "p99": 200.0,
+        "min": 200.0,
+        "max": 400.0
+      },
+      "accepted_record_feed_comparisons": {
+        "comparisons": 2995,
+        "with_new_watch_return": 2995,
+        "without_new_watch_return": 0,
+        "scope": "ticker/depth/trade API returns between accepted snapshots; excludes local flow heartbeat; not independent economic information"
+      },
+      "coverage": {
+        "max_gap_seconds": 1.0,
+        "window_seconds": 599.7999999523163,
+        "channels": {
+          "spread_samples": {
+            "samples": 2996,
+            "positive_intervals": 2995,
+            "duplicate_intervals": 0,
+            "included_intervals": 2995,
+            "included_seconds": 599.7999999523163,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 2995,
+              "min": 0.19999980926513672,
+              "p25": 0.20000004768371582,
+              "median": 0.20000004768371582,
+              "p75": 0.20000004768371582,
+              "p95": 0.20000004768371582,
+              "max": 0.40000009536743164
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "bid_depth_samples": {
+            "samples": 2996,
+            "positive_intervals": 2995,
+            "duplicate_intervals": 0,
+            "included_intervals": 2995,
+            "included_seconds": 599.7999999523163,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 2995,
+              "min": 0.19999980926513672,
+              "p25": 0.20000004768371582,
+              "median": 0.20000004768371582,
+              "p75": 0.20000004768371582,
+              "p95": 0.20000004768371582,
+              "max": 0.40000009536743164
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "ask_depth_samples": {
+            "samples": 2996,
+            "positive_intervals": 2995,
+            "duplicate_intervals": 0,
+            "included_intervals": 2995,
+            "included_seconds": 599.7999999523163,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 2995,
+              "min": 0.19999980926513672,
+              "p25": 0.20000004768371582,
+              "median": 0.20000004768371582,
+              "p75": 0.20000004768371582,
+              "p95": 0.20000004768371582,
+              "max": 0.40000009536743164
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          }
+        },
+        "native_included_seconds": 599.7999999523163,
+        "native_excluded_seconds": 0.0,
+        "native_coverage_ratio": 1.0,
+        "intersection_seconds": 599.7999999523163,
+        "intersection_excluded_seconds": 0.0,
+        "intersection_coverage_ratio": 1.0,
+        "min_overstatement_seconds": 0.0,
+        "min_overstatement_percentage_points": 0.0,
+        "requested_denominator_only_ratio": 0.9996666665871938,
+        "requested_anchored_intersection_seconds": 599.7999999523163,
+        "requested_anchored_intersection_ratio": 0.9996666665871938,
+        "conditional_geometry_seconds": 599.7999999523163,
+        "conditional_value_completeness_ratio": 1.0
+      },
+      "gap_attempt_attribution": [],
+      "markouts": [
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "ZK/USDT",
+      "native_counter_checks": {
+        "attempts": true,
+        "records": true,
+        "not_ready": true,
+        "not_fresh": true,
+        "record_rejected": true,
+        "warmup": true,
+        "attempt_order": true
+      },
+      "warmup": {
+        "attempt_rows": 1,
+        "native_evaluations": 1,
+        "outcomes": {
+          "WARMUP_READY": 1
+        },
+        "reasons": {},
+        "overlapping_reasons": {},
+        "multi_reason_attempts": 0,
+        "ages_ms": {
+          "ticker": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "depth": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "flow_heartbeat": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 1,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "callback_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "identical_comparisons": 0,
+        "identical_count": 0,
+        "identical_ratio": null,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 2,
+            "last": 2,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "observation": {
+        "attempt_rows": 3000,
+        "native_evaluations": 3000,
+        "outcomes": {
+          "ACCEPTED": 2996,
+          "REJECTED_NATIVE": 3,
+          "RECORD_REJECTED": 1
+        },
+        "reasons": {
+          "TICKER_STALE": 3,
+          "RECORD_REJECTED": 1,
+          "DEPTH_STALE": 1
+        },
+        "overlapping_reasons": {
+          "TICKER_STALE": 2,
+          "RECORD_REJECTED": 1,
+          "TICKER_STALE+DEPTH_STALE": 1
+        },
+        "multi_reason_attempts": 1,
+        "ages_ms": {
+          "ticker": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "depth": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "flow_heartbeat": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 3000,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 2999,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 3000,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 2997,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "callback_ms": {
+          "count": 2997,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "identical_comparisons": 2995,
+        "identical_count": 1496,
+        "identical_ratio": 0.4994991652754591,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 4,
+            "last": 6002,
+            "between_first_last": 5998,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 2,
+            "last": 3001,
+            "between_first_last": 2999,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "record_wall_gaps_seconds": {
+        "count": 2995,
+        "p50": 0.20000004768371582,
+        "p95": 0.20000004768371582,
+        "p99": 0.20000004768371582,
+        "min": 0.19999980926513672,
+        "max": 0.40000009536743164
+      },
+      "gaps_over_one_second": 0,
+      "record_monotonic_gaps_ms": {
+        "count": 2995,
+        "p50": 200.0,
+        "p95": 200.0,
+        "p99": 200.0,
+        "min": 200.0,
+        "max": 400.0
+      },
+      "accepted_record_feed_comparisons": {
+        "comparisons": 2995,
+        "with_new_watch_return": 2995,
+        "without_new_watch_return": 0,
+        "scope": "ticker/depth/trade API returns between accepted snapshots; excludes local flow heartbeat; not independent economic information"
+      },
+      "coverage": {
+        "max_gap_seconds": 1.0,
+        "window_seconds": 599.7999999523163,
+        "channels": {
+          "spread_samples": {
+            "samples": 2996,
+            "positive_intervals": 2995,
+            "duplicate_intervals": 0,
+            "included_intervals": 2995,
+            "included_seconds": 599.7999999523163,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 2995,
+              "min": 0.19999980926513672,
+              "p25": 0.20000004768371582,
+              "median": 0.20000004768371582,
+              "p75": 0.20000004768371582,
+              "p95": 0.20000004768371582,
+              "max": 0.40000009536743164
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "bid_depth_samples": {
+            "samples": 2996,
+            "positive_intervals": 2995,
+            "duplicate_intervals": 0,
+            "included_intervals": 2995,
+            "included_seconds": 599.7999999523163,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 2995,
+              "min": 0.19999980926513672,
+              "p25": 0.20000004768371582,
+              "median": 0.20000004768371582,
+              "p75": 0.20000004768371582,
+              "p95": 0.20000004768371582,
+              "max": 0.40000009536743164
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "ask_depth_samples": {
+            "samples": 2996,
+            "positive_intervals": 2995,
+            "duplicate_intervals": 0,
+            "included_intervals": 2995,
+            "included_seconds": 599.7999999523163,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 2995,
+              "min": 0.19999980926513672,
+              "p25": 0.20000004768371582,
+              "median": 0.20000004768371582,
+              "p75": 0.20000004768371582,
+              "p95": 0.20000004768371582,
+              "max": 0.40000009536743164
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          }
+        },
+        "native_included_seconds": 599.7999999523163,
+        "native_excluded_seconds": 0.0,
+        "native_coverage_ratio": 1.0,
+        "intersection_seconds": 599.7999999523163,
+        "intersection_excluded_seconds": 0.0,
+        "intersection_coverage_ratio": 1.0,
+        "min_overstatement_seconds": 0.0,
+        "min_overstatement_percentage_points": 0.0,
+        "requested_denominator_only_ratio": 0.9996666665871938,
+        "requested_anchored_intersection_seconds": 599.7999999523163,
+        "requested_anchored_intersection_ratio": 0.9996666665871938,
+        "conditional_geometry_seconds": 599.7999999523163,
+        "conditional_value_completeness_ratio": 1.0
+      },
+      "gap_attempt_attribution": [],
+      "markouts": [
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 749,
+          "post_fill_samples": 749,
+          "lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "accepted_lag_ms": {
+            "count": 749,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 200.00004768371582
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 750,
+          "temporal_matches": 744,
+          "post_fill_samples": 744,
+          "lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 744,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 6
+          }
+        }
+      ]
+    }
+  ],
+  "semantics": {
+    "policy_changed": false,
+    "scheduling": "UNCHANGED_RELATIVE_SLEEP",
+    "measured": "recorded wall/monotonic clocks, native outcomes, ages, watch-return counters, process resources",
+    "derived": "interval geometry, ratios, quantiles, per-cause counts and timing differences",
+    "counterfactual": "400 ms markout uses the exact same native samples; no interpolated 200 ms data",
+    "unavailable": "network versus venue causality; freshness between attempts; independent economic information; unsampled future mid prices"
+  },
+  "dataset_kind": "SYNTHETIC_DETERMINISTIC_NOT_MEXC",
+  "native_baseline_verification": {
+    "passed": true,
+    "checks": [
+      {
+        "symbol": "IOTX/USDT",
+        "component": "full_profile",
+        "exact": true,
+        "rebuilt_sha256": "27c8b190405620f1dab41c3538ba51e979a9e095bc74a32b6a4924655f89ead9",
+        "acquired_sha256": "27c8b190405620f1dab41c3538ba51e979a9e095bc74a32b6a4924655f89ead9"
+      },
+      {
+        "symbol": "IOTX/USDT",
+        "component": "gross_samples",
+        "exact": true,
+        "rebuilt_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409",
+        "acquired_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409"
+      },
+      {
+        "symbol": "IOTX/USDT",
+        "component": "post_fill_samples",
+        "exact": true,
+        "rebuilt_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409",
+        "acquired_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409"
+      },
+      {
+        "symbol": "IOTX/USDT",
+        "component": "diagnostic_coverage",
+        "exact": true,
+        "rebuilt_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+        "acquired_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "full_profile",
+        "exact": true,
+        "rebuilt_sha256": "b2145807e6bf0f8bd1c9cbabb90228fd88b2d6690c0ce82ce399c2b7e6a32b7c",
+        "acquired_sha256": "b2145807e6bf0f8bd1c9cbabb90228fd88b2d6690c0ce82ce399c2b7e6a32b7c"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "gross_samples",
+        "exact": true,
+        "rebuilt_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409",
+        "acquired_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "post_fill_samples",
+        "exact": true,
+        "rebuilt_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409",
+        "acquired_sha256": "2568cfb22513a326ef876b1c401a906bb03f10b09e80767c141a93a276f44409"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "diagnostic_coverage",
+        "exact": true,
+        "rebuilt_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+        "acquired_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+      },
+      {
+        "symbol": "COHORT",
+        "component": "selector",
+        "exact": true,
+        "rebuilt_sha256": "6cd681f23ac31404476b30b69d1b6d23f594e41677a5551feb6d83fecdf66480",
+        "acquired_sha256": "6cd681f23ac31404476b30b69d1b6d23f594e41677a5551feb6d83fecdf66480"
+      }
+    ]
+  },
+  "resources_measured": {
+    "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+    "elapsed_monotonic_ns": 600200000000,
+    "memory_end": {
+      "peak_rss_bytes": 157847552,
+      "rss_bytes": 153489408,
+      "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+    },
+    "memory_start": {
+      "peak_rss_bytes": 142225408,
+      "rss_bytes": 137846784,
+      "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+    },
+    "process_cpu_ns": 1078125000,
+    "producer_dispatch_ns": 15069300,
+    "serialization_ns": 44044300,
+    "writer_thread_cpu_ns": 46875000
+  },
+  "phase_costs_measured": {
+    "OBSERVATION": {
+      "monotonic_span_ns": 600000000000,
+      "process_cpu_ns": 171875000,
+      "wall_cost_ns": 2893317100
+    },
+    "PROFILE_BUILD": {
+      "monotonic_span_ns": 0,
+      "process_cpu_ns": 890625000,
+      "wall_cost_ns": 899544500
+    },
+    "WARMUP": {
+      "monotonic_span_ns": 200000000,
+      "process_cpu_ns": 0,
+      "wall_cost_ns": 116100
+    }
+  },
+  "markout_costs_measured": {
+    "markout:IOTX/USDT": {
+      "process_cpu_ns": 171875000,
+      "wall_ns": 166142200
+    },
+    "markout:ZK/USDT": {
+      "process_cpu_ns": 171875000,
+      "wall_ns": 166535000
+    }
+  },
+  "disk": {
+    "evidence_bytes": 4354412,
+    "manifest_bytes": 2555,
+    "lost_rows": 0,
+    "queue_peak": 32
+  },
+  "input_sha256": "27d784de3db7893a0e80c705334195f8f04e9018b1094a92f22e2d1c6e1e562f"
+}

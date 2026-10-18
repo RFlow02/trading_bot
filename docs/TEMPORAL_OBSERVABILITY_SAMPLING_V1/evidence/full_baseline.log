@@ -1,0 +1,2 @@
+{"mode": "FULL", "jobs": 16, "wall_seconds": 212.68, "parallel_phase_seconds": 182.25, "serial_phase_seconds": 30.08, "modules": 245, "tests": 4244, "status_counts": {"ok": 4241, "skip": 3}, "verdict": "PASS"}
+report: ..\temporal_full_baseline\SUITE_REPORT.json

@@ -1,0 +1,85 @@
+{
+  "schema": "STARK_COVERAGE_INTEGRITY_QUALIFICATION_V1",
+  "base_commit": "e1ec1f8991f1394af8870ff3cb825b2ef8052520",
+  "branch": "feat/coverage-integrity-temporal-audit-v1",
+  "targeted_tests": {
+    "total": 53,
+    "new": 34,
+    "previous_markout": 19,
+    "verdict": "PASS"
+  },
+  "full": {
+    "baseline": {
+      "tests": 4210,
+      "status_counts": {
+        "ok": 4207,
+        "skip": 3
+      },
+      "wall_seconds": 205.08,
+      "verdict": "PASS"
+    },
+    "candidate": {
+      "tests": 4244,
+      "status_counts": {
+        "ok": 4241,
+        "skip": 3
+      },
+      "wall_seconds": 186.84,
+      "verdict": "PASS"
+    },
+    "removed_ids": [],
+    "added_ids": [
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_all_ten_scenarios_exact_times_and_monotonic_sensitivity",
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_baseline_times_losses_counts_and_synchronized_intersection",
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_invalid_count_or_missing_window_is_rejected",
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_no_mutation_and_reproducible_complete_output",
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_original_hash_and_all_nine_canonical_baseline_checks",
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_saved_profile_or_diagnostic_divergence_stops_all_sensitivity",
+      "research.research_tests.test_coverage_integrity_diagnostic.AcquiredCoverageTests.test_unknown_freshness_and_schedule_are_unavailable_not_zero",
+      "research.research_tests.test_coverage_integrity_diagnostic.FreshnessAuditContractTests.test_cli_baseline_mismatch_emits_failure_evidence_without_scenarios",
+      "research.research_tests.test_coverage_integrity_diagnostic.FreshnessAuditContractTests.test_each_channel_inclusive_boundary_stale_and_negative_age",
+      "research.research_tests.test_coverage_integrity_diagnostic.FreshnessAuditContractTests.test_nonconsumable_book_fails_both_checks_and_counters_can_overlap",
+      "research.research_tests.test_coverage_integrity_diagnostic.FreshnessAuditContractTests.test_ready_and_fresh_are_distinct_and_trade_age_is_not_freshness_clock",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_boolean_and_string_values_are_malformed",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_conditioned_completeness_can_hide_large_gaps",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_disjoint_supports_min_can_claim_positive_coverage_when_joint_zero",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_duplicate_timestamp_zero_duration_last_duplicate_starts_next_interval",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_inclusive_gap_boundary_and_next_float",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_intersection_and_union_preserve_measure_not_overlap_count",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_invalid_next_value_does_not_invalidate_current_hold",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_loss_partition_does_not_double_count_invalid_long_gap",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_missing_empty_single_sample_have_no_duration",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_missing_nonpositive_and_nonfinite_windows_rejected",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_nonfinite_or_boolean_timestamps_rejected",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_nonpositive_gap_and_requested_denominator_rejected",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_null_and_nonfinite_current_values_follow_native_skips",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_partial_intersection_has_exact_support_duration",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_requested_denominator_only_differs_from_clipped_coverage",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_unordered_timestamps_rejected_never_sorted",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_whole_gap_removed_not_just_excess",
+      "research.research_tests.test_coverage_integrity_diagnostic.IntervalGeometryTests.test_window_edges_inclusive_but_never_extrapolate",
+      "research.research_tests.test_coverage_integrity_diagnostic.OfflineCLITests.test_altered_input_stops_before_analysis_or_output_creation",
+      "research.research_tests.test_coverage_integrity_diagnostic.OfflineCLITests.test_cli_replays_reproducibly_with_network_disabled",
+      "research.research_tests.test_coverage_integrity_diagnostic.OfflineCLITests.test_expected_digest_is_independent_and_well_formed",
+      "research.research_tests.test_coverage_integrity_diagnostic.OfflineCLITests.test_invalid_document_types_are_controlled_cli_failure",
+      "research.research_tests.test_coverage_integrity_diagnostic.OfflineCLITests.test_strict_json_rejects_nonfinite_and_duplicate_keys_even_when_hash_matches"
+    ],
+    "changed_prior_outcomes": [],
+    "skipped_ids": [
+      "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment"
+    ],
+    "identity_problems": [],
+    "fixture_errors": []
+  },
+  "existing_tracked_files_except_gitattributes_unchanged": true,
+  "checkout_frozen_during_each_full": true,
+  "original_input_sha256": "7cfe7181f7301f94f786ae22599cfad5e17c931e623abcbabb95553cb4688489",
+  "original_input_path": "docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/source_targeted.json",
+  "powershell_blocks_parsed": 2,
+  "policy_changed": false,
+  "live_acquisition": false,
+  "orders": false,
+  "paper": false
+}

@@ -72,6 +72,10 @@ def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--duration-seconds", type=float, default=900.0)
     result.add_argument("--sample-interval-seconds", type=float, default=0.5)
+    result.add_argument("--attempt-telemetry", action="store_true",
+                        help="opt-in temporal evidence for TARGETED_RESEARCH; bounded sidecar beside --output")
+    result.add_argument("--experimental-warmup-seconds", type=float, default=None,
+                        help="explicit nominal sleep budget, ceil(seconds/interval); requires targeted attempt telemetry")
     result.add_argument("--prescreen-count", type=int, default=10)
     result.add_argument("--live-candidate-count", type=int, default=5)
     result.add_argument("--prescreen-only", action="store_true",
@@ -109,6 +113,17 @@ def parser():
 def validate_arguments(args):
     discovery = load_discovery_config(args)
     targets = getattr(args, "target_symbols", None)
+    telemetry = getattr(args, "attempt_telemetry", False)
+    warmup_seconds = getattr(args, "experimental_warmup_seconds", None)
+    if telemetry and targets is None:
+        raise ValueError("attempt-telemetry currently requires explicit target-symbols Research")
+    if telemetry and Path(args.output).exists():
+        raise ValueError("attempt telemetry requires a new output JSON; existing evidence is never overwritten")
+    if warmup_seconds is not None:
+        if not telemetry or type(warmup_seconds) not in (int, float) or not math.isfinite(warmup_seconds) or warmup_seconds <= 0:
+            raise ValueError("experimental-warmup-seconds must be positive finite and requires attempt-telemetry")
+        if args.sample_interval_seconds <= 0 or not math.isfinite(warmup_seconds / args.sample_interval_seconds):
+            raise ValueError("experimental warmup/interval must be finite")
     if targets is not None:
         if type(targets) is not list or not targets or any(type(s) is not str or not s or s != s.strip() for s in targets):
             raise ValueError("target-symbols must be a nonempty list of exact symbols")
@@ -269,7 +284,9 @@ def observation_parameters(args, attempts):
     # notional to the universe check and observer; it does not fund an order.
     return dict(
         sample_interval_seconds=args.sample_interval_seconds, sample_attempts=attempts,
-        max_warmup_attempts=60, max_ticker_age_ms=2000, max_depth_age_ms=2000,
+        max_warmup_attempts=(60 if getattr(args, "experimental_warmup_seconds", None) is None else
+            math.ceil(args.experimental_warmup_seconds / args.sample_interval_seconds)),
+        max_ticker_age_ms=2000, max_depth_age_ms=2000,
         max_flow_age_ms=2000, volatility_horizon_seconds=1.0, volatility_window_size=5,
         max_return_lag_seconds=0.25, spread_threshold_bps=1.0, order_notional=args.budget,
         max_depth_participation_ratio=args.max_depth_participation_ratio, volatility_thresholds_bps=[0.5, 1.0, 2.0],
@@ -345,6 +362,11 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         "profiles": [], "selector_results": [],
     }
     stage = "ADAPTER_SETUP"
+    attempt_telemetry = None
+    if getattr(args, "attempt_telemetry", False):
+        report["attempt_telemetry"] = dict(status="NOT_STARTED", requested=True,
+            sidecar=str(Path(str(args.output)+".attempts").resolve()),
+            experimental_warmup_seconds=getattr(args, "experimental_warmup_seconds", None))
     if targets is not None:
         from research.research_files.targeted_research import initialize
         initialize(report, targets)
@@ -486,6 +508,12 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 return report
         stage = "OBSERVATION"
         diagnostics = report["observation_diagnostics"]
+        if getattr(args, "attempt_telemetry", False):
+            try:
+                from market_data.market_files.attempt_telemetry import AttemptTelemetry
+                attempt_telemetry = AttemptTelemetry(report["attempt_telemetry"]["sidecar"])
+            except Exception as error:
+                report["attempt_telemetry"].update(status="UNAVAILABLE", error=f"SETUP: {type(error).__name__}")
         # on_market_state (orchestrator activity measurement) observes samples only; it never changes them.
         if targets is not None:
             evidence = report["targeted_research"]
@@ -493,7 +521,8 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
                 requested_duration_seconds=args.duration_seconds, sample_attempts_per_symbol=attempts,
                 status="OBSERVING", simultaneous=True))
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics,
-                on_market_state=on_market_state, sample_evidence=evidence["sample_evidence"], **observation)
+                on_market_state=on_market_state, sample_evidence=evidence["sample_evidence"],
+                **({} if attempt_telemetry is None else {"attempt_telemetry": attempt_telemetry}), **observation)
         elif discovery_config is None:
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
                                                    **observation)
@@ -572,6 +601,20 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             elif stage == "SELECTOR":
                 row.update(status="SELECTOR_FAILED", selector_failure_reason=str(error))
     finally:
+        if attempt_telemetry is not None:
+            from market_data.market_files.attempt_telemetry import safe as telemetry_call
+            # Join/flush in a thread after sampling; never block the sampling event loop on disk.
+            try:
+                summary = await asyncio.to_thread(telemetry_call, attempt_telemetry, "close",
+                                                 completed=report["metadata"]["status"] == "COMPLETE")
+            except Exception:
+                summary = None  # Diagnostic executor/finalizer faults must not prevent native cleanup.
+            if (type(summary) is not dict or summary.get("status") not in ("COMPLETE", "UNAVAILABLE")
+                    or type(summary.get("errors")) is not dict):
+                summary = dict(status="UNAVAILABLE", errors={"FINALIZATION_FAILED": True})
+            report["attempt_telemetry"].update(summary)
+        elif "attempt_telemetry" in report and report["attempt_telemetry"]["status"] == "NOT_STARTED":
+            report["attempt_telemetry"].update(status="UNAVAILABLE", error="OBSERVATION_NOT_STARTED")
         if exchange is not None:
             try:
                 await exchange.close()
@@ -582,11 +625,18 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
         if targets is not None:
             from research.research_files.targeted_research import finalize
             finalize(report)
+        if "attempt_telemetry" in report and report["metadata"]["status"] != "COMPLETE":
+            report["attempt_telemetry"]["status"] = "UNAVAILABLE"
+            report["attempt_telemetry"].setdefault("errors", {})["NATIVE_SESSION_INCOMPLETE"] = report["metadata"]["status"]
     return report
 
 
 def print_summary(report):
     configure_console_output()
+    if "attempt_telemetry" in report:
+        telemetry = report["attempt_telemetry"]
+        print("ATTEMPT_TELEMETRY:", telemetry["status"], telemetry.get("errors", telemetry.get("error", {})))
+        print("Temporal evidence:", telemetry["sidecar"])
     if "targeted_research" in report:
         targeted = report["targeted_research"]
         print("TARGETED_RESEARCH: operator experimental selection; no economic ranking used for admission or replacements")
@@ -669,9 +719,15 @@ def main(argv=None):
         argument_parser.error(str(error))
     report = strict_report(asyncio.run(run_selection(args, config, evidence, cli_args)))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    if getattr(args, "attempt_telemetry", False):
+        with args.output.open("x", encoding="utf-8", newline="\n") as destination:
+            destination.write(json.dumps(report, indent=2, allow_nan=False)+"\n")
+    else:
+        args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print_summary(report)
     print("JSON:", args.output.resolve())
+    if "attempt_telemetry" in report and report["attempt_telemetry"]["status"] != "COMPLETE":
+        return 2  # Native outcomes remain in the JSON; this experiment's diagnostics are unqualified.
     return 0 if report["metadata"]["status"] in ("COMPLETE", "PARTIAL", "PRESCREEN_COMPLETE") else 1
 
 

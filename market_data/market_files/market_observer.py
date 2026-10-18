@@ -281,6 +281,7 @@ async def observe_pair_profiles(
     recorder=None,
     diagnostics=None,
     sample_evidence=None,
+    attempt_telemetry=None,
 ):
     """Observe existing profiles; optional diagnostics never change sampling or failures.
 
@@ -327,6 +328,9 @@ async def observe_pair_profiles(
             symbols,
             **({} if recorder is None else {"recorder": recorder}),
         )
+        if attempt_telemetry is not None:
+            from market_data.market_files.attempt_telemetry import safe as telemetry_call
+            telemetry_call(attempt_telemetry, "attach", streams)
 
         # =========================
         # CREATE BUFFERS
@@ -348,19 +352,32 @@ async def observe_pair_profiles(
         warmed_symbols = set()
         warmup_started = time.monotonic() if diagnostics is not None else None
         now_ms = None
+        if attempt_telemetry is not None:
+            telemetry_call(attempt_telemetry, "phase", "WARMUP")
 
-        for _ in range(max_warmup_attempts):
+        for attempt_index in range(max_warmup_attempts):
+            if attempt_telemetry is not None:
+                cycle = telemetry_call(attempt_telemetry, "begin_cycle", "WARMUP", attempt_index, sample_interval_seconds)
             await asyncio.sleep(
                 sample_interval_seconds
             )
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "woke", cycle)
 
             now_ms = int(time.time() * 1000)
 
             for symbol in symbols:
                 if symbol in warmed_symbols:
+                    if attempt_telemetry is not None:
+                        telemetry_call(attempt_telemetry, "evaluation_start", symbol)
+                        telemetry_call(attempt_telemetry, "capture", cycle, symbol, streams[symbol]["raw_state"], now_ms,
+                            (max_ticker_age_ms, max_depth_age_ms, max_flow_age_ms), None, None, len(buffers[symbol]["mid_samples"]))
+                        telemetry_call(attempt_telemetry, "finish_attempt", cycle, symbol, buffers[symbol], "ALREADY_WARM_NOT_REEVALUATED")
                     continue
 
                 raw_state = streams[symbol]["raw_state"]
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "evaluation_start", symbol)
 
                 ready = is_state_ready(
                     raw_state
@@ -373,6 +390,11 @@ async def observe_pair_profiles(
                     max_depth_age_ms=max_depth_age_ms,
                     max_flow_age_ms=max_flow_age_ms,
                 )
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "capture", cycle, symbol, raw_state, now_ms,
+                        (max_ticker_age_ms, max_depth_age_ms, max_flow_age_ms), ready, fresh, len(buffers[symbol]["mid_samples"]))
+                    telemetry_call(attempt_telemetry, "finish_attempt", cycle, symbol, buffers[symbol],
+                        "WARMUP_READY" if ready and fresh else "WARMUP_REJECTED")
 
                 if ready and fresh:
                     warmed_symbols.add(symbol)
@@ -384,6 +406,8 @@ async def observe_pair_profiles(
                         warmup_last_ready=ready, warmup_last_fresh=fresh,
                     )
 
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "end_cycle", cycle)
             if len(warmed_symbols) == len(symbols):
                 break
 
@@ -470,16 +494,24 @@ async def observe_pair_profiles(
         # OBSERVATION
         # =========================
 
-        for _ in range(sample_attempts):
+        if attempt_telemetry is not None:
+            telemetry_call(attempt_telemetry, "phase", "OBSERVATION")
+        for attempt_index in range(sample_attempts):
+            if attempt_telemetry is not None:
+                cycle = telemetry_call(attempt_telemetry, "begin_cycle", "OBSERVATION", attempt_index, sample_interval_seconds)
             await asyncio.sleep(
                 sample_interval_seconds
             )
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "woke", cycle)
 
             if diagnostics is not None:
                 for symbol in active_symbols:
                     diagnostics[symbol]["sample_attempts"] += 1
 
             now_ms = int(time.time() * 1000)
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "stream_start", cycle)
 
             (
                 active_symbols,
@@ -488,6 +520,13 @@ async def observe_pair_profiles(
                 streams,
                 active_symbols,
             )
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "stream_end", cycle)
+                if runtime_failures:
+                    telemetry_call(attempt_telemetry, "fail", "STREAM_FAILURE", ",".join(runtime_failures))
+                    for symbol in runtime_failures:
+                        telemetry_call(attempt_telemetry, "failed_attempt", cycle, symbol, now_ms,
+                            (max_ticker_age_ms, max_depth_age_ms, max_flow_age_ms), buffers[symbol])
 
             if runtime_failures:
                 print(
@@ -507,12 +546,16 @@ async def observe_pair_profiles(
                     )
 
             if not active_symbols:
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "end_cycle", cycle)
                 break
 
             for symbol in active_symbols:
                 raw_state = streams[
                     symbol
                 ]["raw_state"]
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "evaluation_start", symbol)
 
                 trade_events = streams[
                     symbol
@@ -536,12 +579,17 @@ async def observe_pair_profiles(
                     max_depth_age_ms=max_depth_age_ms,
                     max_flow_age_ms=max_flow_age_ms,
                 )
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "capture", cycle, symbol, raw_state, now_ms,
+                        (max_ticker_age_ms, max_depth_age_ms, max_flow_age_ms), ready, fresh, len(buffers[symbol]["mid_samples"]))
 
                 if diagnostics is not None:
                     diagnostics[symbol]["skipped_not_ready"] += int(not ready)
                     diagnostics[symbol]["skipped_not_fresh"] += int(not fresh)
 
                 if not (ready and fresh):
+                    if attempt_telemetry is not None:
+                        telemetry_call(attempt_telemetry, "finish_attempt", cycle, symbol, buffers[symbol], "REJECTED_NATIVE")
                     continue
 
                 state = build_market_state(
@@ -550,12 +598,20 @@ async def observe_pair_profiles(
                     local_timestamp_ms=now_ms,
                 )
 
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "record_boundary", symbol, "callback_start")
                 notify_market_state(state, on_market_state)
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "record_boundary", symbol, "callback_end")
+                    telemetry_call(attempt_telemetry, "record_boundary", symbol, "record_start")
 
                 record_market_state(
                     buffers[symbol],
                     state,
                 )
+                if attempt_telemetry is not None:
+                    telemetry_call(attempt_telemetry, "record_boundary", symbol, "record_end")
+                    telemetry_call(attempt_telemetry, "finish_attempt", cycle, symbol, buffers[symbol], "EVALUATED")
 
                 if diagnostics is not None:
                     row = diagnostics[symbol]
@@ -563,6 +619,8 @@ async def observe_pair_profiles(
                     row["skipped_record_rejected"] += int(recorded == row["recorded_samples"])
                     row["recorded_samples"] = recorded
 
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "stream_start", cycle)
             (
                 active_symbols,
                 final_runtime_failures,
@@ -570,6 +628,11 @@ async def observe_pair_profiles(
                 streams,
                 active_symbols,
             )
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "stream_end", cycle)
+                if final_runtime_failures:
+                    telemetry_call(attempt_telemetry, "fail", "STREAM_FAILURE", ",".join(final_runtime_failures))
+                telemetry_call(attempt_telemetry, "end_cycle", cycle)
 
             if final_runtime_failures:
                 print(
@@ -592,6 +655,8 @@ async def observe_pair_profiles(
         # BUILD PROFILES
         # =========================
 
+        if attempt_telemetry is not None:
+            telemetry_call(attempt_telemetry, "phase", "PROFILE_BUILD")
         profiles = []
         skipped_profiles = {}
 
@@ -714,6 +779,8 @@ async def observe_pair_profiles(
             # MARKOUT SAMPLES
             # =====================
 
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "mark_start", "markout:"+symbol)
             markout_samples = (
                 build_markout_samples(
                     fill_proxy_samples=buffer[
@@ -771,6 +838,8 @@ async def observe_pair_profiles(
                     ],
                 )
             )
+            if attempt_telemetry is not None:
+                telemetry_call(attempt_telemetry, "mark_end", "markout:"+symbol)
 
             if sample_evidence is not None:
                 has_samples = any(values for side in post_fill_move_samples.values() for values in side.values())
@@ -864,6 +933,9 @@ async def observe_pair_profiles(
         return profiles
 
     except Exception as error:
+        if attempt_telemetry is not None:
+            from market_data.market_files.attempt_telemetry import safe as telemetry_call
+            telemetry_call(attempt_telemetry, "fail", "OBSERVER_ABORTED", type(error).__name__)
         if diagnostics is not None:
             for symbol in symbols:
                 row = diagnostics[symbol]
@@ -875,6 +947,9 @@ async def observe_pair_profiles(
                                profile_construction_failure_reason=f"observation aborted: {type(error).__name__}: {error}")
         raise
     finally:
+        if attempt_telemetry is not None:
+            from market_data.market_files.attempt_telemetry import safe as telemetry_call
+            telemetry_call(attempt_telemetry, "phase", None)
         if streams:
             await stop_market_streams(
                 streams

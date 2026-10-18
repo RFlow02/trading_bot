@@ -1,0 +1,9 @@
+{
+  "diagnostic.json": "ff4beda38feb3dcefa17802a5634cd0db8021ca63362e8ec226025369ac9b43e",
+  "diagnostic.md": "7309a838f19cca21a45e2376d1b0c04a581a0f3c7d30529d2b4dec78cae1bcbb",
+  "full_baseline.json": "5cd6edf03706afc28cc07c88ffcbfb15066e14ff4cad506355b264f7601829fc",
+  "full_candidate.json": "5757a01c2e23ec7a48966ca72f481d46ee9e57b620107e05111c655d4a9f994c",
+  "qualification.json": "6e57a2486537e7e555a3c23ca7285612c2ba712ab6e126a81d4dbeb70a384bcc",
+  "source_targeted.json": "7cfe7181f7301f94f786ae22599cfad5e17c931e623abcbabb95553cb4688489",
+  "targeted_tests.log": "aacec29b87440ba6e02704166e7fd7093c29dc27c3309d15cf2ea62f0d9d401f"
+}
