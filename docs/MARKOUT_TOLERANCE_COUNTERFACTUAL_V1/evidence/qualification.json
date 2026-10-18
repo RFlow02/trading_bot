@@ -1,0 +1,128 @@
+{
+  "schema": "STARK_MARKOUT_COUNTERFACTUAL_QUALIFICATION_V1",
+  "completed_utc": "2026-10-18T09:33:17.078104+00:00",
+  "base_revision": "913cd933764bfe1f2b0588d4166d595bd190e92d",
+  "baseline": {
+    "tests": 4191,
+    "wall_seconds": 198.83,
+    "verdict": "PASS",
+    "counts": {
+      "ok": 4188,
+      "skip": 3
+    }
+  },
+  "candidate": {
+    "tests": 4210,
+    "wall_seconds": 201.45,
+    "verdict": "PASS",
+    "counts": {
+      "ok": 4207,
+      "skip": 3
+    }
+  },
+  "added_test_ids": [
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_all_forty_match_counts_and_raw_denominators",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_cli_output_is_new_offline_input_is_preserved_and_json_is_strict",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_feature_recovery_never_relaxes_coverage_or_actual_selector_horizon",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_malformed_top_level_is_unavailable_without_attribute_error",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_missing_raw_unsorted_series_and_invalid_numbers_rejected",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_negative_means_strictly_negative_and_empty_is_unavailable",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_no_mutation_of_input_and_domain_artifact_wrapper",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_original_input_bytes_and_complete_baseline_are_exact",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_original_lag_must_be_250_ms",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_quoted_iotx_bid_lags_reproduced_without_hiding_multisecond_holes",
+    "research.research_tests.test_markout_tolerance_diagnostic.AcquiredDataTests.test_tampered_samples_profile_or_selector_stop_qualified_counterfactual",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_duplicate_timestamps_preserve_first_value",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_exact_inclusive_boundary_and_next_float_rejection",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_first_post_target_not_nearest_or_preceding_sample",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_invalid_first_mid_never_skips_to_valid_later_mid",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_millisecond_distribution_does_not_change_acceptance",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_missing_entry_mid_distinct_from_temporal_discard",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_native_entry_edge_subtraction_and_ask_sign",
+    "research.research_tests.test_markout_tolerance_diagnostic.TemporalTests.test_no_future_sample_and_empty_series_are_unavailable_not_zero"
+  ],
+  "no_removed_tests": true,
+  "no_new_skips": true,
+  "source_input_sha256": "7cfe7181f7301f94f786ae22599cfad5e17c931e623abcbabb95553cb4688489",
+  "canonical_baseline_checks": [
+    {
+      "symbol": "IOTX/USDT",
+      "component": "gross_samples",
+      "exact": true,
+      "recomputed_sha256": "76d800a80aa7225b46f3ebcaa56609199a60e3f18fdb2fc33c148d1b7af27794",
+      "acquired_sha256": "76d800a80aa7225b46f3ebcaa56609199a60e3f18fdb2fc33c148d1b7af27794"
+    },
+    {
+      "symbol": "IOTX/USDT",
+      "component": "post_fill_samples",
+      "exact": true,
+      "recomputed_sha256": "ede2d8868ac4af9b7fe9355ebe2200924bd0be73815d494e3a393bac764d2b6f",
+      "acquired_sha256": "ede2d8868ac4af9b7fe9355ebe2200924bd0be73815d494e3a393bac764d2b6f"
+    },
+    {
+      "symbol": "IOTX/USDT",
+      "component": "full_profile",
+      "exact": true,
+      "recomputed_sha256": "10440633f222e17e053c4054146aa8726b871c910e2e7156095154eedd0e0b22",
+      "acquired_sha256": "10440633f222e17e053c4054146aa8726b871c910e2e7156095154eedd0e0b22"
+    },
+    {
+      "symbol": "ZK/USDT",
+      "component": "gross_samples",
+      "exact": true,
+      "recomputed_sha256": "38fd8015b68b64df7ae593874934c8eee3c6675438dfedd68b4caf8a3992a42e",
+      "acquired_sha256": "38fd8015b68b64df7ae593874934c8eee3c6675438dfedd68b4caf8a3992a42e"
+    },
+    {
+      "symbol": "ZK/USDT",
+      "component": "post_fill_samples",
+      "exact": true,
+      "recomputed_sha256": "09f0b4ad0df9f6b86758eeb1032e19ec37fd75f0e5fc8c6f1bb0d38d84792ed9",
+      "acquired_sha256": "09f0b4ad0df9f6b86758eeb1032e19ec37fd75f0e5fc8c6f1bb0d38d84792ed9"
+    },
+    {
+      "symbol": "ZK/USDT",
+      "component": "full_profile",
+      "exact": true,
+      "recomputed_sha256": "9e15476ec009a88501be52a137dbebe1949ac331225b5cacd1d7ce5f1011dba8",
+      "acquired_sha256": "9e15476ec009a88501be52a137dbebe1949ac331225b5cacd1d7ce5f1011dba8"
+    },
+    {
+      "symbol": "COHORT",
+      "component": "full_selector_results",
+      "exact": true,
+      "recomputed_sha256": "f4c8e519702a97cfc5329c27470c261f77983b1155efd1e997cc39abc90b62d1",
+      "acquired_sha256": "f4c8e519702a97cfc5329c27470c261f77983b1155efd1e997cc39abc90b62d1"
+    }
+  ],
+  "qualified_source_sha256": {
+    "research/markout_tolerance_diagnostic.py": "12fadfde693d8be42a5f6b9cb46210c2c00bfc42816bef6c0c0f5d3e6f04ea1e",
+    "research/research_tests/test_markout_tolerance_diagnostic.py": "f2b62b0ac1063d0fe5f60b08b4067787b18b943f9c0bc91a4d45c8cf52f5f064"
+  },
+  "protected_native_paths_unchanged": [
+    "market_data",
+    "pair_selection",
+    "quote_engine",
+    "oms",
+    "risk",
+    "paper_execution",
+    "accounting",
+    "recovery",
+    "orchestration",
+    "common",
+    "config",
+    "tools",
+    "run_tests.py",
+    "AGENTS.md"
+  ],
+  "baseline_source_hashes": {
+    "markout_tolerance_diagnostic.py": "12fadfde693d8be42a5f6b9cb46210c2c00bfc42816bef6c0c0f5d3e6f04ea1e",
+    "market_observer.py": "d037707b82a682cee4e27f9df6081a4781f426d01bb01743a1c8e2eb57509d8d",
+    "pair_metrics_updated.py": "561baca2b1cdbeed6a85a67775a914b87667ec7815497ded90651263c9d231cc",
+    "pair_selector.py": "7fb3aa0fbb3c5df0607e1305568b25e0d61ba6eec8cf339b37bdbacaceaff73a"
+  },
+  "live_acquisitions": false,
+  "orders": false,
+  "policy_modified": false,
+  "powershell_blocks_parsed": 2
+}

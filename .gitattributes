@@ -26,3 +26,10 @@
 /docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/** -text whitespace=cr-at-eol
 # Preserve raw unittest traces, including trailing display spaces before failures.
 /docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/**/*.log -whitespace
+
+# Offline markout diagnostic: preserve original acquisition and qualified bytes.
+/research/markout_tolerance_diagnostic.py text eol=lf
+/research/research_tests/test_markout_tolerance_diagnostic.py text eol=lf
+/docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/*.md text eol=lf
+/docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/** -text whitespace=cr-at-eol
+/docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/**/*.log -whitespace
