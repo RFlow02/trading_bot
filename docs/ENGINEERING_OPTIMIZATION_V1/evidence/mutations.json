@@ -1,0 +1,230 @@
+{
+ "schema": "STARK_MUTATIONS_V1",
+ "baseline_exit_code": 0,
+ "mutations": 16,
+ "detected": 16,
+ "results": [
+  {
+   "name": "probe_ignores_failures",
+   "file": "research/research_files/probed_discovery.py",
+   "tests": [
+    "research.research_tests.test_probed_discovery"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 16 tests in 1.156s",
+    "",
+    "FAILED (failures=2)"
+   ]
+  },
+  {
+   "name": "probe_feeds_activity_recorder",
+   "file": "research/research_files/probed_discovery.py",
+   "tests": [
+    "research.research_tests.test_probed_discovery"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 16 tests in 1.310s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "region_takes_first_not_most_observable",
+   "file": "research/research_files/probed_discovery.py",
+   "tests": [
+    "research.research_tests.test_probed_discovery"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 16 tests in 1.147s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "probe_budget_unbounded",
+   "file": "research/research_files/probed_discovery.py",
+   "tests": [
+    "research.research_tests.test_probed_discovery"
+   ],
+   "exit_code": "TIMEOUT",
+   "detected": true,
+   "tail": [
+    "no result within 300 s"
+   ]
+  },
+  {
+   "name": "feasibility_veto_ignored",
+   "file": "research/research_files/probed_discovery.py",
+   "tests": [
+    "research.research_tests.test_probed_discovery"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 16 tests in 1.179s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "trade_request_failure_hidden",
+   "file": "research/research_files/probed_discovery.py",
+   "tests": [
+    "research.research_tests.test_probed_discovery"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 16 tests in 1.133s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "balanced_always_enriched",
+   "file": "research/research_files/discovery_enrichment.py",
+   "tests": [
+    "research.research_tests.test_discovery_enrichment"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 12 tests in 0.760s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "unstable_snapshot_kept",
+   "file": "research/research_files/discovery_enrichment.py",
+   "tests": [
+    "research.research_tests.test_discovery_enrichment"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 12 tests in 0.753s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "unknown_tags_pass_exclusion",
+   "file": "research/research_files/discovery_enrichment.py",
+   "tests": [
+    "research.research_tests.test_discovery_enrichment"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 12 tests in 0.742s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "announcement_absence_marks_safe",
+   "file": "research/research_files/listing_announcements.py",
+   "tests": [
+    "research.research_tests.test_discovery_enrichment"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 12 tests in 0.860s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "poisson_tail_off_by_one",
+   "file": "pair_selection/selector_files/discovery_features.py",
+   "tests": [
+    "research.research_tests.test_discovery_enrichment"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 12 tests in 0.757s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "runner_ignores_identity_mismatch",
+   "file": "tools/run_suite.py",
+   "tests": [
+    "tools.tools_tests.test_suite_runner"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 11 tests in 3.845s",
+    "",
+    "FAILED (failures=2)"
+   ]
+  },
+  {
+   "name": "runner_ignores_missing_module",
+   "file": "tools/run_suite.py",
+   "tests": [
+    "tools.tools_tests.test_suite_runner"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 11 tests in 3.846s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "worker_subtest_failure_lost",
+   "file": "tools/suite_worker.py",
+   "tests": [
+    "tools.tools_tests.test_suite_runner"
+   ],
+   "exit_code": 1,
+   "detected": true,
+   "tail": [
+    "Ran 11 tests in 3.831s",
+    "",
+    "FAILED (failures=1)"
+   ]
+  },
+  {
+   "name": "environment_pin_not_enforced",
+   "file": "research/run_mexc_book_coverage_ab.py",
+   "tests": [
+    "research.research_tests.test_mexc_book_coverage_runner"
+   ],
+   "exit_code": 5,
+   "detected": true,
+   "tail": [
+    "Ran 0 tests in 0.000s",
+    "",
+    "NO TESTS RAN"
+   ]
+  },
+  {
+   "name": "reconnect_environment_pin_not_enforced",
+   "file": "research/run_mexc_reconnect_integrity.py",
+   "tests": [
+    "research.research_tests.test_mexc_reconnect_lifecycle"
+   ],
+   "exit_code": 5,
+   "detected": true,
+   "tail": [
+    "Ran 0 tests in 0.000s",
+    "",
+    "NO TESTS RAN"
+   ]
+  }
+ ]
+}

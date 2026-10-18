@@ -83,7 +83,9 @@ This describes layer responsibilities, not a claim that every layer is implement
 
 - New strategy features require deterministic tests.
 - Structural refactors must leave existing tests green.
-- Run `python -B run_tests.py` after relevant changes.
+- Run `python -B run_tests.py` after relevant changes. Faster, same collection, verified by test identity:
+  `python -B -s -m tools.run_suite FULL` (also INTEGRATION and FAST; see docs/ENGINEERING_OPTIMIZATION_V1).
+  Do not edit the tree while a suite runs: in-suite discovery tests re-collect it.
 - Never weaken, delete, skip or bypass tests merely to obtain a green suite;
   do not change tests to accommodate unintended behavior changes.
 - Keep network/live tests opt-in.

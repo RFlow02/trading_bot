@@ -1,0 +1,531 @@
+{
+ "schema": "STARK_DISCOVERY_COMPARISON_V1",
+ "semantics": "SAMPLE_DESCRIPTION_NOT_EDGE_OR_PROFIT",
+ "snapshot": {
+  "snapshot_at_ms": 1792270591389,
+  "universe_count": 3058,
+  "prescreen_count": 911,
+  "prescreen_sha256": "a1e3c4c55182911b6271b3d0557847ad7598fe1ce21c107c934beb63cf5a2a52"
+ },
+ "parameters": {
+  "prescreen": {
+   "budget": 10.0,
+   "live_candidate_count": 5,
+   "max_spread_bps": 100.0,
+   "min_quote_volume": 20000.0,
+   "min_spread_bps": 3.0,
+   "prescreen_count": 10
+  },
+  "discovery": {
+   "spread_bins": 3,
+   "volume_bins": 3,
+   "max_windows": 2,
+   "max_candidate_observations": 10,
+   "min_recorded_fraction": 0.5
+  },
+  "perturbation": {
+   "seeds": 200,
+   "sigma": 0.05,
+   "kind": "lognormal multiplicative"
+  }
+ },
+ "observed_outcomes": {
+  "COW/USDT": {
+   "warmup": "FAILED",
+   "book_consumable": false,
+   "recorded_fraction": null,
+   "coverage_ratio": null,
+   "selector_eligible": null,
+   "failed_gates": null
+  },
+  "EGO/USDT": {
+   "warmup": "FAILED",
+   "book_consumable": false,
+   "recorded_fraction": null,
+   "coverage_ratio": null,
+   "selector_eligible": null,
+   "failed_gates": null
+  },
+  "ENSO/USDT": {
+   "warmup": "READY",
+   "book_consumable": null,
+   "recorded_fraction": 0.875,
+   "coverage_ratio": 0.8742772381609859,
+   "selector_eligible": false,
+   "failed_gates": [
+    "post_fill_move_sample_count"
+   ]
+  },
+  "IAUON/USDT": {
+   "warmup": "FAILED",
+   "book_consumable": false,
+   "recorded_fraction": null,
+   "coverage_ratio": null,
+   "selector_eligible": null,
+   "failed_gates": null
+  },
+  "IOTX/USDT": {
+   "warmup": "READY",
+   "book_consumable": null,
+   "recorded_fraction": 0.7611111111111111,
+   "coverage_ratio": 0.7132259565131314,
+   "selector_eligible": false,
+   "failed_gates": [
+    "coverage_ratio",
+    "post_fill_move_sample_count"
+   ]
+  },
+  "KSM/USDT": {
+   "warmup": "FAILED",
+   "book_consumable": false,
+   "recorded_fraction": null,
+   "coverage_ratio": null,
+   "selector_eligible": null,
+   "failed_gates": null
+  },
+  "POLS/USDT": {
+   "warmup": "READY",
+   "book_consumable": null,
+   "recorded_fraction": 0.9972222222222222,
+   "coverage_ratio": 0.994374391644834,
+   "selector_eligible": false,
+   "failed_gates": [
+    "post_fill_move_sample_count"
+   ]
+  },
+  "STRCON/USDT": {
+   "warmup": "FAILED",
+   "book_consumable": false,
+   "recorded_fraction": null,
+   "coverage_ratio": null,
+   "selector_eligible": null,
+   "failed_gates": null
+  },
+  "ZK/USDT": {
+   "warmup": "READY",
+   "book_consumable": null,
+   "recorded_fraction": 0.7166666666666667,
+   "coverage_ratio": 0.6562551667761942,
+   "selector_eligible": false,
+   "failed_gates": [
+    "coverage_ratio",
+    "post_fill_move_sample_count"
+   ]
+  }
+ },
+ "recorded_efficiency": {
+  "schema": "STARK_ACQUISITION_EFFICIENCY_V1",
+  "windows": 2,
+  "observed_candidates": 9,
+  "slot_minutes": 30.0,
+  "probe_slot_minutes": 0.0,
+  "complete_profiles": 1,
+  "complete_symbols": [
+   "ENSO/USDT"
+  ],
+  "complete_profiles_per_slot_hour": 2.0,
+  "evaluable_gate_fraction": 0.9285714285714286,
+  "eligible_profiles": 0
+ },
+ "policies": {
+  "LEGACY_SPREAD_V1": {
+   "5": {
+    "selected": [
+     "BABAON/USDT",
+     "XP/USDT",
+     "WDCON/USDT",
+     "AAPLON/USDT",
+     "JIMOTHY/USDT"
+    ],
+    "selected_sha256": "6df33c0af3453f787fed7a8041e8af482f5037923ea76b606d0bc08daf7d8e78",
+    "coverage": {
+     "selected_count": 5,
+     "occupied_cells": 9,
+     "selected_cells": 3,
+     "occupied_cell_coverage": 0.3333333333333333,
+     "spread_bins": {
+      "2": 5
+     },
+     "volume_bins": {
+      "0": 1,
+      "1": 1,
+      "2": 3
+     }
+    },
+    "spread_bps": {
+     "n": 5,
+     "min": 99.34305399775606,
+     "median": 99.64104468374708,
+     "max": 99.69186151894094
+    },
+    "quote_volume": {
+     "n": 5,
+     "min": 49889.01326,
+     "median": 148061.39,
+     "max": 159436.74
+    },
+    "spread_quantile_range": 0.004390779363336983,
+    "volume_quantile_range": 0.7771679473106476,
+    "min_top_notional": {
+     "n": 5,
+     "min": 7.273770000000001,
+     "median": 15.1975701,
+     "max": 90.93560000000001
+    },
+    "listing_status": {
+     "UNKNOWN": 5
+    },
+    "stability_jaccard": {
+     "mean": 0.1825,
+     "min": 0.0,
+     "identical_fraction": 0.0
+    },
+    "cell_stability_jaccard": {
+     "mean": 0.7866666666666667,
+     "min": 0.3333333333333333
+    },
+    "recorded_outcomes": {
+     "known": 0,
+     "unknown": 5,
+     "warmup_failed": 0,
+     "profiled": 0
+    }
+   },
+   "10": {
+    "selected": [
+     "BABAON/USDT",
+     "XP/USDT",
+     "WDCON/USDT",
+     "AAPLON/USDT",
+     "JIMOTHY/USDT",
+     "FUTUON/USDT",
+     "CARDS/USDT",
+     "MUON/USDT",
+     "RIOTON/USDT",
+     "CLAUDIA/USDT"
+    ],
+    "selected_sha256": "e896a431a5706949b870d61b0645f0f153c8c11ab2d83b9b7348a4400d5ae419",
+    "coverage": {
+     "selected_count": 10,
+     "occupied_cells": 9,
+     "selected_cells": 3,
+     "occupied_cell_coverage": 0.3333333333333333,
+     "spread_bins": {
+      "2": 10
+     },
+     "volume_bins": {
+      "0": 1,
+      "1": 1,
+      "2": 8
+     }
+    },
+    "spread_bps": {
+     "n": 10,
+     "min": 98.52216748768437,
+     "median": 99.33502200932163,
+     "max": 99.69186151894094
+    },
+    "quote_volume": {
+     "n": 10,
+     "min": 49889.01326,
+     "median": 148406.61,
+     "max": 314803.34817
+    },
+    "spread_quantile_range": 0.009879253567508184,
+    "volume_quantile_range": 0.8605927552140505,
+    "min_top_notional": {
+     "n": 10,
+     "min": 2.7716000000000003,
+     "median": 8.670773100000002,
+     "max": 90.93560000000001
+    },
+    "listing_status": {
+     "UNKNOWN": 10
+    },
+    "stability_jaccard": {
+     "mean": 0.32144787402140346,
+     "min": 0.1111111111111111,
+     "identical_fraction": 0.0
+    },
+    "cell_stability_jaccard": {
+     "mean": 0.9316666666666668,
+     "min": 0.3333333333333333
+    },
+    "recorded_outcomes": {
+     "known": 0,
+     "unknown": 10,
+     "warmup_failed": 0,
+     "profiled": 0
+    }
+   }
+  },
+  "BALANCED_DISCOVERY_V1": {
+   "5": {
+    "selected": [
+     "COW/USDT",
+     "KSM/USDT",
+     "STRCON/USDT",
+     "IOTX/USDT",
+     "EGO/USDT"
+    ],
+    "selected_sha256": "8b5dde049d522e5c0346773d925d1d0ab45f16f0005e9260f1ea34cb7f5bfbf5",
+    "coverage": {
+     "selected_count": 5,
+     "occupied_cells": 9,
+     "selected_cells": 5,
+     "occupied_cell_coverage": 0.5555555555555556,
+     "spread_bins": {
+      "0": 2,
+      "1": 2,
+      "2": 1
+     },
+     "volume_bins": {
+      "0": 2,
+      "1": 2,
+      "2": 1
+     }
+    },
+    "spread_bps": {
+     "n": 5,
+     "min": 7.590132827323642,
+     "median": 22.658610271903875,
+     "max": 66.1965750467691
+    },
+    "quote_volume": {
+     "n": 5,
+     "min": 55116.4712,
+     "median": 65879.675112,
+     "max": 157363.84
+    },
+    "spread_quantile_range": 0.6739846322722284,
+    "volume_quantile_range": 0.6663007683863885,
+    "min_top_notional": {
+     "n": 5,
+     "min": 1.112621895,
+     "median": 18.8244,
+     "max": 115.56675000000001
+    },
+    "listing_status": {
+     "UNKNOWN": 5
+    },
+    "stability_jaccard": {
+     "mean": 0.08573412698412698,
+     "min": 0.0,
+     "identical_fraction": 0.0
+    },
+    "cell_stability_jaccard": {
+     "mean": 1.0,
+     "min": 1.0
+    },
+    "recorded_outcomes": {
+     "known": 5,
+     "unknown": 0,
+     "warmup_failed": 4,
+     "profiled": 1
+    }
+   },
+   "10": {
+    "selected": [
+     "COW/USDT",
+     "KSM/USDT",
+     "STRCON/USDT",
+     "IOTX/USDT",
+     "EGO/USDT",
+     "IAUON/USDT",
+     "ZK/USDT",
+     "POLS/USDT",
+     "ENSO/USDT",
+     "RIVER/USDT"
+    ],
+    "selected_sha256": "1f53d5bc94a84e8213725fb4f298089b9229e8461c362bc54b99372b0a0efdff",
+    "coverage": {
+     "selected_count": 10,
+     "occupied_cells": 9,
+     "selected_cells": 8,
+     "occupied_cell_coverage": 0.8888888888888888,
+     "spread_bins": {
+      "0": 3,
+      "1": 4,
+      "2": 3
+     },
+     "volume_bins": {
+      "0": 3,
+      "1": 3,
+      "2": 4
+     }
+    },
+    "spread_bps": {
+     "n": 10,
+     "min": 7.590132827323642,
+     "median": 22.585284875188208,
+     "max": 66.1965750467691
+    },
+    "quote_volume": {
+     "n": 10,
+     "min": 55116.4712,
+     "median": 66365.6262,
+     "max": 162756.677721
+    },
+    "spread_quantile_range": 0.6739846322722284,
+    "volume_quantile_range": 0.6849615806805708,
+    "min_top_notional": {
+     "n": 10,
+     "min": 1.112621895,
+     "median": 38.549413425,
+     "max": 1529.564542
+    },
+    "listing_status": {
+     "UNKNOWN": 10
+    },
+    "stability_jaccard": {
+     "mean": 0.17876852765397658,
+     "min": 0.05263157894736842,
+     "identical_fraction": 0.0
+    },
+    "cell_stability_jaccard": {
+     "mean": 1.0,
+     "min": 1.0
+    },
+    "recorded_outcomes": {
+     "known": 9,
+     "unknown": 1,
+     "warmup_failed": 5,
+     "profiled": 4
+    }
+   }
+  },
+  "PARETO_LAYERS_V1": {
+   "5": {
+    "selected": [
+     "MINT/USDT",
+     "CLAUDIA/USDT",
+     "AAPLON/USDT",
+     "WDCON/USDT",
+     "BABAON/USDT"
+    ],
+    "selected_sha256": "4bebf0ad1e6b081a8cd488037dc36473e9f0460c96ef412a3809d150206832f3",
+    "coverage": {
+     "selected_count": 5,
+     "occupied_cells": 9,
+     "selected_cells": 1,
+     "occupied_cell_coverage": 0.1111111111111111,
+     "spread_bins": {
+      "2": 5
+     },
+     "volume_bins": {
+      "2": 5
+     }
+    },
+    "spread_bps": {
+     "n": 5,
+     "min": 94.4881889763782,
+     "median": 99.5198096647374,
+     "max": 99.69186151894094
+    },
+    "quote_volume": {
+     "n": 5,
+     "min": 148061.39,
+     "median": 159436.74,
+     "max": 576121.85171
+    },
+    "spread_quantile_range": 0.029637760702524663,
+    "volume_quantile_range": 0.17453347969264543,
+    "min_top_notional": {
+     "n": 5,
+     "min": 1.0500048,
+     "median": 7.273770000000001,
+     "max": 90.93560000000001
+    },
+    "listing_status": {
+     "UNKNOWN": 5
+    },
+    "stability_jaccard": {
+     "mean": 0.30198412698412697,
+     "min": 0.1111111111111111,
+     "identical_fraction": 0.0
+    },
+    "cell_stability_jaccard": {
+     "mean": 0.955,
+     "min": 0.3333333333333333
+    },
+    "recorded_outcomes": {
+     "known": 0,
+     "unknown": 5,
+     "warmup_failed": 0,
+     "profiled": 0
+    }
+   },
+   "10": {
+    "selected": [
+     "MINT/USDT",
+     "CLAUDIA/USDT",
+     "AAPLON/USDT",
+     "WDCON/USDT",
+     "BABAON/USDT",
+     "Q/USDT",
+     "UPC/USDT",
+     "TIA/USDT",
+     "ENA/USDT",
+     "KSKD/USDT"
+    ],
+    "selected_sha256": "89ad6115993bb4d06ec52300d4398af198f0a32cae9361c0471208579725f7b9",
+    "coverage": {
+     "selected_count": 10,
+     "occupied_cells": 9,
+     "selected_cells": 2,
+     "occupied_cell_coverage": 0.2222222222222222,
+     "spread_bins": {
+      "0": 1,
+      "2": 9
+     },
+     "volume_bins": {
+      "2": 10
+     }
+    },
+    "spread_bps": {
+     "n": 10,
+     "min": 4.149162387842786,
+     "median": 92.61026428728218,
+     "max": 99.69186151894094
+    },
+    "quote_volume": {
+     "n": 10,
+     "min": 148061.39,
+     "median": 505704.40430399997,
+     "max": 11906012.43583
+    },
+    "spread_quantile_range": 0.960482985729967,
+    "volume_quantile_range": 0.20746432491767286,
+    "min_top_notional": {
+     "n": 10,
+     "min": 1.0500048,
+     "median": 15.33578,
+     "max": 388.129192
+    },
+    "listing_status": {
+     "UNKNOWN": 10
+    },
+    "stability_jaccard": {
+     "mean": 0.5537391774891774,
+     "min": 0.25,
+     "identical_fraction": 0.0
+    },
+    "cell_stability_jaccard": {
+     "mean": 0.8024166666666666,
+     "min": 0.25
+    },
+    "recorded_outcomes": {
+     "known": 0,
+     "unknown": 10,
+     "warmup_failed": 0,
+     "profiled": 0
+    }
+   }
+  }
+ },
+ "comparison_sha256": "0616e066cc2cecc666bc88d925351e80f0e720d64cc2eef080da94d6b9165566",
+ "input": {
+  "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_domains\\research-20261017-01\\control\\artifacts\\000009-research_report-5350677263decfae.json",
+  "sha256": "7bc7dc13a945acc985b0eb13963449fe93119f4c3047e93b2d7c31ed602510e6"
+ }
+}

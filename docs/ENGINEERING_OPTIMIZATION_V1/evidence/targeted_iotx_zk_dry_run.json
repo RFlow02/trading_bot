@@ -1,0 +1,74 @@
+{
+ "status": "COMPLETE",
+ "errors": [],
+ "exchange_calls": [
+  "load_markets",
+  "public_default_symbols",
+  "fetch_tickers",
+  "close"
+ ],
+ "observer_parameters": {
+  "symbols": [
+   "IOTX/USDT",
+   "ZK/USDT"
+  ],
+  "sample_attempts": 1200,
+  "sample_interval_seconds": 0.5,
+  "max_ticker_age_ms": 2000,
+  "max_depth_age_ms": 2000,
+  "max_flow_age_ms": 2000,
+  "max_warmup_attempts": 60,
+  "markout_horizons": [
+   1.0,
+   5.0
+  ]
+ },
+ "admission": {
+  "IOTX/USDT": [
+   "PASS",
+   null
+  ],
+  "ZK/USDT": [
+   "PASS",
+   null
+  ]
+ },
+ "outcomes": {
+  "IOTX/USDT": {
+   "status": "FAIL",
+   "reason": "PAIR_SELECTOR_REJECTED",
+   "recorded": 1200,
+   "attempts": 1200
+  },
+  "ZK/USDT": {
+   "status": "FAIL",
+   "reason": "PAIR_SELECTOR_REJECTED",
+   "recorded": 1200,
+   "attempts": 1200
+  }
+ },
+ "windows": [
+  {
+   "index": 1,
+   "symbols": [
+    "IOTX/USDT",
+    "ZK/USDT"
+   ],
+   "requested_duration_seconds": 600.0,
+   "sample_attempts_per_symbol": 1200,
+   "status": "COMPLETE",
+   "simultaneous": true
+  }
+ ],
+ "retained_buffer_samples": {
+  "IOTX/USDT": 1200,
+  "ZK/USDT": 1200
+ },
+ "report_json_bytes": 744298,
+ "python_peak_traced_bytes": 4581808,
+ "processing_seconds": 0.44122520001837984,
+ "snapshot": {
+  "path": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_domains\\research-20261017-01\\control\\artifacts\\000009-research_report-5350677263decfae.json",
+  "snapshot_at_ms": 1792270591389
+ }
+}

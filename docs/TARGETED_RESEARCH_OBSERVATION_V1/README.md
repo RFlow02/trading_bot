@@ -1,5 +1,7 @@
 # Targeted Research Observation V1
 
+> Aggiornamento operativo (Engineering Optimization V1): verifica offline del percorso IOTX/ZK a 600 s su metadata reali, aspettative e lettura dell'esito in [IOTX_ZK_GUIDE.md](../ENGINEERING_OPTIMIZATION_V1/IOTX_ZK_GUIDE.md).
+
 `--target-symbols IOTX/USDT ZK/USDT` abilita **TARGETED_RESEARCH**: una selezione sperimentale esplicita dell'operatore. Il ranking economico non determina quali strumenti osservare. Il Pair Selector continua a valutare e ordinare i soli profili ottenuti, con le sue soglie attuali e i suoi punteggi relativi alla coorte.
 
 Ogni richiesta passa dall'audit esistente: metadata MEXC, identità `Instrument`, unicità del market ID nell'intero universo, gate Market Universe, budget minimo, filtri dichiarati su spread/volume, listing e storia opzionale. Il codice non ricostruisce identità mancanti. Un duplicato nella richiesta viene rifiutato in entrambe le posizioni; le altre richieste valide restano osservabili. Ogni esclusione è registrata, senza sostituzioni o fallback.
