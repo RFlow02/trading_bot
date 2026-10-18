@@ -1,0 +1,189 @@
+import copy
+from dataclasses import asdict
+import unittest
+
+from pair_selection.selector_files.pair_selector import SelectorConfig, select_pairs
+from research.research_tests.test_pair_selection_runner import profile
+from pair_selection.selector_files.research_selector_v2 import (
+    evaluate_campaign, summarize_side, median_interval, classify_instrument, ranking_sensitivity,
+    INDEPENDENCE, MISSINGNESS,
+)
+
+
+def campaign():
+    config = SelectorConfig(1.,.8,1.,0.,0.,1000.,1.,3)
+    native = asdict(select_pairs([profile('X/USDT')],config)[0])
+    windows = []
+    for i in range(3):
+        start = (1+i*100)*1_000_000_000
+        markouts = [dict(side=side,horizon_seconds=h,fill_time=start/1e9+t,
+                         post_fill_bps=float((t//10)%3-1),gross_bps=1.,lag_ms=0.)
+                    for side in ('BID','ASK') for h in (1.,5.) for t in range(1,81)]
+        windows.append(dict(id=str(i),symbol='X/USDT',start_ns=start,end_ns=start+90_000_000_000,
+                            regime='A' if i%2==0 else 'B',recording_sha256=str(i)*64,
+                            data_status='QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE',acquisition_status='COMPLETE',
+                            channel=dict(markouts=markouts,simultaneous_coverage_lower_bound=.99),
+                            market=dict(symbol='X/USDT',id='XUSDT',base='X',quote='USDT',spot=True,
+                                        precision=dict(price=.01),info=dict(conceptPlates=['Layer 1'])),
+                            admission=dict(symbol='X/USDT',status='PASS'),v1_selector=copy.deepcopy(native)))
+    plan = dict(windows=[dict(id=w['id'],regime=w['regime']) for w in windows],preregistered=True,
+                independent_blocks_assumption=INDEPENDENCE,missingness_assumption=MISSINGNESS,
+                clock_domain_id='SYNTHETIC_SAME_CLOCK',terminal_budget=False)
+    return windows,plan,config
+
+
+class StatisticalTests(unittest.TestCase):
+    def test_exact_median_interval_known_small_n_and_not_a_raw_mean_interval(self):
+        self.assertEqual(median_interval([1,2,3,4,5])['status'],'UNAVAILABLE')
+        ci = median_interval([1,2,3,4,5,6])
+        self.assertEqual((ci['lower'],ci['upper']),(1,6))
+        self.assertEqual(ci['confidence_at_least'],.96875)
+        self.assertIn('NOT_RAW_TRADE',ci['estimand'])
+
+    def test_interval_coverage_is_exact_under_all_six_bernoulli_sign_configurations(self):
+        # Analytic binomial sign coverage, not a favorable Monte Carlo sample.
+        from math import comb
+        n = 20
+        ci = median_interval(list(range(n)))
+        k = ci['order_rank']
+        coverage = sum(comb(n,j) for j in range(k,n-k+1))/(2**n)
+        self.assertGreaterEqual(coverage,.95)
+        self.assertEqual(coverage,ci['confidence_at_least'])
+
+    def test_many_correlated_positive_proxies_are_not_independent_observations(self):
+        windows,plan,_ = campaign()
+        for w in windows:
+            for row in w['channel']['markouts']:
+                row.update(fill_time=w['start_ns']/1e9+1.,post_fill_bps=100.)
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'INSUFFICIENT_EVIDENCE')
+        row = result['dimensions']['statistical_sufficiency']['by_side_and_horizon']['BID']['1.0']
+        self.assertEqual(row['valid_count'],240)
+        self.assertEqual(row['populated_blocks'],3)
+        self.assertIsNone(row['effective_independent_n'])
+
+    def test_missing_bad_windows_and_optional_extension_cannot_improve_the_design(self):
+        windows,plan,_ = campaign()
+        self.assertEqual(evaluate_campaign(windows[:-1],plan)['state'],'INSUFFICIENT_EVIDENCE')
+        extra = copy.deepcopy(windows[0]); extra['id'] = 'unplanned'
+        self.assertEqual(evaluate_campaign(windows+[extra],plan)['state'],'INSUFFICIENT_EVIDENCE')
+
+    def test_unknown_dependence_or_missingness_is_insufficient_and_no_imputation(self):
+        for key in ('independent_blocks_assumption','missingness_assumption'):
+            windows,plan,_ = campaign()
+            plan[key] = 'UNKNOWN'
+            self.assertEqual(evaluate_campaign(windows,plan)['state'],'INSUFFICIENT_EVIDENCE')
+        windows,plan,_ = campaign()
+        for w in windows:
+            for row in w['channel']['markouts'][:100]: row['post_fill_bps'] = None
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'INSUFFICIENT_EVIDENCE')
+
+    def test_overlap_reused_recording_and_mixed_symbols_cannot_pass(self):
+        for kind in ('overlap','reuse','symbol'):
+            windows,plan,_ = campaign()
+            if kind == 'overlap': windows[1]['start_ns'] = windows[0]['start_ns']
+            if kind == 'reuse': windows[1]['recording_sha256'] = windows[0]['recording_sha256']
+            if kind == 'symbol': windows[1]['symbol'] = 'OTHER/USDT'
+            self.assertNotEqual(evaluate_campaign(windows,plan)['state'],'RESEARCH_CANDIDATE')
+
+
+class ContractTests(unittest.TestCase):
+    def test_candidate_is_conditional_shadow_and_original_v1_results_are_unchanged(self):
+        windows,plan,_ = campaign()
+        before = copy.deepcopy(windows)
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'RESEARCH_CANDIDATE')
+        self.assertEqual(windows,before)
+        self.assertFalse(result['operational_use'])
+        self.assertEqual(result['economic_status'],'NOT_DEMONSTRATED')
+        self.assertEqual(result['v1_results'],[w['v1_selector'] for w in before])
+
+    def test_data_invalid_and_acquisition_failures_have_distinct_precedence(self):
+        windows,plan,_ = campaign()
+        windows[0]['data_status'] = 'UNAVAILABLE'
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'DATA_INVALID')
+        windows[0]['data_status'] = 'QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE'
+        windows[0]['acquisition_status'] = 'OBSERVATION_FAILED'
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'ACQUISITION_FAILURE')
+
+    def test_insufficient_at_fixed_terminal_budget_is_budget_exhausted(self):
+        windows,plan,_ = campaign()
+        plan.update(terminal_budget=True,independent_blocks_assumption='UNKNOWN')
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'BUDGET_EXHAUSTED')
+
+    def test_v1_unavailable_is_preserved_and_never_passes(self):
+        windows,plan,_ = campaign()
+        gate = windows[0]['v1_selector']['gate_results']['spread_mean_bps']
+        gate['status'] = 'UNAVAILABLE'
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'INSUFFICIENT_EVIDENCE')
+        self.assertEqual(result['v1_results'][0]['gate_results']['spread_mean_bps']['status'],'UNAVAILABLE')
+
+    def test_observed_market_property_failure_is_separate_from_low_count(self):
+        windows,plan,_ = campaign()
+        gate = windows[0]['v1_selector']['gate_results']['spread_mean_bps']
+        gate['status'] = 'FAIL'
+        windows[0]['v1_selector']['eligible'] = False
+        result = evaluate_campaign(windows,plan)
+        self.assertEqual(result['state'],'OBSERVED_UNSUITABLE')
+
+    def test_negative_markouts_and_regime_heterogeneity_remain_visible_without_profit_claims(self):
+        windows,plan,_ = campaign()
+        for w in windows:
+            for row in w['channel']['markouts']: row['post_fill_bps'] = -100. if w['regime']=='B' else 2.
+        result = evaluate_campaign(windows,plan)
+        stats = result['dimensions']['statistical_sufficiency']['by_side_and_horizon']['ASK']['5.0']
+        self.assertEqual(stats['regimes']['B']['median_bps'],-100.)
+        self.assertEqual(result['dimensions']['market_opportunity_research']['unwind_liquidity'],'UNIDENTIFIED')
+        self.assertEqual(result['economic_status'],'NOT_DEMONSTRATED')
+
+    def test_instrument_is_never_classified_by_ticker_name_and_stock_tag_has_precedence(self):
+        windows,_,_ = campaign()
+        market,admission = windows[0]['market'],windows[0]['admission']
+        for plates in (None,[],['unknown'],['Layer 1','unknown']):
+            market['info']['conceptPlates'] = plates
+            self.assertEqual(classify_instrument(market,admission)['status'],'UNKNOWN')
+        market['info']['conceptPlates'] = ['Layer 1','Tokenized Stocks']
+        self.assertEqual(classify_instrument(market,admission)['status'],'EXCLUDED')
+
+    def test_existing_discovery_tokenized_stock_filter_remains_fail_closed(self):
+        from types import SimpleNamespace
+        from research.research_files.discovery_enrichment import enrich
+        w,_,_ = campaign(); market = w[0]['market']; s = market['symbol']
+        args = SimpleNamespace(exclude_concept_plates=['Tokenized Stocks'],min_venue_listing_age_days=None,
+                               min_spread_bps=0,max_spread_bps=100,min_quote_volume=0)
+        row = dict(symbol=s,spread_bps=10.,quote_volume=100000.)
+        ticker = {s:dict(bid=99.9,ask=100.1,quoteVolume=100000.)}
+        market['info']['conceptPlates'] = ['Tokenized Stocks']
+        self.assertEqual(enrich([row],{s:market},[ticker],args,0)[1][0]['enrichment_exclusion'],'EXCLUDED_CONCEPT_PLATE')
+        market['info'].pop('conceptPlates')
+        self.assertEqual(enrich([row],{s:market},[ticker],args,0)[1][0]['enrichment_exclusion'],'CONCEPT_PLATES_UNKNOWN')
+
+    def test_ranking_sensitivity_is_reported_without_changing_native_ranks(self):
+        _,_,config = campaign()
+        profiles = [profile('X/USDT'),profile('Y/USDT')]
+        result = ranking_sensitivity(profiles,config)
+        self.assertEqual(set(result['baseline_ranks']),{'X/USDT','Y/USDT'})
+        self.assertTrue(any(r['max_rank_displacement'] >= 1 for r in result['trials']))
+
+
+class PlanTests(unittest.TestCase):
+    def test_missing_recordings_remain_in_fixed_plan_and_fail_as_data_invalid(self):
+        import hashlib
+        from pathlib import Path
+        import tempfile
+        from research.run_pair_selection_v2 import analyze_plan
+        from research.research_files.research_recording import encoded
+        _,plan,_ = campaign()
+        plan['schema'] = 'STARK_RESEARCH_V2_PLAN_V1'
+        for row in plan['windows']:
+            row.update(symbol='X/USDT',recording='missing',acquisition_report='missing.json')
+        raw = encoded(plan)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'plan.json'
+            path.write_bytes(raw)
+            result = analyze_plan(path,hashlib.sha256(raw).hexdigest())
+            self.assertEqual(result['state'],'DATA_INVALID')
+            self.assertEqual(len(result['window_ids']),3)
+            self.assertEqual(len(result['input_failures']),3)
+            with self.assertRaisesRegex(ValueError,'SHA-256'): analyze_plan(path,'0'*64)

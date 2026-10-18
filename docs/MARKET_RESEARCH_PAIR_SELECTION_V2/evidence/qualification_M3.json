@@ -1,0 +1,110 @@
+{
+ "phase": "M3",
+ "test_identity_comparison": {
+  "reference": {
+   "kind": "parallel",
+   "wall_seconds": 210.13,
+   "identity_problems": [],
+   "fixture_errors": 0
+  },
+  "candidate": {
+   "kind": "parallel",
+   "wall_seconds": 205.02,
+   "identity_problems": [],
+   "fixture_errors": 0
+  },
+  "reference_tests": 4304,
+  "candidate_tests": 4351,
+  "only_in_reference": [],
+  "only_in_candidate": [
+   "research.research_tests.test_research_v2_bootstrap.ArgumentsTests.test_research_adapter_flag_cannot_enter_discovery_or_default",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_close_cancels_pending_experiment_without_fetch_or_revival",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_first_delta_seed_preserves_two_push_validation_and_original_delay",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_native_delay_is_26th_callback_and_observe_does_not_change_it",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_rest_failure_or_incompatible_seed_never_recovers_silently",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_slow_rest_single_flight_even_when_native_threshold_is_reached",
+   "research.research_tests.test_research_v2_bootstrap.BootstrapTests.test_trace_capacity_reports_loss_without_changing_seed_outcome",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_duplicate_snapshots_or_trades_do_not_inflate_information",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_future_mutations_cannot_change_earlier_reconstructed_states",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_generation_contamination_is_rejected_even_with_valid_hash",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_hash_tampering_truncation_and_open_manifest_are_rejected",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_incomplete_end_marker_cannot_be_promoted_by_complete_manifest",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_missing_interval_or_invalid_lifecycle_cannot_be_filled",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_missing_native_report_is_explicit_unavailable_reconciliation",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_native_evidence_or_checkpoint_disagreement_cannot_be_accepted",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_nonmonotonic_source_clock_is_not_sorted_or_repaired",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_receipt_clock_rollback_invalidates_the_window",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_relinked_nonce_backwards_or_lineage_change_is_still_invalid",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_same_input_replays_byte_identically_and_reconciles_native_buffers",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_windows_cannot_extend_into_unrecorded_intervals",
+   "research.research_tests.test_research_v2_evidence.EvidenceTests.test_writer_budget_failure_is_explicit_and_never_complete",
+   "research.research_tests.test_research_v2_evidence.RecordingTests.test_dataset_path_must_be_external_and_fresh_and_targeted",
+   "research.research_tests.test_research_v2_evidence.RecordingTests.test_recorder_hook_failure_is_contained_and_counted",
+   "research.research_tests.test_research_v2_evidence.RunnerRecordingTests.test_setup_and_finalizer_failures_preserve_native_outcomes_and_cleanup",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_active_is_not_fresh_and_future_missing_or_nonfinite_clocks_fail",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_checkpoint_is_copied_and_capacity_failure_is_explicit",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_flag_cannot_be_enabled_in_default_discovery",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_no_status_no_lineage_or_disconnect_cannot_grant_book_ready",
+   "research.research_tests.test_research_v2_readiness.CapabilityTests.test_quotes_can_be_ready_without_a_trade_but_v1_and_markouts_cannot",
+   "research.research_tests.test_research_v2_readiness.ObserverTests.test_no_trade_research_collects_quotes_without_native_profile_or_proxy",
+   "research.research_tests.test_research_v2_readiness.ObserverTests.test_off_retains_the_original_warmup_failure",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_candidate_is_conditional_shadow_and_original_v1_results_are_unchanged",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_data_invalid_and_acquisition_failures_have_distinct_precedence",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_existing_discovery_tokenized_stock_filter_remains_fail_closed",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_instrument_is_never_classified_by_ticker_name_and_stock_tag_has_precedence",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_insufficient_at_fixed_terminal_budget_is_budget_exhausted",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_negative_markouts_and_regime_heterogeneity_remain_visible_without_profit_claims",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_observed_market_property_failure_is_separate_from_low_count",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_ranking_sensitivity_is_reported_without_changing_native_ranks",
+   "research.research_tests.test_research_v2_selector.ContractTests.test_v1_unavailable_is_preserved_and_never_passes",
+   "research.research_tests.test_research_v2_selector.PlanTests.test_missing_recordings_remain_in_fixed_plan_and_fail_as_data_invalid",
+   "research.research_tests.test_research_v2_selector.StatisticalTests.test_exact_median_interval_known_small_n_and_not_a_raw_mean_interval",
+   "research.research_tests.test_research_v2_selector.StatisticalTests.test_interval_coverage_is_exact_under_all_six_bernoulli_sign_configurations",
+   "research.research_tests.test_research_v2_selector.StatisticalTests.test_many_correlated_positive_proxies_are_not_independent_observations",
+   "research.research_tests.test_research_v2_selector.StatisticalTests.test_missing_bad_windows_and_optional_extension_cannot_improve_the_design",
+   "research.research_tests.test_research_v2_selector.StatisticalTests.test_overlap_reused_recording_and_mixed_symbols_cannot_pass",
+   "research.research_tests.test_research_v2_selector.StatisticalTests.test_unknown_dependence_or_missingness_is_insufficient_and_no_imputation"
+  ],
+  "status_changed": [],
+  "reference_non_ok": [
+   [
+    "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+    "skip"
+   ]
+  ],
+  "candidate_non_ok": [
+   [
+    "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "skip"
+   ],
+   [
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+    "skip"
+   ]
+  ],
+  "identical": false
+ },
+ "off_differential_sha256": "d89ec541219f04dc2e8cca113ad332796ffddb1c5326322cae4f295afa9b7ff8",
+ "off_cases": [
+  "LEGACY",
+  "BALANCED",
+  "TARGETED",
+  "NATIVE_OBSERVER_BUFFERS_PROFILES_SELECTOR"
+ ],
+ "live": false,
+ "orders": false,
+ "paper": false,
+ "master_changed": false
+}
