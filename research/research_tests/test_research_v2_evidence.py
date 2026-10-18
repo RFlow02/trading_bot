@@ -1,4 +1,5 @@
 import copy
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -14,16 +15,26 @@ from research.research_v2_fixture import record_fixture
 from research.run_pair_selection import parser, validate_arguments
 
 
+def compress(raw):
+    return gzip.compress(raw, compresslevel=1, mtime=0)
+
+
+def relink(directory, raw, stored=None):
+    """Re-link every manifest digest to altered bytes, so only the semantic checks can reject them."""
+    directory = Path(directory)
+    stored = compress(raw) if stored is None else stored
+    (directory/'events.jsonl.gz').write_bytes(stored)
+    manifest = json.loads((directory/'manifest.json').read_bytes())
+    manifest.update(event_sha256=hashlib.sha256(raw).hexdigest(), event_bytes=len(raw),
+                    event_file_sha256=hashlib.sha256(stored).hexdigest(), event_file_bytes=len(stored))
+    (directory/'manifest.json').write_bytes(encoded(manifest))
+
+
 def rewrite(directory, change):
     directory = Path(directory)
-    rows = [json.loads(x) for x in (directory/'events.jsonl').read_bytes().splitlines()]
+    rows = [json.loads(x) for x in gzip.decompress((directory/'events.jsonl.gz').read_bytes()).splitlines()]
     change(rows)
-    raw = b''.join(encoded(row) for row in rows)
-    (directory/'events.jsonl').write_bytes(raw)
-    manifest = json.loads((directory/'manifest.json').read_bytes())
-    manifest['event_sha256'] = hashlib.sha256(raw).hexdigest()
-    manifest['event_bytes'] = len(raw)
-    (directory/'manifest.json').write_bytes(encoded(manifest))
+    relink(directory, b''.join(encoded(row) for row in rows))
 
 
 class EvidenceTests(unittest.IsolatedAsyncioTestCase):
@@ -74,9 +85,51 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
                 self.assertGreaterEqual(row['known_at_monotonic_ns']/1e9,row['fill_time']+row['horizon_seconds'])
 
     async def test_hash_tampering_truncation_and_open_manifest_are_rejected(self):
-        p = self.root/'events.jsonl'
+        p = self.root/'events.jsonl.gz'
         p.write_bytes(p.read_bytes()[:-1])
         with self.assertRaises(ValueError): build(self.root)
+
+    async def test_window_end_censoring_is_reported_apart_from_unavailable_outcomes(self):
+        schedule = build(self.root,acquisition=self.report)['schedules']['OBSERVED'][0]
+        censored_total = 0
+        for side in ('BID','ASK'):
+            for horizon in (1.,5.):
+                row = schedule['event_markout_summary'][side][str(horizon)]
+                rows = [m for m in schedule['markouts'] if m['side']==side and m['horizon_seconds']==horizon]
+                self.assertEqual(row['censored_by_window_end'],sum(not m['horizon_within_window'] for m in rows))
+                self.assertEqual(row['unavailable_observable']+row['censored_by_window_end'],row['unavailable'])
+                self.assertGreaterEqual(row['unavailable_observable'],0)
+                censored_total += row['censored_by_window_end']
+        self.assertGreater(censored_total,0)  # the 12 s fixture window censors late 5 s horizons
+
+    async def test_relinked_torn_compressed_stream_is_rejected(self):
+        p = self.root/'events.jsonl.gz'
+        stored = p.read_bytes()
+        raw = gzip.decompress(stored)
+        relink(self.root, raw, stored[:len(stored)//2])  # file digests match, the gzip stream is torn
+        with self.assertRaisesRegex(ValueError,'torn or corrupt'): build(self.root)
+
+    async def test_compressed_stream_is_the_exact_schema_two_jsonl_and_deterministic(self):
+        manifest = json.loads((self.root/'manifest.json').read_bytes())
+        stored = (self.root/'events.jsonl.gz').read_bytes()
+        raw = gzip.decompress(stored)
+        self.assertEqual((manifest['event_encoding'],manifest['event_file']),('gzip','events.jsonl.gz'))
+        self.assertEqual((hashlib.sha256(raw).hexdigest(),len(raw)),(manifest['event_sha256'],manifest['event_bytes']))
+        self.assertEqual(hashlib.sha256(stored).hexdigest(),manifest['event_file_sha256'])
+        self.assertLess(len(stored),len(raw))
+        other = Path(self.temp.name)/'again'
+        await record_fixture(other)
+        self.assertEqual((other/'events.jsonl.gz').read_bytes(),stored)
+
+    async def test_legacy_uncompressed_recording_remains_readable_and_equivalent(self):
+        compressed = build(self.root)
+        raw = gzip.decompress((self.root/'events.jsonl.gz').read_bytes())
+        (self.root/'events.jsonl.gz').unlink()
+        (self.root/'events.jsonl').write_bytes(raw)
+        manifest = json.loads((self.root/'manifest.json').read_bytes())
+        for key in ('event_encoding','event_file','event_file_bytes','event_file_sha256'): manifest.pop(key)
+        (self.root/'manifest.json').write_bytes(encoded(manifest))
+        self.assertEqual(encoded(build(self.root)),encoded(compressed))
 
     async def test_relinked_nonce_backwards_or_lineage_change_is_still_invalid(self):
         rewrite(self.root,lambda rows: next(r for r in reversed(rows) if r['record_type']=='MARKET_BOOK')['payload'].update(nonce=1))
@@ -144,11 +197,30 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
         folder = Path(self.temp.name)/'tiny'
         result = await record_fixture(folder,max_bytes=4096)
         self.assertEqual(result['research_recording']['status'],'UNAVAILABLE')
-        self.assertLessEqual((folder/'events.jsonl').stat().st_size,4096)
+        self.assertLessEqual(result['research_recording']['event_bytes'],4096)  # budget is over uncompressed bytes
+        self.assertLessEqual(len(gzip.decompress((folder/'events.jsonl.gz').read_bytes())),4096)
         with self.assertRaisesRegex(ValueError,'not COMPLETE'): build(folder)
 
 
 class RecordingTests(unittest.TestCase):
+    def test_checkpoint_capacity_is_refused_before_any_connection(self):
+        base = ['--selector-config','unused','--target-symbols','X/USDT','--sample-interval-seconds','0.2']
+        for flags in (['--research-capabilities'],['--record-market-events',str(Path(tempfile.gettempdir())/'never_created_x')]):
+            args = parser().parse_args(base+flags+['--duration-seconds','900'])  # 4500 + 60 rows > 4096
+            with self.assertRaisesRegex(ValueError,'checkpoint capacity'): validate_arguments(args)
+            args = parser().parse_args(base+flags+['--duration-seconds','600'])  # 3000 + 60 rows
+            try:
+                validate_arguments(args)
+            except ValueError as error:
+                self.assertNotIn('checkpoint capacity',str(error))
+
+    def test_event_budget_option_is_bounded(self):
+        for value in ('3','513'):
+            args = parser().parse_args(['--selector-config','unused','--target-symbols','X/USDT',
+                                        '--record-market-events',str(Path(tempfile.gettempdir())/'never_created_y'),
+                                        '--record-max-mib',value])
+            with self.assertRaisesRegex(ValueError,'record-max-mib'): validate_arguments(args)
+
     def test_dataset_path_must_be_external_and_fresh_and_targeted(self):
         args = parser().parse_args(['--selector-config','unused','--record-market-events','new'])
         with self.assertRaises(ValueError): validate_arguments(args)

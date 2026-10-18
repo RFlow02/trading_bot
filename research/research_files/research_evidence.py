@@ -6,6 +6,8 @@ provenance layer and cannot prove wire-level callback continuity independently.
 """
 from collections import Counter, deque
 from bisect import bisect_left
+import gzip
+import zlib
 from dataclasses import asdict
 import hashlib
 import json
@@ -27,7 +29,7 @@ from pair_selection.selector_files.pair_selector import build_pair_profile, sele
 from replay.replay_files.raw_market_models import RawRecordType as K, StreamEventType as S, raw_market_record_from_dict
 from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
 from replay.replay_files.market_data_gaps import iter_valid_market_records
-from research.research_files.research_recording import encoded, digest
+from research.research_files.research_recording import encoded, digest, MAX_EVENT_BYTES
 
 VERSION = 'STARK_EVIDENCE_BUILDER_V2_1'
 
@@ -56,23 +58,43 @@ def load_recording(directory):
     manifest = read_json(root/'manifest.json', 2*1024*1024)
     if manifest.get('schema') != 'STARK_RESEARCH_RECORDING_V1' or manifest.get('status') != 'COMPLETE':
         raise ValueError('recording manifest is not COMPLETE')
-    for name, key, limit in (('events.jsonl', 'event_sha256', 64*1024*1024),
-                             ('checkpoints.json', 'checkpoint_sha256', 9*1024*1024)):
-        p = root/name
-        if p.stat().st_size > limit or hashlib.sha256(p.read_bytes()).hexdigest() != manifest[key]:
-            raise ValueError('input size/digest mismatch: ' + name)
+    budget = manifest.get('event_byte_budget')
+    if type(budget) is not int or not 4096 <= budget <= MAX_EVENT_BYTES:
+        raise ValueError('recording manifest declares no valid event byte budget')
+    encoding = manifest.get('event_encoding', 'identity')
+    if (encoding, manifest.get('event_file', 'events.jsonl')) not in (('identity', 'events.jsonl'), ('gzip', 'events.jsonl.gz')):
+        raise ValueError('unsupported event file encoding')
+    event_path = root/manifest.get('event_file', 'events.jsonl')
+    if encoding == 'gzip':
+        stored = event_path.read_bytes() if event_path.stat().st_size <= budget else None
+        if (stored is None or len(stored) != manifest.get('event_file_bytes')
+                or hashlib.sha256(stored).hexdigest() != manifest.get('event_file_sha256')):
+            raise ValueError('input size/digest mismatch: ' + event_path.name)
+        try:  # decompressed stream is bounded by the uncompressed budget; a torn gzip is never partially accepted
+            payload = zlib.decompressobj(wbits=31).decompress(stored, budget+1)
+            gzip.decompress(stored)  # trailer CRC and length check
+        except (OSError, EOFError, zlib.error) as error:
+            raise ValueError('torn or corrupt compressed event file') from error
+        if len(payload) > budget:
+            raise ValueError('input size/digest mismatch: decompressed events exceed budget')
+    else:
+        payload = event_path.read_bytes() if event_path.stat().st_size <= budget else None
+    if payload is None or hashlib.sha256(payload).hexdigest() != manifest['event_sha256']:
+        raise ValueError('input size/digest mismatch: events')
+    p = root/'checkpoints.json'
+    if p.stat().st_size > 9*1024*1024 or hashlib.sha256(p.read_bytes()).hexdigest() != manifest['checkpoint_sha256']:
+        raise ValueError('input size/digest mismatch: checkpoints.json')
     checkpoints = read_json(root/'checkpoints.json', 9*1024*1024)
     if checkpoints.get('status') != 'COMPLETE' or checkpoints.get('errors'):
         raise ValueError('incomplete checkpoints')
-    if (root/'events.jsonl').stat().st_size != manifest['event_bytes']:
+    if len(payload) != manifest['event_bytes']:
         raise ValueError('event byte count differs from manifest')
     records = []
-    with (root/'events.jsonl').open('rb') as source:
-        for line in source:
-            if not line.endswith(b'\n') or len(line)>2*1024*1024:
-                raise ValueError('torn/oversized record')
-            records.append(raw_market_record_from_dict(json.loads(line,object_pairs_hook=unique_pairs,parse_constant=nonfinite_json)))
-            if len(records)>200000: raise ValueError('event capacity exceeded')
+    for line in payload.splitlines(keepends=True):
+        if not line.endswith(b'\n') or len(line)>2*1024*1024:
+            raise ValueError('torn/oversized record')
+        records.append(raw_market_record_from_dict(json.loads(line,object_pairs_hook=unique_pairs,parse_constant=nonfinite_json)))
+        if len(records)>200000: raise ValueError('event capacity exceeded')
     if not 2 <= len(records) <= 200000 or records[0].record_type is not K.SESSION_START or records[-1].record_type is not K.SESSION_END:
         raise ValueError('missing session envelope or event capacity exceeded')
     if any(r.schema_version != 2 or r.session_id != records[0].session_id for r in records):
@@ -337,8 +359,12 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
         for horizon in (1.,5.):
             relevant = [m for m in markouts if m['side']==side and m['horizon_seconds']==horizon]
             valid = [m['post_fill_bps'] for m in relevant if m['post_fill_bps'] is not None]
+            censored = sum(not m['horizon_within_window'] for m in relevant)
             summaries[side][str(horizon)] = dict(raw_proxies=len(relevant),valid_post_fill=len(valid),
-                unavailable=len(relevant)-len(valid),median_post_fill_bps=median(valid) if valid else None,
+                unavailable=len(relevant)-len(valid),
+                # horizon ends after the window: unobservable by design, not a missing outcome
+                censored_by_window_end=censored,unavailable_observable=len(relevant)-len(valid)-censored,
+                median_post_fill_bps=median(valid) if valid else None,
                 negative_ratio=sum(x<0 for x in valid)/len(valid) if valid else None,
                 valid_per_minute=len(valid)/minutes if minutes else None,
                 valid_per_proxy=len(valid)/len(relevant) if relevant else None)
