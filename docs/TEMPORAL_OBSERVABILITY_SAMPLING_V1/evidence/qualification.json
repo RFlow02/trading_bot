@@ -1,0 +1,123 @@
+{
+  "base_commit": "ce13cd5fac57f03e99d85dbdde33863203dab874",
+  "benchmark": {
+    "all_on_complete": true,
+    "cases": 18,
+    "fixture_scope": "SYNTHETIC_ONLY",
+    "lost_rows": 0,
+    "modes": [
+      "SOURCE_OFF",
+      "OFF",
+      "ON"
+    ],
+    "native_results_identical": true,
+    "native_sampling_core_unchanged_after_benchmark": true,
+    "qualification_scope": "observer fixture workload; late runner completion guard qualified separately by differential tests and final FULL",
+    "repetitions_per_frequency_and_mode": 3
+  },
+  "branch": "feat/temporal-observability-sampling-v1",
+  "existing_modified_paths": [
+    ".gitattributes",
+    "market_data/market_files/market_observer.py",
+    "market_data/market_files/mexc_client.py",
+    "research/run_pair_selection.py"
+  ],
+  "full": {
+    "added_ids": [
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_all_simultaneous_causes_preserved",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_already_warmed_symbol_not_silently_reevaluated",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_exact_boundary_is_fresh_all_three_channels",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_future_clocks_and_negative_source_clock_are_not_conflated",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_individual_stale_causes_and_inclusive_limit",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_missing_channels_identified_by_mask",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_negative_wall_clock_can_have_valid_age_native_semantics_preserved",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_nonconsumable_book_exposes_overlap",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_nonfinite_clock_is_unavailable_not_zero",
+      "research.research_tests.test_temporal_observability.ClassificationTests.test_trade_age_is_separate_from_flow_and_not_a_veto",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_200ms_uses_native_sampler_with_unchanged_formulas",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_broken_instrumentation_does_not_change_native_results",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_cli_offline_linked_report_and_sha_fail_closed",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_monotonic_corruption_is_not_repaired_using_wall_clock",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_native_callback_exception_preserved_and_partial_telemetry_unavailable",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_off_on_exact_buffers_profiles_selector_order_and_callback",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_reader_matches_native_counts_causes_coverage_and_markouts",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_reproducible_rows_and_manifest_with_deterministic_clocks_and_writer",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_semantically_inconsistent_rows_rejected_even_with_relinked_hashes",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_tampering_truncation_or_open_manifest_is_unavailable",
+      "research.research_tests.test_temporal_observability.DifferentialTests.test_threaded_writer_failure_does_not_change_native_results",
+      "research.research_tests.test_temporal_observability.FeedCounterTests.test_counter_error_is_visible_and_does_not_raise_into_feed",
+      "research.research_tests.test_temporal_observability.FeedCounterTests.test_depth_returns_include_incomplete_book_without_changing_native_state",
+      "research.research_tests.test_temporal_observability.FeedCounterTests.test_off_counter_hook_does_not_mutate_raw_or_read_clocks",
+      "research.research_tests.test_temporal_observability.FeedCounterTests.test_watch_returns_and_trade_events_separate_from_values_and_heartbeat",
+      "research.research_tests.test_temporal_observability.RunnerIntegrationTests.test_late_native_or_diagnostic_failure_is_unavailable_and_native_results_identical",
+      "research.research_tests.test_temporal_observability.RunnerIntegrationTests.test_writer_setup_failure_is_visible_but_native_profiles_and_selector_preserved",
+      "research.research_tests.test_temporal_observability.RunnerTests.test_default_off_defaults_and_legacy_warmup_unchanged",
+      "research.research_tests.test_temporal_observability.RunnerTests.test_experimental_warmup_requires_optin_and_valid_budget",
+      "research.research_tests.test_temporal_observability.RunnerTests.test_explicit_equal_warmup_budget_and_existing_sample_flag",
+      "research.research_tests.test_temporal_observability.RunnerTests.test_telemetry_refuses_discovery_and_existing_output_before_acquisition",
+      "research.research_tests.test_temporal_observability.WriterTests.test_bounded_queue_never_blocks_or_hides_loss",
+      "research.research_tests.test_temporal_observability.WriterTests.test_byte_budget_includes_final_manifest",
+      "research.research_tests.test_temporal_observability.WriterTests.test_diagnostic_exception_is_contained",
+      "research.research_tests.test_temporal_observability.WriterTests.test_existing_directory_is_not_reused",
+      "research.research_tests.test_temporal_observability.WriterTests.test_failed_stream_attempt_is_retained_without_invented_native_checks",
+      "research.research_tests.test_temporal_observability.WriterTests.test_oversize_row_not_truncated_into_false_valid_data",
+      "research.research_tests.test_temporal_observability.WriterTests.test_oversleep_loop_processing_and_cumulative_delay_are_distinct",
+      "research.research_tests.test_temporal_observability.WriterTests.test_partial_write_cannot_be_reported_complete",
+      "research.research_tests.test_temporal_observability.WriterTests.test_slow_writer_timeout_is_unavailable_and_queue_is_bounded",
+      "research.research_tests.test_temporal_observability.WriterTests.test_unfinished_attempt_and_no_attempts_cannot_be_complete",
+      "research.research_tests.test_temporal_observability.WriterTests.test_writer_crash_preserves_explicit_incomplete_status"
+    ],
+    "baseline": {
+      "status_counts": {
+        "ok": 4241,
+        "skip": 3
+      },
+      "tests": 4244,
+      "verdict": "PASS",
+      "wall_seconds": 212.68
+    },
+    "candidate": {
+      "status_counts": {
+        "ok": 4283,
+        "skip": 3
+      },
+      "tests": 4286,
+      "verdict": "PASS",
+      "wall_seconds": 204.49
+    },
+    "changed_prior_outcomes": [],
+    "fixture_errors": [],
+    "identity_problems": [],
+    "removed_ids": [],
+    "skipped_ids": [
+      "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment"
+    ]
+  },
+  "live_acquisition": false,
+  "master_modified": false,
+  "orders": false,
+  "paper": false,
+  "powershell_blocks_parsed_not_executed": 5,
+  "previous_audits_unchanged": true,
+  "schema": "STARK_TEMPORAL_OBSERVABILITY_QUALIFICATION_V1",
+  "source_hashes_unchanged_during_final_full": true,
+  "source_sha256": {
+    ".gitattributes": "8b8a22d845c3d0b3a53e94ff2a3c96557ab27516bb5437353fb7a05652a3abaf",
+    "market_data/market_files/attempt_telemetry.py": "5e79d6dc0dcd85f26ab71ee3c10485cec45e6a2c31e302858ff69133c90d7d8c",
+    "market_data/market_files/market_observer.py": "be75241011b2abdb4e1933f8265ce3518aa03418bc17db6ff41a06ac94182602",
+    "market_data/market_files/mexc_client.py": "0c8c2baed2adc8b58e68c60a30b76babbc6f83bb7f411ce2d23c17a8231f9806",
+    "research/qualify_temporal_observability.py": "d441df70377ed7e8071953723a5059a4857637d98d73c9a6b3f4aa3d77626b4e",
+    "research/research_tests/test_temporal_observability.py": "3f84ac0474e618fed2c53d86429e525a26ebdd29636c469b9e22c6964f08d7c8",
+    "research/run_pair_selection.py": "096f62d98a191a51a1335cf2520a8835044bd64f993b369581ff3129bdc151b1",
+    "research/temporal_observability_fixture.py": "dfae6c729101e908b43ed01bd1352faae9f3d737a05d7e886be9f53152add477",
+    "research/temporal_sampling_diagnostic.py": "96a1c1f61face1848a854f332db1f62c3564c77694ce6ab06310c30d5e4020c0"
+  },
+  "targeted_tests": {
+    "new": 42,
+    "regression": 105,
+    "total": 147,
+    "verdict": "PASS"
+  }
+}

@@ -41,3 +41,16 @@
 /docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/*.md text eol=lf
 /docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/** -text whitespace=cr-at-eol
 /docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/**/*.log -whitespace
+
+# Temporal telemetry sources and local qualification evidence.
+/market_data/market_files/attempt_telemetry.py text eol=lf
+/market_data/market_files/market_observer.py text eol=lf
+/market_data/market_files/mexc_client.py text eol=lf
+/research/run_pair_selection.py text eol=lf
+/research/temporal_sampling_diagnostic.py text eol=lf
+/research/temporal_observability_fixture.py text eol=lf
+/research/qualify_temporal_observability.py text eol=lf
+/research/research_tests/test_temporal_observability.py text eol=lf
+/docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/*.md text eol=lf
+/docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/** -text whitespace=cr-at-eol
+/docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/**/*.log -whitespace

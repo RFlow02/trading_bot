@@ -1,0 +1,1511 @@
+{
+  "schema": "STARK_TEMPORAL_SAMPLING_READOUT_V1",
+  "status": "COMPLETE_OFFLINE_READOUT",
+  "pairs": [
+    {
+      "symbol": "IOTX/USDT",
+      "native_counter_checks": {
+        "attempts": true,
+        "records": true,
+        "not_ready": true,
+        "not_fresh": true,
+        "record_rejected": true,
+        "warmup": true,
+        "attempt_order": true
+      },
+      "warmup": {
+        "attempt_rows": 1,
+        "native_evaluations": 1,
+        "outcomes": {
+          "WARMUP_READY": 1
+        },
+        "reasons": {},
+        "overlapping_reasons": {},
+        "multi_reason_attempts": 0,
+        "ages_ms": {
+          "ticker": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "depth": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "flow_heartbeat": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 1,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "callback_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "identical_comparisons": 0,
+        "identical_count": 0,
+        "identical_ratio": null,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 2,
+            "last": 2,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "observation": {
+        "attempt_rows": 1200,
+        "native_evaluations": 1200,
+        "outcomes": {
+          "ACCEPTED": 1196,
+          "REJECTED_NATIVE": 3,
+          "RECORD_REJECTED": 1
+        },
+        "reasons": {
+          "TICKER_STALE": 3,
+          "RECORD_REJECTED": 1,
+          "DEPTH_STALE": 1
+        },
+        "overlapping_reasons": {
+          "TICKER_STALE": 2,
+          "RECORD_REJECTED": 1,
+          "TICKER_STALE+DEPTH_STALE": 1
+        },
+        "multi_reason_attempts": 1,
+        "ages_ms": {
+          "ticker": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "depth": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "flow_heartbeat": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 1199,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 1197,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "callback_ms": {
+          "count": 1197,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "identical_comparisons": 1195,
+        "identical_count": 596,
+        "identical_ratio": 0.49874476987447697,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 4,
+            "last": 2402,
+            "between_first_last": 2398,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "record_wall_gaps_seconds": {
+        "count": 1195,
+        "p50": 0.5,
+        "p95": 0.5,
+        "p99": 0.5,
+        "min": 0.5,
+        "max": 1.0
+      },
+      "gaps_over_one_second": 0,
+      "record_monotonic_gaps_ms": {
+        "count": 1195,
+        "p50": 500.0,
+        "p95": 500.0,
+        "p99": 500.0,
+        "min": 500.0,
+        "max": 1000.0
+      },
+      "accepted_record_feed_comparisons": {
+        "comparisons": 1195,
+        "with_new_watch_return": 1195,
+        "without_new_watch_return": 0,
+        "scope": "ticker/depth/trade API returns between accepted snapshots; excludes local flow heartbeat; not independent economic information"
+      },
+      "coverage": {
+        "max_gap_seconds": 1.0,
+        "window_seconds": 599.5,
+        "channels": {
+          "spread_samples": {
+            "samples": 1196,
+            "positive_intervals": 1195,
+            "duplicate_intervals": 0,
+            "included_intervals": 1195,
+            "included_seconds": 599.5,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 1195,
+              "min": 0.5,
+              "p25": 0.5,
+              "median": 0.5,
+              "p75": 0.5,
+              "p95": 0.5,
+              "max": 1.0
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "bid_depth_samples": {
+            "samples": 1196,
+            "positive_intervals": 1195,
+            "duplicate_intervals": 0,
+            "included_intervals": 1195,
+            "included_seconds": 599.5,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 1195,
+              "min": 0.5,
+              "p25": 0.5,
+              "median": 0.5,
+              "p75": 0.5,
+              "p95": 0.5,
+              "max": 1.0
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "ask_depth_samples": {
+            "samples": 1196,
+            "positive_intervals": 1195,
+            "duplicate_intervals": 0,
+            "included_intervals": 1195,
+            "included_seconds": 599.5,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 1195,
+              "min": 0.5,
+              "p25": 0.5,
+              "median": 0.5,
+              "p75": 0.5,
+              "p95": 0.5,
+              "max": 1.0
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          }
+        },
+        "native_included_seconds": 599.5,
+        "native_excluded_seconds": 0.0,
+        "native_coverage_ratio": 1.0,
+        "intersection_seconds": 599.5,
+        "intersection_excluded_seconds": 0.0,
+        "intersection_coverage_ratio": 1.0,
+        "min_overstatement_seconds": 0.0,
+        "min_overstatement_percentage_points": 0.0,
+        "requested_denominator_only_ratio": 0.9991666666666666,
+        "requested_anchored_intersection_seconds": 599.5,
+        "requested_anchored_intersection_ratio": 0.9991666666666666,
+        "conditional_geometry_seconds": 599.5,
+        "conditional_value_completeness_ratio": 1.0
+      },
+      "gap_attempt_attribution": [],
+      "markouts": [
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        }
+      ]
+    },
+    {
+      "symbol": "ZK/USDT",
+      "native_counter_checks": {
+        "attempts": true,
+        "records": true,
+        "not_ready": true,
+        "not_fresh": true,
+        "record_rejected": true,
+        "warmup": true,
+        "attempt_order": true
+      },
+      "warmup": {
+        "attempt_rows": 1,
+        "native_evaluations": 1,
+        "outcomes": {
+          "WARMUP_READY": 1
+        },
+        "reasons": {},
+        "overlapping_reasons": {},
+        "multi_reason_attempts": 0,
+        "ages_ms": {
+          "ticker": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "depth": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "flow_heartbeat": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 1,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 1,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 1,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "callback_ms": {
+          "count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "min": null,
+          "max": null
+        },
+        "identical_comparisons": 0,
+        "identical_count": 0,
+        "identical_ratio": null,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 2,
+            "last": 2,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 1,
+            "last": 1,
+            "between_first_last": 0,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "observation": {
+        "attempt_rows": 1200,
+        "native_evaluations": 1200,
+        "outcomes": {
+          "ACCEPTED": 1196,
+          "REJECTED_NATIVE": 3,
+          "RECORD_REJECTED": 1
+        },
+        "reasons": {
+          "TICKER_STALE": 3,
+          "RECORD_REJECTED": 1,
+          "DEPTH_STALE": 1
+        },
+        "overlapping_reasons": {
+          "TICKER_STALE": 2,
+          "RECORD_REJECTED": 1,
+          "TICKER_STALE+DEPTH_STALE": 1
+        },
+        "multi_reason_attempts": 1,
+        "ages_ms": {
+          "ticker": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "depth": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 2001
+          },
+          "flow_heartbeat": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          },
+          "last_trade": {
+            "count": 1200,
+            "p50": 0.0,
+            "p95": 0,
+            "p99": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "scheduler_oversleep_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "cumulative_wake_delay_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "final_cumulative_wake_delay_ms": 0.0,
+        "policy_reference_to_capture_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0,
+          "p99": 0,
+          "min": 0,
+          "max": 0
+        },
+        "policy_wall_rollback_count": 0,
+        "wall_minus_monotonic_step_ms": {
+          "count": 1199,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "loop_body_before_dispatch_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "stream_check_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "symbol_evaluation_ms": {
+          "count": 1200,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "record_ms": {
+          "count": 1197,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "callback_ms": {
+          "count": 1197,
+          "p50": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "identical_comparisons": 1195,
+        "identical_count": 596,
+        "identical_ratio": 0.49874476987447697,
+        "feed_update_counts": {
+          "ticker_returns": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "depth_returns": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_returns": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "trade_events": {
+            "first": 4,
+            "last": 2402,
+            "between_first_last": 2398,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          },
+          "flow_recomputes": {
+            "first": 2,
+            "last": 1201,
+            "between_first_last": 1199,
+            "meaning": "observed API watch returns / trade events; not independent market information"
+          }
+        }
+      },
+      "record_wall_gaps_seconds": {
+        "count": 1195,
+        "p50": 0.5,
+        "p95": 0.5,
+        "p99": 0.5,
+        "min": 0.5,
+        "max": 1.0
+      },
+      "gaps_over_one_second": 0,
+      "record_monotonic_gaps_ms": {
+        "count": 1195,
+        "p50": 500.0,
+        "p95": 500.0,
+        "p99": 500.0,
+        "min": 500.0,
+        "max": 1000.0
+      },
+      "accepted_record_feed_comparisons": {
+        "comparisons": 1195,
+        "with_new_watch_return": 1195,
+        "without_new_watch_return": 0,
+        "scope": "ticker/depth/trade API returns between accepted snapshots; excludes local flow heartbeat; not independent economic information"
+      },
+      "coverage": {
+        "max_gap_seconds": 1.0,
+        "window_seconds": 599.5,
+        "channels": {
+          "spread_samples": {
+            "samples": 1196,
+            "positive_intervals": 1195,
+            "duplicate_intervals": 0,
+            "included_intervals": 1195,
+            "included_seconds": 599.5,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 1195,
+              "min": 0.5,
+              "p25": 0.5,
+              "median": 0.5,
+              "p75": 0.5,
+              "p95": 0.5,
+              "max": 1.0
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "bid_depth_samples": {
+            "samples": 1196,
+            "positive_intervals": 1195,
+            "duplicate_intervals": 0,
+            "included_intervals": 1195,
+            "included_seconds": 599.5,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 1195,
+              "min": 0.5,
+              "p25": 0.5,
+              "median": 0.5,
+              "p75": 0.5,
+              "p95": 0.5,
+              "max": 1.0
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          },
+          "ask_depth_samples": {
+            "samples": 1196,
+            "positive_intervals": 1195,
+            "duplicate_intervals": 0,
+            "included_intervals": 1195,
+            "included_seconds": 599.5,
+            "excluded_gap_intervals": 0,
+            "excluded_gap_seconds": 0,
+            "finite_value_gap_loss_seconds": 0.0,
+            "invalid_value_seconds": 0,
+            "boundary_unobserved_seconds": 0.0,
+            "excluded_seconds": 0.0,
+            "gap_distribution_seconds": {
+              "count": 1195,
+              "min": 0.5,
+              "p25": 0.5,
+              "median": 0.5,
+              "p75": 0.5,
+              "p95": 0.5,
+              "max": 1.0
+            },
+            "excluded_gap_distribution_seconds": {
+              "count": 0,
+              "min": null,
+              "p25": null,
+              "median": null,
+              "p75": null,
+              "p95": null,
+              "max": null
+            },
+            "excluded_gaps": [],
+            "profile_values_compatible": true
+          }
+        },
+        "native_included_seconds": 599.5,
+        "native_excluded_seconds": 0.0,
+        "native_coverage_ratio": 1.0,
+        "intersection_seconds": 599.5,
+        "intersection_excluded_seconds": 0.0,
+        "intersection_coverage_ratio": 1.0,
+        "min_overstatement_seconds": 0.0,
+        "min_overstatement_percentage_points": 0.0,
+        "requested_denominator_only_ratio": 0.9991666666666666,
+        "requested_anchored_intersection_seconds": 599.5,
+        "requested_anchored_intersection_ratio": 0.9991666666666666,
+        "conditional_geometry_seconds": 599.5,
+        "conditional_value_completeness_ratio": 1.0
+      },
+      "gap_attempt_attribution": [],
+      "markouts": [
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        },
+        {
+          "tolerance_ms": 250,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 1.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 299,
+          "post_fill_samples": 299,
+          "lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 299,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 1
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "BID",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        },
+        {
+          "tolerance_ms": 400,
+          "horizon_seconds": 5.0,
+          "side": "ASK",
+          "raw_proxies": 300,
+          "temporal_matches": 297,
+          "post_fill_samples": 297,
+          "lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "accepted_lag_ms": {
+            "count": 297,
+            "p50": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "discard_causes": {
+            "NO_SAMPLE_AT_OR_AFTER_TARGET": 3
+          }
+        }
+      ]
+    }
+  ],
+  "semantics": {
+    "policy_changed": false,
+    "scheduling": "UNCHANGED_RELATIVE_SLEEP",
+    "measured": "recorded wall/monotonic clocks, native outcomes, ages, watch-return counters, process resources",
+    "derived": "interval geometry, ratios, quantiles, per-cause counts and timing differences",
+    "counterfactual": "400 ms markout uses the exact same native samples; no interpolated 200 ms data",
+    "unavailable": "network versus venue causality; freshness between attempts; independent economic information; unsampled future mid prices"
+  },
+  "dataset_kind": "SYNTHETIC_DETERMINISTIC_NOT_MEXC",
+  "native_baseline_verification": {
+    "passed": true,
+    "checks": [
+      {
+        "symbol": "IOTX/USDT",
+        "component": "full_profile",
+        "exact": true,
+        "rebuilt_sha256": "a5225b1f48feeaf0e5b674ff9a0b766e76d73c394599c0fae16be6176f26f1f8",
+        "acquired_sha256": "a5225b1f48feeaf0e5b674ff9a0b766e76d73c394599c0fae16be6176f26f1f8"
+      },
+      {
+        "symbol": "IOTX/USDT",
+        "component": "gross_samples",
+        "exact": true,
+        "rebuilt_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b",
+        "acquired_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b"
+      },
+      {
+        "symbol": "IOTX/USDT",
+        "component": "post_fill_samples",
+        "exact": true,
+        "rebuilt_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b",
+        "acquired_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b"
+      },
+      {
+        "symbol": "IOTX/USDT",
+        "component": "diagnostic_coverage",
+        "exact": true,
+        "rebuilt_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+        "acquired_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "full_profile",
+        "exact": true,
+        "rebuilt_sha256": "b3b5c514ef3980cb431f05a3d968b8bc3a41dd9c66c16a5cddeff500c21482b6",
+        "acquired_sha256": "b3b5c514ef3980cb431f05a3d968b8bc3a41dd9c66c16a5cddeff500c21482b6"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "gross_samples",
+        "exact": true,
+        "rebuilt_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b",
+        "acquired_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "post_fill_samples",
+        "exact": true,
+        "rebuilt_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b",
+        "acquired_sha256": "9860f05b4c0e773aff2771fa1526ea25390b9dbb8ef4d0cb4d58809dc72f297b"
+      },
+      {
+        "symbol": "ZK/USDT",
+        "component": "diagnostic_coverage",
+        "exact": true,
+        "rebuilt_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+        "acquired_sha256": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6"
+      },
+      {
+        "symbol": "COHORT",
+        "component": "selector",
+        "exact": true,
+        "rebuilt_sha256": "eb26bc00fe94adb766c647d6dac21f2a417e1a274848f776372d639ec49b348c",
+        "acquired_sha256": "eb26bc00fe94adb766c647d6dac21f2a417e1a274848f776372d639ec49b348c"
+      }
+    ]
+  },
+  "resources_measured": {
+    "clock_scope": "SIMULATED_FIXTURE_CLOCKS",
+    "elapsed_monotonic_ns": 600500000000,
+    "memory_end": {
+      "peak_rss_bytes": 147251200,
+      "rss_bytes": 145518592,
+      "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+    },
+    "memory_start": {
+      "peak_rss_bytes": 141271040,
+      "rss_bytes": 139730944,
+      "scope": "WHOLE_PROCESS_INCLUDING_IMPORTS"
+    },
+    "process_cpu_ns": 843750000,
+    "producer_dispatch_ns": 6030900,
+    "serialization_ns": 17917500,
+    "writer_thread_cpu_ns": 15625000
+  },
+  "phase_costs_measured": {
+    "OBSERVATION": {
+      "monotonic_span_ns": 600000000000,
+      "process_cpu_ns": 640625000,
+      "wall_cost_ns": 1153969800
+    },
+    "PROFILE_BUILD": {
+      "monotonic_span_ns": 0,
+      "process_cpu_ns": 171875000,
+      "wall_cost_ns": 171921600
+    },
+    "WARMUP": {
+      "monotonic_span_ns": 500000000,
+      "process_cpu_ns": 0,
+      "wall_cost_ns": 118000
+    }
+  },
+  "markout_costs_measured": {
+    "markout:IOTX/USDT": {
+      "process_cpu_ns": 31250000,
+      "wall_ns": 31897800
+    },
+    "markout:ZK/USDT": {
+      "process_cpu_ns": 31250000,
+      "wall_ns": 28619900
+    }
+  },
+  "disk": {
+    "evidence_bytes": 1731272,
+    "manifest_bytes": 2549,
+    "lost_rows": 0,
+    "queue_peak": 32
+  },
+  "input_sha256": "964d7fe317dfe93a87ab07361d18e3866dbfc406eaa61160462193832c0b3d11"
+}

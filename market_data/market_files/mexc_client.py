@@ -16,9 +16,20 @@ VOLATILITY_WINDOW_SIZE = 60
 VOLATILITY_MAX_CLOCK_ROLLBACK_MS = 5_000
 
 
+def _count_attempt_update(raw_state, channel):
+    # No clock read or allocation when telemetry is OFF. Diagnostics cannot fail a feed task.
+    counts = raw_state.get("_attempt_update_counts")
+    if counts is not None:
+        try:
+            counts[channel] += 1
+        except Exception:
+            raw_state["_attempt_update_error"] = True
+
+
 async def ticker_loop(exchange, symbol, raw_state, recorder=None, stream_generation=1):
     while True:
         ticker = await exchange.watch_ticker(symbol)
+        _count_attempt_update(raw_state, "ticker_returns")
 
         ticker_received_ms = int(time.time() * 1000)
         if recorder is not None:
@@ -71,6 +82,7 @@ async def depth_loop(exchange, symbol, raw_state, recorder=None, stream_generati
 
     while True:
         order_book = await exchange.watch_order_book(symbol)
+        _count_attempt_update(raw_state, "depth_returns")
 
         depth_received_ms = int(time.time() * 1000)
         if recorder is not None:
@@ -187,6 +199,7 @@ async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events,
                      recorder=None, stream_generation=1):
     while True:
         trades = await exchange.watch_trades(symbol)
+        _count_attempt_update(raw_state, "trade_returns")
 
         if recorder is not None:
             trade_received_ms = int(time.time() * 1000)
@@ -268,6 +281,7 @@ async def trade_loop(exchange, symbol, raw_state, trade_window, trade_events,
                     raise ValueError("TRADE_RETENTION_CAPACITY_EXCEEDED")
             trade_window.append(flow_event)
             trade_events.append(trade_event)
+            _count_attempt_update(raw_state, "trade_events")
 
         raw_state.update(
             trade_timestamp_ms=trades[-1]["timestamp"],
@@ -466,6 +480,7 @@ async def flow_loop(raw_state, trade_window):
             sell_volume_5s=sell_volume_5s,
             flow_updated_ms=now_ms,
         )
+        _count_attempt_update(raw_state, "flow_recomputes")
 
         await asyncio.sleep(0.1)
 
