@@ -107,6 +107,24 @@ class BootstrapTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(e.bootstrap_report()['status'], 'UNAVAILABLE')
         await e.close()
 
+    async def test_early_snapshot_can_be_worse_when_rest_replica_is_initially_behind(self):
+        outcomes = {}
+        for policy in ('OBSERVE','FIRST_DELTA_SEED'):
+            e,c = context(policy)
+            tasks = []
+            e.spawn = lambda method,*args: tasks.append(asyncio.create_task(method(*args)))
+            async def fetch(*args):
+                return snapshot(1 if e.callback_count < 10 else 100)
+            e.fetch_order_book = fetch
+            for i in range(32):
+                push(e,c,99 if i==0 else 100+3*i,102+3*i)
+                for _ in range(6): await asyncio.sleep(0)
+            await asyncio.gather(*tasks)
+            outcomes[policy] = e.book_supervisor.books[A].state
+            await e.close()
+        self.assertEqual(outcomes['OBSERVE'],BookValidity.ACTIVE)
+        self.assertEqual(outcomes['FIRST_DELTA_SEED'],BookValidity.FAIL_STOP)
+
 
 class ArgumentsTests(unittest.TestCase):
     def test_research_adapter_flag_cannot_enter_discovery_or_default(self):

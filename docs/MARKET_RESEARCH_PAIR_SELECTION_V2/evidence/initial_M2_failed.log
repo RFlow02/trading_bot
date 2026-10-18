@@ -1,0 +1,231 @@
+Executing <Task finished name='Task-171' coro=<RunnerIntegrationTests.test_late_native_or_diagnostic_failure_is_unavailable_and_native_results_identical() done, defined at C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_temporal_observability.py:395> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.193 seconds
+Executing <Task finished name='Task-236' coro=<TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed() done, defined at C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_targeted_research.py:92> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.151 seconds
+Executing <Task finished name='Task-245' coro=<TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed() done, defined at C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_targeted_research.py:107> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.265 seconds
+Executing <Task finished name='Task-265' coro=<TargetedTests.test_st_offline_delisting_and_side_restriction_veto() done, defined at C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_targeted_research.py:129> result=None created at C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py:110> took 0.235 seconds
+======================================================================
+ERROR: test_duplicate_snapshots_or_trades_do_not_inflate_information (research.research_tests.test_research_v2_evidence.EvidenceTests.test_duplicate_snapshots_or_trades_do_not_inflate_information)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 99, in test_duplicate_snapshots_or_trades_do_not_inflate_information
+    a, b = build(self.root),build(duplicate)
+           ~~~~~^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 242, in build
+    manifest, checkpoints, events, duplicates = load_recording(directory)
+                                                ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 49, in load_recording
+    raise ValueError('recording manifest is not COMPLETE')
+ValueError: recording manifest is not COMPLETE
+
+======================================================================
+ERROR: test_future_mutations_cannot_change_earlier_reconstructed_states (research.research_tests.test_research_v2_evidence.EvidenceTests.test_future_mutations_cannot_change_earlier_reconstructed_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 45, in test_future_mutations_cannot_change_earlier_reconstructed_states
+    _,_,events,_ = load_recording(self.root)
+                   ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 49, in load_recording
+    raise ValueError('recording manifest is not COMPLETE')
+ValueError: recording manifest is not COMPLETE
+
+======================================================================
+ERROR: test_missing_interval_or_invalid_lifecycle_cannot_be_filled (research.research_tests.test_research_v2_evidence.EvidenceTests.test_missing_interval_or_invalid_lifecycle_cannot_be_filled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 80, in test_missing_interval_or_invalid_lifecycle_cannot_be_filled
+    rewrite(self.root,lambda rows: next(r for r in rows if r['record_type']=='STREAM_EVENT')['payload'].update(book_validity='FAIL_STOP'))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 19, in rewrite
+    change(rows)
+    ~~~~~~^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 80, in <lambda>
+    rewrite(self.root,lambda rows: next(r for r in rows if r['record_type']=='STREAM_EVENT')['payload'].update(book_validity='FAIL_STOP'))
+                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+RuntimeError: coroutine raised StopIteration
+
+======================================================================
+ERROR: test_missing_native_report_is_explicit_unavailable_reconciliation (research.research_tests.test_research_v2_evidence.EvidenceTests.test_missing_native_report_is_explicit_unavailable_reconciliation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 84, in test_missing_native_report_is_explicit_unavailable_reconciliation
+    result = build(self.root)
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 242, in build
+    manifest, checkpoints, events, duplicates = load_recording(directory)
+                                                ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 49, in load_recording
+    raise ValueError('recording manifest is not COMPLETE')
+ValueError: recording manifest is not COMPLETE
+
+======================================================================
+ERROR: test_relinked_nonce_backwards_or_lineage_change_is_still_invalid (research.research_tests.test_research_v2_evidence.EvidenceTests.test_relinked_nonce_backwards_or_lineage_change_is_still_invalid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 60, in test_relinked_nonce_backwards_or_lineage_change_is_still_invalid
+    rewrite(self.root,lambda rows: next(r for r in reversed(rows) if r['record_type']=='MARKET_BOOK')['payload'].update(nonce=1))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 19, in rewrite
+    change(rows)
+    ~~~~~~^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 60, in <lambda>
+    rewrite(self.root,lambda rows: next(r for r in reversed(rows) if r['record_type']=='MARKET_BOOK')['payload'].update(nonce=1))
+                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+RuntimeError: coroutine raised StopIteration
+
+======================================================================
+ERROR: test_same_input_replays_byte_identically_and_reconciles_native_buffers (research.research_tests.test_research_v2_evidence.EvidenceTests.test_same_input_replays_byte_identically_and_reconciles_native_buffers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 37, in test_same_input_replays_byte_identically_and_reconciles_native_buffers
+    a, b = build(self.root,acquisition=self.report), build(self.root,acquisition=self.report)
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 242, in build
+    manifest, checkpoints, events, duplicates = load_recording(directory)
+                                                ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_files\research_evidence.py", line 49, in load_recording
+    raise ValueError('recording manifest is not COMPLETE')
+ValueError: recording manifest is not COMPLETE
+
+======================================================================
+FAIL: test_generation_contamination_is_rejected_even_with_valid_hash (research.research_tests.test_research_v2_evidence.EvidenceTests.test_generation_contamination_is_rejected_even_with_valid_hash)
+----------------------------------------------------------------------
+ValueError: recording manifest is not COMPLETE
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 65, in test_generation_contamination_is_rejected_even_with_valid_hash
+    with self.assertRaisesRegex(ValueError,'generation'): build(self.root)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "generation" does not match "recording manifest is not COMPLETE"
+
+======================================================================
+FAIL: test_incomplete_end_marker_cannot_be_promoted_by_complete_manifest (research.research_tests.test_research_v2_evidence.EvidenceTests.test_incomplete_end_marker_cannot_be_promoted_by_complete_manifest)
+----------------------------------------------------------------------
+ValueError: recording manifest is not COMPLETE
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 77, in test_incomplete_end_marker_cannot_be_promoted_by_complete_manifest
+    with self.assertRaisesRegex(ValueError,'incomplete'): build(self.root)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "incomplete" does not match "recording manifest is not COMPLETE"
+
+======================================================================
+FAIL: test_native_evidence_or_checkpoint_disagreement_cannot_be_accepted (research.research_tests.test_research_v2_evidence.EvidenceTests.test_native_evidence_or_checkpoint_disagreement_cannot_be_accepted)
+----------------------------------------------------------------------
+ValueError: recording manifest is not COMPLETE
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 91, in test_native_evidence_or_checkpoint_disagreement_cannot_be_accepted
+    with self.assertRaisesRegex(ValueError,'digest'): build(self.root,acquisition=report)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "digest" does not match "recording manifest is not COMPLETE"
+
+======================================================================
+FAIL: test_nonmonotonic_source_clock_is_not_sorted_or_repaired (research.research_tests.test_research_v2_evidence.EvidenceTests.test_nonmonotonic_source_clock_is_not_sorted_or_repaired)
+----------------------------------------------------------------------
+ValueError: recording manifest is not COMPLETE
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 69, in test_nonmonotonic_source_clock_is_not_sorted_or_repaired
+    with self.assertRaisesRegex(ValueError,'source clock'): build(self.root)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "source clock" does not match "recording manifest is not COMPLETE"
+
+======================================================================
+FAIL: test_windows_cannot_extend_into_unrecorded_intervals (research.research_tests.test_research_v2_evidence.EvidenceTests.test_windows_cannot_extend_into_unrecorded_intervals)
+----------------------------------------------------------------------
+ValueError: recording manifest is not COMPLETE
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\market_research_pair_selector_v2\research\research_tests\test_research_v2_evidence.py", line 94, in test_windows_cannot_extend_into_unrecorded_intervals
+    with self.assertRaisesRegex(ValueError,'outside'): build(self.root,window=(0,100_000_000_000))
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "outside" does not match "recording manifest is not COMPLETE"
+
+----------------------------------------------------------------------
+Ran 84 tests in 18.062s
+
+FAILED (failures=5, errors=6)

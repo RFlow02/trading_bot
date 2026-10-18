@@ -22,6 +22,7 @@ def rewrite(directory, change):
     (directory/'events.jsonl').write_bytes(raw)
     manifest = json.loads((directory/'manifest.json').read_bytes())
     manifest['event_sha256'] = hashlib.sha256(raw).hexdigest()
+    manifest['event_bytes'] = len(raw)
     (directory/'manifest.json').write_bytes(encoded(manifest))
 
 
@@ -38,6 +39,7 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
         a, b = build(self.root,acquisition=self.report), build(self.root,acquisition=self.report)
         self.assertEqual(encoded(a),encoded(b))
         self.assertEqual(a['observed_reconciliation']['status'],'EXACT_NATIVE_BUFFERS_AND_MARKOUTS')
+        self.assertEqual(a['observed_reconciliation']['profile_selector_recomputation'],'EXACT_NATIVE_PROFILES_AND_SELECTOR')
         self.assertEqual(set(a['schedules']),{'OBSERVED','500MS','200MS'})
         self.assertGreater(len(a['schedules']['200MS'][0]['samples']),len(a['schedules']['500MS'][0]['samples']))
         self.assertFalse(a['operational_use'])
@@ -51,6 +53,25 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
         b = replay_symbol(prefix,A,start,end,[deadline])
         self.assertEqual(a['samples'],b['samples'])
         self.assertTrue(all(r['ticker_source_ns'] <= r['monotonic_ns'] for r in a['samples']))
+
+    async def test_bisected_first_match_equals_native_scan_and_is_known_only_after_target(self):
+        from pair_selection.selector_files.pair_metrics_updated import markout_curve
+        from replay.replay_files.raw_market_models import RawRecordType as K
+        manifest,checkpoints,events,_ = load_recording(self.root)
+        result = build(self.root)
+        start,end = result['parameters']['window_monotonic_ns']
+        mids = [(r.timing.local_received_monotonic_ns/1e9,
+                 r.payload.best_bid+(r.payload.best_ask-r.payload.best_bid)/2)
+                for r in events if r.record_type is K.MARKET_TICKER
+                and start<=r.timing.local_received_monotonic_ns<=end]
+        trades = {r.timing.local_received_monotonic_ns/1e9:r for r in events if r.record_type is K.MARKET_TRADE}
+        for row in result['schedules']['OBSERVED'][0]['markouts']:
+            trade = trades[row['fill_time']]
+            expected = markout_curve(row['fill_time'],trade.payload.price,row['side'],mids,
+                                    [row['horizon_seconds']],.25).get(row['horizon_seconds'])
+            self.assertEqual(row['gross_bps'],expected)
+            if row['gross_bps'] is not None:
+                self.assertGreaterEqual(row['known_at_monotonic_ns']/1e9,row['fill_time']+row['horizon_seconds'])
 
     async def test_hash_tampering_truncation_and_open_manifest_are_rejected(self):
         p = self.root/'events.jsonl'
@@ -91,6 +112,22 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
         report['targeted_research']['sample_evidence'][A]['observation_buffer']['mid_samples'][0] = [0,999]
         with self.assertRaisesRegex(ValueError,'digest'): build(self.root,acquisition=report)
 
+    async def test_relinked_causal_entry_mid_cannot_disagree_with_recorded_tickers(self):
+        path = self.root/'checkpoints.json'
+        data = json.loads(path.read_bytes())
+        row = next(r for r in data['checkpoints'] if r['pending_trade_events'])
+        row['pending_trade_events'][0][-1] = 999.
+        raw = encoded(data)
+        path.write_bytes(raw)
+        manifest = json.loads((self.root/'manifest.json').read_bytes())
+        manifest['checkpoint_sha256'] = hashlib.sha256(raw).hexdigest()
+        (self.root/'manifest.json').write_bytes(encoded(manifest))
+        with self.assertRaisesRegex(ValueError,'causal entry mid'): build(self.root)
+
+    async def test_conflicting_trade_id_is_invalid_even_if_hashes_are_relinked(self):
+        rewrite(self.root,lambda rows: next(r for r in reversed(rows) if r['record_type']=='MARKET_TRADE')['payload'].update(public_trade_id='0'))
+        with self.assertRaisesRegex(ValueError,'conflicting'): build(self.root)
+
     async def test_windows_cannot_extend_into_unrecorded_intervals(self):
         with self.assertRaisesRegex(ValueError,'outside'): build(self.root,window=(0,100_000_000_000))
 
@@ -126,6 +163,18 @@ class RecordingTests(unittest.TestCase):
                 self.assertFalse(recorder.record_ticker('X/USDT',1,{},1,1))
             self.assertTrue(recorder.hook_errors)
             self.assertIn('hook failure',' '.join(recorder._incomplete_reasons))
+
+    def test_lifecycle_recorder_failure_cannot_interrupt_native_supervisor(self):
+        from market_data.market_files.book_integrity import BookSupervisor, BookValidity
+        with tempfile.TemporaryDirectory() as temp:
+            supervisor = BookSupervisor()
+            recorder = ResearchRecording(Path(temp)/'events',['X/USDT'],supervisor)
+            recorder._generations['X/USDT'] = 1
+            recorder._active.add(('X/USDT',1))
+            with patch.object(recorder,'_can_enqueue',side_effect=OSError('injected lifecycle failure')):
+                supervisor.transition('X/USDT',BookValidity.VALIDATING)
+            self.assertEqual(supervisor.books['X/USDT'].state,BookValidity.VALIDATING)
+            self.assertTrue(recorder.hook_errors)
 
 
 class RunnerRecordingTests(unittest.IsolatedAsyncioTestCase):

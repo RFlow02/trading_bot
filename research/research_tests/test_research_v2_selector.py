@@ -187,3 +187,56 @@ class PlanTests(unittest.TestCase):
             self.assertEqual(len(result['window_ids']),3)
             self.assertEqual(len(result['input_failures']),3)
             with self.assertRaisesRegex(ValueError,'SHA-256'): analyze_plan(path,'0'*64)
+
+
+class AdversarialPropertyTests(unittest.TestCase):
+    def native_property_result(self,spread,depth):
+        from pair_selection.selector_files.pair_selector import build_pair_profile
+        cfg = SelectorConfig(1.,.8,3.,0.,.8,1000.,1.,3)
+        times = list(range(8))
+        p = build_pair_profile(symbol='X/USDT',window_start=0.,window_end=7.,
+            spread_samples=[(t,spread) for t in times],bid_depth_samples=[(t,depth) for t in times],
+            ask_depth_samples=[(t,depth) for t in times],returns=[1.,-1.]*4,volatilities=[1.,1.],
+            spread_threshold_bps=1.,order_notional=10.,max_depth_participation_ratio=.01,
+            volatility_thresholds_bps=[.5,1.,2.],volatility_horizon_seconds=1.,volatility_window_size=5,
+            max_gap_seconds=1.,post_fill_move_profile={side:{1.:dict(count=5,median_markout_bps=0.,negative_ratio=0.)}
+                                                     for side in ('BID','ASK')})
+        return asdict(select_pairs([p],cfg)[0])
+
+    def test_high_spread_tiny_depth_violates_native_gate(self):
+        windows,plan,_ = campaign()
+        result = self.native_property_result(20.,1.)
+        self.assertEqual(result['gate_results']['two_sided_depth_persistence']['status'],'FAIL')
+        for w in windows: w['v1_selector'] = result
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'OBSERVED_UNSUITABLE')
+
+    def test_liquid_competitive_spread_violates_native_gate(self):
+        windows,plan,_ = campaign()
+        result = self.native_property_result(.5,5000.)
+        self.assertEqual(result['gate_results']['spread_mean_bps']['status'],'FAIL')
+        for w in windows: w['v1_selector'] = result
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'OBSERVED_UNSUITABLE')
+
+    def test_few_fill_proxies_are_insufficient_not_a_market_violation(self):
+        windows,plan,_ = campaign()
+        for w in windows: w['channel']['markouts'] = w['channel']['markouts'][:2]
+        self.assertEqual(evaluate_campaign(windows,plan)['state'],'INSUFFICIENT_EVIDENCE')
+
+    def test_strong_adverse_selection_is_visible_without_net_profit_inference(self):
+        windows,plan,_ = campaign()
+        for w in windows:
+            for row in w['channel']['markouts']: row['post_fill_bps'] = -100.
+        result = evaluate_campaign(windows,plan)
+        for sides in result['dimensions']['statistical_sufficiency']['by_side_and_horizon'].values():
+            for row in sides.values():
+                self.assertEqual(row['negative_ratio'],1.)
+                self.assertEqual(row['block_median_bps'],-100.)
+        self.assertEqual(result['economic_status'],'NOT_DEMONSTRATED')
+
+    def test_unknown_unwind_fees_and_execution_cannot_become_profit_claim(self):
+        windows,plan,_ = campaign()
+        result = evaluate_campaign(windows,plan)
+        research = result['dimensions']['market_opportunity_research']
+        self.assertEqual(research['spread_capture'],'NOT_ESTABLISHED')
+        self.assertEqual(research['execution_model'],'UNAVAILABLE')
+        self.assertEqual(research['unwind_liquidity'],'UNIDENTIFIED')

@@ -60,6 +60,12 @@ class ResearchRecording(ValidatedMarketRecorder):
     def record_trade(self, *args):
         return self._contained(super().record_trade, *args)
 
+    def record_stream_event(self, *args):
+        return self._contained(super().record_stream_event, *args)
+
+    def record_validity_transition(self, row):
+        return self._contained(super().record_validity_transition, row)
+
     async def finish(self, checkpoints, bootstrap, native_evidence):
         health = await self.close()
         checkpoint_raw = encoded(checkpoints)

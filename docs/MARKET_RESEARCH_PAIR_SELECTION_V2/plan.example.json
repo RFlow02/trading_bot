@@ -1,0 +1,32 @@
+{
+  "schema": "STARK_RESEARCH_V2_PLAN_V1",
+  "id": "REPLACE_BEFORE_ANY_ACQUISITION",
+  "preregistered": false,
+  "independent_blocks_assumption": "UNKNOWN",
+  "missingness_assumption": "UNKNOWN",
+  "clock_domain_id": "REQUIRES_EXPLICIT_CONTINUOUS_CLOCK_DESIGN",
+  "terminal_budget": true,
+  "windows": [
+    {
+      "id": "window_1",
+      "regime": "A",
+      "symbol": "ZK/USDT",
+      "recording": "window_1/events",
+      "acquisition_report": "window_1/session.json"
+    },
+    {
+      "id": "window_2",
+      "regime": "B",
+      "symbol": "ZK/USDT",
+      "recording": "window_2/events",
+      "acquisition_report": "window_2/session.json"
+    },
+    {
+      "id": "window_3",
+      "regime": "A",
+      "symbol": "ZK/USDT",
+      "recording": "window_3/events",
+      "acquisition_report": "window_3/session.json"
+    }
+  ]
+}

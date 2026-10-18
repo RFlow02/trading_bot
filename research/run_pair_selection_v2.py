@@ -10,6 +10,8 @@ from research.research_files.research_recording import encoded
 
 def analyze_plan(path, expected_sha256):
     path = Path(path).resolve()
+    if path.stat().st_size > 256*1024:
+        raise ValueError('fixed plan byte budget exceeded')
     raw = path.read_bytes()
     actual = hashlib.sha256(raw).hexdigest()
     if actual != expected_sha256:

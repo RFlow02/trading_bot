@@ -5,10 +5,12 @@ Observed checkpoints can reconcile native samples; normalized events are a separ
 provenance layer and cannot prove wire-level callback continuity independently.
 """
 from collections import Counter, deque
+from bisect import bisect_left
 from dataclasses import asdict
 import hashlib
 import json
 import math
+from statistics import median
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,26 +24,31 @@ from market_data.market_files.mexc_client import is_state_ready, is_state_fresh,
 from pair_selection.selector_files.pair_metrics_updated import markout_curve, entry_edge_bps
 from pair_selection.selector_files.pair_metrics_updated import fixed_horizon_returns, rolling_volatility, markout_profile
 from pair_selection.selector_files.pair_selector import build_pair_profile, select_pairs, SelectorConfig
-from replay.replay_files.raw_market_recorder import iter_raw_market_records
-from replay.replay_files.raw_market_models import RawRecordType as K, StreamEventType as S
+from replay.replay_files.raw_market_models import RawRecordType as K, StreamEventType as S, raw_market_record_from_dict
+from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
 from replay.replay_files.market_data_gaps import iter_valid_market_records
 from research.research_files.research_recording import encoded, digest
 
 VERSION = 'STARK_EVIDENCE_BUILDER_V2_1'
 
 
+def unique_pairs(items):
+    result = {}
+    for key,value in items:
+        if key in result: raise ValueError('duplicate JSON key')
+        result[key] = value
+    return result
+
+
+def nonfinite_json(value):
+    raise ValueError('nonfinite JSON: '+value)
+
+
 def read_json(path, limit):
     path = Path(path)
     if path.stat().st_size > limit:
         raise ValueError('input byte budget exceeded: ' + path.name)
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result: raise ValueError('duplicate JSON key')
-            result[key] = value
-        return result
-    return json.loads(path.read_bytes(), object_pairs_hook=pairs,
-                      parse_constant=lambda x: (_ for _ in ()).throw(ValueError('nonfinite JSON')))
+    return json.loads(path.read_bytes(),object_pairs_hook=unique_pairs,parse_constant=nonfinite_json)
 
 
 def load_recording(directory):
@@ -57,7 +64,15 @@ def load_recording(directory):
     checkpoints = read_json(root/'checkpoints.json', 9*1024*1024)
     if checkpoints.get('status') != 'COMPLETE' or checkpoints.get('errors'):
         raise ValueError('incomplete checkpoints')
-    records = list(iter_raw_market_records(root/'events.jsonl'))
+    if (root/'events.jsonl').stat().st_size != manifest['event_bytes']:
+        raise ValueError('event byte count differs from manifest')
+    records = []
+    with (root/'events.jsonl').open('rb') as source:
+        for line in source:
+            if not line.endswith(b'\n') or len(line)>2*1024*1024:
+                raise ValueError('torn/oversized record')
+            records.append(raw_market_record_from_dict(json.loads(line,object_pairs_hook=unique_pairs,parse_constant=nonfinite_json)))
+            if len(records)>200000: raise ValueError('event capacity exceeded')
     if not 2 <= len(records) <= 200000 or records[0].record_type is not K.SESSION_START or records[-1].record_type is not K.SESSION_END:
         raise ValueError('missing session envelope or event capacity exceeded')
     if any(r.schema_version != 2 or r.session_id != records[0].session_id for r in records):
@@ -73,8 +88,12 @@ def load_recording(directory):
                         (K.CLOCK_SAMPLE,'clock_sample_count')):
         if counts[kind] != getattr(end, field): raise ValueError('session end counts differ')
     symbols = set(records[0].payload.symbols)
+    metadata = records[0].payload
+    if (metadata.ccxt_version != CCXT_VERSION or metadata.ccxt_source_sha256 != SOURCE_PINS['mexc']
+            or metadata.book_recovery_policy != 'FAIL_STOP' or metadata.transport_recovery_policy != 'FAIL_STOP'):
+        raise ValueError('recording adapter/source/policy differs from qualified Research contract')
     active, last_mono, last_wall, source_times = set(), -1, -1, {}
-    last_books, identities, duplicate_trades, duplicate_books = {}, {}, 0, 0
+    last_books, identities, duplicate_trades, duplicate_books, lifetimes = {}, {}, 0, 0, {}
     events = []
     # The schema-2 lifecycle gate is reused, and invalid intervals are never filled.
     valid = {id(r) for r in iter_valid_market_records(records)}
@@ -88,8 +107,11 @@ def load_recording(directory):
             if p.event is S.STREAM_START:
                 if r.symbol in active: raise ValueError('duplicate stream start')
                 active.add(r.symbol)
+                lifetimes[r.symbol] = [mono,None]
             elif r.symbol not in active: raise ValueError('event outside stream lifetime')
-            if p.event is S.STREAM_STOP: active.remove(r.symbol)
+            if p.event is S.STREAM_STOP:
+                active.remove(r.symbol)
+                lifetimes[r.symbol][1] = mono
             if p.event in (S.DATA_INVALID_GAP, S.STREAM_FAILURE) or p.book_validity in ('INVALID','FAIL_STOP','RESEEDING'):
                 raise ValueError('invalid/missing interval; whole-window replay unqualified')
         else:
@@ -103,6 +125,8 @@ def load_recording(directory):
             source_times[(r.symbol,r.record_type)] = source
             if r.record_type is K.MARKET_BOOK:
                 p = r.payload
+                if (p.record_band_bps,p.record_max_levels_per_side) != (metadata.record_band_bps,metadata.record_max_levels_per_side):
+                    raise ValueError('book recording bounds differ from session contract')
                 old = last_books.get(r.symbol)
                 identity = (p.book_lineage_id,p.transport_generation)
                 if old is not None:
@@ -129,18 +153,34 @@ def load_recording(directory):
         if row['sequence'] != i or row['symbol'] not in symbols or row['monotonic_ns'] < previous:
             raise ValueError('checkpoint order/symbol mismatch')
         previous = row['monotonic_ns']
+        lifetime = lifetimes.get(row['symbol'])
+        if lifetime is None or lifetime[1] is None or not lifetime[0] <= row['monotonic_ns'] <= lifetime[1]:
+            raise ValueError('checkpoint outside stream lifetime')
+        if type(row['native_ready']) is not bool or type(row['native_fresh']) is not bool:
+            raise ValueError('checkpoint readiness must be boolean')
     validate_checkpoint_channels(checkpoints,events)
     return manifest, checkpoints, events, dict(duplicate_trades=duplicate_trades, duplicate_books=duplicate_books)
 
 
 def validate_checkpoint_channels(checkpoints,events):
-    index, latest = 0, {}
+    index, latest, histories, pending = 0, {}, {}, {}
     for row in checkpoints['checkpoints']:
         while index < len(events) and events[index].timing.local_received_monotonic_ns <= row['monotonic_ns']:
             r = events[index]
             latest[(r.symbol,r.record_type)] = r
+            history = histories.setdefault(r.symbol,deque(maxlen=1000))
+            if r.record_type is K.MARKET_TICKER and quote_valid(r.payload):
+                history.append((r.timing.exchange_timestamp_ms,
+                                r.payload.best_bid+(r.payload.best_ask-r.payload.best_bid)/2))
+            elif r.record_type is K.MARKET_TRADE:
+                entry_mid,_ = find_pre_trade_mid(history,r.timing.exchange_timestamp_ms,250)
+                pending.setdefault(r.symbol,[]).append((r.timing.local_received_wall_clock_ms,
+                    r.timing.exchange_timestamp_ms,r.payload.side,r.payload.quantity,r.payload.price,entry_mid))
             index += 1
         raw = row['raw']
+        if row['phase'] == 'OBSERVATION' and digest(row['pending_trade_events']) != digest(pending.get(row['symbol'],[])):
+            raise ValueError('checkpoint trade proxies or causal entry mid differ from channel')
+        pending[row['symbol']] = []
         for kind, clock in ((K.MARKET_TICKER,'ticker_received_ms'),(K.MARKET_BOOK,'depth_received_ms'),
                             (K.MARKET_TRADE,'trade_received_ms')):
             r = latest.get((row['symbol'],kind))
@@ -159,6 +199,9 @@ def validate_checkpoint_channels(checkpoints,events):
                     raise ValueError('checkpoint depth differs from channel')
                 if (row['book_lineage_id'],row['transport_generation']) != (r.payload.book_lineage_id,r.payload.transport_generation):
                     raise ValueError('checkpoint lineage differs from channel')
+            source_field = {K.MARKET_TICKER:'ticker_timestamp_ms',K.MARKET_BOOK:'depth_timestamp_ms',K.MARKET_TRADE:'trade_timestamp_ms'}[kind]
+            if raw.get(source_field) != r.timing.exchange_timestamp_ms:
+                raise ValueError('checkpoint source clock differs from channel')
 
 
 def reconcile_observed(checkpoints, acquisition, manifest):
@@ -263,17 +306,21 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
             proxies.append(dict(fill_time=ns/1e9,fill_price=p.price,entry_mid=entry_mid,
                                 side='BID' if p.side == 'sell' else 'ASK'))
     markouts = []
+    mid_times = [t for t,m in mids]
     for proxy in proxies:
         for horizon in (1.,5.):
             target = proxy['fill_time']+horizon
             eligible = target <= end_ns/1e9
-            curve = markout_curve(proxy['fill_time'],proxy['fill_price'],proxy['side'],mids,[horizon],.25)
+            first = bisect_left(mid_times,target)
+            curve = markout_curve(proxy['fill_time'],proxy['fill_price'],proxy['side'],mids[first:first+1],[horizon],.25)
             value = curve.get(horizon) if eligible else None
             edge = entry_edge_bps(proxy['fill_price'],proxy['entry_mid'],proxy['side']) if proxy['entry_mid'] is not None else None
-            match = next((t for t,m in mids if t >= target),None) if eligible else None
+            match = mid_times[first] if eligible and first<len(mid_times) else None
             markouts.append(dict(side=proxy['side'],horizon_seconds=horizon,fill_time=proxy['fill_time'],
                                  gross_bps=value,post_fill_bps=value-edge if value is not None and edge is not None else None,
                                  lag_ms=(match-target)*1000 if match is not None else None,
+                                 known_at_monotonic_ns=round(match*1e9) if value is not None else None,
+                                 horizon_within_window=eligible,
                                  label='VALID_MARKOUT_PROXY_NOT_EXECUTION' if value is not None else 'UNAVAILABLE'))
     coverage = 0
     for a,b in zip(samples,samples[1:]):
@@ -283,7 +330,23 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
                         a['depth_source_ns']+limits[1]*1_000_000)
             coverage += max(0,until-a['monotonic_ns'])
     span = end_ns-start_ns
+    minutes = span/60_000_000_000
+    summaries = {}
+    for side in ('BID','ASK'):
+        summaries[side] = {}
+        for horizon in (1.,5.):
+            relevant = [m for m in markouts if m['side']==side and m['horizon_seconds']==horizon]
+            valid = [m['post_fill_bps'] for m in relevant if m['post_fill_bps'] is not None]
+            summaries[side][str(horizon)] = dict(raw_proxies=len(relevant),valid_post_fill=len(valid),
+                unavailable=len(relevant)-len(valid),median_post_fill_bps=median(valid) if valid else None,
+                negative_ratio=sum(x<0 for x in valid)/len(valid) if valid else None,
+                valid_per_minute=len(valid)/minutes if minutes else None,
+                valid_per_proxy=len(valid)/len(relevant) if relevant else None)
     return dict(symbol=symbol,samples=samples,proxy_count=len(proxies),markouts=markouts,
+                event_markout_summary=summaries,
+                rejected_by_cause=dict(TICKER_UNAVAILABLE=sum(r['ticker_source_ns'] is None for r in samples),
+                                      DEPTH_UNAVAILABLE=sum(r['depth_source_ns'] is None for r in samples)),
+                informative_quote_states_per_minute=len(distinct_quotes)/minutes if minutes else None,
                 simultaneous_coverage_lower_bound=coverage/span if span else None,
                 distinct_quote_states=len(distinct_quotes),distinct_book_nonces=len(distinct_books),
                 temporal_axis='LOCAL_RECEIPT_MONOTONIC_SECONDS; NOT_V1_WALL_CLOCK_EQUIVALENCE',
@@ -300,8 +363,12 @@ def build(directory, *, acquisition=None, window=None):
         raise ValueError('strict positive monotonic window required')
     if start < min(r['monotonic_ns'] for r in obs) or end > max(r['monotonic_ns'] for r in obs):
         raise ValueError('requested window outside recorded observation')
+    if (end-start)//200_000_000+1 > 20000:
+        raise ValueError('replay schedule capacity exceeded (20000 deadlines per symbol)')
     schedules = {'OBSERVED': sorted(set(r['monotonic_ns'] for r in obs if start <= r['monotonic_ns'] <= end)),
                  '500MS': list(range(start,end+1,500_000_000)), '200MS': list(range(start,end+1,200_000_000))}
+    if sum(map(len,schedules.values()))*len({r.symbol for r in events}) > 100000:
+        raise ValueError('aggregate replay deadline capacity exceeded')
     return dict(schema=VERSION, status='QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE',
                 input_digests={k:manifest[k] for k in ('event_sha256','checkpoint_sha256','native_evidence_sha256')},
                 parameters=dict(window_monotonic_ns=[start,end],freshness_ms=checkpoints['limits_ms'],
