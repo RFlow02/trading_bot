@@ -25,7 +25,7 @@ from pair_selection.selector_files.market_history import (
     history_evidence_fields, market_history_configuration, validate_min_market_history_days,
 )
 from research.research_files.market_history_gate import fetch_market_history_evidence
-from pair_selection.selector_files.discovery_policy import BALANCED, LEGACY, DiscoveryConfig, allocate
+from pair_selection.selector_files.discovery_policy import BALANCED, LEGACY, PROBED, DiscoveryConfig, allocate
 
 FORMAT = "pair_selector_live_runner_v1"
 SCORE_MEANING = (
@@ -76,9 +76,22 @@ def parser():
     result.add_argument("--live-candidate-count", type=int, default=5)
     result.add_argument("--prescreen-only", action="store_true",
                         help="save the complete cheap prescreen and stop; live counts and history acquisition are not applicable")
-    result.add_argument("--discovery-policy", choices=(LEGACY, BALANCED), default=LEGACY)
+    result.add_argument("--discovery-policy", choices=(LEGACY, BALANCED, PROBED), default=LEGACY)
     result.add_argument("--discovery-config", type=Path,
-                        help="exact DiscoveryConfig JSON; valid only with BALANCED_DISCOVERY_V1")
+                        help="exact DiscoveryConfig JSON; valid only with BALANCED_DISCOVERY_V1 or PROBED_DISCOVERY_V1")
+    result.add_argument("--probe-config", type=Path,
+                        help="exact ProbeConfig JSON; valid only with PROBED_DISCOVERY_V1")
+    enrichment = "; Balanced/Probed discovery only, opt-in, can only describe or exclude candidates"
+    result.add_argument("--prescreen-snapshots", type=int, default=1,
+                        help="public ticker snapshots for median allocation coordinates and a stability veto" + enrichment)
+    result.add_argument("--snapshot-interval-seconds", type=float, default=60.0,
+                        help="pause between prescreen snapshots" + enrichment)
+    result.add_argument("--exclude-concept-plates", nargs="+", default=None,
+                        help="exact venue sector tags (info.conceptPlates) to exclude, e.g. 'Tokenized Stocks'" + enrichment)
+    result.add_argument("--min-venue-listing-age-days", type=float, default=None,
+                        help="minimum age from the venue's info.firstOpenTime (a venue claim, not a history proof)" + enrichment)
+    result.add_argument("--listing-announcements", type=Path, default=None,
+                        help="operator announcement snapshot (STARK_LISTING_ANNOUNCEMENTS_V1); veto only" + enrichment)
     result.add_argument("--target-symbols", nargs="+", default=None,
                         help="TARGETED_RESEARCH: exact operator-selected metadata symbols; one window, no replacements")
     result.add_argument("--budget", type=float, default=10.0)
@@ -122,10 +135,33 @@ def validate_arguments(args):
         raise ValueError("live-candidate-count must not exceed prescreen-count")
     if discovery is not None and discovery.max_candidate_observations < args.live_candidate_count:
         raise ValueError("discovery observation budget must cover the first whole cohort")
+    probe = load_probe_config(args)
+    if probe is not None and probe.max_probe_candidates < args.live_candidate_count:
+        raise ValueError("probe budget must be able to fill the first whole cohort")
+    validate_enrichment(args, discovery)
     attempts = args.duration_seconds / args.sample_interval_seconds
     if not math.isfinite(attempts):
         raise ValueError("duration/sample interval must be finite")
     return math.ceil(attempts)
+
+
+def validate_enrichment(args, discovery):
+    snapshots = getattr(args, "prescreen_snapshots", 1)
+    interval = getattr(args, "snapshot_interval_seconds", 60.0)
+    used = (snapshots != 1 or any(getattr(args, name, None) is not None for name in (
+        "exclude_concept_plates", "min_venue_listing_age_days", "listing_announcements")))
+    if used and discovery is None:
+        raise ValueError("discovery enrichment options require BALANCED_DISCOVERY_V1 or PROBED_DISCOVERY_V1")
+    if type(snapshots) is not int or not 1 <= snapshots <= 5:
+        raise ValueError("prescreen-snapshots must be an integer from 1 to 5")
+    if type(interval) not in (int, float) or not math.isfinite(interval) or not 0 < interval <= 600:
+        raise ValueError("snapshot-interval-seconds must be in (0, 600]")
+    plates = getattr(args, "exclude_concept_plates", None)
+    if plates is not None and (not plates or any(type(p) is not str or not p.strip() or p != p.strip() for p in plates)):
+        raise ValueError("exclude-concept-plates must be exact nonempty tags")
+    age = getattr(args, "min_venue_listing_age_days", None)
+    if age is not None and (not math.isfinite(age) or age <= 0):
+        raise ValueError("min-venue-listing-age-days must be positive and finite")
 
 
 def load_discovery_config(args):
@@ -135,7 +171,7 @@ def load_discovery_config(args):
         if path is not None:
             raise ValueError("discovery-config requires BALANCED_DISCOVERY_V1")
         return None
-    if policy != BALANCED:
+    if policy not in (BALANCED, PROBED):
         raise ValueError("unknown discovery policy")
     if path is None:
         return DiscoveryConfig()
@@ -144,6 +180,23 @@ def load_discovery_config(args):
     if type(contents) is not dict or set(contents) != {f.name for f in fields(DiscoveryConfig)}:
         raise ValueError("discovery config must contain exactly the DiscoveryConfig fields")
     return DiscoveryConfig(**contents)
+
+
+def load_probe_config(args):
+    """ProbeConfig for PROBED_DISCOVERY_V1 (defaults, or an exact JSON); None for every other policy."""
+    path = getattr(args, "probe_config", None)
+    if getattr(args, "discovery_policy", LEGACY) != PROBED:
+        if path is not None:
+            raise ValueError("probe-config requires PROBED_DISCOVERY_V1")
+        return None
+    from research.research_files.probed_discovery import ProbeConfig
+    if path is None:
+        return ProbeConfig()
+    from orchestration.contracts import strict_loads
+    contents = strict_loads(Path(path).read_bytes())
+    if type(contents) is not dict or set(contents) != {f.name for f in fields(ProbeConfig)}:
+        raise ValueError("probe config must contain exactly the ProbeConfig fields")
+    return ProbeConfig(**contents)
 
 
 def load_selector_config(path):
@@ -328,11 +381,15 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             if discovery_config is not None:
                 from research.research_files.balanced_discovery import audit_universe
                 original_markets = markets
-                report["discovery"] = dict(policy=BALANCED, universe_audit=[],
+                report["discovery"] = dict(policy=args.discovery_policy, universe_audit=[],
                     universe_count=len(original_markets), snapshot_at_ms=utc_now_ms(),
                     raw_market_metadata=original_markets, raw_tickers=tickers,
                     api_symbols=sorted(api_symbols), observation_windows=[], replacements=[])
                 markets, audit = audit_universe(markets, api_symbols, tickers, args)
+                if getattr(args, "listing_announcements", None) is not None:
+                    from research.research_files import listing_announcements
+                    markets, report["discovery"]["listing_announcements"] = listing_announcements.apply(
+                        markets, audit, *listing_announcements.load(Path(args.listing_announcements).read_bytes()))
                 report["discovery"]["universe_audit"] = audit
             eligible, gate_counts = filter_gate0(markets, api_symbols)
             counts.update(gate_counts)
@@ -343,8 +400,27 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             )
             if discovery_config is not None:
                 candidates = [dict(row, legacy_prescreen_rank=rank) for rank, row in enumerate(candidates, 1)]
-                allocation = allocate([dict(r, market_id=markets[r["symbol"]]["id"]) for r in candidates],
-                                      args.live_candidate_count, discovery_config)
+                coordinates = {}
+                from research.research_files import discovery_enrichment
+                if discovery_enrichment.requested(args, args.discovery_policy):
+                    stage = "DISCOVERY_ENRICHMENT"
+                    snapshots = [tickers, *await discovery_enrichment.extra_snapshots(exchange, args)]
+                    candidates, excluded = discovery_enrichment.enrich(
+                        candidates, markets, snapshots, args, report["discovery"]["snapshot_at_ms"])
+                    report["discovery"]["enrichment"] = dict(
+                        snapshots=len(snapshots), snapshot_interval_seconds=args.snapshot_interval_seconds,
+                        extra_snapshot_tickers=[{s: t[s] for s in sorted(t) if s in markets} for t in snapshots[1:]],
+                        exclude_concept_plates=getattr(args, "exclude_concept_plates", None),
+                        min_venue_listing_age_days=getattr(args, "min_venue_listing_age_days", None),
+                        excluded=[dict(symbol=r["symbol"], reason=r["enrichment_exclusion"],
+                                       discovery_features=r["discovery_features"],
+                                       snapshot_stability=r.get("snapshot_stability")) for r in excluded],
+                        semantics="DESCRIPTIVE_OR_VETO_ONLY_NOT_EDGE")
+                    coordinates = {r["symbol"]: dict(spread_bps=r["allocation_spread_bps"],
+                                                     quote_volume=r["allocation_quote_volume"]) for r in candidates}
+                    stage = "PRESCREEN"
+                allocation = allocate([dict(r, market_id=markets[r["symbol"]]["id"], **coordinates.get(r["symbol"], {}))
+                                       for r in candidates], args.live_candidate_count, discovery_config)
                 report["discovery"]["allocation"] = allocation
                 ordered = {r["symbol"]: r for r in candidates}
                 candidates = [ordered[r["symbol"]] for r in allocation["candidates"]]
@@ -422,11 +498,18 @@ async def run_selection(args, config, config_evidence, cli_args, *, exchange=Non
             profiles = await observe_pair_profiles(exchange, live, diagnostics=diagnostics, on_market_state=on_market_state,
                                                    **observation)
         else:
-            from research.research_files.balanced_discovery import observe_windows
-            profiles = await observe_windows(exchange=exchange, candidates=candidates, args=args,
+            acquisition = dict(exchange=exchange, candidates=candidates, args=args,
                 config=discovery_config, report=report, observation=observation, observer=observe_pair_profiles,
                 history_fetch=fetch_market_history_evidence, history_fields=history_evidence_fields,
                 on_market_state=on_market_state, on_observation_window=on_observation_window)
+            if args.discovery_policy == PROBED:
+                from research.research_files.probed_discovery import probe_and_observe
+                profiles = await probe_and_observe(probe=load_probe_config(args),
+                                                   required_post_fill_samples=config.min_markout_samples_per_side,
+                                                   **acquisition)
+            else:
+                from research.research_files.balanced_discovery import observe_windows
+                profiles = await observe_windows(**acquisition)
             live = report["live_observation_symbols"]
             diagnostics = report["observation_diagnostics"]
             counts["live_observation_candidate_count"] = len(live)

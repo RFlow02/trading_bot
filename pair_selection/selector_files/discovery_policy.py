@@ -13,6 +13,8 @@ import math
 LEGACY = "LEGACY_SPREAD_V1"
 BALANCED = "BALANCED_DISCOVERY_V1"
 PARETO = "PARETO_LAYERS_V1"
+# Research acquisition policy (research/research_files/probed_discovery.py): BALANCED order plus a probe.
+PROBED = "PROBED_DISCOVERY_V1"
 
 
 def number(value, *, positive=False):

@@ -94,10 +94,10 @@ class LiveResearchSource:
     async def _observe(self, now_ms, ttl_ms):
         from market_data.market_files.validated_mexc import ValidatedMexc
         from research.run_pair_selection import run_selection, strict_report
-        from pair_selection.selector_files.discovery_policy import BALANCED
+        from pair_selection.selector_files.discovery_policy import BALANCED, PROBED
         recorder = ActivityRecorder(self.limits)
         windows = ({"on_observation_window": lambda members: recorder.rows.clear()}
-                   if getattr(self.args, "discovery_policy", None) == BALANCED else {})
+                   if getattr(self.args, "discovery_policy", None) in (BALANCED, PROBED) else {})
         report = await run_selection(self.args, self.config, self.evidence, [], on_market_state=recorder.observe,
                                      **windows)
         members = list(report["live_observation_symbols"])
