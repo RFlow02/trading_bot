@@ -7,6 +7,8 @@ Every variant is evaluated on identical seeded campaigns built from the real V1 
   null_controls   clean campaigns with i.i.d. block outcomes (independence true): share NOT a RESEARCH_CANDIDATE
                   is the false-alarm rate of the evaluator on a market that satisfies every declared assumption
   censored_controls  clean campaigns plus window-end-censored proxies (no missing outcome): must stay candidates
+  regime_controls clean campaigns whose windows sit at different levels (+3/-3/0 sd), i.i.d. within each window:
+                  regime heterogeneity is not serial dependence, so they must stay candidates
   ar1_power       AR(1) block outcomes declared independent: share flagged (not a candidate) = falsification power
   corruptions     1-3 random design/assumption/data corruptions, random terminal budget: a RESEARCH_CANDIDATE,
                   a crash, or BUDGET_EXHAUSTED for a non-observational defect is an evaluator error
@@ -39,7 +41,7 @@ def load(name, path):
     return module
 
 
-def campaign(rng, blocks_per_window=10, phi=0.):
+def campaign(rng, blocks_per_window=10, phi=0., levels=(0., 0., 0.)):
     """Three 105 s windows, 10 s blocks, 8 proxies per block; block level i.i.d. (phi=0) or AR(1) across time."""
     windows, level = [], rng.gauss(0, 1)
     for i in range(3):
@@ -52,7 +54,8 @@ def campaign(rng, blocks_per_window=10, phi=0.):
                     for k in range(8):
                         t = b * 10 + 1 + k  # fill + horizon stays inside the 10 s block and the window
                         markouts.append(dict(side=side, horizon_seconds=h, fill_time=start / 1e9 + t,
-                                             post_fill_bps=level + .1 * rng.gauss(0, 1), gross_bps=1., lag_ms=0.))
+                                             post_fill_bps=levels[i] + level + .1 * rng.gauss(0, 1),
+                                             gross_bps=1., lag_ms=0.))
         windows.append(dict(id=str(i), symbol='X/USDT', start_ns=start,
                             end_ns=start + (blocks_per_window * 10 + 5) * 1_000_000_000,
                             regime='A' if i % 2 == 0 else 'B', recording_sha256=str(i) * 64,
@@ -133,6 +136,9 @@ def run(module, trials, seed=20261018):
         states.append(state(module, w, p))
     out['censored_controls'] = dict(trials=trials, candidate_rate=rate(states, lambda s: s == 'RESEARCH_CANDIDATE'),
                                     states=dict(sorted({s: states.count(s) for s in states}.items())))
+    states = [state(module, *campaign(random.Random(seed + i), levels=(3., -3., 0.))) for i in range(trials)]
+    out['regime_controls'] = dict(trials=trials, candidate_rate=rate(states, lambda s: s == 'RESEARCH_CANDIDATE'),
+                                  states=dict(sorted({s: states.count(s) for s in states}.items())))
     out['ar1_power'] = {}
     for phi in (.3, .6, .9):
         states = [state(module, *campaign(random.Random(seed + 7 * i), phi=phi)) for i in range(trials)]
@@ -185,6 +191,7 @@ def main():
         summary = results[name]
         print(name, json.dumps(dict(null_candidate=summary['null_controls']['candidate_rate'],
                                     censored_candidate=summary['censored_controls']['candidate_rate'],
+                                    regime_candidate=summary['regime_controls']['candidate_rate'],
                                     ar1_flagged={k: v['flagged_rate'] for k, v in summary['ar1_power'].items()},
                                     corruption_errors=summary['corruptions']['evaluator_error_rate'])), flush=True)
     args.output.write_text(json.dumps(dict(trials=args.trials, results=results), indent=1, sort_keys=True) + '\n',

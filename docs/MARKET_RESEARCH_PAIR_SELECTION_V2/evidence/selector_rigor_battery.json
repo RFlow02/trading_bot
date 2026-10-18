@@ -210,9 +210,16 @@
      "RESEARCH_CANDIDATE": 2000
     },
     "trials": 2000
+   },
+   "regime_controls": {
+    "candidate_rate": 1.0,
+    "states": {
+     "RESEARCH_CANDIDATE": 2000
+    },
+    "trials": 2000
    }
   },
-  "review_final": {
+  "review_684b271": {
    "ar1_power": {
     "0.3": {
      "flagged_rate": 0.1825
@@ -344,25 +351,32 @@
      "RESEARCH_CANDIDATE": 1991
     },
     "trials": 2000
+   },
+   "regime_controls": {
+    "candidate_rate": 0.0,
+    "states": {
+     "NOT_ASSESSABLE": 2000
+    },
+    "trials": 2000
    }
   },
-  "review_lag1_per_cell": {
+  "review_final": {
    "ar1_power": {
     "0.3": {
-     "flagged_rate": 0.408
+     "flagged_rate": 0.154
     },
     "0.6": {
-     "flagged_rate": 0.89
+     "flagged_rate": 0.6175
     },
     "0.9": {
-     "flagged_rate": 0.994
+     "flagged_rate": 0.901
     }
    },
    "censored_controls": {
-    "candidate_rate": 0.964,
+    "candidate_rate": 0.99,
     "states": {
-     "NOT_ASSESSABLE": 72,
-     "RESEARCH_CANDIDATE": 1928
+     "NOT_ASSESSABLE": 20,
+     "RESEARCH_CANDIDATE": 1980
     },
     "trials": 2000
    },
@@ -472,10 +486,18 @@
     "trials": 2000
    },
    "null_controls": {
-    "candidate_rate": 0.964,
+    "candidate_rate": 0.99,
     "states": {
-     "NOT_ASSESSABLE": 72,
-     "RESEARCH_CANDIDATE": 1928
+     "NOT_ASSESSABLE": 20,
+     "RESEARCH_CANDIDATE": 1980
+    },
+    "trials": 2000
+   },
+   "regime_controls": {
+    "candidate_rate": 0.99,
+    "states": {
+     "NOT_ASSESSABLE": 20,
+     "RESEARCH_CANDIDATE": 1980
     },
     "trials": 2000
    }

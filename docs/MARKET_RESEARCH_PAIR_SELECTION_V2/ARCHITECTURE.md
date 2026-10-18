@@ -23,7 +23,7 @@ continua ad usare la versione CCXT pinnata e FAIL_STOP. Nessun nuovo endpoint pr
 | FIRST_DELTA_SEED | Schedula il load nativo dopo il primo delta in cache; snapshotDelay invariato; single-flight; niente retry/fallback. Seed 2000 livelli, compatibilità cache e due push post-seed restano nativi. |
 | capabilities(raw, now) | BOOK_READY, TICKER_READY, TRADE_READY, MARKOUT_READY separati; niente trade sintetici e niente estensione retrospettiva della freshness. |
 | CapabilityObservation | Checkpoint atomici con stato consumato dall'observer, heartbeat effettivamente pubblicati e trade pendenti; massimo 4096 righe/simbolo, 256 trade/riga, 8 MiB complessivi. Perdita esplicita, nessuna eviction. |
-| ResearchRecording | Riusa ValidatedMarketRecorder schema 2; queue <=256, file eventi <=64 MiB con riserva per il termine. Hook e lifecycle recorder non possono fermare il supervisore nativo. Perdita/guasto rende il recorder UNAVAILABLE. |
+| ResearchRecording | Riusa ValidatedMarketRecorder schema 2; queue <=256 svuotata a batch (<=512 record per hop), eventi gzip deterministici (`events.jsonl.gz`), budget sui byte non compressi `--record-max-mib` 4–512 (default 64) con riserva per il termine. Hook e lifecycle recorder non possono fermare il supervisore nativo. Perdita/guasto rende il recorder UNAVAILABLE. |
 | build(recording, acquisition) | Verifica schema, pin, policy, digest, envelope/conteggi, clock, lifetime, lineage e deduplica; input fuori contratto non qualificabile. |
 | evaluate_campaign(windows, plan) | Quattro dimensioni separate, sette esiti V1 copiati con digest, nessuno score V2; piano completo e ipotesi esplicite obbligatori per sufficienza condizionale. |
 
