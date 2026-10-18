@@ -7,9 +7,11 @@
   "tests_run": 4158
  },
  "serial": [
+  "integration.integration_tests.test_trial_qualification",
   "market_data.market_tests.test_mexc_scoped_recovery",
   "recovery.recovery_tests.test_shadow_consumer",
   "replay.replay_tests.test_raw_market_recorder",
+  "research.research_tests.test_fwd_safety_v2",
   "research.research_tests.test_long_run_timed"
  ],
  "timings": {
@@ -258,6 +260,9 @@
   "research.research_tests.test_long_run_timed": "asserts physical deadlines (physical_D_to_route_ms); failed under 16- and 6-worker load",
   "replay.replay_tests.test_raw_market_recorder": "asserts time.monotonic() deltas < 0.1 s",
   "market_data.market_tests.test_mexc_scoped_recovery": "2 s physical liveness deadline",
-  "recovery.recovery_tests.test_shadow_consumer": "real event-loop block budget (SHADOW_LOOP_BLOCK_BUDGET_EXCEEDED); failed under 16-worker load"
- }
+  "recovery.recovery_tests.test_shadow_consumer": "real event-loop block budget (SHADOW_LOOP_BLOCK_BUDGET_EXCEEDED); failed under 16-worker load",
+  "integration.integration_tests.test_trial_qualification": "runs the shadow entrypoint with its real event-loop block budget (SHADOW_LOOP_BLOCK_BUDGET_EXCEEDED); failed once under 16-worker load",
+  "research.research_tests.test_fwd_safety_v2": "executes lr_timed timed runs (physical deadlines), like test_long_run_timed"
+ },
+ "serial_rule": "A module runs in the serial phase when it executes code with a physical-time budget: the shadow loop (run_shadow / composed_entrypoint), lr_timed timed runs, or direct time.monotonic() delta assertions."
 }
