@@ -1,0 +1,270 @@
+{
+ "schema": "STARK_WARMUP_FRESHNESS_ATTRIBUTION_V1",
+ "windows": [
+  {
+   "window": "01_A1",
+   "warmup_attempts": 80,
+   "milestones": {
+    "validating_s": 15.773,
+    "active_s": 15.773,
+    "first_trade_s": 40.24,
+    "depth_present_s": 15.773,
+    "ready_and_fresh_s": 40.24
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 240,
+   "depth_stale": 55,
+   "depth_stale_book_active": 55,
+   "depth_stale_ticker_fresh": 55,
+   "depth_stale_only_cause": 55,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 55,
+   "depth_returns_per_s": 1.5846299109158832,
+   "ticker_returns_per_s": 10.000410525883657,
+   "trade_events_per_s": 0.04926310603883575
+  },
+  {
+   "window": "02_C1",
+   "warmup_attempts": 150,
+   "milestones": {
+    "validating_s": 10.676,
+    "active_s": 11.725,
+    "first_trade_s": 30.713,
+    "depth_present_s": 11.725,
+    "ready_and_fresh_s": 30.713
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 600,
+   "depth_stale": 52,
+   "depth_stale_book_active": 52,
+   "depth_stale_ticker_fresh": 52,
+   "depth_stale_only_cause": 52,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 52,
+   "depth_returns_per_s": 2.235954142613221,
+   "ticker_returns_per_s": 9.992682331896903,
+   "trade_events_per_s": 0.04065371168387674
+  },
+  {
+   "window": "03_C2",
+   "warmup_attempts": 154,
+   "milestones": {
+    "validating_s": 8.428,
+    "active_s": 8.629,
+    "first_trade_s": 31.35,
+    "depth_present_s": 8.629,
+    "ready_and_fresh_s": 31.35
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 600,
+   "depth_stale": 45,
+   "depth_stale_book_active": 45,
+   "depth_stale_ticker_fresh": 45,
+   "depth_stale_only_cause": 45,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 45,
+   "depth_returns_per_s": 2.287845110443484,
+   "ticker_returns_per_s": 9.998127386564406,
+   "trade_events_per_s": 0.0407089877303111
+  },
+  {
+   "window": "04_A2",
+   "warmup_attempts": 63,
+   "milestones": {
+    "validating_s": 28.534,
+    "active_s": 29.047,
+    "first_trade_s": 31.592,
+    "depth_present_s": 29.047,
+    "ready_and_fresh_s": 31.592
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 240,
+   "depth_stale": 51,
+   "depth_stale_book_active": 51,
+   "depth_stale_ticker_fresh": 51,
+   "depth_stale_only_cause": 51,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 51,
+   "depth_returns_per_s": 1.6340674319685997,
+   "ticker_returns_per_s": 10.00147805094349,
+   "trade_events_per_s": 0.041056970652477376
+  },
+  {
+   "window": "05_C3",
+   "warmup_attempts": 81,
+   "milestones": {
+    "validating_s": 13.123,
+    "active_s": 16.645,
+    "first_trade_s": 5.83,
+    "depth_present_s": 16.645,
+    "ready_and_fresh_s": 16.645
+   },
+   "binding_last_condition": "active_s",
+   "observation_attempts": 600,
+   "depth_stale": 168,
+   "depth_stale_book_active": 168,
+   "depth_stale_ticker_fresh": 168,
+   "depth_stale_only_cause": 168,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 168,
+   "depth_returns_per_s": 1.48526567485739,
+   "ticker_returns_per_s": 9.996980503847817,
+   "trade_events_per_s": 0.03264320164521736
+  },
+  {
+   "window": "06_A3",
+   "warmup_attempts": 41,
+   "milestones": {
+    "validating_s": 15.794,
+    "active_s": 20.378,
+    "first_trade_s": 16.294,
+    "depth_present_s": 20.378,
+    "ready_and_fresh_s": 20.378
+   },
+   "binding_last_condition": "active_s",
+   "observation_attempts": 240,
+   "depth_stale": 77,
+   "depth_stale_book_active": 77,
+   "depth_stale_ticker_fresh": 77,
+   "depth_stale_only_cause": 77,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 77,
+   "depth_returns_per_s": 1.2153262494046544,
+   "ticker_returns_per_s": 10.001806566046412,
+   "trade_events_per_s": 0.04105831923664373
+  },
+  {
+   "window": "07_A4",
+   "warmup_attempts": 66,
+   "milestones": {
+    "validating_s": 31.583,
+    "active_s": 33.118,
+    "first_trade_s": 26.491,
+    "depth_present_s": 33.118,
+    "ready_and_fresh_s": 33.118
+   },
+   "binding_last_condition": "active_s",
+   "observation_attempts": 240,
+   "depth_stale": 69,
+   "depth_stale_book_active": 69,
+   "depth_stale_ticker_fresh": 69,
+   "depth_stale_only_cause": 69,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 69,
+   "depth_returns_per_s": 1.6675017866090571,
+   "ticker_returns_per_s": 10.005010719654342,
+   "trade_events_per_s": 0.032857178061262204
+  },
+  {
+   "window": "08_C4",
+   "warmup_attempts": 118,
+   "milestones": {
+    "validating_s": 15.147,
+    "active_s": 23.511,
+    "first_trade_s": 23.93,
+    "depth_present_s": 23.511,
+    "ready_and_fresh_s": 23.93
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 600,
+   "depth_stale": 151,
+   "depth_stale_book_active": 151,
+   "depth_stale_ticker_fresh": 151,
+   "depth_stale_only_cause": 151,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 151,
+   "depth_returns_per_s": 1.721760275481644,
+   "ticker_returns_per_s": 10.004161600665855,
+   "trade_events_per_s": 0.040800006528001045
+  },
+  {
+   "window": "09_A5",
+   "warmup_attempts": 61,
+   "milestones": {
+    "validating_s": 27.513,
+    "active_s": 28.526,
+    "first_trade_s": 30.559,
+    "depth_present_s": 28.526,
+    "ready_and_fresh_s": 30.559
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 240,
+   "depth_stale": 95,
+   "depth_stale_book_active": 95,
+   "depth_stale_ticker_fresh": 95,
+   "depth_stale_only_cause": 95,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 94,
+   "depth_returns_per_s": 1.1742968589611988,
+   "ticker_returns_per_s": 10.002052966536645,
+   "trade_events_per_s": 0.04105933073290905
+  },
+  {
+   "window": "10_C5",
+   "warmup_attempts": 147,
+   "milestones": {
+    "validating_s": 15.546,
+    "active_s": 18.006,
+    "first_trade_s": 29.873,
+    "depth_present_s": 18.006,
+    "ready_and_fresh_s": 29.873
+   },
+   "binding_last_condition": "first_trade_s",
+   "observation_attempts": 600,
+   "depth_stale": 204,
+   "depth_stale_book_active": 204,
+   "depth_stale_ticker_fresh": 204,
+   "depth_stale_only_cause": 204,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 204,
+   "depth_returns_per_s": 1.2298419938100669,
+   "ticker_returns_per_s": 9.993484280827497,
+   "trade_events_per_s": 0.0407232448281479
+  },
+  {
+   "window": "11_C6",
+   "warmup_attempts": 207,
+   "milestones": {
+    "validating_s": 36.378,
+    "active_s": 42.095,
+    "first_trade_s": 33.325,
+    "depth_present_s": 42.095,
+    "ready_and_fresh_s": 42.095
+   },
+   "binding_last_condition": "active_s",
+   "observation_attempts": 600,
+   "depth_stale": 183,
+   "depth_stale_book_active": 183,
+   "depth_stale_ticker_fresh": 183,
+   "depth_stale_only_cause": 183,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 183,
+   "depth_returns_per_s": 1.5742764853665698,
+   "ticker_returns_per_s": 10.000326274919246,
+   "trade_events_per_s": 0.04078436490586968
+  },
+  {
+   "window": "12_A6",
+   "warmup_attempts": 21,
+   "milestones": {
+    "validating_s": 9.173,
+    "active_s": 10.198,
+    "first_trade_s": 4.092,
+    "depth_present_s": 10.198,
+    "ready_and_fresh_s": 10.198
+   },
+   "binding_last_condition": "active_s",
+   "observation_attempts": 240,
+   "depth_stale": 55,
+   "depth_stale_book_active": 55,
+   "depth_stale_ticker_fresh": 55,
+   "depth_stale_only_cause": 55,
+   "depth_stale_without_new_depth_return_since_previous_attempt": 55,
+   "depth_returns_per_s": 1.6989633861078965,
+   "ticker_returns_per_s": 9.996799054489943,
+   "trade_events_per_s": 0.03283021035957288
+  }
+ ],
+ "totals": {
+  "observation_attempts": 5040,
+  "depth_stale": 1205,
+  "depth_stale_book_active": 1205,
+  "depth_stale_ticker_fresh": 1205,
+  "depth_stale_only_cause": 1205,
+  "depth_stale_without_new_depth_return_since_previous_attempt": 1204
+ },
+ "binding_counts": {
+  "active_s": 5,
+  "first_trade_s": 7,
+  "null": 0
+ }
+}
