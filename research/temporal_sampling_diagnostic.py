@@ -241,11 +241,21 @@ def analyze(report, sidecar):
     return result
 
 
+def origin_sentence(kind):
+    """Describe the declared input origin; only a SYNTHETIC kind is called a fixture."""
+    if kind == "SAVED_ACQUISITION":
+        return ("Origine: **SAVED_ACQUISITION**. Acquisizione salvata, letta con il digest SHA-256 atteso; nessun dato "
+                "sintetico dichiarato. Il digest prova l'integrità dei byte conservati, non da solo la provenienza dal venue.")
+    if type(kind) is str and kind.startswith("SYNTHETIC"):
+        return f"Origine: **{kind}**. Fixture sintetica deterministica: input simulati, non un'acquisizione MEXC."
+    return f"Origine: **{kind}**. Tipo di input non riconosciuto: non usarlo come evidenza di mercato qualificata."
+
+
 def markdown(result):
     lines = ["# STARK — Temporal Observability & Sampling V1", "", "Stato: **"+result["status"]+"**.", ""]
     if result["status"] != "COMPLETE_OFFLINE_READOUT":
         return "\n".join(lines+["Diagnostica non qualificabile: "+result.get("error", "input incompleto"), ""])
-    lines += ["Origine: **"+result["dataset_kind"]+"**. Gli input di fixture sono simulati; non sono un'acquisizione MEXC.", "",
+    lines += [origin_sentence(result["dataset_kind"]), "",
         "Misure della sessione salvata; 400 ms è solo replay controfattuale sugli stessi campioni.", "",
         "| Coppia | Tentativi | Accettati | Rifiutati | Native coverage % | Intersezione % | Snapshot identici % |",
         "|---|---:|---:|---:|---:|---:|---:|"]

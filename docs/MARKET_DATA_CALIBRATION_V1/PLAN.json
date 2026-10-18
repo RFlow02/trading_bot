@@ -1,0 +1,21 @@
+{
+ "schema": "STARK_MARKET_DATA_CALIBRATION_PLAN_V1",
+ "purpose": "Compare acquisition configurations A (500 ms) and C (200 ms) on public MEXC market data only; no orders, no credentials.",
+ "symbols": ["ZK/USDT"],
+ "duration_seconds": 120,
+ "warmup_seconds": 60,
+ "markout_tolerance_ms": 250,
+ "treatments": {
+  "A": {"sample_interval_seconds": 0.5, "nominal_attempts": 240, "warmup_attempts": 120},
+  "C": {"sample_interval_seconds": 0.2, "nominal_attempts": 600, "warmup_attempts": 300}
+ },
+ "selector_config": {"path": "research/pair_selector_EXPLORATORY_UNVALIDATED_v1.json", "sha256": "5913fc2caae0ecc9b0422e93233edf95e066bacdf02e127bcc60c5bf3fa36d3d"},
+ "blocks": {
+  "block1": [["A1", "A"], ["C1", "C"], ["C2", "C"], ["A2", "A"]],
+  "block2": [["C3", "C"], ["A3", "A"], ["A4", "A"], ["C4", "C"]],
+  "block3": [["A5", "A"], ["C5", "C"], ["C6", "C"], ["A6", "A"]]
+ },
+ "max_windows": 12,
+ "stop_after_consecutive_bootstrap_failures": 2,
+ "resource_budget_per_window": {"peak_working_set_bytes": 1073741824, "evidence_bytes": 67108864, "process_cpu_fraction_of_wall": 0.5}
+}
