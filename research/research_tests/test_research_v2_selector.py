@@ -292,7 +292,7 @@ class ReviewTaxonomyTests(unittest.TestCase):
         self.assertTrue(any(r.startswith('BLOCK_INDEPENDENCE_CONTRADICTED_BY_LAG1')
                             for r in result['reason_classes']['assumption']))
         stats = result['dimensions']['statistical_sufficiency']['by_side_and_horizon']['BID']['1.0']
-        self.assertGreater(stats['lag_one_block_correlation'],stats['independence_falsification']['bound'])
+        self.assertGreater(stats['independence_falsification']['statistic'],stats['independence_falsification']['bound'])
 
     def test_lag_one_falsification_controls_the_familywise_false_alarm_over_all_cells(self):
         # Four side x horizon cells are tested on one campaign: each bound is Bonferroni-corrected so a campaign
@@ -305,7 +305,24 @@ class ReviewTaxonomyTests(unittest.TestCase):
         for row in rows:
             test = row['independence_falsification']
             self.assertEqual((test['family_size'],test['familywise_alpha']),(len(rows),.05))
-            self.assertAlmostEqual(test['bound'],NormalDist().inv_cdf(1-.05/len(rows))/row['populated_blocks']**.5)
+            self.assertAlmostEqual(test['bound'],NormalDist().inv_cdf(1-.05/len(rows))/test['adjacent_pairs']**.5)
+
+    def test_lag_one_falsification_pairs_only_adjacent_blocks_of_the_same_window(self):
+        # Windows at different levels (regimes) make the concatenated block series look serially dependent;
+        # that is between-window heterogeneity, not dependence between adjacent blocks. A gap never pairs the
+        # blocks around it.
+        windows,plan,_ = campaign()
+        for level,w in zip((5.,-5.,0.),windows):
+            w['channel']['markouts'] = [row for row in w['channel']['markouts']
+                                        if not 30 <= row['fill_time']-w['start_ns']/1e9 < 40]  # empty block 3
+            for row in w['channel']['markouts']: row['post_fill_bps'] = level
+        stats = evaluate_campaign(windows,plan)['dimensions']['statistical_sufficiency']['by_side_and_horizon']['BID']['1.0']
+        test = stats['independence_falsification']
+        self.assertEqual(stats['populated_blocks'],3*8)  # blocks 0-8 per window, block 3 empty
+        self.assertEqual(test['adjacent_pairs'],3*6)  # (0,1),(1,2),(4,5),(5,6),(6,7),(7,8) per window
+        self.assertGreater(stats['lag_one_block_correlation'],test['bound'])  # concatenated series: spurious
+        self.assertIsNone(test['statistic'])  # no within-window variation at all
+        self.assertFalse(test['contradicted'])
 
     def test_negative_or_absent_dependence_signal_does_not_block_the_fixed_design(self):
         windows,plan,_ = campaign()  # alternating -1/0/1 block medians: negative lag-1

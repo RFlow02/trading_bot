@@ -103,6 +103,7 @@ def adversarial_matrix():
         ('24','Candidate resting on vacuous property gates',s+'ReviewTaxonomyTests.test_a_candidate_cannot_rest_on_vacuous_property_gates','NOT_ASSESSABLE','gate thresholds are not calibrated here'),
         ('25','Window-end censoring counted as missingness',s+'ReviewTaxonomyTests.test_window_end_censoring_is_not_missing_outcome','censored, not missing','MNAR cannot be disproved'),
         ('26','Torn compressed recording relinked to valid digests',e+'test_relinked_torn_compressed_stream_is_rejected','UNAVAILABLE','no partial promotion'),
+        ('27','Regime levels mistaken for serial dependence',s+'ReviewTaxonomyTests.test_lag_one_falsification_pairs_only_adjacent_blocks_of_the_same_window','within-window adjacent pairs only','weak dependence in short windows'),
     ]
     rows = []
     for ident,title,test,known,unknown in definitions:

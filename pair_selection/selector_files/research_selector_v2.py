@@ -73,10 +73,31 @@ def median_interval(values):
 
 def lag_one(values):
     if len(values) < 3: return None
-    a,b = values[:-1],values[1:]
+    return pair_correlation(values[:-1],values[1:])
+
+
+def pair_correlation(a, b):
+    if len(a) < 3: return None
     ma,mb = sum(a)/len(a),sum(b)/len(b)
     va,vb = sum((x-ma)**2 for x in a),sum((x-mb)**2 for x in b)
     return sum((x-ma)*(y-mb) for x,y in zip(a,b))/sqrt(va*vb) if va and vb else None
+
+
+def adjacent_block_pairs(blocks):
+    """(earlier, next) block medians of temporally adjacent blocks of one window: never across windows or gaps.
+
+    Medians are centred on their own window mean, so level differences between windows/regimes are not mistaken
+    for serial dependence. Centring biases the lag-1 correlation by about -1/m for m blocks in a window; the
+    returned correction is that first-order bias, averaged over windows."""
+    by_window = {}
+    for (start, index, window_id), values in blocks.items():
+        by_window.setdefault((start, window_id), {})[index] = median(values)
+    pairs = []
+    for medians in by_window.values():
+        centre = sum(medians.values())/len(medians)
+        pairs += [(medians[i]-centre, medians[i+1]-centre) for i in sorted(medians) if i+1 in medians]
+    correction = sum(1/len(m) for m in by_window.values())/len(by_window) if by_window else 0.
+    return [a for a,_ in pairs], [b for _,b in pairs], correction
 
 
 def censored_by_window_end(row, window, horizon):
@@ -122,7 +143,10 @@ def summarize_side(windows, side, horizon):
     trim = max(1,len(ordered)//20)
     sensitivity = sorted({min(len(block_values),n) for n in (6,10,20,50,len(block_values)) if n and block_values})
     lag = lag_one(block_values)
-    bound = LAG_ONE_FALSIFICATION_Z/sqrt(len(block_values)) if block_values else None
+    earlier, later, correction = adjacent_block_pairs(blocks)
+    adjacent = pair_correlation(earlier, later)
+    adjacent = adjacent + correction if adjacent is not None else None
+    bound = LAG_ONE_FALSIFICATION_Z/sqrt(len(earlier)) if earlier else None
     return dict(raw_proxy_count=total,valid_count=len(all_values),missing_count=missing,
                 censored_by_window_end=censored,
                 missing_ratio=missing/total if total else 1.,temporal_block_seconds=10.,
@@ -130,9 +154,11 @@ def summarize_side(windows, side, horizon):
                 effective_n_reason='NOT_IDENTIFIABLE_WITHOUT_A_VALIDATED_DEPENDENCE_MODEL',
                 kish_block_occupancy=kish,lag_one_block_correlation=lag,
                 independence_falsification=dict(
-                    test='ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION', bound=bound,
+                    test='ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION_WITHIN_WINDOW_ADJACENT_BLOCKS',
+                    statistic=adjacent, centring_bias_correction=correction, adjacent_pairs=len(earlier), bound=bound,
                     family_size=LAG_ONE_FALSIFICATION_FAMILY, familywise_alpha=.05,
-                    contradicted=lag is not None and bound is not None and len(block_values) >= 20 and lag > bound,
+                    contradicted=(adjacent is not None and bound is not None and len(block_values) >= 20
+                                  and adjacent > bound),
                     meaning='a significant positive lag-1 correlation contradicts the declared independence; '
                             'passing it does not prove independence'),
                 raw_median_bps=median(all_values) if all_values else None,
