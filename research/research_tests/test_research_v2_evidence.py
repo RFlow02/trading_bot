@@ -184,6 +184,44 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_windows_cannot_extend_into_unrecorded_intervals(self):
         with self.assertRaisesRegex(ValueError,'outside'): build(self.root,window=(0,100_000_000_000))
 
+    async def test_missing_trade_ids_keep_the_evidence_unqualifiable_never_dropped_or_invented(self):
+        # Live MEXC case before the adapter fix: every public trade recorded with public_trade_id=None.
+        def drop(rows, which):
+            trades = [r for r in rows if r['record_type']=='MARKET_TRADE']
+            for row in trades if which == 'all' else trades[-1:]:
+                row['payload']['public_trade_id'] = None
+        for which in ('all','one'):
+            folder = Path(self.temp.name)/('missing_'+which)
+            await record_fixture(folder)
+            rewrite(folder,lambda rows: drop(rows,which))
+            with self.assertRaisesRegex(ValueError,'trade ID missing; deduplication not identifiable'): build(folder)
+            output = Path(self.temp.name)/('missing_'+which+'.json')
+            from research.build_research_evidence import main as build_cli
+            self.assertEqual(build_cli(['--recording',str(folder),'--output',str(output)]),2)
+            result = json.loads(output.read_bytes())
+            self.assertEqual(result['status'],'UNAVAILABLE')
+            self.assertIn('trade ID missing',result['reason'])
+
+    async def test_mexc_wire_trade_ids_deduplicate_a_redelivered_trade(self):
+        # Authoritative IDs in the recovered MEXC wire format; identical re-deliveries are counted, not re-used.
+        def mexc_ids(rows):
+            for r in rows:
+                if r['record_type']=='MARKET_TRADE':
+                    n = int(r['payload']['public_trade_id'])
+                    r['payload']['public_trade_id'] = f'7379454483916267{n:02d}X0_7379454483916267{n:02d}X1'
+        duplicate = Path(self.temp.name)/'duplicate_mexc'
+        await record_fixture(duplicate,duplicate=True)
+        rewrite(duplicate,mexc_ids)
+        rewrite(self.root,mexc_ids)
+        a, b = build(self.root),build(duplicate)
+        self.assertEqual(a['duplicates']['duplicate_trades'],0)
+        self.assertGreater(b['duplicates']['duplicate_trades'],0)
+        for x in (a,b):
+            for schedule in x['schedules'].values():
+                for row in schedule: row.pop('samples',None)
+        self.assertEqual([s[0]['proxy_count'] for s in a['schedules'].values()],
+                         [s[0]['proxy_count'] for s in b['schedules'].values()])  # duplicates add no proxies
+
     async def test_duplicate_snapshots_or_trades_do_not_inflate_information(self):
         duplicate = Path(self.temp.name)/'duplicate'
         await record_fixture(duplicate,duplicate=True)

@@ -8,6 +8,7 @@ import time
 
 from market_data.market_files.validated_mexc import ValidatedMexc, native_version
 from market_data.market_files.book_integrity import BookValidity
+from research.research_files.research_trade_ids import PublicTradeIdRecovery
 
 
 class ResearchMexc(ValidatedMexc):
@@ -24,7 +25,14 @@ class ResearchMexc(ValidatedMexc):
         self._seed_inflight = set()
         self._early_requested = set()
         self._early_tasks = set()
+        self.public_trade_ids = PublicTradeIdRecovery()
         self.book_supervisor.listeners.append(self._transition_trace)
+
+    def decode_proto_msg(self, data):
+        # CCXT's own decoding is unchanged; only the wire tradeId its bundled schema drops is reattached.
+        normalized = super().decode_proto_msg(data)
+        self.public_trade_ids.attach(data, normalized)
+        return normalized
 
     def _trace(self, kind, **values):
         try:
@@ -84,6 +92,7 @@ class ResearchMexc(ValidatedMexc):
                     snapshot_errors=list(self.snapshot_errors), seeds=list(self.bootstrap_evidence),
                     native_counts=[dict(symbol=s, classification=k, count=v)
                                    for (s, k), v in sorted(self.book_supervisor.native_counts.items())],
+                    public_trade_ids=self.public_trade_ids.report(),
                     qualification="OFFLINE_SCENARIOS_ONLY; LIVE_IMPROVEMENT_NOT_DEMONSTRATED")
 
     async def close(self):
