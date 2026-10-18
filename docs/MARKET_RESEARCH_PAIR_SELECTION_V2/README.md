@@ -58,8 +58,9 @@ $shadow = Join-Path $env:TEMP ('stark-v2-shadow-' + [guid]::NewGuid().ToString('
 & $py -B -s -m research.run_pair_selection_v2 --plan $plan --plan-sha256 $planSha --output $shadow
 ```
 
-Stati: DATA_INVALID, ACQUISITION_FAILURE, INSUFFICIENT_EVIDENCE,
-OBSERVED_UNSUITABLE, RESEARCH_CANDIDATE, BUDGET_EXHAUSTED. Exit 2 per invalidità
+Stati: DATA_INVALID, ACQUISITION_FAILURE, CAMPAIGN_INVALID, OBSERVED_UNSUITABLE,
+NOT_ASSESSABLE, INSUFFICIENT_EVIDENCE, BUDGET_EXHAUSTED, RESEARCH_CANDIDATE (precedenza e classi di
+ragioni: REVIEW_ADVERSARIAL.md). Exit 2 per invalidità
 tecnica; uno stato economico non è dedotto dal codice di uscita. RESEARCH_CANDIDATE
 è soltanto shadow e condizionale alle ipotesi del piano, mai autorizzazione operativa.
 

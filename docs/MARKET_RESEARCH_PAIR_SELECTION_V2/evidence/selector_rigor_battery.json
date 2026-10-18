@@ -1,0 +1,485 @@
+{
+ "results": {
+  "codex_96267cb": {
+   "ar1_power": {
+    "0.3": {
+     "flagged_rate": 0.0
+    },
+    "0.6": {
+     "flagged_rate": 0.0
+    },
+    "0.9": {
+     "flagged_rate": 0.0
+    }
+   },
+   "censored_controls": {
+    "candidate_rate": 0.0,
+    "states": {
+     "INSUFFICIENT_EVIDENCE": 2000
+    },
+    "trials": 2000
+   },
+   "corruptions": {
+    "by_kind": {
+     "clock_domain_undeclared": {
+      "errors": 140,
+      "trials": 266
+     },
+     "data_not_qualified": {
+      "errors": 46,
+      "trials": 253
+     },
+     "duplicated_window_id": {
+      "errors": 136,
+      "trials": 243
+     },
+     "failed_window_without_channel": {
+      "errors": 254,
+      "trials": 254
+     },
+     "independence_undeclared": {
+      "errors": 123,
+      "trials": 239
+     },
+     "instrument_unknown": {
+      "errors": 113,
+      "trials": 239
+     },
+     "missing_planned_window": {
+      "errors": 133,
+      "trials": 241
+     },
+     "missingness_undeclared": {
+      "errors": 132,
+      "trials": 237
+     },
+     "mixed_selector_config_digest": {
+      "errors": 180,
+      "trials": 275
+     },
+     "mixed_selector_thresholds": {
+      "errors": 161,
+      "trials": 247
+     },
+     "not_preregistered": {
+      "errors": 134,
+      "trials": 238
+     },
+     "overlapping_windows": {
+      "errors": 145,
+      "trials": 255
+     },
+     "reused_recording": {
+      "errors": 133,
+      "trials": 257
+     },
+     "unplanned_extra_window": {
+      "errors": 146,
+      "trials": 244
+     },
+     "vacuous_property_gates": {
+      "errors": 192,
+      "trials": 274
+     },
+     "window_clock_unavailable": {
+      "errors": 245,
+      "trials": 245
+     }
+    },
+    "evaluator_error_rate": 0.615,
+    "first_error_examples": [
+     {
+      "corruptions": [
+       "independence_undeclared",
+       "instrument_unknown"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "mixed_selector_thresholds",
+       "failed_window_without_channel"
+      ],
+      "state": "CRASH:KeyError",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "reused_recording",
+       "vacuous_property_gates"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "failed_window_without_channel"
+      ],
+      "state": "CRASH:KeyError",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "duplicated_window_id",
+       "missingness_undeclared"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "unplanned_extra_window"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "overlapping_windows"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "mixed_selector_thresholds",
+       "unplanned_extra_window",
+       "failed_window_without_channel"
+      ],
+      "state": "CRASH:KeyError",
+      "terminal_budget": false
+     },
+     {
+      "corruptions": [
+       "instrument_unknown",
+       "clock_domain_undeclared",
+       "duplicated_window_id"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     },
+     {
+      "corruptions": [
+       "mixed_selector_config_digest",
+       "independence_undeclared"
+      ],
+      "state": "BUDGET_EXHAUSTED",
+      "terminal_budget": true
+     }
+    ],
+    "single_corruption_states": {
+     "clock_domain_undeclared": "INSUFFICIENT_EVIDENCE",
+     "clock_domain_undeclared:terminal": "BUDGET_EXHAUSTED",
+     "data_not_qualified": "DATA_INVALID",
+     "data_not_qualified:terminal": "DATA_INVALID",
+     "duplicated_window_id": "INSUFFICIENT_EVIDENCE",
+     "duplicated_window_id:terminal": "BUDGET_EXHAUSTED",
+     "failed_window_without_channel": "CRASH:KeyError",
+     "failed_window_without_channel:terminal": "CRASH:KeyError",
+     "independence_undeclared": "INSUFFICIENT_EVIDENCE",
+     "independence_undeclared:terminal": "BUDGET_EXHAUSTED",
+     "instrument_unknown": "INSUFFICIENT_EVIDENCE",
+     "instrument_unknown:terminal": "BUDGET_EXHAUSTED",
+     "missing_planned_window": "INSUFFICIENT_EVIDENCE",
+     "missing_planned_window:terminal": "BUDGET_EXHAUSTED",
+     "missingness_undeclared": "INSUFFICIENT_EVIDENCE",
+     "missingness_undeclared:terminal": "BUDGET_EXHAUSTED",
+     "mixed_selector_config_digest": "RESEARCH_CANDIDATE",
+     "mixed_selector_config_digest:terminal": "RESEARCH_CANDIDATE",
+     "mixed_selector_thresholds": "RESEARCH_CANDIDATE",
+     "mixed_selector_thresholds:terminal": "RESEARCH_CANDIDATE",
+     "not_preregistered": "INSUFFICIENT_EVIDENCE",
+     "not_preregistered:terminal": "BUDGET_EXHAUSTED",
+     "overlapping_windows": "INSUFFICIENT_EVIDENCE",
+     "overlapping_windows:terminal": "BUDGET_EXHAUSTED",
+     "reused_recording": "INSUFFICIENT_EVIDENCE",
+     "reused_recording:terminal": "BUDGET_EXHAUSTED",
+     "unplanned_extra_window": "INSUFFICIENT_EVIDENCE",
+     "unplanned_extra_window:terminal": "BUDGET_EXHAUSTED",
+     "vacuous_property_gates": "RESEARCH_CANDIDATE",
+     "vacuous_property_gates:terminal": "RESEARCH_CANDIDATE",
+     "window_clock_unavailable": "CRASH:TypeError",
+     "window_clock_unavailable:terminal": "CRASH:TypeError"
+    },
+    "trials": 2000
+   },
+   "null_controls": {
+    "candidate_rate": 1.0,
+    "states": {
+     "RESEARCH_CANDIDATE": 2000
+    },
+    "trials": 2000
+   }
+  },
+  "review_final": {
+   "ar1_power": {
+    "0.3": {
+     "flagged_rate": 0.1825
+    },
+    "0.6": {
+     "flagged_rate": 0.7625
+    },
+    "0.9": {
+     "flagged_rate": 0.982
+    }
+   },
+   "censored_controls": {
+    "candidate_rate": 0.9955,
+    "states": {
+     "NOT_ASSESSABLE": 9,
+     "RESEARCH_CANDIDATE": 1991
+    },
+    "trials": 2000
+   },
+   "corruptions": {
+    "by_kind": {
+     "clock_domain_undeclared": {
+      "errors": 0,
+      "trials": 266
+     },
+     "data_not_qualified": {
+      "errors": 0,
+      "trials": 253
+     },
+     "duplicated_window_id": {
+      "errors": 0,
+      "trials": 243
+     },
+     "failed_window_without_channel": {
+      "errors": 0,
+      "trials": 254
+     },
+     "independence_undeclared": {
+      "errors": 0,
+      "trials": 239
+     },
+     "instrument_unknown": {
+      "errors": 0,
+      "trials": 239
+     },
+     "missing_planned_window": {
+      "errors": 0,
+      "trials": 241
+     },
+     "missingness_undeclared": {
+      "errors": 0,
+      "trials": 237
+     },
+     "mixed_selector_config_digest": {
+      "errors": 0,
+      "trials": 275
+     },
+     "mixed_selector_thresholds": {
+      "errors": 0,
+      "trials": 247
+     },
+     "not_preregistered": {
+      "errors": 0,
+      "trials": 238
+     },
+     "overlapping_windows": {
+      "errors": 0,
+      "trials": 255
+     },
+     "reused_recording": {
+      "errors": 0,
+      "trials": 257
+     },
+     "unplanned_extra_window": {
+      "errors": 0,
+      "trials": 244
+     },
+     "vacuous_property_gates": {
+      "errors": 0,
+      "trials": 274
+     },
+     "window_clock_unavailable": {
+      "errors": 0,
+      "trials": 245
+     }
+    },
+    "evaluator_error_rate": 0.0,
+    "first_error_examples": [],
+    "single_corruption_states": {
+     "clock_domain_undeclared": "CAMPAIGN_INVALID",
+     "clock_domain_undeclared:terminal": "CAMPAIGN_INVALID",
+     "data_not_qualified": "DATA_INVALID",
+     "data_not_qualified:terminal": "DATA_INVALID",
+     "duplicated_window_id": "CAMPAIGN_INVALID",
+     "duplicated_window_id:terminal": "CAMPAIGN_INVALID",
+     "failed_window_without_channel": "ACQUISITION_FAILURE",
+     "failed_window_without_channel:terminal": "ACQUISITION_FAILURE",
+     "independence_undeclared": "NOT_ASSESSABLE",
+     "independence_undeclared:terminal": "NOT_ASSESSABLE",
+     "instrument_unknown": "NOT_ASSESSABLE",
+     "instrument_unknown:terminal": "NOT_ASSESSABLE",
+     "missing_planned_window": "CAMPAIGN_INVALID",
+     "missing_planned_window:terminal": "CAMPAIGN_INVALID",
+     "missingness_undeclared": "NOT_ASSESSABLE",
+     "missingness_undeclared:terminal": "NOT_ASSESSABLE",
+     "mixed_selector_config_digest": "CAMPAIGN_INVALID",
+     "mixed_selector_config_digest:terminal": "CAMPAIGN_INVALID",
+     "mixed_selector_thresholds": "CAMPAIGN_INVALID",
+     "mixed_selector_thresholds:terminal": "CAMPAIGN_INVALID",
+     "not_preregistered": "NOT_ASSESSABLE",
+     "not_preregistered:terminal": "NOT_ASSESSABLE",
+     "overlapping_windows": "CAMPAIGN_INVALID",
+     "overlapping_windows:terminal": "CAMPAIGN_INVALID",
+     "reused_recording": "CAMPAIGN_INVALID",
+     "reused_recording:terminal": "CAMPAIGN_INVALID",
+     "unplanned_extra_window": "CAMPAIGN_INVALID",
+     "unplanned_extra_window:terminal": "CAMPAIGN_INVALID",
+     "vacuous_property_gates": "NOT_ASSESSABLE",
+     "vacuous_property_gates:terminal": "NOT_ASSESSABLE",
+     "window_clock_unavailable": "CAMPAIGN_INVALID",
+     "window_clock_unavailable:terminal": "CAMPAIGN_INVALID"
+    },
+    "trials": 2000
+   },
+   "null_controls": {
+    "candidate_rate": 0.9955,
+    "states": {
+     "NOT_ASSESSABLE": 9,
+     "RESEARCH_CANDIDATE": 1991
+    },
+    "trials": 2000
+   }
+  },
+  "review_lag1_per_cell": {
+   "ar1_power": {
+    "0.3": {
+     "flagged_rate": 0.408
+    },
+    "0.6": {
+     "flagged_rate": 0.89
+    },
+    "0.9": {
+     "flagged_rate": 0.994
+    }
+   },
+   "censored_controls": {
+    "candidate_rate": 0.964,
+    "states": {
+     "NOT_ASSESSABLE": 72,
+     "RESEARCH_CANDIDATE": 1928
+    },
+    "trials": 2000
+   },
+   "corruptions": {
+    "by_kind": {
+     "clock_domain_undeclared": {
+      "errors": 0,
+      "trials": 266
+     },
+     "data_not_qualified": {
+      "errors": 0,
+      "trials": 253
+     },
+     "duplicated_window_id": {
+      "errors": 0,
+      "trials": 243
+     },
+     "failed_window_without_channel": {
+      "errors": 0,
+      "trials": 254
+     },
+     "independence_undeclared": {
+      "errors": 0,
+      "trials": 239
+     },
+     "instrument_unknown": {
+      "errors": 0,
+      "trials": 239
+     },
+     "missing_planned_window": {
+      "errors": 0,
+      "trials": 241
+     },
+     "missingness_undeclared": {
+      "errors": 0,
+      "trials": 237
+     },
+     "mixed_selector_config_digest": {
+      "errors": 0,
+      "trials": 275
+     },
+     "mixed_selector_thresholds": {
+      "errors": 0,
+      "trials": 247
+     },
+     "not_preregistered": {
+      "errors": 0,
+      "trials": 238
+     },
+     "overlapping_windows": {
+      "errors": 0,
+      "trials": 255
+     },
+     "reused_recording": {
+      "errors": 0,
+      "trials": 257
+     },
+     "unplanned_extra_window": {
+      "errors": 0,
+      "trials": 244
+     },
+     "vacuous_property_gates": {
+      "errors": 0,
+      "trials": 274
+     },
+     "window_clock_unavailable": {
+      "errors": 0,
+      "trials": 245
+     }
+    },
+    "evaluator_error_rate": 0.0,
+    "first_error_examples": [],
+    "single_corruption_states": {
+     "clock_domain_undeclared": "CAMPAIGN_INVALID",
+     "clock_domain_undeclared:terminal": "CAMPAIGN_INVALID",
+     "data_not_qualified": "DATA_INVALID",
+     "data_not_qualified:terminal": "DATA_INVALID",
+     "duplicated_window_id": "CAMPAIGN_INVALID",
+     "duplicated_window_id:terminal": "CAMPAIGN_INVALID",
+     "failed_window_without_channel": "ACQUISITION_FAILURE",
+     "failed_window_without_channel:terminal": "ACQUISITION_FAILURE",
+     "independence_undeclared": "NOT_ASSESSABLE",
+     "independence_undeclared:terminal": "NOT_ASSESSABLE",
+     "instrument_unknown": "NOT_ASSESSABLE",
+     "instrument_unknown:terminal": "NOT_ASSESSABLE",
+     "missing_planned_window": "CAMPAIGN_INVALID",
+     "missing_planned_window:terminal": "CAMPAIGN_INVALID",
+     "missingness_undeclared": "NOT_ASSESSABLE",
+     "missingness_undeclared:terminal": "NOT_ASSESSABLE",
+     "mixed_selector_config_digest": "CAMPAIGN_INVALID",
+     "mixed_selector_config_digest:terminal": "CAMPAIGN_INVALID",
+     "mixed_selector_thresholds": "CAMPAIGN_INVALID",
+     "mixed_selector_thresholds:terminal": "CAMPAIGN_INVALID",
+     "not_preregistered": "NOT_ASSESSABLE",
+     "not_preregistered:terminal": "NOT_ASSESSABLE",
+     "overlapping_windows": "CAMPAIGN_INVALID",
+     "overlapping_windows:terminal": "CAMPAIGN_INVALID",
+     "reused_recording": "CAMPAIGN_INVALID",
+     "reused_recording:terminal": "CAMPAIGN_INVALID",
+     "unplanned_extra_window": "CAMPAIGN_INVALID",
+     "unplanned_extra_window:terminal": "CAMPAIGN_INVALID",
+     "vacuous_property_gates": "NOT_ASSESSABLE",
+     "vacuous_property_gates:terminal": "NOT_ASSESSABLE",
+     "window_clock_unavailable": "CAMPAIGN_INVALID",
+     "window_clock_unavailable:terminal": "CAMPAIGN_INVALID"
+    },
+    "trials": 2000
+   },
+   "null_controls": {
+    "candidate_rate": 0.964,
+    "states": {
+     "NOT_ASSESSABLE": 72,
+     "RESEARCH_CANDIDATE": 1928
+    },
+    "trials": 2000
+   }
+  }
+ },
+ "trials": 2000
+}
