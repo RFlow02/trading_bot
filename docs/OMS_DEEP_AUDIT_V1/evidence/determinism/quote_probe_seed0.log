@@ -1,0 +1,30 @@
+{
+  "generated_passed": 3000,
+  "generated_failures": 0,
+  "mutants_killed": 5,
+  "scenarios": {
+    "crossed": "RETURN",
+    "locked": "RETURN",
+    "empty": "RETURN",
+    "tiny": "RETURN",
+    "flash_crash": "RETURN",
+    "float_mid_overflow": "RAISE",
+    "spread_multiply_overflow": "RETURN",
+    "stale_direct_core": "RETURN",
+    "zero_depth_sizing": "RETURN",
+    "extreme_volatility": "RETURN",
+    "underflow_weights": "RAISE",
+    "underflow_budget": "RAISE",
+    "bool_prices": "RETURN",
+    "missing_string_price": "RAISE",
+    "minimum_notional": "RETURN",
+    "maximum_inventory": "RETURN",
+    "price_snap_bid": "RETURN",
+    "price_snap_ask": "RETURN",
+    "amount_snap": "RETURN",
+    "vanishing_k": "RAISE",
+    "trend_population_sigma": "RETURN",
+    "absent_depth_when_sizing_enabled": "RETURN",
+    "fees_above_spread": "RETURN"
+  }
+}

@@ -1,0 +1,3875 @@
+{
+  "method": "Automated bounded index of versioned log/ndjson/jsonl files; matches are observations, not incident diagnoses",
+  "files": 177,
+  "entries": [
+    {
+      "path": "docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/full_baseline.log",
+      "sha256": "b50ac49d7a55b14234be73b5dd2bbd93cf284c737ea5df0fe38739b5221d44cb",
+      "bytes": 264,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 1,
+          "text": "{\"mode\": \"FULL\", \"jobs\": 16, \"wall_seconds\": 205.08, \"parallel_phase_seconds\": 172.64, \"serial_phase_seconds\": 32.08, \"modules\": 244, \"tests\": 4210, \"status_counts\": {\"ok\": 4207, \"skip\": 3}, \"verdict\": \"PASS\"}"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/full_candidate.log",
+      "sha256": "e4f95ad204aa1fbe412f87e05e632db968555a0c0e941f366f616871b06ac92e",
+      "bytes": 265,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 1,
+          "text": "{\"mode\": \"FULL\", \"jobs\": 16, \"wall_seconds\": 186.84, \"parallel_phase_seconds\": 156.84, \"serial_phase_seconds\": 29.87, \"modules\": 245, \"tests\": 4244, \"status_counts\": {\"ok\": 4241, \"skip\": 3}, \"verdict\": \"PASS\"}"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "docs/COVERAGE_INTEGRITY_TEMPORAL_AUDIT_V1/evidence/targeted_tests.log",
+      "sha256": "38fd25393a86e7daf1fa17a048c7efc8b78ae1601e7a76e481853dc09cadee37",
+      "bytes": 10900,
+      "lines": 58,
+      "matched_lines": [
+        {
+          "line": 56,
+          "text": "Ran 53 tests in 2.704s"
+        },
+        {
+          "line": 58,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/full_suite_baseline.log",
+      "sha256": "63abbcee5ed95045c40757671d34241ad9a1954b3e8c18be4f0d157508d3c0f3",
+      "bytes": 725790,
+      "lines": 4702,
+      "matched_lines": [
+        {
+          "line": 4474,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 4492,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4493,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4496,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 4514,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4515,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4518,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 4539,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4540,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4543,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 4564,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4565,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4568,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4589,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4590,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4593,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4611,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4612,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4615,
+          "text": "ERROR: test_observation_reports_the_library_actually_loaded (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded)"
+        },
+        {
+          "line": 4626,
+          "text": "ERROR: test_no_consent_can_authorize_another_instrument_and_nothing_is_touched (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched)"
+        },
+        {
+          "line": 4650,
+          "text": "ERROR: test_public_activation_is_refused_before_any_effect (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect)"
+        },
+        {
+          "line": 4674,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4684,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4687,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4697,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4700,
+          "text": "Ran 4098 tests in 1166.025s"
+        },
+        {
+          "line": 4702,
+          "text": "FAILED (failures=2, errors=9, skipped=3)"
+        }
+      ],
+      "matches_total": 27
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/full_suite_branch.log",
+      "sha256": "bfe9a3280425a198a351ff84ab7ecfb7f493e3a6bcf5466a30edc0c7f61ec304",
+      "bytes": 731358,
+      "lines": 4730,
+      "matched_lines": [
+        {
+          "line": 4502,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 4520,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4521,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4524,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 4542,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4543,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4546,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 4567,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4568,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4571,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 4592,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4593,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4596,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4617,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4618,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4621,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4639,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4640,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4643,
+          "text": "ERROR: test_observation_reports_the_library_actually_loaded (recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded)"
+        },
+        {
+          "line": 4654,
+          "text": "ERROR: test_no_consent_can_authorize_another_instrument_and_nothing_is_touched (orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched)"
+        },
+        {
+          "line": 4678,
+          "text": "ERROR: test_public_activation_is_refused_before_any_effect (orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect)"
+        },
+        {
+          "line": 4702,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4712,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4715,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4725,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4728,
+          "text": "Ran 4124 tests in 1105.722s"
+        },
+        {
+          "line": 4730,
+          "text": "FAILED (failures=2, errors=9, skipped=3)"
+        }
+      ],
+      "matches_total": 27
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/activity_windows_mixed.log",
+      "sha256": "e77ecec8718e8bd379d967dcc2bcc5fb19887c0b8ed3b50c5383e2a4523028fd",
+      "bytes": 965,
+      "lines": 14,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "FAIL: test_activity_only_uses_final_window_and_metadata_is_not_reacquired (orchestration.orchestration_tests.test_balanced_discovery.WindowIsolationTests.test_activity_only_uses_final_window_and_metadata_is_not_reacquired)"
+        },
+        {
+          "line": 12,
+          "text": "Ran 26 tests in 0.892s"
+        },
+        {
+          "line": 14,
+          "text": "FAILED (failures=1)"
+        }
+      ],
+      "matches_total": 3
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/baseline.log",
+      "sha256": "940e2fc319f680af7cfa2541f82c1c5035692c6c99ef00a9ff39e7d510344a8c",
+      "bytes": 130,
+      "lines": 5,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "Ran 26 tests in 1.022s"
+        },
+        {
+          "line": 5,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/invalid_metrics_allowed.log",
+      "sha256": "5d61d7fd56aacfc1776047d61faff17f68134fbae552f2c7d7cb769b6ab6166c",
+      "bytes": 1426,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "ERROR: test_missing_nonfinite_bool_and_enormous_integer_rejected (research.research_tests.test_balanced_discovery_v1.AllocationTests.test_missing_nonfinite_bool_and_enormous_integer_rejected)"
+        },
+        {
+          "line": 17,
+          "text": "Ran 26 tests in 0.760s"
+        },
+        {
+          "line": 19,
+          "text": "FAILED (errors=1)"
+        }
+      ],
+      "matches_total": 3
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/invalid_observation_counts_ignored.log",
+      "sha256": "b88f2d8d0c36872f72724f1485b2a1a5b41794a1d985023e36039a3c0f613801",
+      "bytes": 1415,
+      "lines": 23,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "FAIL: test_missing_observation_diagnostics_cannot_pass_as_valid_data (research.research_tests.test_balanced_discovery_v1.BalancedRunnerTests.test_missing_observation_diagnostics_cannot_pass_as_valid_data)"
+        },
+        {
+          "line": 21,
+          "text": "Ran 26 tests in 0.751s"
+        },
+        {
+          "line": 23,
+          "text": "FAILED (failures=1)"
+        }
+      ],
+      "matches_total": 3
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/observation_budget_ignored.log",
+      "sha256": "a885d8afecc5f5e4c19ed7e9ad247b628e9d09a410d54efb75a884c0cc0f438f",
+      "bytes": 1337,
+      "lines": 20,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "FAIL: test_budget_caps_observation_even_when_all_candidates_fail (research.research_tests.test_balanced_discovery_v1.BalancedRunnerTests.test_budget_caps_observation_even_when_all_candidates_fail)"
+        },
+        {
+          "line": 18,
+          "text": "Ran 26 tests in 0.740s"
+        },
+        {
+          "line": 20,
+          "text": "FAILED (failures=1)"
+        }
+      ],
+      "matches_total": 3
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/spread_sort_replaces_coverage.log",
+      "sha256": "d2368e82025df9d6bc031686956fc8de29a9db3ca1d4728ba94c5b695710e6c2",
+      "bytes": 888,
+      "lines": 14,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "FAIL: test_joint_and_marginal_diversity_without_utility_weights (research.research_tests.test_balanced_discovery_v1.AllocationTests.test_joint_and_marginal_diversity_without_utility_weights)"
+        },
+        {
+          "line": 12,
+          "text": "Ran 26 tests in 0.738s"
+        },
+        {
+          "line": 14,
+          "text": "FAILED (failures=1)"
+        }
+      ],
+      "matches_total": 3
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/mutations/unknown_listing_passes.log",
+      "sha256": "15ecfb962dea8fba44edc54e3cd34865a0d81ef8b2dc2e4b2e44b684531d0d28",
+      "bytes": 1842,
+      "lines": 29,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "FAIL: test_unknown_listing_stops_qualified_fixture_and_full_research_report_is_durable (orchestration.orchestration_tests.test_balanced_discovery.PipelineTests.test_unknown_listing_stops_qualified_fixture_and_full_research_report_is_durable)"
+        },
+        {
+          "line": 15,
+          "text": "FAIL: test_listing_veto_cannot_weaken_native_failure (orchestration.orchestration_tests.test_balanced_discovery.WindowIsolationTests.test_listing_veto_cannot_weaken_native_failure)"
+        },
+        {
+          "line": 27,
+          "text": "Ran 26 tests in 6.388s"
+        },
+        {
+          "line": 29,
+          "text": "FAILED (failures=2)"
+        }
+      ],
+      "matches_total": 4
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/pin_guards_baseline_corrected.log",
+      "sha256": "5a35299833ebf4bfa04860a3f2eb5cfab0c243fee42e4cf98c1c3403fa164c24",
+      "bytes": 2994,
+      "lines": 21,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "Ran 16 tests in 1.859s"
+        },
+        {
+          "line": 21,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/pin_guards_branch_corrected.log",
+      "sha256": "ca6dabf61d3b86feb67e6a0141fddb8f389fde6a6d617f18492032e5683bade1",
+      "bytes": 2994,
+      "lines": 21,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "Ran 16 tests in 1.976s"
+        },
+        {
+          "line": 21,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/DISCOVERY_MANAGER_V1/evidence/targeted_tests.log",
+      "sha256": "834dcc6acdf2f80a89f5a8d1035639ac370db2b25635aad13ac0526f6f296ad2",
+      "bytes": 22742,
+      "lines": 121,
+      "matched_lines": [
+        {
+          "line": 119,
+          "text": "Ran 116 tests in 6.879s"
+        },
+        {
+          "line": 121,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/MARKET_DATA_CALIBRATION_V1/evidence/ledger.ndjson",
+      "sha256": "e56c718c81343b9b7da9573d2834f8820c452d1817d3fe46b333a62a000ea1fb",
+      "bytes": 31711,
+      "lines": 12,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/initial_M2_failed.log",
+      "sha256": "96dee23a62440f3e121841162fb868460586963316c9bf4abcf9474ee942ce1f",
+      "bytes": 20092,
+      "lines": 231,
+      "matched_lines": [
+        {
+          "line": 6,
+          "text": "ERROR: test_duplicate_snapshots_or_trades_do_not_inflate_information (research.research_tests.test_research_v2_evidence.EvidenceTests.test_duplicate_snapshots_or_trades_do_not_inflate_information)"
+        },
+        {
+          "line": 26,
+          "text": "ERROR: test_future_mutations_cannot_change_earlier_reconstructed_states (research.research_tests.test_research_v2_evidence.EvidenceTests.test_future_mutations_cannot_change_earlier_reconstructed_states)"
+        },
+        {
+          "line": 43,
+          "text": "ERROR: test_missing_interval_or_invalid_lifecycle_cannot_be_filled (research.research_tests.test_research_v2_evidence.EvidenceTests.test_missing_interval_or_invalid_lifecycle_cannot_be_filled)"
+        },
+        {
+          "line": 69,
+          "text": "ERROR: test_missing_native_report_is_explicit_unavailable_reconciliation (research.research_tests.test_research_v2_evidence.EvidenceTests.test_missing_native_report_is_explicit_unavailable_reconciliation)"
+        },
+        {
+          "line": 88,
+          "text": "ERROR: test_relinked_nonce_backwards_or_lineage_change_is_still_invalid (research.research_tests.test_research_v2_evidence.EvidenceTests.test_relinked_nonce_backwards_or_lineage_change_is_still_invalid)"
+        },
+        {
+          "line": 114,
+          "text": "ERROR: test_same_input_replays_byte_identically_and_reconciles_native_buffers (research.research_tests.test_research_v2_evidence.EvidenceTests.test_same_input_replays_byte_identically_and_reconciles_native_buffers)"
+        },
+        {
+          "line": 134,
+          "text": "FAIL: test_generation_contamination_is_rejected_even_with_valid_hash (research.research_tests.test_research_v2_evidence.EvidenceTests.test_generation_contamination_is_rejected_even_with_valid_hash)"
+        },
+        {
+          "line": 153,
+          "text": "FAIL: test_incomplete_end_marker_cannot_be_promoted_by_complete_manifest (research.research_tests.test_research_v2_evidence.EvidenceTests.test_incomplete_end_marker_cannot_be_promoted_by_complete_manifest)"
+        },
+        {
+          "line": 172,
+          "text": "FAIL: test_native_evidence_or_checkpoint_disagreement_cannot_be_accepted (research.research_tests.test_research_v2_evidence.EvidenceTests.test_native_evidence_or_checkpoint_disagreement_cannot_be_accepted)"
+        },
+        {
+          "line": 191,
+          "text": "FAIL: test_nonmonotonic_source_clock_is_not_sorted_or_repaired (research.research_tests.test_research_v2_evidence.EvidenceTests.test_nonmonotonic_source_clock_is_not_sorted_or_repaired)"
+        },
+        {
+          "line": 210,
+          "text": "FAIL: test_windows_cannot_extend_into_unrecorded_intervals (research.research_tests.test_research_v2_evidence.EvidenceTests.test_windows_cannot_extend_into_unrecorded_intervals)"
+        },
+        {
+          "line": 229,
+          "text": "Ran 84 tests in 18.062s"
+        },
+        {
+          "line": 231,
+          "text": "FAILED (failures=5, errors=6)"
+        }
+      ],
+      "matches_total": 13
+    },
+    {
+      "path": "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/initial_M2_missing_flow.log",
+      "sha256": "48359be510a97fb0f5dedea3d792919009afc25d67851359878072305337d143",
+      "bytes": 2434,
+      "lines": 28,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "ERROR: test_same_input_replays_byte_identically_and_reconciles_native_buffers (research.research_tests.test_research_v2_evidence.EvidenceTests.test_same_input_replays_byte_identically_and_reconciles_native_buffers)"
+        },
+        {
+          "line": 26,
+          "text": "Ran 16 tests in 10.293s"
+        },
+        {
+          "line": 28,
+          "text": "FAILED (errors=1)"
+        }
+      ],
+      "matches_total": 3
+    },
+    {
+      "path": "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M1.log",
+      "sha256": "6bed89b558dcd800ef713eecb6e3ce15a9af52295b9e4cf252dea91578753d0f",
+      "bytes": 2402,
+      "lines": 9,
+      "matched_lines": [
+        {
+          "line": 7,
+          "text": "Ran 130 tests in 5.471s"
+        },
+        {
+          "line": 9,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M2.log",
+      "sha256": "2701a08db370a8729cd40e59c3aa976ac1cb6605022b34a8067ad501439971bf",
+      "bytes": 2403,
+      "lines": 9,
+      "matched_lines": [
+        {
+          "line": 7,
+          "text": "Ran 85 tests in 12.752s"
+        },
+        {
+          "line": 9,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M3.log",
+      "sha256": "3840fc2a0848380138a408d9bed6fc0e5fa08d1143255226e8be276b48c1b685",
+      "bytes": 2852,
+      "lines": 10,
+      "matched_lines": [
+        {
+          "line": 8,
+          "text": "Ran 72 tests in 4.434s"
+        },
+        {
+          "line": 10,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/MARKET_RESEARCH_PAIR_SELECTION_V2/evidence/targeted_M4.log",
+      "sha256": "80df4b1a4b8209f5b625dc564bed0c7582f981e588140caf06be006470ad516c",
+      "bytes": 1951,
+      "lines": 8,
+      "matched_lines": [
+        {
+          "line": 6,
+          "text": "Ran 141 tests in 18.559s"
+        },
+        {
+          "line": 8,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/MARKOUT_TOLERANCE_COUNTERFACTUAL_V1/evidence/targeted_tests.log",
+      "sha256": "aacec29b87440ba6e02704166e7fd7093c29dc27c3309d15cf2ea62f0d9d401f",
+      "bytes": 3906,
+      "lines": 24,
+      "matched_lines": [
+        {
+          "line": 22,
+          "text": "Ran 19 tests in 1.978s"
+        },
+        {
+          "line": 24,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/focused_tests.log",
+      "sha256": "41d8dd654c5e77f3b74e85bfb39d27422bf7da03270e67af42570b269f917fdc",
+      "bytes": 31380,
+      "lines": 182,
+      "matched_lines": [
+        {
+          "line": 151,
+          "text": "Ran 143 tests in 5.223s"
+        },
+        {
+          "line": 153,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/full_suite_baseline.log",
+      "sha256": "eb0ee8040fa5bab7eee9603aa8e78e23800e7f1b26af3baee7c5607a6246033a",
+      "bytes": 726447,
+      "lines": 4686,
+      "matched_lines": [
+        {
+          "line": 4517,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 4535,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4536,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4539,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 4557,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4558,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4561,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 4582,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4583,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4586,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 4607,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4608,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4611,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4632,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4633,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4636,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4654,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4655,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4658,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4668,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4671,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4681,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4684,
+          "text": "Ran 4124 tests in 1081.888s"
+        },
+        {
+          "line": 4686,
+          "text": "FAILED (failures=2, errors=6, skipped=3)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/full_suite_branch.log",
+      "sha256": "dba60c24722747fb37d3dd19de5b484cb1eadd539a0b39af3c7e71df27cfc952",
+      "bytes": 732443,
+      "lines": 4710,
+      "matched_lines": [
+        {
+          "line": 4541,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 4559,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4560,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4563,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 4581,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4582,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4585,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 4606,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4607,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4610,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 4631,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4632,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4635,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4656,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4657,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4660,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4678,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4679,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4682,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4692,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4695,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4705,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4708,
+          "text": "Ran 4145 tests in 1075.846s"
+        },
+        {
+          "line": 4710,
+          "text": "FAILED (failures=2, errors=6, skipped=3)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/mutations/baseline.log",
+      "sha256": "7a75d924313c510e0e6305cba8580c1501365477b6fdd4cf97153e1cb82febe0",
+      "bytes": 5600,
+      "lines": 29,
+      "matched_lines": [
+        {
+          "line": 27,
+          "text": "Ran 21 tests in 1.898s"
+        },
+        {
+          "line": 29,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/mutations/listing_veto_ignored.log",
+      "sha256": "06ec8048c3f145265e901ffe3012c3246ced8e039ba711871542330cdf6e6056",
+      "bytes": 12477,
+      "lines": 155,
+      "matched_lines": [
+        {
+          "line": 33,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='st', value=True)"
+        },
+        {
+          "line": 53,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='st', value='true')"
+        },
+        {
+          "line": 73,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='status', value='3')"
+        },
+        {
+          "line": 93,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='status', value='2')"
+        },
+        {
+          "line": 113,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='isSpotTradingAllowed', value=False)"
+        },
+        {
+          "line": 133,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='tradeSideType', value=2)"
+        },
+        {
+          "line": 153,
+          "text": "Ran 21 tests in 1.587s"
+        },
+        {
+          "line": 155,
+          "text": "FAILED (failures=6)"
+        }
+      ],
+      "matches_total": 8
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/mutations/partial_buffers_lost.log",
+      "sha256": "98f774a1306539bb539d72cb536afc54b59d0846ac61780133652de503300a2f",
+      "bytes": 8118,
+      "lines": 59,
+      "matched_lines": [
+        {
+          "line": 27,
+          "text": "ERROR: test_real_feed_failure_retains_partial_buffers_without_fabricating_post_fill (research.research_tests.test_targeted_research.ObserverEvidenceTests.test_real_feed_failure_retains_partial_buffers_without_fabricating_post_fill)"
+        },
+        {
+          "line": 42,
+          "text": "ERROR: test_real_observer_profiles_and_samples_unchanged_when_capture_enabled (research.research_tests.test_targeted_research.ObserverEvidenceTests.test_real_observer_profiles_and_samples_unchanged_when_capture_enabled)"
+        },
+        {
+          "line": 57,
+          "text": "Ran 21 tests in 1.593s"
+        },
+        {
+          "line": 59,
+          "text": "FAILED (errors=2)"
+        }
+      ],
+      "matches_total": 4
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/mutations/requested_symbols_replaced.log",
+      "sha256": "f5bbba1f1fdbd3c1159fd46414e8310a923889c319be72637a6a3479ac60fd54",
+      "bytes": 33976,
+      "lines": 578,
+      "matched_lines": [
+        {
+          "line": 44,
+          "text": "FAIL: test_alias_market_id_in_unrequested_universe_vetoes_ambiguous_identity (research.research_tests.test_targeted_research.TargetedTests.test_alias_market_id_in_unrequested_universe_vetoes_ambiguous_identity)"
+        },
+        {
+          "line": 70,
+          "text": "FAIL: test_api_disabled_symbol_is_not_observed (research.research_tests.test_targeted_research.TargetedTests.test_api_disabled_symbol_is_not_observed)"
+        },
+        {
+          "line": 96,
+          "text": "FAIL: test_duplicate_requests_rejected_and_other_explicit_request_retained (research.research_tests.test_targeted_research.TargetedTests.test_duplicate_requests_rejected_and_other_explicit_request_retained)"
+        },
+        {
+          "line": 122,
+          "text": "FAIL: test_explicit_pair_cohort_once_for_600_seconds_native_parameters_and_selector (research.research_tests.test_targeted_research.TargetedTests.test_explicit_pair_cohort_once_for_600_seconds_native_parameters_and_selector)"
+        },
+        {
+          "line": 148,
+          "text": "FAIL: test_feed_failure_is_visible_no_retry_no_replacement (research.research_tests.test_targeted_research.TargetedTests.test_feed_failure_is_visible_no_retry_no_replacement)"
+        },
+        {
+          "line": 166,
+          "text": "FAIL: test_history_exclusion_has_no_substitution_or_cutoff (research.research_tests.test_targeted_research.TargetedTests.test_history_exclusion_has_no_substitution_or_cutoff)"
+        },
+        {
+          "line": 192,
+          "text": "FAIL: test_identity_is_checked_against_metadata_never_reconstructed (research.research_tests.test_targeted_research.TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed) (field='base')"
+        },
+        {
+          "line": 212,
+          "text": "FAIL: test_identity_is_checked_against_metadata_never_reconstructed (research.research_tests.test_targeted_research.TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed) (field='symbol')"
+        },
+        {
+          "line": 232,
+          "text": "FAIL: test_identity_is_checked_against_metadata_never_reconstructed (research.research_tests.test_targeted_research.TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed) (field='id')"
+        },
+        {
+          "line": 252,
+          "text": "FAIL: test_identity_is_checked_against_metadata_never_reconstructed (research.research_tests.test_targeted_research.TargetedTests.test_identity_is_checked_against_metadata_never_reconstructed) (field='quote')"
+        },
+        {
+          "line": 272,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (field='active')"
+        },
+        {
+          "line": 292,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (field='spot')"
+        },
+        {
+          "line": 312,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (field='info')"
+        },
+        {
+          "line": 332,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (field='limits')"
+        },
+        {
+          "line": 352,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (ticker='quoteVolume')"
+        },
+        {
+          "line": 372,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (ticker='bid')"
+        },
+        {
+          "line": 392,
+          "text": "FAIL: test_market_universe_gates_and_prescreen_bounds_are_not_bypassed (research.research_tests.test_targeted_research.TargetedTests.test_market_universe_gates_and_prescreen_bounds_are_not_bypassed) (ticker='ask')"
+        },
+        {
+          "line": 412,
+          "text": "FAIL: test_missing_instrument_is_recorded_without_replacement_and_partial_is_explicit (research.research_tests.test_targeted_research.TargetedTests.test_missing_instrument_is_recorded_without_replacement_and_partial_is_explicit)"
+        },
+        {
+          "line": 438,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='st', value=True)"
+        },
+        {
+          "line": 458,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='st', value='true')"
+        },
+        {
+          "line": 478,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='status', value='3')"
+        },
+        {
+          "line": 498,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='status', value='2')"
+        },
+        {
+          "line": 518,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='isSpotTradingAllowed', value=False)"
+        },
+        {
+          "line": 538,
+          "text": "FAIL: test_st_offline_delisting_and_side_restriction_veto (research.research_tests.test_targeted_research.TargetedTests.test_st_offline_delisting_and_side_restriction_veto) (key='tradeSideType', value=2)"
+        },
+        {
+          "line": 558,
+          "text": "FAIL: test_unrequested_or_duplicate_profile_is_refused (research.research_tests.test_targeted_research.TargetedTests.test_unrequested_or_duplicate_profile_is_refused)"
+        },
+        {
+          "line": 576,
+          "text": "Ran 21 tests in 1.686s"
+        },
+        {
+          "line": 578,
+          "text": "FAILED (failures=25)"
+        }
+      ],
+      "matches_total": 27
+    },
+    {
+      "path": "docs/TARGETED_RESEARCH_OBSERVATION_V1/evidence/mutations/research_mode_guard_removed.log",
+      "sha256": "3a258bae19443225e5fda4225e9973131afe42fbe41a2165c98bef23322cb84b",
+      "bytes": 9151,
+      "lines": 59,
+      "matched_lines": [
+        {
+          "line": 30,
+          "text": "FAIL: test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='SHADOW', iterations=1)"
+        },
+        {
+          "line": 39,
+          "text": "FAIL: test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='PAPER', iterations=1)"
+        },
+        {
+          "line": 48,
+          "text": "FAIL: test_targeted_research_refuses_session_modes_and_repeated_observation (orchestration.orchestration_tests.test_targeted_research.GuardTests.test_targeted_research_refuses_session_modes_and_repeated_observation) (mode='RESEARCH', iterations=2)"
+        },
+        {
+          "line": 57,
+          "text": "Ran 21 tests in 1.587s"
+        },
+        {
+          "line": 59,
+          "text": "FAILED (failures=3)"
+        }
+      ],
+      "matches_total": 5
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/fixture_A.attempts/attempts.ndjson",
+      "sha256": "2c170a3b8cd330901d36bb7f87c7ad213d190e44fcc05205969312e49ec9857a",
+      "bytes": 1731272,
+      "lines": 2402,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/fixture_C.attempts/attempts.ndjson",
+      "sha256": "6ee48245de3b5315d702849889e5e6b79346ad4ca65b763a7849beba9fddce7b",
+      "bytes": 4354412,
+      "lines": 6002,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/full_baseline.log",
+      "sha256": "4d9a09bd4e600d7c94ae82b9669fccf84b3e0fc0afca08ab8912bb624c6c5fcc",
+      "bytes": 264,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 1,
+          "text": "{\"mode\": \"FULL\", \"jobs\": 16, \"wall_seconds\": 212.68, \"parallel_phase_seconds\": 182.25, \"serial_phase_seconds\": 30.08, \"modules\": 245, \"tests\": 4244, \"status_counts\": {\"ok\": 4241, \"skip\": 3}, \"verdict\": \"PASS\"}"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/full_candidate.log",
+      "sha256": "ccd080b0f80910af7d5272494e4ba6a188e7b403d368a289e982e5c62438585a",
+      "bytes": 260,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 1,
+          "text": "{\"mode\": \"FULL\", \"jobs\": 16, \"wall_seconds\": 204.49, \"parallel_phase_seconds\": 172.3, \"serial_phase_seconds\": 31.84, \"modules\": 246, \"tests\": 4286, \"status_counts\": {\"ok\": 4283, \"skip\": 3}, \"verdict\": \"PASS\"}"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/full_candidate_initial.log",
+      "sha256": "be3a4a6dc254d7808ec3cdaf3ad225b4028602a5e95cb2d81a53aa9bfea133fd",
+      "bytes": 264,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 1,
+          "text": "{\"mode\": \"FULL\", \"jobs\": 16, \"wall_seconds\": 205.45, \"parallel_phase_seconds\": 173.3, \"serial_phase_seconds\": 31.78, \"modules\": 246, \"tests\": 4285, \"status_counts\": {\"ok\": 4282, \"skip\": 3}, \"verdict\": \"PASS\"}"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/overhead.log",
+      "sha256": "56a7f718fbfc42980ed360d4898d3ba5a86b7a2850fea10c2a2237f0d7237b96",
+      "bytes": 699,
+      "lines": 19,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/targeted_guard_final.log",
+      "sha256": "206de65e806708a337c1708696fb6467f5dee65aacb415f086bef94115a28d17",
+      "bytes": 8745,
+      "lines": 48,
+      "matched_lines": [
+        {
+          "line": 46,
+          "text": "Ran 42 tests in 0.762s"
+        },
+        {
+          "line": 48,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/targeted_tests.log",
+      "sha256": "2311deb752c4c897498e9f882baefab7309c5daea15ad7de75c1793cbd86608e",
+      "bytes": 31713,
+      "lines": 183,
+      "matched_lines": [
+        {
+          "line": 152,
+          "text": "Ran 146 tests in 3.807s"
+        },
+        {
+          "line": 154,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "docs/TEMPORAL_OBSERVABILITY_SAMPLING_V1/evidence/targeted_tests_final.log",
+      "sha256": "08ed1d5c0324a77751adbc635ea16413668bb5620d69b5b438c08ca924c3cee9",
+      "bytes": 32455,
+      "lines": 185,
+      "matched_lines": [
+        {
+          "line": 154,
+          "text": "Ran 147 tests in 3.948s"
+        },
+        {
+          "line": 156,
+          "text": "OK"
+        }
+      ],
+      "matches_total": 2
+    },
+    {
+      "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/focused_seed0.log",
+      "sha256": "1daed90b5518b44bf5d8add9b231fef90f7083e36bf6f679f988b5b00403e308",
+      "bytes": 13,
+      "lines": 1,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/focused_seed0_local.log",
+      "sha256": "a0f3944a1505f4f48a0674082dc7d216ca272ccf2ba0694a0764cb2f07d6edec",
+      "bytes": 221,
+      "lines": 4,
+      "matched_lines": [
+        {
+          "line": 4,
+          "text": "97 passed, 63 subtests passed in 21.85s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/focused_seed12345_local.log",
+      "sha256": "e2dacd6475b55334e33f20dd3226a02fd3182bc88c44e377688d72347ad4ca8a",
+      "bytes": 221,
+      "lines": 4,
+      "matched_lines": [
+        {
+          "line": 4,
+          "text": "97 passed, 63 subtests passed in 21.86s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/full_seed0_local.log",
+      "sha256": "f861ca790da2336ae4690ae5a6318dd18faad862106fbff38c87e76fde1dd7f6",
+      "bytes": 588020,
+      "lines": 4026,
+      "matched_lines": [
+        {
+          "line": 3857,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3875,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3876,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3879,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3897,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3898,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3901,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3922,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3923,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3926,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3947,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3948,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3951,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 3972,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3973,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3976,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 3994,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3995,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3998,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4008,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4011,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4021,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4024,
+          "text": "Ran 3437 tests in 391.229s"
+        },
+        {
+          "line": 4026,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/regressions_seed0.log",
+      "sha256": "cbecf24a2e86a9f82782ce247e12e9257db484ee71e4b6ed1f955c85c5773885",
+      "bytes": 1223,
+      "lines": 14,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_B3_STATEFUL_CAUSAL_REPLAY/results/regressions_seed0_local.log",
+      "sha256": "a7de373709e3a4768905fd2d121bb99a1a64eed606bc7d4d7879c4eda3eacb83",
+      "bytes": 1606,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "1348 passed, 687 subtests passed in 6.82s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_B_MULTIBAND_QUALIFICATION/results/focused_seed0.log",
+      "sha256": "fe0c04e0f71d31ab739162f81cedb5bb66a971c22792451a464933fd71969413",
+      "bytes": 2158,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "============================== 5 passed in 0.22s =============================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_B_MULTIBAND_QUALIFICATION/results/focused_seed12345.log",
+      "sha256": "a97849db5a525199f912746372bf3342cc34021d919674b69fa819350ba0a145",
+      "bytes": 2158,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "============================== 5 passed in 0.25s =============================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_B_MULTIBAND_QUALIFICATION/results/full_seed0.log",
+      "sha256": "c9c4f6784f6057809d2e2c97aba851ca3cbde1a20524320c0ec1ce341d4dac7a",
+      "bytes": 588025,
+      "lines": 4026,
+      "matched_lines": [
+        {
+          "line": 3857,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3875,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3876,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3879,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3897,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3898,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3901,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3922,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3923,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3926,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3947,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3948,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3951,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 3972,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3973,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3976,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 3994,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3995,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3998,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4008,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4011,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4021,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4024,
+          "text": "Ran 3437 tests in 477.345s"
+        },
+        {
+          "line": 4026,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_B_MULTIBAND_QUALIFICATION/results/regressions_seed0.log",
+      "sha256": "072581e41be9fd808680dea78fa278d5cbe7f819144fc5b365dc238b68f4c274",
+      "bytes": 1607,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "1348 passed, 687 subtests passed in 13.86s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_C_ETH_STATEFUL_REPLAY/results/er05c_tests_final_seed0.log",
+      "sha256": "d9d905b88d432f0d6f15a0a1d54e77201e32d4550664236684c7b4b8d161f526",
+      "bytes": 3182,
+      "lines": 33,
+      "matched_lines": [
+        {
+          "line": 33,
+          "text": "============================= 12 passed in 24.09s ============================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_C_ETH_STATEFUL_REPLAY/results/er05c_tests_final_seed12345.log",
+      "sha256": "7bc5c1c59679e870a96a9722097f102bfc6b4e4256e59829e6f00306f8999fbf",
+      "bytes": 3182,
+      "lines": 33,
+      "matched_lines": [
+        {
+          "line": 33,
+          "text": "============================= 12 passed in 24.07s ============================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_C_ETH_STATEFUL_REPLAY/results/er05c_tests_initial_failure_seed0.log",
+      "sha256": "3cae7abb1033e57f8f96dce774d098781bfcd55ebd532235c6d3c15ac54bc82d",
+      "bytes": 10082,
+      "lines": 47,
+      "matched_lines": [
+        {
+          "line": 47,
+          "text": "======================== 1 failed, 11 passed in 21.19s ========================"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_C_ETH_STATEFUL_REPLAY/results/regressions_seed0.log",
+      "sha256": "b6284b2b3ca760fbc19f8b7b97833ef34652f7c26b3e2533fc6b699753b8f4c9",
+      "bytes": 1596,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "1375 passed, 698 subtests passed in 21.59s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D1_ZERO_FEE_PROJECTED_RISK/results/d1_tests_first_attempt.log",
+      "sha256": "d0bf0d7f3224ca937b12b45318df1fe3011583dd196d8ee35a6b9f8ddebf039c",
+      "bytes": 60500,
+      "lines": 962,
+      "matched_lines": [
+        {
+          "line": 962,
+          "text": "======================== 1 failed, 12 passed in 0.22s ========================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D1_ZERO_FEE_PROJECTED_RISK/results/regressions_seed0.log",
+      "sha256": "6a1ede70117b358a31a4b035ed17885f2790b6093424145b164233db6e89efef",
+      "bytes": 1596,
+      "lines": 19,
+      "matched_lines": [
+        {
+          "line": 19,
+          "text": "1375 passed, 698 subtests passed in 23.72s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D1_ZERO_FEE_PROJECTED_RISK/results/tests_final_seed0.log",
+      "sha256": "cd58c628542bf11332ad8d9371fb58c8c194379b2145216ee9c3e4159bc0e196",
+      "bytes": 6763,
+      "lines": 59,
+      "matched_lines": [
+        {
+          "line": 59,
+          "text": "============================= 25 passed in 25.45s ============================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D1_ZERO_FEE_PROJECTED_RISK/results/tests_final_seed12345.log",
+      "sha256": "775b96d6dcb3f53f0ee511331438f0ad599cb0352d325d4785ee486a92db4c44",
+      "bytes": 6763,
+      "lines": 59,
+      "matched_lines": [
+        {
+          "line": 59,
+          "text": "============================= 25 passed in 25.28s ============================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D2_PROJECTED_INVENTORY_GUARD/results/focused_final_seed0.log",
+      "sha256": "f044ca4169ad1c71a7ae28f579f5284c7a1bb5c0914b8b92fc2d7eb307d500da",
+      "bytes": 101,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "28 passed in 0.37s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D2_PROJECTED_INVENTORY_GUARD/results/focused_final_seed12345.log",
+      "sha256": "0a9ebaed11c16da6fcf5724d89d9950c2a9be3215a712fdaec26f5449d5be52a",
+      "bytes": 101,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "28 passed in 0.35s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D2_PROJECTED_INVENTORY_GUARD/results/full_final_seed0.log",
+      "sha256": "1b36fac0ae1780920513e4972d45be1d1a35e13346e7750ff73cc112a5c0f458",
+      "bytes": 595588,
+      "lines": 4095,
+      "matched_lines": [
+        {
+          "line": 3871,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3889,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3890,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3893,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3911,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3912,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3915,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3936,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3937,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3940,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3961,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3962,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3965,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 3986,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3987,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3990,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4008,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4009,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4012,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4022,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4025,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4035,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4038,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)"
+        },
+        {
+          "line": 4062,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+        },
+        {
+          "line": 4071,
+          "text": "FAIL: test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')"
+        },
+        {
+          "line": 4083,
+          "text": "FAIL: test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)"
+        },
+        {
+          "line": 4093,
+          "text": "Ran 3449 tests in 378.603s"
+        },
+        {
+          "line": 4095,
+          "text": "FAILED (failures=6, errors=6)"
+        }
+      ],
+      "matches_total": 28
+    },
+    {
+      "path": "research/ER05_D2_PROJECTED_INVENTORY_GUARD/results/regressions_final_seed0.log",
+      "sha256": "5d6a63010edd07870c1ee5b80a72644aebdaa0ece045d907d11be83aa01cb8f8",
+      "bytes": 7880,
+      "lines": 141,
+      "matched_lines": [
+        {
+          "line": 141,
+          "text": "2 failed, 1400 passed, 687 subtests passed in 33.11s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D2_PROJECTED_INVENTORY_GUARD/results/regressions_seed12345.log",
+      "sha256": "1486871b23abfd0d19ab31d8467977ea908c6d01b0bac336a9ce9c444b31fed8",
+      "bytes": 7880,
+      "lines": 141,
+      "matched_lines": [
+        {
+          "line": 141,
+          "text": "2 failed, 1400 passed, 687 subtests passed in 30.16s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/focused_final_seed0.log",
+      "sha256": "63e1e26bc651cd4ffbc245b954b4cbf637681e9a8cc28167f158c070be1d1e7a",
+      "bytes": 23929,
+      "lines": 194,
+      "matched_lines": [
+        {
+          "line": 193,
+          "text": "=================== 62 passed, 23 subtests passed in 26.09s ==================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/focused_final_seed12345.log",
+      "sha256": "0e1dbb735eb20c9aadb9a6c51a979180751c75ff50fca7cdf3a1c49eb78dd357",
+      "bytes": 23929,
+      "lines": 194,
+      "matched_lines": [
+        {
+          "line": 193,
+          "text": "=================== 62 passed, 23 subtests passed in 26.39s ==================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/full_baseline_389e8fc_seed0.log",
+      "sha256": "135a4e59b975034d1c54106b8a9c20f2b2a28d87996484acb326f5ae07a2c7e2",
+      "bytes": 594391,
+      "lines": 4093,
+      "matched_lines": [
+        {
+          "line": 3868,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3886,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3887,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3890,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3908,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3909,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3912,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3933,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3934,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3937,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3958,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3959,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3962,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 3983,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3984,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3987,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4005,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4006,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4009,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4019,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4022,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4032,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4035,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_capital_snapshot_is_built_exactly_once_per_cycle)"
+        },
+        {
+          "line": 4059,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_paper_public_signatures_add_only_trailing_optional_risk_parameters)"
+        },
+        {
+          "line": 4068,
+          "text": "FAIL: test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries (recovery.recovery_tests.test_feedback_batch_journal.FeedbackBatchJournalTests.test_feedback_hook_is_optional_final_parameter_on_both_integration_boundaries) (function='run_paper_closed_loop_step')"
+        },
+        {
+          "line": 4080,
+          "text": "FAIL: test_supervised_signature_intentionally_omits_delegate_journal_hook (recovery.recovery_tests.test_recovery_coordinator.RecoveryCoordinatorTests.test_supervised_signature_intentionally_omits_delegate_journal_hook)"
+        },
+        {
+          "line": 4090,
+          "text": "Ran 3449 tests in 358.281s"
+        },
+        {
+          "line": 4092,
+          "text": "FAILED (failures=6, errors=6)"
+        }
+      ],
+      "matches_total": 28
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/full_final_seed0.log",
+      "sha256": "df1260a62e30550f83d0a8f82c2df4582c32a4dd6f3bd8f30c774fe62b5e1960",
+      "bytes": 593623,
+      "lines": 4055,
+      "matched_lines": [
+        {
+          "line": 3885,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3903,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3904,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3907,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3925,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3926,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3929,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3950,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3951,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3954,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3975,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3976,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3979,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4000,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4001,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4004,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4022,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4023,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4026,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4036,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4039,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4049,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4052,
+          "text": "Ran 3467 tests in 368.995s"
+        },
+        {
+          "line": 4054,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/full_phaseA_seed0.log",
+      "sha256": "e61056deba1c34f0509f6c4f2424f7338a3b1c3a6a5edb060b5de15ae0df1ff2",
+      "bytes": 589784,
+      "lines": 4037,
+      "matched_lines": [
+        {
+          "line": 3867,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3885,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3886,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3889,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3907,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3908,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3911,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3932,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3933,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3936,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3957,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3958,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3961,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 3982,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3983,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3986,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4004,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4005,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4008,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4018,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4021,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4031,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4034,
+          "text": "Ran 3449 tests in 386.382s"
+        },
+        {
+          "line": 4036,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/full_phaseB_seed0.log",
+      "sha256": "5cb761fe2f1516919c8302d7399ccfcef2ce0d4b3303e4bbdf6f50d0da343fee",
+      "bytes": 589789,
+      "lines": 4037,
+      "matched_lines": [
+        {
+          "line": 3867,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3885,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3886,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3889,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3907,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3908,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3911,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3932,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3933,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3936,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3957,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3958,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3961,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 3982,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3983,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3986,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4004,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4005,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4008,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4018,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4021,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4031,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4034,
+          "text": "Ran 3449 tests in 360.499s"
+        },
+        {
+          "line": 4036,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseA_qualify_fee0.001_seed0.log",
+      "sha256": "dc8060b0cae015cc3149ca2df61171bfdec91eee52a750db5ebb28d040f772c4",
+      "bytes": 1437,
+      "lines": 1,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseA_qualify_fee0_seed0.log",
+      "sha256": "e561fb1e342f270c792577bcf9fe8a8ef680c38d2b5de4f8f75b4121d8b7868a",
+      "bytes": 1419,
+      "lines": 1,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseB_d2_qualify_fee0.001_seed0.log",
+      "sha256": "dc8060b0cae015cc3149ca2df61171bfdec91eee52a750db5ebb28d040f772c4",
+      "bytes": 1437,
+      "lines": 1,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseB_d2_qualify_fee0_seed0.log",
+      "sha256": "e561fb1e342f270c792577bcf9fe8a8ef680c38d2b5de4f8f75b4121d8b7868a",
+      "bytes": 1419,
+      "lines": 1,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseB_maker_fee0.001_seed0.log",
+      "sha256": "29e1c00e32ac06bfb1a7bc5627749897e1e49a689a0bc6a7ba4c5040f04fadc9",
+      "bytes": 3027,
+      "lines": 34,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseB_maker_fee0.001_seed12345.log",
+      "sha256": "29e1c00e32ac06bfb1a7bc5627749897e1e49a689a0bc6a7ba4c5040f04fadc9",
+      "bytes": 3027,
+      "lines": 34,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseB_maker_fee0_seed0.log",
+      "sha256": "50cfcc51ce07c8902bb47ab782602cba5831191ad90603c822247504872fda62",
+      "bytes": 2978,
+      "lines": 34,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/phaseB_maker_fee0_seed12345.log",
+      "sha256": "50cfcc51ce07c8902bb47ab782602cba5831191ad90603c822247504872fda62",
+      "bytes": 2978,
+      "lines": 34,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/regressions_baseline_389e8fc_seed0.log",
+      "sha256": "23d146bc354abc704d532b053ee9a263d631e71462620e5bf5a9cb5f917566d8",
+      "bytes": 40814,
+      "lines": 646,
+      "matched_lines": [
+        {
+          "line": 645,
+          "text": "6 failed, 1886 passed, 11 errors, 4587 subtests passed in 212.80s (0:03:32)"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/regressions_phaseA_seed0.log",
+      "sha256": "67383fe79db3edb60692bddd1d9afd6f31ca137758338ec2df01a09b28d9eac4",
+      "bytes": 4930,
+      "lines": 80,
+      "matched_lines": [
+        {
+          "line": 79,
+          "text": "1 failed, 1907 passed, 4594 subtests passed in 252.36s (0:04:12)"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_D3_MAKER_ARRIVAL_QUALIFICATION/results/logs/regressions_phaseB_seed0.log",
+      "sha256": "84730ab532b645ef10fb6cfd047a70b5aa4fe12f9990e981f27aaa2a045cfe5d",
+      "bytes": 4915,
+      "lines": 80,
+      "matched_lines": [
+        {
+          "line": 79,
+          "text": "1 failed, 1919 passed, 4609 subtests passed in 249.98s (0:04:09)"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E1_MARKET_SCREENING/results/focused_release_seed12345.log",
+      "sha256": "cd580633ea26a01fbe8a1ca9d0e30a4c50537d36ab8e1b08de16a2c552b00591",
+      "bytes": 101,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "42 passed in 5.90s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E1_MARKET_SCREENING/results/full_seed0.log",
+      "sha256": "31b71053175eb74bb19aeb610c892a6db01decf2e7c200918d6b7354c0996fa7",
+      "bytes": 597711,
+      "lines": 4063,
+      "matched_lines": [
+        {
+          "line": 3894,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3912,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3913,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3916,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3934,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3935,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3938,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3959,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3960,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3963,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3984,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3985,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3988,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4009,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4010,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4013,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4031,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4032,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4035,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4045,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4048,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4058,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4061,
+          "text": "Ran 3467 tests in 513.494s"
+        },
+        {
+          "line": 4063,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_E1_MARKET_SCREENING/results/regressions_release_seed0.log",
+      "sha256": "156290c5350901b5fc8176bfe9685d15cbb06ee4954f53e3230851adaf47d5f3",
+      "bytes": 450,
+      "lines": 7,
+      "matched_lines": [
+        {
+          "line": 7,
+          "text": "288 passed, 150 subtests passed in 6.13s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/full_seed0.log",
+      "sha256": "ca8a1a5616d866cccfd865b7630f94caca9e72cb4969c6362da1e838384fdca7",
+      "bytes": 594402,
+      "lines": 4056,
+      "matched_lines": [
+        {
+          "line": 3887,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3905,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3906,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3909,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3927,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3928,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3931,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3952,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3953,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3956,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3977,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3978,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3981,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4002,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4003,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4006,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4024,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4025,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4028,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4038,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4041,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4051,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4054,
+          "text": "Ran 3467 tests in 383.556s"
+        },
+        {
+          "line": 4056,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/regressions_seed0.log",
+      "sha256": "f0369218a2fc13bded55c8230bb6253b342cc4249ec073a3473ab7f97d33eb6e",
+      "bytes": 557,
+      "lines": 6,
+      "matched_lines": [
+        {
+          "line": 6,
+          "text": "433 passed, 179 subtests passed in 22.32s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/tests_final_seed0.log",
+      "sha256": "292c89f260d24dc4af722efb974fcefc8e687fd8dda1930577e7158507d38e32",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "40 passed in 13.56s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/tests_final_seed12345.log",
+      "sha256": "462ba2a3f70e8b8500675ee3213e65ff5d667aca58787c3ead992b2102d1d960",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "40 passed in 13.43s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/tests_initial_seed0.log",
+      "sha256": "c499b43794b21b5999a93d582fa5d62e27bbac6e423ff13b36285fab70db0225",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "37 passed in 12.22s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/tests_release_seed0.log",
+      "sha256": "3e90949c6728e5c29f2f92c70aa8e2f6ecf87d7a97c3f5a7d7e3d4c01cfa05fb",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "42 passed in 13.86s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2A_TEMPORAL_ACQUISITION/results/tests_release_seed12345.log",
+      "sha256": "d63d96df451d35bd12215f08f8fdbbedb4c4c7a968ba7c973d702f61e0e74ba3",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "42 passed in 14.15s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2B_OHLCV_PREQUALIFICATION/results/full_seed0.log",
+      "sha256": "4fcfe99061de54ce14a8d83ec6455c5aa2fcea0ebcfea35ed7555ca26d85943d",
+      "bytes": 594406,
+      "lines": 4056,
+      "matched_lines": [
+        {
+          "line": 3887,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3905,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3906,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3909,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3927,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3928,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3931,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3952,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3953,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3956,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3977,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3978,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3981,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4002,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4003,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4006,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4024,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4025,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4028,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4038,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4041,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4051,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4054,
+          "text": "Ran 3467 tests in 390.961s"
+        },
+        {
+          "line": 4056,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_E2B_OHLCV_PREQUALIFICATION/results/regressions_seed0.log",
+      "sha256": "685caa38a04c4d3cb2fa4d2a7ffff19eccb36ad286a3cf1a6402081815cfe504",
+      "bytes": 729,
+      "lines": 11,
+      "matched_lines": [
+        {
+          "line": 11,
+          "text": "523 passed, 350 subtests passed in 65.42s (0:01:05)"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2B_OHLCV_PREQUALIFICATION/results/tests_final_seed0.log",
+      "sha256": "075a1a2a3e7e2ff0f712c4abe3b21910b3c6a1335b559820e378ba64eef6efe1",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "54 passed in 16.03s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2B_OHLCV_PREQUALIFICATION/results/tests_initial_seed0.log",
+      "sha256": "73a160fca350ce85778c2e671635b4a5a10842de5c742b2d7b0aeddf8f9a7bff",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "48 passed in 12.35s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2B_OHLCV_PREQUALIFICATION/results/tests_release_seed0.log",
+      "sha256": "b6fcc98e6dfbfbad66f1838e9eb8fdf1abbd7071720b1caa0ad1713a7b6ddb65",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "54 passed in 15.90s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E2B_OHLCV_PREQUALIFICATION/results/tests_release_seed12345.log",
+      "sha256": "acf1500f90cd1abeb3633f5fd61f75b1dd62063eb7a32837bca6fda12284ae2d",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "54 passed in 15.96s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/analyze_seed0.log",
+      "sha256": "f54c6a16d801a3d44f52ddae0b4cfe58370643c4e689edd23b6498ec3e2da51a",
+      "bytes": 1502,
+      "lines": 15,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/baseline_e3b_targeted_seed0.log",
+      "sha256": "f5452ce6805b1d694e2a8d6f716487974e08ed2a1a57c9109644869249b282ca",
+      "bytes": 265,
+      "lines": 4,
+      "matched_lines": [
+        {
+          "line": 4,
+          "text": "193 passed in 12.87s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/catalog.log",
+      "sha256": "3c478d37ce9faa94afb34975115bb8299b524f8733716fb89388df3b66cbb362",
+      "bytes": 218,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/regressions_owners_seed0.log",
+      "sha256": "948d2b1255e33af5d691db34fe82f54d867f05626e71b4e82a1b35c92aa6ebcd",
+      "bytes": 1621,
+      "lines": 23,
+      "matched_lines": [
+        {
+          "line": 23,
+          "text": "1378 passed, 708 subtests passed in 9.13s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/FEE_STRESS_APR.log",
+      "sha256": "ff6ceb1b33f17de3122e228e0fbfe7b9d950e3a964104ef26e071050e8711cac",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/FEE_STRESS_ETH.log",
+      "sha256": "b97244e19b46a639a867a6150c95be4a467c0e78fba12c7cfb67cdf163fea474",
+      "bytes": 121,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/FEE_STRESS_PAID.log",
+      "sha256": "78391b86e933ed5ce58c2ec56cd0bbb8f3a0ced7953448575021ef757a658ec4",
+      "bytes": 121,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/FEE_STRESS_SMART.log",
+      "sha256": "4d6b2049704c4ac6eec3ed661a9a4d2f8e86029b71813ecd2fec3ca782320e9e",
+      "bytes": 122,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/PRIMARY_APR.log",
+      "sha256": "731e692db9588bb2b1eb320441e4665a711eceaa9bfb9972afc6bd8ad1100562",
+      "bytes": 116,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/PRIMARY_ETH.log",
+      "sha256": "68da16750b5bb2238f0dc86b28b215f94fa8f60d7d9fc3410da086f640b289e8",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/PRIMARY_PAID.log",
+      "sha256": "2aec9367e7c52a258913ed3f2213461d750c14595dfba267b07c7c7335eed0dc",
+      "bytes": 118,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/PRIMARY_SMART.log",
+      "sha256": "ab2dfe2d740eb377ed8f39624f91c081704f3df3c2b0ec331102bb3545836f94",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_FAST_APR.log",
+      "sha256": "c0353c7f7223c1aa887d3212555ad50070993b5150cec0c714d1b7a3ad2755ad",
+      "bytes": 120,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_FAST_ETH.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "lines": 0,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_FAST_PAID.log",
+      "sha256": "4068bc155fba41e0d77bd93fa1dacf5484ad25156c021cf07c3372db029d8972",
+      "bytes": 122,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_FAST_SMART.log",
+      "sha256": "3c9cd269b099d3c72c370c12869243bd1fd2651db93a0d35291c66cf95f88778",
+      "bytes": 124,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_SLOW_APR.log",
+      "sha256": "c6a28f1d0584474d5ac438bbdb6b806304898a33ce686941083bbacd4d4f2e94",
+      "bytes": 120,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_SLOW_ETH.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "lines": 0,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_SLOW_PAID.log",
+      "sha256": "d7c7f4453a4af5d1729d0e72aeb6ec7e518b66dce3e3da705a66310a9f30377f",
+      "bytes": 122,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed0/TIMING_SLOW_SMART.log",
+      "sha256": "9cd0da9dc94bdb3886f4d73b43dc459637720a5eb9347a5fa5b6d102463e183e",
+      "bytes": 123,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed12345/PRIMARY_APR.log",
+      "sha256": "b65dcf77ea0ba80501bfd5f9513a2dc6184cd9169596cf16f70fcecedacfab1d",
+      "bytes": 116,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed12345/PRIMARY_ETH.log",
+      "sha256": "bf6fc50929df7f51d01747a9aeb30989e97e8860537cdd88466e1e26997dda0b",
+      "bytes": 239,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed12345/PRIMARY_PAID.log",
+      "sha256": "6b0b3a897bb39348dd4598c9206d993ee65d346d4104c3f8f46a9ac0d61ea414",
+      "bytes": 118,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/runs_seed12345/PRIMARY_SMART.log",
+      "sha256": "742f05c77c48484485e74ce170cd5f328d4f9c25eacf971eb37557ddbe218cd5",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/targeted_seed0.log",
+      "sha256": "637010e2044c5fe00ebb4135a5ceb96392ecb619532ff01daaeab57e90f5fcfe",
+      "bytes": 62268,
+      "lines": 450,
+      "matched_lines": [
+        {
+          "line": 450,
+          "text": "================== 205 passed, 13 subtests passed in 14.55s ==================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B4_ECONOMIC_DIAGNOSTICS/results/logs/targeted_seed12345.log",
+      "sha256": "316d3ecd5ae2f0e026a136effd8389004d30e260c9448c2336224c8f1309d6cc",
+      "bytes": 62268,
+      "lines": 450,
+      "matched_lines": [
+        {
+          "line": 450,
+          "text": "================== 205 passed, 13 subtests passed in 14.01s ==================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/full_seed0.log",
+      "sha256": "ecfad57b651f5cb63b304f96ac82883133c22274a50ec478678e49ce5a813123",
+      "bytes": 594825,
+      "lines": 4057,
+      "matched_lines": [
+        {
+          "line": 3888,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3906,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3907,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3910,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3928,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3929,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3932,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3953,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3954,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3957,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3978,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3979,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3982,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4003,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4004,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4007,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4025,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4026,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4029,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4039,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4042,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4052,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4055,
+          "text": "Ran 3467 tests in 402.873s"
+        },
+        {
+          "line": 4057,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/native_seed0.log",
+      "sha256": "9d2231c642b23cdb75d3c4892dd73fd86a2529a6380a6e3aaaa1362ece76c614",
+      "bytes": 619,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/native_seed12345.log",
+      "sha256": "9d2231c642b23cdb75d3c4892dd73fd86a2529a6380a6e3aaaa1362ece76c614",
+      "bytes": 619,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/regressions_seed0.log",
+      "sha256": "a925e778d16dfb49bafb044a9280aaa43c26eee561a1ac4987630811a04de2fb",
+      "bytes": 571,
+      "lines": 7,
+      "matched_lines": [
+        {
+          "line": 7,
+          "text": "428 passed, 28 subtests passed in 7.01s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/targeted_seed0.log",
+      "sha256": "d6d6985cd56740c848dce098514aa12df9aa8b5730e8ecfee759fbb064842de1",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "51 passed in 11.41s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_CAUSAL_PAPER_INTEGRATION/results/targeted_seed12345.log",
+      "sha256": "fbbe3a1cde197e0803c126e7c36a83280f0d7bf4d1e65005e26c9d815e3c09f1",
+      "bytes": 102,
+      "lines": 2,
+      "matched_lines": [
+        {
+          "line": 2,
+          "text": "51 passed in 11.10s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/dataset_release_seed0.log",
+      "sha256": "5517f1694e3fe0e682bebae6496b7a290a6b0a26ad6f8cc0b6c4f3618fcb2f7b",
+      "bytes": 570,
+      "lines": 11,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/dataset_release_seed12345.log",
+      "sha256": "5517f1694e3fe0e682bebae6496b7a290a6b0a26ad6f8cc0b6c4f3618fcb2f7b",
+      "bytes": 570,
+      "lines": 11,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/full_seed0.log",
+      "sha256": "0b04113de76e9db605da1d9b0a8b0b7f253b315c2a0b789745216f5b93cdf9e4",
+      "bytes": 594388,
+      "lines": 4056,
+      "matched_lines": [
+        {
+          "line": 3887,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3905,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3906,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3909,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3927,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3928,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3931,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3952,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3953,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3956,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3977,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3978,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3981,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4002,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4003,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4006,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4024,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4025,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4028,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4038,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4041,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4051,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4054,
+          "text": "Ran 3467 tests in 477.252s"
+        },
+        {
+          "line": 4056,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/generalization/dataset_final_seed0.log",
+      "sha256": "5517f1694e3fe0e682bebae6496b7a290a6b0a26ad6f8cc0b6c4f3618fcb2f7b",
+      "bytes": 570,
+      "lines": 11,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/generalization/dataset_final_seed12345.log",
+      "sha256": "5517f1694e3fe0e682bebae6496b7a290a6b0a26ad6f8cc0b6c4f3618fcb2f7b",
+      "bytes": 570,
+      "lines": 11,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/generalization/full_seed0.log",
+      "sha256": "257fd82bb97fe088eb8c7cd6614f2dec15d3f5aaf2c9949399bc8f9eaa87260b",
+      "bytes": 598911,
+      "lines": 4066,
+      "matched_lines": [
+        {
+          "line": 3897,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_campaign_bookkeeping_frozen_stagger_fresh_instances_and_round_one_stop)"
+        },
+        {
+          "line": 3915,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3916,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3919,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_failed_trials_retained_without_replacement_exactly_two_rounds)"
+        },
+        {
+          "line": 3937,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3938,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3941,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_rejects_insufficient_clean_and_empty_closure_denominator)"
+        },
+        {
+          "line": 3962,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3963,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3966,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_round_rule_does_not_hide_correctness_in_unaligned_clean_input_trial)"
+        },
+        {
+          "line": 3987,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 3988,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 3991,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_repeated_deep_error_has_precedence_over_coverage_evidence)"
+        },
+        {
+          "line": 4012,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4013,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4016,
+          "text": "ERROR: unittest.case.FunctionTestCase (test_smoke_runs_exactly_two_fresh_instances_not_evidence)"
+        },
+        {
+          "line": 4034,
+          "text": "    raise ValueError('environment differs from frozen pin')"
+        },
+        {
+          "line": 4035,
+          "text": "ValueError: environment differs from frozen pin"
+        },
+        {
+          "line": 4038,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_source_pins_checked_before_exchange_factory)"
+        },
+        {
+          "line": 4048,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4051,
+          "text": "FAIL: unittest.case.FunctionTestCase (test_config_rejects_changed_source_and_hidden_snapshot_retries)"
+        },
+        {
+          "line": 4061,
+          "text": "  Actual message: 'environment differs from frozen pin'"
+        },
+        {
+          "line": 4064,
+          "text": "Ran 3467 tests in 494.487s"
+        },
+        {
+          "line": 4066,
+          "text": "FAILED (failures=2, errors=6)"
+        }
+      ],
+      "matches_total": 24
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/generalization/regressions_seed0.log",
+      "sha256": "819d649557e125f5617a210cc4523198317e8d50e4765f0fcdb08ae3e98d86d2",
+      "bytes": 249,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "152 passed, 99 subtests passed in 19.32s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/generalization/targeted_seed0.log",
+      "sha256": "38b02b028767739aa4edc2bcdde0411dbbc6a88b33bb3d13e6f485033ba39b60",
+      "bytes": 183,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "142 passed in 5.06s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/generalization/targeted_seed12345.log",
+      "sha256": "015bd7fc660bb28358a2a4ef156211dedd7601c8314afdeac79571b08403d49f",
+      "bytes": 183,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "142 passed in 5.36s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/regressions_seed0.log",
+      "sha256": "8e6e3fb87a8e9d4a1b155de24b1b4de4e2de9761f7f673409da3cc4e94c1dd89",
+      "bytes": 249,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "152 passed, 99 subtests passed in 18.43s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/regressions_seed12345.log",
+      "sha256": "3e745c1eaea897012400094224d6395f5746473389f14ef9ac8d025383d1ada8",
+      "bytes": 249,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "152 passed, 99 subtests passed in 18.93s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/targeted_seed0.log",
+      "sha256": "6e97d306f4fc773de50c86a2492a1b55fe17dd7a2e8c1fce37350d5fb4d2b561",
+      "bytes": 183,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "101 passed in 4.89s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_E3B_NATIVE_TEMPORAL_QUALIFICATION/results/targeted_seed12345.log",
+      "sha256": "95bf0f5f37164c02d13a19c5b5f4c19b2e81490ed10082e20a2a6982dffbe0ad",
+      "bytes": 183,
+      "lines": 3,
+      "matched_lines": [
+        {
+          "line": 3,
+          "text": "101 passed in 4.66s"
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/results/logs/diagnose.log",
+      "sha256": "8dd7c8169942a3f363643eab59d8f591e33e8ba3508ca31b70b369f149b5f935",
+      "bytes": 1745,
+      "lines": 20,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/results/logs/reexecute_PRIMARY_APR.log",
+      "sha256": "a68b3ade004f1b8c7fb25c6bdfba6a634df29a35959c3257b1afbf0fbd566e3c",
+      "bytes": 394,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/results/logs/reexecute_PRIMARY_ETH.log",
+      "sha256": "3d241754f98c40965f603c21f3b546ca2ea0a2bae004c255f9b536364639706e",
+      "bytes": 416,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/results/logs/reexecute_PRIMARY_PAID.log",
+      "sha256": "39e41e2ae32c18cda38186ec5b8dbef4bc38b2ac4fccdb9952c7f586e3aa90f0",
+      "bytes": 367,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_EXE01_EXECUTION_EDGE_DIAGNOSIS/results/logs/reexecute_PRIMARY_SMART.log",
+      "sha256": "cce77bf4facb5a19a690f9dc6317589f5cc08fc88c551d7d8fc9375d0c832249",
+      "bytes": 399,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/analyze.log",
+      "sha256": "989a3246b307e3dcf1f3f8c7bb7a85726f443fbc61780931cf5009f50f83353c",
+      "bytes": 712,
+      "lines": 4,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/runs_seed0/SKEW_030_APR.log",
+      "sha256": "7b54b8aafbeddf70a5d3da80e51cfab230d904731240eb6f4868b1bd01fc08fc",
+      "bytes": 117,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/runs_seed0/SKEW_030_PAID.log",
+      "sha256": "5adc8922d46bca8fed71a7e8362809fcd4e99f88ef8b6446d61406f56819848d",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/runs_seed0/SKEW_030_SMART.log",
+      "sha256": "c5cd2f9ca5eb6414b945b4745d61688b2b191deb06d33b7a56ab5962b3f69e2d",
+      "bytes": 120,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/runs_seed12345/SKEW_030_APR.log",
+      "sha256": "ce6c4a1b6d273d447d3ecbbab622174a59c6a4e58c669c589cb427e302e1181c",
+      "bytes": 117,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/runs_seed12345/SKEW_030_PAID.log",
+      "sha256": "c19bdd538dc67d8a283b09810fb137f66559868c46bb2bc9eb01ccf1c99a97fb",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/targeted_seed0.log",
+      "sha256": "537f5756116b86f421a5b25656a1b6442e752b97ee44e8210a09aad8de564f60",
+      "bytes": 101510,
+      "lines": 838,
+      "matched_lines": [
+        {
+          "line": 838,
+          "text": "================== 352 passed, 55 subtests passed in 12.86s ==================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_INV01_INVENTORY_SKEW/results/logs/targeted_seed12345.log",
+      "sha256": "949b1168ea671275cebe8050049b86128037dfe58226d581c8cf69682062612b",
+      "bytes": 101510,
+      "lines": 838,
+      "matched_lines": [
+        {
+          "line": 838,
+          "text": "================== 352 passed, 55 subtests passed in 12.69s ==================="
+        }
+      ],
+      "matches_total": 1
+    },
+    {
+      "path": "research/ER05_RCA01_COMMON_CAUSE/results/logs/rca.log",
+      "sha256": "b70efd21b08a10a6d87c8af29915b0bbd688c902d3326a506ad5e536d6b8671e",
+      "bytes": 1714,
+      "lines": 16,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM01_SIMULATOR_CONSISTENCY/results/logs/audit.log",
+      "sha256": "03039fd3eb1233363fd3c6a45c4cec55c1ffac879fa3921eec69285451afddbd",
+      "bytes": 501,
+      "lines": 9,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/analyze_closed.log",
+      "sha256": "71805e61f48a92b92ac99cdc8f313cd3d7e8a418d888170377504490c1ac71fa",
+      "bytes": 591,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/closed_APR.log",
+      "sha256": "7274acca0de1f8e4f068538dca883a4fcc35c3843f263190fbb8e44379202528",
+      "bytes": 117,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/closed_ETH.log",
+      "sha256": "e5aca98a530b53448425b672df6772807b67abf0537f2d39a96df5886563a033",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/closed_PAID.log",
+      "sha256": "d6fd33ff5efcf2ecd4411dd45d029af14d04a61beea03f4fa8801e20b24eb4ec",
+      "bytes": 119,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/closed_SMART.log",
+      "sha256": "e74b7a48fecbb89745e1f4da7001e2e7ce8c17a75f32f1b9336eccde85db40c6",
+      "bytes": 120,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/curve.log",
+      "sha256": "d85fee13785ff152938fce60d275570d110a7b07f610d10aa985e2567494697b",
+      "bytes": 831,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_APR_0_X0EX.log",
+      "sha256": "0dcb8b9d0708725362231b940c45c51593da7d76e1ddf0a1b03f1a727b9b0815",
+      "bytes": 204,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_APR_100.log",
+      "sha256": "4ffe1632336d8644899cb2416b64a55a3a55c72cfc316cc9d96a9a5862f6fcaa",
+      "bytes": 222,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_APR_50.log",
+      "sha256": "b23a936ee757baf31f57d6905bf0651e3bbd3341ca627cd42008c884e3205729",
+      "bytes": 205,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_ETH_0_X0EX.log",
+      "sha256": "223b2f390a6601d7021fd600c37b5e30b82098852f30abe9a135b96b34dc0f63",
+      "bytes": 228,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_ETH_100.log",
+      "sha256": "36f94b0882fc44a53b62222a6afc17e84901fd107b551ab526c1defe440e4297",
+      "bytes": 230,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_ETH_50.log",
+      "sha256": "2b7351127409ffe4c33ed563508d2d8fd9a78a40cecd0c8db36789b5c318e149",
+      "bytes": 229,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_PAID_0_X0EX.log",
+      "sha256": "846b730c0fee5c4d17b99bc1e0339efc3361d598df44fceb18950e3d317b520c",
+      "bytes": 186,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_PAID_100.log",
+      "sha256": "5a52e43af7bb80b9e0962ab711f4da386400ff64d459be2c6ce4eeb0ed05735d",
+      "bytes": 188,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_PAID_50.log",
+      "sha256": "598ed9fa4e699db6bac2bedc309007eec0f2165a461d6826a05b72ffa19782d3",
+      "bytes": 187,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_SMART_0_X0EX.log",
+      "sha256": "933169acad8e3fc4be9fe62a58aa89c2bcaa6348ec6e82d553caa6ca1bf7eb1c",
+      "bytes": 190,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_SMART_100.log",
+      "sha256": "fcbed0d2648ef06ebb4317079bb7de095dbf6d1d53e241b362916acc790ea7cb",
+      "bytes": 226,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/open_SMART_50.log",
+      "sha256": "90eda4d28c17bec299ae150d64d102bc668ae81cd215c91582a575116aa42f86",
+      "bytes": 207,
+      "lines": 2,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/priority.log",
+      "sha256": "925c4970396351f9b2cdebd8f9a59a6b0164411f6556f548b9a93bb441acc8a2",
+      "bytes": 638,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/validate.log",
+      "sha256": "da95973f53c6ae3769df06584bf58175ccef371c5c511c1061868c02b239aaf1",
+      "bytes": 274,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    },
+    {
+      "path": "research/ER05_SIM02_BOOK_ALIGNMENT/results/logs/x0.log",
+      "sha256": "1b91b4bc41574097aa0ee025c09f5d9f06a41bd72ab62014f7c63cbb41b39edd",
+      "bytes": 514,
+      "lines": 8,
+      "matched_lines": [],
+      "matches_total": 0
+    }
+  ]
+}

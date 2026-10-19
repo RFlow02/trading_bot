@@ -1,0 +1,89 @@
+{
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "ccxt": "4.5.78",
+  "credentials_used": false,
+  "signatures_generated": false,
+  "amount": {
+    "input": "0.0016",
+    "output": "0.002"
+  },
+  "price": {
+    "input": "12.34567",
+    "output": "12.346"
+  },
+  "alo": {
+    "postOnly": {
+      "limit": {
+        "tif": "Alo"
+      }
+    },
+    "postOnly_Gtc": {
+      "limit": {
+        "tif": "Gtc"
+      }
+    }
+  },
+  "fees": {
+    "input": {
+      "coin": "@1",
+      "px": "12.345",
+      "sz": "2",
+      "side": "B",
+      "time": 1800000000000,
+      "tid": 123456,
+      "hash": "fixture-only",
+      "oid": 999,
+      "crossed": false,
+      "fee": "0.01",
+      "builderFee": "0.002",
+      "feeToken": "TEST"
+    },
+    "ws": {
+      "currency": "USDC",
+      "cost": 0.01
+    },
+    "rest": {
+      "currency": "TEST",
+      "cost": 0.012
+    },
+    "ws_takerOrMaker": null
+  },
+  "milliseconds_samples": [
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579,
+    1792433554579
+  ],
+  "nonce_note": "These samples are the clock primitive used at create_orders line 2210, not signed requests. Inherited nonce() is not used on that path.",
+  "packages": {
+    "ccxt": "4.5.78",
+    "cryptography": "50.0.1",
+    "coincurve": null,
+    "hyperliquid-python-sdk": null
+  },
+  "l2_replacement": {
+    "bids": [
+      [
+        9.0,
+        1.0
+      ]
+    ],
+    "asks": [
+      [
+        12.0,
+        1.0
+      ]
+    ]
+  },
+  "source_hashes": {
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py": "4fd90d35ae547c5819eb56a2ddab0bfba2458df4269eb40accdfe22536689f1a",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py": "c497d6845c8976bd959c2e8f2b2633ee5ae39e619323a9ea34adfd83ceafc480",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\base\\exchange.py": "ae4d58d7a4dcc85738f7432f2c09379151667f328a4b62e722a37e8511e2686a"
+  }
+}
