@@ -99,5 +99,15 @@ class BaselineTests(unittest.TestCase):
         self.assertNotEqual(a['curve'][-1], b['curve'][-1])
 
 
+class StatisticsTests(unittest.TestCase):
+    def test_exact_two_sided_sign_test(self):
+        from research.research_files.grid_strategy_analysis import sign_test
+        self.assertEqual(sign_test(5, 10), 1.)
+        self.assertAlmostEqual(sign_test(10, 10), 2/1024)
+        self.assertAlmostEqual(sign_test(0, 10), 2/1024)
+        self.assertAlmostEqual(sign_test(8, 10), 2*(1 + 10 + 45)/1024)
+        self.assertIsNone(sign_test(0, 0))
+
+
 if __name__ == '__main__':
     unittest.main()

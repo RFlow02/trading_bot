@@ -9,6 +9,7 @@ selected = balance >= +10% and 10 <= cycles <= 30; then compares the selected an
 import argparse
 from decimal import Decimal
 import json
+import math
 from pathlib import Path
 from statistics import mean, median
 
@@ -76,6 +77,28 @@ def aggregate(coins, label, name, key='return_pct'):
                 worst=min(values), best=max(values))
 
 
+PAIRS = (('H1_HYBRID_LOT_TP', 'P1_PINE_CAUSAL'), ('H1_HYBRID_LOT_TP', 'S1_STARK_QE_PCT'),
+         ('S1_STARK_QE_PCT', 'S0_STARK_QE'), ('P0_PINE_FAITHFUL', 'P1_PINE_CAUSAL'))
+
+
+def sign_test(wins, n):
+    """Two-sided exact binomial p-value under p=1/2 (coins are not independent: market-wide moves correlate them)."""
+    if n == 0:
+        return None
+    k = min(wins, n - wins)
+    return min(1., 2*sum(math.comb(n, i) for i in range(k + 1))/2**n)
+
+
+def paired(coins, label, a, b):
+    diffs = [c['windows'][label][a]['return_pct'] - c['windows'][label][b]['return_pct'] for c in coins
+             if c['windows'][label].get(a) and c['windows'][label].get(b)]
+    if not diffs:
+        return None
+    wins = sum(d > 0 for d in diffs)
+    return dict(n=len(diffs), median_diff_pct=median(diffs), mean_diff_pct=mean(diffs), a_better_share=wins/len(diffs),
+                sign_test_p=sign_test(wins, len(diffs)))
+
+
 def analyze(dataset, intervals=('5m', '15m', '1m')):
     universe = json.loads((Path(dataset)/'universe.json').read_bytes())
     report = dict(dataset=str(dataset), candidates=list(CANDIDATES), fee_maker=0.0004, intervals={})
@@ -91,6 +114,7 @@ def analyze(dataset, intervals=('5m', '15m', '1m')):
             gaps = [c['windows'][label]['P0_PINE_FAITHFUL']['return_pct'] - c['windows'][label]['P1_PINE_CAUSAL']['return_pct']
                     for c in coins if c['windows'][label]['P0_PINE_FAITHFUL'] and c['windows'][label]['P1_PINE_CAUSAL']]
             summary[label]['faithful_minus_causal_pct'] = dict(median=median(gaps), mean=mean(gaps)) if gaps else None
+            summary[label]['paired'] = {f'{a}_vs_{b}': paired(coins, label, a, b) for a, b in PAIRS}
         selected = [c for c in coins if c['screener']['selected']]
         rest = [c for c in coins if not c['screener']['selected']]
         summary['screener'] = dict(
@@ -120,6 +144,10 @@ def main():
                     print(f"  {label:9} {name:20} median {r['median']:7.2f}% mean {r['mean']:7.2f}% "
                           f"pos {r['positive_share']:.2f}" + (f" | excess med {e['median']:6.2f}%" if e else ''))
             print('  ', label, 'faithful-causal', data['summary'][label]['faithful_minus_causal_pct'])
+            for key, row in data['summary'][label]['paired'].items():
+                if row:
+                    print(f"     {key:40} median diff {row['median_diff_pct']:6.2f}% "
+                          f"better {row['a_better_share']:.2f} p {row['sign_test_p']:.3g} n {row['n']}")
         print('  screener', json.dumps(data['summary']['screener'])[:600])
 
 

@@ -14,6 +14,10 @@ Pre-registered candidates (fixed before results were seen):
   H1  Hybrid: Pine's KAMA-anchored bid ladder (10 lots of capital/10, causal, same costs) where every bought lot
       gets its own take-profit one spacing (1%) above its fill, instead of Pine's ladder of position/10 sales above
       the anchor - harvests noise around the anchor without waiting for a return above the mean.
+Correction after registration (before the full dataset was analysed): in P1/P2 and H1 every resting order is
+decided at the bar open and fills only change the state used from the next bar. The first version reset the Pine
+counters, or freed an H1 level, inside the bar and could re-buy in that same bar: that assumes the high came
+before the low and an instant re-placement, which is not known at the bar open. P0 keeps the TradingView order.
 Every simulation starts with the same capital; S0 starts at its 50% base target, Pine with all quote (as in Pine).
 Results are reported against holding the initial allocation, on an in-sample half and a later holdout half.
 A bar model cannot see queue position or sub-bar adverse selection: absolute levels are optimistic for every
@@ -208,8 +212,11 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
                 ask_local = 0
 
         falling_through = i > 0 and src[i - 1] > anchor and src[i - 1] > src[i] and bar.l < anchor
-        if causal or falling_through:
-            # Causal: the intrabar path is unknown, so sales only use inventory held at the bar open.
+        if causal:
+            # Orders rest from the bar open: sales use the inventory held then, bids the ladder state then, and the
+            # Pine counter resets only take effect from the next bar (no same-bar re-buy after a reset).
+            run_asks(); run_bids(); resets()
+        elif falling_through:
             run_asks(); resets(); run_bids()
         else:
             run_bids(); resets(); run_asks()
@@ -289,13 +296,14 @@ def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER
         anchor = min(k1[j], k2[j])*(100 + params.general_offset)/100
         spacing = src[j]*params.ch_percent/100
         bids, _ = pine_levels(params, anchor, spacing)
+        occupied = set(lots)                                         # levels holding a lot at the bar open
         for level, (qty, target) in sorted(lots.items()):           # inventory held at the bar open only
             if target > src[j] and bar.h > target*(1 + through) and qty*target >= MIN_NOTIONAL:
                 book.sell(qty, target, fee)
                 del lots[level]
                 cycles += 1
         for level, price in enumerate(bids):
-            if level in lots or price <= 0 or price >= src[j]:
+            if level in occupied or price <= 0 or price >= src[j]:
                 continue
             amount = min(lot_notional, book.quote)
             if amount >= MIN_NOTIONAL and bar.l < price*(1 - through):
