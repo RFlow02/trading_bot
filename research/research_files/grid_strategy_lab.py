@@ -11,6 +11,9 @@ Pre-registered candidates (fixed before results were seen):
   Added before the full dataset was analysed (only a 3-coin 1h smoke had been run):
   S1  STARK's real Quote Engine with fee-aware percentage spacing: levels at 1%, 2%, 3% from mid (k = 100 bps / H),
       everything else as S0 - isolates the effect of spacing.
+  U1  The user's manual practice, as described after the partial run (definition from the user, Pine defaults,
+      no tuning): resting maker orders on every band all the time - free quote split equally over the bid bands
+      below the KAMA anchor, held base split equally over the ask bands above it - re-distributed at each bar open.
   H1  Hybrid: Pine's KAMA-anchored bid ladder (10 lots of capital/10, causal, same costs) where every bought lot
       gets its own take-profit one spacing (1%) above its fill, instead of Pine's ladder of position/10 sales above
       the anchor - harvests noise around the anchor without waiting for a return above the mean.
@@ -27,6 +30,8 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
+
+from market_data.market_files.pine_kama import kama  # the production anchor's exact formula
 
 MAKER_FEE = 0.0004       # Hyperliquid Spot tier 0 maker (official fee schedule)
 MIN_NOTIONAL = 10.0      # MinTradeSpotNtl: 10 quote token
@@ -54,20 +59,6 @@ def load_bars(dataset, pair_index, interval):
                                                              for b in bars):
         raise ValueError('candles out of order or inconsistent')
     return bars
-
-
-def kama(src, period, fast=2, slow=30):
-    """Pine's KAMA: ER = |src - src[n]| / sum |src - src[1]| over n; sc = (ER*(fa - sa) + sa)^2; seeded at src."""
-    fa, sa = 2/(fast + 1), 2/(slow + 1)
-    out, value = [None]*len(src), None
-    for i in range(period, len(src)):
-        change = abs(src[i] - src[i - period])
-        noise = sum(abs(src[j] - src[j - 1]) for j in range(i - period + 1, i + 1))
-        er = change/noise if noise else 0.
-        sc = (er*(fa - sa) + sa)**2
-        value = src[i] if value is None else value + sc*(src[i] - value)
-        out[i] = value
-    return out
 
 
 def atr(bars, period):
@@ -140,7 +131,7 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
     bid_amount, qty_tp = capital/10, None
     bid_local = ask_local = 0
     ask_cooldown, cycles, cycle_bars = True, 0, []
-    curve = []
+    curve, bases = [], [None]*len(bars)
     for i, bar in enumerate(bars):
         j = i - 1 if causal else i        # bar whose close defines this bar's levels
         if j < 0 or k2[j] is None or atrs[j] is None or i < trade_from:
@@ -221,7 +212,8 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
         else:
             run_bids(); resets(); run_asks()
         curve.append(book.equity(bar.c))
-    return dict(curve=curve, fills=book.fills, fees=book.fees, cycles=cycles, cycle_bars=cycle_bars,
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=cycles, cycle_bars=cycle_bars,
                 final_base=book.base, final_quote=book.quote)
 
 
@@ -234,10 +226,13 @@ def run_quote_engine(bars, spread_bps, *, sz_decimals=2, capital=CAPITAL, fee=MA
     from quote_engine.quote_files.quote_engine import InstrumentConstraints, QuoteConfig, generate_quotes
     config = config or QuoteConfig(3, 2., 2., 2., 2., 300., 300., 1., 1., 0.)
     inventory_config = InventoryConfig(.5, 0., 0., 1.)
-    first = max(trade_from - 1, next(i for i, b in enumerate(bars) if b.v > 0))
+    traded = next((i for i, b in enumerate(bars) if b.v > 0), None)
+    if traded is None:                      # no trade at all in the window: nothing to quote against
+        return dict(curve=[None]*len(bars), fills=0, fees=0., cycles=None, final_base=0., final_quote=capital)
+    first = max(trade_from - 1, traded)
     book = Book(capital/2, capital/2/bars[first].c)
     through = through_bps/10000
-    curve = [None]*len(bars)
+    curve, bases = [None]*len(bars), [None]*len(bars)
     for i in range(first + 1, len(bars)):
         bar, mid = bars[i], bars[i - 1].c
         half = mid*spread_bps/20000
@@ -257,7 +252,8 @@ def run_quote_engine(bars, spread_bps, *, sz_decimals=2, capital=CAPITAL, fee=MA
                 if bar.l < q.price*(1 - through) and min(q.notional, book.quote) >= MIN_NOTIONAL:
                     book.buy(min(q.notional, book.quote), q.price, fee)
         curve[i] = book.equity(bar.c)
-    return dict(curve=curve, fills=book.fills, fees=book.fees, cycles=None, final_base=book.base,
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=None, final_base=book.base,
                 final_quote=book.quote)
 
 
@@ -274,8 +270,22 @@ def summarize(bars, result, start, end, initial_base_fraction):
     for i in idx:
         peak = max(peak, curve[i])
         drawdown = max(drawdown, 1 - curve[i]/peak)
+    # Two exposure-aware views:
+    # - alpha_vs_average_exposure: return minus a constant hold at the strategy's average base exposure. A grid that
+    #   buys dips and sells rallies (mean-reversion timing, "riding the noise") beats it; one that only carries
+    #   market exposure does not.
+    # - hedged_pnl: equity change minus the mark-to-market of the base held over each bar. It removes the timing gain
+    #   too, so it only measures execution versus the bar close net of fees - not the noise harvest itself.
+    bases = result.get('bases')
+    hedged = exposure = None
+    if bases is not None:
+        hedged = sum(curve[b] - curve[a] - bases[a]*(bars[b].c - bars[a].c) for a, b in zip(idx, idx[1:]))
+        exposure = sum(bases[i]*bars[i].c/curve[i] for i in idx)/len(idx)
+    coin = 100*(bars[last].c/bars[first].c - 1)
     return dict(return_pct=100*(e1/e0 - 1), excess_vs_hold_pct=100*(e1 - hold)/e0, max_drawdown_pct=100*drawdown,
-                bars=len(idx))
+                bars=len(idx), hedged_pnl_pct=None if hedged is None else 100*hedged/e0,
+                average_exposure=exposure,
+                alpha_vs_average_exposure_pct=None if exposure is None else 100*(e1/e0 - 1) - exposure*coin)
 
 
 def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0):
@@ -288,6 +298,7 @@ def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER
     book, lot_notional = Book(capital), capital/params.num_orders
     lots = {}                       # level -> (qty, take-profit price)
     curve, cycles = [], 0
+    bases = [None]*len(bars)
     for i, bar in enumerate(bars):
         j = i - 1
         if j < 0 or k2[j] is None or i < trade_from:
@@ -311,7 +322,8 @@ def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER
                 book.buy(amount, price, fee)
                 lots[level] = (book.base - before, price*(1 + params.ch_percent/100))
         curve.append(book.equity(bar.c))
-    return dict(curve=curve, fills=book.fills, fees=book.fees, cycles=cycles, final_base=book.base,
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=cycles, final_base=book.base,
                 final_quote=book.quote)
 
 
@@ -320,3 +332,32 @@ def percentage_quote_config(spread_bps, spacing_bps=100., levels=3, notional=300
     from quote_engine.quote_files.quote_engine import QuoteConfig
     k = spacing_bps/(spread_bps/2)
     return QuoteConfig(levels, k, k, k, k, notional, notional, 1., 1., 0.)
+
+
+def run_user_bands(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0):
+    """U1: both sides always resting on the Pine bands; quote / N on each bid band, base / N on each ask band."""
+    src = [b.c for b in bars]
+    scale = params.reference_minutes/minutes
+    k1 = kama(src, round(params.kama_fast_period*scale))
+    k2 = kama(src, round(params.kama_slow_period*scale))
+    through, n = through_bps/10000, params.num_orders
+    book, curve = Book(capital), []
+    bases = [None]*len(bars)
+    for i, bar in enumerate(bars):
+        j = i - 1
+        if j < 0 or k2[j] is None or i < trade_from:
+            curve.append(None)
+            continue
+        anchor = min(k1[j], k2[j])*(100 + params.general_offset)/100
+        bids, asks = pine_levels(params, anchor, src[j]*params.ch_percent/100)
+        quote_share, base_share = book.quote/n, book.base/n          # decided at the bar open
+        for price in asks:
+            if price > src[j] and base_share*price >= MIN_NOTIONAL and bar.h > price*(1 + through):
+                book.sell(base_share, price, fee)
+        for price in bids:
+            if 0 < price < src[j] and quote_share >= MIN_NOTIONAL and bar.l < price*(1 - through):
+                book.buy(quote_share, price, fee)
+        curve.append(book.equity(bar.c))
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=None, final_base=book.base,
+                final_quote=book.quote)

@@ -14,12 +14,13 @@ from pathlib import Path
 from statistics import mean, median
 
 from research.research_files.grid_strategy_lab import (
-    PineParams, load_bars, percentage_quote_config, run_hybrid, run_pine, run_quote_engine, summarize,
+    PineParams, load_bars, percentage_quote_config, run_hybrid, run_pine, run_quote_engine, run_user_bands,
+    summarize,
 )
 
 MINUTES = {'1m': 1, '5m': 5, '15m': 15, '1h': 60}
 CANDIDATES = ('S0_STARK_QE', 'S1_STARK_QE_PCT', 'P0_PINE_FAITHFUL', 'P1_PINE_CAUSAL', 'P2_PINE_CAUSAL_ATR',
-              'H1_HYBRID_LOT_TP')
+              'U1_USER_BANDS', 'H1_HYBRID_LOT_TP')
 
 
 def spread_bps(dataset, pair_index):
@@ -28,17 +29,22 @@ def spread_bps(dataset, pair_index):
     return float(10000*(ask - bid)/((ask + bid)/2))
 
 
+MAKER_FEE_RATE = 0.0004   # Hyperliquid Spot tier 0; --maker-fee only for a declared diagnostic
+
+
 def run_candidate(name, bars, minutes, start, end, spread, sz_decimals):
-    window = bars[:end]
+    window, fee = bars[:end], MAKER_FEE_RATE
     if name == 'S0_STARK_QE':
-        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start), .5
+        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start, fee=fee), .5
     if name == 'S1_STARK_QE_PCT':
-        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start,
+        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start, fee=fee,
                                 config=percentage_quote_config(spread)), .5
     if name == 'H1_HYBRID_LOT_TP':
-        return run_hybrid(window, minutes, trade_from=start), 0.
+        return run_hybrid(window, minutes, trade_from=start, fee=fee), 0.
+    if name == 'U1_USER_BANDS':
+        return run_user_bands(window, minutes, trade_from=start, fee=fee), 0.
     params = PineParams(spacing='ATR') if name == 'P2_PINE_CAUSAL_ATR' else PineParams()
-    return run_pine(window, minutes, params, causal=name != 'P0_PINE_FAITHFUL', trade_from=start), 0.
+    return run_pine(window, minutes, params, causal=name != 'P0_PINE_FAITHFUL', trade_from=start, fee=fee), 0.
 
 
 def analyze_coin(dataset, row, interval):
@@ -77,7 +83,10 @@ def aggregate(coins, label, name, key='return_pct'):
                 worst=min(values), best=max(values))
 
 
+ALPHA_PAIRS = (('P0_PINE_FAITHFUL', 'P1_PINE_CAUSAL'), ('H1_HYBRID_LOT_TP', 'P1_PINE_CAUSAL'),
+               ('U1_USER_BANDS', 'P1_PINE_CAUSAL'), ('S1_STARK_QE_PCT', 'S0_STARK_QE'))
 PAIRS = (('H1_HYBRID_LOT_TP', 'P1_PINE_CAUSAL'), ('H1_HYBRID_LOT_TP', 'S1_STARK_QE_PCT'),
+         ('U1_USER_BANDS', 'P1_PINE_CAUSAL'), ('H1_HYBRID_LOT_TP', 'U1_USER_BANDS'),
          ('S1_STARK_QE_PCT', 'S0_STARK_QE'), ('P0_PINE_FAITHFUL', 'P1_PINE_CAUSAL'))
 
 
@@ -89,8 +98,8 @@ def sign_test(wins, n):
     return min(1., 2*sum(math.comb(n, i) for i in range(k + 1))/2**n)
 
 
-def paired(coins, label, a, b):
-    diffs = [c['windows'][label][a]['return_pct'] - c['windows'][label][b]['return_pct'] for c in coins
+def paired(coins, label, a, b, key='return_pct'):
+    diffs = [c['windows'][label][a][key] - c['windows'][label][b][key] for c in coins
              if c['windows'][label].get(a) and c['windows'][label].get(b)]
     if not diffs:
         return None
@@ -101,20 +110,25 @@ def paired(coins, label, a, b):
 
 def analyze(dataset, intervals=('5m', '15m', '1m')):
     universe = json.loads((Path(dataset)/'universe.json').read_bytes())
-    report = dict(dataset=str(dataset), candidates=list(CANDIDATES), fee_maker=0.0004, intervals={})
+    report = dict(dataset=str(dataset), candidates=list(CANDIDATES), fee_maker=MAKER_FEE_RATE, intervals={})
     for interval in intervals:
         coins = [c for c in (analyze_coin(dataset, row, interval) for row in universe) if c is not None]
         summary = {}
         for label in ('in_sample', 'holdout'):
             summary[label] = {name: dict(return_pct=aggregate(coins, label, name),
                                          excess_vs_hold_pct=aggregate(coins, label, name, 'excess_vs_hold_pct'),
-                                         max_drawdown_pct=aggregate(coins, label, name, 'max_drawdown_pct'))
+                                         max_drawdown_pct=aggregate(coins, label, name, 'max_drawdown_pct'),
+                                         hedged_pnl_pct=aggregate(coins, label, name, 'hedged_pnl_pct'),
+                                         average_exposure=aggregate(coins, label, name, 'average_exposure'),
+                                         alpha_pct=aggregate(coins, label, name, 'alpha_vs_average_exposure_pct'))
                               for name in CANDIDATES}
             summary[label]['BUY_AND_HOLD'] = dict(return_pct=aggregate(coins, label, 'BUY_AND_HOLD'))
             gaps = [c['windows'][label]['P0_PINE_FAITHFUL']['return_pct'] - c['windows'][label]['P1_PINE_CAUSAL']['return_pct']
                     for c in coins if c['windows'][label]['P0_PINE_FAITHFUL'] and c['windows'][label]['P1_PINE_CAUSAL']]
             summary[label]['faithful_minus_causal_pct'] = dict(median=median(gaps), mean=mean(gaps)) if gaps else None
             summary[label]['paired'] = {f'{a}_vs_{b}': paired(coins, label, a, b) for a, b in PAIRS}
+            summary[label]['paired_alpha'] = {f'{a}_vs_{b}': paired(coins, label, a, b, 'alpha_vs_average_exposure_pct')
+                                              for a, b in ALPHA_PAIRS}
         selected = [c for c in coins if c['screener']['selected']]
         rest = [c for c in coins if not c['screener']['selected']]
         summary['screener'] = dict(
@@ -131,7 +145,9 @@ def main():
     parser.add_argument('dataset', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--intervals', nargs='+', default=['5m', '15m', '1m'])
+    parser.add_argument('--maker-fee', type=float, default=MAKER_FEE_RATE)
     args = parser.parse_args()
+    globals()['MAKER_FEE_RATE'] = args.maker_fee
     report = analyze(args.dataset, tuple(args.intervals))
     args.output.write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')
     for interval, data in report['intervals'].items():
@@ -141,10 +157,15 @@ def main():
                 r = data['summary'][label][name]['return_pct']
                 e = data['summary'][label][name].get('excess_vs_hold_pct')
                 if r:
+                    h = data['summary'][label][name].get('alpha_pct')
+                    x = data['summary'][label][name].get('average_exposure')
                     print(f"  {label:9} {name:20} median {r['median']:7.2f}% mean {r['mean']:7.2f}% "
-                          f"pos {r['positive_share']:.2f}" + (f" | excess med {e['median']:6.2f}%" if e else ''))
+                          f"pos {r['positive_share']:.2f}" + (f" | excess med {e['median']:6.2f}%" if e else '')
+                          + (f" | alpha med {h['median']:6.2f}% mean {h['mean']:6.2f}% pos {h['positive_share']:.2f} exp {x['median']:.2f}"
+                             if h and x else ''))
             print('  ', label, 'faithful-causal', data['summary'][label]['faithful_minus_causal_pct'])
-            for key, row in data['summary'][label]['paired'].items():
+            for key, row in list(data['summary'][label]['paired'].items()) + [
+                    ('ALPHA ' + k, v) for k, v in data['summary'][label]['paired_alpha'].items()]:
                 if row:
                     print(f"     {key:40} median diff {row['median_diff_pct']:6.2f}% "
                           f"better {row['a_better_share']:.2f} p {row['sign_test_p']:.3g} n {row['n']}")

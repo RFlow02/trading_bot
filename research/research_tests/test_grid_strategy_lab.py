@@ -4,7 +4,8 @@ import random
 import unittest
 
 from research.research_files.grid_strategy_lab import (
-    Bar, PineParams, atr, kama, percentage_quote_config, run_hybrid, run_pine, run_quote_engine, summarize,
+    Bar, PineParams, atr, kama, percentage_quote_config, run_hybrid, run_pine, run_quote_engine, run_user_bands,
+    summarize,
 )
 
 
@@ -77,7 +78,8 @@ class BaselineTests(unittest.TestCase):
         self.assertGreater(result['fees'], 0)
         window = summarize(bars, result, 300, len(bars), .5)
         self.assertIsNotNone(window)
-        self.assertEqual(set(window), {'return_pct', 'excess_vs_hold_pct', 'max_drawdown_pct', 'bars'})
+        self.assertEqual(set(window), {'return_pct', 'excess_vs_hold_pct', 'max_drawdown_pct', 'bars', 'hedged_pnl_pct',
+                                       'average_exposure', 'alpha_vs_average_exposure_pct'})
 
     def test_hybrid_is_causal_and_each_lot_sells_one_spacing_above_its_fill(self):
         bars = walk()
@@ -86,6 +88,18 @@ class BaselineTests(unittest.TestCase):
         for m in (400, 700):
             altered = bars[:m] + [Bar(b.t, b.o*1.2, b.h*1.4, b.l*.7, b.c*.8, b.v) for b in bars[m:]]
             self.assertEqual(run_hybrid(altered, 5)['curve'][:m], base['curve'][:m])
+
+    def test_user_bands_are_causal_and_keep_both_sides_resting(self):
+        bars = walk()
+        base = run_user_bands(bars, 5)
+        self.assertGreater(base['fills'], 20)
+        for m in (400, 700):
+            altered = bars[:m] + [Bar(b.t, b.o*1.2, b.h*1.4, b.l*.7, b.c*.8, b.v) for b in bars[m:]]
+            self.assertEqual(run_user_bands(altered, 5)['curve'][:m], base['curve'][:m])
+
+    def test_dead_window_has_no_trades_instead_of_failing(self):
+        flat = [Bar(i*300_000, 1., 1., 1., 1., 0.) for i in range(400)]
+        self.assertEqual(run_quote_engine(flat, 5.)['fills'], 0)
 
     def test_percentage_config_puts_levels_at_whole_spacings(self):
         config = percentage_quote_config(2.)
@@ -97,6 +111,19 @@ class BaselineTests(unittest.TestCase):
         a = run_pine(bars, 5, causal=True)
         b = run_pine(bars, 5, PineParams(spacing='ATR'), causal=True)
         self.assertNotEqual(a['curve'][-1], b['curve'][-1])
+
+
+class HedgedPnlTests(unittest.TestCase):
+    def test_holding_without_trading_has_zero_hedged_pnl_and_trading_is_measured(self):
+        bars = walk()
+        held = dict(curve=[500. + 5.*b.c for b in bars], bases=[5.]*len(bars))
+        metrics = summarize(bars, held, 0, len(bars), .5)
+        self.assertAlmostEqual(metrics['hedged_pnl_pct'], 0., places=9)
+        cash = summarize(bars, dict(curve=[1000.]*len(bars), bases=[0.]*len(bars)), 0, len(bars), 0.)
+        self.assertEqual((cash['alpha_vs_average_exposure_pct'], cash['average_exposure']), (0., 0.))
+        self.assertGreater(metrics['average_exposure'], 0)
+        traded = run_user_bands(bars, 5)
+        self.assertIsNotNone(summarize(bars, traded, 300, len(bars), 0.)['hedged_pnl_pct'])
 
 
 class StatisticsTests(unittest.TestCase):
