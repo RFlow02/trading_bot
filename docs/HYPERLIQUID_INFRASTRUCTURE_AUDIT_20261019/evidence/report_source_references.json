@@ -1,0 +1,274 @@
+[
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\validated_mexc.py",
+    "line": 33
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\mexc_causal_driver.py",
+    "line": 69
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\market_state.py",
+    "line": 5
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\pair_selection\\selector_files\\research_selector_v2.py",
+    "line": 1
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\risk\\risk_files\\risk_engine.py",
+    "line": 67
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\recovery_coordinator.py",
+    "line": 30
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\config\\instrument_qualifications_v1.json",
+    "line": 1
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\run_mexc_supervised_paper.py",
+    "line": 99
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\capital_cycle_snapshot.py",
+    "line": 20
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\market_event_adapter.py",
+    "line": 1
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\recovery_gate.py",
+    "line": 32
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\common\\instrument.py",
+    "line": 29
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\pair_selection\\selector_files\\market_universe_updated.py",
+    "line": 22
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\venue_preflight.py",
+    "line": 15
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\pair_selection\\selector_files\\discovery_features.py",
+    "line": 33
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\market_event_adapter.py",
+    "line": 62
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\mexc_client.py",
+    "line": 29
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py",
+    "line": 300
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1398
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\quote_engine\\quote_files\\quote_engine.py",
+    "line": 182
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\venue_preflight.py",
+    "line": 19
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1563
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 2133
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py",
+    "line": 769
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 3412
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\accounting\\accounting_files\\accounting_engine.py",
+    "line": 41
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\accounting\\accounting_files\\accounting_models.py",
+    "line": 15
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\oms\\oms_files\\execution_response.py",
+    "line": 14
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\recovery_coordinator.py",
+    "line": 30
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\prepared_batch_journal.py",
+    "line": 51
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\recovery_gate.py",
+    "line": 82
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 2210
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 2436
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\oms\\oms_files\\command_preparer.py",
+    "line": 37
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 2283
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 2468
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 2087
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1793
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1736
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1800
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1501
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 4586
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\trade_id_store.py",
+    "line": 1
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\trade_id_store.py",
+    "line": 91
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py",
+    "line": 723
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py",
+    "line": 615
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\oms\\oms_files\\order_state_machine.py",
+    "line": 187
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\causal_clock.py",
+    "line": 83
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\epoch_clock.py",
+    "line": 1
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\integration\\integration_files\\market_event_adapter.py",
+    "line": 1
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 421
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\common\\instrument.py",
+    "line": 57
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\session_ownership.py",
+    "line": 11
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py",
+    "line": 47
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\validated_mexc.py",
+    "line": 46
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\research_files\\research_evidence.py",
+    "line": 73
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\run_tests.py",
+    "line": 13
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\run_mexc_reconnect_integrity.py",
+    "line": 34
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\research\\run_mexc_book_coverage_ab.py",
+    "line": 51
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\docs\\STARK_SESSION_ORCHESTRATOR\\07_CONSOLIDATED_REPORT.md",
+    "line": 3
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\docs\\STARK_SESSION_ORCHESTRATOR\\06_SUCCESSION_AND_INVENTORY_PROPOSAL.md",
+    "line": 3
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\market_data\\market_files\\market_observer.py",
+    "line": 18
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\pair_selection\\selector_files\\research_selector_v2.py",
+    "line": 13
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_files\\fresh_session.py",
+    "line": 56
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1591
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py",
+    "line": 1613
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\trading_bot\\recovery\\recovery_tools\\stark_runtime.py",
+    "line": 28
+  },
+  {
+    "file": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\base\\exchange.py",
+    "line": 1694
+  }
+]

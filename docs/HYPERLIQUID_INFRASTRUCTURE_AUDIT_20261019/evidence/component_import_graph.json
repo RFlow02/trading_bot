@@ -1,0 +1,84 @@
+{
+  "accounting": [
+    "common",
+    "oms"
+  ],
+  "common": [],
+  "docs": [
+    "market_data",
+    "pair_selection",
+    "replay",
+    "research"
+  ],
+  "integration": [
+    "accounting",
+    "common",
+    "market_data",
+    "oms",
+    "paper_execution",
+    "quote_engine",
+    "replay",
+    "risk"
+  ],
+  "market_data": [
+    "common",
+    "pair_selection",
+    "research"
+  ],
+  "oms": [
+    "common",
+    "quote_engine"
+  ],
+  "orchestration": [
+    "common",
+    "market_data",
+    "pair_selection",
+    "recovery",
+    "research"
+  ],
+  "pair_selection": [
+    "common",
+    "research"
+  ],
+  "paper_execution": [
+    "common",
+    "oms"
+  ],
+  "quote_engine": [
+    "common",
+    "market_data"
+  ],
+  "recovery": [
+    "accounting",
+    "common",
+    "integration",
+    "market_data",
+    "oms",
+    "paper_execution",
+    "quote_engine",
+    "replay",
+    "research",
+    "risk"
+  ],
+  "replay": [
+    "market_data",
+    "pair_selection",
+    "quote_engine"
+  ],
+  "research": [
+    "accounting",
+    "common",
+    "integration",
+    "market_data",
+    "oms",
+    "orchestration",
+    "pair_selection",
+    "paper_execution",
+    "quote_engine",
+    "recovery",
+    "replay",
+    "risk"
+  ],
+  "risk": [],
+  "tools": []
+}

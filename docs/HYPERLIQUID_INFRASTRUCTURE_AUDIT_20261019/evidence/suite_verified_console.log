@@ -1,0 +1,54 @@
+ERROR: orchestration.orchestration_tests.test_orchestrated_plan.OrchestratedPlanTests.test_no_consent_can_authorize_another_instrument_and_nothing_is_touched
+aper(base / "out", value, consent=dict(operator="x"),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                            consent_registry=registry))
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\snapshot\research\run_mexc_supervised_paper.py", line 427, in run_supervised_paper
+    attestation = attest_runtime()  # fail-closed before any directory, journal or network
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\snapshot\recovery\recovery_files\runtime_attestation.py", line 147, in attest_runtime
+    raise error
+recovery.recovery_files.runtime_attestation.RuntimeAttestationError: RUNTIME_IMPORT_PATH_OUTSIDE_RUNTIME
+
+
+ERROR: orchestration.orchestration_tests.test_orchestrated_plan.ReleaseGateTests.test_public_activation_is_refused_before_any_effect
+se / "out", value, consent=self.consent(value),
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                            consent_registry=registry))
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\Lib\asyncio\base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\snapshot\research\run_mexc_supervised_paper.py", line 427, in run_supervised_paper
+    attestation = attest_runtime()  # fail-closed before any directory, journal or network
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\snapshot\recovery\recovery_files\runtime_attestation.py", line 147, in attest_runtime
+    raise error
+recovery.recovery_files.runtime_attestation.RuntimeAttestationError: RUNTIME_IMPORT_PATH_OUTSIDE_RUNTIME
+
+
+ERROR: recovery.recovery_tests.test_runtime_attestation.RuntimeAttestationTests.test_observation_reports_the_library_actually_loaded
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\snapshot\recovery\recovery_tests\test_runtime_attestation.py", line 80, in test_observation_reports_the_library_actually_loaded
+    self.assertEqual(attest_runtime(repository=REPO)["sqlite"], QUALIFIED_SQLITE["version"])
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\snapshot\recovery\recovery_files\runtime_attestation.py", line 147, in attest_runtime
+    raise error
+recovery.recovery_files.runtime_attestation.RuntimeAttestationError: RUNTIME_IMPORT_PATH_OUTSIDE_RUNTIME
+
+
+{"mode": "FULL", "jobs": 8, "wall_seconds": 325.46, "parallel_phase_seconds": 288.47, "serial_phase_seconds": 36.84, "modules": 255, "tests": 4389, "status_counts": {"ok": 4383, "skip": 3, "ERROR": 3}, "verdict": "FAIL"}
+report: C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\audit_hyperliquid_20261019\suite_verified\SUITE_REPORT.json
