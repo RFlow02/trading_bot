@@ -102,6 +102,35 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
                 censored_total += row['censored_by_window_end']
         self.assertGreater(censored_total,0)  # the 12 s fixture window censors late 5 s horizons
 
+    async def test_decompression_is_bounded_by_the_budget_before_any_rejection(self):
+        # 48 MiB of output from a stored file below a 64 KiB budget: refused while allocating at most ~budget bytes.
+        import tracemalloc, zlib
+        budget, chunk = 65536, bytes(1024*1024)
+        compressor = zlib.compressobj(9, zlib.DEFLATED, 31)
+        stored = b''.join(compressor.compress(chunk) for _ in range(48)) + compressor.flush()
+        self.assertLess(len(stored), budget)
+        relink(self.root, b'unused', stored)
+        manifest = json.loads((self.root/'manifest.json').read_bytes())
+        manifest['event_byte_budget'] = budget
+        (self.root/'manifest.json').write_bytes(encoded(manifest))
+        tracemalloc.start()
+        try:
+            with self.assertRaisesRegex(ValueError,'exceed budget'): build(self.root)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        self.assertLess(peak, 8*1024*1024)
+
+    async def test_multi_member_corrupt_crc_or_trailing_bytes_are_rejected(self):
+        stored = (self.root/'events.jsonl.gz').read_bytes()
+        raw = gzip.decompress(stored)
+        half = len(raw)//2
+        corrupt = bytearray(stored); corrupt[-8] ^= 0xFF  # CRC-32 of the trailer
+        for variant in (compress(raw[:half]) + compress(raw[half:]),  # two members: same bytes, not our format
+                        bytes(corrupt), stored + bytes(1)):
+            relink(self.root, raw, variant)
+            with self.assertRaisesRegex(ValueError,'torn or corrupt'): build(self.root)
+
     async def test_relinked_torn_compressed_stream_is_rejected(self):
         p = self.root/'events.jsonl.gz'
         stored = p.read_bytes()

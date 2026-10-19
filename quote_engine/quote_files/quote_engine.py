@@ -4,6 +4,8 @@ from dataclasses import dataclass, replace
 from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
 import math
 
+from common.numbers import is_finite_number
+
 from market_data.market_files.market_state import MarketState
 
 from quote_engine.quote_files.inventory import (
@@ -78,23 +80,27 @@ class QuoteConfig:
         if type(self.num_levels) is not int or self.num_levels <= 0:
             raise ValueError("num_levels must be a positive integer")
 
+        # is_finite_number: int/float only, never bool (True would read as 1) or text (TypeError leak).
         for name in ("bid_k", "ask_k", "bid_step", "ask_step"):
             value = getattr(self, name)
 
-            if not math.isfinite(value) or value <= 0:
+            if not is_finite_number(value) or value <= 0:
                 raise ValueError(f"{name} must be finite and positive")
 
         for name in ("bid_target_notional", "ask_target_notional", "min_spread_bps"):
             value = getattr(self, name)
 
-            if not math.isfinite(value) or value < 0:
+            if not is_finite_number(value) or value < 0:
                 raise ValueError(f"{name} must be finite and non-negative")
 
         for name in ("bid_size_decay", "ask_size_decay"):
             value = getattr(self, name)
 
-            if not math.isfinite(value) or value <= 0 or value > 1:
+            if not is_finite_number(value) or value <= 0 or value > 1:
                 raise ValueError(f"{name} must be finite and inside interval (0,1]")
+            if value ** (self.num_levels - 1) <= 0:
+                # The last level's weight would underflow to zero and could never form a valid level.
+                raise ValueError(f"{name} underflows to a zero weight at the last level")
 
 
 @dataclass(frozen=True)
@@ -220,8 +226,13 @@ def calculate_market_geometry(
         raise ValueError("best_ask must be greater than best_bid")
 
     reference_price = (best_bid + best_ask) / 2
+    if not math.isfinite(reference_price):
+        # The sum overflows only near the float limit; halves first keep it finite. Ordinary inputs unchanged.
+        reference_price = best_bid / 2 + best_ask / 2
     spread = best_ask - best_bid
     spread_bps = spread * 10000 / reference_price
+    if not math.isfinite(spread_bps):
+        spread_bps = spread / reference_price * 10000
     half_spread_bps = spread_bps / 2
 
     return reference_price, spread_bps, half_spread_bps
@@ -361,7 +372,7 @@ def get_no_quote_reason(
     best_bid: float | None, best_ask: float | None, config: QuoteConfig
 ) -> str | None:
     for value in (best_bid, best_ask):
-        if value is None or not math.isfinite(value) or value <= 0:
+        if not is_finite_number(value) or value <= 0:
             return "invalid_market_data"
 
     if best_ask <= best_bid:
@@ -393,6 +404,12 @@ def has_invalid_quote_geometry(
 
             if not math.isfinite(price) or price <= 0:
                 return True
+
+        decay = config.bid_size_decay if side == "BID" else config.ask_size_decay
+        notionals = calculate_level_notionals(config.num_levels, target_notional, decay)
+        if any(not math.isfinite(notional) or notional <= 0 for notional in notionals):
+            # A budget so small that a level's share underflows cannot form a QuoteLevel.
+            return True
 
     return False
 
@@ -575,8 +592,8 @@ def generate_quotes(
     bids, asks = build_quote_ladder(reference_price, half_spread_bps, effective_config)
 
     if has_invalid_quantized_geometry(
-        bids, constraints.tick_size
-    ) or has_invalid_quantized_geometry(asks, constraints.tick_size):
+        bids, constraints.tick_size, reference_price
+    ) or has_invalid_quantized_geometry(asks, constraints.tick_size, reference_price):
         return _no_quote(
             market_state.symbol, "invalid_quote_geometry", reference_price, spread_bps
         )
@@ -633,6 +650,8 @@ def normalize_side_quotes(
     for level_number, price in enumerate(prices, start=1):
         notional = merged_notionals[price]
         distance_bps = abs(price - reference_price) * 10000 / reference_price
+        if not math.isfinite(distance_bps):
+            distance_bps = abs(price - reference_price) / reference_price * 10000  # overflow near float max only
 
         normalized_level = QuoteLevel(
             side=side,
@@ -674,13 +693,21 @@ def filter_minimum_notional(
 
 
 def has_invalid_quantized_geometry(
-    levels: tuple[QuoteLevel, ...], tick_size: float
+    levels: tuple[QuoteLevel, ...], tick_size: float, reference_price: float | None = None
 ) -> bool:
-    """Check prices before normalization can construct invalid QuoteLevel objects."""
+    """Check prices before normalization can construct invalid QuoteLevel objects.
+
+    With a reference price, a level quantized onto or through it (zero distance, e.g. a vanishing k) is invalid.
+    """
     for level in levels:
         price = quantize_price(level.price, tick_size, level.side)
 
         if not math.isfinite(price) or price <= 0:
+            return True
+        if reference_price is not None and (
+            (level.side == "BID" and price >= reference_price)
+            or (level.side == "ASK" and price <= reference_price)
+        ):
             return True
 
     return False

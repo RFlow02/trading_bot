@@ -1,0 +1,122 @@
+{
+ "reference": {
+  "kind": "parallel",
+  "wall_seconds": 205.01,
+  "identity_problems": [],
+  "fixture_errors": 0
+ },
+ "candidate": {
+  "kind": "parallel",
+  "wall_seconds": 205.74,
+  "identity_problems": [],
+  "fixture_errors": 0
+ },
+ "reference_tests": 4389,
+ "candidate_tests": 4462,
+ "only_in_reference": [],
+ "only_in_candidate": [
+  "accounting.accounting_tests.test_hyperliquid_fills.FillTests.test_buy_credits_base_debits_quote_and_fee_is_in_its_own_token",
+  "accounting.accounting_tests.test_hyperliquid_fills.FillTests.test_redelivery_is_a_no_op_and_conflicts_are_faults",
+  "accounting.accounting_tests.test_hyperliquid_fills.FillTests.test_sell_with_rebate_and_builder_fee_counted_once",
+  "accounting.accounting_tests.test_hyperliquid_fills.FillTests.test_unknown_or_ambiguous_payloads_are_refused",
+  "integration.integration_tests.test_hyperliquid_paper.test_alo_order_crossing_at_arrival_is_rejected_without_a_fill",
+  "integration.integration_tests.test_hyperliquid_paper.test_cancel_attempt_identity_and_restart_rebuild",
+  "integration.integration_tests.test_hyperliquid_paper.test_duplicated_feedback_is_admitted_once_and_conflicts_fail_stop",
+  "integration.integration_tests.test_hyperliquid_paper.test_fee_reconciliation_divergence_fail_stops",
+  "integration.integration_tests.test_hyperliquid_paper.test_full_cycle_quote_risk_oms_alo_paper_fill_accounting_and_journal",
+  "integration.integration_tests.test_hyperliquid_paper.test_invalid_snapshot_stops_new_decisions_but_not_feedback",
+  "integration.integration_tests.test_hyperliquid_paper.test_journal_tampering_is_detected",
+  "integration.integration_tests.test_hyperliquid_paper.test_off_grid_terms_fail_stop_before_paper",
+  "integration.integration_tests.test_hyperliquid_paper.test_risk_kill_switch_cancels_and_places_nothing",
+  "integration.integration_tests.test_hyperliquid_paper.test_vanished_levels_are_zeroed_in_paper",
+  "market_data.market_tests.test_hyperliquid_spot.IdentityTests.test_malformed_or_ambiguous_metadata_is_refused",
+  "market_data.market_tests.test_hyperliquid_spot.IdentityTests.test_pairs_bind_network_index_and_token_ids",
+  "market_data.market_tests.test_hyperliquid_spot.L2Tests.test_depth_is_quote_notional_in_the_band_and_coverage_is_explicit",
+  "market_data.market_tests.test_hyperliquid_spot.L2Tests.test_each_snapshot_replaces_the_book_no_ghost_levels",
+  "market_data.market_tests.test_hyperliquid_spot.L2Tests.test_invalid_snapshots_are_refused",
+  "market_data.market_tests.test_hyperliquid_spot.L2Tests.test_market_state_from_the_snapshot_and_invalidation",
+  "market_data.market_tests.test_hyperliquid_spot.L2Tests.test_time_order_duplicates_and_conflicts",
+  "oms.oms_tests.test_execution_event_ledger.test_a_failed_core_transition_is_not_recorded_as_applied",
+  "oms.oms_tests.test_execution_event_ledger.test_cancel_confirmation_of_an_older_attempt_is_still_final",
+  "oms.oms_tests.test_execution_event_ledger.test_discordant_payload_for_the_same_identity_is_a_conflict_not_last_write_wins",
+  "oms.oms_tests.test_execution_event_ledger.test_duplicate_reject_ten_times_applies_once",
+  "oms.oms_tests.test_execution_event_ledger.test_every_ordering_of_two_cancel_rejections_and_a_duplicate_keeps_the_current_attempt_pending",
+  "oms.oms_tests.test_execution_event_ledger.test_fill_before_ack_and_duplicate_fill_reordered",
+  "oms.oms_tests.test_execution_event_ledger.test_red_legacy_duplicate_reject_raises",
+  "oms.oms_tests.test_execution_event_ledger.test_red_legacy_stale_cancel_reject_clears_the_newer_attempt",
+  "oms.oms_tests.test_execution_event_ledger.test_restart_rebuilds_the_ledger_from_its_records",
+  "oms.oms_tests.test_execution_event_ledger.test_stale_cancel_reject_never_touches_the_current_attempt",
+  "oms.oms_tests.test_execution_event_ledger.test_stale_reject_before_the_current_one_keeps_pending",
+  "oms.oms_tests.test_execution_event_ledger.test_unknown_attempt_and_missing_attempt_are_refused",
+  "oms.oms_tests.test_hyperliquid_order_terms.CanonicalizeTests.test_canonical_order_refuses_off_grid_terms",
+  "oms.oms_tests.test_hyperliquid_order_terms.CanonicalizeTests.test_reasons_and_passivity_at_the_decision_bbo",
+  "oms.oms_tests.test_hyperliquid_order_terms.OfficialRuleTests.test_audit_reproductions_are_never_rounded_up_or_made_more_aggressive",
+  "oms.oms_tests.test_hyperliquid_order_terms.OfficialRuleTests.test_decade_boundaries",
+  "oms.oms_tests.test_hyperliquid_order_terms.OfficialRuleTests.test_documented_examples",
+  "oms.oms_tests.test_hyperliquid_order_terms.PropertyTests.test_100000_random_intents",
+  "oms.oms_tests.test_hyperliquid_order_terms.WireTests.test_any_difference_is_refused_never_repaired",
+  "oms.oms_tests.test_hyperliquid_order_terms.WireTests.test_cloid_is_stable_scoped_and_128_bit",
+  "oms.oms_tests.test_hyperliquid_order_terms.WireTests.test_wire_is_exactly_the_approved_alo_terms",
+  "quote_engine.quote_tests.test_anchored_grid.AnchorTests.test_pine_anchor_is_the_min_of_both_kamas_on_closed_candles_only",
+  "quote_engine.quote_tests.test_anchored_grid.FidelityTests.test_policy_driven_loop_equals_the_researched_h1_simulation",
+  "quote_engine.quote_tests.test_anchored_grid.PolicyTests.test_invalid_inputs",
+  "quote_engine.quote_tests.test_anchored_grid.PolicyTests.test_ladder_is_passive_skips_occupied_levels_and_sells_each_lot_at_its_own_target",
+  "quote_engine.quote_tests.test_anchored_grid.PolicyTests.test_lot_take_profit_is_fixed_at_entry",
+  "quote_engine.quote_tests.test_quote_engine_domain.DomainTests.test_audit_extremes_are_reasoned_no_quotes",
+  "quote_engine.quote_tests.test_quote_engine_domain.DomainTests.test_non_numbers_are_refused_not_coerced",
+  "quote_engine.quote_tests.test_quote_engine_domain.DomainTests.test_ordinary_decisions_are_bit_identical_to_the_previous_engine",
+  "quote_engine.quote_tests.test_quote_engine_domain.DomainTests.test_underflowing_decay_is_refused_at_configuration",
+  "research.research_tests.test_grid_strategy_lab.BaselineTests.test_atr_option_changes_the_spacing",
+  "research.research_tests.test_grid_strategy_lab.BaselineTests.test_dead_window_has_no_trades_instead_of_failing",
+  "research.research_tests.test_grid_strategy_lab.BaselineTests.test_hybrid_is_causal_and_each_lot_sells_one_spacing_above_its_fill",
+  "research.research_tests.test_grid_strategy_lab.BaselineTests.test_percentage_config_puts_levels_at_whole_spacings",
+  "research.research_tests.test_grid_strategy_lab.BaselineTests.test_quote_engine_baseline_uses_the_real_engine_and_pays_fees",
+  "research.research_tests.test_grid_strategy_lab.BaselineTests.test_user_bands_are_causal_and_keep_both_sides_resting",
+  "research.research_tests.test_grid_strategy_lab.CausalityTests.test_fees_and_trade_through_only_reduce_the_outcome",
+  "research.research_tests.test_grid_strategy_lab.CausalityTests.test_the_causal_run_never_uses_the_future",
+  "research.research_tests.test_grid_strategy_lab.CausalityTests.test_the_faithful_run_sees_its_own_bar_close",
+  "research.research_tests.test_grid_strategy_lab.FormulaTests.test_atr_is_wilder_rma_of_true_range",
+  "research.research_tests.test_grid_strategy_lab.FormulaTests.test_kama_matches_the_pine_definition",
+  "research.research_tests.test_grid_strategy_lab.FundingTests.test_binding_lot_size_limits_what_rests_instead_of_borrowing_sale_proceeds",
+  "research.research_tests.test_grid_strategy_lab.FundingTests.test_no_candidate_spends_more_than_its_bar_open_quote",
+  "research.research_tests.test_grid_strategy_lab.HedgedPnlTests.test_holding_without_trading_has_zero_hedged_pnl_and_trading_is_measured",
+  "research.research_tests.test_grid_strategy_lab.StatisticsTests.test_exact_two_sided_sign_test",
+  "research.research_tests.test_hyperliquid_public_data.CollectorTests.test_collect_writes_a_hashed_dataset_of_exactly_5000_candles",
+  "research.research_tests.test_hyperliquid_public_data.CollectorTests.test_only_the_three_public_query_types_are_possible",
+  "research.research_tests.test_hyperliquid_public_data.CollectorTests.test_pacer_keeps_the_rolling_minute_under_budget",
+  "research.research_tests.test_hyperliquid_public_data.CollectorTests.test_pages_merge_without_duplicates_and_conflicts_are_reported_not_resolved",
+  "research.research_tests.test_hyperliquid_public_data.CollectorTests.test_universe_is_usdc_volume_ranked_without_stables_or_dead_pairs",
+  "research.research_tests.test_research_v2_evidence.EvidenceTests.test_decompression_is_bounded_by_the_budget_before_any_rejection",
+  "research.research_tests.test_research_v2_evidence.EvidenceTests.test_multi_member_corrupt_crc_or_trailing_bytes_are_rejected"
+ ],
+ "status_changed": [],
+ "reference_non_ok": [
+  [
+   "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+   "skip"
+  ]
+ ],
+ "candidate_non_ok": [
+  [
+   "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+   "skip"
+  ],
+  [
+   "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+   "skip"
+  ]
+ ],
+ "identical": false
+}
