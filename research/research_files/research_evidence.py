@@ -6,7 +6,6 @@ provenance layer and cannot prove wire-level callback continuity independently.
 """
 from collections import Counter, deque
 from bisect import bisect_left
-import gzip
 import zlib
 from dataclasses import asdict
 import hashlib
@@ -70,13 +69,17 @@ def load_recording(directory):
         if (stored is None or len(stored) != manifest.get('event_file_bytes')
                 or hashlib.sha256(stored).hexdigest() != manifest.get('event_file_sha256')):
             raise ValueError('input size/digest mismatch: ' + event_path.name)
-        try:  # decompressed stream is bounded by the uncompressed budget; a torn gzip is never partially accepted
-            payload = zlib.decompressobj(wbits=31).decompress(stored, budget+1)
-            gzip.decompress(stored)  # trailer CRC and length check
-        except (OSError, EOFError, zlib.error) as error:
+        # One bounded inflate: output never exceeds budget+1 bytes, and with wbits=31 zlib itself verifies the gzip
+        # trailer (CRC-32 and length) before reporting eof. A torn, multi-member or trailing-garbage stream is refused.
+        decoder = zlib.decompressobj(wbits=31)
+        try:
+            payload = decoder.decompress(stored, budget+1)
+        except zlib.error as error:
             raise ValueError('torn or corrupt compressed event file') from error
         if len(payload) > budget:
             raise ValueError('input size/digest mismatch: decompressed events exceed budget')
+        if not decoder.eof or decoder.unconsumed_tail or decoder.unused_data:
+            raise ValueError('torn or corrupt compressed event file')
     else:
         payload = event_path.read_bytes() if event_path.stat().st_size <= budget else None
     if payload is None or hashlib.sha256(payload).hexdigest() != manifest['event_sha256']:
