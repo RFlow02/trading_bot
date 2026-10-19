@@ -4,8 +4,8 @@ import random
 import unittest
 
 from research.research_files.grid_strategy_lab import (
-    Bar, PineParams, atr, kama, percentage_quote_config, run_hybrid, run_pine, run_quote_engine, run_user_bands,
-    summarize,
+    Bar, Book, PineParams, atr, kama, percentage_quote_config, run_hybrid, run_pine, run_quote_engine,
+    run_user_bands, summarize,
 )
 
 
@@ -79,7 +79,8 @@ class BaselineTests(unittest.TestCase):
         window = summarize(bars, result, 300, len(bars), .5)
         self.assertIsNotNone(window)
         self.assertEqual(set(window), {'return_pct', 'excess_vs_hold_pct', 'max_drawdown_pct', 'bars', 'hedged_pnl_pct',
-                                       'average_exposure', 'alpha_vs_average_exposure_pct'})
+                                       'average_exposure', 'alpha_vs_average_exposure_pct', 'average_committed',
+                                       'final_exposure', 'alpha_per_committed_pct'})
 
     def test_hybrid_is_causal_and_each_lot_sells_one_spacing_above_its_fill(self):
         bars = walk()
@@ -124,6 +125,50 @@ class HedgedPnlTests(unittest.TestCase):
         self.assertGreater(metrics['average_exposure'], 0)
         traded = run_user_bands(bars, 5)
         self.assertIsNotNone(summarize(bars, traded, 300, len(bars), 0.)['hedged_pnl_pct'])
+
+
+class FundingTests(unittest.TestCase):
+    """Resting bids are funded by the quote held at the bar open: an intrabar sale never funds a same-bar buy."""
+
+    class AuditedBook(Book):
+        def __init__(self, *args):
+            super().__init__(*args)
+            self.open_quote, self.spent, self.violations, self.buys = self.quote, 0., 0, 0
+
+        def equity(self, price):            # called once at the end of every traded bar
+            value = super().equity(price)
+            self.open_quote, self.spent = self.quote, 0.
+            return value
+
+        def buy(self, notional, price, fee):
+            self.spent += notional
+            self.buys += 1
+            self.violations += self.spent > self.open_quote + 1e-9
+            super().buy(notional, price, fee)
+
+    def test_no_candidate_spends_more_than_its_bar_open_quote(self):
+        bars = walk(1500, seed=3)
+        runs = {
+            'P1': lambda book: run_pine(bars, 5, causal=True, book=book),
+            'H1_lot400': lambda book: run_hybrid(bars, 5, book=book, lot_notional=400.),   # binding funding
+            'U1': lambda book: run_user_bands(bars, 5, book=book),
+            'S1': lambda book: run_quote_engine(bars, 2., book=book, config=percentage_quote_config(2.)),
+        }
+        for name, run in runs.items():
+            book = self.AuditedBook(1000.) if name != 'S1' else self.AuditedBook(500., 500./bars[0].c)
+            result = run(book)
+            self.assertGreater(book.buys, 0, name)
+            self.assertEqual(book.violations, 0, name)
+            self.assertTrue(all(r is None or r >= 0 for r in result['resting']), name)
+
+    def test_binding_lot_size_limits_what_rests_instead_of_borrowing_sale_proceeds(self):
+        bars = walk(1500, seed=3)
+        result = run_hybrid(bars, 5, lot_notional=400.)
+        self.assertTrue(any(r is not None and 0 < r < 400. for r in result['resting']))  # a partly funded level
+        curve, resting = result['curve'], result['resting']
+        for i in range(1, len(curve)):
+            if resting[i] is not None and curve[i - 1] is not None:
+                self.assertLessEqual(resting[i], curve[i - 1] + 1e-9)   # never more than the bar-open holdings
 
 
 class StatisticsTests(unittest.TestCase):

@@ -116,7 +116,7 @@ def pine_levels(params, anchor, spacing):
 
 
 def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee=MAKER_FEE, through_bps=0.,
-             trade_from=0):
+             trade_from=0, book=None):
     """The Pine state machine. causal=False reproduces TradingView; causal=True removes look-ahead and adds costs.
 
     Bars before `trade_from` only feed the indicators (Pine's `time >= lookBack` gate on every order condition)."""
@@ -127,8 +127,9 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
     atrs = atr(bars, params.atr_period)
     fee = fee if causal else 0.
     through = through_bps/10000 if causal else 0.
-    book = Book(capital)
+    book = book or Book(capital)
     bid_amount, qty_tp = capital/10, None
+    resting = [None]*len(bars)
     bid_local = ask_local = 0
     ask_cooldown, cycles, cycle_bars = True, 0, []
     curve, bases = [], [None]*len(bars)
@@ -141,6 +142,16 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
         spacing = atrs[j] if params.spacing == 'ATR' else src[j]*params.ch_percent/100
         bids, asks = pine_levels(params, anchor, spacing)
         reference = src[j]                 # price at order placement (previous close when causal)
+        available = book.quote             # bids are funded only by the quote held at the bar open
+        if causal:
+            funded, remaining = 0., available
+            for k in range(bid_local, params.num_orders):
+                if bid_amount and 0 < bids[k] < reference:
+                    amount = min(bid_amount, remaining)
+                    if amount < MIN_NOTIONAL:
+                        break
+                    funded, remaining = funded + amount, remaining - amount
+            resting[i] = funded
 
         def bid_fills(k):
             price = bids[k]
@@ -182,14 +193,15 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
                     ask_cooldown, qty_tp = True, None
 
         def run_bids():
-            nonlocal bid_local, ask_cooldown
+            nonlocal bid_local, ask_cooldown, available
             for k in range(params.num_orders):
                 if bid_local != k or bid_amount == 0 or not bid_fills(k):
                     continue
-                amount = min(bid_amount, book.quote) if causal else bid_amount
+                amount = min(bid_amount, available) if causal else bid_amount
                 if causal and amount < MIN_NOTIONAL:
                     break
                 book.buy(amount, bids[k], fee)
+                available -= amount
                 bid_local = k + 1
                 if k == 0:
                     ask_cooldown = False
@@ -213,12 +225,12 @@ def run_pine(bars, minutes, params=PineParams(), *, causal, capital=CAPITAL, fee
             run_bids(); resets(); run_asks()
         curve.append(book.equity(bar.c))
         bases[i] = book.base
-    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=cycles, cycle_bars=cycle_bars,
-                final_base=book.base, final_quote=book.quote)
+    return dict(curve=curve, bases=bases, resting=resting if causal else None, fills=book.fills, fees=book.fees,
+                cycles=cycles, cycle_bars=cycle_bars, final_base=book.base, final_quote=book.quote)
 
 
 def run_quote_engine(bars, spread_bps, *, sz_decimals=2, capital=CAPITAL, fee=MAKER_FEE, through_bps=0.,
-                     config=None, trade_from=0):
+                     config=None, trade_from=0, book=None):
     """STARK baseline: the real generate_quotes each bar on previous close +/- half spread, real inventory."""
     from market_data.market_files.market_state import MarketState
     from oms.oms_files.hyperliquid_order_terms import price_quantum
@@ -230,9 +242,9 @@ def run_quote_engine(bars, spread_bps, *, sz_decimals=2, capital=CAPITAL, fee=MA
     if traded is None:                      # no trade at all in the window: nothing to quote against
         return dict(curve=[None]*len(bars), fills=0, fees=0., cycles=None, final_base=0., final_quote=capital)
     first = max(trade_from - 1, traded)
-    book = Book(capital/2, capital/2/bars[first].c)
+    book = book or Book(capital/2, capital/2/bars[first].c)
     through = through_bps/10000
-    curve, bases = [None]*len(bars), [None]*len(bars)
+    curve, bases, resting = [None]*len(bars), [None]*len(bars), [None]*len(bars)
     for i in range(first + 1, len(bars)):
         bar, mid = bars[i], bars[i - 1].c
         half = mid*spread_bps/20000
@@ -240,8 +252,10 @@ def run_quote_engine(bars, spread_bps, *, sz_decimals=2, capital=CAPITAL, fee=MA
         constraints = InstrumentConstraints(float(price_quantum(repr(mid), sz_decimals)), MIN_NOTIONAL)
         decision = generate_quotes(state, config, constraints, InventoryState('X', max(book.base, 0.),
                                                                           max(book.quote, 0.)), inventory_config)
+        resting[i] = 0.
         if decision.should_quote:
-            opening = book.base
+            opening, available = book.base, book.quote          # both sides funded by the bar-open holdings
+            resting[i] = sum(min(q.notional, available) for q in decision.bids)
             for q in decision.asks:
                 if bar.h > q.price*(1 + through):
                     qty = min(q.notional/q.price, opening)
@@ -249,12 +263,14 @@ def run_quote_engine(bars, spread_bps, *, sz_decimals=2, capital=CAPITAL, fee=MA
                         book.sell(qty, q.price, fee)
                         opening -= qty
             for q in decision.bids:
-                if bar.l < q.price*(1 - through) and min(q.notional, book.quote) >= MIN_NOTIONAL:
-                    book.buy(min(q.notional, book.quote), q.price, fee)
+                amount = min(q.notional, available)
+                if bar.l < q.price*(1 - through) and amount >= MIN_NOTIONAL:
+                    book.buy(amount, q.price, fee)
+                    available -= amount
         curve[i] = book.equity(bar.c)
         bases[i] = book.base
-    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=None, final_base=book.base,
-                final_quote=book.quote)
+    return dict(curve=curve, bases=bases, resting=resting, fills=book.fills, fees=book.fees, cycles=None,
+                final_base=book.base, final_quote=book.quote)
 
 
 def summarize(bars, result, start, end, initial_base_fraction):
@@ -282,20 +298,33 @@ def summarize(bars, result, start, end, initial_base_fraction):
         hedged = sum(curve[b] - curve[a] - bases[a]*(bars[b].c - bars[a].c) for a, b in zip(idx, idx[1:]))
         exposure = sum(bases[i]*bars[i].c/curve[i] for i in idx)/len(idx)
     coin = 100*(bars[last].c/bars[first].c - 1)
+    resting = result.get('resting')
+    committed = final_exposure = None
+    if bases is not None and resting is not None and all(resting[i] is not None for i in idx):
+        # Capital actually at work: inventory value plus the bids funded and resting at the bar open.
+        committed = sum((bases[i]*bars[i].c + resting[i])/curve[i] for i in idx)/len(idx)
+    if bases is not None:
+        final_exposure = bases[last]*bars[last].c/curve[last]
     return dict(return_pct=100*(e1/e0 - 1), excess_vs_hold_pct=100*(e1 - hold)/e0, max_drawdown_pct=100*drawdown,
                 bars=len(idx), hedged_pnl_pct=None if hedged is None else 100*hedged/e0,
                 average_exposure=exposure,
-                alpha_vs_average_exposure_pct=None if exposure is None else 100*(e1/e0 - 1) - exposure*coin)
+                alpha_vs_average_exposure_pct=None if exposure is None else 100*(e1/e0 - 1) - exposure*coin,
+                average_committed=committed, final_exposure=final_exposure,
+                alpha_per_committed_pct=(None if exposure is None or not committed
+                                         else (100*(e1/e0 - 1) - exposure*coin)/committed))
 
 
-def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0):
+def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0,
+               book=None, lot_notional=None):
     """H1: Pine KAMA-anchored bids; each lot sells at its own fill price * (1 + spacing). Causal, maker-only."""
     src = [b.c for b in bars]
     scale = params.reference_minutes/minutes
     k1 = kama(src, round(params.kama_fast_period*scale))
     k2 = kama(src, round(params.kama_slow_period*scale))
     through = through_bps/10000
-    book, lot_notional = Book(capital), capital/params.num_orders
+    book = book or Book(capital)
+    lot_notional = lot_notional or capital/params.num_orders
+    resting = [None]*len(bars)
     lots = {}                       # level -> (qty, take-profit price)
     curve, cycles = [], 0
     bases = [None]*len(bars)
@@ -308,23 +337,30 @@ def run_hybrid(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER
         spacing = src[j]*params.ch_percent/100
         bids, _ = pine_levels(params, anchor, spacing)
         occupied = set(lots)                                         # levels holding a lot at the bar open
+        funded, remaining = {}, book.quote                           # bids reserve the bar-open quote, top first
+        for level, price in enumerate(bids):
+            if level in occupied or price <= 0 or price >= src[j]:
+                continue
+            amount = min(lot_notional, remaining)
+            if amount < MIN_NOTIONAL:
+                break
+            funded[level], remaining = amount, remaining - amount
+        resting[i] = sum(funded.values())
         for level, (qty, target) in sorted(lots.items()):           # inventory held at the bar open only
             if target > src[j] and bar.h > target*(1 + through) and qty*target >= MIN_NOTIONAL:
                 book.sell(qty, target, fee)
                 del lots[level]
                 cycles += 1
-        for level, price in enumerate(bids):
-            if level in occupied or price <= 0 or price >= src[j]:
-                continue
-            amount = min(lot_notional, book.quote)
-            if amount >= MIN_NOTIONAL and bar.l < price*(1 - through):
+        for level, amount in funded.items():
+            price = bids[level]
+            if bar.l < price*(1 - through):
                 before = book.base
                 book.buy(amount, price, fee)
                 lots[level] = (book.base - before, price*(1 + params.ch_percent/100))
         curve.append(book.equity(bar.c))
         bases[i] = book.base
-    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=cycles, final_base=book.base,
-                final_quote=book.quote)
+    return dict(curve=curve, bases=bases, resting=resting, fills=book.fills, fees=book.fees, cycles=cycles,
+                final_base=book.base, final_quote=book.quote, open_lots=len(lots))
 
 
 def percentage_quote_config(spread_bps, spacing_bps=100., levels=3, notional=300.):
@@ -334,15 +370,16 @@ def percentage_quote_config(spread_bps, spacing_bps=100., levels=3, notional=300
     return QuoteConfig(levels, k, k, k, k, notional, notional, 1., 1., 0.)
 
 
-def run_user_bands(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0):
+def run_user_bands(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0,
+                   book=None):
     """U1: both sides always resting on the Pine bands; quote / N on each bid band, base / N on each ask band."""
     src = [b.c for b in bars]
     scale = params.reference_minutes/minutes
     k1 = kama(src, round(params.kama_fast_period*scale))
     k2 = kama(src, round(params.kama_slow_period*scale))
     through, n = through_bps/10000, params.num_orders
-    book, curve = Book(capital), []
-    bases = [None]*len(bars)
+    book, curve = book or Book(capital), []
+    bases, resting = [None]*len(bars), [None]*len(bars)
     for i, bar in enumerate(bars):
         j = i - 1
         if j < 0 or k2[j] is None or i < trade_from:
@@ -351,6 +388,7 @@ def run_user_bands(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=M
         anchor = min(k1[j], k2[j])*(100 + params.general_offset)/100
         bids, asks = pine_levels(params, anchor, src[j]*params.ch_percent/100)
         quote_share, base_share = book.quote/n, book.base/n          # decided at the bar open
+        resting[i] = quote_share*sum(0 < price < src[j] for price in bids) if quote_share >= MIN_NOTIONAL else 0.
         for price in asks:
             if price > src[j] and base_share*price >= MIN_NOTIONAL and bar.h > price*(1 + through):
                 book.sell(base_share, price, fee)
@@ -359,5 +397,5 @@ def run_user_bands(bars, minutes, params=PineParams(), *, capital=CAPITAL, fee=M
                 book.buy(quote_share, price, fee)
         curve.append(book.equity(bar.c))
         bases[i] = book.base
-    return dict(curve=curve, bases=bases, fills=book.fills, fees=book.fees, cycles=None, final_base=book.base,
-                final_quote=book.quote)
+    return dict(curve=curve, bases=bases, resting=resting, fills=book.fills, fees=book.fees, cycles=None,
+                final_base=book.base, final_quote=book.quote)

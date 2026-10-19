@@ -82,13 +82,20 @@ class FidelityTests(unittest.TestCase):
             decision = anchored_grid_orders(config, anchor=anchor, reference_price=src[j],
                                             best_bid=src[j]*(1 - 1e-12), best_ask=src[j]*(1 + 1e-12),
                                             open_lots=tuple(lots.values()))
+            # Funding as the OMS does it: the bar-open quote, closest-to-touch bids first (the policy's order).
+            funded, remaining = [], book.quote
+            for order in decision.bids:
+                amount = min(order.notional, remaining)
+                if amount < MIN_NOTIONAL:
+                    break
+                funded.append((order, amount))
+                remaining -= amount
             for order in decision.asks:
                 if bar.h > order.price:
                     book.sell(order.quantity, order.price, MAKER_FEE)
                     del lots[order.level]
-            for order in decision.bids:
-                amount = min(order.notional, book.quote)
-                if amount >= MIN_NOTIONAL and bar.l < order.price:
+            for order, amount in funded:
+                if bar.l < order.price:
                     before = book.base
                     book.buy(amount, order.price, MAKER_FEE)
                     lots[order.level] = lot_from_fill(config, order.level, order.price, book.base - before)

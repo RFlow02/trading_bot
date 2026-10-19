@@ -30,21 +30,22 @@ def spread_bps(dataset, pair_index):
 
 
 MAKER_FEE_RATE = 0.0004   # Hyperliquid Spot tier 0; --maker-fee only for a declared diagnostic
+THROUGH_BPS = 0.          # --through-bps: a resting order fills only if the bar trades this far through it
 
 
 def run_candidate(name, bars, minutes, start, end, spread, sz_decimals):
-    window, fee = bars[:end], MAKER_FEE_RATE
+    window, costs = bars[:end], dict(fee=MAKER_FEE_RATE, through_bps=THROUGH_BPS)
     if name == 'S0_STARK_QE':
-        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start, fee=fee), .5
+        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start, **costs), .5
     if name == 'S1_STARK_QE_PCT':
-        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start, fee=fee,
+        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start, **costs,
                                 config=percentage_quote_config(spread)), .5
     if name == 'H1_HYBRID_LOT_TP':
-        return run_hybrid(window, minutes, trade_from=start, fee=fee), 0.
+        return run_hybrid(window, minutes, trade_from=start, **costs), 0.
     if name == 'U1_USER_BANDS':
-        return run_user_bands(window, minutes, trade_from=start, fee=fee), 0.
+        return run_user_bands(window, minutes, trade_from=start, **costs), 0.
     params = PineParams(spacing='ATR') if name == 'P2_PINE_CAUSAL_ATR' else PineParams()
-    return run_pine(window, minutes, params, causal=name != 'P0_PINE_FAITHFUL', trade_from=start, fee=fee), 0.
+    return run_pine(window, minutes, params, causal=name != 'P0_PINE_FAITHFUL', trade_from=start, **costs), 0.
 
 
 def analyze_coin(dataset, row, interval):
@@ -110,7 +111,8 @@ def paired(coins, label, a, b, key='return_pct'):
 
 def analyze(dataset, intervals=('5m', '15m', '1m')):
     universe = json.loads((Path(dataset)/'universe.json').read_bytes())
-    report = dict(dataset=str(dataset), candidates=list(CANDIDATES), fee_maker=MAKER_FEE_RATE, intervals={})
+    report = dict(dataset=str(dataset), candidates=list(CANDIDATES), fee_maker=MAKER_FEE_RATE, through_bps=THROUGH_BPS,
+                  intervals={})
     for interval in intervals:
         coins = [c for c in (analyze_coin(dataset, row, interval) for row in universe) if c is not None]
         summary = {}
@@ -120,7 +122,10 @@ def analyze(dataset, intervals=('5m', '15m', '1m')):
                                          max_drawdown_pct=aggregate(coins, label, name, 'max_drawdown_pct'),
                                          hedged_pnl_pct=aggregate(coins, label, name, 'hedged_pnl_pct'),
                                          average_exposure=aggregate(coins, label, name, 'average_exposure'),
-                                         alpha_pct=aggregate(coins, label, name, 'alpha_vs_average_exposure_pct'))
+                                         alpha_pct=aggregate(coins, label, name, 'alpha_vs_average_exposure_pct'),
+                                         average_committed=aggregate(coins, label, name, 'average_committed'),
+                                         alpha_per_committed_pct=aggregate(coins, label, name, 'alpha_per_committed_pct'),
+                                         final_exposure=aggregate(coins, label, name, 'final_exposure'))
                               for name in CANDIDATES}
             summary[label]['BUY_AND_HOLD'] = dict(return_pct=aggregate(coins, label, 'BUY_AND_HOLD'))
             gaps = [c['windows'][label]['P0_PINE_FAITHFUL']['return_pct'] - c['windows'][label]['P1_PINE_CAUSAL']['return_pct']
@@ -146,8 +151,10 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--intervals', nargs='+', default=['5m', '15m', '1m'])
     parser.add_argument('--maker-fee', type=float, default=MAKER_FEE_RATE)
+    parser.add_argument('--through-bps', type=float, default=THROUGH_BPS)
     args = parser.parse_args()
     globals()['MAKER_FEE_RATE'] = args.maker_fee
+    globals()['THROUGH_BPS'] = args.through_bps
     report = analyze(args.dataset, tuple(args.intervals))
     args.output.write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')
     for interval, data in report['intervals'].items():
