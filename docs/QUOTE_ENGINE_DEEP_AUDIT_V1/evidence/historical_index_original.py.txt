@@ -1,0 +1,13 @@
+from pathlib import Path
+import json,hashlib,re
+W=Path(__file__).resolve().parent.parent;D=W/'deep_audits_20261019';R=W/'oms_deep_audit_v1/checkout'
+baseline=json.loads((D/'BASELINE_MANIFEST.json').read_text());result=[]
+for rel in baseline:
+    if not rel.endswith(('.log','.ndjson','.jsonl')):continue
+    path=R/rel;data=path.read_bytes();lines=data.decode('utf-8-sig',errors='replace').splitlines()
+    matches=[dict(line=i,text=t[:500]) for i,t in enumerate(lines,1) if re.search(r'^ERROR:|^FAIL:|^Ran \d+|^FAILED \(|^OK$|\d+ passed|"verdict": "PASS"|environment differs from frozen pin',t)]
+    result.append(dict(path=rel,sha256=hashlib.sha256(data).hexdigest(),bytes=len(data),lines=len(lines),matched_lines=matches[:30],matches_total=len(matches)))
+payload=dict(method='Automated bounded index of versioned log/ndjson/jsonl files; matches are observations, not incident diagnoses',files=len(result),entries=result)
+for directory,doc in [('oms_deep_audit_v1','OMS_DEEP_AUDIT_V1'),('quote_engine_deep_audit_v1','QUOTE_ENGINE_DEEP_AUDIT_V1')]:
+    (W/directory/'checkout/docs'/doc/'evidence/HISTORICAL_LOG_INDEX.json').write_text(json.dumps(payload,indent=2),encoding='utf-8')
+print(json.dumps(dict(versioned_logs=len(result),with_matches=sum(bool(x['matches_total']) for x in result))))

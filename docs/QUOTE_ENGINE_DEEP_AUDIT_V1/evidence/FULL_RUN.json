@@ -1,0 +1,19 @@
+{
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "tools.run_suite",
+    "FULL",
+    "--jobs",
+    "8",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\full_suite"
+  ],
+  "returncode": 0,
+  "wall_seconds": 292.58173129998613,
+  "baseline": "9dcc77d3777784d240b1c481b1817c9f5c64120f",
+  "credential_env": "system allowlist only",
+  "external_network": "denied by audit hook except child interpreters using -E ignore PYTHONPATH"
+}

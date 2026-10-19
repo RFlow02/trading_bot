@@ -1,0 +1,16 @@
+{
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+  "sqlite": "3.54.0",
+  "packages": {
+    "ccxt": "4.5.78",
+    "pytest": "9.1.1",
+    "cryptography": "50.0.1",
+    "aiohttp": "3.14.3",
+    "coincurve": null,
+    "hyperliquid-python-sdk": null,
+    "hypothesis": null,
+    "mutmut": null,
+    "coverage": null
+  }
+}

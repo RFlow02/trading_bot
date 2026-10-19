@@ -1,0 +1,225 @@
+{
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "timer": "perf_counter_ns",
+  "gc_enabled": true,
+  "unit": "microseconds; traced memory measured separately",
+  "oms": [
+    {
+      "levels": 1,
+      "stable_diff": {
+        "samples": 21,
+        "median_us": 7.4,
+        "p95_us": 9.2,
+        "peak_traced_bytes_single_call": 1576
+      },
+      "changed_diff": {
+        "samples": 21,
+        "median_us": 7.4,
+        "p95_us": 7.9,
+        "peak_traced_bytes_single_call": 1576
+      },
+      "fresh_prepare_legacy_no_capital_gate": {
+        "samples": 21,
+        "median_us": 15.8,
+        "p95_us": 21.0,
+        "peak_traced_bytes_single_call": 4403
+      },
+      "changed_actions": {
+        "KEEP": 0,
+        "REPLACE": 1,
+        "PLACE": 0,
+        "CANCEL": 0
+      }
+    },
+    {
+      "levels": 6,
+      "stable_diff": {
+        "samples": 21,
+        "median_us": 40.1,
+        "p95_us": 40.4,
+        "peak_traced_bytes_single_call": 3192
+      },
+      "changed_diff": {
+        "samples": 21,
+        "median_us": 129.7,
+        "p95_us": 168.2,
+        "peak_traced_bytes_single_call": 2728
+      },
+      "fresh_prepare_legacy_no_capital_gate": {
+        "samples": 21,
+        "median_us": 71.9,
+        "p95_us": 78.3,
+        "peak_traced_bytes_single_call": 10586
+      },
+      "changed_actions": {
+        "KEEP": 0,
+        "REPLACE": 6,
+        "PLACE": 0,
+        "CANCEL": 0
+      }
+    },
+    {
+      "levels": 20,
+      "stable_diff": {
+        "samples": 21,
+        "median_us": 129.1,
+        "p95_us": 136.3,
+        "peak_traced_bytes_single_call": 7872
+      },
+      "changed_diff": {
+        "samples": 21,
+        "median_us": 1212.9,
+        "p95_us": 1421.6,
+        "peak_traced_bytes_single_call": 7400
+      },
+      "fresh_prepare_legacy_no_capital_gate": {
+        "samples": 21,
+        "median_us": 214.8,
+        "p95_us": 373.3,
+        "peak_traced_bytes_single_call": 30700
+      },
+      "changed_actions": {
+        "KEEP": 0,
+        "REPLACE": 20,
+        "PLACE": 0,
+        "CANCEL": 0
+      }
+    },
+    {
+      "levels": 100,
+      "stable_diff": {
+        "samples": 21,
+        "median_us": 628.2,
+        "p95_us": 663.0,
+        "peak_traced_bytes_single_call": 29152
+      },
+      "changed_diff": {
+        "samples": 21,
+        "median_us": 29537.0,
+        "p95_us": 30174.7,
+        "peak_traced_bytes_single_call": 30800
+      },
+      "fresh_prepare_legacy_no_capital_gate": {
+        "samples": 21,
+        "median_us": 1162.2,
+        "p95_us": 1336.5,
+        "peak_traced_bytes_single_call": 146724
+      },
+      "changed_actions": {
+        "KEEP": 0,
+        "REPLACE": 100,
+        "PLACE": 0,
+        "CANCEL": 0
+      }
+    },
+    {
+      "levels": 300,
+      "stable_diff": {
+        "samples": 7,
+        "median_us": 1891.2,
+        "p95_us": 2086.3,
+        "peak_traced_bytes_single_call": 55448
+      },
+      "changed_diff": {
+        "samples": 7,
+        "median_us": 263411.6,
+        "p95_us": 272605.1,
+        "peak_traced_bytes_single_call": 60376
+      },
+      "fresh_prepare_legacy_no_capital_gate": {
+        "samples": 7,
+        "median_us": 3313.5,
+        "p95_us": 5135.1,
+        "peak_traced_bytes_single_call": 437796
+      },
+      "changed_actions": {
+        "KEEP": 0,
+        "REPLACE": 300,
+        "PLACE": 0,
+        "CANCEL": 0
+      }
+    },
+    {
+      "levels": 1000,
+      "stable_diff": {
+        "samples": 7,
+        "median_us": 6351.0,
+        "p95_us": 6401.9,
+        "peak_traced_bytes_single_call": 189336
+      },
+      "changed_diff": {
+        "samples": 7,
+        "median_us": 2958521.0,
+        "p95_us": 3022477.0,
+        "peak_traced_bytes_single_call": 206936
+      },
+      "fresh_prepare_legacy_no_capital_gate": {
+        "samples": 7,
+        "median_us": 11226.0,
+        "p95_us": 12800.5,
+        "peak_traced_bytes_single_call": 1398208
+      },
+      "changed_actions": {
+        "KEEP": 0,
+        "REPLACE": 1000,
+        "PLACE": 0,
+        "CANCEL": 0
+      }
+    }
+  ],
+  "quote": [
+    {
+      "levels_per_side": 1,
+      "measurement": {
+        "samples": 31,
+        "median_us": 37.3,
+        "p95_us": 45.2,
+        "peak_traced_bytes_single_call": 1160
+      }
+    },
+    {
+      "levels_per_side": 3,
+      "measurement": {
+        "samples": 31,
+        "median_us": 48.0,
+        "p95_us": 95.8,
+        "peak_traced_bytes_single_call": 1685
+      }
+    },
+    {
+      "levels_per_side": 10,
+      "measurement": {
+        "samples": 31,
+        "median_us": 142.2,
+        "p95_us": 150.1,
+        "peak_traced_bytes_single_call": 4152
+      }
+    },
+    {
+      "levels_per_side": 100,
+      "measurement": {
+        "samples": 9,
+        "median_us": 1339.5,
+        "p95_us": 1390.4,
+        "peak_traced_bytes_single_call": 61784
+      }
+    },
+    {
+      "levels_per_side": 1000,
+      "measurement": {
+        "samples": 9,
+        "median_us": 13487.4,
+        "p95_us": 13875.8,
+        "peak_traced_bytes_single_call": 677408
+      }
+    }
+  ],
+  "limitations": [
+    "One host, microbenchmarks only",
+    "No network/disk/signing/queueing latency",
+    "No throughput or exchange rate-limit qualification",
+    "Legacy no-capital preparation intentionally isolates local OMS cost"
+  ]
+}
