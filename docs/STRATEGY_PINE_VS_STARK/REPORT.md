@@ -70,11 +70,13 @@ Alpha mediano (%):
 | 1m in-sample | −5,26 | 0,00 | 0,33 | 0,34 (19/29) | −1,96 | 0,57 | 0,18 (19/29) |
 | 1m holdout | −8,76 | 0,00 | 0,14 | 0,17 (20/29) | −3,74 | 0,15 | 0,11 (19/29) |
 
-Esposizione media e drawdown massimo mediano:
+Esposizione al prezzo, capitale impegnato e drawdown (mediane):
 
 | | P1 | U1 | H1 |
 |---|---|---|---|
-| Esposizione (5m / 15m / 1m) | 0,29–0,41 | 0,17–0,42 | **0,04–0,23** |
+| Esposizione media al prezzo (5m / 15m / 1m) | 0,29–0,41 | 0,17–0,42 | **0,04–0,23** |
+| Esposizione a fine finestra (holdout) | 0,20–0,36 | 0,17–0,27 | **0,00–0,19** |
+| Capitale impegnato (inventario + bid finanziati a riposo) | 1,00 | 0,99–1,00 | 0,98–1,00 |
 | Drawdown mediano holdout (5m / 15m) | 5,9% / 12,4% | 7,8% / 14,6% | **3,0% / 7,4%** |
 
 ## Cosa dicono i dati
@@ -97,10 +99,13 @@ Esposizione media e drawdown massimo mediano:
    fee. A 15m la differenza è sistematica (p 0,002).
 4. **L'opzione ATR(3) è dannosa ovunque.** La spaziatura diventa troppo stretta rispetto alla fee: è lo stesso errore
    di S0.
-5. **H1 raccoglie circa lo stesso rumore della Pine con meno della metà dell'esposizione e del drawdown.** La
-   differenza di alpha tra H1 e P1 non è significativa (mediana tra −0,5 e +0,95 punti). H1 è meglio per rischio, non
-   per rendimento atteso. È l'unico candidato con alpha positivo nella maggioranza delle coppie in tutte e sei le
-   finestre.
+5. **H1 raccoglie circa lo stesso rumore della Pine con meno della metà dell'esposizione al prezzo e del drawdown.**
+   La differenza di alpha tra H1 e P1 non è significativa (mediana tra −0,5 e +0,95 punti). È l'unico candidato con
+   alpha positivo nella maggioranza delle coppie in tutte e sei le finestre.
+   - **Correzione rispetto alla prima versione di questo report:** H1 *non* usa meno capitale. Inventario più bid
+     finanziati a riposo impegnano circa il 100% del capitale, come in P1 e U1.
+   - Il vantaggio di H1 è di rischio di prezzo (meno coin tenuto, drawdown più basso), non di capitale libero o di
+     rendimento atteso.
 6. **La pratica a bande U1 è un po' peggiore della Pine a contatori** a 5m e simile negli altri casi.
 7. **Le soglie dello screener (+10% in 72 h, 10–30 cicli) non si trasferiscono.** Selezionano 0–1 coppie: erano
    tarate su microcap MEXC molto rumorose. Sulle coppie liquide di Hyperliquid vanno ricalibrate su dati nuovi, non
@@ -120,6 +125,46 @@ sale di pochi decimi:
 Quindi la fee non è il collo di bottiglia a questa spaziatura. Per S0 la fee pesa circa metà della perdita a 5m;
 il resto è adverse selection.
 
+## Verifica avversariale di H1 (seconda iterazione)
+
+Tre categorie, tenute separate.
+
+**Errori dimostrati, corretti:**
+- *Riacquisto nella stessa barra* (prima iterazione): un livello venduto poteva essere ricomprato nella stessa barra.
+  Corretto prima dei risultati completi.
+- *Finanziamento retroattivo* (latente): H1 e P1 finanziavano un bid con il saldo letto *dopo* le vendite della stessa
+  barra.
+  - Misurato con un `Book` strumentato su circa 430.000 barre: **0 occorrenze**. Con lotto = capitale/10 e la regola
+    di occupazione, il saldo di apertura non scende mai sotto un lotto.
+  - Ora ogni candidato finanzia i bid solo col saldo di apertura, prima il livello più vicino al prezzo.
+  - Un test con lotto vincolante (400 su 1.000) lo verifica.
+  - Le 5.030 metriche già pubblicate sono rimaste identiche (una sola differenza, alla 14ª cifra).
+
+**Assunzioni ottimistiche, uguali per tutti i candidati:**
+- fill completo appena il prezzo attraversa il livello: nessun fill parziale, nessuna coda;
+- vendita al take profit esatto;
+- nessuna adverse selection dentro la barra oltre all'ordine conservativo (vendite solo da inventario di apertura);
+- universo scelto col volume a fine periodo (leggero look-ahead di selezione);
+- fee tier 0.
+
+**Sensibilità ai fill parziali** (fill solo se la barra attraversa il livello di 5 o 20 bp; alpha mediano holdout):
+
+| Attraversamento | P1 5m / 15m / 1m | H1 5m / 15m / 1m | S1 5m / 15m |
+|---|---|---|---|
+| 0 bp | 0,29 / 0,57 / 0,17 | 0,48 (22/29) / 0,15 / 0,11 | −0,06 / −0,87 |
+| 5 bp | 0,30 / 0,57 / 0,17 | 0,47 (22/29) / 0,64 / 0,11 | −0,06 / −0,84 |
+| 20 bp | 0,40 / 0,00 / 0,13 | 0,27 (22/29) / 0,08 / 0,15 | 0,00 / −0,22 |
+
+Con 20 bp l'alpha a 15m si azzera per P1 e quasi per H1. A 5m H1 resta positivo in 22 coppie su 29 (p 0,008).
+Il vantaggio è piccolo e sensibile al modello di fill.
+
+**Caratteristiche deliberate, non errori:**
+- solo long su spot;
+- un lotto non viene mai venduto sotto il proprio take profit, quindi può restare inventario residuo (esposizione
+  finale mediana fino a 0,19);
+- ancora sul minimo delle due KAMA (sbilanciata verso acquisti più bassi);
+- lotto fisso pari a capitale/10.
+
 ## Limiti
 
 - **Modello a barre ottimistico per tutti i candidati:**
@@ -131,6 +176,10 @@ il resto è adverse selection.
 - **Periodo:** un solo periodo (circa 2 mesi a 15m), prevalentemente in calo. Nessun regime rialzista lungo in
   holdout.
 - **Fee:** tier 0 di Hyperliquid (4 bp maker). Tier o rebate diversi cambiano soprattutto i candidati stretti.
+- **Freschezza dei dati:** Hyperliquid pubblica `l2Book` al massimo ogni 0,5 s, mentre i limiti di freschezza del
+  Risk di riferimento sono di 100 ms (tarati su MEXC). Un profilo Hyperliquid dal vivo richiede limiti misurati sulla
+  cadenza reale, ad esempio col canale `bbo` per blocco. È una decisione aperta, non da prendere allentando i limiti
+  in silenzio.
 - **Universo:** 29 coppie per volume, correlate tra loro; le statistiche per coppia non sono indipendenti.
 
 ## Cosa entra nel codice (opt-in, nessun runner lo usa di default)

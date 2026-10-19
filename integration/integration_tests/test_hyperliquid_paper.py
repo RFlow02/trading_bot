@@ -4,6 +4,9 @@ Clock domains: exchange time t (Paper, feed timestamps) and local time at(t) = t
 from dataclasses import replace
 from decimal import Decimal
 import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
 
 import pytest
 
@@ -26,6 +29,15 @@ from risk.risk_tests.helpers import config as risk_fixture
 D = Decimal
 HYPE = HyperliquidSpotInstrument('mainnet', '@107', 107, 'HYPE', 'USDC', '0x0d01dc56dcaaca66ad901c959b4011ec',
                                  '0x6d1e7cde53ba9467b783cb7c530ce054', 2)
+
+
+def with_tmp(test):
+    """Run the test with a fresh temporary directory; no pytest fixture (the project runner calls tests bare)."""
+    def run():
+        with tempfile.TemporaryDirectory() as folder:
+            test(Path(folder))
+    run.__name__, run.__qualname__, run.__module__, run.__doc__ = test.__name__, test.__qualname__, test.__module__, test.__doc__
+    return run
 
 
 def at(t):
@@ -68,6 +80,7 @@ def step(s, t, target=None):
                   risk_control=ControlInputs(False))
 
 
+@with_tmp
 def test_full_cycle_quote_risk_oms_alo_paper_fill_accounting_and_journal(tmp_path):
     s = session(tmp_path)
     decision, _ = step(s, 1000)
@@ -92,6 +105,7 @@ def test_full_cycle_quote_risk_oms_alo_paper_fill_accounting_and_journal(tmp_pat
     assert {'snapshot', 'wire_action_unsigned', 'decision', 'ledger', 'trade', 'fill', 'cycle'} <= set(kinds)
 
 
+@with_tmp
 def test_journal_tampering_is_detected(tmp_path):
     s = session(tmp_path)
     step(s, 1000)
@@ -103,6 +117,7 @@ def test_journal_tampering_is_detected(tmp_path):
         HyperliquidPaperJournal.verify(path)
 
 
+@with_tmp
 def test_invalid_snapshot_stops_new_decisions_but_not_feedback(tmp_path):
     s = session(tmp_path)
     step(s, 1000)
@@ -114,6 +129,7 @@ def test_invalid_snapshot_stops_new_decisions_but_not_feedback(tmp_path):
     assert s.market_state(at(1300)) is None
 
 
+@with_tmp
 def test_vanished_levels_are_zeroed_in_paper(tmp_path):
     s = session(tmp_path)
     scheduled = []
@@ -129,19 +145,20 @@ def test_vanished_levels_are_zeroed_in_paper(tmp_path):
     assert zeros == {('BID', 77.8), ('ASK', 78.2)}
 
 
-def test_off_grid_terms_fail_stop_before_paper(tmp_path, monkeypatch):
+@with_tmp
+def test_off_grid_terms_fail_stop_before_paper(tmp_path):
     from integration.integration_files import hyperliquid_paper as module
     s = session(tmp_path)
     original = module.canonicalize
 
     def drifted(**kwargs):                      # a serializer that would move the bid one tick up
         return original(**dict(kwargs, intent_price=kwargs['intent_price'] + .01))
-    monkeypatch.setattr(module, 'canonicalize', drifted)
-    with pytest.raises(VenueTermsError):
+    with patch.object(module, 'canonicalize', drifted), pytest.raises(VenueTermsError):
         step(s, 1000)
     assert s.paper.failed and s.paper.orders_snapshot() == ()
 
 
+@with_tmp
 def test_alo_order_crossing_at_arrival_is_rejected_without_a_fill(tmp_path):
     s = session(tmp_path)
     step(s, 1000, 1020)                                                       # placed, arrives at 1040
@@ -161,6 +178,7 @@ class RedeliveringSession(HyperliquidPaperSession):
         return tuple(r for r in responses for _ in range(2)) + tuple(self.replay)
 
 
+@with_tmp
 def test_duplicated_feedback_is_admitted_once_and_conflicts_fail_stop(tmp_path):
     s = session(tmp_path, session_cls=RedeliveringSession)
     _, outcomes = step(s, 1000)
@@ -172,6 +190,7 @@ def test_duplicated_feedback_is_admitted_once_and_conflicts_fail_stop(tmp_path):
     assert s.paper.failed
 
 
+@with_tmp
 def test_cancel_attempt_identity_and_restart_rebuild(tmp_path):
     s = session(tmp_path)
     step(s, 1000)
@@ -188,6 +207,7 @@ def test_cancel_attempt_identity_and_restart_rebuild(tmp_path):
     assert cancel_events and cancel_events[0]['admission'] == 'APPLY'
 
 
+@with_tmp
 def test_risk_kill_switch_cancels_and_places_nothing(tmp_path):
     s = session(tmp_path)
     step(s, 1000)
@@ -195,3 +215,19 @@ def test_risk_kill_switch_cancels_and_places_nothing(tmp_path):
                          risk_control=ControlInputs(True))
     commands = [p.command.command_type.value for p in decision.risk_result.oms_result.prepared_commands]
     assert 'PLACE' not in commands and 'CANCEL' in commands
+
+
+@with_tmp
+def test_fee_reconciliation_divergence_fail_stops(tmp_path):
+    from integration.integration_files import hyperliquid_paper as module
+    s = session(tmp_path)
+    step(s, 1000)
+    original = module.apply_execution_result
+
+    def free_fill(state, result, fees):          # an Accounting that forgot the fee
+        return original(state, result, replace(fees, maker_rate=D(0)))
+    s.on_l2(book(1140, [('77.9', '10')], [('78.1', '30')]), at(1140))
+    s.on_trade(trade(1150, 'A', '77.8', '5', 992), at(1150))
+    with patch.object(module, 'apply_execution_result', free_fill), pytest.raises(ValueError, match='fee reconciliation'):
+        step(s, 1150, 1200)
+    assert s.paper.failed

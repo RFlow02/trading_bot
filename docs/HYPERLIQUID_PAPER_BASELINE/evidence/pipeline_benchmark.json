@@ -1,0 +1,44 @@
+{
+ "cycles": 2000,
+ "seed": 7,
+ "decisions_skipped_invalid_book": 20,
+ "risk_actions": {
+  "ALLOW": 255,
+  "DEGRADE": 3,
+  "VETO_NEW_ORDERS": 10,
+  "HARD_STOP": 1712
+ },
+ "step_ms": {
+  "median": 4.419950011651963,
+  "p95": 12.506900005973876,
+  "max": 31.588800018653274
+ },
+ "fills": 103,
+ "ledger": {
+  "APPLY": 1079,
+  "DUPLICATE": 0,
+  "STALE": 0
+ },
+ "wire_actions_verified": 153,
+ "journal_records": 10796,
+ "journal_chain": "VERIFIED",
+ "accounting": {
+  "base": "7.10",
+  "quote": "443.454368028",
+  "fees_quote": "1.952621972"
+ },
+ "fee_ledger": {
+  "fills": 103,
+  "duplicates": 0,
+  "maker_fills": 103,
+  "balances": {
+   "HYPE": "2.087060",
+   "USDC": "-155.538402384"
+  },
+  "fees_by_token": {
+   "HYPE": "0.012940",
+   "USDC": "0.945392384"
+  }
+ },
+ "paper_failed": false
+}
