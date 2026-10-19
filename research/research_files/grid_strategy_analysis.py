@@ -1,0 +1,127 @@
+"""Run the pre-registered grid candidates on a frozen Hyperliquid public dataset; in-sample vs holdout.
+
+python -B -s -m research.research_files.grid_strategy_analysis DATASET OUTPUT.json [--intervals 5m 15m 1m]
+
+Each candidate starts with fresh capital at the start of each window (no inventory carried into the holdout). The
+screener test reproduces the user's Pine screener on the last 72 hours of the in-sample window (Pine `lookBack`):
+selected = balance >= +10% and 10 <= cycles <= 30; then compares the selected and unselected coins on the holdout.
+"""
+import argparse
+from decimal import Decimal
+import json
+from pathlib import Path
+from statistics import mean, median
+
+from research.research_files.grid_strategy_lab import (
+    PineParams, load_bars, percentage_quote_config, run_hybrid, run_pine, run_quote_engine, summarize,
+)
+
+MINUTES = {'1m': 1, '5m': 5, '15m': 15, '1h': 60}
+CANDIDATES = ('S0_STARK_QE', 'S1_STARK_QE_PCT', 'P0_PINE_FAITHFUL', 'P1_PINE_CAUSAL', 'P2_PINE_CAUSAL_ATR',
+              'H1_HYBRID_LOT_TP')
+
+
+def spread_bps(dataset, pair_index):
+    book = json.loads((Path(dataset)/'l2'/f'{pair_index}.json').read_bytes())
+    bid, ask = Decimal(book['levels'][0][0]['px']), Decimal(book['levels'][1][0]['px'])
+    return float(10000*(ask - bid)/((ask + bid)/2))
+
+
+def run_candidate(name, bars, minutes, start, end, spread, sz_decimals):
+    window = bars[:end]
+    if name == 'S0_STARK_QE':
+        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start), .5
+    if name == 'S1_STARK_QE_PCT':
+        return run_quote_engine(window, spread, sz_decimals=sz_decimals, trade_from=start,
+                                config=percentage_quote_config(spread)), .5
+    if name == 'H1_HYBRID_LOT_TP':
+        return run_hybrid(window, minutes, trade_from=start), 0.
+    params = PineParams(spacing='ATR') if name == 'P2_PINE_CAUSAL_ATR' else PineParams()
+    return run_pine(window, minutes, params, causal=name != 'P0_PINE_FAITHFUL', trade_from=start), 0.
+
+
+def analyze_coin(dataset, row, interval):
+    bars = load_bars(dataset, row['pair_index'], interval)
+    minutes = MINUTES[interval]
+    warm = round(PineParams().kama_slow_period*PineParams().reference_minutes/minutes) + 2
+    if len(bars) - warm < 200:
+        return None
+    middle = warm + (len(bars) - warm)//2
+    spread = spread_bps(dataset, row['pair_index'])
+    out = dict(coin=row['coin'], base=row['base'], spread_bps=spread, bars=len(bars), windows={})
+    for label, (start, end) in (('in_sample', (warm, middle)), ('holdout', (middle, len(bars)))):
+        out['windows'][label] = {}
+        for name in CANDIDATES:
+            result, base_fraction = run_candidate(name, bars, minutes, start, end, spread, row['sz_decimals'])
+            metrics = summarize(bars, result, start, end, base_fraction)
+            if metrics is not None:
+                metrics.update(fills=result['fills'], fees=result['fees'], cycles=result['cycles'])
+            out['windows'][label][name] = metrics
+        hold = 100*(bars[end - 1].c/bars[start].c - 1)
+        out['windows'][label]['BUY_AND_HOLD'] = dict(return_pct=hold)
+    lookback = round(72*60/minutes)
+    screen = run_pine(bars[:middle], minutes, causal=False, trade_from=max(warm, middle - lookback))
+    metrics = summarize(bars, screen, max(warm, middle - lookback), middle, 0.)
+    out['screener'] = dict(balance_pct=metrics['return_pct'] if metrics else None, cycles=screen['cycles'],
+                           selected=bool(metrics and metrics['return_pct'] >= 10 and 10 <= screen['cycles'] <= 30))
+    return out
+
+
+def aggregate(coins, label, name, key='return_pct'):
+    values = [c['windows'][label][name][key] for c in coins
+              if c['windows'][label].get(name) and c['windows'][label][name].get(key) is not None]
+    if not values:
+        return None
+    return dict(n=len(values), median=median(values), mean=mean(values), positive_share=sum(v > 0 for v in values)/len(values),
+                worst=min(values), best=max(values))
+
+
+def analyze(dataset, intervals=('5m', '15m', '1m')):
+    universe = json.loads((Path(dataset)/'universe.json').read_bytes())
+    report = dict(dataset=str(dataset), candidates=list(CANDIDATES), fee_maker=0.0004, intervals={})
+    for interval in intervals:
+        coins = [c for c in (analyze_coin(dataset, row, interval) for row in universe) if c is not None]
+        summary = {}
+        for label in ('in_sample', 'holdout'):
+            summary[label] = {name: dict(return_pct=aggregate(coins, label, name),
+                                         excess_vs_hold_pct=aggregate(coins, label, name, 'excess_vs_hold_pct'),
+                                         max_drawdown_pct=aggregate(coins, label, name, 'max_drawdown_pct'))
+                              for name in CANDIDATES}
+            summary[label]['BUY_AND_HOLD'] = dict(return_pct=aggregate(coins, label, 'BUY_AND_HOLD'))
+            gaps = [c['windows'][label]['P0_PINE_FAITHFUL']['return_pct'] - c['windows'][label]['P1_PINE_CAUSAL']['return_pct']
+                    for c in coins if c['windows'][label]['P0_PINE_FAITHFUL'] and c['windows'][label]['P1_PINE_CAUSAL']]
+            summary[label]['faithful_minus_causal_pct'] = dict(median=median(gaps), mean=mean(gaps)) if gaps else None
+        selected = [c for c in coins if c['screener']['selected']]
+        rest = [c for c in coins if not c['screener']['selected']]
+        summary['screener'] = dict(
+            selected=[c['coin'] for c in selected],
+            holdout_P1_selected=aggregate(selected, 'holdout', 'P1_PINE_CAUSAL'),
+            holdout_P1_unselected=aggregate(rest, 'holdout', 'P1_PINE_CAUSAL'),
+            holdout_P0_selected=aggregate(selected, 'holdout', 'P0_PINE_FAITHFUL'))
+        report['intervals'][interval] = dict(coins=coins, summary=summary)
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('dataset', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--intervals', nargs='+', default=['5m', '15m', '1m'])
+    args = parser.parse_args()
+    report = analyze(args.dataset, tuple(args.intervals))
+    args.output.write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')
+    for interval, data in report['intervals'].items():
+        print('==', interval, 'coins', len(data['coins']))
+        for label in ('in_sample', 'holdout'):
+            for name in CANDIDATES + ('BUY_AND_HOLD',):
+                r = data['summary'][label][name]['return_pct']
+                e = data['summary'][label][name].get('excess_vs_hold_pct')
+                if r:
+                    print(f"  {label:9} {name:20} median {r['median']:7.2f}% mean {r['mean']:7.2f}% "
+                          f"pos {r['positive_share']:.2f}" + (f" | excess med {e['median']:6.2f}%" if e else ''))
+            print('  ', label, 'faithful-causal', data['summary'][label]['faithful_minus_causal_pct'])
+        print('  screener', json.dumps(data['summary']['screener'])[:600])
+
+
+if __name__ == '__main__':
+    main()
