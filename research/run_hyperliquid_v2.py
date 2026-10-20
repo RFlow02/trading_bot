@@ -72,6 +72,11 @@ async def _window(root,plan,window,anchor,client):
     limits=ResearchLimits(**plan['research_limits'])
     start=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*1000000
     end=anchor['mono_ns']+(window['end_wall_ms']-anchor['wall_ms'])*1000000
+    # A later UTC regime may be hours away. Warm-up must not precede that idle
+    # interval; retain the fixed window and leave bounded time for public REST.
+    warmup=start-120000000000
+    while time.monotonic_ns()<warmup:
+        await asyncio.sleep(min(30,(warmup-time.monotonic_ns())/1e9))
     # Fetch closed candles before the fixed window. Slow REST cannot shift the design.
     candles={};candle_known={}
     for instrument in plan['instruments']:

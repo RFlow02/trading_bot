@@ -6,6 +6,20 @@ from research.research_tests.hl_v2_fixture import plan_fixture
 
 
 class QualificationTests(unittest.TestCase):
+    def test_warmup_follows_long_idle_and_still_precedes_fixed_window(self):
+        import asyncio
+        from research import run_hyperliquid_v2 as runner
+        plan=plan_fixture();window=plan['windows'][0];start=3600000000000
+        now=[1000000000];observed=[]
+        async def advance(seconds):now[0]+=round(seconds*1000000000)
+        class Observed(Exception):pass
+        class Client:
+            def closed_candles(self,*args):observed.append(now[0]);raise Observed()
+        anchor=dict(clock_domain_id=plan['clock_domain_id'],mono_ns=start,wall_ms=window['start_wall_ms'])
+        with patch.object(runner.time,'monotonic_ns',side_effect=lambda:now[0]),patch.object(runner.asyncio,'sleep',side_effect=advance):
+            with self.assertRaises(Observed):asyncio.run(runner._window(Path('unused'),plan,window,anchor,Client()))
+        self.assertEqual(observed,[start-120000000000])
+
     def test_in_window_transport_frame_cannot_disappear_after_deadline(self):
         from research import run_hyperliquid_v2 as runner
         payload=dict(received_ms=9,received_wall_ms=1009)
