@@ -37,6 +37,7 @@ class CampaignConfig:
     freshness_ms: int = 5000
     decision_delay_ms: int = 80
     reorder_ms: int = 1000
+    queue_multiplier: int = 1
     policy: str = 'U1'
     paper_trial_authorized: bool = False
     selector: dict = None
@@ -50,6 +51,7 @@ class CampaignConfig:
         if not 1<=self.max_pairs<=10 or type(self.decision_delay_ms) is not int or self.decision_delay_ms<0:
             raise ValueError('invalid pair count/decision latency')
         if type(self.reorder_ms) is not int or not 0<=self.reorder_ms<=10000:raise ValueError('invalid reorder budget')
+        if type(self.queue_multiplier) is not int or not 1<=self.queue_multiplier<=10:raise ValueError('invalid queue sensitivity')
         if self.policy not in ('U1','H1','TRADITIONAL') or type(self.paper_trial_authorized) is not bool:
             raise ValueError('explicit strategy and Paper-only authorization required')
         for name in ('virtual_quote','per_pair_quote','maker_fee_rate','max_drawdown_fraction'):

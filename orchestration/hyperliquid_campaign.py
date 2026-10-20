@@ -29,6 +29,8 @@ from quote_engine.quote_files.inventory import InventoryConfig
 from quote_engine.quote_files.quote_engine import QuoteConfig
 from recovery.recovery_files.session_ownership import SessionLease
 from risk.risk_files.risk_models import ControlInputs,RiskLatch,LatchPhase,HealthInputs,HealthSignal,HealthState
+from pair_selection.selector_files.pair_metrics_updated import markout_bps,markout_summary
+from accounting.accounting_files.balance_engine import calculate_total_reservations
 
 
 def jsonable(value):return json.loads(json.dumps(value,default=str))
@@ -49,6 +51,7 @@ class HyperliquidCampaign:
         self.start_ms=None;self.last_frame=None;self.status='OBSERVING';self.errors=[]
         self.pending={c:[] for c in self.instruments};self.frontier={c:0 for c in self.instruments}
         self._event_sequence=0;self._base_latency={};self.stopping=False
+        self.pending_markouts={};self.markouts={};self.markout_missing={}
         self.trade_ids={c:{} for c in self.instruments};self.counts=Counter();self.curves={};self.risk_counts={}
         self._persist()
 
@@ -84,7 +87,8 @@ class HyperliquidCampaign:
             session=CampaignPaperSession(cfg,initial,None,self.root/f'pair-{instrument.pair_index}.sqlite3',
                 start_exchange_ms=book.snapshot.exchange_time_ms,strategy=self.config.policy,
                 candles=self.candles.get(coin,[]),known_at_wall_ms=frame['received_wall_ms'],
-                max_records=self.config.max_session_records)
+                max_records=self.config.max_session_records,queue_multiplier=self.config.queue_multiplier)
+            self.sessions[coin]=session  # own resources before any subsequent fallible initialization
             s=book.snapshot
             payload=dict(coin=coin,time=s.exchange_time_ms,levels=[
                 [dict(px=str(x.price),sz=str(x.size),n=x.orders) for x in levels] for levels in (s.bids,s.asks)])
@@ -95,6 +99,8 @@ class HyperliquidCampaign:
             self.entry_mids[coin]=(s.bids[0].price+s.asks[0].price)/2
             self.curves[coin]=[];self.risk_counts[coin]=Counter()
             self._base_latency[coin]=cfg.latency
+            self.pending_markouts[coin]=[];self.markouts[coin]={s:{1.:[],5.:[]} for s in ('BID','ASK')}
+            self.markout_missing[coin]=Counter()
         self.status='PAPER_TRIAL' if self.sessions else 'NO_ADMITTED_PAIRS'
         self.capture.append('selection',jsonable(dict(universe=self.universe,selection=self.selection,
             admissions=self.admissions,budgets=self.budgets)))
@@ -186,6 +192,19 @@ class HyperliquidCampaign:
             equity=session.accounting.quote_quantity+session.accounting.base_quantity*D(str((market.best_bid+market.best_ask)/2))
             if len(self.curves[coin])>=self.config.max_session_records:raise ValueError('EQUITY_HISTORY_BUDGET_EXHAUSTED')
             self.curves[coin].append((local,str(equity)))
+            for admission,response in outcomes:
+                if admission is Admission.APPLY and response.response_type is ExecutionResponseType.FILL_RECEIVED:
+                    order=session.store.get_by_client_id(response.client_order_id)
+                    self.pending_markouts[coin].extend(dict(side=order.side,px=response.fill_price,
+                        target=response.exchange_timestamp_ms+int(h*1000),horizon=h) for h in (1.,5.))
+            remaining=[]
+            for pending in self.pending_markouts[coin]:
+                if market.ticker_timestamp_ms<pending['target']:remaining.append(pending);continue
+                if market.ticker_timestamp_ms-pending['target']<=250:
+                    self.markouts[coin][pending['side']][pending['horizon']].append(
+                        markout_bps(pending['px'],(market.best_bid+market.best_ask)/2,pending['side']))
+                else:self.markout_missing[coin][str(pending['horizon'])]+=1
+            self.pending_markouts[coin]=remaining
         self.counts['simulated_fill_events']+=sum(a is Admission.APPLY and r.response_type is ExecutionResponseType.FILL_RECEIVED for a,r in outcomes)
 
     def finish(self,reason='STOP_REQUESTED'):
@@ -198,10 +217,15 @@ class HyperliquidCampaign:
         if self.status=='PAPER_TRIAL':self.status='STOPPED_WITH_HELD_CAPITAL'
         self._persist()
         report=self.report();report['stop_reason']=reason
+        self.capture.append('final_report',report)
         (self.root/'report.json').write_text(json.dumps(report,sort_keys=True,indent=2),encoding='utf-8')
-        for session in self.sessions.values():session.journal.close()
-        self.lease.close()
+        self.close_resources()
         return report
+
+    def close_resources(self):
+        try:
+            for session in self.sessions.values():session.journal.close()
+        finally:self.lease.close()
 
     def report(self):
         pairs={};total=D(self.budgets['idle_quote']);benchmark=D(0)
@@ -216,6 +240,9 @@ class HyperliquidCampaign:
             curve=[D(v) for _,v in self.curves[coin]];peak=budget;drawdown=D(0)
             for value in curve:peak=max(peak,value);drawdown=max(drawdown,(peak-value)/peak)
             active=session.store.active_orders(coin)
+            historical=tuple(session.store.orders_by_client_id.values())
+            reserved=calculate_total_reservations(active,session.fee_schedule)
+            filled_orders=sum(o.filled_quantity>0 for o in historical)
             pairs[coin]=dict(initial_quote=str(budget),accounting=jsonable(asdict(state)),
                 equity=None if equity is None else str(equity),realized_pnl=str(state.realized_pnl),
                 unrealized_pnl=None if mid is None else str(state.base_quantity*(mid-(state.average_cost or D(0)))),
@@ -226,8 +253,17 @@ class HyperliquidCampaign:
                 risk_counts=dict(self.risk_counts[coin]),fees_quote=str(state.fees_paid_quote),
                 reconciliation=reconcile(self.initial[coin],jsonable(asdict(state))),
                 event_ledger_counts=dict(session.ledger.counts),paper_failed=session.paper.failed,
-                markout='UNAVAILABLE_UNTIL_CAUSAL_POST_FILL_SAMPLES',
-                fill_probability='UNIDENTIFIED_FROM_PUBLIC_L2',fill_model='NATIVE_FIFO_UNKNOWN_QUEUE_CONSERVATIVE')
+                markout={s:{str(h):markout_summary(values) for h,values in horizons.items()}
+                    for s,horizons in self.markouts[coin].items()},
+                markout_missing=dict(self.markout_missing[coin]),markout_right_censored=len(self.pending_markouts[coin]),
+                markout_semantics='EXCHANGE_HORIZON_SIMULATED_FILL_PUBLIC_MID_MAX_LAG_250MS',
+                orders_created=len(historical),orders_with_fill=filled_orders,
+                order_fill_fraction=None if not historical else filled_orders/len(historical),
+                reserved_base=str(reserved[0]),reserved_quote=str(reserved[1]),
+                fill_probability='UNIDENTIFIED_FROM_PUBLIC_L2',fill_model=dict(name='NATIVE_FIFO_UNKNOWN_QUEUE_CONSERVATIVE',
+                    queue_multiplier=self.config.queue_multiplier,ohlc_fills=False),
+                cancellations=sum(o.status.value=='CANCELLED' for o in historical),
+                rejects=sum(o.status.value=='REJECTED' for o in historical))
         initial=D(self.config.virtual_quote)
         return jsonable(dict(schema='STARK_HL_CAMPAIGN_REPORT_V1',status=self.status,policy=self.config.policy,
             config=self.config.payload(),universe=self.universe,selection=self.selection,admissions=self.admissions,

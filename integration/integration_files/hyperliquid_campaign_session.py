@@ -18,23 +18,35 @@ class SQLitePaperJournal:
     def __init__(self,path,max_records=200000):
         path=Path(path)
         if path.exists():raise ValueError('existing runtime journal requires verified replay; no empty-state restart')
-        self.owner=DurableJournal(path);self.count=0;self.max_records=max_records
+        self.owner=DurableJournal(path);self.count=0;self.max_records=max_records;self.closed=False
         self.records=[]  # construction has no prior runtime to partially restore
     def append(self,kind,**payload):
         if self.count>=self.max_records:raise ValueError('PAPER_SESSION_RECORD_BUDGET_EXHAUSTED')
         self.owner.append(session_id='hl-paper',record_id=f'r-{self.count+1}',event_type=kind,
             correlation_id='runtime',payload=json.loads(json.dumps(dict(kind=kind,**payload),default=str)))
         self.count+=1
-    def close(self):self.owner.checkpoint('TRUNCATE');self.owner.close()
+    def close(self):
+        if self.closed:return
+        try:self.owner.checkpoint('TRUNCATE')
+        finally:self.owner.close();self.closed=True
 
 
 class CampaignPaperSession(HyperliquidPaperSession):
-    def __init__(self,*args,strategy='U1',candles=(),known_at_wall_ms=0,max_records=200000,**kwargs):
+    def __init__(self,*args,strategy='U1',candles=(),known_at_wall_ms=0,max_records=200000,queue_multiplier=1,**kwargs):
+        self.queue_multiplier=queue_multiplier
         super().__init__(*args,journal_factory=lambda p:SQLitePaperJournal(p,max_records),**kwargs)
         self.strategy=strategy;self.candles=list(candles);self.known_at_wall_ms=known_at_wall_ms
         self.h1_lots={};self.h1_levels={}
         self._public_trade_ids={};self._base_flow=deque();self._latest_bbo=None
         self.desired_order_policy=None if strategy=='TRADITIONAL' else self._policy
+
+    def _schedule(self,at,**event):
+        if self.queue_multiplier!=1 and 'book_update' in event:
+            # Simulation-only stress on queue ahead. Never changes public data,
+            # observation depth, selector metrics, or the recorded source payload.
+            level=event['book_update']
+            event['book_update']=replace(level,displayed_quantity=level.displayed_quantity*self.queue_multiplier)
+        return super()._schedule(at,**event)
 
     def on_trade(self,raw,received_ms):
         key,terms=trade_identity(raw,self.symbol)
