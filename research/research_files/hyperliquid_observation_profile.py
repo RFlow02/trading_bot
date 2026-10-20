@@ -15,6 +15,8 @@ def data_profile(plan):
     if value not in (LEGACY_PROFILE,OBSERVATION_PROFILE):raise ValueError('unsupported HL data profile')
     if value==OBSERVATION_PROFILE and plan['research_limits']['depth_band_bps']!=10:
         raise ValueError('minimum-depth profile requires original ten-bps band')
+    fast=plan.get('l2_fast',False)
+    if type(fast) is not bool or (fast and value!=OBSERVATION_PROFILE):raise ValueError('fast L2 requires explicit observation profile')
     return value
 
 
@@ -23,7 +25,7 @@ def profile_contract(plan):
         persistence='MIN_PER_SIDE_TIME_FRACTION_INTERVAL; OBSERVED_FRESH_INTERVALS; NO_TAIL',
         quotes='ACTUAL_BBO_AND_FULL_PRECISION_L2_TOUCH; RECEIPT_ORDER; NO_INTERPOLATION',
         entry_max_age_ms=250,markout_max_lag_ms=250,horizons_seconds=[1,5],
-        feed=dict(type='l2Book',nSigFigs=None,fast=False),
+        feed=dict(type='l2Book',nSigFigs=None,fast=plan.get('l2_fast',False)),
         ranking='V2_COST_MARGIN_REGIME_CONCENTRATION_COVERAGE; V1_RANK_NOT_REQUIRED',
         research_freshness_ms=[plan['research_limits'][k] for k in ('ticker_ms','depth_ms','trade_ms')],
         paper_freshness_ms=plan['paper_config']['freshness_ms'])

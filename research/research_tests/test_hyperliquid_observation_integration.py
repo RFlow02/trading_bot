@@ -64,22 +64,40 @@ class ObservationIntegrationTests(unittest.TestCase):
             price_tick=lambda _:1.,native_gate_evidence=lambda w:w['v2_gate_evidence'])
         self.assertNotEqual(shadow['state'],'RESEARCH_CANDIDATE')
 
+    def test_explicit_fast_profile_crosses_same_native_seven_gates_without_v1_features(self):
+        with tempfile.TemporaryDirectory() as d:
+            plan=record_observations(Path(d),size='3',omit_bbo=True,l2_fast=True)
+            evidence,selection=select_verified(d,plan)
+            self.assertEqual(set(selection['ranking']),{'@1','@107'})
+            for rows in evidence['windows'].values():
+                for w in rows:
+                    self.assertTrue(all(g['status']=='PASS' for g in w['v2_gate_evidence']['gate_results'].values()))
+                    self.assertFalse(w['v1_selector']['rankable'])
+                    self.assertIsNone(w['profile']['two_sided_replenishment_ratio'])
+            self._paper_replay(plan,selection,Path(d),fast=True)
+
     def test_new_profile_preserves_native_paper_risk_oms_accounting_and_exact_replay(self):
+        self._paper_replay(self.plan,self.selection,self.root)
+
+    def _paper_replay(self,plan,selection,research_root,*,fast=False):
         from orchestration.orchestration_tests.hyperliquid_fixture import header,frames
         from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
         from pair_selection.selector_files.hyperliquid_observer import HyperliquidObserver
         from replay.replay_files.hyperliquid_recording import HyperliquidRecording
         from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
-        h=header();h['config']=self.plan['paper_config']
-        h.update(research_plan_sha256=digest(self.plan),v2_selection_sha256=digest(self.selection))
+        h=header();h['config']=plan['paper_config']
+        h.update(research_plan_sha256=digest(plan),v2_selection_sha256=digest(selection))
+        if fast:h['l2_fast']=True
         h['qualification_receipt']['profile_sha256']=canonical_sha256(dict(selector=h['config']['selector'],freshness_ms=h['config']['freshness_ms']))
-        h['qualification_receipt']['v2_profile_sha256']=digest(qualification_profile(self.plan))
+        h['qualification_receipt']['v2_profile_sha256']=digest(qualification_profile(plan))
         offset=300000;h['metadata_known_at_ms']+=offset
-        factory=partial(HyperliquidV2Campaign,research_root=self.root/'research',plan=self.plan)
+        path=research_root if fast else research_root/'research'
+        factory=partial(HyperliquidV2Campaign,research_root=path,plan=plan)
         with tempfile.TemporaryDirectory() as d,patch.object(HyperliquidObserver,'evaluate',side_effect=AssertionError('V1_FALLBACK_FORBIDDEN')):
             root=Path(d);cap=HyperliquidRecording(root/'capture',header=h);campaign=factory(root/'runtime',h,cap)
             try:
                 for frame in frames():
+                    if fast and frame['channel']=='l2Book':frame['data']['fast']=True
                     for key in ('received_ms','processing_ms','received_wall_ms','processing_wall_ms'):frame[key]+=offset
                     for row in frame['data'] if frame['channel']=='trades' else [frame['data']]:
                         row['time']+=offset

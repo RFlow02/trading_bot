@@ -8,8 +8,9 @@ from common.research_encoding import digest
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 
 
-def record_observations(root,*,size='1',omit_bbo=False):
+def record_observations(root,*,size='1',omit_bbo=False,l2_fast=False):
     plan=profile_plan();root=Path(root);root.mkdir(parents=True,exist_ok=True)
+    if l2_fast:plan['l2_fast']=True
     anchor=dict(clock_domain_id=plan['clock_domain_id'],mono_ns=1000000000000,wall_ms=WALL)
     for window in plan['windows']:
         start=anchor['mono_ns']+(window['start_wall_ms']-WALL)*1000000
@@ -24,6 +25,9 @@ def record_observations(root,*,size='1',omit_bbo=False):
                 coin=instrument['coin']
                 if dt%200==0:
                     frames=[dict(channel='l2Book',data=snapshot(coin,wall,size))]
+                    if l2_fast:
+                        frames[0]['data']['levels']=[side[:5] for side in frames[0]['data']['levels']]
+                        frames[0]['data']['fast']=True
                     if not omit_bbo:frames.append(dict(channel='bbo',data=dict(coin=coin,time=wall,
                         bbo=[dict(px='100',sz='1',n=1),dict(px='101',sz='1',n=1)])))
                 else:frames=[dict(channel='trades',data=[dict(coin=coin,time=wall,tid=dt*2+j,side=side,px='100.5',sz='1')

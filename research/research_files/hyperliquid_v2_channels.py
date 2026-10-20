@@ -14,6 +14,7 @@ from research.research_files.research_readiness import CapabilityObservation
 from common.research_encoding import digest,encoded
 from research.research_files.hyperliquid_v2_plan import ResearchLimits
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE
+from market_data.market_files.hyperliquid_snapshot_feed import snapshot_core
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ def channel_expiry(event,limit):
 class ResearchChannels:
     def __init__(self,plan,*,window_start_wall_ms=None):
         self.data_profile=data_profile(plan)
+        self.l2_fast=plan.get('l2_fast',False)
         self.limits=ResearchLimits(**plan['research_limits'])
         self.instruments={i['coin']:HyperliquidSpotInstrument.from_payload(i) for i in plan['instruments']}
         self.books={c:L2SnapshotBook(i,self.limits.depth_band_bps/100) for c,i in self.instruments.items()}
@@ -104,6 +106,7 @@ class ResearchChannels:
                 self._event(coin,K.MARKET_TICKER,source,ns,wall,TickerData(bid,ask,float(terms[2]),float(terms[3])))
             else:
                 book=self.books[coin]
+                if self.l2_fast:raw=snapshot_core(raw,self.instruments[coin],fast=True)
                 if not book.apply(raw,ns//1000000):self.duplicates+=1;continue
                 s=book.snapshot;fields=book.raw_state_fields()
                 depth=(fields['bid_depth'],fields['ask_depth']) if fields['bid_depth_band_covered'] and fields['ask_depth_band_covered'] else None
@@ -112,7 +115,7 @@ class ResearchChannels:
                     tuple((float(x.price),float(x.size)) for x in s.asks),depth)
                 if self.data_profile==OBSERVATION_PROFILE:
                     from market_data.market_files.hyperliquid_experimental_depth import visible_depth
-                    observation=visible_depth(raw,self.instruments[coin],request=dict(type='l2Book',coin=coin,fast=False))
+                    observation=visible_depth(raw,self.instruments[coin],request=dict(type='l2Book',coin=coin,fast=self.l2_fast))
                     bounds={side:dict(lower_quote=d['visible_lower_bound_quote'],upper_quote=d['exact_full_band_quote'])
                         for side,d in observation['sides'].items()}
                     payload=BoundedSnapshotPayload(payload.identity,payload.bids,payload.asks,payload.depth,bounds)

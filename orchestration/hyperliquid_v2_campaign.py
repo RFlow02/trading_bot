@@ -8,6 +8,8 @@ from common.research_encoding import digest
 class HyperliquidV2Campaign(HyperliquidCampaign):
     def __init__(self,root,header,capture,*,research_root,plan):
         evidence,decision=select_verified(research_root,plan)
+        if type(header.get('l2_fast',False)) is not bool or header.get('l2_fast',False)!=plan.get('l2_fast',False):
+            raise ValueError('V2_PAPER_FEED_DIFFERS_FROM_RESEARCH_PROFILE')
         if (header.get('v2_selection_sha256')!=digest(decision) or header.get('research_plan_sha256')!=digest(plan)
                 or header['config']!=plan['paper_config']):raise ValueError('V2_DECISION_CONFIG_PROVENANCE_DIFFERS')
         origin='SYNTHETIC_TEST_ONLY' if plan['purpose']=='SYNTHETIC_TEST_ONLY' else 'HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA'

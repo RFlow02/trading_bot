@@ -30,13 +30,14 @@ class PublicMarketClient:
         return [x for x in values if x['T'] < known_at_wall_ms]
 
 
-async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3):
+async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_fast=False):
     """One bounded reader queue / connection for all instruments and consumers.
 
     Gaps are emitted explicitly; observers invalidate and Paper may halt. A
     reconnect is not a trade backfill. Queue overflow is terminal, never eviction.
     """
     import aiohttp
+    if type(l2_fast) is not bool:raise ValueError('explicit boolean L2 feed mode required')
     if not coins or len(set(coins))!=len(coins) or len(coins)>100:
         raise ValueError('1..100 distinct metadata coins required')
     if not 0 < seconds <= 7*86400 or type(queue_size) is not int or not 1 <= queue_size <= 4096:
@@ -52,7 +53,9 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3):
                         async with client.ws_connect(WS_URL,heartbeat=15,max_msg_size=2*1024*1024) as ws:
                             for coin in coins:
                                 for channel in CHANNELS:
-                                    await ws.send_json(dict(method='subscribe',subscription=dict(type=channel,coin=coin)))
+                                    subscription=dict(type=channel,coin=coin)
+                                    if channel=='l2Book' and l2_fast:subscription['fast']=True
+                                    await ws.send_json(dict(method='subscribe',subscription=subscription))
                             while time.monotonic()<end:
                                 timeout=min(20,max(.01,end-time.monotonic()))
                                 try:message=await ws.receive(timeout=timeout)

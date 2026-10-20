@@ -28,7 +28,8 @@ def failure_detail(error):
     return (type(error).__name__+':'+str(error))[:1000]
 
 
-def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None):
+def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None,l2_fast=False):
+    if type(l2_fast) is not bool:raise ValueError('explicit boolean L2 feed mode required')
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
     cfg=CampaignConfig(**json.loads(Path(config).read_bytes()));client=PublicMarketClient()
     metadata=client.metadata();known=time.time_ns()//1000000
@@ -50,6 +51,7 @@ def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3
         discovery=dict(metadata=metadata,metadata_known_at_ms=known,universe_policy=asdict(policy),
             report_sha256=universe['sha256'],rest_requests=client.client.log))
     if data_profile is not None:plan['data_profile']=data_profile
+    if l2_fast:plan['l2_fast']=l2_fast
     preflight=validate_plan(plan);write_new(root/'plan.json',plan)
     sha=hashlib.sha256((root/'plan.json').read_bytes()).hexdigest()
     write_new(root/'PREREGISTRATION.json',dict(plan_file_sha256=sha,canonical_plan_sha256=digest(plan),
@@ -103,7 +105,8 @@ async def _window(root,plan,window,anchor,client):
             metrics['max_queue_depth']=max(metrics['max_queue_depth'],queue.qsize())
         async def source():
             seconds=max(.001,(end-time.monotonic_ns())/1e9)
-            async for frame in public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0):
+            async for frame in public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0,
+                    **(dict(l2_fast=True) if plan.get('l2_fast',False) else {})):
                 publish('frame',frame)
         async def checkpoints():
             while time.monotonic_ns()<end:
@@ -188,7 +191,12 @@ async def run_paper(plan_path,sha,research,output,seconds,qualification=None):
     factory=partial(HyperliquidV2Campaign,research_root=research,plan=plan)
     extra=dict(research_plan_sha256=digest(plan),v2_selection_sha256=digest(selection),
         observation_coins=[i['coin'] for i in plan['instruments']])
-    if qualification is None:qualification=ROOT/'config/hyperliquid_v2_paper_qualification_v1.json'
+    if plan.get('l2_fast',False):extra['l2_fast']=True
+    if qualification is None:
+        from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE
+        name=('hyperliquid_observation_paper_qualification_v1.json' if plan.get('l2_fast',False)
+            else 'hyperliquid_slow_observation_paper_qualification_v1.json') if data_profile(plan)==OBSERVATION_PROFILE else 'hyperliquid_v2_paper_qualification_v1.json'
+        qualification=ROOT/'config'/name
     return await run_public(plan['paper_config'],output,seconds,
         len(plan['instruments']),qualification,campaign_factory=factory,header_extra=extra)
 
@@ -203,6 +211,8 @@ def main(argv=None):
     from research.research_files.hyperliquid_observation_profile import LEGACY_PROFILE,OBSERVATION_PROFILE
     p.add_argument('--data-profile',choices=[LEGACY_PROFILE,OBSERVATION_PROFILE],default=OBSERVATION_PROFILE,
         help='Explicit versioned observations; old plans retain their original profile and receipt')
+    p.add_argument('--l2-feed',choices=['FAST_5','SLOW_20'],
+        help='Frozen full-precision feed: default FAST_5 for the new profile, SLOW_20 for legacy')
     for name in ('acquire','evaluate','paper','replay'):
         p=sub.add_parser(name);p.add_argument('--plan',type=Path,required=True);p.add_argument('--plan-sha256',required=True)
         if name!='acquire':p.add_argument('--research',type=Path,required=True)
@@ -214,7 +224,8 @@ def main(argv=None):
         result=prepare(args.output,config=args.config,windows=json.loads(args.windows.read_bytes()),purpose=args.purpose,
             classification=json.loads(args.classification.read_bytes()) if args.classification else None,max_candidates=args.max_candidates,
             assumptions=json.loads(args.assumptions.read_bytes()) if args.assumptions else None,coins=args.coins,
-            limits=json.loads(args.research_limits.read_bytes()) if args.research_limits else None,data_profile=args.data_profile)
+            limits=json.loads(args.research_limits.read_bytes()) if args.research_limits else None,data_profile=args.data_profile,
+            l2_fast=(args.l2_feed=='FAST_5' or (args.l2_feed is None and args.data_profile==OBSERVATION_PROFILE)))
         write_new(args.output/'paper_config.json',json.loads(args.config.read_bytes()))
     elif args.command=='acquire':result=asyncio.run(acquire(args.plan,args.plan_sha256,args.output))
     elif args.command=='evaluate':result=evaluate(args.plan,args.plan_sha256,args.research)

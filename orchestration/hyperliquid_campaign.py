@@ -18,6 +18,7 @@ from integration.integration_files.hyperliquid_campaign_session import CampaignP
 from integration.integration_files.risk_session_state import start_risk_session
 from market_data.market_files.hyperliquid_spot import HyperliquidSpotInstrument
 from market_data.market_files.hyperliquid_events import trade_identity
+from market_data.market_files.hyperliquid_snapshot_feed import snapshot_core
 from oms.oms_files.execution_response import ExecutionResponseType
 from oms.oms_files.execution_event_ledger import Admission
 from orchestration.hyperliquid_policy import CampaignConfig,paper_risk_config,resolve_paper_trial
@@ -47,6 +48,9 @@ def jsonable(value):
 
 class HyperliquidCampaign:
     def __init__(self,root,header,capture):
+        fast=header.get('l2_fast',False)
+        if type(fast) is not bool or (fast and not getattr(self,'v2_plan',{}).get('l2_fast',False)):
+            raise ValueError('FAST_PAPER_FEED_REQUIRES_VERIFIED_V2_PLAN')
         self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True)
         if (self.root/'campaign.json').exists():raise ValueError('campaign domain exists; replay/inspect, never reset balances')
         self.capture=capture;self.header=header
@@ -182,6 +186,8 @@ class HyperliquidCampaign:
         for raw in values:
             coin=raw.get('coin')
             if coin not in self.instruments:raise ValueError('unknown market data identity')
+            if channel=='l2Book' and self.header.get('l2_fast',False):
+                raw=snapshot_core(raw,self.instruments[coin],fast=True)
             if type(raw.get('time')) is not int or raw['time']<=0:raise ValueError('market exchange clock required')
             if raw['time']>frame['received_wall_ms']+2000:
                 self.counts['future_market_inputs_rejected']+=1

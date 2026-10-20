@@ -55,7 +55,8 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
 
         async def ws_source():
             if not observed:return
-            async for frame in public_frames(observed,seconds):publish(frame)
+            async for frame in public_frames(observed,seconds,
+                    **(dict(l2_fast=True) if header.get('l2_fast',False) else {})):publish(frame)
 
         async def deadlines():
             while time.monotonic()<end:
