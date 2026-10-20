@@ -9,6 +9,7 @@ from dataclasses import asdict,replace
 from decimal import Decimal as D
 from pathlib import Path
 import json
+import heapq
 
 from accounting.accounting_files.accounting_models import AccountingState
 from integration.integration_files.hyperliquid_paper import HyperliquidPaperConfig
@@ -46,6 +47,8 @@ class HyperliquidCampaign:
         self.candles=dict(header.get('candles',{}));self.sessions={};self.initial={};self.entry_mids={}
         self.selection=None;self.admissions={};self.budgets=dict(allocations={},idle_quote=D(self.config.virtual_quote))
         self.start_ms=None;self.last_frame=None;self.status='OBSERVING';self.errors=[]
+        self.pending={c:[] for c in self.instruments};self.frontier={c:0 for c in self.instruments}
+        self._event_sequence=0;self._base_latency={};self.stopping=False
         self.trade_ids={c:{} for c in self.instruments};self.counts=Counter();self.curves={};self.risk_counts={}
         self._persist()
 
@@ -91,6 +94,7 @@ class HyperliquidCampaign:
             self.sessions[coin]=session;self.initial[coin]=jsonable(asdict(initial))
             self.entry_mids[coin]=(s.bids[0].price+s.asks[0].price)/2
             self.curves[coin]=[];self.risk_counts[coin]=Counter()
+            self._base_latency[coin]=cfg.latency
         self.status='PAPER_TRIAL' if self.sessions else 'NO_ADMITTED_PAIRS'
         self.capture.append('selection',jsonable(dict(universe=self.universe,selection=self.selection,
             admissions=self.admissions,budgets=self.budgets)))
@@ -121,12 +125,13 @@ class HyperliquidCampaign:
         for raw in values:
             coin=raw.get('coin')
             if coin not in self.instruments:raise ValueError('unknown market data identity')
+            if channel=='trades' and frame['received_wall_ms']-raw.get('time',0)>self.config.freshness_ms:
+                self.counts['stale_trade_packets_not_qualified']+=1;continue
             if self.selection is None:self.observer.event(channel,raw,frame['received_ms'])
             if coin in self.sessions and self.status=='PAPER_TRIAL':
                 session=self.sessions[coin]
                 try:
-                    if channel=='l2Book':session.on_l2(raw,frame['received_ms'])
-                    elif channel=='trades':
+                    if channel=='trades':
                         key,terms=trade_identity(raw,coin)
                         previous=self.trade_ids[coin].get(key)
                         if previous is not None:
@@ -134,20 +139,43 @@ class HyperliquidCampaign:
                             self.counts['duplicate_trades']+=1;continue
                         if len(self.trade_ids[coin])>=100000:raise ValueError('PUBLIC_TRADE_ID_BUDGET_EXHAUSTED')
                         self.trade_ids[coin][key]=terms
-                        if raw['time']<session.paper.current_time_ms:
-                            self.counts['pre_frontier_trades_not_simulated']+=1;continue
-                        session.on_trade(raw,frame['received_ms'])
-                    if channel in ('l2Book','trades'):self._step(coin,raw['time'],frame)
+                    self._event_sequence+=1
+                    if len(self.pending[coin])>=2000:raise ValueError('PAPER_REORDER_QUEUE_EXHAUSTED')
+                    heapq.heappush(self.pending[coin],(raw['time'],self._event_sequence,channel,raw,frame['received_ms']))
+                    self.frontier[coin]=max(self.frontier[coin],raw['time'])
+                    self._drain(coin,self.frontier[coin]-self.config.reorder_ms,frame)
                 except BaseException as error:
                     session.paper.invalidate_run();self.status='QUARANTINED_ERROR'
                     self.errors.append(type(error).__name__+':'+str(error));self._persist();raise
         if self.selection is None and frame['received_ms']>=self.start_ms+self.config.observation_seconds*1000:
             self.select(frame)
 
+    def _drain(self,coin,watermark,frame):
+        session=self.sessions[coin];queue=self.pending[coin]
+        while queue and queue[0][0]<=watermark:
+            at,seq,channel,raw,received=heapq.heappop(queue)
+            if at<session.paper.current_time_ms:
+                if at<self.observer.books[coin].snapshot.exchange_time_ms:
+                    self.counts['pre_session_events_not_simulated']+=1;continue
+                raise ValueError('PUBLIC_EVENT_LATER_THAN_REORDER_BUDGET')
+            if channel=='l2Book':
+                accepted=session.on_l2(raw,received)
+                if not accepted and session.book.snapshot is None:raise ValueError('INVALID_L2_DURING_PAPER')
+            elif channel=='bbo':session.on_bbo(raw,received)
+            else:session.on_trade(raw,received)
+            self._step(coin,at,frame,self.stopping)
+
     def _step(self,coin,exchange_ms,frame,kill=False):
         session=self.sessions[coin]
-        session.known_at_wall_ms=frame['received_wall_ms']
-        session.health_inputs=HealthInputs(*(HealthSignal(HealthState.OK,None) for _ in range(3)))
+        wall=frame.get('processing_wall_ms',frame['received_wall_ms'])
+        session.known_at_wall_ms=wall
+        lag=max(0,wall-exchange_ms)+self.config.decision_delay_ms
+        base=self._base_latency[coin]
+        session.config=replace(session.config,latency=PaperLatencyConfig(
+            base.place_arrival_ms+lag,base.place_ack_ms+lag,base.cancel_arrival_ms+lag,base.cancel_effective_ms+lag))
+        clock_ok=exchange_ms<=wall+2000 and wall-exchange_ms<=self.config.freshness_ms
+        session.health_inputs=HealthInputs(HealthSignal(HealthState.OK,None),HealthSignal(HealthState.OK,None),
+            HealthSignal(HealthState.OK if clock_ok else HealthState.BAD,None))
         local=max(frame['processing_ms'],session.guard.last_local_ms or 0)
         decision,outcomes=session.step(decision_ms=local,feedback_ms=local,
             target_exchange_ms=max(exchange_ms,session.paper.current_time_ms),risk_control=ControlInputs(kill))
@@ -164,6 +192,8 @@ class HyperliquidCampaign:
         # Only causal frontier is drained; do not invent future public data to fill/cancel orders.
         for coin,session in self.sessions.items():
             if not session.paper.failed and self.last_frame:
+                self.stopping=True
+                self._drain(coin,self.frontier[coin],self.last_frame)
                 self._step(coin,session.paper.current_time_ms,self.last_frame,True)
         if self.status=='PAPER_TRIAL':self.status='STOPPED_WITH_HELD_CAPITAL'
         self._persist()

@@ -3,12 +3,15 @@ from dataclasses import replace
 from decimal import Decimal as D
 import json
 from pathlib import Path
+from collections import deque
 from integration.integration_files.hyperliquid_paper import HyperliquidPaperSession
 from quote_engine.quote_files.u1_faithful import closed_anchor,u1_desired
 from quote_engine.quote_files.anchored_grid import AnchoredGridConfig,anchored_grid_orders,OpenLot
 from oms.oms_files.order_normalizer import DesiredOrderSet,DesiredOrder
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size
 from recovery.recovery_files.durable_journal import DurableJournal
+from market_data.market_files.hyperliquid_events import bbo_fields,trade_identity
+from paper_execution.paper_files.paper_models import TopOfBookUpdate
 
 
 class SQLitePaperJournal:
@@ -30,7 +33,39 @@ class CampaignPaperSession(HyperliquidPaperSession):
         super().__init__(*args,journal_factory=lambda p:SQLitePaperJournal(p,max_records),**kwargs)
         self.strategy=strategy;self.candles=list(candles);self.known_at_wall_ms=known_at_wall_ms
         self.h1_lots={};self.h1_levels={}
+        self._public_trade_ids={};self._base_flow=deque();self._latest_bbo=None
         self.desired_order_policy=None if strategy=='TRADITIONAL' else self._policy
+
+    def on_trade(self,raw,received_ms):
+        key,terms=trade_identity(raw,self.symbol)
+        if key in self._public_trade_ids:
+            if self._public_trade_ids[key]!=terms:raise ValueError('conflicting trade identity')
+            return False
+        if len(self._public_trade_ids)>=100000:raise ValueError('PUBLIC_TRADE_ID_BUDGET_EXHAUSTED')
+        super().on_trade(raw,received_ms)
+        self._public_trade_ids[key]=terms
+        self._base_flow.append((received_ms,raw['side'],float(raw['sz'])))
+        return True
+
+    def on_bbo(self,raw,received_ms):
+        bid,ask=bbo_fields(raw,self.symbol)
+        self._latest_bbo=(raw,received_ms)
+        self._schedule(raw['time'],top_of_book=TopOfBookUpdate(self.symbol,bid,ask,raw['time']))
+
+    def market_state(self,now_ms):
+        state=super().market_state(now_ms)
+        if state is None:return None
+        # No substitution of book time for a trade that was never observed.
+        state.trade_timestamp_ms=self.last_trade_ms;state.trade_received_ms=self.last_trade_received_ms
+        while self._base_flow and self._base_flow[0][0]<now_ms-5000:self._base_flow.popleft()
+        state.buy_volume_5s=sum(q for _,s,q in self._base_flow if s=='B')
+        state.sell_volume_5s=sum(q for _,s,q in self._base_flow if s=='A')
+        if self._latest_bbo and self._latest_bbo[0]['time']>=state.ticker_timestamp_ms:
+            raw,received=self._latest_bbo
+            state.best_bid,state.best_ask=bbo_fields(raw,self.symbol)
+            state.bid_quantity=float(raw['bbo'][0]['sz']);state.ask_quantity=float(raw['bbo'][1]['sz'])
+            state.ticker_timestamp_ms=raw['time'];state.ticker_received_ms=received
+        return state
 
     def _policy(self,market,capital,constraints,active):
         anchor=closed_anchor(self.candles,self.known_at_wall_ms)
