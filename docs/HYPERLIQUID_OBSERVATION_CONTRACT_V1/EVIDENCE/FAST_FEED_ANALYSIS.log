@@ -1,0 +1,47 @@
+{
+  "error": "INITIAL_STRICT_PARSER_REJECTED_OBSERVED_FAST_METADATA; OFFLINE_EXPLICIT_SHAPE_PROJECTION_ONLY",
+  "raw_records": 269,
+  "acks": 8,
+  "summary": [
+    {
+      "coin": "@107",
+      "fast_snapshots": 55,
+      "fast_gaps_ms": {
+        "p50": 536,
+        "max": 891
+      },
+      "comparison": {
+        "SLOW_WITH_BBO": {
+          "outcomes": 28,
+          "valid": 4,
+          "censored": 1
+        },
+        "FAST_PLUS_SLOW_BBO": {
+          "outcomes": 28,
+          "valid": 12,
+          "censored": 1
+        }
+      }
+    },
+    {
+      "coin": "@142",
+      "fast_snapshots": 55,
+      "fast_gaps_ms": {
+        "p50": 536,
+        "max": 891
+      },
+      "comparison": {
+        "SLOW_WITH_BBO": {
+          "outcomes": 12,
+          "valid": 0,
+          "censored": 0
+        },
+        "FAST_PLUS_SLOW_BBO": {
+          "outcomes": 12,
+          "valid": 0,
+          "censored": 0
+        }
+      }
+    }
+  ]
+}

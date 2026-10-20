@@ -1,0 +1,89 @@
+test_actual_l2_observation_recovers_entry_and_future_without_widening (root_cause_probe.ObservedQuoteTests.test_actual_l2_observation_recovers_entry_and_future_without_widening) ... ERROR
+test_delayed_book_does_not_roll_ticker_back (root_cause_probe.ObservedQuoteTests.test_delayed_book_does_not_roll_ticker_back) ... ERROR
+test_duplicate_observation_does_not_refresh_receipt (root_cause_probe.ObservedQuoteTests.test_duplicate_observation_does_not_refresh_receipt) ... ERROR
+test_identical_endpoints_do_not_prove_unobserved_price_in_between (root_cause_probe.ObservedQuoteTests.test_identical_endpoints_do_not_prove_unobserved_price_in_between) ... ERROR
+test_late_and_equal_source_observations_cannot_repair_entry (root_cause_probe.ObservedQuoteTests.test_late_and_equal_source_observations_cannot_repair_entry) ... ERROR
+test_receipt_rollback_is_rejected_without_sorting (root_cause_probe.ObservedQuoteTests.test_receipt_rollback_is_rejected_without_sorting) ... ERROR
+test_same_source_conflict_fails_closed_even_if_mid_is_equal (root_cause_probe.ObservedQuoteTests.test_same_source_conflict_fails_closed_even_if_mid_is_equal) ... ERROR
+
+======================================================================
+ERROR: test_actual_l2_observation_recovers_entry_and_future_without_widening (root_cause_probe.ObservedQuoteTests.test_actual_l2_observation_recovers_entry_and_future_without_widening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 30, in test_actual_l2_observation_recovers_entry_and_future_without_widening
+    before=self.replay(events);after=self.replay(self.project(events))
+                                                 ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+ERROR: test_delayed_book_does_not_roll_ticker_back (root_cause_probe.ObservedQuoteTests.test_delayed_book_does_not_roll_ticker_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 48, in test_delayed_book_does_not_roll_ticker_back
+    quotes=[r for r in self.project(events) if r.record_type is K.MARKET_TICKER]
+                       ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+ERROR: test_duplicate_observation_does_not_refresh_receipt (root_cause_probe.ObservedQuoteTests.test_duplicate_observation_does_not_refresh_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 57, in test_duplicate_observation_does_not_refresh_receipt
+    quotes=[r for r in self.project(events) if r.record_type is K.MARKET_TICKER]
+                       ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+ERROR: test_identical_endpoints_do_not_prove_unobserved_price_in_between (root_cause_probe.ObservedQuoteTests.test_identical_endpoints_do_not_prove_unobserved_price_in_between)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 37, in test_identical_endpoints_do_not_prove_unobserved_price_in_between
+    result=self.replay(self.project(events))
+                       ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+ERROR: test_late_and_equal_source_observations_cannot_repair_entry (root_cause_probe.ObservedQuoteTests.test_late_and_equal_source_observations_cannot_repair_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 43, in test_late_and_equal_source_observations_cannot_repair_entry
+    result=self.replay(self.project([book(100,source),trade(200,1100),book(1200,2100)]))
+                       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+ERROR: test_receipt_rollback_is_rejected_without_sorting (root_cause_probe.ObservedQuoteTests.test_receipt_rollback_is_rejected_without_sorting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 62, in test_receipt_rollback_is_rejected_without_sorting
+    with self.assertRaisesRegex(ValueError,'RECEIPT'):self.project([book(200,1100),book(100,1200)])
+                                                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+ERROR: test_same_source_conflict_fails_closed_even_if_mid_is_equal (root_cause_probe.ObservedQuoteTests.test_same_source_conflict_fails_closed_even_if_mid_is_equal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 53, in test_same_source_conflict_fails_closed_even_if_mid_is_equal
+    with self.assertRaisesRegex(ValueError,'CONFLICT'):self.project(events)
+                                                       ~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_quotes_probe.py", line 22, in project
+    from research.research_files.hyperliquid_observation_profile import observed_quote_events
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+FAILED (errors=7)

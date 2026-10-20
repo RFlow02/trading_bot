@@ -1,0 +1,66 @@
+{
+  "source": "a7b375283768f07eb820fd729f976a82b7c7ba8a65b2031fcd964bda836349b4",
+  "rows": [
+    {
+      "coin": "@107",
+      "window": "observability_1",
+      "depth_gate": "PASS",
+      "coverage": 0.91455,
+      "outcomes": 28,
+      "valid": 16,
+      "censored": 5,
+      "gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "FAIL",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "two_sided_depth_persistence": "PASS",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "quote_sources": {
+        "actual_bbo": 73,
+        "actual_l2_touch": 26,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "exact_replenishment": null
+    },
+    {
+      "coin": "@142",
+      "window": "observability_1",
+      "depth_gate": "PASS",
+      "coverage": 0.91455,
+      "outcomes": 8,
+      "valid": 3,
+      "censored": 0,
+      "gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "FAIL",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "two_sided_depth_persistence": "PASS",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "quote_sources": {
+        "actual_bbo": 100,
+        "actual_l2_touch": 23,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "exact_replenishment": null
+    }
+  ],
+  "ranking": [],
+  "states": {
+    "@107": "CAMPAIGN_INVALID",
+    "@142": "CAMPAIGN_INVALID"
+  },
+  "failures": [],
+  "readout_sha256": "f21ed2551828cc11e08798651a8f2dd0b96a5c1c4987c22f40c48ad613bb516c"
+}

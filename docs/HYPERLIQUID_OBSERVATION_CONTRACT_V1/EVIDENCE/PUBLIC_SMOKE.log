@@ -1,0 +1,49 @@
+{
+  "sha256": "da357dbe2482ceef4f727a7c7a084df984e723211c9eb69c08135931bd37f871",
+  "failures": [],
+  "ranking": [],
+  "acquisition": {
+    "complete": true,
+    "windows": [
+      {
+        "events": 522,
+        "frames": 519,
+        "resources": {
+          "cpu_seconds": 0.96875,
+          "elapsed_seconds": 60.35442420002073,
+          "max_queue_depth": 4,
+          "peak_observed_rss_bytes": 64303104,
+          "post_window_frames": 1
+        },
+        "status": "COMPLETE",
+        "window": "observability_1"
+      },
+      {
+        "events": 466,
+        "frames": 466,
+        "resources": {
+          "cpu_seconds": 0.984375,
+          "elapsed_seconds": 60.22529219998978,
+          "max_queue_depth": 12,
+          "peak_observed_rss_bytes": 65081344,
+          "post_window_frames": 0
+        },
+        "status": "COMPLETE",
+        "window": "observability_2"
+      },
+      {
+        "events": 497,
+        "frames": 492,
+        "resources": {
+          "cpu_seconds": 0.75,
+          "elapsed_seconds": 60.06985029997304,
+          "max_queue_depth": 4,
+          "peak_observed_rss_bytes": 65433600,
+          "post_window_frames": 0
+        },
+        "status": "COMPLETE",
+        "window": "observability_3"
+      }
+    ]
+  }
+}

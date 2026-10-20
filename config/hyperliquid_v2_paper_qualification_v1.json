@@ -5,7 +5,7 @@
   "policies": [
     "U1"
   ],
-  "source_manifest_sha256": "6460d5fe52979765625dc3ae5a50e28c326d90a174b7bbeb64185aae78c750f1",
+  "source_manifest_sha256": "a7b375283768f07eb820fd729f976a82b7c7ba8a65b2031fcd964bda836349b4",
   "profile_sha256": "98d483da30826b11c24146abab0d0c4deecaa856e0c03b0b5cb39e454a3b8ee3",
   "v2_profile_sha256": "231103d5285d180e7435a0ce4e52e594aa17eff91103e567c596ca254d9ff3ef",
   "v2_profile": {
@@ -47,11 +47,11 @@
     }
   },
   "evidence": {
-    "suite": "docs/HYPERLIQUID_ROOT_CAUSE_V1/ROOT_CAUSE_EVIDENCE/FINAL_SUITE_REPORT.json",
-    "suite_sha256": "66f04056b6b2b76caa1d95b28e5c5ccdeee2e44012339f22a65165d8dc6d064a",
-    "baseline_tests_preserved": 4547,
+    "suite": "docs/HYPERLIQUID_OBSERVATION_CONTRACT_V1/EVIDENCE/FINAL_SUITE_REPORT.json",
+    "suite_sha256": "f0bc69f8e2f9604ef8ceef35c7015485769bf5566e53355dfcd9c5927256cef8",
+    "baseline_tests_preserved": 4571,
     "source_frozen": true,
-    "source_commit": "a4c69a619b5d420d2eff069ce88f0b959de2c90c"
+    "source_commit": "f9b98ae5261609d71d086b66ef2a4d6ee0943184"
   },
   "public_statistical_validation": "NOT_COMPLETED",
   "economic_edge": "NOT_DEMONSTRATED",

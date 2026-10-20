@@ -1,0 +1,34 @@
+{
+  "changed": [
+    "market_data/market_files/hyperliquid_public.py",
+    "orchestration/hyperliquid_campaign.py",
+    "orchestration/hyperliquid_v2_campaign.py",
+    "pair_selection/selector_files/hyperliquid_v2_selection.py",
+    "pair_selection/selector_files/research_selector_v2.py",
+    "research/research_files/hyperliquid_v2_channels.py",
+    "research/research_files/hyperliquid_v2_evidence.py",
+    "research/research_files/hyperliquid_v2_plan.py",
+    "research/research_files/research_evidence.py",
+    "research/run_hyperliquid_paper.py",
+    "research/run_hyperliquid_v2.py"
+  ],
+  "added": [
+    "market_data/market_files/hyperliquid_snapshot_feed.py",
+    "market_data/market_tests/test_hyperliquid_fast_snapshot.py",
+    "research/research_files/hyperliquid_observation_profile.py",
+    "research/research_tests/hl_observation_fixture.py",
+    "research/research_tests/test_hyperliquid_observation_contract.py",
+    "research/research_tests/test_hyperliquid_observation_integration.py",
+    "research/research_tests/test_hyperliquid_observed_quotes.py"
+  ],
+  "protected_packages_git_text_identical": [
+    "oms",
+    "risk",
+    "accounting",
+    "recovery",
+    "quote_engine",
+    "paper_execution",
+    "integration"
+  ],
+  "source": "a7b375283768f07eb820fd729f976a82b7c7ba8a65b2031fcd964bda836349b4"
+}
