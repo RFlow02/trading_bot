@@ -19,10 +19,13 @@ def qualification_profile(plan):
     code-qualification receipt; a frozen plan alone is not release qualification.
     """
     limits=ResearchLimits(**plan['research_limits']);cfg=plan['paper_config']
-    return dict(schema='STARK_HL_V2_QUALIFICATION_PROFILE_V1',research=dict(
+    result=dict(schema='STARK_HL_V2_QUALIFICATION_PROFILE_V1',research=dict(
         freshness_ms=list(limits.freshness),sample_ms=limits.sample_ms,depth_band_bps=limits.depth_band_bps),
         economic_policy=plan['economic_policy'],selector=cfg['selector'],paper_freshness_ms=cfg['freshness_ms'],
         maker_fee_rate=cfg['maker_fee_rate'],strategy=dict(name=cfg['policy'],levels=10,spacing_pct=1.))
+    from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,profile_contract
+    if data_profile(plan)==OBSERVATION_PROFILE:result['data_contract']=profile_contract(plan)
+    return result
 
 
 def _economics(rows,shadow,plan,instrument,*,allocated_budget=None):

@@ -28,7 +28,7 @@ def failure_detail(error):
     return (type(error).__name__+':'+str(error))[:1000]
 
 
-def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None):
+def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None):
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
     cfg=CampaignConfig(**json.loads(Path(config).read_bytes()));client=PublicMarketClient()
     metadata=client.metadata();known=time.time_ns()//1000000
@@ -49,6 +49,7 @@ def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3
             minimum_margin_bps=10.,max_kish_concentration=.5,minimum_regime_median_bps=-10.,maximum_age_ms=900000),
         discovery=dict(metadata=metadata,metadata_known_at_ms=known,universe_policy=asdict(policy),
             report_sha256=universe['sha256'],rest_requests=client.client.log))
+    if data_profile is not None:plan['data_profile']=data_profile
     preflight=validate_plan(plan);write_new(root/'plan.json',plan)
     sha=hashlib.sha256((root/'plan.json').read_bytes()).hexdigest()
     write_new(root/'PREREGISTRATION.json',dict(plan_file_sha256=sha,canonical_plan_sha256=digest(plan),
@@ -199,6 +200,9 @@ def main(argv=None):
     p.add_argument('--classification',type=Path);p.add_argument('--assumptions',type=Path);p.add_argument('--max-candidates',type=int,default=3)
     p.add_argument('--coins',nargs='+',help='Explicit metadata wire identities, frozen before observations')
     p.add_argument('--research-limits',type=Path,help='Preregister resource/channel limits; semantic changes require new qualification')
+    from research.research_files.hyperliquid_observation_profile import LEGACY_PROFILE,OBSERVATION_PROFILE
+    p.add_argument('--data-profile',choices=[LEGACY_PROFILE,OBSERVATION_PROFILE],default=OBSERVATION_PROFILE,
+        help='Explicit versioned observations; old plans retain their original profile and receipt')
     for name in ('acquire','evaluate','paper','replay'):
         p=sub.add_parser(name);p.add_argument('--plan',type=Path,required=True);p.add_argument('--plan-sha256',required=True)
         if name!='acquire':p.add_argument('--research',type=Path,required=True)
@@ -210,7 +214,7 @@ def main(argv=None):
         result=prepare(args.output,config=args.config,windows=json.loads(args.windows.read_bytes()),purpose=args.purpose,
             classification=json.loads(args.classification.read_bytes()) if args.classification else None,max_candidates=args.max_candidates,
             assumptions=json.loads(args.assumptions.read_bytes()) if args.assumptions else None,coins=args.coins,
-            limits=json.loads(args.research_limits.read_bytes()) if args.research_limits else None)
+            limits=json.loads(args.research_limits.read_bytes()) if args.research_limits else None,data_profile=args.data_profile)
         write_new(args.output/'paper_config.json',json.loads(args.config.read_bytes()))
     elif args.command=='acquire':result=asyncio.run(acquire(args.plan,args.plan_sha256,args.output))
     elif args.command=='evaluate':result=evaluate(args.plan,args.plan_sha256,args.research)

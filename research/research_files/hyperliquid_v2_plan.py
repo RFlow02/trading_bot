@@ -47,6 +47,8 @@ class ResearchLimits:
 
 def validate_plan(plan):
     if type(plan) is not dict or plan.get('schema')!=SCHEMA:raise ValueError('HL V2 fixed plan required')
+    from research.research_files.hyperliquid_observation_profile import data_profile
+    data_profile(plan)
     if plan.get('purpose') not in ('EXPLORATORY','VALIDATION','SYNTHETIC_TEST_ONLY'):raise ValueError('explicit data origin/purpose required')
     if type(plan.get('preregistered')) is not bool or type(plan.get('terminal_budget')) is not bool:raise ValueError('explicit fixed design declarations')
     if not plan.get('id') or not plan.get('clock_domain_id'):raise ValueError('named plan/clock domain required')

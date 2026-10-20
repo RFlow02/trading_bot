@@ -13,6 +13,7 @@ from replay.replay_files.raw_market_models import RawRecordType as K,ReceiveTimi
 from research.research_files.research_readiness import CapabilityObservation
 from common.research_encoding import digest,encoded
 from research.research_files.hyperliquid_v2_plan import ResearchLimits
+from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,11 @@ class SnapshotPayload:
     bids:tuple
     asks:tuple
     depth:object
+
+
+@dataclass(frozen=True)
+class BoundedSnapshotPayload(SnapshotPayload):
+    bounds:dict
 
 
 def snapshot_identity(event):return event.payload.identity
@@ -33,6 +39,7 @@ def channel_expiry(event,limit):
 
 class ResearchChannels:
     def __init__(self,plan,*,window_start_wall_ms=None):
+        self.data_profile=data_profile(plan)
         self.limits=ResearchLimits(**plan['research_limits'])
         self.instruments={i['coin']:HyperliquidSpotInstrument.from_payload(i) for i in plan['instruments']}
         self.books={c:L2SnapshotBook(i,self.limits.depth_band_bps/100) for c,i in self.instruments.items()}
@@ -103,6 +110,12 @@ class ResearchChannels:
                 payload=SnapshotPayload((1,source,digest(raw)),
                     tuple((float(x.price),float(x.size)) for x in s.bids),
                     tuple((float(x.price),float(x.size)) for x in s.asks),depth)
+                if self.data_profile==OBSERVATION_PROFILE:
+                    from market_data.market_files.hyperliquid_experimental_depth import visible_depth
+                    observation=visible_depth(raw,self.instruments[coin],request=dict(type='l2Book',coin=coin,fast=False))
+                    bounds={side:dict(lower_quote=d['visible_lower_bound_quote'],upper_quote=d['exact_full_band_quote'])
+                        for side,d in observation['sides'].items()}
+                    payload=BoundedSnapshotPayload(payload.identity,payload.bids,payload.asks,payload.depth,bounds)
                 self._event(coin,K.MARKET_BOOK,source,ns,wall,payload)
 
     def checkpoint(self,ns,wall):
@@ -118,6 +131,8 @@ class ResearchChannels:
                     received_ns=row.timing.local_received_monotonic_ns,received_wall_ms=row.timing.local_received_wall_clock_ms,
                     payload=row.payload.__dict__)
             full=bool(raw['book'] and raw['book']['payload']['depth'] is not None)
+            if self.data_profile==OBSERVATION_PROFILE:
+                full=bool(raw['book'] and raw['book']['payload'].get('bounds') is not None)
             caps=dict(BOOK_READY=fresh['book'] and full,TICKER_READY=fresh['ticker'],TRADE_READY=fresh['trade'],
                 QUOTE_READY=fresh['book'] and full and fresh['ticker'],MARKOUT_READY=fresh['ticker'] and fresh['trade'])
             self.checkpoints.capture_snapshot(coin,monotonic_ns=ns,wall_ms=wall,raw=json.loads(json.dumps(raw)),capabilities=caps,

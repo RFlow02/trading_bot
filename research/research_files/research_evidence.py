@@ -294,7 +294,7 @@ def quote_valid(payload):
 
 
 def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000), *,
-                  book_identity=None, book_depth=None, channel_expiry=None, markout_clock_ns=False):
+                  book_identity=None, book_depth=None, channel_expiry=None, markout_clock_ns=False,book_bounds=None):
     """Shared causal channel math; explicit HL callbacks never manufacture a nonce.
 
     Defaults retain the qualified schema-2/MEXC contract and historical outputs.
@@ -321,10 +321,12 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
         mid = (ticker.payload.best_bid+(ticker.payload.best_ask-ticker.payload.best_bid)/2) if ticker_ok else None
         depth = ((book_depth(book) if book_depth is not None else calculate_depth(dict(bids=book.payload.bids,asks=book.payload.asks)))
                  if depth_ok else None)
-        if book_depth is not None and depth is None:depth_ok=False
+        bounds=book_bounds(book) if depth_ok and book_bounds is not None else None
+        if book_depth is not None and depth is None and bounds is None:depth_ok=False
         if ticker_ok: distinct_quotes.add((ticker.payload.best_bid,ticker.payload.best_ask))
         if depth_ok: distinct_books.add(identity(book))
         samples.append(dict(monotonic_ns=deadline, mid=mid, depth=depth,
+                            **(dict(depth_bounds=bounds) if book_bounds is not None else {}),
                             ticker_source_ns=ticker.timing.local_received_monotonic_ns if ticker_ok else None,
                             depth_source_ns=book.timing.local_received_monotonic_ns if depth_ok else None,
                             **(dict(ticker_expiry_ns=expires(ticker,limits[0]) if ticker_ok else None,

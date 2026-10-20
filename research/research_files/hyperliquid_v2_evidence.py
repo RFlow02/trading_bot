@@ -19,6 +19,7 @@ from research.research_files.research_evidence import replay_symbol
 from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs
 from pair_selection.selector_files import pair_metrics_updated as m
+from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,snapshot_bounds,gate_evidence
 
 
 def code_manifest():return source_manifest(ROOT,QUALIFICATION_SOURCES)
@@ -33,7 +34,8 @@ def profile_from_channels(events,channel,start,end,config,notional):
             last=tickers[idx];idx+=1
         valid=row['label']=='LIVE_VALID'
         spreads.append((t,m.spread_bps(last.payload.best_bid,last.payload.best_ask) if valid else None))
-        bids.append((t,row['depth'][0] if valid else None));asks.append((t,row['depth'][1] if valid else None))
+        exact=valid and row['depth'] is not None
+        bids.append((t,row['depth'][0] if exact else None));asks.append((t,row['depth'][1] if exact else None))
     mids=[(r.timing.local_received_monotonic_ns/1e9,(r.payload.best_bid+r.payload.best_ask)/2) for r in tickers]
     returns=m.fixed_horizon_returns(mids,1.,.25)
     vol=m.rolling_volatility(returns,5) if returns else []
@@ -99,7 +101,8 @@ def build_window(path,plan,window):
         for name,schedule in (('OBSERVED',deadlines),('500MS',range(start,end+1,500000000)),('200MS',range(start,end+1,200000000))):
             check_rss(state.limits)
             schedules[name]=replay_symbol(state.events,coin,start,end,schedule,state.limits.freshness,
-                book_identity=snapshot_identity,book_depth=snapshot_depth,channel_expiry=channel_expiry,markout_clock_ns=True)
+                book_identity=snapshot_identity,book_depth=snapshot_depth,channel_expiry=channel_expiry,markout_clock_ns=True,
+                **(dict(book_bounds=snapshot_bounds) if data_profile(plan)==OBSERVATION_PROFILE else {}))
             schedules[name]['distinct_snapshots']=schedules[name].pop('distinct_book_nonces')
             schedules[name]['wire_continuity']='OBSERVED_CONNECTION_NO_WIRE_SEQUENCE_PROOF; GAP_FAIL_CLOSED'
         channel=schedules['OBSERVED']
@@ -115,6 +118,9 @@ def build_window(path,plan,window):
             provenance=dict(checkpoints='EXACT_LIVE_OFFLINE_RECONCILIATION',raw_wire='HASH_AND_PAYLOAD_IF_PRESENT',
                 snapshots='FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE',duplicates=state.duplicates,
                 pre_window_trades_retained_raw_not_proxies=state.pre_window_trades))
+        if data_profile(plan)==OBSERVATION_PROFILE:
+            output[coin]['v2_gate_evidence']=gate_evidence(profile,channel,selector,required_depth=cfg.per_pair_quote)
+            output[coin]['provenance']['snapshots']='FULL_PRECISION_INTERVAL_BOUNDS; EXACT_VALUES_REMAIN_SEPARATE'
     return output
 
 
@@ -137,7 +143,8 @@ def build_campaign(root,plan):
     if anchors and any(a!=anchors[0] for a in anchors):raise ValueError('HL_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
     shadows={coin:evaluate_campaign(rows,plan,
         instrument_classifier=lambda market,admission:classify_hl(market,admission,plan['classification_registry']),
-        price_tick=dynamic_tick) for coin,rows in windows.items()}
+        price_tick=dynamic_tick,**(dict(native_gate_evidence=lambda w:w.get('v2_gate_evidence',{}))
+            if data_profile(plan)==OBSERVATION_PROFILE else {})) for coin,rows in windows.items()}
     check_rss(limits)
     result=dict(schema='STARK_HL_RESEARCH_V2_EVIDENCE_V1',plan_sha256=digest(plan),source_manifest=code_manifest(),
         origin=plan['purpose'],windows=windows,shadow=shadows,failures=failures,resource_preflight=preflight,
