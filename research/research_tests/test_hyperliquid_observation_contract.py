@@ -134,6 +134,39 @@ class ObservationContractTests(unittest.TestCase):
         new=profile_plan();new['research_limits']['depth_band_bps']=1.
         with self.assertRaises(ValueError):validate_plan(new)
 
+    def test_temporal_interval_oracle_never_excludes_actual_hidden_depth(self):
+        from research.research_files.hyperliquid_observation_profile import depth_persistence_proof
+        rng=random.Random(1247)
+        for _ in range(300):
+            rows=[];actual={s:[] for s in ('BID','ASK')}
+            for i in range(11):
+                bounds={}
+                for side in actual:
+                    lo=rng.randint(0,2000);hidden=rng.randint(0,2000);full=rng.choice((False,True))
+                    true=lo if full else lo+hidden
+                    bounds[side]=dict(lower_quote=str(lo),upper_quote=str(lo) if full else None)
+                    if i<10:actual[side].append(true>=1000)
+                rows.append(dict(monotonic_ns=i*100000000,label='LIVE_VALID',ticker_expiry_ns=2000000000,
+                    depth_expiry_ns=2000000000,depth_bounds=bounds))
+            proof=depth_persistence_proof(rows,'1000','.8')
+            truth=min(Fraction(sum(a),10) for a in actual.values())
+            self.assertLessEqual(Fraction(proof['exact_fraction_bounds']['lower']),truth)
+            self.assertGreaterEqual(Fraction(proof['exact_fraction_bounds']['upper']),truth)
+            if proof['status']=='PASS':self.assertGreaterEqual(truth,Fraction(4,5))
+            if proof['status']=='FAIL':self.assertLess(truth,Fraction(4,5))
+
+    def test_two_sided_statistic_preserves_native_minimum_not_joint_time(self):
+        from research.research_files.hyperliquid_observation_profile import depth_persistence_proof
+        rows=[]
+        for i in range(11):
+            bounds={s:dict(lower_quote='1000' if (i<8 if s=='BID' else i>=2) else '0',
+                upper_quote='1000' if (i<8 if s=='BID' else i>=2) else '0') for s in ('BID','ASK')}
+            rows.append(dict(monotonic_ns=i*100000000,label='LIVE_VALID',ticker_expiry_ns=2000000000,
+                depth_expiry_ns=2000000000,depth_bounds=bounds))
+        proof=depth_persistence_proof(rows,'1000','.8')
+        self.assertEqual(proof['exact_fraction_bounds'],dict(lower='4/5',upper='4/5'))
+        self.assertEqual(proof['status'],'PASS')
+
     def test_hl_risk_profile_is_five_seconds_without_relaxation(self):
         from orchestration.hyperliquid_policy import CampaignConfig,paper_risk_config
         from decimal import Decimal
