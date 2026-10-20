@@ -5,7 +5,7 @@
   "policies": [
     "U1"
   ],
-  "source_manifest_sha256": "402a5c79d94cafe74b4ef1e9678b0cb0af5fe8318698cf3eeb0110dd850e5e2d",
+  "source_manifest_sha256": "bd3e2e838ffff354722166d03803066ba24b5c36aa195528de1cbe91936b6b4c",
   "profile_sha256": "98d483da30826b11c24146abab0d0c4deecaa856e0c03b0b5cb39e454a3b8ee3",
   "v2_profile_sha256": "231103d5285d180e7435a0ce4e52e594aa17eff91103e567c596ca254d9ff3ef",
   "v2_profile": {
@@ -47,9 +47,9 @@
     }
   },
   "evidence": {
-    "suite": "docs/HYPERLIQUID_PAIR_SELECTION_V2/evidence/review_final_frozen/SUITE_REPORT.json",
-    "suite_sha256": "5f3da84ee7f666c918eb5c7ef8a5d94ee34b44abd114e7eeca2ccc0296f9bff7",
-    "baseline_tests_preserved": 4512,
+    "suite": "docs/HYPERLIQUID_V2_FINAL_QUALIFICATION/evidence/SUITE_REPORT.json",
+    "suite_sha256": "28e615386ae9e0908d9bfbb2b167546aed108eff8401834848c695a5e460670d",
+    "baseline_tests_preserved": 4536,
     "source_frozen": true
   },
   "public_statistical_validation": "NOT_COMPLETED",

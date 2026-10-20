@@ -1,0 +1,29 @@
+{
+  "source_manifest_sha256": "bd3e2e838ffff354722166d03803066ba24b5c36aa195528de1cbe91936b6b4c",
+  "source_files": 439,
+  "same_named_profile": true,
+  "live_trading": false,
+  "local_links_checked": 30,
+  "zip_crc": {
+    "evidence/AGGREGATION_EXPERIMENT.zip": null,
+    "evidence/ALL_SUITE_WORKER_STREAMS.zip": null,
+    "evidence/FINAL_GATE_PROBE.zip": null,
+    "evidence/PUBLIC_SMOKE.zip": null,
+    "evidence/RELEASE_SMOKE.zip": null,
+    "evidence/REPRODUCTION_SCRIPTS.zip": null
+  },
+  "original_files": 1934,
+  "original_head": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "original_status_unchanged": true,
+  "baseline_ancestor": true,
+  "production_changes": [
+    "config/hyperliquid_v2_paper_qualification_v1.json",
+    "orchestration/hyperliquid_campaign.py",
+    "pair_selection/selector_files/hyperliquid_discovery.py",
+    "research/research_tests/test_hyperliquid_v2_qualification.py",
+    "research/run_hyperliquid_paper.py",
+    "research/run_hyperliquid_v2.py",
+    "research/run_hyperliquid_v2_diagnostics.py"
+  ],
+  "legacy_tests_modified": []
+}

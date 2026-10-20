@@ -1,0 +1,26 @@
+test_warmup_follows_long_idle_and_still_precedes_fixed_window (external_qualification.QualificationTests.test_warmup_follows_long_idle_and_still_precedes_fixed_window) ... FAIL
+
+======================================================================
+FAIL: test_warmup_follows_long_idle_and_still_precedes_fixed_window (external_qualification.QualificationTests.test_warmup_follows_long_idle_and_still_precedes_fixed_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_qualification_20261020\checkout\research\research_tests\test_hyperliquid_v2_qualification.py", line 21, in test_warmup_follows_long_idle_and_still_precedes_fixed_window
+    self.assertEqual(observed,[start-120000000000])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [1000000000] != [3480000000000]
+
+First differing element 0:
+1000000000
+3480000000000
+
+- [1000000000]
+?  ^
+
++ [3480000000000]
+?  ^^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.058s
+
+FAILED (failures=1)

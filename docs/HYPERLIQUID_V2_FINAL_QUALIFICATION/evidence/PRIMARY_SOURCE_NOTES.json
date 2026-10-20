@@ -1,0 +1,14 @@
+{
+  "method": "Primary sources read using the web connector on 2026-10-20 before smoke plan freeze. These notes are a review record, not archived or cryptographically authenticated page bodies.",
+  "archive_attempts": "Direct urllib GET returned HTTP 403 for all five pages. Failures retained in public_smoke/sources/PROVENANCE.json. No source archive was fabricated.",
+  "verified_claims": [
+    {"url":"https://docs.0x.org/cross-chain/cross-chain-api/guides/cross-chain-swaps-to-hypercore","claim":"The 0x protocol developer table identifies native HYPE by token ID 0x0d01dc56dcaaca66ad901c959b4011ec. Cross-check with live official metadata, not a ticker-only classification."},
+    {"url":"https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids","claim":"Official documentation maps mainnet HYPE token index 150 to spot pair index 107; testnet indices differ."},
+    {"url":"https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/hypercore-less-than-greater-than-hyperevm-transfers","claim":"Official documentation describes HYPE as native on HyperCore and as the native gas token on HyperEVM, rather than an ERC20 claim."},
+    {"url":"https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions","claim":"l2Book delivers full snapshots, slow mode publishes 20 levels and fast mode five; BBO publishes on block changes. The documented book push minimum interval is 0.5s, not a maximum-latency SLA. Global trade identity uses time, coin and tid."},
+    {"url":"https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint","claim":"REST l2Book also caps at 20 levels per side. nSigFigs aggregates levels, with 2,3,4,5 or null supported; mantissa is limited to nSigFigs=5. Aggregated prices do not expose constituent prices within a bucket."},
+    {"url":"https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees","claim":"Published spot base tier maker fee is 0.040% and taker fee 0.070%; the unchanged conservative U1 scenario uses 4bps per maker leg, without account discounts."},
+    {"url":"https://docs.hyperunit.xyz/","claim":"Unit describes an asset tokenization layer connecting native source chains to Hyperliquid. This alone does not prove any individual token ID's custody linkage, so no new UBTC/UETH nature approval is inferred."}
+  ],
+  "decision": "HYPE classification supported by exact identity plus native-token primary evidence; other sampled token IDs remain UNKNOWN pending issuer-specific verification. No instrument has statistical or economic qualification from these notes."
+}
