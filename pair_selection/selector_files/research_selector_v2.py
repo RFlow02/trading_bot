@@ -187,7 +187,7 @@ def _threshold_signature(result):
     return tuple(sorted((name, g.get('rule'), g.get('threshold')) for name, g in result.get('gate_results', {}).items()))
 
 
-def evaluate_campaign(windows, plan):
+def evaluate_campaign(windows, plan, *, instrument_classifier=None, price_tick=None):
     """All planned windows, favorable or unfavorable, must be present once.
 
     Reasons are kept in four classes that never mix:
@@ -236,7 +236,9 @@ def evaluate_campaign(windows, plan):
         assumption.append('MISSINGNESS_ASSUMPTION_UNQUALIFIED')
     invalid = any(w.get('data_status') != 'QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE' for w in windows)
     failed = any(w.get('acquisition_status') not in ('COMPLETE','PARTIAL') for w in windows)
-    instruments = [classify_instrument(w.get('market') or {},w.get('admission') or {}) for w in windows]
+    classify=instrument_classifier or classify_instrument
+    instrument_ticks=price_tick or tick_size
+    instruments = [classify(w.get('market') or {},w.get('admission') or {}) for w in windows]
     if not instruments or any(i['status']=='UNKNOWN' for i in instruments):
         instrument_reasons.append('INSTRUMENT_CATEGORY_UNAVAILABLE')
     excluded = any(i['status']=='EXCLUDED' for i in instruments)
@@ -289,7 +291,7 @@ def evaluate_campaign(windows, plan):
                                     execution_model='UNAVAILABLE',queue_position='UNIDENTIFIED',fill_probability='UNIDENTIFIED',
                                     fees='UNAVAILABLE_UNVERIFIED_TIER',slippage='UNAVAILABLE',unwind_liquidity='UNIDENTIFIED',
                                     inventory_risk='NOT_ESTIMATED',spread_capture='NOT_ESTABLISHED',
-                                    tick_sizes=[tick_size(w.get('market') or {}) for w in windows])),
+                                    tick_sizes=[instrument_ticks(w.get('market') or {}) for w in windows])),
                 v1_results=native,v1_results_sha256=digest(native),v1_modified=False,
                 v1_provenance=[dict(window=w.get('id'),admission=w.get('v1_admission','NATIVE_WARMUP'),
                                     selector_config_sha256=w.get('selector_config_sha256')) for w in windows],

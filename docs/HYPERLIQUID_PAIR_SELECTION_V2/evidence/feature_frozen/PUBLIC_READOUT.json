@@ -1,0 +1,216 @@
+{
+  "plan_sha256": "7369a384fa8ca2897c1f4d5b11de4d1722b61570de8e9a8ac0e1b7648757ab51",
+  "origin": "EXPLORATORY",
+  "failures": [
+    {
+      "error": "ValueError:capture incomplete/unavailable",
+      "window": "public_0"
+    },
+    {
+      "error": "ValueError:capture incomplete/unavailable",
+      "window": "public_1"
+    },
+    {
+      "error": "ValueError:capture incomplete/unavailable",
+      "window": "public_2"
+    }
+  ],
+  "states": {
+    "@142": "DATA_INVALID"
+  },
+  "shortlist": [],
+  "native_shadow": {
+    "@142": {
+      "dimensions": {
+        "data_quality": {
+          "status": "DATA_INVALID",
+          "wire_continuity": "NATIVE_PROVENANCE; NOT_REPROVED_FROM_NORMALIZED_BOOKS"
+        },
+        "instrument_eligibility": [
+          {
+            "reason": "HL_ADMISSION_NOT_PASS",
+            "status": "EXCLUDED"
+          },
+          {
+            "reason": "HL_ADMISSION_NOT_PASS",
+            "status": "EXCLUDED"
+          },
+          {
+            "reason": "HL_ADMISSION_NOT_PASS",
+            "status": "EXCLUDED"
+          }
+        ],
+        "market_opportunity_research": {
+          "execution_model": "UNAVAILABLE",
+          "fees": "UNAVAILABLE_UNVERIFIED_TIER",
+          "fill_probability": "UNIDENTIFIED",
+          "inventory_risk": "NOT_ESTIMATED",
+          "queue_position": "UNIDENTIFIED",
+          "slippage": "UNAVAILABLE",
+          "spread_capture": "NOT_ESTABLISHED",
+          "tick_sizes": [
+            null,
+            null,
+            null
+          ],
+          "unwind_liquidity": "UNIDENTIFIED",
+          "v1_property_gate_failure": false,
+          "v1_vacuous_property_gates": []
+        },
+        "statistical_sufficiency": {
+          "by_side_and_horizon": null,
+          "inference_scope": "CONDITIONAL_ON_DECLARED_ASSUMPTIONS_NOT_EMPIRICALLY_VALIDATED",
+          "reasons": [
+            "BLOCK_INDEPENDENCE_UNQUALIFIED",
+            "MISSINGNESS_ASSUMPTION_UNQUALIFIED",
+            "REGIME_DESIGN_INCOMPLETE",
+            "SEVEN_V1_GATES_REQUIRED",
+            "WINDOW_CLOCK_UNAVAILABLE"
+          ],
+          "status": "CAMPAIGN_INVALID"
+        }
+      },
+      "economic_status": "NOT_DEMONSTRATED",
+      "no_optional_stopping": "FIXED_DESIGN_ONLY; ALL_WINDOWS_RETAINED; NO_ACQUISITION_CONTROLLER",
+      "operational_use": false,
+      "plan_sha256": "7369a384fa8ca2897c1f4d5b11de4d1722b61570de8e9a8ac0e1b7648757ab51",
+      "reason_classes": {
+        "assumption": [
+          "BLOCK_INDEPENDENCE_UNQUALIFIED",
+          "MISSINGNESS_ASSUMPTION_UNQUALIFIED"
+        ],
+        "design": [
+          "REGIME_DESIGN_INCOMPLETE",
+          "SEVEN_V1_GATES_REQUIRED",
+          "WINDOW_CLOCK_UNAVAILABLE"
+        ],
+        "instrument": [],
+        "observation": []
+      },
+      "schema": "STARK_PAIR_SELECTOR_V2_RESEARCH_SHADOW_1",
+      "state": "DATA_INVALID",
+      "v1_modified": false,
+      "v1_provenance": [
+        {
+          "admission": "NATIVE_WARMUP",
+          "selector_config_sha256": null,
+          "window": "public_0"
+        },
+        {
+          "admission": "NATIVE_WARMUP",
+          "selector_config_sha256": null,
+          "window": "public_1"
+        },
+        {
+          "admission": "NATIVE_WARMUP",
+          "selector_config_sha256": null,
+          "window": "public_2"
+        }
+      ],
+      "v1_results_sha256": "709428953a07e58a83e83b0610633d595964bd27a9f967e41aa28e4b9bbca3d5",
+      "window_ids": [
+        "public_0",
+        "public_1",
+        "public_2"
+      ]
+    }
+  },
+  "comparison": {
+    "dataset_sha256": "a57e2c8e4463554c69de009df52024fb43f60af46550a969f3b1750f22b3d69c",
+    "economic_superiority": "NOT_DEMONSTRATED",
+    "false_candidate_followup": "UNKNOWN_NO_OUT_OF_SAMPLE_FOLLOWUP",
+    "methodological_difference": "FIXED_WINDOWS_BLOCK_UNCERTAINTY_MISSINGNESS_DEPENDENCE_AND_COST_QUALIFICATION",
+    "paper_pnl": "UNKNOWN_UNLESS_SEPARATE_QUALIFIED_PAPER_CAPTURE",
+    "shortlist_stability": "UNKNOWN_SINGLE_FIXED_DESIGN",
+    "v1_same_window_results": {
+      "@142": [
+        {},
+        {},
+        {}
+      ]
+    },
+    "v2_shortlist": [],
+    "v2_states": {
+      "@142": "DATA_INVALID"
+    }
+  },
+  "windows": {
+    "@142": [
+      {
+        "acquisition_status": "FAILED",
+        "admission": {
+          "status": "REFUSED"
+        },
+        "data_status": "UNAVAILABLE",
+        "end_ns": null,
+        "id": "public_0",
+        "market": {
+          "instrument": {
+            "base": "UBTC",
+            "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+            "coin": "@142",
+            "network": "mainnet",
+            "pair_index": 142,
+            "quote": "USDC",
+            "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+            "sz_decimals": 5
+          }
+        },
+        "recording_sha256": "FAILED:public_0",
+        "regime": "UTC_1",
+        "start_ns": null,
+        "symbol": "@142"
+      },
+      {
+        "acquisition_status": "FAILED",
+        "admission": {
+          "status": "REFUSED"
+        },
+        "data_status": "UNAVAILABLE",
+        "end_ns": null,
+        "id": "public_1",
+        "market": {
+          "instrument": {
+            "base": "UBTC",
+            "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+            "coin": "@142",
+            "network": "mainnet",
+            "pair_index": 142,
+            "quote": "USDC",
+            "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+            "sz_decimals": 5
+          }
+        },
+        "recording_sha256": "FAILED:public_1",
+        "regime": "UTC_1",
+        "start_ns": null,
+        "symbol": "@142"
+      },
+      {
+        "acquisition_status": "FAILED",
+        "admission": {
+          "status": "REFUSED"
+        },
+        "data_status": "UNAVAILABLE",
+        "end_ns": null,
+        "id": "public_2",
+        "market": {
+          "instrument": {
+            "base": "UBTC",
+            "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+            "coin": "@142",
+            "network": "mainnet",
+            "pair_index": 142,
+            "quote": "USDC",
+            "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+            "sz_decimals": 5
+          }
+        },
+        "recording_sha256": "FAILED:public_2",
+        "regime": "UTC_1",
+        "start_ns": null,
+        "symbol": "@142"
+      }
+    ]
+  }
+}

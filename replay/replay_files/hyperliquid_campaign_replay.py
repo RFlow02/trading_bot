@@ -14,7 +14,8 @@ class ReplayAudit:
         self.index+=1
 
 
-def replay_campaign(capture_path,output,*,allow_incomplete=False,queue_multiplier=None,strategy=None):
+def replay_campaign(capture_path,output,*,allow_incomplete=False,queue_multiplier=None,strategy=None,
+                    campaign_factory=HyperliquidCampaign):
     header,manifest=recording_info(capture_path,allow_incomplete=allow_incomplete)
     changed=queue_multiplier is not None or strategy is not None
     header=deepcopy(header)
@@ -22,7 +23,7 @@ def replay_campaign(capture_path,output,*,allow_incomplete=False,queue_multiplie
     if strategy is not None:header['config']['policy']=strategy
     strict=manifest['status']=='COMPLETE' and not changed
     sink=ReplayAudit(iter_recording(capture_path,manifest),strict)
-    campaign=HyperliquidCampaign(Path(output),header,sink)
+    campaign=campaign_factory(Path(output),header,sink)
     inputs=iter_recording(capture_path,manifest)
     try:
         for kind,payload in inputs:

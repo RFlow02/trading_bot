@@ -78,6 +78,10 @@ class HyperliquidCampaign:
         bbo={c:(float(b.snapshot.bids[0].price),float(b.snapshot.asks[0].price))
             for c,b in self.observer.books.items() if b.snapshot is not None}
         self.selection['balanced_observation_audit']=balanced_observation_order(self.universe,bbo,len(bbo))
+        self._start_selection(frame)
+
+    def _start_selection(self,frame):
+        """Shared native Registry/Portfolio/U1/Risk/OMS/Paper admission after selection."""
         results={r['symbol']:r for r in self.selection['selection']}
         allowed=[]
         for coin in self.selection['ranking']:

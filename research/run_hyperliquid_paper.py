@@ -14,8 +14,9 @@ from replay.replay_files.hyperliquid_recording import HyperliquidRecording,recor
 from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
 
 
-async def run_public(config_path,output,seconds,max_candidates=12,qualification_path=None):
-    config=CampaignConfig(**json.loads(Path(config_path).read_bytes()))
+async def run_public(config_path,output,seconds,max_candidates=12,qualification_path=None,*,
+                     campaign_factory=HyperliquidCampaign,header_extra=None):
+    config=CampaignConfig(**(config_path if isinstance(config_path,dict) else json.loads(Path(config_path).read_bytes())))
     if seconds<config.observation_seconds+2:raise ValueError('duration must include observation and shutdown grace')
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
     client=PublicMarketClient();policy=UniversePolicy(max_candidates=max_candidates)
@@ -32,10 +33,11 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
         config=config.payload(),metadata=metadata,metadata_known_at_ms=known,universe_policy=policy.__dict__,
         candles=candles,qualification_receipt=receipt,rest_requests=client.client.log,
         clock_semantics='source_receive -> common_event_bus_receive -> processing; exchange clock separate')
+    if header_extra:header.update(header_extra)
     worker=SerialWorker();capture=campaign=None;primary_failure=False
     def initialize():
         cap=HyperliquidRecording(root/'capture',header=header,max_bytes=config.max_capture_mib*1024*1024)
-        try:runtime=HyperliquidCampaign(root/'runtime',header,cap)
+        try:runtime=campaign_factory(root/'runtime',header,cap)
         except BaseException:cap.close(False,'INITIALIZATION_FAILED');raise
         return cap,runtime
     try:
@@ -111,13 +113,16 @@ def main(argv=None):
     live=sub.add_parser('run');live.add_argument('--config',type=Path,required=True)
     live.add_argument('--output',type=Path,required=True);live.add_argument('--seconds',type=int,default=180)
     live.add_argument('--max-candidates',type=int,default=12);live.add_argument('--qualification',type=Path)
+    live.add_argument('--plan',type=Path,required=True);live.add_argument('--plan-sha256',required=True)
+    live.add_argument('--research',type=Path,required=True)
     replay=sub.add_parser('replay');replay.add_argument('--capture',type=Path,required=True)
     replay.add_argument('--output',type=Path,required=True);replay.add_argument('--allow-incomplete',action='store_true')
     replay.add_argument('--queue-multiplier',type=int);replay.add_argument('--policy',choices=['U1','H1','TRADITIONAL','U2'])
     inspect=sub.add_parser('inspect');inspect.add_argument('--capture',type=Path,required=True)
     args=parser.parse_args(argv)
     if args.command=='run':
-        result=asyncio.run(run_public(args.config,args.output,args.seconds,args.max_candidates,args.qualification))
+        from research.run_hyperliquid_v2 import run_paper
+        result=asyncio.run(run_paper(args.plan,args.plan_sha256,args.research,args.output,args.seconds,args.qualification))
         print(json.dumps(dict(status=result['status'],shortlist=list(result['pairs']),counts=result['counts'])))
     elif args.command=='replay':
         result=replay_campaign(args.capture,args.output,allow_incomplete=args.allow_incomplete,

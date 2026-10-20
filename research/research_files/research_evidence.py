@@ -292,7 +292,14 @@ def quote_valid(payload):
             and math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask)
 
 
-def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000)):
+def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000), *,
+                  book_identity=None, book_depth=None):
+    """Shared causal channel math; explicit HL callbacks never manufacture a nonce.
+
+    Defaults retain the qualified schema-2/MEXC contract and historical outputs.
+    A venue callback may declare unavailable full-band depth by returning None.
+    """
+    identity=book_identity or (lambda event:event.payload.nonce)
     rows = [r for r in events if r.symbol == symbol]
     index, ticker, book, book_nonce = 0, None, None, None
     samples, distinct_quotes, distinct_books = [], set(), set()
@@ -300,16 +307,18 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
         while index < len(rows) and rows[index].timing.local_received_monotonic_ns <= deadline:
             r = rows[index]
             if r.record_type is K.MARKET_TICKER: ticker = r
-            if r.record_type is K.MARKET_BOOK and r.payload.nonce != book_nonce:
-                book, book_nonce = r, r.payload.nonce
+            if r.record_type is K.MARKET_BOOK and identity(r) != book_nonce:
+                book, book_nonce = r, identity(r)
             index += 1
         ticker_ok = (ticker is not None and quote_valid(ticker.payload)
                      and 0 <= deadline-ticker.timing.local_received_monotonic_ns <= limits[0]*1_000_000)
         depth_ok = book is not None and 0 <= deadline-book.timing.local_received_monotonic_ns <= limits[1]*1_000_000
         mid = (ticker.payload.best_bid+(ticker.payload.best_ask-ticker.payload.best_bid)/2) if ticker_ok else None
-        depth = calculate_depth(dict(bids=book.payload.bids,asks=book.payload.asks)) if depth_ok else None
+        depth = ((book_depth(book) if book_depth is not None else calculate_depth(dict(bids=book.payload.bids,asks=book.payload.asks)))
+                 if depth_ok else None)
+        if book_depth is not None and depth is None:depth_ok=False
         if ticker_ok: distinct_quotes.add((ticker.payload.best_bid,ticker.payload.best_ask))
-        if depth_ok: distinct_books.add(book.payload.nonce)
+        if depth_ok: distinct_books.add(identity(book))
         samples.append(dict(monotonic_ns=deadline, mid=mid, depth=depth,
                             ticker_source_ns=ticker.timing.local_received_monotonic_ns if ticker_ok else None,
                             depth_source_ns=book.timing.local_received_monotonic_ns if depth_ok else None,

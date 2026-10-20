@@ -52,6 +52,25 @@ class CapabilityObservation:
         caps = capabilities(raw, now, self.limits)
         return self.allow_quote_admission and caps['BOOK_READY'] and caps['TICKER_READY']
 
+    def capture_snapshot(self,symbol,*,monotonic_ns,wall_ms,raw,capabilities,lineage):
+        """Explicit HL checkpoint, not a MEXC supervisor/nonce or invented heartbeat.
+
+        The adapter supplies the actual state and capability evaluation. Both live
+        and offline paths use the same bounded V2 observation container.
+        """
+        try:
+            if self.errors:return
+            row=dict(sequence=len(self.rows)+1,symbol=symbol,phase='OBSERVATION',venue='HYPERLIQUID_SPOT',
+                monotonic_ns=monotonic_ns,wall_ms=wall_ms,raw=raw,capabilities=capabilities,lineage=lineage)
+            self._append_bounded(symbol,row)
+        except Exception as error:self.errors.append(type(error).__name__+': '+str(error))
+
+    def _append_bounded(self,symbol,row):
+        if self.counts.get(symbol,0)>=self.row_limit:raise ValueError('CHECKPOINT_ROW_CAPACITY')
+        size=len(json.dumps(row,allow_nan=False,separators=(',', ':')).encode())
+        if self.bytes+size>self.byte_limit:raise ValueError('CHECKPOINT_BYTE_CAPACITY')
+        self.rows.append(row);self.bytes+=size;self.counts[symbol]=self.counts.get(symbol,0)+1
+
     def capture(self, symbol, stream, now, phase):
         try:
             if self.errors:
@@ -73,12 +92,7 @@ class CapabilityObservation:
                        book_validity=status.state.value if status is not None else 'UNKNOWN',
                        book_lineage_id=status.book_lineage_id if status is not None else None,
                        transport_generation=status.transport_generation if status is not None else None)
-            size = len(json.dumps(row, allow_nan=False, separators=(',', ':')).encode())
-            if self.bytes + size > self.byte_limit:
-                raise ValueError('CHECKPOINT_BYTE_CAPACITY')
-            self.rows.append(row)
-            self.bytes += size
-            self.counts[symbol] = self.counts.get(symbol, 0)+1
+            self._append_bounded(symbol,row)
         except Exception as error:
             self.errors.append(type(error).__name__ + ': ' + str(error))
 
