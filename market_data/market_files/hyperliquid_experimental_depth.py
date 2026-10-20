@@ -51,5 +51,5 @@ def visible_depth(payload, instrument, *, request, profile=VISIBLE_PROFILE):
             full_band_status='EXACT_BY_EXTERNAL_WITNESS' if complete else 'UNKNOWN',
             cutoff_price=_decimal_text(cutoff),levels_observed=len(levels))
     return dict(profile=profile,operational_use=False,native_v2_eligible=False,
-        band_bps=10,anchor='PER_SIDE_FULL_PRECISION_TOUCH',raw_sha256=digest(payload),
+        band_bps=10,anchor='PER_SIDE_FULL_PRECISION_TOUCH',raw_canonical_sha256=digest(payload),
         instrument=instrument.payload(),request=dict(request),exchange_time_ms=s.exchange_time_ms,sides=sides)

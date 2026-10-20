@@ -301,6 +301,8 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
     A venue callback may declare unavailable full-band depth by returning None.
     HL opts into exact integer-nanosecond matching at the unchanged 250ms boundary.
     """
+    if type(markout_clock_ns) is not bool:
+        raise ValueError('explicit boolean markout clock mode required')
     identity=book_identity or (lambda event:event.payload.nonce)
     expires=channel_expiry or (lambda event,limit:event.timing.local_received_monotonic_ns+limit*1000000)
     rows = [r for r in events if r.symbol == symbol]

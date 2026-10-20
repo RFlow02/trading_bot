@@ -20,7 +20,7 @@ def observed_quotes(events, symbol, *, include_l2=False):
     L2 is full precision only (native ResearchChannels payload), never aggregated.
     Freshness is source-age AND receipt-age, independent of the 250ms match lag.
     """
-    quotes = []
+    quotes = [];source_mids={};conflicted=set()
     for order, row in enumerate(events):
         if row.symbol != symbol:
             continue
@@ -33,9 +33,12 @@ def observed_quotes(events, symbol, *, include_l2=False):
                 raise ValueError('invalid L2 touch')
         else:
             continue
+        mid=bid+(ask-bid)/2
+        previous=source_mids.setdefault(t.exchange_timestamp_ms,mid)
+        if previous!=mid:conflicted.add(t.exchange_timestamp_ms)
         quotes.append(dict(order=order, received_ns=t.local_received_monotonic_ns,
             received_wall_ms=t.local_received_wall_clock_ms, source_ms=t.exchange_timestamp_ms,
-            mid=bid+(ask-bid)/2, origin=origin))
+            mid=mid, origin=origin,conflict_with_prior_same_source=t.exchange_timestamp_ms in conflicted))
     return quotes
 
 
@@ -77,7 +80,12 @@ def trace_markouts(events, symbol, start_ns, end_ns, *, include_l2=False, freshn
             prior.append(usable[qi]);qi+=1
         history=[(q['source_ms'],q['mid']) for q in prior]
         entry,age=find_pre_trade_mid(history,t.exchange_timestamp_ms,250)
-        if entry is not None:entry_reason='STRICT_PRETRADE_MID_OBSERVED'
+        strict_prior=[q for q in prior if q['source_ms']<t.exchange_timestamp_ms]
+        nearest=max(strict_prior,key=lambda q:q['source_ms']) if strict_prior else None
+        ambiguous=bool(nearest and any(q['source_ms']==nearest['source_ms'] and q['conflict_with_prior_same_source'] for q in prior))
+        if ambiguous:
+            entry=None;age=None;entry_reason='CONFLICTING_QUOTE_SOURCES_SAME_EXCHANGE_TIME'
+        elif entry is not None:entry_reason='STRICT_PRETRADE_MID_OBSERVED'
         elif not prior:entry_reason='NO_PRIOR_RECEIVED_BBO'
         elif not any(q['source_ms'] < t.exchange_timestamp_ms for q in prior):
             entry_reason='NO_STRICTLY_EARLIER_SOURCE_BBO'
@@ -90,6 +98,7 @@ def trace_markouts(events, symbol, start_ns, end_ns, *, include_l2=False, freshn
             if target > end_ns:reason='CENSORED_BY_FIXED_WINDOW_END'
             elif future is None:reason='NO_FUTURE_BBO_OBSERVED_IN_WINDOW'
             elif lag > 250_000_000:reason='FIRST_FUTURE_BBO_AFTER_250MS'
+            elif future['conflict_with_prior_same_source']:reason='CONFLICTING_QUOTE_SOURCES_SAME_EXCHANGE_TIME'
             elif entry is None:reason=entry_reason
             else:reason='VALID_POST_FILL_PROXY'
             rows.append(dict(trade_id=identity, event_order=order, symbol=symbol,
@@ -97,6 +106,7 @@ def trace_markouts(events, symbol, start_ns, end_ns, *, include_l2=False, freshn
                 trade_received_wall_ms=t.local_received_wall_clock_ms,
                 side='BID' if p.side=='sell' else 'ASK',horizon_seconds=float(horizon),
                 entry_mid=entry,entry_age_ms=age,entry_reason=entry_reason,
+                nearest_strict_source_quote=nearest,last_received_quote=prior[-1] if prior else None,
                 target_ns=target,first_future=future,future_lag_ns=lag,reason=reason,
                 future_within_lag=bool(future is not None and lag<=250_000_000 and target<=end_ns)))
     return dict(profile=L2_BBO_PROFILE if include_l2 else TRACE_PROFILE,operational_use=False,

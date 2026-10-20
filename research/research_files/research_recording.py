@@ -1,4 +1,5 @@
 """Research opt-in wrapper around schema 2; bounded disk and explicit loss."""
+from common.research_encoding import encoded, digest
 from dataclasses import asdict
 import gzip
 import hashlib
@@ -118,5 +119,3 @@ class ResearchRecording(ValidatedMarketRecorder):
                       exact_wire_replay=False, retrospective_certification='NOT_IMPLEMENTED')
         (self.directory/'manifest.json').write_bytes(encoded(result))
         return result
-
-from common.research_encoding import encoded, digest

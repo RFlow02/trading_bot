@@ -16,12 +16,14 @@ def trade(ns=1_000_000_000,source=1000,identity='t:1',side='sell'):
 
 class MarkoutForensicTests(unittest.TestCase):
     def test_integer_matching_fixes_float_boundary_without_extending_tolerance(self):
-        for late in (-1,0,1):
-            events=[quote(100_000_000,100),trade(118_000_000,118),quote(1_368_000_000+late,1368)]
-            exact=replay_symbol(events,'@1',0,10_000_000_000,[],markout_clock_ns=True)['markouts'][0]
-            self.assertEqual(exact['post_fill_bps'] is not None,late<=0)
-            if late<=0:self.assertEqual(exact['known_at_monotonic_ns'],1_368_000_000+late)
-        legacy=replay_symbol(events[:2]+[quote(1_368_000_000,1368)],'@1',0,10_000_000_000,[])['markouts'][0]
+        for shift_ms in (0,1000,1_000_000,1_000_000_000,10_000_000_000):
+            shift=shift_ms*1_000_000
+            for late in (-1,0,1):
+                events=[quote(shift+100_000_000,100+shift_ms),trade(shift+118_000_000,118+shift_ms),quote(shift+1_368_000_000+late,1368+shift_ms)]
+                exact=replay_symbol(events,'@1',shift,shift+10_000_000_000,[],markout_clock_ns=True)['markouts'][0]
+                self.assertEqual(exact['post_fill_bps'] is not None,late<=0)
+                if late<=0:self.assertEqual(exact['known_at_monotonic_ns'],shift+1_368_000_000+late)
+        legacy=replay_symbol([quote(100_000_000,100),trade(118_000_000,118),quote(1_368_000_000,1368)],'@1',0,10_000_000_000,[])['markouts'][0]
         self.assertIsNone(legacy['post_fill_bps'])  # preserved MEXC default, explicitly documented limitation
 
     def test_horizon_and_window_boundary_use_exact_integer_clock(self):
@@ -71,6 +73,15 @@ class MarkoutForensicTests(unittest.TestCase):
         events=[quote(900_000_000,900,wall=10000),trade(),quote(2_100_000_000,2000)]
         result=trace_markouts(events,'@1',0,8_000_000_000)
         self.assertEqual(result['rows'][0]['entry_reason'],'NO_PRIOR_RECEIVED_BBO')
+
+    def test_conflicting_l2_bbo_same_source_is_not_an_improved_entry(self):
+        l2=N(symbol='@1',record_type=K.MARKET_BOOK,
+            payload=SnapshotPayload((1,),((100.,1.),),((102.,1.),),None),
+            timing=ReceiveTiming(900,950,950_000_000,950_000_000))
+        events=[quote(900_000_000,900),l2,trade(),quote(2_100_000_000,2000)]
+        row=trace_markouts(events,'@1',0,8_000_000_000,include_l2=True)['rows'][0]
+        self.assertEqual(row['reason'],'CONFLICTING_QUOTE_SOURCES_SAME_EXCHANGE_TIME')
+        self.assertIsNone(row['entry_mid'])
 
     def test_dedup_conflict_rollback_and_invalid_proxy(self):
         e=trade();events=[quote(900_000_000),e,e,quote(2_100_000_000,2000)]

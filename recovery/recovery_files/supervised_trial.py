@@ -11,6 +11,7 @@ TrialEvidence rows are diagnostic; the DurableJournal stays authoritative.
 Execution diagnostics copy what PaperExchange itself reported (unmodeled fill
 opportunities, end-of-cycle queue knowledge); they never fill, mutate or retry.
 """
+from common.canonical_digest import canonical_sha256
 from contextlib import closing
 from dataclasses import asdict, dataclass, fields
 from decimal import Decimal
@@ -621,5 +622,3 @@ class SupervisedTrial:
         self.evidence.append("TRIAL_END", summary)
         self.evidence.close()
         return summary
-
-from common.canonical_digest import canonical_sha256

@@ -1,3 +1,4 @@
+from common.market_primitives import calculate_depth, find_pre_trade_mid, is_state_fresh, is_state_ready, REQUIRED_READY_FIELDS
 import asyncio
 import time
 from collections import deque
@@ -567,9 +568,3 @@ def get_stream_failure(stream) -> str | None:
         return f"{task_name} exited unexpectedly"
 
     return None
-
-
-
-
-
-from common.market_primitives import calculate_depth, find_pre_trade_mid, is_state_fresh, is_state_ready, REQUIRED_READY_FIELDS

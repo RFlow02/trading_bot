@@ -30,8 +30,7 @@ def inspect_aggregate(payload, instrument, *, n_sig_figs, mantissa=None, profile
             raise HyperliquidDataError('invalid observed spread metadata') from error
     snapshot=parse_l2_snapshot({k:payload[k] for k in ('coin','time','levels')},instrument)
     return dict(profile=profile,operational_use=False,native_v2_eligible=False,
-        raw_sha256=digest(payload),instrument=instrument.payload(),exchange_time_ms=snapshot.exchange_time_ms,
+        raw_canonical_sha256=digest(payload),instrument=instrument.payload(),exchange_time_ms=snapshot.exchange_time_ms,
         request=dict(nSigFigs=n_sig_figs,mantissa=mantissa),spread_metadata=spread,
         spread_semantics='UNVERIFIED',bucket_geometry='UNVERIFIED',full_band_depth=None,
         aggregate_notional=None,bid_levels=len(snapshot.bids),ask_levels=len(snapshot.asks))
-

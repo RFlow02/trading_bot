@@ -1,3 +1,4 @@
+from common.observation_samples import create_observation_buffer, consume_trade_events, record_market_state, build_markout_samples, build_post_fill_move_samples
 import asyncio
 import math
 import time
@@ -839,5 +840,3 @@ def notify_market_state(state: MarketState, on_market_state: Callable[[MarketSta
         raise ValueError("state must be a MarketState")
 
     on_market_state(state)
-
-from common.observation_samples import create_observation_buffer, consume_trade_events, record_market_state, build_markout_samples, build_post_fill_move_samples
