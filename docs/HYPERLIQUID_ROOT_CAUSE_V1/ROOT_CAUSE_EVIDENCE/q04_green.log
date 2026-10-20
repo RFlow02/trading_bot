@@ -1,0 +1,6 @@
+test_pure_hl_path_has_no_mexc_or_ccxt_dependency (__main__.ResearchImportContract.test_pure_hl_path_has_no_mexc_or_ccxt_dependency) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.446s
+
+OK

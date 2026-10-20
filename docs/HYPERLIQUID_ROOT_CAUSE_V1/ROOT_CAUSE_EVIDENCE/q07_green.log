@@ -1,0 +1,9 @@
+test_explicit_spread_is_metadata_not_rounded_touch_difference (root_cause_probe.AggregateQuarantineTests.test_explicit_spread_is_metadata_not_rounded_touch_difference) ... ok
+test_malformed_unknown_fields_identity_order_and_conflicts_are_refused (root_cause_probe.AggregateQuarantineTests.test_malformed_unknown_fields_identity_order_and_conflicts_are_refused) ... ok
+test_missing_spread_is_explicit_observed_variant_without_inference (root_cause_probe.AggregateQuarantineTests.test_missing_spread_is_explicit_observed_variant_without_inference) ... ok
+test_request_and_profile_versions_are_strict (root_cause_probe.AggregateQuarantineTests.test_request_and_profile_versions_are_strict) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

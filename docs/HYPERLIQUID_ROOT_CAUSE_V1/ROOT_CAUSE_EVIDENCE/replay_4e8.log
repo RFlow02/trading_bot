@@ -1,0 +1,18 @@
+{
+  "study": "RELEASE_SMOKE",
+  "source_commit": "4e8d838c1331a9b92358ebadb242d3fa986427d1",
+  "expected": "85d695613dffcef0ace5e407d927f4c4f8053a7bed5d6e3108d93e45e35db9f0",
+  "recomputed": "85d695613dffcef0ace5e407d927f4c4f8053a7bed5d6e3108d93e45e35db9f0",
+  "exact": true,
+  "elapsed_seconds": 2.0107019999995828,
+  "failures": [],
+  "ranking": [],
+  "states": {
+    "PURR/USDC": "CAMPAIGN_INVALID",
+    "@1": "CAMPAIGN_INVALID",
+    "@107": "CAMPAIGN_INVALID",
+    "@142": "CAMPAIGN_INVALID",
+    "@151": "CAMPAIGN_INVALID",
+    "@704": "CAMPAIGN_INVALID"
+  }
+}

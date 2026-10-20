@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\run_probe.py", line 5, in <module>
+    spec.loader.exec_module(module)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\checkout\market_data\market_tests\test_hyperliquid_aggregate_quarantine.py", line 4, in <module>
+    from market_data.market_files.hyperliquid_aggregate_quarantine import inspect_aggregate
+ModuleNotFoundError: No module named 'market_data.market_files.hyperliquid_aggregate_quarantine'

@@ -1,0 +1,11 @@
+{
+  "baseline": "62947389807bdb46c33b56a16f176a427ffd67ea",
+  "frozen_source_commit": "a4c69a619b5d420d2eff069ce88f0b959de2c90c",
+  "branch": "fix/hyperliquid-research-root-causes-v1",
+  "master_remote": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "qualification_remote": "62947389807bdb46c33b56a16f176a427ffd67ea",
+  "virtual_merge_tree": "f2cfc9d7759dfed076d1ab234c59d0de03b8fc93",
+  "virtual_tree_equals_source_head_tree": true,
+  "merge_executed": false,
+  "remote_refs_checked_utc": "2026-10-20T18:41:07.972727+00:00"
+}

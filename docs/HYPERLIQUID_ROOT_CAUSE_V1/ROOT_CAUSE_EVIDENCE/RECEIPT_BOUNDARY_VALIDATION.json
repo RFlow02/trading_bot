@@ -1,0 +1,24 @@
+{
+  "current": {
+    "status": "QUALIFICATION_TRIAL",
+    "capability": "PUBLIC_PAPER",
+    "reasons": [
+      "PUBLIC_PAPER_NOT_QUALIFIED"
+    ],
+    "trial_id": "hl-paper-@107"
+  },
+  "previous_stale": {
+    "status": "REFUSED",
+    "reasons": [
+      "CODE_QUALIFICATION_RECEIPT_MISSING_OR_STALE"
+    ]
+  },
+  "unqualified_selector": {
+    "status": "REFUSED",
+    "reasons": [
+      "SELECTOR_NOT_QUALIFIED"
+    ]
+  },
+  "operation": "PURE_METADATA_RESOLUTION_ONLY; NO_SESSION_OR_ORDER",
+  "diagnostic_profiles_authorized": false
+}

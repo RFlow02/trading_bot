@@ -1,0 +1,74 @@
+{
+  "calculate_depth": {
+    "baseline": "market_data/market_files/mexc_client.py",
+    "current": "common/market_primitives.py",
+    "ast_sha256": "fdb40ed18773518922cd37b6df13586f5bb1e9feecab99907db2eca80a78ff34",
+    "exact": true
+  },
+  "find_pre_trade_mid": {
+    "baseline": "market_data/market_files/mexc_client.py",
+    "current": "common/market_primitives.py",
+    "ast_sha256": "6bc03eaa3cd1f91c09910e5bc73b242fbab4d825095eab091a1181b3b0d1d198",
+    "exact": true
+  },
+  "is_state_fresh": {
+    "baseline": "market_data/market_files/mexc_client.py",
+    "current": "common/market_primitives.py",
+    "ast_sha256": "8499d548c67f75138d98cc34c6bd1f1f4f7ff27c118b5fd50bf367eb034c2d9a",
+    "exact": true
+  },
+  "is_state_ready": {
+    "baseline": "market_data/market_files/mexc_client.py",
+    "current": "common/market_primitives.py",
+    "ast_sha256": "67c21514b6cb788bcb332974a33ee70b648b455fab3a88d1896657456e84d6ce",
+    "exact": true
+  },
+  "create_observation_buffer": {
+    "baseline": "market_data/market_files/market_observer.py",
+    "current": "common/observation_samples.py",
+    "ast_sha256": "b36512d23c64730bfa2765b04839de89ab6628b77feda5017734c7bf70a4716a",
+    "exact": true
+  },
+  "consume_trade_events": {
+    "baseline": "market_data/market_files/market_observer.py",
+    "current": "common/observation_samples.py",
+    "ast_sha256": "403700dd3b922af4d137d2506589c6b26be8ddd262c35fd1e3bcd13cea66ecd9",
+    "exact": true
+  },
+  "record_market_state": {
+    "baseline": "market_data/market_files/market_observer.py",
+    "current": "common/observation_samples.py",
+    "ast_sha256": "5e7e49857c092ca3701888b071070b553d036ffba2bd484bfa93994100ad816e",
+    "exact": true
+  },
+  "build_markout_samples": {
+    "baseline": "market_data/market_files/market_observer.py",
+    "current": "common/observation_samples.py",
+    "ast_sha256": "0ad89b66878db26c849a6f03a8cc1843df656bbc45aa3d8e2d70356ef95a78ae",
+    "exact": true
+  },
+  "build_post_fill_move_samples": {
+    "baseline": "market_data/market_files/market_observer.py",
+    "current": "common/observation_samples.py",
+    "ast_sha256": "34dd71c8b7e46b0ea12f671a9a0ffd8b5d34ea9b70b1520cb1b9afbc422c7780",
+    "exact": true
+  },
+  "encoded": {
+    "baseline": "research/research_files/research_recording.py",
+    "current": "common/research_encoding.py",
+    "ast_sha256": "853ed528600f4bdde16e2a22bd4fae995839dcfed5fcad3b9264c692b9a62d51",
+    "exact": true
+  },
+  "digest": {
+    "baseline": "research/research_files/research_recording.py",
+    "current": "common/research_encoding.py",
+    "ast_sha256": "1f987f08ee41ab8953cf8a6175cafc37cf01252baf4b7f3a3df94124d85a4919",
+    "exact": true
+  },
+  "canonical_sha256": {
+    "baseline": "recovery/recovery_files/supervised_trial.py",
+    "current": "common/canonical_digest.py",
+    "ast_sha256": "8e90eab70feea4650dd640c7958d6202ded655c6955efdc7e449c43055f1a66f",
+    "exact": true
+  }
+}

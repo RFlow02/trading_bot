@@ -1,0 +1,36 @@
+[
+  {
+    "late_ns": 0,
+    "matching": {
+      "markout_clock_ns": true
+    },
+    "output": {
+      "side": "BID",
+      "horizon_seconds": 1.0,
+      "fill_time": 0.118,
+      "gross_bps": 202.02020202020202,
+      "post_fill_bps": 101.01010101010101,
+      "lag_ms": 250.0,
+      "known_at_monotonic_ns": 1368000000,
+      "horizon_within_window": true,
+      "label": "VALID_MARKOUT_PROXY_NOT_EXECUTION"
+    }
+  },
+  {
+    "late_ns": 1,
+    "matching": {
+      "markout_clock_ns": true
+    },
+    "output": {
+      "side": "BID",
+      "horizon_seconds": 1.0,
+      "fill_time": 0.118,
+      "gross_bps": null,
+      "post_fill_bps": null,
+      "lag_ms": 250.000001,
+      "known_at_monotonic_ns": null,
+      "horizon_within_window": true,
+      "label": "UNAVAILABLE"
+    }
+  }
+]

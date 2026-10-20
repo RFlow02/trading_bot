@@ -1,0 +1,57 @@
+{
+  "source_unchanged_after_full": true,
+  "source_sha256": "6460d5fe52979765625dc3ae5a50e28c326d90a174b7bbeb64185aae78c750f1",
+  "source_files": 446,
+  "historical_archives_unchanged": true,
+  "new_public_replay_exact_after_receipt": true,
+  "diagnostic_profiles_refused": true,
+  "original_files_preserved": 1934,
+  "zip_crc": {
+    "PUBLIC_CORRECTED.zip": {
+      "entries": 21,
+      "status": "PASS"
+    },
+    "SUITE_WORKER_STREAMS.zip": {
+      "entries": 274,
+      "status": "PASS"
+    }
+  },
+  "local_links": [
+    {
+      "file": "README.md",
+      "target": "ROOT_CAUSE_REPORT.md",
+      "exists": true
+    },
+    {
+      "file": "README.md",
+      "target": "FINDINGS.md",
+      "exists": true
+    },
+    {
+      "file": "README.md",
+      "target": "CORRECTIVE_CHANGES.md",
+      "exists": true
+    },
+    {
+      "file": "README.md",
+      "target": "TEST_EVIDENCE.md",
+      "exists": true
+    },
+    {
+      "file": "README.md",
+      "target": "DEPTH_AND_MARKOUT_ANALYSIS.md",
+      "exists": true
+    },
+    {
+      "file": "README.md",
+      "target": "INTEGRATION_AND_NEXT_EXPERIMENT.md",
+      "exists": true
+    },
+    {
+      "file": "README.md",
+      "target": "ROOT_CAUSE_EVIDENCE/ARTIFACT_MANIFEST.json",
+      "exists": true
+    }
+  ],
+  "pending_placeholders": []
+}

@@ -1,0 +1,14 @@
+{
+  "study": "FINAL_GATE_PROBE",
+  "source_commit": "62947389807bdb46c33b56a16f176a427ffd67ea",
+  "expected": "4aed050f7498fd246c2d7c1fcb4bf6a2b424199a43816134e953a5d6d0861f78",
+  "recomputed": "4aed050f7498fd246c2d7c1fcb4bf6a2b424199a43816134e953a5d6d0861f78",
+  "exact": true,
+  "elapsed_seconds": 0.2937120000133291,
+  "failures": [],
+  "ranking": [],
+  "states": {
+    "@107": "CAMPAIGN_INVALID",
+    "@142": "CAMPAIGN_INVALID"
+  }
+}
