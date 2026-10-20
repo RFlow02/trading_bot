@@ -22,7 +22,7 @@ from common.observation_samples import (
 )
 from market_data.market_files.market_state import build_market_state
 from common.market_primitives import is_state_ready, is_state_fresh, calculate_depth, find_pre_trade_mid
-from pair_selection.selector_files.pair_metrics_updated import markout_curve, entry_edge_bps
+from pair_selection.selector_files.pair_metrics_updated import markout_curve, markout_bps, entry_edge_bps
 from pair_selection.selector_files.pair_metrics_updated import fixed_horizon_returns, rolling_volatility, markout_profile
 from pair_selection.selector_files.pair_selector import build_pair_profile, select_pairs, SelectorConfig
 from replay.replay_files.raw_market_models import RawRecordType as K, StreamEventType as S, raw_market_record_from_dict
@@ -294,11 +294,12 @@ def quote_valid(payload):
 
 
 def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000), *,
-                  book_identity=None, book_depth=None, channel_expiry=None):
+                  book_identity=None, book_depth=None, channel_expiry=None, markout_clock_ns=False):
     """Shared causal channel math; explicit HL callbacks never manufacture a nonce.
 
     Defaults retain the qualified schema-2/MEXC contract and historical outputs.
     A venue callback may declare unavailable full-band depth by returning None.
+    HL opts into exact integer-nanosecond matching at the unchanged 250ms boundary.
     """
     identity=book_identity or (lambda event:event.payload.nonce)
     expires=channel_expiry or (lambda event,limit:event.timing.local_received_monotonic_ns+limit*1000000)
@@ -328,13 +329,16 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
                                     depth_expiry_ns=expires(book,limits[1]) if depth_ok else None) if channel_expiry else {}),
                             label='LIVE_VALID' if ticker_ok and depth_ok else 'CHANNEL_PARTIAL_OR_UNAVAILABLE'))
     mids, history, proxies, seen = [], deque(maxlen=1000), [], set()
+    mid_ns, proxy_ns = [], []
     for r in rows:
         ns = r.timing.local_received_monotonic_ns
         if ns > end_ns: break
         if r.record_type is K.MARKET_TICKER and quote_valid(r.payload):
             mid = r.payload.best_bid+(r.payload.best_ask-r.payload.best_bid)/2
             history.append((r.timing.exchange_timestamp_ms,mid))
-            if ns >= start_ns: mids.append((ns/1e9,mid))
+            if ns >= start_ns:
+                mids.append((ns/1e9,mid))
+                mid_ns.append(ns)
         if r.record_type is K.MARKET_TRADE and ns >= start_ns and r.payload.public_trade_id not in seen:
             seen.add(r.payload.public_trade_id)
             p = r.payload
@@ -343,21 +347,30 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
             entry_mid, _ = find_pre_trade_mid(history, r.timing.exchange_timestamp_ms, 250)
             proxies.append(dict(fill_time=ns/1e9,fill_price=p.price,entry_mid=entry_mid,
                                 side='BID' if p.side == 'sell' else 'ASK'))
+            proxy_ns.append(ns)
     markouts = []
     mid_times = [t for t,m in mids]
-    for proxy in proxies:
+    for proxy, fill_ns in zip(proxies,proxy_ns):
         for horizon in (1.,5.):
             target = proxy['fill_time']+horizon
             eligible = target <= end_ns/1e9
             first = bisect_left(mid_times,target)
             curve = markout_curve(proxy['fill_time'],proxy['fill_price'],proxy['side'],mids[first:first+1],[horizon],.25)
             value = curve.get(horizon) if eligible else None
+            if markout_clock_ns:
+                target_ns=fill_ns+int(horizon)*1_000_000_000
+                eligible=target_ns<=end_ns
+                first=bisect_left(mid_ns,target_ns)
+                matched_ns=mid_ns[first] if eligible and first<len(mid_ns) else None
+                value=(markout_bps(proxy['fill_price'],mids[first][1],proxy['side'])
+                    if matched_ns is not None and matched_ns-target_ns<=250_000_000 else None)
             edge = entry_edge_bps(proxy['fill_price'],proxy['entry_mid'],proxy['side']) if proxy['entry_mid'] is not None else None
             match = mid_times[first] if eligible and first<len(mid_times) else None
             markouts.append(dict(side=proxy['side'],horizon_seconds=horizon,fill_time=proxy['fill_time'],
                                  gross_bps=value,post_fill_bps=value-edge if value is not None and edge is not None else None,
-                                 lag_ms=(match-target)*1000 if match is not None else None,
-                                 known_at_monotonic_ns=round(match*1e9) if value is not None else None,
+                                 lag_ms=((matched_ns-target_ns)/1_000_000 if matched_ns is not None else None) if markout_clock_ns
+                                     else ((match-target)*1000 if match is not None else None),
+                                 known_at_monotonic_ns=(matched_ns if markout_clock_ns else round(match*1e9)) if value is not None else None,
                                  horizon_within_window=eligible,
                                  label='VALID_MARKOUT_PROXY_NOT_EXECUTION' if value is not None else 'UNAVAILABLE'))
     coverage = 0
@@ -391,7 +404,8 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
                 informative_quote_states_per_minute=len(distinct_quotes)/minutes if minutes else None,
                 simultaneous_coverage_lower_bound=coverage/span if span else None,
                 distinct_quote_states=len(distinct_quotes),distinct_book_nonces=len(distinct_books),
-                temporal_axis='LOCAL_RECEIPT_MONOTONIC_SECONDS; NOT_V1_WALL_CLOCK_EQUIVALENCE',
+                temporal_axis=('LOCAL_RECEIPT_MONOTONIC_SECONDS; INTEGER_NS_MATCHING; NOT_V1_WALL_CLOCK_EQUIVALENCE'
+                    if markout_clock_ns else 'LOCAL_RECEIPT_MONOTONIC_SECONDS; NOT_V1_WALL_CLOCK_EQUIVALENCE'),
                 v1_grid_reconciliation='UNAVAILABLE_LOCAL_HEARTBEAT_SCHEDULE_NOT_RECORDED',
                 retrospective='NOT_IMPLEMENTED',wire_continuity='NATIVE_SUPERVISOR_PROVENANCE_NOT_REPROVED')
 

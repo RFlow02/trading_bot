@@ -99,7 +99,7 @@ def build_window(path,plan,window):
         for name,schedule in (('OBSERVED',deadlines),('500MS',range(start,end+1,500000000)),('200MS',range(start,end+1,200000000))):
             check_rss(state.limits)
             schedules[name]=replay_symbol(state.events,coin,start,end,schedule,state.limits.freshness,
-                book_identity=snapshot_identity,book_depth=snapshot_depth,channel_expiry=channel_expiry)
+                book_identity=snapshot_identity,book_depth=snapshot_depth,channel_expiry=channel_expiry,markout_clock_ns=True)
             schedules[name]['distinct_snapshots']=schedules[name].pop('distinct_book_nonces')
             schedules[name]['wire_continuity']='OBSERVED_CONNECTION_NO_WIRE_SEQUENCE_PROOF; GAP_FAIL_CLOSED'
         channel=schedules['OBSERVED']
