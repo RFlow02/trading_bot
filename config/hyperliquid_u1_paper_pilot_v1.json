@@ -1,0 +1,26 @@
+{
+  "observation_seconds": 120,
+  "max_pairs": 3,
+  "virtual_quote": "3000",
+  "per_pair_quote": "1000",
+  "maker_fee_rate": "0.0004",
+  "freshness_ms": 5000,
+  "decision_delay_ms": 80,
+  "reorder_ms": 1000,
+  "queue_multiplier": 1,
+  "policy": "U1",
+  "paper_trial_authorized": true,
+  "max_session_records": 200000,
+  "max_capture_mib": 256,
+  "max_drawdown_fraction": "0.10",
+  "selector": {
+    "min_window_duration": 120,
+    "min_coverage_ratio": 0.8,
+    "min_spread_mean_bps": 1.0,
+    "min_spread_persistence_ratio": 0.5,
+    "min_two_sided_depth_persistence": 0.8,
+    "max_volatility_to_spread_ratio": 100.0,
+    "markout_horizon_seconds": 5.0,
+    "min_markout_samples_per_side": 5
+  }
+}

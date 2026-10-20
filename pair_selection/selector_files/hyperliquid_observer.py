@@ -45,6 +45,7 @@ class HyperliquidObserver:
         if type(received_ms) is not int or received_ms < self.last_receive:
             raise ValueError('receive clock regression')
         self.last_receive = received_ms
+        if channel == 'clock':return  # observed local deadline, never a market heartbeat
         if channel == 'gap':
             self.generation += 1
             for coin, book in self.books.items():

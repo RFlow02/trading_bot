@@ -3,6 +3,7 @@ No credentials, account queries, exchange endpoint, wallet or signing dependency
 """
 import asyncio
 import time
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 
 from research.research_files.hyperliquid_public_data import PublicInfoClient, HttpTransport, Pacer
@@ -65,7 +66,8 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3):
                                 raw=message.json();channel=raw.get('channel')
                                 if channel not in CHANNELS:continue
                                 queue.put_nowait(dict(channel=channel,data=raw['data'],
-                                    received_ms=time.monotonic_ns()//1000000,received_wall_ms=time.time_ns()//1000000))
+                                    received_ms=time.monotonic_ns()//1000000,received_wall_ms=time.time_ns()//1000000,
+                                    wire_sha256=hashlib.sha256(message.data.encode()).hexdigest(),wire_text=message.data))
                         break
                     except asyncio.QueueFull:
                         raise RuntimeError('PUBLIC_FEED_QUEUE_OVERFLOW')

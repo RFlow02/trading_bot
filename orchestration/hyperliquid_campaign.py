@@ -116,6 +116,15 @@ class HyperliquidCampaign:
         if self.start_ms is None:self.start_ms=frame['received_ms']
         self.capture.append('frame',frame);self.counts['frames']+=1
         channel,data=frame['channel'],frame['data']
+        if channel=='clock':
+            if self.selection is None:
+                self.observer.event('clock',{},frame['received_ms'])
+                if frame['received_ms']>=self.start_ms+self.config.observation_seconds*1000:self.select(frame)
+            elif self.status=='PAPER_TRIAL':
+                self.stopping=self.stopping or bool(data.get('request_stop'))
+                for coin,session in self.sessions.items():
+                    self._step(coin,session.paper.current_time_ms,frame,self.stopping)
+            return
         if channel=='candles':
             self.candles[data['coin']]=data['candles']
             if data['coin'] in self.sessions:self.sessions[data['coin']].candles=data['candles']

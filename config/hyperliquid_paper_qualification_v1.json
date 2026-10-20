@@ -1,0 +1,6 @@
+{
+  "status": "NOT_QUALIFIED",
+  "scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+  "source_manifest_sha256": null,
+  "reason": "M9_FULL_AND_REVIEW_PENDING; no runtime may infer qualification from metadata"
+}
