@@ -139,5 +139,5 @@ def balanced_observation_order(universe, bbo_by_coin, budget):
         metrics = snapshot_medians(row['coin'], [{row['coin']: ticker}])
         if metrics is not None:
             rows.append(dict(symbol=row['coin'], market_id=row['coin'],
-                             spread_bps=metrics[0], quote_volume=metrics[1]))
+                             spread_bps=metrics['spread_bps_median'], quote_volume=metrics['quote_volume_median']))
     return allocate(rows, budget)
