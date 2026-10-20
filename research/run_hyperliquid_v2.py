@@ -186,7 +186,8 @@ async def run_paper(plan_path,sha,research,output,seconds,qualification=None):
         report=dict(status='NO_V2_QUALIFIED_PAIRS',selection=selection,pairs={},counts={},venue_orders=0)
         write_new(root/'report.json',report);return report
     factory=partial(HyperliquidV2Campaign,research_root=research,plan=plan)
-    extra=dict(research_plan_sha256=digest(plan),v2_selection_sha256=digest(selection))
+    extra=dict(research_plan_sha256=digest(plan),v2_selection_sha256=digest(selection),
+        observation_coins=[i['coin'] for i in plan['instruments']])
     if qualification is None:qualification=ROOT/'config/hyperliquid_v2_paper_qualification_v1.json'
     return await run_public(plan['paper_config'],output,seconds,
         len(plan['instruments']),qualification,campaign_factory=factory,header_extra=extra)

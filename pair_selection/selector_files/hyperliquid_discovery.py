@@ -128,6 +128,14 @@ def discover(meta_and_contexts, policy, *, known_at_ms):
     return report
 
 
+def frozen_observation_coins(universe, coins=None):
+    if coins is None:return universe['candidates']
+    if (type(coins) is not list or not 1<=len(coins)<=100 or len(set(coins))!=len(coins)
+            or any(c not in universe['candidates'] for c in coins)):
+        raise ValueError('FROZEN_OBSERVATION_UNIVERSE_NOT_CURRENTLY_ADMITTED')
+    return list(coins)
+
+
 def balanced_observation_order(universe, bbo_by_coin, budget):
     """Reuse native spread/volume features and balanced discovery once BBO exists."""
     rows = []

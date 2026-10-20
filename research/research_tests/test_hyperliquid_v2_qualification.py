@@ -6,6 +6,27 @@ from research.research_tests.hl_v2_fixture import plan_fixture
 
 
 class QualificationTests(unittest.TestCase):
+    def test_paper_header_preserves_frozen_observation_universe(self):
+        from orchestration.hyperliquid_campaign import HyperliquidCampaign
+        from orchestration.orchestration_tests.hyperliquid_fixture import header
+        h=header();h['universe_policy']['max_candidates']=100;h['observation_coins']=['@1']
+        with tempfile.TemporaryDirectory() as d:
+            campaign=HyperliquidCampaign(Path(d),h,object())
+            try:self.assertEqual(set(campaign.instruments),{'@1'})
+            finally:campaign.close_resources()
+        h['observation_coins']=['@999999']
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):HyperliquidCampaign(Path(d),h,object())
+
+    def test_v2_paper_forwards_frozen_coins_instead_of_new_volume_cohort(self):
+        import asyncio
+        from unittest.mock import AsyncMock
+        from research import run_hyperliquid_v2 as runner
+        plan=plan_fixture();plan['purpose']='VALIDATION'
+        with patch.object(runner,'load_plan',return_value=plan),patch.object(runner,'select_verified',return_value=({},dict(ranking=['@1']))),patch('research.run_hyperliquid_paper.run_public',new_callable=AsyncMock) as run:
+            asyncio.run(runner.run_paper('unused','unused','unused','unused',180))
+            self.assertEqual(run.call_args.kwargs['header_extra'].get('observation_coins'),[i['coin'] for i in plan['instruments']])
+
     def test_warmup_follows_long_idle_and_still_precedes_fixed_window(self):
         import asyncio
         from research import run_hyperliquid_v2 as runner

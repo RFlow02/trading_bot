@@ -22,7 +22,7 @@ from oms.oms_files.execution_response import ExecutionResponseType
 from oms.oms_files.execution_event_ledger import Admission
 from orchestration.hyperliquid_policy import CampaignConfig,paper_risk_config,resolve_paper_trial
 from orchestration.portfolio import partition_virtual_capital,reconcile
-from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover,balanced_observation_order
+from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover,balanced_observation_order,frozen_observation_coins
 from pair_selection.selector_files.hyperliquid_observer import HyperliquidObserver,ObservationPolicy
 from pair_selection.selector_files.pair_selector import SelectorConfig
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
@@ -52,8 +52,9 @@ class HyperliquidCampaign:
         self.capture=capture;self.header=header
         self.config=CampaignConfig(**header['config'])
         self.universe=discover(header['metadata'],UniversePolicy(**header['universe_policy']),known_at_ms=header['metadata_known_at_ms'])
+        observed=frozen_observation_coins(self.universe,header.get('observation_coins'))
         self.instruments={r['coin']:HyperliquidSpotInstrument.from_payload(r['instrument'])
-            for r in self.universe['universe'] if r['coin'] in self.universe['candidates']}
+            for r in self.universe['universe'] if r['coin'] in observed}
         self.observer=HyperliquidObserver(self.instruments,ObservationPolicy(freshness_ms=self.config.freshness_ms))
         self.candles=dict(header.get('candles',{}));self.sessions={};self.initial={};self.entry_mids={}
         self.selection=None;self.admissions={};self.budgets=dict(allocations={},idle_quote=D(self.config.virtual_quote))

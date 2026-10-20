@@ -6,7 +6,7 @@ replay/inspect: offline only. Credentials, wallet and exchange endpoints do not 
 import argparse,asyncio,json,time
 from pathlib import Path
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
-from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover
+from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover,frozen_observation_coins
 from orchestration.hyperliquid_policy import CampaignConfig,ROOT,QUALIFICATION_SOURCES
 from orchestration.contracts import source_manifest
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
@@ -20,12 +20,14 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
     config=CampaignConfig(**(config_path if isinstance(config_path,dict) else json.loads(Path(config_path).read_bytes())))
     if seconds<config.observation_seconds+2:raise ValueError('duration must include observation and shutdown grace')
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
-    client=PublicMarketClient();policy=UniversePolicy(max_candidates=max_candidates)
+    fixed=(header_extra or {}).get('observation_coins')
+    client=PublicMarketClient();policy=UniversePolicy(max_candidates=100 if fixed is not None else max_candidates)
     metadata=await asyncio.to_thread(client.metadata)
     known=time.time_ns()//1000000
     universe=discover(metadata,policy,known_at_ms=known)
+    observed=frozen_observation_coins(universe,fixed)
     candles={}
-    for coin in universe['candidates']:
+    for coin in observed:
         candles[coin]=await asyncio.to_thread(client.closed_candles,coin,time.time_ns()//1000000)
     receipt_path=Path(qualification_path) if qualification_path else ROOT/'config/hyperliquid_paper_qualification_v1.json'
     receipt=json.loads(receipt_path.read_bytes()) if receipt_path.is_file() else None
@@ -52,8 +54,8 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
             queue.put_nowait(frame)
 
         async def ws_source():
-            if not universe['candidates']:return
-            async for frame in public_frames(universe['candidates'],seconds):publish(frame)
+            if not observed:return
+            async for frame in public_frames(observed,seconds):publish(frame)
 
         async def deadlines():
             while time.monotonic()<end:
@@ -67,7 +69,7 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
                 current=time.time_ns()//1000000//900000
                 if current==last:continue
                 last=current
-                for coin in universe['candidates']:
+                for coin in observed:
                     closed=await asyncio.to_thread(client.closed_candles,coin,time.time_ns()//1000000)
                     publish(dict(channel='candles',data=dict(coin=coin,candles=closed)))
 
