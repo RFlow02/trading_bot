@@ -6,6 +6,7 @@ UNAVAILABLE for the requested full band, never padded. V2 has no promotion path.
 from bisect import bisect_left
 from dataclasses import asdict, dataclass
 import math
+from decimal import Decimal
 
 from market_data.market_files.hyperliquid_spot import L2SnapshotBook
 from market_data.market_files.hyperliquid_events import trade_identity, bbo_fields
@@ -28,8 +29,9 @@ class ObservationPolicy:
         for n in ('freshness_ms', 'max_rows_per_coin', 'max_trades_per_coin', 'volatility_window'):
             if type(getattr(self, n)) is not int or getattr(self, n) < 1:
                 raise ValueError('positive resource/time limits required')
-        if not 0 < self.depth_band_bps <= 1000 or not 0 < self.volatility_horizon_seconds:
+        if not 0 < self.depth_band_bps <= 1000 or not math.isfinite(self.volatility_horizon_seconds) or not 0 < self.volatility_horizon_seconds:
             raise ValueError('invalid observation geometry/horizon')
+        if not math.isfinite(self.max_markout_lag_seconds) or self.max_markout_lag_seconds<0:raise ValueError('invalid markout lag')
 
 
 class HyperliquidObserver:
@@ -40,6 +42,14 @@ class HyperliquidObserver:
         self.trades = {c: [] for c in instruments};self.trade_ids = {c: {} for c in instruments}
         self.channel_receipts = {c: {k: [] for k in ('l2Book','bbo','trades')} for c in instruments}
         self.generation = 0;self.last_receive = -1;self.duplicates = 0
+        self.epochs={c:0 for c in instruments}
+        self._bbo_last={}
+
+    def _invalidate(self,coin,received_ms):
+        if len(self.rows[coin])>=self.policy.max_rows_per_coin:raise ValueError('OBSERVATION_ROW_BUDGET_EXHAUSTED')
+        self.generation+=1;self.epochs[coin]=self.generation
+        self.books[coin].invalidate()
+        self.rows[coin].append((received_ms/1000,None,None,None,self.epochs[coin]))
 
     def event(self, channel, raw, received_ms):
         if type(received_ms) is not int or received_ms < self.last_receive:
@@ -47,9 +57,7 @@ class HyperliquidObserver:
         self.last_receive = received_ms
         if channel == 'clock':return  # observed local deadline, never a market heartbeat
         if channel == 'gap':
-            self.generation += 1
-            for coin, book in self.books.items():
-                book.invalidate();self.rows[coin].append((received_ms/1000, None, None, None, self.generation))
+            for coin in self.books:self._invalidate(coin,received_ms)
             return
         coin = raw.get('coin')
         if coin not in self.books:raise ValueError('unsubscribed instrument')
@@ -62,19 +70,24 @@ class HyperliquidObserver:
         if channel == 'l2Book':
             try:accepted = self.books[coin].apply(raw, received_ms)
             except (ValueError, ArithmeticError):
-                self.books[coin].invalidate()
-                self.rows[coin].append((received_ms/1000,None,None,None,self.generation))
+                self._invalidate(coin,received_ms)
                 return
             if not accepted:return
             fields = self.books[coin].raw_state_fields()
             bid, ask = fields['best_bid'], fields['best_ask']
             self.rows[coin].append((received_ms/1000,metrics.spread_bps(bid,ask),
                 fields['bid_depth'] if fields['bid_depth_band_covered'] else None,
-                fields['ask_depth'] if fields['ask_depth_band_covered'] else None,self.generation))
-            self.mids[coin].append((received_ms/1000,(bid+ask)/2,self.generation))
+                fields['ask_depth'] if fields['ask_depth_band_covered'] else None,self.epochs[coin]))
+            self.mids[coin].append((received_ms/1000,(bid+ask)/2,self.epochs[coin]))
         elif channel == 'bbo':
             bid,ask = bbo_fields(raw,coin)
-            self.mids[coin].append((received_ms/1000,(bid+ask)/2,self.generation))
+            terms=(bid,ask,*(Decimal(x['sz']) for x in raw['bbo']))
+            prior=self._bbo_last.get(coin)
+            if prior and raw['time']<=prior[0]:
+                if raw['time']==prior[0] and terms!=prior[1]:raise ValueError('CONFLICTING_PUBLIC_BBO')
+                return
+            self._bbo_last[coin]=(raw['time'],terms)
+            self.mids[coin].append((received_ms/1000,(bid+ask)/2,self.epochs[coin]))
         elif channel == 'trades':
             key,terms = trade_identity(raw,coin);prior = self.trade_ids[coin].get(key)
             if prior is not None:
@@ -85,8 +98,8 @@ class HyperliquidObserver:
             self.trade_ids[coin][key] = terms
             prior_mid = self.mids[coin][-1] if self.mids[coin] else None
             self.trades[coin].append(dict(at=received_ms/1000,price=float(raw['px']),size=float(raw['sz']),
-                side='BID' if raw['side']=='A' else 'ASK',generation=self.generation,
-                entry_mid=prior_mid[1] if prior_mid and received_ms/1000-prior_mid[0]<=self.policy.freshness_ms/1000 else None))
+                side='BID' if raw['side']=='A' else 'ASK',generation=self.epochs[coin],
+                entry_mid=prior_mid[1] if prior_mid and prior_mid[2]==self.epochs[coin] and received_ms/1000-prior_mid[0]<=self.policy.freshness_ms/1000 else None))
         else:raise ValueError('unsupported public channel')
 
     def evaluate(self, start_ms, end_ms, selector_config, *, order_notional, participation=.1):
@@ -98,11 +111,12 @@ class HyperliquidObserver:
             rows=[r for r in self.rows[coin] if start<=r[0]<=end]
             spreads=[(r[0],r[1]) for r in rows];bids=[(r[0],r[2]) for r in rows];asks=[(r[0],r[3]) for r in rows]
             mids=[m for m in self.mids[coin] if start<=m[0]<=end]
-            returns=[]
+            returns=[];vols=[]
             for gen in sorted({m[2] for m in mids}):
-                returns += metrics.fixed_horizon_returns([(t,m) for t,m,g in mids if g==gen],
+                epoch_returns=metrics.fixed_horizon_returns([(t,m) for t,m,g in mids if g==gen],
                     self.policy.volatility_horizon_seconds,self.policy.max_markout_lag_seconds)
-            vols=metrics.rolling_volatility(returns,self.policy.volatility_window)
+                returns+=epoch_returns
+                vols+=metrics.rolling_volatility(epoch_returns,self.policy.volatility_window)
             markouts={s:{1.:[],5.:[]} for s in ('BID','ASK')};moves={s:{1.:[],5.:[]} for s in ('BID','ASK')}
             times=[m[0] for m in mids]
             for trade in self.trades[coin]:

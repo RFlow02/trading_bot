@@ -3,7 +3,7 @@ import copy
 from pathlib import Path
 from market_data.market_tests.test_hyperliquid_spot import META
 from orchestration.hyperliquid_policy import CampaignConfig,QUALIFICATION_SOURCES,ROOT
-from orchestration.contracts import source_manifest
+from orchestration.contracts import source_manifest,canonical_sha256
 from orchestration.orchestration_tests.test_hyperliquid_portfolio import SELECTOR
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
@@ -22,6 +22,8 @@ def header(authorized=True):
         universe_policy=dict(network='mainnet',quote_token_id=META['tokens'][0]['tokenId'],min_day_notional='1',max_candidates=2),
         candles={p['name']:candles for p in meta['universe']},
         qualification_receipt=dict(status='OFFLINE_QUALIFIED',scope='SYNTHETIC_FIXTURE_ONLY',
+            network='mainnet',policies=['U1','H1','TRADITIONAL','U2'],
+            profile_sha256=canonical_sha256(dict(selector=cfg.selector,freshness_ms=cfg.freshness_ms)),
             source_manifest_sha256=source_manifest(ROOT,QUALIFICATION_SOURCES)['sha256']))
 
 

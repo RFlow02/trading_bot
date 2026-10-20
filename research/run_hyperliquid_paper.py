@@ -7,9 +7,10 @@ import argparse,asyncio,json,time
 from pathlib import Path
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
 from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover
-from orchestration.hyperliquid_policy import CampaignConfig,ROOT
+from orchestration.hyperliquid_policy import CampaignConfig,ROOT,QUALIFICATION_SOURCES
+from orchestration.contracts import source_manifest
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
-from replay.replay_files.hyperliquid_recording import HyperliquidRecording,read_recording
+from replay.replay_files.hyperliquid_recording import HyperliquidRecording,recording_info,iter_recording
 from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
 
 
@@ -27,10 +28,11 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
     receipt_path=Path(qualification_path) if qualification_path else ROOT/'config/hyperliquid_paper_qualification_v1.json'
     receipt=json.loads(receipt_path.read_bytes()) if receipt_path.is_file() else None
     header=dict(schema='STARK_HL_CAMPAIGN_HEADER_V1',data_origin='HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA',
+        code_manifest=source_manifest(ROOT,QUALIFICATION_SOURCES),
         config=config.payload(),metadata=metadata,metadata_known_at_ms=known,universe_policy=policy.__dict__,
         candles=candles,qualification_receipt=receipt,rest_requests=client.client.log,
         clock_semantics='source_receive -> common_event_bus_receive -> processing; exchange clock separate')
-    worker=SerialWorker();capture=campaign=None
+    worker=SerialWorker();capture=campaign=None;primary_failure=False
     def initialize():
         cap=HyperliquidRecording(root/'capture',header=header,max_bytes=config.max_capture_mib*1024*1024)
         try:runtime=HyperliquidCampaign(root/'runtime',header,cap)
@@ -88,13 +90,20 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
         await worker.call(capture.close)
         return report
     except BaseException as error:
+        primary_failure=True
+        if campaign is not None:
+            try:await worker.call(campaign.quarantine,'CLI_FAILURE:'+type(error).__name__)
+            except BaseException:pass
         if capture is not None:
             try:await worker.call(capture.close,False,type(error).__name__)
             except BaseException:pass  # preserve original failure; OPEN manifest is still not COMPLETE
         raise
     finally:
-        if campaign is not None:await worker.call(campaign.close_resources)
-        worker.close()
+        try:
+            if campaign is not None:await worker.call(campaign.close_resources)
+        except BaseException:
+            if not primary_failure:raise
+        finally:worker.close()
 
 
 def main(argv=None):
@@ -104,7 +113,7 @@ def main(argv=None):
     live.add_argument('--max-candidates',type=int,default=12);live.add_argument('--qualification',type=Path)
     replay=sub.add_parser('replay');replay.add_argument('--capture',type=Path,required=True)
     replay.add_argument('--output',type=Path,required=True);replay.add_argument('--allow-incomplete',action='store_true')
-    replay.add_argument('--queue-multiplier',type=int);replay.add_argument('--policy',choices=['U1','H1','TRADITIONAL'])
+    replay.add_argument('--queue-multiplier',type=int);replay.add_argument('--policy',choices=['U1','H1','TRADITIONAL','U2'])
     inspect=sub.add_parser('inspect');inspect.add_argument('--capture',type=Path,required=True)
     args=parser.parse_args(argv)
     if args.command=='run':
@@ -115,8 +124,9 @@ def main(argv=None):
             queue_multiplier=args.queue_multiplier,strategy=args.policy)
         print(json.dumps(dict(status=result['status'],events_checked=result['events_checked'])))
     else:
-        _,events,manifest=read_recording(args.capture,allow_incomplete=True)
-        print(json.dumps(dict(manifest=manifest,verified_records=len(events))))
+        _,manifest=recording_info(args.capture,allow_incomplete=True)
+        count=sum(1 for _ in iter_recording(args.capture,manifest))
+        print(json.dumps(dict(manifest=manifest,verified_records=count)))
 
 
 if __name__=='__main__':main()

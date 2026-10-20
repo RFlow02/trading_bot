@@ -1,0 +1,8 @@
+{
+  "h1_immutable_ownership": "PASS; direct feedback-hook component injection, not a full OMS execution",
+  "1000_partial_token_fills": {
+    "status": "PASS",
+    "exact_cost_pool_residual": "0",
+    "native_invariant": "RECONCILED"
+  }
+}

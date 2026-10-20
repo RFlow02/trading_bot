@@ -67,18 +67,22 @@ def u1_desired(instrument,anchor,market,capital,active_orders,config=U1Config(),
     ask_share=free.base_quantity/config.levels
     orders=[]
     for side in ('BID','ASK'):
+        prices={}
         for j in range(1,config.levels+1):
             intent=D(str(anchor.value))+(-1 if side=='BID' else 1)*j*spacing
             if intent<=0:continue
             price=canonical_price(intent,side,instrument.sz_decimals)
             if price is None or (side=='BID' and price>=D(str(market.best_ask))) or (side=='ASK' and price<=D(str(market.best_bid))):
                 continue
-            # One funded order per price; merging on a coarse venue grid below.
+            prices[price]=prices.get(price,0)+1
+        for price,count in prices.items():
+            # Canonical collisions own a logical budget each, but an existing
+            # funded order is retained exactly ONCE across those logical slots.
             matches=[o for o in active_orders if o.side==side and D(str(o.price))==price]
             if matches:
                 orders.extend(DesiredOrder(o.symbol,o.side,o.price,o.remaining_quantity) for o in matches)
                 continue
-            raw=bid_share/price if side=='BID' else ask_share
+            raw=bid_share*count/price if side=='BID' else ask_share*count
             if raw<=0:continue
             quantity=canonical_size(raw,instrument.sz_decimals)
             if quantity>0 and quantity*price>=10:
