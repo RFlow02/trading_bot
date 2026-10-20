@@ -67,6 +67,9 @@ def validate_plan(plan):
     if any(observed.get(i.coin)!=i.payload() for i in parsed):raise ValueError('frozen discovery identity/admission differs')
     seen=set();last=-1
     limits=ResearchLimits(**plan['research_limits']);cfg=CampaignConfig(**plan['paper_config'])
+    from research.research_files.hyperliquid_observation_profile import OBSERVATION_PROFILE
+    if data_profile(plan)==OBSERVATION_PROFILE and limits.max_events>100000:
+        raise ValueError('quote projection may at most double the 100000 normalized event budget')
     if cfg.policy!='U1':raise ValueError('V2 admission is qualified for U1 only; no new U2')
     checkpoints=0;duration=0
     if limits.max_events*len(windows)>limits.max_campaign_events:raise ValueError('aggregate campaign event preflight exceeded')

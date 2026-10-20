@@ -292,7 +292,11 @@ def evaluate_campaign(windows, plan, *, instrument_classifier=None, price_tick=N
                                 statistical_sufficiency=dict(status=sufficiency_status,
                                     reasons=reasons,inference_scope='CONDITIONAL_ON_DECLARED_ASSUMPTIONS_NOT_EMPIRICALLY_VALIDATED',
                                     by_side_and_horizon=stats),
-                                market_opportunity_research=dict(v1_property_gate_failure=property_failure,
+                                market_opportunity_research=dict(v1_property_gate_failure=(
+                                    any(g.get('name') in PROPERTY_GATES and g.get('status')=='FAIL'
+                                        for r in legacy for g in r.get('gate_results',{}).values())
+                                    if native_gate_evidence is not None else property_failure),
+                                    **(dict(native_property_gate_failure=property_failure) if native_gate_evidence is not None else {}),
                                     v1_vacuous_property_gates=vacuous,
                                     execution_model='UNAVAILABLE',queue_position='UNIDENTIFIED',fill_probability='UNIDENTIFIED',
                                     fees='UNAVAILABLE_UNVERIFIED_TIER',slippage='UNAVAILABLE',unwind_liquidity='UNIDENTIFIED',
