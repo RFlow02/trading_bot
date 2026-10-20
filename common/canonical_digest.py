@@ -4,4 +4,3 @@ import json
 
 def canonical_sha256(value):
     return hashlib.sha256(json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-

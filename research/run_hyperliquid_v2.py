@@ -14,9 +14,7 @@ from research.research_files.hyperliquid_v2_evidence import code_manifest
 from pair_selection.selector_files.hyperliquid_v2_selection import select_verified
 from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover
 from orchestration.hyperliquid_policy import CampaignConfig,ROOT
-from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
-from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
 from research.research_files.hyperliquid_v2_resources import rss_bytes,check_rss
 
@@ -176,6 +174,7 @@ def compare(evidence,selection):
 
 
 async def run_paper(plan_path,sha,research,output,seconds,qualification=None):
+    from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
     from research.run_hyperliquid_paper import run_public
     plan=load_plan(plan_path,sha);evidence,selection=select_verified(research,plan)
     del evidence  # constructor re-verifies raw inputs; do not retain two full evidence graphs
@@ -218,6 +217,8 @@ def main(argv=None):
     elif args.command=='paper':result=asyncio.run(run_paper(args.plan,args.plan_sha256,args.research,args.output,args.seconds,args.qualification))
     else:
         plan=load_plan(args.plan,args.plan_sha256)
+        from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
+        from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
         result=replay_campaign(args.capture,args.output,campaign_factory=partial(HyperliquidV2Campaign,research_root=args.research,plan=plan))
     print(json.dumps(result,sort_keys=True,allow_nan=False))
 

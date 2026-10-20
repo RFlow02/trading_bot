@@ -103,4 +103,3 @@ def is_state_ready(raw_state) -> bool:
     if not raw_book_consumable(raw_state):
         return False
     return all(raw_state[field] is not None for field in REQUIRED_READY_FIELDS)
-

@@ -6,7 +6,7 @@ from research.research_files.directional_validation import build_directional_sam
 
 def create_observation_buffer(symbol: str):
     """Create per-observation samples; fill proxies are not executed orders."""
-    
+
     return {
         "symbol": symbol,
         "window_start": None,
@@ -16,7 +16,7 @@ def create_observation_buffer(symbol: str):
         "ask_depth_samples": [],
         "mid_samples": [],
         "fill_proxy_samples": [],
-        "directional_samples" : [], 
+        "directional_samples" : [],
     }
 
 
@@ -150,4 +150,3 @@ def build_post_fill_move_samples(fill_proxy_samples, mid_samples, horizons, max_
             post_fill_samples[side][horizon].append(post_fill_move)
 
     return post_fill_samples
-
