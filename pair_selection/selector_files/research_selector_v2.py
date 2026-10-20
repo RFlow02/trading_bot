@@ -10,7 +10,7 @@ from math import comb, isfinite, sqrt
 from statistics import median
 
 from pair_selection.selector_files.discovery_features import concept_plates, tick_size
-from research.research_files.research_recording import digest
+from common.research_encoding import digest
 
 SCHEMA = 'STARK_PAIR_SELECTOR_V2_RESEARCH_SHADOW_1'
 CRYPTO_TAGS = frozenset({'Layer 1','Layer 2','DeFi','Ethereum Ecosystem','Solana Ecosystem',

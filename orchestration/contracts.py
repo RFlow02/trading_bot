@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-from recovery.recovery_files.supervised_trial import canonical_sha256
+from common.canonical_digest import canonical_sha256
 
 SCOPES = ("EXAMPLE_ONLY", "OFFLINE_FIXTURE", "PHYSICAL_FIXTURE", "PUBLIC_RESEARCH", "PUBLIC_SHADOW", "PUBLIC_PAPER")
 ENVELOPE_KEYS = {"schema", "artifact_id", "scope", "created_at_utc", "producer", "inputs", "payload"}

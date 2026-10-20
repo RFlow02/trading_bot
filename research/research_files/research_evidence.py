@@ -16,19 +16,18 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from market_data.market_files.book_integrity import BookValidity
-from market_data.market_files.market_observer import (
+from common.observation_samples import (
     create_observation_buffer, consume_trade_events, record_market_state,
     build_markout_samples, build_post_fill_move_samples,
 )
 from market_data.market_files.market_state import build_market_state
-from market_data.market_files.mexc_client import is_state_ready, is_state_fresh, calculate_depth, find_pre_trade_mid
+from common.market_primitives import is_state_ready, is_state_fresh, calculate_depth, find_pre_trade_mid
 from pair_selection.selector_files.pair_metrics_updated import markout_curve, entry_edge_bps
 from pair_selection.selector_files.pair_metrics_updated import fixed_horizon_returns, rolling_volatility, markout_profile
 from pair_selection.selector_files.pair_selector import build_pair_profile, select_pairs, SelectorConfig
 from replay.replay_files.raw_market_models import RawRecordType as K, StreamEventType as S, raw_market_record_from_dict
-from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
 from replay.replay_files.market_data_gaps import iter_valid_market_records
-from research.research_files.research_recording import encoded, digest, MAX_EVENT_BYTES
+from common.research_encoding import encoded, digest
 
 VERSION = 'STARK_EVIDENCE_BUILDER_V2_1'
 
@@ -53,6 +52,8 @@ def read_json(path, limit):
 
 
 def load_recording(directory):
+    from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
+    from research.research_files.research_recording import MAX_EVENT_BYTES
     root = Path(directory)
     manifest = read_json(root/'manifest.json', 2*1024*1024)
     if manifest.get('schema') != 'STARK_RESEARCH_RECORDING_V1' or manifest.get('status') != 'COMPLETE':

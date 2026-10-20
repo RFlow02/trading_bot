@@ -6,7 +6,7 @@ import time
 
 from market_data.market_files.market_state import MarketState
 from market_data.market_files.book_integrity import BookValidity
-from market_data.market_files.mexc_client import is_state_ready, is_state_fresh
+from common.market_primitives import is_state_ready, is_state_fresh
 
 
 def number(x):

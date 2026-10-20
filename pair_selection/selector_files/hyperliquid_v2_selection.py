@@ -6,7 +6,7 @@ never rank this shortlist. Only rebuilt evidence enters this public boundary.
 """
 from decimal import Decimal as D
 from research.research_files.hyperliquid_v2_evidence import build_campaign
-from research.research_files.research_recording import digest
+from common.research_encoding import digest
 from quote_engine.quote_files.u1_faithful import closed_anchor
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size
 from research.research_files.hyperliquid_v2_plan import ResearchLimits

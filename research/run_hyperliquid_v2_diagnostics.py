@@ -11,7 +11,7 @@ from market_data.market_files.hyperliquid_spot import HyperliquidSpotInstrument,
 from market_data.market_files.hyperliquid_events import trade_identity
 from replay.replay_files.hyperliquid_recording import recording_info,iter_recording
 from research.research_files.hyperliquid_v2_plan import load_plan,ResearchLimits
-from research.research_files.research_recording import digest
+from common.research_encoding import digest
 
 
 def distribution(values):

@@ -2,7 +2,7 @@
 from copy import deepcopy
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
 from pair_selection.selector_files.hyperliquid_v2_selection import select_verified,_economics,qualification_profile
-from research.research_files.research_recording import digest
+from common.research_encoding import digest
 
 
 class HyperliquidV2Campaign(HyperliquidCampaign):

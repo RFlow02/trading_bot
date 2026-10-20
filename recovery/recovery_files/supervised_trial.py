@@ -89,8 +89,6 @@ class TrialTiming:
                 + self.expiry_margin_ms + self.shutdown_ms + self.closure_ms + self.q0_safety_margin_ms)
 
 
-def canonical_sha256(value):
-    return hashlib.sha256(json.dumps(value, allow_nan=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def verify_consent(consent, *, plan_sha256, runtime_manifest_sha256, now_wall_ms):
@@ -623,3 +621,5 @@ class SupervisedTrial:
         self.evidence.append("TRIAL_END", summary)
         self.evidence.close()
         return summary
+
+from common.canonical_digest import canonical_sha256

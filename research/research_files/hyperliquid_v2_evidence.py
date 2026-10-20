@@ -14,7 +14,7 @@ from replay.replay_files.raw_market_models import RawRecordType as K
 from research.research_files.hyperliquid_v2_channels import ResearchChannels,snapshot_identity,snapshot_depth,channel_expiry
 from research.research_files.hyperliquid_v2_plan import validate_plan,classify_hl,dynamic_tick,ResearchLimits
 from research.research_files.hyperliquid_v2_resources import check_rss,bounded_json_size
-from research.research_files.research_recording import digest
+from common.research_encoding import digest
 from research.research_files.research_evidence import replay_symbol
 from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs

@@ -11,7 +11,7 @@ from market_data.market_files.hyperliquid_spot import HyperliquidSpotInstrument,
 from market_data.market_files.hyperliquid_events import trade_identity,bbo_fields
 from replay.replay_files.raw_market_models import RawRecordType as K,ReceiveTiming,TickerData,TradeData
 from research.research_files.research_readiness import CapabilityObservation
-from research.research_files.research_recording import digest,encoded
+from common.research_encoding import digest,encoded
 from research.research_files.hyperliquid_v2_plan import ResearchLimits
 
 
