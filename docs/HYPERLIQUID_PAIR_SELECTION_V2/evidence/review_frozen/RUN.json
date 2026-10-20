@@ -1,0 +1,19 @@
+{
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "tools.run_suite",
+    "FULL",
+    "--jobs",
+    "8",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\tests\\review_frozen\\suite"
+  ],
+  "exit": 0,
+  "elapsed": 377.5341970999725,
+  "source_changed": [],
+  "environment": "system allowlist; no trading credentials",
+  "network": "audit hook blocks external sockets except subprocess -E ignores PYTHONPATH"
+}

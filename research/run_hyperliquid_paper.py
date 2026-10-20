@@ -1,6 +1,6 @@
 """Autonomous public-data Hyperliquid Spot research + LOCAL Paper. Never orders/signs.
 
-run: discover -> observe -> native V1 -> registry -> virtual portfolio -> U1/Risk/OMS/Paper.
+run: full HL Research V2 evidence -> separate selection -> Registry/Portfolio/U1/Risk/OMS/Paper.
 replay/inspect: offline only. Credentials, wallet and exchange endpoints do not exist.
 """
 import argparse,asyncio,json,time
@@ -16,6 +16,7 @@ from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
 
 async def run_public(config_path,output,seconds,max_candidates=12,qualification_path=None,*,
                      campaign_factory=HyperliquidCampaign,header_extra=None):
+    """Legacy comparison API; the primary run CLI explicitly supplies the V2 factory."""
     config=CampaignConfig(**(config_path if isinstance(config_path,dict) else json.loads(Path(config_path).read_bytes())))
     if seconds<config.observation_seconds+2:raise ValueError('duration must include observation and shutdown grace')
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
@@ -110,9 +111,9 @@ async def run_public(config_path,output,seconds,max_candidates=12,qualification_
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='command',required=True)
-    live=sub.add_parser('run');live.add_argument('--config',type=Path,required=True)
+    live=sub.add_parser('run');live.add_argument('--config',type=Path)
     live.add_argument('--output',type=Path,required=True);live.add_argument('--seconds',type=int,default=180)
-    live.add_argument('--max-candidates',type=int,default=12);live.add_argument('--qualification',type=Path)
+    live.add_argument('--max-candidates',type=int);live.add_argument('--qualification',type=Path)
     live.add_argument('--plan',type=Path,required=True);live.add_argument('--plan-sha256',required=True)
     live.add_argument('--research',type=Path,required=True)
     replay=sub.add_parser('replay');replay.add_argument('--capture',type=Path,required=True)
@@ -122,6 +123,13 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if args.command=='run':
         from research.run_hyperliquid_v2 import run_paper
+        from research.research_files.hyperliquid_v2_plan import load_plan
+        from research.research_files.research_evidence import read_json
+        plan=load_plan(args.plan,args.plan_sha256)
+        if args.config and read_json(args.config,1024*1024)!=plan['paper_config']:
+            raise ValueError('EXPLICIT_CONFIG_DIFFERS_FROM_FROZEN_PLAN')
+        if args.max_candidates is not None and args.max_candidates!=len(plan['instruments']):
+            raise ValueError('EXPLICIT_CANDIDATE_BUDGET_DIFFERS_FROM_FROZEN_PLAN')
         result=asyncio.run(run_paper(args.plan,args.plan_sha256,args.research,args.output,args.seconds,args.qualification))
         print(json.dumps(dict(status=result['status'],shortlist=list(result['pairs']),counts=result['counts'])))
     elif args.command=='replay':

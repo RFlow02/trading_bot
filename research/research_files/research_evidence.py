@@ -293,13 +293,14 @@ def quote_valid(payload):
 
 
 def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000), *,
-                  book_identity=None, book_depth=None):
+                  book_identity=None, book_depth=None, channel_expiry=None):
     """Shared causal channel math; explicit HL callbacks never manufacture a nonce.
 
     Defaults retain the qualified schema-2/MEXC contract and historical outputs.
     A venue callback may declare unavailable full-band depth by returning None.
     """
     identity=book_identity or (lambda event:event.payload.nonce)
+    expires=channel_expiry or (lambda event,limit:event.timing.local_received_monotonic_ns+limit*1000000)
     rows = [r for r in events if r.symbol == symbol]
     index, ticker, book, book_nonce = 0, None, None, None
     samples, distinct_quotes, distinct_books = [], set(), set()
@@ -311,8 +312,8 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
                 book, book_nonce = r, identity(r)
             index += 1
         ticker_ok = (ticker is not None and quote_valid(ticker.payload)
-                     and 0 <= deadline-ticker.timing.local_received_monotonic_ns <= limits[0]*1_000_000)
-        depth_ok = book is not None and 0 <= deadline-book.timing.local_received_monotonic_ns <= limits[1]*1_000_000
+                     and ticker.timing.local_received_monotonic_ns<=deadline<=expires(ticker,limits[0]))
+        depth_ok = book is not None and book.timing.local_received_monotonic_ns<=deadline<=expires(book,limits[1])
         mid = (ticker.payload.best_bid+(ticker.payload.best_ask-ticker.payload.best_bid)/2) if ticker_ok else None
         depth = ((book_depth(book) if book_depth is not None else calculate_depth(dict(bids=book.payload.bids,asks=book.payload.asks)))
                  if depth_ok else None)
@@ -322,6 +323,8 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
         samples.append(dict(monotonic_ns=deadline, mid=mid, depth=depth,
                             ticker_source_ns=ticker.timing.local_received_monotonic_ns if ticker_ok else None,
                             depth_source_ns=book.timing.local_received_monotonic_ns if depth_ok else None,
+                            **(dict(ticker_expiry_ns=expires(ticker,limits[0]) if ticker_ok else None,
+                                    depth_expiry_ns=expires(book,limits[1]) if depth_ok else None) if channel_expiry else {}),
                             label='LIVE_VALID' if ticker_ok and depth_ok else 'CHANNEL_PARTIAL_OR_UNAVAILABLE'))
     mids, history, proxies, seen = [], deque(maxlen=1000), [], set()
     for r in rows:
@@ -360,8 +363,8 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
     for a,b in zip(samples,samples[1:]):
         if a['label'] == 'LIVE_VALID':
             # Integrate only until the actual channel expires, not a whole grid cell.
-            until = min(b['monotonic_ns'],a['ticker_source_ns']+limits[0]*1_000_000,
-                        a['depth_source_ns']+limits[1]*1_000_000)
+            until = min(b['monotonic_ns'],a.get('ticker_expiry_ns',a['ticker_source_ns']+limits[0]*1_000_000),
+                        a.get('depth_expiry_ns',a['depth_source_ns']+limits[1]*1_000_000))
             coverage += max(0,until-a['monotonic_ns'])
     span = end_ns-start_ns
     minutes = span/60_000_000_000

@@ -25,16 +25,21 @@ class SnapshotPayload:
 
 def snapshot_identity(event):return event.payload.identity
 def snapshot_depth(event):return event.payload.depth
+def channel_expiry(event,limit):
+    timing=event.timing
+    age=timing.local_received_wall_clock_ms-timing.exchange_timestamp_ms
+    return timing.local_received_monotonic_ns+(limit-age)*1000000
 
 
 class ResearchChannels:
-    def __init__(self,plan):
+    def __init__(self,plan,*,window_start_wall_ms=None):
         self.limits=ResearchLimits(**plan['research_limits'])
         self.instruments={i['coin']:HyperliquidSpotInstrument.from_payload(i) for i in plan['instruments']}
         self.books={c:L2SnapshotBook(i,self.limits.depth_band_bps/100) for c,i in self.instruments.items()}
         self.checkpoints=CapabilityObservation(limits=self.limits.freshness)
         self.events=[];self.latest={};self.source={};self.ids={};self.last=(-1,-1)
         self.frames=0;self.event_bytes=0;self.duplicates=0;self.bbo={}
+        self.window_start_wall_ms=window_start_wall_ms;self.pre_window_trades=0
 
     def _clock(self,ns,wall):
         if type(ns) is not int or type(wall) is not int or ns<self.last[0] or wall<self.last[1]:
@@ -77,6 +82,9 @@ class ResearchChannels:
                     self.duplicates+=1;continue
                 if len(self.ids)>=self.limits.max_events:raise ValueError('HL_RESEARCH_TRADE_ID_BUDGET')
                 self.ids[key]=terms
+                if self.window_start_wall_ms is not None and source<self.window_start_wall_ms:
+                    self.pre_window_trades+=1
+                    continue  # raw historical snapshot retained; outside this fixed window's proxy population
                 self._event(coin,K.MARKET_TRADE,source,ns,wall,TradeData(
                     'buy' if raw['side']=='B' else 'sell',float(raw['px']),float(raw['sz']),key))
             elif channel=='bbo':

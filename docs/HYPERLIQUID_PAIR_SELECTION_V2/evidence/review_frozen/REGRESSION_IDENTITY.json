@@ -1,0 +1,71 @@
+{
+  "reference": {
+    "kind": "parallel",
+    "wall_seconds": 355.63,
+    "identity_problems": [],
+    "fixture_errors": 0
+  },
+  "candidate": {
+    "kind": "parallel",
+    "wall_seconds": 377.01,
+    "identity_problems": [],
+    "fixture_errors": 0
+  },
+  "reference_tests": 4512,
+  "candidate_tests": 4534,
+  "only_in_reference": [],
+  "only_in_candidate": [
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_checkpoint_payload_cannot_be_relinked_as_valid",
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_code_or_checkpoint_tampering_is_invalid",
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_deterministic_rebuild_all_schedules_and_causal_known_at",
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_economic_scenario_refuses_fee_extremes_and_unfunded_lots",
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_forged_shadow_plan_changes_missing_window_never_fallback",
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_full_native_protocol_positive_fixture_and_shadow_not_renamed",
+    "research.research_tests.test_hyperliquid_v2.FullV2Tests.test_multicoin_u1_paper_and_exact_selection_execution_replay_without_v1_authority",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_frame_budget_and_regressing_receipt_fail_closed",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_gap_crossed_book_future_clocks_and_wire_tampering_fail",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_local_deadlines_do_not_invent_trade_or_refresh_channels",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_plan_rejects_path_escape_quote_token_and_fee_understatement",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_real_process_resource_probe_and_nested_failure_diagnostics",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_resource_preflight_and_validation_design",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_trade_identity_duplicate_conflict_and_no_freshness_refresh",
+    "research.research_tests.test_hyperliquid_v2.PlanAndChannelsTests.test_unknown_and_tokenized_instruments_are_not_crypto_by_name",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_delayed_trade_within_window_is_still_invalid_not_silently_removed",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_economic_and_admission_checks_use_actual_allocated_capital",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_offline_resource_guards_aggregate_events_bytes_and_rss",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_primary_cli_refuses_conflicting_legacy_config_before_paper",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_processing_time_cannot_admit_evidence_that_expired_in_queue",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt"
+  ],
+  "status_changed": [],
+  "reference_non_ok": [
+    [
+      "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+      "skip"
+    ]
+  ],
+  "candidate_non_ok": [
+    [
+      "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+      "skip"
+    ]
+  ],
+  "identical": false
+}

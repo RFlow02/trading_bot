@@ -1,4 +1,16 @@
-# Full Pair Selection V2 Migration — consegna feature
+# Full Pair Selection V2 Migration — feature e revisione
+
+**Stato finale del codice:** migrazione implementata, sette finding della review
+corretti, FULL4536test (4533ok,3skip), tutte4512identità legacy con lo stesso esito.
+Nessun merge su master. Il branch da revisionare è
+`review/hyperliquid-pair-selection-v2-v1`; la feature `4fd2048` resta conservata
+come confronto antecedente ai fix. Le sezioni feature sotto descrivono anche
+quello stato storico, distinguendolo dalle correzioni finali.
+
+L'adapter e il decision layer sono qualificati **offline per il profilo nominato**,
+con prove pubbliche esplorative. Non sono qualificati statisticamente su uno studio
+lungo reale e non dimostrano un edge. [STRUCTURAL_AUDIT.md](STRUCTURAL_AUDIT.md)
+riporta gravità, file/linee, riproduzioni, correzioni e limiti.
 
 Baseline richiesta e verificata: `review/hyperliquid-autonomous-paper-v1`,
 `b5f2047e38ef76cd953a2ddb308b0b6b92b82dcf`. Branch implementazione:
@@ -27,6 +39,12 @@ NOT_DEMONSTRATED. Qualifica di scenario Paper non significa profittabilità.
 | Edge o superiorità economica V2 | UNKNOWN | nessun follow-up indipendente o confronto Paper qualificato reale |
 | FULL finale e confronto tutte identità | evidenza separata | [TEST_EVIDENCE.md](TEST_EVIDENCE.md) |
 | Audit struttura e fix finali | branch review separato | non equivale a revisione indipendente da un altro team |
+
+Aggiornamento review: i sette finding sono risolti nel codice e coperti da test:
+3HIGH,3MEDIUM,1LOW,0CRITICAL confermati. Il meccanismo Research/costi è vincolato
+alla receipt del profilo esatto, oltre ai gate nativi Registry/Portfolio/Risk/OMS.
+Il test positivo contiene ora fill sintetici su due coppie, contabilità RECONCILED
+e replay identico, con il metodo di selezione V1 esplicitamente non chiamabile.
 
 ## Disegno e modelli
 
@@ -95,3 +113,45 @@ esterne riproducono anche un eccesso di coverage per source age e un controllo
 economico sul budget nominale. Sono difetti confermati da correggere nel branch
 review prima di considerare questa migrazione per un merge. La feature conserva
 questa evidenza, non dichiara risolti problemi che richiedono il successivo fix.
+
+La review corregge quei tre problemi e aggiunge limiti del builder, veto al
+processing time, controllo degli argomenti CLI e bind del profilo semantico.
+La receipt finale qualifica il codice/profilo; i dati devono comunque passare
+finestre, regimi, statistiche, classificazione, costi e tutti i controlli nativi.
+
+## Piano incrementale dopo la revisione umana
+
+1. Verificare questo branch rispetto a `4fd2048`, poi rispetto alla baseline
+   richiesta `b5f2047`. Coordinare il merge delle dipendenze precedenti: master
+   resta `07b461f`, senza merge automatici eseguiti da questo lavoro.
+2. Scegliere token ID e fonti per la classificazione. Accettazione: identità
+   esatta e claim antecedenti al piano; UNKNOWN, tokenizzato o ambiguo esclusi.
+3. Motivare ipotesi di indipendenza/rappresentatività e missingness. Preregistrare
+   >=3finestre e >=2regimi, con risorse e criteri immutabili. Accettazione nativa:
+   20blocchi/cella,80%coverage,<=20%missing e nessuna falsificazione; nessun optional stopping.
+4. Misurare se20livelli L2 coprono realmente la banda di profondità. I dati
+   esplorativi UBTC hanno mostrato depth full-band UNAVAILABLE e coverage0:
+   non modificare a posteriori banda o freshness per ottenere PASS. Nuove varianti
+   richiedono motivazione, piano e nuova qualifica del profilo.
+5. Solo con evidenza reale sufficiente avviare U1 Paper locale, congelando la
+   shortlist e il dominio di capitale. Accettazione: code/profile receipt attuali,
+   book operativo fresco, capitale effettivo finanziabile, Risk/OMS invariati,
+   contabilità riconciliata e replay completo.
+6. Raccogliere follow-up fuori campione e confronto V1/V2 sugli stessi universi,
+   costi e finestre. Misurare stabilità, falsi candidati, markout, risultati Paper
+   netti e costi di uscita se osservabili; altrimenti UNKNOWN. Nessun rendimento
+   minimo inventato e nessuna presunzione di superiorità V2.
+
+## Questioni umane ancora aperte
+
+- Quali asset e quali fonti giustificano le classificazioni del registry?
+- Quali ipotesi statistiche sono difendibili, e bastano regimi temporali UTC o
+  serve un protocollo distinto per regimi di volatilità?
+- Quali budget unwind/latency e margini di scenario usare? Un loro cambiamento
+  non riusa automaticamente la receipt del profilo fornito.
+- Quando eseguire lo studio lungo sul computer, con clock stabile e margine CPU,
+  e come gestire finestre fallite senza selezione opportunistica dei tentativi?
+- Come valutare la liquidità non visibile oltre20livelli e i costi di uscita?
+- Quali criteri fuori campione useremo prima di una qualifica economica futura?
+- Quali merge delle dipendenze e quale gestione dei residui di inventario
+  approvare manualmente? Nessun reset o rilascio automatico del capitale.

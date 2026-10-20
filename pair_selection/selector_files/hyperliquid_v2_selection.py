@@ -9,9 +9,23 @@ from research.research_files.hyperliquid_v2_evidence import build_campaign
 from research.research_files.research_recording import digest
 from quote_engine.quote_files.u1_faithful import closed_anchor
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size
+from research.research_files.hyperliquid_v2_plan import ResearchLimits
 
 
-def _economics(rows,shadow,plan,instrument):
+def qualification_profile(plan):
+    """Named semantic profile, independent of resource budgets and asset claims.
+
+    A changed Research geometry/freshness, cost scenario or U1 fee needs a new
+    code-qualification receipt; a frozen plan alone is not release qualification.
+    """
+    limits=ResearchLimits(**plan['research_limits']);cfg=plan['paper_config']
+    return dict(schema='STARK_HL_V2_QUALIFICATION_PROFILE_V1',research=dict(
+        freshness_ms=list(limits.freshness),sample_ms=limits.sample_ms,depth_band_bps=limits.depth_band_bps),
+        economic_policy=plan['economic_policy'],selector=cfg['selector'],paper_freshness_ms=cfg['freshness_ms'],
+        maker_fee_rate=cfg['maker_fee_rate'],strategy=dict(name=cfg['policy'],levels=10,spacing_pct=1.))
+
+
+def _economics(rows,shadow,plan,instrument,*,allocated_budget=None):
     policy=plan['economic_policy'];cells=[r for side in shadow['dimensions']['statistical_sufficiency']['by_side_and_horizon'].values() for r in side.values()]
     downside=max(max(0,-r['block_median_interval']['lower']) for r in cells)
     regimes=[r['median_bps'] for cell in cells for r in cell['regimes'].values()]
@@ -24,7 +38,8 @@ def _economics(rows,shadow,plan,instrument):
     a=D(str(anchor.value));spacing=D(str(anchor.spacing_reference))/100
     bid=canonical_price(a-spacing,'BID',instrument['sz_decimals'])
     ask=canonical_price(a+spacing,'ASK',instrument['sz_decimals'])
-    budget=D(plan['paper_config']['per_pair_quote']);fee=D(plan['paper_config']['maker_fee_rate'])
+    budget=D(plan['paper_config']['per_pair_quote']) if allocated_budget is None else allocated_budget
+    fee=D(plan['paper_config']['maker_fee_rate'])
     if bid is None or ask is None or bid<=0 or ask<=bid:raise ValueError('U1_GRID_INVALID')
     # All ten initial buy slots must be funded after lot rounding; no credit for unowned base.
     for level in range(1,11):

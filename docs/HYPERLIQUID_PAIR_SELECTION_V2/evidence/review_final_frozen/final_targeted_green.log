@@ -1,0 +1,15 @@
+test_multicoin_u1_paper_and_exact_selection_execution_replay_without_v1_authority (research.research_tests.test_hyperliquid_v2.FullV2Tests.test_multicoin_u1_paper_and_exact_selection_execution_replay_without_v1_authority) ... ok
+test_delayed_trade_within_window_is_still_invalid_not_silently_removed (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_delayed_trade_within_window_is_still_invalid_not_silently_removed) ... ok
+test_economic_and_admission_checks_use_actual_allocated_capital (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_economic_and_admission_checks_use_actual_allocated_capital) ... ok
+test_offline_resource_guards_aggregate_events_bytes_and_rss (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_offline_resource_guards_aggregate_events_bytes_and_rss) ... ok
+test_pre_window_trade_snapshot_is_not_a_current_fill_proxy (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy) ... ok
+test_primary_cli_refuses_conflicting_legacy_config_before_paper (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_primary_cli_refuses_conflicting_legacy_config_before_paper) ... ok
+test_processing_time_cannot_admit_evidence_that_expired_in_queue (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_processing_time_cannot_admit_evidence_that_expired_in_queue) ... ok
+test_research_freshness_depth_and_cost_changes_invalidate_semantic_profile (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_research_freshness_depth_and_cost_changes_invalidate_semantic_profile) ... ok
+test_source_age_is_not_reset_to_zero_at_local_receipt (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt) ... ok
+test_unqualified_research_cost_profile_never_enters_registry (research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_unqualified_research_cost_profile_never_enters_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 22.227s
+
+OK

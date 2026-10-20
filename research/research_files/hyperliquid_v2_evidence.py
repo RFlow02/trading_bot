@@ -11,8 +11,9 @@ from orchestration.hyperliquid_policy import ROOT,QUALIFICATION_SOURCES,Campaign
 from orchestration.contracts import source_manifest
 from replay.replay_files.hyperliquid_recording import recording_info,iter_recording
 from replay.replay_files.raw_market_models import RawRecordType as K
-from research.research_files.hyperliquid_v2_channels import ResearchChannels,snapshot_identity,snapshot_depth
-from research.research_files.hyperliquid_v2_plan import validate_plan,classify_hl,dynamic_tick
+from research.research_files.hyperliquid_v2_channels import ResearchChannels,snapshot_identity,snapshot_depth,channel_expiry
+from research.research_files.hyperliquid_v2_plan import validate_plan,classify_hl,dynamic_tick,ResearchLimits
+from research.research_files.hyperliquid_v2_resources import check_rss,bounded_json_size
 from research.research_files.research_recording import digest
 from research.research_files.research_evidence import replay_symbol
 from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
@@ -63,8 +64,11 @@ def build_window(path,plan,window):
             or anchor['clock_domain_id']!=plan['clock_domain_id']
             or start!=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*1000000
             or anchor['wall_ms']<plan['created_wall_ms']):raise ValueError('HL_WINDOW_CLOCK_DOMAIN_DIFFERS')
-    state=ResearchChannels(plan);seal=None;deadlines=[];last_checkpoint=None
+    state=ResearchChannels(plan,window_start_wall_ms=window['start_wall_ms']);seal=None;deadlines=[];last_checkpoint=None
+    check_rss(state.limits);record_count=0
     for kind,payload in iter_recording(path,manifest):
+        record_count+=1
+        if record_count%256==0:check_rss(state.limits)
         if seal is not None:raise ValueError('HL_RECORD_AFTER_WINDOW_SEAL')
         if kind=='frame':
             if plan['purpose']!='SYNTHETIC_TEST_ONLY' and 'wire_text' not in payload:raise ValueError('PUBLIC_RESEARCH_RAW_WIRE_REQUIRED')
@@ -93,8 +97,9 @@ def build_window(path,plan,window):
     for coin,instrument in sorted(state.instruments.items()):
         schedules={}
         for name,schedule in (('OBSERVED',deadlines),('500MS',range(start,end+1,500000000)),('200MS',range(start,end+1,200000000))):
+            check_rss(state.limits)
             schedules[name]=replay_symbol(state.events,coin,start,end,schedule,state.limits.freshness,
-                book_identity=snapshot_identity,book_depth=snapshot_depth)
+                book_identity=snapshot_identity,book_depth=snapshot_depth,channel_expiry=channel_expiry)
             schedules[name]['distinct_snapshots']=schedules[name].pop('distinct_book_nonces')
             schedules[name]['wire_continuity']='OBSERVED_CONNECTION_NO_WIRE_SEQUENCE_PROOF; GAP_FAIL_CLOSED'
         channel=schedules['OBSERVED']
@@ -108,15 +113,19 @@ def build_window(path,plan,window):
             admission=dict(status='PASS',symbol=coin),v1_selector=native,selector_config_sha256=digest(cfg.selector),
             clock_anchor=anchor,candles=header.get('candles',{}).get(coin,[]),known_at_wall_ms=window['end_wall_ms'],
             provenance=dict(checkpoints='EXACT_LIVE_OFFLINE_RECONCILIATION',raw_wire='HASH_AND_PAYLOAD_IF_PRESENT',
-                snapshots='FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE',duplicates=state.duplicates))
+                snapshots='FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE',duplicates=state.duplicates,
+                pre_window_trades_retained_raw_not_proxies=state.pre_window_trades))
     return output
 
 
 def build_campaign(root,plan):
     preflight=validate_plan(plan);windows={i['coin']:[] for i in plan['instruments']};failures=[];anchors=[]
+    limits=ResearchLimits(**plan['research_limits']);evidence_bytes=0;check_rss(limits)
     for window in plan['windows']:
         try:
             rows=build_window(Path(root)/window['id'],plan,window)
+            evidence_bytes+=bounded_json_size(rows,limits.max_evidence_mib*1024*1024-evidence_bytes)
+            check_rss(limits)
             anchors.append(next(iter(rows.values()))['clock_anchor'])
         except (ValueError,KeyError,TypeError,OSError,ArithmeticError) as error:
             failures.append(dict(window=window['id'],error=type(error).__name__+':'+str(error)));rows={}
@@ -129,6 +138,9 @@ def build_campaign(root,plan):
     shadows={coin:evaluate_campaign(rows,plan,
         instrument_classifier=lambda market,admission:classify_hl(market,admission,plan['classification_registry']),
         price_tick=dynamic_tick) for coin,rows in windows.items()}
-    return dict(schema='STARK_HL_RESEARCH_V2_EVIDENCE_V1',plan_sha256=digest(plan),source_manifest=code_manifest(),
+    check_rss(limits)
+    result=dict(schema='STARK_HL_RESEARCH_V2_EVIDENCE_V1',plan_sha256=digest(plan),source_manifest=code_manifest(),
         origin=plan['purpose'],windows=windows,shadow=shadows,failures=failures,resource_preflight=preflight,
         operational_use=False,economic_status='NOT_DEMONSTRATED')
+    bounded_json_size(result,limits.max_evidence_mib*1024*1024);check_rss(limits)
+    return result

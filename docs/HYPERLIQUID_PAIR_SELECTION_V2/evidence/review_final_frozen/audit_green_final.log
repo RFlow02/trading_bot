@@ -1,0 +1,8 @@
+test_economic_qualification_uses_actual_allocated_capital (__main__.StructuralReviewTests.test_economic_qualification_uses_actual_allocated_capital) ... ok
+test_pre_window_trade_snapshot_is_not_a_current_fill_proxy (__main__.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy) ... ok
+test_source_age_is_not_reset_to_zero_at_local_receipt (__main__.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.103s
+
+OK

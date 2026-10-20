@@ -87,6 +87,18 @@ perimetro PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY. La receipt non prova l'edge econom
 e non abilita capability live. Dopo qualunque modifica dei sorgenti ripetere FULL,
 review e qualificazione della release. Una receipt stale chiude l'ammissione.
 
+La receipt deve anche contenere `v2_profile_sha256`, digest del profilo Research,
+costi, fee, selector e U1. Cambiare freshness, banda depth o costi nel piano non
+riusa automaticamente la stessa qualifica. Il profilo fornito copre soltanto la
+configurazione pilot descritta. Resource cap, finestre, identità/classificazioni
+e ipotesi sono comunque congelati nel piano, con controlli propri; non sono
+certificati come empiricamente validi dalla receipt del codice.
+
+Il builder offline applica anche <=200000eventi aggregati,128MiB default per
+l'artifact complessivo e soft stop RSS. Per più di tre finestre abbassare i cap
+per-window in un nuovo piano **prima** del feed rispettando il preflight; non
+aggirare limiti durante una raccolta in corso. Una OOM non è stata provocata.
+
 ```powershell
 & $py -B -s -m research.run_hyperliquid_v2 paper --plan $plan --plan-sha256 $sha --research C:\stark_evidence\hl_research_01 --output C:\stark_evidence\hl_paper_01 --seconds 180
 & $py -B -s -m research.run_hyperliquid_v2 replay --plan $plan --plan-sha256 $sha --research C:\stark_evidence\hl_research_01 --capture C:\stark_evidence\hl_paper_01\capture --output C:\stark_evidence\hl_replay_01

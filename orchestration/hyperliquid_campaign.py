@@ -100,8 +100,9 @@ class HyperliquidCampaign:
             if resolution['status'] in ('QUALIFIED','QUALIFICATION_TRIAL'):allowed.append(coin)
         self.budgets=partition_virtual_capital(D(self.config.virtual_quote),allowed,self.config.max_pairs,D(self.config.per_pair_quote))
         for coin,budget in list(self.budgets['allocations'].items()):
-            if budget< D(100):
-                self.admissions[coin]=dict(status='REFUSED',reasons=['TEN_BANDS_MIN_NOTIONAL_NOT_FUNDED'])
+            veto='TEN_BANDS_MIN_NOTIONAL_NOT_FUNDED' if budget<D(100) else self._allocated_budget_veto(coin,budget,frame)
+            if veto:
+                self.admissions[coin]=dict(status='REFUSED',reasons=[veto])
                 self.budgets['idle_quote']+=self.budgets['allocations'].pop(coin);continue
             instrument=self.instruments[coin];book=self.observer.books[coin]
             if book.snapshot is None:continue
@@ -131,6 +132,9 @@ class HyperliquidCampaign:
         self.capture.append('selection',jsonable(dict(universe=self.universe,selection=self.selection,
             admissions=self.admissions,budgets=self.budgets)))
         self._persist()
+
+    def _allocated_budget_veto(self,coin,budget,frame):
+        return None  # venue/policy subclasses may only add admission vetoes
 
     def process(self,frame):
         try:return self._process(frame)

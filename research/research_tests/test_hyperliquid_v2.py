@@ -7,7 +7,7 @@ from research.research_files.hyperliquid_v2_plan import validate_plan,classify_h
 from research.research_files.hyperliquid_v2_channels import ResearchChannels
 from research.research_files.hyperliquid_v2_evidence import build_campaign
 from research.research_files.research_recording import digest,encoded
-from pair_selection.selector_files.hyperliquid_v2_selection import select_verified,_economics
+from pair_selection.selector_files.hyperliquid_v2_selection import select_verified,_economics,qualification_profile
 from pair_selection.selector_files.hyperliquid_observer import HyperliquidObserver
 from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
 from orchestration.orchestration_tests.hyperliquid_fixture import header,frames,WALL
@@ -139,6 +139,7 @@ class FullV2Tests(unittest.TestCase):
     def test_multicoin_u1_paper_and_exact_selection_execution_replay_without_v1_authority(self):
         h=header();h['config']=self.plan['paper_config'];h.update(research_plan_sha256=digest(self.plan),v2_selection_sha256=digest(self.selection))
         h['qualification_receipt']['profile_sha256']=canonical_sha256(dict(selector=h['config']['selector'],freshness_ms=h['config']['freshness_ms']))
+        h['qualification_receipt']['v2_profile_sha256']=digest(qualification_profile(self.plan))
         # Start Paper after the final research window, with genuine later synthetic input.
         offset=300000;h['metadata_known_at_ms']+=offset
         factory=partial(HyperliquidV2Campaign,research_root=self.root/'research',plan=self.plan)
@@ -149,11 +150,15 @@ class FullV2Tests(unittest.TestCase):
                     frame['received_ms']+=offset;frame['processing_ms']+=offset
                     frame['received_wall_ms']+=offset;frame['processing_wall_ms']+=offset
                     values=frame['data'] if frame['channel']=='trades' else [frame['data']]
-                    for row in values:row['time']+=offset
+                    for row in values:
+                        row['time']+=offset
+                        if frame['channel']=='trades':row['sz']='500'  # declared synthetic queue-clearing flow
                     campaign.process(frame)
                 report=campaign.finish();cap.close()
             finally:campaign.close_resources()
             self.assertEqual(set(report['pairs']),{'@1','@107'})
+            self.assertTrue(all(p['orders_created']>0 and p['orders_with_fill']>0 for p in report['pairs'].values()))
+            self.assertTrue(all(p['reconciliation']['status']=='RECONCILED' for p in report['pairs'].values()))
             self.assertLessEqual(sum(float(v) for v in report['portfolio']['budgets']['allocations'].values()),2000.)
             replay=replay_campaign(root/'capture',root/'replay',campaign_factory=factory)
             self.assertEqual(replay['status'],'EXACT_REPLAY')

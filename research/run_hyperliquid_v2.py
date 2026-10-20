@@ -18,31 +18,11 @@ from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
+from research.research_files.hyperliquid_v2_resources import rss_bytes,check_rss
 
 
 def write_new(path,value):
     with Path(path).open('xb') as out:out.write(encoded(value))
-
-
-def rss_bytes():
-    """Measured process RSS soft stop, not an OS hard memory reservation."""
-    if sys.platform=='win32':
-        import ctypes
-        from ctypes import wintypes
-        class Counters(ctypes.Structure):
-            _fields_=[('cb',wintypes.DWORD),('PageFaultCount',wintypes.DWORD)]+[(n,ctypes.c_size_t) for n in
-                ('PeakWorkingSetSize','WorkingSetSize','QuotaPeakPagedPoolUsage','QuotaPagedPoolUsage',
-                 'QuotaPeakNonPagedPoolUsage','QuotaNonPagedPoolUsage','PagefileUsage','PeakPagefileUsage')]
-        info=Counters();info.cb=ctypes.sizeof(info)
-        handle=ctypes.windll.kernel32.GetCurrentProcess
-        handle.restype=wintypes.HANDLE
-        query=ctypes.windll.psapi.GetProcessMemoryInfo
-        query.argtypes=(wintypes.HANDLE,ctypes.POINTER(Counters),wintypes.DWORD);query.restype=wintypes.BOOL
-        if not query(handle(),ctypes.byref(info),info.cb):raise OSError('RSS measurement unavailable')
-        return info.WorkingSetSize
-    import resource
-    value=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return value if sys.platform=='darwin' else value*1024
 
 
 def failure_detail(error):
@@ -90,7 +70,7 @@ async def _window(root,plan,window,anchor,client):
         code_manifest=code_manifest(),start_ns=start,end_ns=end,clock_anchor=anchor,candles=candles,candles_known_at_wall_ms=candle_known,
         data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
     worker=SerialWorker();capture=None;queue=asyncio.Queue(limits.queue_size)
-    state=ResearchChannels(plan)
+    state=ResearchChannels(plan,window_start_wall_ms=window['start_wall_ms'])
     try:
         capture=await worker.call(lambda:HyperliquidRecording(root/window['id'],header=header,max_bytes=limits.max_mib*1024*1024))
         def publish(kind,payload):
@@ -106,7 +86,7 @@ async def _window(root,plan,window,anchor,client):
                 publish('checkpoint',None)
                 await asyncio.sleep(min(limits.sample_ms/1000,max(.001,(end-time.monotonic_ns())/1e9)))
         def consume(kind,payload,ns,wall):
-            if rss_bytes()>limits.max_rss_mib*1024*1024:raise ValueError('RESEARCH_RSS_SOFT_BUDGET')
+            check_rss(limits)
             if kind=='frame':
                 payload=dict(payload,source_received_ms=payload['received_ms'],source_received_wall_ms=payload['received_wall_ms'],
                     received_ms=ns//1000000,received_wall_ms=wall)
@@ -171,7 +151,8 @@ def compare(evidence,selection):
 
 async def run_paper(plan_path,sha,research,output,seconds,qualification=None):
     from research.run_hyperliquid_paper import run_public
-    plan=load_plan(plan_path,sha);_,selection=select_verified(research,plan)
+    plan=load_plan(plan_path,sha);evidence,selection=select_verified(research,plan)
+    del evidence  # constructor re-verifies raw inputs; do not retain two full evidence graphs
     if plan['purpose']!='VALIDATION':raise ValueError('only fixed-design VALIDATION may enter public Paper')
     # No V1 fallback, including when zero pairs qualify. Preserve inspectable negative evidence.
     if not selection['ranking']:

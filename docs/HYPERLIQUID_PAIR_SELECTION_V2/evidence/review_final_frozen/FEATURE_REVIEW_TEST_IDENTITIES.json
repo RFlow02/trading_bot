@@ -1,0 +1,58 @@
+{
+  "reference": {
+    "kind": "parallel",
+    "wall_seconds": 354.48,
+    "identity_problems": [],
+    "fixture_errors": 0
+  },
+  "candidate": {
+    "kind": "parallel",
+    "wall_seconds": 370.64,
+    "identity_problems": [],
+    "fixture_errors": 0
+  },
+  "reference_tests": 4527,
+  "candidate_tests": 4536,
+  "only_in_reference": [],
+  "only_in_candidate": [
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_delayed_trade_within_window_is_still_invalid_not_silently_removed",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_economic_and_admission_checks_use_actual_allocated_capital",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_offline_resource_guards_aggregate_events_bytes_and_rss",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_primary_cli_refuses_conflicting_legacy_config_before_paper",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_processing_time_cannot_admit_evidence_that_expired_in_queue",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_research_freshness_depth_and_cost_changes_invalidate_semantic_profile",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt",
+    "research.research_tests.test_hyperliquid_v2_review.StructuralReviewTests.test_unqualified_research_cost_profile_never_enters_registry"
+  ],
+  "status_changed": [],
+  "reference_non_ok": [
+    [
+      "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+      "skip"
+    ]
+  ],
+  "candidate_non_ok": [
+    [
+      "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+      "skip"
+    ],
+    [
+      "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+      "skip"
+    ]
+  ],
+  "identical": false
+}

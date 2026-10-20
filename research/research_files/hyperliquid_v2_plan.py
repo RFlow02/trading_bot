@@ -26,15 +26,18 @@ class ResearchLimits:
     depth_band_bps:float=10.
     max_frames:int=30000
     max_events:int=60000
+    max_campaign_events:int=200000
+    max_evidence_mib:int=128
     max_mib:int=128
     max_rss_mib:int=768
     queue_size:int=256
     def __post_init__(self):
-        for key in ('ticker_ms','depth_ms','trade_ms','sample_ms','max_frames','max_events','max_mib','max_rss_mib','queue_size'):
+        for key in ('ticker_ms','depth_ms','trade_ms','sample_ms','max_frames','max_events','max_campaign_events','max_evidence_mib','max_mib','max_rss_mib','queue_size'):
             if type(getattr(self,key)) is not int or getattr(self,key)<=0:raise ValueError('positive exact Research limits required')
         if not 200<=self.sample_ms<=2000 or not 1<=self.queue_size<=256:raise ValueError('checkpoint/queue range')
         if not 1<=self.max_mib<=512 or not 128<=self.max_rss_mib<=4096:raise ValueError('bounded storage/RSS required')
         if self.max_frames>100000 or self.max_events>200000:raise ValueError('event count budget too large')
+        if self.max_campaign_events>200000 or not 1<=self.max_evidence_mib<=256:raise ValueError('campaign event/evidence budget too large')
         if any(v>60000 for v in self.freshness):raise ValueError('Research freshness exceeds 60s')
         if type(self.depth_band_bps) not in (int,float) or not math.isfinite(self.depth_band_bps) or not 0<self.depth_band_bps<=1000:
             raise ValueError('full-band depth geometry required')
@@ -64,6 +67,7 @@ def validate_plan(plan):
     limits=ResearchLimits(**plan['research_limits']);cfg=CampaignConfig(**plan['paper_config'])
     if cfg.policy!='U1':raise ValueError('V2 admission is qualified for U1 only; no new U2')
     checkpoints=0;duration=0
+    if limits.max_events*len(windows)>limits.max_campaign_events:raise ValueError('aggregate campaign event preflight exceeded')
     for w in windows:
         if (set(w)!={'id','regime','start_wall_ms','end_wall_ms'} or not isinstance(w['id'],str)
                 or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',w['id']) or w['id'] in seen):
@@ -101,6 +105,7 @@ def validate_plan(plan):
         physical_disk_upper_bound=(4*limits.max_mib*1024*1024+4*1024*1024)*len(windows),
         serialized_state_and_events_upper_bound=2*limits.max_mib*1024*1024+8*1024*1024,
         max_events_per_window=limits.max_events,max_frames_per_window=limits.max_frames,
+        max_campaign_events=limits.max_campaign_events,max_campaign_evidence_bytes=limits.max_evidence_mib*1024*1024,
         process_rss_soft_stop_bytes=limits.max_rss_mib*1024*1024,
         memory_semantics='STRUCTURAL_COUNTS_AND_MONITORED_RSS_SOFT_STOP_NOT_OS_RESERVATION',
         observation_seconds=duration/1000,elapsed_wall_seconds=(last-windows[0]['start_wall_ms'])/1000)
