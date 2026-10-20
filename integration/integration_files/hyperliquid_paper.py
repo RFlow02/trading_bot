@@ -114,7 +114,7 @@ class HyperliquidPaperConfig:
 
 
 class HyperliquidPaperSession:
-    def __init__(self, config, accounting_state, risk_session, journal_path, *, start_exchange_ms):
+    def __init__(self, config, accounting_state, risk_session, journal_path, *, start_exchange_ms, journal_factory=None):
         self.config, self.instrument = config, config.instrument
         self.symbol = self.instrument.coin
         if accounting_state.symbol != self.symbol:
@@ -129,7 +129,9 @@ class HyperliquidPaperSession:
         self.accounting, self.risk_session = accounting_state, risk_session
         self.fills, self.store, self.audit = frozenset(), OrderStore(), AuditTrail()
         self.ids, self.guard = ClientOrderIdGenerator(config.session_id), LocalTimeGuard()
-        self.journal = HyperliquidPaperJournal(journal_path)
+        self.journal = (journal_factory or HyperliquidPaperJournal)(journal_path)
+        self.desired_order_policy = None
+        self.health_inputs = None
         self.ledger = ExecutionEventLedger.from_records(
             [r['ledger'] for r in self.journal.records if r['kind'] == 'ledger'])
         self.fill_ledger = SpotFillLedger(self.instrument, PAPER_ACCOUNT)
@@ -260,7 +262,9 @@ class HyperliquidPaperSession:
                 inventory_config=self.config.inventory_config, id_generator=self.ids, audit_trail=self.audit,
                 paper_exchange=self.paper, latency_config=self.config.latency, decision_id=f'd-{decision_ms}',
                 processed_at_ms=decision_ms, risk_session=self.risk_session, risk_control=risk_control,
-                before_route=self._before_route(market))
+                before_route=self._before_route(market),
+                **({'desired_order_policy': self.desired_order_policy} if self.desired_order_policy is not None else {}),
+                **({'health_inputs': self.health_inputs} if self.health_inputs is not None else {}))
             self.guard.accept(decision_ms)
             self.risk_session = replace(self.risk_session, latch=decision.risk_result.risk_decision.next_latch)
             self.journal.append('decision', at=decision_ms, routed=len(decision.routed_orders),

@@ -42,7 +42,7 @@ def _utc(value, name):
 
 
 class InstrumentRegistry:
-    def __init__(self, value, *, repo_root=REPO):
+    def __init__(self, value, *, repo_root=REPO, instrument_type=Instrument):
         exact_keys(value, {"schema", "registry_id", "code_sources", "entries"}, "instrument registry")
         if value["schema"] != SCHEMA:
             raise RegistryError("unknown registry schema")
@@ -62,7 +62,7 @@ class InstrumentRegistry:
                 text(entry["activity_policy"]["basis"], "activity_policy.basis")
                 ActivityPolicy(entry["activity_policy"]["min_samples"], entry["activity_policy"]["min_quotable_fraction"])
             try:
-                instrument = Instrument.from_payload(entry["instrument"])
+                instrument = instrument_type.from_payload(entry["instrument"])
             except InstrumentError as error:
                 raise RegistryError(str(error)) from error
             if instrument.symbol in self.entries:

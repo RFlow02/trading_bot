@@ -1,0 +1,208 @@
+"""Finite serial Hyperliquid control plane; native Selector/Registry/Risk/OMS/Paper.
+
+Frozen shortlist and disjoint virtual buckets. No rotation with open orders or
+residual inventory, no auto-liquidation, no live gateway. Replay uses the same
+receive-ordered inputs, not a second execution engine.
+"""
+from collections import Counter
+from dataclasses import asdict,replace
+from decimal import Decimal as D
+from pathlib import Path
+import json
+
+from accounting.accounting_files.accounting_models import AccountingState
+from integration.integration_files.hyperliquid_paper import HyperliquidPaperConfig
+from integration.integration_files.hyperliquid_campaign_session import CampaignPaperSession
+from integration.integration_files.risk_session_state import start_risk_session
+from market_data.market_files.hyperliquid_spot import HyperliquidSpotInstrument
+from market_data.market_files.hyperliquid_events import trade_identity
+from oms.oms_files.execution_response import ExecutionResponseType
+from oms.oms_files.execution_event_ledger import Admission
+from orchestration.hyperliquid_policy import CampaignConfig,paper_risk_config,resolve_paper_trial
+from orchestration.portfolio import partition_virtual_capital,reconcile
+from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy,discover,balanced_observation_order
+from pair_selection.selector_files.hyperliquid_observer import HyperliquidObserver,ObservationPolicy
+from pair_selection.selector_files.pair_selector import SelectorConfig
+from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
+from quote_engine.quote_files.inventory import InventoryConfig
+from quote_engine.quote_files.quote_engine import QuoteConfig
+from recovery.recovery_files.session_ownership import SessionLease
+from risk.risk_files.risk_models import ControlInputs,RiskLatch,LatchPhase,HealthInputs,HealthSignal,HealthState
+
+
+def jsonable(value):return json.loads(json.dumps(value,default=str))
+
+
+class HyperliquidCampaign:
+    def __init__(self,root,header,capture):
+        self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True)
+        if (self.root/'campaign.json').exists():raise ValueError('campaign domain exists; replay/inspect, never reset balances')
+        self.lease=SessionLease(self.root);self.capture=capture;self.header=header
+        self.config=CampaignConfig(**header['config'])
+        self.universe=discover(header['metadata'],UniversePolicy(**header['universe_policy']),known_at_ms=header['metadata_known_at_ms'])
+        self.instruments={r['coin']:HyperliquidSpotInstrument.from_payload(r['instrument'])
+            for r in self.universe['universe'] if r['coin'] in self.universe['candidates']}
+        self.observer=HyperliquidObserver(self.instruments,ObservationPolicy(freshness_ms=self.config.freshness_ms))
+        self.candles=dict(header.get('candles',{}));self.sessions={};self.initial={};self.entry_mids={}
+        self.selection=None;self.admissions={};self.budgets=dict(allocations={},idle_quote=D(self.config.virtual_quote))
+        self.start_ms=None;self.last_frame=None;self.status='OBSERVING';self.errors=[]
+        self.trade_ids={c:{} for c in self.instruments};self.counts=Counter();self.curves={};self.risk_counts={}
+        self._persist()
+
+    def _persist(self):
+        temp=self.root/'campaign.tmp';temp.write_text(json.dumps(dict(status=self.status,
+            shortlist=list(self.sessions),errors=self.errors),sort_keys=True),encoding='utf-8');temp.replace(self.root/'campaign.json')
+
+    def select(self,frame):
+        end=self.start_ms+self.config.observation_seconds*1000
+        self.selection=self.observer.evaluate(self.start_ms,end,SelectorConfig(**self.config.selector),
+            order_notional=float(D(self.config.per_pair_quote)/10))
+        bbo={c:(float(b.snapshot.bids[0].price),float(b.snapshot.asks[0].price))
+            for c,b in self.observer.books.items() if b.snapshot is not None}
+        self.selection['balanced_observation_audit']=balanced_observation_order(self.universe,bbo,len(bbo))
+        results={r['symbol']:r for r in self.selection['selection']}
+        allowed=[]
+        for coin in self.selection['ranking']:
+            resolution=resolve_paper_trial(self.instruments[coin],self.config,results[coin],
+                self.header.get('qualification_receipt'),frame['received_wall_ms'])
+            self.admissions[coin]=resolution
+            if resolution['status'] in ('QUALIFIED','QUALIFICATION_TRIAL'):allowed.append(coin)
+        self.budgets=partition_virtual_capital(D(self.config.virtual_quote),allowed,self.config.max_pairs,D(self.config.per_pair_quote))
+        for coin,budget in self.budgets['allocations'].items():
+            if budget< D(100):
+                self.admissions[coin]=dict(status='REFUSED',reasons=['TEN_BANDS_MIN_NOTIONAL_NOT_FUNDED']);continue
+            instrument=self.instruments[coin];book=self.observer.books[coin]
+            if book.snapshot is None:continue
+            cfg=HyperliquidPaperConfig(instrument,'hl-paper-'+str(instrument.pair_index),
+                QuoteConfig(3,1.,1.,.5,.5,float(budget/2),float(budget/2),.7,.7,0.),
+                InventoryConfig(.5,.2,0.,1.),PaperLatencyConfig(40,70,30,60),D(self.config.maker_fee_rate),
+                self.observer.policy.depth_band_bps/100,self.config.freshness_ms)
+            initial=AccountingState(coin,D(0),budget,None,D(0),D(0))
+            session=CampaignPaperSession(cfg,initial,None,self.root/f'pair-{instrument.pair_index}.sqlite3',
+                start_exchange_ms=book.snapshot.exchange_time_ms,strategy=self.config.policy,
+                candles=self.candles.get(coin,[]),known_at_wall_ms=frame['received_wall_ms'],
+                max_records=self.config.max_session_records)
+            s=book.snapshot
+            payload=dict(coin=coin,time=s.exchange_time_ms,levels=[
+                [dict(px=str(x.price),sz=str(x.size),n=x.orders) for x in levels] for levels in (s.bids,s.asks)])
+            session.on_l2(payload,book.received_ms)
+            session.risk_session=start_risk_session(initial,session.market_state(frame['processing_ms']),
+                paper_risk_config(self.config,budget),RiskLatch(LatchPhase.NORMAL,None,(),None))
+            self.sessions[coin]=session;self.initial[coin]=jsonable(asdict(initial))
+            self.entry_mids[coin]=(s.bids[0].price+s.asks[0].price)/2
+            self.curves[coin]=[];self.risk_counts[coin]=Counter()
+        self.status='PAPER_TRIAL' if self.sessions else 'NO_ADMITTED_PAIRS'
+        self.capture.append('selection',jsonable(dict(universe=self.universe,selection=self.selection,
+            admissions=self.admissions,budgets=self.budgets)))
+        self._persist()
+
+    def process(self,frame):
+        self.lease.require_owned()
+        for key in ('received_ms','received_wall_ms','processing_ms'):
+            if type(frame.get(key)) is not int or frame[key]<0:raise ValueError('explicit frame clocks required')
+        if frame['processing_ms']<frame['received_ms']:raise ValueError('processing cannot precede receipt')
+        if self.last_frame and frame['received_ms']<self.last_frame['received_ms']:raise ValueError('receive clock rollback')
+        self.last_frame=frame
+        if self.start_ms is None:self.start_ms=frame['received_ms']
+        self.capture.append('frame',frame);self.counts['frames']+=1
+        channel,data=frame['channel'],frame['data']
+        if channel=='candles':
+            self.candles[data['coin']]=data['candles']
+            if data['coin'] in self.sessions:self.sessions[data['coin']].candles=data['candles']
+            return
+        if channel=='gap':
+            if self.selection is None:self.observer.event('gap',{},frame['received_ms'])
+            if self.sessions:
+                self.status='QUARANTINED_GAP';self.errors.append('PUBLIC_GAP_FILL_HISTORY_UNIDENTIFIED')
+                for session in self.sessions.values():session.paper.invalidate_run()
+                self._persist()
+            return
+        values=data if channel=='trades' else [data]
+        for raw in values:
+            coin=raw.get('coin')
+            if coin not in self.instruments:raise ValueError('unknown market data identity')
+            if self.selection is None:self.observer.event(channel,raw,frame['received_ms'])
+            if coin in self.sessions and self.status=='PAPER_TRIAL':
+                session=self.sessions[coin]
+                try:
+                    if channel=='l2Book':session.on_l2(raw,frame['received_ms'])
+                    elif channel=='trades':
+                        key,terms=trade_identity(raw,coin)
+                        previous=self.trade_ids[coin].get(key)
+                        if previous is not None:
+                            if previous!=terms:raise ValueError('conflicting market trade')
+                            self.counts['duplicate_trades']+=1;continue
+                        if len(self.trade_ids[coin])>=100000:raise ValueError('PUBLIC_TRADE_ID_BUDGET_EXHAUSTED')
+                        self.trade_ids[coin][key]=terms
+                        if raw['time']<session.paper.current_time_ms:
+                            self.counts['pre_frontier_trades_not_simulated']+=1;continue
+                        session.on_trade(raw,frame['received_ms'])
+                    if channel in ('l2Book','trades'):self._step(coin,raw['time'],frame)
+                except BaseException as error:
+                    session.paper.invalidate_run();self.status='QUARANTINED_ERROR'
+                    self.errors.append(type(error).__name__+':'+str(error));self._persist();raise
+        if self.selection is None and frame['received_ms']>=self.start_ms+self.config.observation_seconds*1000:
+            self.select(frame)
+
+    def _step(self,coin,exchange_ms,frame,kill=False):
+        session=self.sessions[coin]
+        session.known_at_wall_ms=frame['received_wall_ms']
+        session.health_inputs=HealthInputs(*(HealthSignal(HealthState.OK,None) for _ in range(3)))
+        local=max(frame['processing_ms'],session.guard.last_local_ms or 0)
+        decision,outcomes=session.step(decision_ms=local,feedback_ms=local,
+            target_exchange_ms=max(exchange_ms,session.paper.current_time_ms),risk_control=ControlInputs(kill))
+        if decision is not None:
+            self.risk_counts[coin][decision.risk_result.risk_decision.action.name]+=1
+        market=session.market_state(local)
+        if market is not None:
+            equity=session.accounting.quote_quantity+session.accounting.base_quantity*D(str((market.best_bid+market.best_ask)/2))
+            if len(self.curves[coin])>=self.config.max_session_records:raise ValueError('EQUITY_HISTORY_BUDGET_EXHAUSTED')
+            self.curves[coin].append((local,str(equity)))
+        self.counts['simulated_fill_events']+=sum(a is Admission.APPLY and r.response_type is ExecutionResponseType.FILL_RECEIVED for a,r in outcomes)
+
+    def finish(self,reason='STOP_REQUESTED'):
+        # Only causal frontier is drained; do not invent future public data to fill/cancel orders.
+        for coin,session in self.sessions.items():
+            if not session.paper.failed and self.last_frame:
+                self._step(coin,session.paper.current_time_ms,self.last_frame,True)
+        if self.status=='PAPER_TRIAL':self.status='STOPPED_WITH_HELD_CAPITAL'
+        self._persist()
+        report=self.report();report['stop_reason']=reason
+        (self.root/'report.json').write_text(json.dumps(report,sort_keys=True,indent=2),encoding='utf-8')
+        for session in self.sessions.values():session.journal.close()
+        self.lease.close()
+        return report
+
+    def report(self):
+        pairs={};total=D(self.budgets['idle_quote']);benchmark=D(0)
+        for coin,session in self.sessions.items():
+            state=session.accounting;book=session.book.snapshot
+            mid=None if book is None else (book.bids[0].price+book.asks[0].price)/2
+            budget=self.budgets['allocations'][coin]
+            equity=None if mid is None else state.quote_quantity+state.base_quantity*mid
+            if equity is not None:total+=equity
+            hold=None if mid is None else mid/self.entry_mids[coin]-1
+            if hold is not None:benchmark+=budget*hold
+            curve=[D(v) for _,v in self.curves[coin]];peak=budget;drawdown=D(0)
+            for value in curve:peak=max(peak,value);drawdown=max(drawdown,(peak-value)/peak)
+            active=session.store.active_orders(coin)
+            pairs[coin]=dict(initial_quote=str(budget),accounting=jsonable(asdict(state)),
+                equity=None if equity is None else str(equity),realized_pnl=str(state.realized_pnl),
+                unrealized_pnl=None if mid is None else str(state.base_quantity*(mid-(state.average_cost or D(0)))),
+                net_return=None if equity is None else str(equity/budget-1),
+                buy_hold_return=None if hold is None else str(hold),
+                alpha_vs_buy_hold=None if equity is None else str(equity/budget-1-hold),
+                drawdown=str(drawdown),active_orders=jsonable([asdict(o) for o in active]),
+                risk_counts=dict(self.risk_counts[coin]),fees_quote=str(state.fees_paid_quote),
+                reconciliation=reconcile(self.initial[coin],jsonable(asdict(state))),
+                event_ledger_counts=dict(session.ledger.counts),paper_failed=session.paper.failed,
+                markout='UNAVAILABLE_UNTIL_CAUSAL_POST_FILL_SAMPLES',
+                fill_probability='UNIDENTIFIED_FROM_PUBLIC_L2',fill_model='NATIVE_FIFO_UNKNOWN_QUEUE_CONSERVATIVE')
+        initial=D(self.config.virtual_quote)
+        return jsonable(dict(schema='STARK_HL_CAMPAIGN_REPORT_V1',status=self.status,policy=self.config.policy,
+            config=self.config.payload(),universe=self.universe,selection=self.selection,admissions=self.admissions,
+            portfolio=dict(budgets=self.budgets,equity=total,net_return=total/initial-1,
+                alpha_vs_cash=total/initial-1,alpha_vs_buy_hold=(total-initial-benchmark)/initial,
+                rotation='FROZEN_SHORTLIST_NO_AUTO_LIQUIDATION',capital_released=False),pairs=pairs,
+            counts=dict(self.counts),errors=self.errors,operational_scope='PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY',
+            multi_day_qualification='NOT_COMPLETED',v2_operational=False))
