@@ -19,7 +19,7 @@ from research.research_files.research_evidence import replay_symbol
 from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs
 from pair_selection.selector_files import pair_metrics_updated as m
-from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,snapshot_bounds,gate_evidence
+from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,snapshot_bounds,gate_evidence,observed_quote_events
 
 
 def code_manifest():return source_manifest(ROOT,QUALIFICATION_SOURCES)
@@ -95,18 +95,19 @@ def build_window(path,plan,window):
             or any(b-a>2*state.limits.sample_ms*1000000 for a,b in zip(deadlines,deadlines[1:]))):
         raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
     cfg=CampaignConfig(**plan['paper_config']);selector=SelectorConfig(**cfg.selector)
+    events=observed_quote_events(state.events,freshness_ms=state.limits.ticker_ms) if data_profile(plan)==OBSERVATION_PROFILE else state.events
     output={};profiles=[]
     for coin,instrument in sorted(state.instruments.items()):
         schedules={}
         for name,schedule in (('OBSERVED',deadlines),('500MS',range(start,end+1,500000000)),('200MS',range(start,end+1,200000000))):
             check_rss(state.limits)
-            schedules[name]=replay_symbol(state.events,coin,start,end,schedule,state.limits.freshness,
+            schedules[name]=replay_symbol(events,coin,start,end,schedule,state.limits.freshness,
                 book_identity=snapshot_identity,book_depth=snapshot_depth,channel_expiry=channel_expiry,markout_clock_ns=True,
                 **(dict(book_bounds=snapshot_bounds) if data_profile(plan)==OBSERVATION_PROFILE else {}))
             schedules[name]['distinct_snapshots']=schedules[name].pop('distinct_book_nonces')
             schedules[name]['wire_continuity']='OBSERVED_CONNECTION_NO_WIRE_SEQUENCE_PROOF; GAP_FAIL_CLOSED'
         channel=schedules['OBSERVED']
-        profile=profile_from_channels(state.events,channel,start,end,selector,float(Decimal(cfg.per_pair_quote)/10))
+        profile=profile_from_channels(events,channel,start,end,selector,float(Decimal(cfg.per_pair_quote)/10))
         profiles.append(profile);native=asdict(select_pairs([profile],selector)[0])
         mid=next((r['mid'] for r in reversed(channel['samples']) if r['mid'] is not None),None)
         output[coin]=dict(id=window['id'],regime=window['regime'],symbol=coin,start_ns=start,end_ns=end,
@@ -121,6 +122,10 @@ def build_window(path,plan,window):
         if data_profile(plan)==OBSERVATION_PROFILE:
             output[coin]['v2_gate_evidence']=gate_evidence(profile,channel,selector,required_depth=cfg.per_pair_quote)
             output[coin]['provenance']['snapshots']='FULL_PRECISION_INTERVAL_BOUNDS; EXACT_VALUES_REMAIN_SEPARATE'
+            output[coin]['provenance']['quotes']=dict(profile=OBSERVATION_PROFILE,
+                actual_bbo=sum(r.symbol==coin and getattr(r,'quote_origin',None)=='ACTUAL_BBO' for r in events),
+                actual_l2_touch=sum(r.symbol==coin and getattr(r,'quote_origin',None)=='ACTUAL_FULL_PRECISION_L2_TOUCH' for r in events),
+                max_entry_age_ms=250,max_future_lag_ms=250,unchanged_price_bridging=False)
     return output
 
 

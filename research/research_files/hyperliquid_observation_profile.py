@@ -32,6 +32,45 @@ def profile_contract(plan):
 def snapshot_bounds(event):return event.payload.bounds
 
 
+def observed_quote_events(events,*,freshness_ms=8000):
+    """Project actual full-precision L2 touches as quotes, never as BBO messages.
+
+    Preserve recorded order/availability. Stale-source snapshots still supply
+    their book, but cannot roll a newer quote backwards. Same source time with
+    different touches invalidates the window. A duplicate never refreshes age.
+    The caller must first authenticate recordings/full-precision feed provenance.
+    """
+    from types import SimpleNamespace
+    from replay.replay_files.raw_market_models import RawRecordType as K,TickerData
+    if type(freshness_ms) is not int or not 0<freshness_ms<=60000:raise ValueError('HL_QUOTE_FRESHNESS_REQUIRED')
+    if len(events)>200000:raise ValueError('HL_QUOTE_PROJECTION_EVENT_BUDGET')
+    seen={};latest={};out=[];last=-1
+    for event in events:
+        ns=event.timing.local_received_monotonic_ns
+        if ns<last:raise ValueError('HL_QUOTE_RECEIPT_ROLLBACK')
+        last=ns;p=event.payload;quote=None
+        if event.record_type is K.MARKET_BOOK:
+            out.append(event)
+            quote=TickerData(p.bids[0][0],p.asks[0][0],p.bids[0][1],p.asks[0][1])
+            origin='ACTUAL_FULL_PRECISION_L2_TOUCH'
+        elif event.record_type is K.MARKET_TICKER:quote=p;origin='ACTUAL_BBO'
+        else:out.append(event)
+        if quote is None:continue
+        if not 0<=event.timing.local_received_wall_clock_ms-event.timing.exchange_timestamp_ms<=freshness_ms:continue
+        if not 0<quote.best_bid<quote.best_ask:raise ValueError('HL_QUOTE_PROJECTION_INVALID_TOUCH')
+        coin=event.symbol;source=event.timing.exchange_timestamp_ms;key=(coin,source)
+        terms=(quote.best_bid,quote.best_ask)
+        if key in seen:
+            if seen[key]!=terms:raise ValueError('HL_QUOTE_SAME_SOURCE_CONFLICT')
+            continue
+        seen[key]=terms
+        if source<latest.get(coin,-1):continue
+        latest[coin]=source
+        out.append(SimpleNamespace(symbol=coin,record_type=K.MARKET_TICKER,timing=event.timing,
+            payload=quote,quote_origin=origin))
+    return out
+
+
 def depth_persistence_proof(samples,required,threshold):
     """For each observed interval L <= true band depth <= U (or U unknown).
 
