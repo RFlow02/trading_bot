@@ -74,7 +74,6 @@ def run_paper_decision_cycle(
     before_route=None,
     *,
     health_inputs: HealthInputs | None = None,
-    desired_order_policy=None,
 ) -> PaperDecisionCycleResult:
     """Route one decision; the caller owns MarketState freshness/health validation.
 
@@ -103,8 +102,22 @@ def run_paper_decision_cycle(
         audit_trail, paper_exchange, latency_config, decision_id, processed_at_ms,
         volatility_config, sizing_config, risk_session, risk_control, before_route,
         health_inputs=health_inputs, projected_inventory_guard=True,
-        **({"desired_order_policy": desired_order_policy} if desired_order_policy is not None else {}),
     )
+
+
+def run_policy_paper_decision_cycle(*args, desired_order_policy, **kwargs):
+    """Explicit policy ingress; the frozen public legacy signature stays intact.
+
+    Bind the SAME public inputs, require Risk, and force the same capital guard.
+    No global monkeypatch and no second OMS or execution engine.
+    """
+    import inspect
+    bound=inspect.signature(run_paper_decision_cycle).bind(*args,**kwargs)
+    bound.apply_defaults()
+    if not callable(desired_order_policy) or not validate_risk_mode(bound.arguments['risk_session'],bound.arguments['risk_control']):
+        raise ValueError('policy ingress requires callable policy and explicit Risk session/control')
+    return _run_paper_decision_cycle(**bound.arguments,projected_inventory_guard=True,
+                                    desired_order_policy=desired_order_policy)
 
 
 def _run_paper_decision_cycle(

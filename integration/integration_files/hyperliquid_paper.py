@@ -30,7 +30,7 @@ from pathlib import Path
 from accounting.accounting_files.accounting_engine import apply_execution_result
 from accounting.accounting_files.accounting_models import FeeSchedule
 from accounting.accounting_files.hyperliquid_fills import SpotFillLedger, parse_spot_fill
-from integration.integration_files.paper_decision_cycle import run_paper_decision_cycle
+from integration.integration_files.paper_decision_cycle import run_paper_decision_cycle, run_policy_paper_decision_cycle
 from market_data.market_files.hyperliquid_spot import HyperliquidDataError, L2SnapshotBook
 from market_data.market_files.market_state import build_market_state
 from market_data.market_files.mexc_client import calculate_sampled_volatility_bps, create_raw_state
@@ -255,7 +255,8 @@ class HyperliquidPaperSession:
         else:
             tick = float(price_quantum(Decimal(repr(market.best_ask))*TICK_HEADROOM, self.instrument.sz_decimals))
             constraints = self._constraints(tick)
-            decision = run_paper_decision_cycle(
+            runner = run_paper_decision_cycle if self.desired_order_policy is None else run_policy_paper_decision_cycle
+            decision = runner(
                 market_state=market, accounting_state=self.accounting, order_store=self.store,
                 fee_schedule=self.fee_schedule, quote_config=self.config.quote_config,
                 instrument_constraints=constraints.quote_constraints, execution_constraints=constraints,
