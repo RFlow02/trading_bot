@@ -1,0 +1,17 @@
+{
+  "runtime_identical_to_qualified_final_branch": true,
+  "source_manifest_sha256": "b29f30ad2b9915e249cb98af020e17ed2dd1994b96720ab3d09b69e4fc741a49",
+  "additional_audit_files": 127,
+  "historical_audit_artifacts_verified": {
+    "OMS_DEEP_AUDIT_V1": 42,
+    "QUOTE_ENGINE_DEEP_AUDIT_V1": 41,
+    "HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019": 41
+  },
+  "conflicts": [],
+  "whitespace_check": "PASS",
+  "worktree_crlf_only": [
+    "docs/OMS_DEEP_AUDIT_V1/.gitattributes",
+    "docs/QUOTE_ENGINE_DEEP_AUDIT_V1/.gitattributes"
+  ],
+  "artifact_verification": "EXACT_GIT_INDEX_BLOBS; CRLF checkout variants identified"
+}

@@ -1,0 +1,438 @@
+{
+  "master": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "final": "b6f82095cec614f1835c19393083f57b46616d58",
+  "branches": [
+    {
+      "branch": "origin",
+      "sha": "b6f82095cec614f1835c19393083f57b46616d58",
+      "scope": false,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "audit/oms-deep-v1",
+      "sha": "035ea685d77ae7c36463ddecc7782ca78982a01e",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": false,
+      "base": "9dcc77d3777784d240b1c481b1817c9f5c64120f",
+      "changes": [
+        "A\tdocs/OMS_DEEP_AUDIT_V1/.gitattributes",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/FAILURE_MATRIX.md",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/FORENSIC_FINDINGS.md",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/PERFORMANCE.md",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/REMEDIATION_PLAN.md",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/REPORT.md",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/STATE_MACHINE_REVIEW.md",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/ARCHITECTURE_INVENTORY.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/ARTIFACT_SHA256.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/BASELINE_MANIFEST.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/CCXT_LICENSE.txt",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/FULL_RUN.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/GIT_STATE.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/HISTORICAL_LOG_INDEX.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/NATIVE_FAULT_TEST_DETAILS.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/RUNTIME.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/SOURCE_PRESERVATION.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/SUITE_REPORT.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/benchmark.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/benchmark.py",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/ccxt_async_hyperliquid.py.txt",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/ccxt_base_exchange.py.txt",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/ccxt_pro_hyperliquid.py.txt",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/determinism.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed0.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed0.log",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed12345.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed12345.log",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed0.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed0.log",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed12345.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed12345.log",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/full_suite_console.log",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/full_suite_runner_original.py.txt",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/historical_index_original.py.txt",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/hyperliquid_probe.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/hyperliquid_probe.py",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/oms_probe.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/oms_probe.py",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/quote_probe.json",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/quote_probe.py",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/run_diagnostics.py",
+        "A\tdocs/OMS_DEEP_AUDIT_V1/evidence/sitecustomize_original.py.txt"
+      ],
+      "log": [
+        "035ea68 docs(audit): add OMS forensic and execution reliability review"
+      ]
+    },
+    {
+      "branch": "audit/quote-engine-deep-v1",
+      "sha": "78cf8a477fcc270bcd778d0c8e0eed00ec574e6f",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": false,
+      "base": "9dcc77d3777784d240b1c481b1817c9f5c64120f",
+      "changes": [
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/.gitattributes",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/FINDINGS.md",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/IMPLEMENTATION_PLAN.md",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/REPORT.md",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/STRATEGY_OPTIMIZATION.md",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/TEST_EVIDENCE.md",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/ARCHITECTURE_INVENTORY.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/ARTIFACT_SHA256.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/BASELINE_MANIFEST.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/CCXT_LICENSE.txt",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/FULL_RUN.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/GIT_STATE.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/HISTORICAL_LOG_INDEX.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/NATIVE_FAULT_TEST_DETAILS.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/RUNTIME.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/SOURCE_PRESERVATION.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/SUITE_REPORT.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/benchmark.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/benchmark.py",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/ccxt_async_hyperliquid.py.txt",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/ccxt_base_exchange.py.txt",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/ccxt_pro_hyperliquid.py.txt",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/determinism.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed0.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed0.log",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed12345.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/oms_probe_seed12345.log",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed0.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed0.log",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed12345.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/determinism/quote_probe_seed12345.log",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/full_suite_console.log",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/full_suite_runner_original.py.txt",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/historical_index_original.py.txt",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/hyperliquid_probe.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/hyperliquid_probe.py",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/oms_probe.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/oms_probe.py",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/quote_probe.json",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/quote_probe.py",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/run_diagnostics.py",
+        "A\tdocs/QUOTE_ENGINE_DEEP_AUDIT_V1/evidence/sitecustomize_original.py.txt"
+      ],
+      "log": [
+        "78cf8a4 docs(audit): add Quote Engine strategy and correctness review"
+      ]
+    },
+    {
+      "branch": "claude/risk-engine-v1-spec",
+      "sha": "c292775b5c8d9fdf071c3aceededf8d13b484f56",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "codex/fwd01-consolidation",
+      "sha": "595f1200bda1d2e3d2f6463c1dc7503d87e3a0d9",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "codex/fwd01-g3-reconciliation-veto",
+      "sha": "e612785d95d88e17ee40156be1b09533d06989ff",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "docs/d-lr-10-segmented-evidence",
+      "sha": "e55212feaf1c9ba7d84c8f08b5dc2742ced48e58",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "docs/driver-trade-id-bounded-dedup",
+      "sha": "fab2a0da8cee10eeada3ceedf16561ebb8cd9ce1",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "docs/hyperliquid-infrastructure-audit-20261019",
+      "sha": "f7528df933d746fa185e461db55142689a332f9e",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": false,
+      "base": "9dcc77d3777784d240b1c481b1817c9f5c64120f",
+      "changes": [
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/.gitattributes",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/DOCUMENT_INDEX.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/PACKAGE_MANIFEST.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/README.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/REPORT.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/SOURCE_INVENTORY.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/AUDIT_MANIFEST.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/DOCUMENT_INDEX.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/REPORT_COMPLETO.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/SOURCE_INVENTORY.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/TEST_EVIDENCE.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/TEST_EVIDENCE.md",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/build_appendices.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/component_import_graph.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/determinism_seed0.ndjson",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/determinism_seed12345.ndjson",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/finalize_evidence.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/git_status_after.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/git_status_before.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/guard/sitecustomize.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/inspect_snapshot.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/installed_ccxt_4_5_78/LICENSE.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/installed_ccxt_4_5_78/async_support/hyperliquid.py.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/installed_ccxt_4_5_78/base/exchange.py.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/installed_ccxt_4_5_78/hyperliquid.py.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/installed_ccxt_4_5_78/pro/hyperliquid.py.txt",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/inventory.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/local_source_diff.patch",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/offline_probes.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/offline_probes.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/preservation.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/render_report.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/report_source_references.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/rerun_attestation.ndjson",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/rerun_attestation_execution.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/run_offline.py",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/runtime_evidence.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/source_manifest_after.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/source_manifest_before.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/suite_verified/SUITE_REPORT.json",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/suite_verified_console.log",
+        "A\tdocs/HYPERLIQUID_INFRASTRUCTURE_AUDIT_20261019/evidence/suite_verified_execution.json"
+      ],
+      "log": [
+        "f7528df docs: add STARK infrastructure audit for Hyperliquid Spot readiness"
+      ]
+    },
+    {
+      "branch": "feat/a4-trade-id-store",
+      "sha": "5d5ecae05f11275876f04dd9d9ad8ae28716f898",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/coverage-integrity-temporal-audit-v1",
+      "sha": "ce13cd5fac57f03e99d85dbdde33863203dab874",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/d-lr-10-segmented-evidence",
+      "sha": "f8831db8bd6aa9a41b7ba9c899dbd266b59998fb",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/discovery-manager-v1",
+      "sha": "b946ea0e106f847134eb5cb52ca281e11ee1b2cb",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/engineering-optimization-v1",
+      "sha": "913cd933764bfe1f2b0588d4166d595bd190e92d",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/hyperliquid-spot-foundation",
+      "sha": "068a9a210737a75f23d0eff94493ada619f4d44b",
+      "scope": true,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/live-multi-epoch-plan",
+      "sha": "c822540262e6be4d5b6b4fb20bb0003fa33d97d1",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/market-research-pair-selector-v2",
+      "sha": "cb5cb79e81c004cb63357275ffe36513afbbe823",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/markout-tolerance-counterfactual-v1",
+      "sha": "e1ec1f8991f1394af8870ff3cb825b2ef8052520",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/session-orchestrator",
+      "sha": "0e294d53ec61e8bde9cb941169c8c4a2871a18cc",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/targeted-research-observation-v1",
+      "sha": "3d0059b39d35fe87808315cf25a825dddd46f876",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feat/temporal-observability-sampling-v1",
+      "sha": "12bcb824b66cd28243ad00edd5787aad76409428",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feature/adaptive-temporal-engine-v1",
+      "sha": "b6f82095cec614f1835c19393083f57b46616d58",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feature/hyperliquid-autonomous-paper-v1",
+      "sha": "8e2fa998ccf96dcd5eda9bb8b8fe84970c253d02",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "feature/hyperliquid-pair-selection-v2-v1",
+      "sha": "4fd2048fcbad2ad0b8621eda067fb796981801cf",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "fix/hyperliquid-research-root-causes-v1",
+      "sha": "7f1be38c08433b6c34244f051de10ab81be0edec",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "fix/research-v2-missing-trade-ids",
+      "sha": "91c035c58f623bba76522dfd8bf06f07fda21703",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "fwd-l-v4-profile",
+      "sha": "f406622dcca110493acd838d426eb136eec13cd3",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "g2-bounded-state",
+      "sha": "3a3d37a6ea2c8443958ecf95d0a693506918d7c2",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "halt-incremental-verification",
+      "sha": "4b9bf5ed2a4b9d4ddbf3673369520d1cfd4cce87",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "integration-mec-fwdl4",
+      "sha": "f6806b458337e70a63259ae1e18fb98811c2e47b",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "long-run-bounded-memory",
+      "sha": "0bf9ecda1269c06230b00bbd25f74f9f3be05797",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "master",
+      "sha": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "multi-epoch-clock",
+      "sha": "1ac4d5de7a443ca2caa51d22df4afa78a92e2b21",
+      "scope": false,
+      "already_master": false,
+      "in_final_chain": false
+    },
+    {
+      "branch": "perf/native-replay-admitted-bisect",
+      "sha": "41d6fd52271f823b61ff37f314735d0267a0f3f1",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "proto/journal-dictionary",
+      "sha": "f8f0101105d07b3167352ddc6800c5f088e0da98",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "qualification/hyperliquid-v2-final-v1",
+      "sha": "62947389807bdb46c33b56a16f176a427ffd67ea",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "refactor/quote-engine-orchestration",
+      "sha": "0a1a942bd0f203935eadc11b4d0a6502799f7ec6",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "research/autonomous-market-data-calibration-v1",
+      "sha": "d76e24e343e7f2fd039de86ba67f082ea15ac0b1",
+      "scope": false,
+      "already_master": true,
+      "in_final_chain": true
+    },
+    {
+      "branch": "research/research-pipeline-v2-architecture-audit",
+      "sha": "1069dd2b14e9cfc945037d072af69903cc3fcdc4",
+      "scope": false,
+      "already_master": false,
+      "in_final_chain": false
+    },
+    {
+      "branch": "review/hyperliquid-autonomous-paper-v1",
+      "sha": "b5f2047e38ef76cd953a2ddb308b0b6b92b82dcf",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    },
+    {
+      "branch": "review/hyperliquid-pair-selection-v2-v1",
+      "sha": "c017d1d0ebecaf16bd2afe3231272a694c76e3df",
+      "scope": true,
+      "already_master": false,
+      "in_final_chain": true
+    }
+  ]
+}

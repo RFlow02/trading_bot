@@ -1,0 +1,68 @@
+{
+  "merge_commit": "cfbacc3c4b73cf455f72e6400a6ac0b4add85fb0",
+  "parents": [
+    "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+    "b6f82095cec614f1835c19393083f57b46616d58",
+    "f7528df933d746fa185e461db55142689a332f9e",
+    "035ea685d77ae7c36463ddecc7782ca78982a01e",
+    "78cf8a477fcc270bcd778d0c8e0eed00ec574e6f"
+  ],
+  "target": "refs/heads/master",
+  "previous_master": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "included": [
+    {
+      "branch": "audit/oms-deep-v1",
+      "sha": "035ea685d77ae7c36463ddecc7782ca78982a01e"
+    },
+    {
+      "branch": "audit/quote-engine-deep-v1",
+      "sha": "78cf8a477fcc270bcd778d0c8e0eed00ec574e6f"
+    },
+    {
+      "branch": "docs/hyperliquid-infrastructure-audit-20261019",
+      "sha": "f7528df933d746fa185e461db55142689a332f9e"
+    },
+    {
+      "branch": "feat/hyperliquid-spot-foundation",
+      "sha": "068a9a210737a75f23d0eff94493ada619f4d44b"
+    },
+    {
+      "branch": "feature/adaptive-temporal-engine-v1",
+      "sha": "b6f82095cec614f1835c19393083f57b46616d58"
+    },
+    {
+      "branch": "feature/hyperliquid-autonomous-paper-v1",
+      "sha": "8e2fa998ccf96dcd5eda9bb8b8fe84970c253d02"
+    },
+    {
+      "branch": "feature/hyperliquid-pair-selection-v2-v1",
+      "sha": "4fd2048fcbad2ad0b8621eda067fb796981801cf"
+    },
+    {
+      "branch": "fix/hyperliquid-research-root-causes-v1",
+      "sha": "7f1be38c08433b6c34244f051de10ab81be0edec"
+    },
+    {
+      "branch": "qualification/hyperliquid-v2-final-v1",
+      "sha": "62947389807bdb46c33b56a16f176a427ffd67ea"
+    },
+    {
+      "branch": "review/hyperliquid-autonomous-paper-v1",
+      "sha": "b5f2047e38ef76cd953a2ddb308b0b6b92b82dcf"
+    },
+    {
+      "branch": "review/hyperliquid-pair-selection-v2-v1",
+      "sha": "c017d1d0ebecaf16bd2afe3231272a694c76e3df"
+    }
+  ],
+  "runtime_manifest_sha256": "b29f30ad2b9915e249cb98af020e17ed2dd1994b96720ab3d09b69e4fc741a49",
+  "runtime_identical_to_qualified_branch": true,
+  "qualified_branch": "b6f82095cec614f1835c19393083f57b46616d58",
+  "conflicts": [],
+  "force_push": false,
+  "tests": 4683,
+  "status_counts": {
+    "ok": 4680,
+    "skip": 3
+  }
+}

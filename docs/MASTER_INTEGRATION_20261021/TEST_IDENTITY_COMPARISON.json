@@ -1,0 +1,13 @@
+{
+  "expected": 4683,
+  "actual": 4683,
+  "added": [],
+  "removed": [],
+  "skip_ids": [
+    "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment"
+  ],
+  "skips_unchanged": true,
+  "identity_problems": []
+}

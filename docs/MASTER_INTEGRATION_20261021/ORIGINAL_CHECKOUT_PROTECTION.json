@@ -1,0 +1,8 @@
+{
+  "files": 1934,
+  "status_identical": true,
+  "file_hashes_identical": true,
+  "head_before": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "head_after": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "note": "Original checkout and its pre-existing local modifications were preserved; master is integrated in a separate clean checkout."
+}

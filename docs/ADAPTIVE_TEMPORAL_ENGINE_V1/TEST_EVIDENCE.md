@@ -26,3 +26,6 @@ python -B docs/ADAPTIVE_TEMPORAL_ENGINE_V1/probes/inventory.py --output INVENTOR
 FULL used a system environment allowlist without trading credentials and a Python audit hook blocking external sockets. Limitation: children using `-E` ignore PYTHONPATH; this is not an OS firewall proof. Existing live tests remain opt-in; no private endpoint, signer/wallet, order or live-trading test was executed. No production-readiness, economic edge or global all-subsystem memory claim follows from test success.
 
 Identity comparison is in `EVIDENCE/TEST_IDENTITY_COMPARISON.json`. Baseline skipped identities remain explicit; none was newly skipped to obtain PASS. New tests are additions only. Original old test source files remain byte-identical to baseline. Historical and final suite reports, per-worker JSONL streams and logs are retained in the suite zip files.
+
+
+Publication correction at master integration: the original suite ZIP selection included metadata/console logs but omitted worker files because the runner names them `.ndjson`/`.stdout`. The complete preserved worker streams for all three earlier FULL runs are now supplied in `../MASTER_INTEGRATION_20261021/*_WORKER_STREAMS.zip`; the master FULL archive also includes these extensions. No test or recorded result was changed; original archives remain byte-preserved.
