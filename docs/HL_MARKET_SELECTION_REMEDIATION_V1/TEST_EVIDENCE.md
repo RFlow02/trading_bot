@@ -26,3 +26,11 @@ L'ambiente delle suite contiene soltanto variabili di sistema, senza credenziali
 5. Qualifica software offline non equivale a validazione empirica, economica o produzione. Le receipt non concedono permessi account.
 
 Le copie delle receipt precedenti sono in `evidence/PRE_REMEDIATION_RECEIPTS/`. Le copie nei documenti storici restano inalterate.
+
+## Verifica della release distribuita
+
+Tre receipt correnti PASS; 27 mutazioni di source, digest, profilo, configurazione, permessi e tempo REFUSED. Le prove sono in `evidence/FINAL_RECEIPT_VERIFICATION.json`. Il verificatore controlla anche il completamento dei moduli opt-in con zero test, senza abilitarli o ometterli.
+
+I comandi CLI universo e shadow riproducono esattamente i report: `evidence/CLI_REPRODUCTION_VERIFICATION.json`. Tutti i 308 file Python dei test preesistenti conservano i byte della baseline.
+
+Il harness `reproduction/hl_remediation_run_suite.py` nel bundle TEST_RUNS si estrae nella directory padre del clone `hl_market_selection_remediation_v1`; con il runtime qualificato e un nuovo nome di run salva automaticamente `source_before.json`, `RUN.json` e gli output ufficiali sotto `hl_remediation_evidence/<nome>`. La directory guard referenziata appartiene alle evidenze preesistenti conservate in questo workspace.
