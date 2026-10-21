@@ -20,8 +20,9 @@ def distribution(values):
     return dict(n=len(values),min=values[0],median=median(values),p95=values[math.ceil(.95*len(values))-1],max=values[-1])
 
 
-def depth_observation(raw,instrument,band_bps):
-    book=L2SnapshotBook(instrument,band_bps/100);book.apply(raw,1)
+def depth_observation(raw,instrument,band_bps,*,l2_fast=False):
+    from market_data.market_files.hyperliquid_snapshot_feed import snapshot_core
+    book=L2SnapshotBook(instrument,band_bps/100);book.apply(snapshot_core(raw,instrument,fast=l2_fast),1)
     s=book.snapshot;fields=book.raw_state_fields()
     return dict(bid_levels=len(s.bids),ask_levels=len(s.asks),
         bid_extent_bps=float((s.bids[0].price-s.bids[-1].price)/s.bids[0].price*10000),
@@ -87,7 +88,7 @@ def diagnose(root,plan,*,evidence=None):
                     if 'processing_ms' in payload:p['worker'].append(payload['processing_ms']-payload['received_ms'])
                     block=(payload['received_ms']*1000000-header['start_ns'])//10000000000
                     if channel=='l2Book':
-                        obs=depth_observation(raw,HyperliquidSpotInstrument.from_payload(coins[c]),limits.depth_band_bps)
+                        obs=depth_observation(raw,HyperliquidSpotInstrument.from_payload(coins[c]),limits.depth_band_bps,l2_fast=plan.get('l2_fast',False))
                         p['depth'].append(obs);p['blocks'][block]['depth'].append(int(obs['full_band_covered']))
                         p['blocks'][block]['spread'].append(obs['spread_bps'])
                     if channel=='trades':

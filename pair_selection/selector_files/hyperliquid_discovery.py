@@ -84,6 +84,8 @@ def discover(meta_and_contexts, policy, *, known_at_ms):
         row = dict(coin=pair.get('name') if type(pair) is dict else None, reasons=[],
                    admission='NOT_QUALIFIED', listing_status='ANNOUNCEMENTS_UNKNOWN')
         try:
+            if type(pair) is not dict:
+                raise ValueError('individual pair metadata must be a mapping')
             if names.get(pair.get('name'), 0) != 1 or indices.get(pair.get('index'), 0) != 1:
                 raise ValueError('ambiguous pair name/index')
             pair_tokens = [tokens[i] for i in pair['tokens']]

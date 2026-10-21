@@ -95,7 +95,7 @@ def paper_risk_config(config,budget):
 
 
 def resolve_paper_trial(instrument,config,profile,receipt,known_at_wall_ms,*,data_origin='HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA'):
-    """Metadata alone grants nothing; require code qualification + causal V1 + config.
+    """Metadata alone grants nothing; require code qualification and native selection.
 
     A named ONE-SHOT native registry trial, not a production-qualified capability.
     Receipt is trusted local release evidence, not a cryptographic attestation.
@@ -104,15 +104,22 @@ def resolve_paper_trial(instrument,config,profile,receipt,known_at_wall_ms,*,dat
     if not profile.get('eligible') or not profile.get('rankable'):
         return dict(status='REFUSED',reasons=['SELECTOR_NOT_QUALIFIED'])
     expected=source_manifest(ROOT,QUALIFICATION_SOURCES)['sha256']
-    if not receipt or receipt.get('status')!='OFFLINE_QUALIFIED' or receipt.get('source_manifest_sha256')!=expected:
+    if type(receipt) is not dict or receipt.get('status')!='OFFLINE_QUALIFIED' or receipt.get('source_manifest_sha256')!=expected:
         return dict(status='REFUSED',reasons=['CODE_QUALIFICATION_RECEIPT_MISSING_OR_STALE'])
     scope={'SYNTHETIC_TEST_ONLY':'SYNTHETIC_FIXTURE_ONLY',
            'HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA':'PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY'}.get(data_origin)
     if (scope is None or receipt.get('scope')!=scope or instrument.network!='mainnet'
-            or receipt.get('network')!='mainnet' or config.policy not in receipt.get('policies',[])):
+            or receipt.get('network')!='mainnet' or type(receipt.get('policies')) is not list
+            or config.policy not in receipt['policies']):
         return dict(status='REFUSED',reasons=['QUALIFICATION_SCOPE_NETWORK_OR_POLICY_DIFFERS'])
     if receipt.get('profile_sha256')!=canonical_sha256(dict(selector=config.selector,freshness_ms=config.freshness_ms)):
         return dict(status='REFUSED',reasons=['OBSERVATION_SELECTOR_PROFILE_NOT_QUALIFIED'])
+    if data_origin=='HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA':
+        from orchestration.hyperliquid_qualification import verify_public_receipt
+        verified=verify_public_receipt(receipt,config,known_at_wall_ms,root=ROOT,source_sha256=expected)
+        if verified['status']!='PASS':return verified
+        if profile.get('status')!='PAPER_ECONOMIC_SCENARIO_QUALIFIED':
+            return dict(status='REFUSED',reasons=['PUBLIC_V2_RECEIPT_REQUIRES_V2_SCENARIO_SELECTION'])
     caps={c:dict(state='NOT_QUALIFIED',reason='NOT_PRODUCTION_QUALIFIED') for c in CAPABILITIES}
     for c in ('PAPER_FIXTURE','CAUSAL_SHADOW'):
         caps[c]=dict(state='QUALIFIED',scope='BOUNDED_LOCAL_SIMULATION_ONLY',evidence=['offline qualification receipt',
