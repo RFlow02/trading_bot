@@ -1,5 +1,7 @@
 # Hyperliquid Market Selection — Remediation V1
 
+Aggiornamento successivo alla review: [configurazione completa, preflight e nuova qualificazione](REVIEW_FOLLOWUP/REPORT.md). I conteggi e le dichiarazioni seguenti descrivono la prima release; il follow-up contiene le prove correnti.
+
 Data: 21 ottobre 2026. Base remota verificata: `master` / `6b26b7891f3b85ea4e88aa79686d39a77ff653b7`. Branch locale: `fix/hl-market-selection-remediation-v1`.
 
 ## Verdetto
