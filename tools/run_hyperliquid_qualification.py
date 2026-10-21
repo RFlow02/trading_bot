@@ -22,6 +22,18 @@ def qualify(suite_directory, baseline_directory, evidence_path, templates, confi
         raise ValueError('QUALIFICATION_EXISTING_TEST_IDENTITY_OR_OUTCOME_REGRESSION')
     cfg = CampaignConfig(**config)
     profiles = [semantic_profile(t, cfg) for t in templates]
+    # Templates must match profiles already present in the exact tested configuration.
+    # A caller cannot introduce an unqualified cost/observation profile after FULL.
+    names = ('hyperliquid_v2_paper_qualification_v1.json', 'hyperliquid_slow_observation_paper_qualification_v1.json',
+             'hyperliquid_observation_paper_qualification_v1.json')
+    tested_profiles = {digest(strict_loads((ROOT/'config'/name).read_bytes())['v2_profile']) for name in names}
+    if any(digest(profile) not in tested_profiles for profile in profiles):
+        raise ValueError('QUALIFICATION_PROFILE_NOT_IN_TESTED_CONFIGURATION')
+    profile_set = dict(schema='STARK_HL_QUALIFIED_PROFILE_SET_V1', profiles=[dict(
+        v2_profile=profile, v2_profile_sha256=digest(profile), qualification_config_sha256=digest(cfg.payload()),
+        profile_sha256=canonical_sha256(dict(selector=cfg.selector, freshness_ms=cfg.freshness_ms))) for profile in profiles])
+    if len({digest(profile) for profile in profiles}) != len(profiles):
+        raise ValueError('QUALIFICATION_DUPLICATE_PROFILE')
     evidence_path = Path(evidence_path).resolve()
     if not evidence_path.is_relative_to(ROOT) or evidence_path.exists():
         raise ValueError('NEW_IN_REPOSITORY_RELEASE_BUNDLE_REQUIRED')
@@ -33,6 +45,7 @@ def qualify(suite_directory, baseline_directory, evidence_path, templates, confi
     tests = {p:h for p,h in before.items() if p.endswith('.py') and ('_tests/' in p or p.startswith('tools/'))}
     with zipfile.ZipFile(evidence_path, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
         for name, value in (('SOURCE_MANIFEST.json',manifest), ('FREEZE.json',freeze), ('RUN.json',run),
+                            ('QUALIFIED_PROFILES.json',profile_set),
                             ('TEST_SOURCE_SHA256.json',tests), ('REGRESSION_IDENTITIES.json',comparison)):
             archive.writestr(name, encoded(value))
         archive.writestr('SUITE_REPORT.json', report_raw)

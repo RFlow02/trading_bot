@@ -103,6 +103,18 @@ def verify_public_receipt(receipt, config, known_at_wall_ms, *, root, source_sha
             manifest = strict_loads(archive.read('SOURCE_MANIFEST.json'))
             suite = strict_loads(archive.read('SUITE_REPORT.json'))
             freeze = strict_loads(archive.read('FREEZE.json'))
+            profile_set = strict_loads(archive.read('QUALIFIED_PROFILES.json'))
+            entries = profile_set['profiles']
+            if (profile_set.get('schema') != 'STARK_HL_QUALIFIED_PROFILE_SET_V1'
+                    or type(entries) is not list or not entries
+                    or any(type(row) is not dict for row in entries)
+                    or len({row.get('v2_profile_sha256') for row in entries}) != len(entries)):
+                raise ValueError('PUBLIC_QUALIFICATION_PROFILE_SET_INTEGRITY')
+            approved = next((row for row in entries if row.get('v2_profile_sha256') == receipt['v2_profile_sha256']), None)
+            if (approved is None or approved.get('v2_profile') != profile
+                    or approved.get('qualification_config_sha256') != receipt['qualification_config_sha256']
+                    or approved.get('profile_sha256') != receipt['profile_sha256']):
+                raise ValueError('PUBLIC_QUALIFICATION_PROFILE_NOT_IN_RELEASE')
             if (manifest.get('sha256') != source_sha256 or canonical_sha256(manifest['files']) != source_sha256
                     or freeze.get('source_manifest_sha256') != source_sha256
                     or freeze.get('suite_sha256') != _hash(archive.read('SUITE_REPORT.json'))

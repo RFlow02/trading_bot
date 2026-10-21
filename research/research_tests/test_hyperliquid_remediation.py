@@ -126,6 +126,39 @@ class ReceiptRegressionTests(unittest.TestCase):
             with self.assertRaises((ValueError,OSError,KeyError)):
                 verify_suite(d,code_manifest())
 
+    def test_receipt_cannot_substitute_an_unqualified_profile_with_the_same_bundle(self):
+        import hashlib, zipfile
+        from orchestration.hyperliquid_qualification import SCHEMA, verify_public_receipt
+        from orchestration.contracts import canonical_sha256
+        cfg=CampaignConfig(**json.loads((ROOT/'config/hyperliquid_u1_paper_pilot_v1.json').read_bytes()))
+        profile=json.loads((ROOT/'config/hyperliquid_v2_paper_qualification_v1.json').read_bytes())['v2_profile']
+        source=code_manifest()
+        # Constructed unit boundary; no Registry call or real release is created.
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); path=root/'unit_bundle.zip'
+            suite=encoded(dict(mode='FULL',verdict='PASS',identity_problems=[],fixture_errors=[],tests=1,status_counts=dict(ok=1)))
+            selector_sha=canonical_sha256(dict(selector=cfg.selector,freshness_ms=cfg.freshness_ms))
+            approved=dict(schema='STARK_HL_QUALIFIED_PROFILE_SET_V1',profiles=[dict(v2_profile=profile,
+                v2_profile_sha256=digest(profile),qualification_config_sha256=digest(cfg.payload()),profile_sha256=selector_sha)])
+            with zipfile.ZipFile(path,'w') as archive:
+                archive.writestr('SOURCE_MANIFEST.json',encoded(source));archive.writestr('SUITE_REPORT.json',suite)
+                archive.writestr('QUALIFIED_PROFILES.json',encoded(approved))
+                archive.writestr('FREEZE.json',encoded(dict(source_manifest_sha256=source['sha256'],source_changed=[],suite_sha256=hashlib.sha256(suite).hexdigest())))
+            receipt=dict(schema=SCHEMA,status='OFFLINE_QUALIFIED',scope='PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY',network='mainnet',policies=['U1'],
+                live_trading=False,economic_edge='NOT_DEMONSTRATED',public_statistical_validation='NOT_COMPLETED',
+                qualified_at_wall_ms=1000,valid_until_wall_ms=None,source_manifest_sha256=source['sha256'],v2_profile=profile,
+                v2_profile_sha256=digest(profile),qualification_config=cfg.payload(),qualification_config_sha256=digest(cfg.payload()),
+                profile_sha256=selector_sha,release_evidence=dict(path=path.name,sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
+            def verify(value):
+                value=copy.deepcopy(value);value.pop('receipt_sha256',None);value['receipt_sha256']=digest(value)
+                return verify_public_receipt(value,cfg,2000,root=root,source_sha256=source['sha256'])
+            self.assertEqual(verify(receipt)['status'],'PASS')
+            altered=copy.deepcopy(receipt);altered['v2_profile']['economic_policy']['minimum_margin_bps']=9.
+            altered['v2_profile_sha256']=digest(altered['v2_profile'])
+            result=verify(altered)
+            self.assertEqual(result['status'],'REFUSED')
+            self.assertIn('PROFILE_NOT_IN_RELEASE',result['reasons'][0])
+
 
 class FunnelAndShadowTests(unittest.TestCase):
     @classmethod
