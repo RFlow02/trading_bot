@@ -15,6 +15,7 @@ from research.research_files.hyperliquid_v2_channels import ResearchChannels,sna
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,observed_quote_events,snapshot_bounds
 from research.research_files.research_evidence import replay_symbol
 from replay.replay_files.hyperliquid_recording import recording_info,iter_recording
+from research.research_files.temporal_stream_io import stream_evidence,verify_stream
 
 
 def main():
@@ -23,7 +24,8 @@ def main():
     datasets={k:ROOT/'docs/HYPERLIQUID_V2_FINAL_QUALIFICATION/evidence'/(k+'.zip') for k in ('PUBLIC_SMOKE','RELEASE_SMOKE','FINAL_GATE_PROBE')}
     datasets.update({k:ROOT/'docs/HYPERLIQUID_OBSERVATION_CONTRACT_V1/EVIDENCE'/(k+'.zip') for k in ('PUBLIC_OBSERVATIONS','PUBLIC_FAST_NATIVE')})
     profiles={p.stem:TemporalConfig.from_payload(json.loads(p.read_bytes())) for p in sorted((ROOT/'config').glob('temporal_*_v1.json'))}
-    all_rows=[];trace=[];inputs=[];campaigns=[];differentials=[]
+    all_rows=[];trace=[];inputs=[];campaigns=[];differentials=[];stream_comparisons=[]
+    (out/'streams').mkdir()
     for study,archive in datasets.items():
         extract=out/'inputs'/study;extract.mkdir(parents=True)
         with zipfile.ZipFile(archive) as z:
@@ -54,6 +56,21 @@ def main():
                 for name,config in profiles.items():
                     report=TemporalObservationEngine(config).run(normalized,start_ns=header['start_ns'],end_ns=header['end_ns'])
                     outcomes=report['results']
+                    stream_path=out/'streams'/(str(len(stream_comparisons))+'.jsonl')
+                    stream_evidence(iter(normalized),stream_path,config=config,start_ns=header['start_ns'],end_ns=header['end_ns'])
+                    verified=verify_stream(stream_path)
+                    streamed=[];policies={}
+                    with stream_path.open(encoding='utf-8') as source:
+                        for line in source:
+                            record=json.loads(line)
+                            if record['type']=='OBSERVATION':streamed.append(record['value'])
+                            if record['type']=='POLICY':policies[record['id']]=record['value']
+                    key=lambda r:(r['reference_id'],r['horizon_ns'])
+                    exact=sorted(streamed,key=key)==sorted(outcomes,key=key) and policies==report['policies']
+                    if not exact:raise AssertionError('BATCH_STREAM_DIFFERENCE:'+study+':'+coin+':'+name)
+                    stream_comparisons.append(dict(study=study,window=window['id'],coin=coin,profile=name,
+                        rows=len(outcomes),exact=True,stream_file=str(stream_path.relative_to(out)),
+                        prefix_sha256=verified['footer']['prefix_sha256']))
                     trace.append(dict(study=study,window=window['id'],coin=coin,profile=name,report=report))
                     for horizon in config.horizons_ns:
                         rows=[r for r in outcomes if r['horizon_ns']==horizon];counts=Counter(r['status'] for r in rows)
@@ -88,6 +105,7 @@ def main():
     result=dict(schema='STARK_TEMPORAL_SAVED_COMPARISON_V1',scope='FORENSIC_REANALYSIS_NOT_NATIVE_REQUALIFICATION',
         profiles={n:c.payload() for n,c in profiles.items()},inputs=inputs,rows=all_rows,campaigns=campaigns,totals=totals,
         legacy_differentials=differentials,legacy_difference_count=sum(len(r['differences']) for r in differentials),
+        stream_differentials=stream_comparisons,stream_difference_count=sum(not r['exact'] for r in stream_comparisons),
         economic_edge='NOT_DEMONSTRATED',tolerance_selection='EXAMPLES_COMMITTED_BEFORE_THIS_ANALYSIS_NO_FIT')
     (out/'COMPARISON.json').write_bytes(encoded(result));(out/'TRACES.json').write_bytes(encoded(trace))
     print(json.dumps(dict(totals=totals,legacy_difference_count=result['legacy_difference_count'],input_windows=len(inputs)),indent=2))

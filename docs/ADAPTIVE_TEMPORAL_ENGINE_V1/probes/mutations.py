@@ -10,7 +10,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args()
     source=(ROOT/'common/temporal_engine.py').read_text(encoding='utf-8')
     mutants=[('LAG_INCLUSIVE_BOUNDARY','elif lag>cap:','elif lag>=cap:'),
-        ('HORIZON_SIGN','target=event.received_ns+horizon','target=event.received_ns-horizon'),
+        ('HORIZON_SIGN','target=event.received_ns+horizon;lag=','target=event.received_ns-horizon;lag='),
         ('GAP_JOIN',"state['epoch']+=1","state['epoch']+=0"),
         ('DELAYED_PROCESSING_ENTRY',"i=min(i,bisect_right(state['availability'],event.received_ns)-1)","i=min(i,bisect_right(state['availability'],event.available_ns)-1)"),
         ('DELAYED_PROCESSING_CADENCE',"state['pending'][0].available_ns<=event.received_ns","state['pending'][0].available_ns<=event.available_ns"),

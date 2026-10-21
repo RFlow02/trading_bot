@@ -37,7 +37,8 @@ def main():
                 'research/research_files/hyperliquid_v2_evidence.py','research/research_files/hyperliquid_v2_channels.py',
                 'research/research_files/hyperliquid_v2_plan.py','research/research_files/temporal_adapter.py',
                 'pair_selection/selector_files/pair_metrics_updated.py','pair_selection/selector_files/research_selector_v2.py',
-                'common/temporal_config.py','common/temporal_cadence.py','common/temporal_engine.py'):
+                'common/temporal_config.py','common/temporal_cadence.py','common/temporal_engine.py','common/temporal_stream.py',
+                'research/research_files/temporal_disk_index.py','research/research_files/temporal_stream_io.py','research/run_temporal.py'):
         paths.append(ROOT/rel)
     rows=[]
     for path in sorted(set(paths)):

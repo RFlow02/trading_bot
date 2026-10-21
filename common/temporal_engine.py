@@ -69,6 +69,42 @@ def _bps(price,mid,side):
     return value if isfinite(value) else None
 
 
+def build_observation(reference,future,*,horizon,config,config_sha,statistics_sha,end_ns,final_epoch):
+    event=reference['event'];entry=reference['entry']
+    if event.received_ns>MAX_NS-horizon:raise ValueError('TEMPORAL_TARGET_OVERFLOW')
+    target=event.received_ns+horizon;lag=None if future is None else future.received_ns-target
+    cap=config.first_observed_max_wait_ns if config.estimand=='FIRST_OBSERVED_AFTER_HORIZON' else reference['lag_limit_ns']
+    status='VALID';reason='OBSERVED_WITHIN_DECLARED_CONTRACT'
+    if target>end_ns:status='CENSORED';reason='TARGET_AFTER_FIXED_WINDOW_END'
+    elif reference['reference_reason'] is not None:status='UNAVAILABLE';reason=reference['reference_reason']
+    elif reference['lag_limit_ns'] is None:status='UNAVAILABLE';reason=reference['policy_status']
+    elif future is None:
+        status='MISSING';reason='GAP_INVALIDATED_JOIN' if final_epoch!=reference['epoch'] else 'NO_FUTURE_OBSERVATION'
+    elif lag>cap:status='MISSING';reason='FIRST_FUTURE_AFTER_DECLARED_LAG_BUDGET'
+    elif entry is None:status='MISSING';reason='NO_CAUSAL_ENTRY_WITHIN_DECLARED_AGE'
+    gross=_bps(event.price,future.mid,event.side) if future is not None and target<=end_ns and cap is not None and lag<=cap else None
+    edge=_bps(event.price,entry.mid,event.side) if entry is not None else None
+    post=gross-edge if status=='VALID' and gross is not None and edge is not None else None
+    if status=='VALID' and (post is None or not isfinite(post)):
+        status='UNAVAILABLE';reason='NUMERIC_RANGE_NOT_REPRESENTABLE';post=None
+    row=dict(schema='STARK_TEMPORAL_OBSERVATION_V1',configuration_sha256=config_sha,
+        estimand=config.estimand,profile_id=config.profile_id,venue=event.venue,instrument=event.instrument,
+        channel=event.channel,reference_id=event.identity,side=event.side,reference_source_ns=event.source_ns,
+        reference_price=event.price,reference_origin=event.origin,reference_source_clock=event.source_clock,
+        reference_received_wall_ns=event.received_wall_ns,
+        reference_received_ns=event.received_ns,reference_processing_ns=event.processing_ns,
+        reference_known_at_ns=event.available_ns,horizon_ns=horizon,target_ns=target,
+        observation=None if future is None or target>end_ns else _point(future),
+        entry=None if entry is None else _point(entry),entry_age_ns=reference['entry_age_ns'],
+        actual_horizon_ns=None if future is None or target>end_ns else future.received_ns-event.received_ns,
+        lag_ns=lag if target<=end_ns else None,known_at_ns=None if status!='VALID' else future.available_ns,
+        effective_entry_max_age_ns=reference['entry_limit_ns'],effective_max_lag_ns=cap,
+        policy_id=reference['policy_id'],policy_status=reference['policy_status'],epoch=reference['epoch'],
+        status=status,reason=reason,gross_bps=gross,entry_edge_bps=edge,post_fill_bps=post,
+        statistical_profile_sha256=statistics_sha,operational_use=False)
+    return row
+
+
 class TemporalObservationEngine:
     def __init__(self,config=TemporalConfig()):
         if not isinstance(config,TemporalConfig):raise ValueError('typed frozen configuration required')
@@ -170,35 +206,8 @@ class TemporalObservationEngine:
                 if event.received_ns>MAX_NS-horizon:raise ValueError('TEMPORAL_TARGET_OVERFLOW')
                 target=event.received_ns+horizon;i=bisect_left(ticks,target)
                 future=quotes[i] if i<len(quotes) else None;lag=None if future is None else future.received_ns-target
-                cap=config.first_observed_max_wait_ns if config.estimand=='FIRST_OBSERVED_AFTER_HORIZON' else reference['lag_limit_ns']
-                status='VALID';reason='OBSERVED_WITHIN_DECLARED_CONTRACT'
-                if target>end_ns:status='CENSORED';reason='TARGET_AFTER_FIXED_WINDOW_END'
-                elif reference['reference_reason'] is not None:status='UNAVAILABLE';reason=reference['reference_reason']
-                elif reference['lag_limit_ns'] is None:status='UNAVAILABLE';reason=reference['policy_status']
-                elif future is None:
-                    status='MISSING';reason='GAP_INVALIDATED_JOIN' if states[event.key]['epoch']!=reference['epoch'] else 'NO_FUTURE_OBSERVATION'
-                elif lag>cap:status='MISSING';reason='FIRST_FUTURE_AFTER_DECLARED_LAG_BUDGET'
-                elif entry is None:status='MISSING';reason='NO_CAUSAL_ENTRY_WITHIN_DECLARED_AGE'
-                gross=_bps(event.price,future.mid,event.side) if future is not None and target<=end_ns and cap is not None and lag<=cap else None
-                edge=_bps(event.price,entry.mid,event.side) if entry is not None else None
-                post=gross-edge if status=='VALID' and gross is not None and edge is not None else None
-                if status=='VALID' and (post is None or not isfinite(post)):
-                    status='UNAVAILABLE';reason='NUMERIC_RANGE_NOT_REPRESENTABLE';post=None
-                row=dict(schema='STARK_TEMPORAL_OBSERVATION_V1',configuration_sha256=config_sha,
-                    estimand=config.estimand,profile_id=config.profile_id,venue=event.venue,instrument=event.instrument,
-                    channel=event.channel,reference_id=event.identity,side=event.side,reference_source_ns=event.source_ns,
-                    reference_price=event.price,reference_origin=event.origin,reference_source_clock=event.source_clock,
-                    reference_received_wall_ns=event.received_wall_ns,
-                    reference_received_ns=event.received_ns,reference_processing_ns=event.processing_ns,
-                    reference_known_at_ns=event.available_ns,horizon_ns=horizon,target_ns=target,
-                    observation=None if future is None or target>end_ns else _point(future),
-                    entry=None if entry is None else _point(entry),entry_age_ns=reference['entry_age_ns'],
-                    actual_horizon_ns=None if future is None or target>end_ns else future.received_ns-event.received_ns,
-                    lag_ns=lag if target<=end_ns else None,known_at_ns=None if status!='VALID' else future.available_ns,
-                    effective_entry_max_age_ns=reference['entry_limit_ns'],effective_max_lag_ns=cap,
-                    policy_id=reference['policy_id'],policy_status=reference['policy_status'],epoch=reference['epoch'],
-                    status=status,reason=reason,gross_bps=gross,entry_edge_bps=edge,post_fill_bps=post,
-                    statistical_profile_sha256=statistics_sha,operational_use=False)
+                row=build_observation(reference,future,horizon=horizon,config=config,config_sha=config_sha,
+                    statistics_sha=statistics_sha,end_ns=end_ns,final_epoch=states[event.key]['epoch'])
                 output_bytes+=len(encoded(row))
                 if output_bytes>config.max_output_bytes:raise ValueError('TEMPORAL_OUTPUT_BYTE_BUDGET')
                 results.append(row)
