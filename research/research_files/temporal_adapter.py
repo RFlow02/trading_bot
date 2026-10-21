@@ -5,7 +5,7 @@ substituted for legacy post-fill samples or promoted because coverage improves.
 """
 from collections import Counter
 from statistics import median,NormalDist
-from math import sqrt
+from math import sqrt,isfinite
 import json
 from common.temporal_config import TemporalConfig,ConfigurationBinding
 from common.temporal_engine import ObservationEvent,TemporalObservationEngine
@@ -73,6 +73,7 @@ def evaluate_temporal_campaign(windows,plan):
         median_interval,adjacent_block_pairs,pair_correlation,INDEPENDENCE,MISSINGNESS)
     config=TemporalConfig.from_payload(plan['temporal_config']);stats=config.statistics
     reports=[];failures=[]
+    domain=None;identity=None
     expected={w['id']:w for w in plan['windows']}
     if len(expected)!=len(plan['windows']) or len({w['id'] for w in windows})!=len(windows):raise ValueError('TEMPORAL_DUPLICATE_WINDOW')
     prior_end=None
@@ -87,9 +88,31 @@ def evaluate_temporal_campaign(windows,plan):
         if not temporal or temporal.get('report',{}).get('configuration_sha256')!=config.sha256:
             failures.append(w.get('id'));continue
         report=temporal['report']
+        if report.get('schema')!='STARK_TEMPORAL_REPORT_V1' or digest(report.get('configuration'))!=config.sha256:
+            raise ValueError('TEMPORAL_EFFECTIVE_CONFIGURATION_DIFFERS')
+        if report['clock_domain'] is None and report['input_event_count']==0 and not report['results']:
+            failures.append(w['id']);continue
+        if domain is not None and report['clock_domain']!=domain:raise ValueError('TEMPORAL_CAMPAIGN_CLOCK_DOMAIN_DIFFERS')
+        domain=report['clock_domain']
         if report['start_ns']!=w['start_ns'] or report['end_ns']!=w['end_ns']:raise ValueError('TEMPORAL_WINDOW_BOUNDARY_DIFFERS')
         if any(r['estimand']!=config.estimand or r['configuration_sha256']!=config.sha256 for r in report['results']):
             raise ValueError('TEMPORAL_ESTIMAND_MIXTURE_REFUSED')
+        references={};seen=set()
+        for row in report['results']:
+            pair=(row['venue'],row['instrument'],row['channel'])
+            if identity is not None and pair!=identity:raise ValueError('TEMPORAL_STREAM_IDENTITY_MIXTURE')
+            identity=pair
+            key=(row['reference_id'],row['horizon_ns'])
+            if key in seen:raise ValueError('TEMPORAL_DUPLICATE_STATISTICAL_SAMPLE')
+            seen.add(key);references.setdefault(row['reference_id'],set()).add(row['horizon_ns'])
+            if (row['horizon_ns'] not in config.horizons_ns or row['side'] not in ('BID','ASK')
+                    or not w['start_ns']<=row['reference_received_ns']<=w['end_ns']
+                    or row['target_ns']!=row['reference_received_ns']+row['horizon_ns']):
+                raise ValueError('TEMPORAL_STATISTICAL_SAMPLE_CONTRACT_DIFFERS')
+            if row['status']=='VALID' and (type(row['post_fill_bps']) not in (float,int) or not isfinite(row['post_fill_bps'])
+                    or row['known_at_ns'] is None or not row['target_ns']<=row['known_at_ns']<=w['end_ns']):
+                raise ValueError('TEMPORAL_VALID_SAMPLE_NOT_FINITE_OR_CAUSAL')
+        if any(h!=set(config.horizons_ns) for h in references.values()):raise ValueError('TEMPORAL_HORIZON_POPULATION_DIFFERENT')
         reports.append((w,report))
     dimensions={};reasons=[];family_size=2*len(config.horizons_ns)
     z=NormalDist().inv_cdf(1-stats.family_alpha_num/stats.family_alpha_den/family_size)

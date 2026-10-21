@@ -14,6 +14,7 @@ def median(values):
 
 class CadenceEstimator:
     def __init__(self,config=CadenceConfig()):
+        if not isinstance(config,CadenceConfig):raise ValueError('typed cadence configuration required')
         self.config=config;self.intervals=deque(maxlen=config.window)
         self.last_ns=None;self.first_ns=None;self.revision=0;self.bursts=0;self.silences=0;self.regimes=0
         self.source_delays=deque(maxlen=config.window);self.processing_delays=deque(maxlen=config.window)
@@ -27,6 +28,9 @@ class CadenceEstimator:
         integer(ns,'cadence receipt')
         known_at_ns=ns if known_at_ns is None else integer(known_at_ns,'cadence availability',ns)
         if self.last_ns is not None and ns<self.last_ns:raise ValueError('CADENCE_CLOCK_ROLLBACK')
+        if self.known_at_ns is not None and known_at_ns<self.known_at_ns:raise ValueError('CADENCE_AVAILABILITY_ROLLBACK')
+        if source_delay_ns is not None and (type(source_delay_ns) is not int or abs(source_delay_ns)>((1<<63)-1)):
+            raise ValueError('exact bounded source delay required')
         previous=self.last_ns;self.last_ns=ns;self.known_at_ns=known_at_ns;self.revision+=1;self._cached=None
         if source_delay_ns is not None:self.source_delays.append(source_delay_ns)
         self.processing_delays.append(known_at_ns-ns)
@@ -35,7 +39,11 @@ class CadenceEstimator:
         if delta<=self.config.burst_ns:self.bursts+=1
         if not delta:return  # simultaneous observations do not create a zero cadence
         if delta>self.config.max_silence_ns:
-            self.intervals.clear();self.first_ns=ns;self.silences+=1;return
+            self.intervals.clear();self.first_ns=ns;self.silences+=1
+            self.source_delays.clear();self.processing_delays.clear()
+            if source_delay_ns is not None:self.source_delays.append(source_delay_ns)
+            self.processing_delays.append(known_at_ns-ns)
+            return
         self.intervals.append(delta)
         k=self.config.regime_samples
         if len(self.intervals)>=self.config.warmup+2*k:
@@ -43,6 +51,8 @@ class CadenceEstimator:
             if recent>old*self.config.regime_factor or recent*self.config.regime_factor<old:
                 self.intervals=deque(values[-k:],maxlen=self.config.window)
                 self.first_ns=ns-sum(values[-k:]);self.regimes+=1
+                self.source_delays=deque(list(self.source_delays)[-k:],maxlen=self.config.window)
+                self.processing_delays=deque(list(self.processing_delays)[-k:],maxlen=self.config.window)
 
     def snapshot(self,now_ns):
         integer(now_ns,'cadence decision')

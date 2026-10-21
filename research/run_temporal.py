@@ -6,11 +6,19 @@ from common.temporal_engine import ObservationEvent,TemporalObservationEngine
 from common.research_encoding import encoded
 
 
+def read_config(path):
+    with Path(path).open('rb') as source:raw=source.read(1024*1024+1)
+    if len(raw)>1024*1024:raise ValueError('TEMPORAL_CONFIGURATION_BYTE_BUDGET')
+    return TemporalConfig.from_payload(strict_json(raw.decode('utf-8')))
+
+
 def run(input_path,configuration,output,*,start_ns,end_ns):
-    config=TemporalConfig.from_payload(strict_json(Path(configuration).read_text(encoding='utf-8')))
+    config=read_config(configuration)
     def events():
         with Path(input_path).open(encoding='utf-8') as source:
-            for line in source:
+            while True:
+                line=source.readline(16385)
+                if not line:break
                 if len(line.encode('utf-8'))>16384:raise ValueError('TEMPORAL_INPUT_LINE_BYTE_BUDGET')
                 if not line.strip():raise ValueError('TEMPORAL_EMPTY_INPUT_LINE')
                 yield ObservationEvent(**strict_json(line))

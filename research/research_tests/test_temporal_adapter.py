@@ -47,8 +47,24 @@ class NormalizationTests(unittest.TestCase):
         for raw in ('{"window":1,"window":2}','{"future_max_lag_ns":NaN}'):
             with self.assertRaises(ValueError):strict_json(raw)
 
+    def test_invalid_temporal_config_is_rejected_before_any_public_call(self):
+        from unittest.mock import patch
+        from research.run_hyperliquid_v2 import prepare
+        with patch('research.run_hyperliquid_v2.PublicMarketClient',side_effect=AssertionError('network forbidden')):
+            with self.assertRaises(ValueError):prepare('unused',config='unused',windows=[],purpose='EXPLORATORY',temporal_config={'risk':{}})
+
     def test_perfect_coverage_and_no_missingness_are_valid_nonvacuous_settings(self):
         self.assertEqual(StatisticsConfig(missing_num=0,coverage_num=5).coverage_num,5)
+
+    def test_empty_instrument_window_is_insufficient_evidence_not_clock_mismatch(self):
+        plan=plan_fixture();plan['temporal_config']=TemporalConfig().payload()
+        temporal=analyze_records([],TemporalConfig(),venue='V',clock_domain=plan['clock_domain_id'],start_ns=1,end_ns=100,
+            source_manifest_sha256='a'*64,paper_config=plan['paper_config'],instruments=('TOKEN',))
+        row=dict(id=plan['windows'][0]['id'],regime=plan['windows'][0]['regime'],start_ns=1,end_ns=100,
+            acquisition_status='COMPLETE',channel={},temporal_evidence=temporal)
+        summary=evaluate_temporal_campaign([row],plan)
+        self.assertEqual(summary['state'],'INSUFFICIENT_OR_UNQUALIFIED')
+        self.assertIn('TEMPORAL_WINDOWS_MISSING_OR_CONFIG_DIFFERENT',summary['reasons'])
 
     def test_offline_cli_roundtrip_and_never_overwrites(self):
         from research.run_temporal import run
@@ -60,6 +76,15 @@ class NormalizationTests(unittest.TestCase):
             run(inp,cfg,out,start_ns=0,end_ns=1000)
             self.assertEqual(json.loads(out.read_bytes())['results'][0]['status'],'VALID')
             with self.assertRaises(FileExistsError):run(inp,cfg,out,start_ns=0,end_ns=1000)
+
+    def test_cli_bounds_configuration_and_input_line_before_unbounded_read(self):
+        from research.run_temporal import run,read_config
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);cfg=root/'config.json';inp=root/'input.jsonl'
+            cfg.write_bytes(b' '*(1024*1024+1))
+            with self.assertRaisesRegex(ValueError,'CONFIGURATION_BYTE_BUDGET'):read_config(cfg)
+            cfg.write_bytes(encoded(TemporalConfig().payload()));inp.write_text('x'*20000,encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'INPUT_LINE_BYTE_BUDGET'):run(inp,cfg,root/'out',start_ns=0,end_ns=1000)
 
 
 class NativeIntegrationTests(unittest.TestCase):
@@ -119,6 +144,16 @@ class NativeIntegrationTests(unittest.TestCase):
         for change in ({'risk':{}},{'max_output_bytes':256*1024*1024}):
             bad=copy.deepcopy(self.plan);bad['temporal_config'].update(change)
             with self.assertRaises(ValueError):validate_plan(bad)
+
+    def test_campaign_rejects_duplicate_samples_clock_mix_config_spoof_and_missing_horizon(self):
+        for kind in ('duplicate','clock','configuration','horizon','nonfinite'):
+            rows=copy.deepcopy(self.new_e['windows']['@1']);report=rows[0]['temporal_evidence']['report']
+            if kind=='duplicate':report['results'].append(copy.deepcopy(report['results'][0]))
+            elif kind=='clock':rows[1]['temporal_evidence']['report']['clock_domain']='OTHER'
+            elif kind=='configuration':report['configuration']['future_max_lag_ns']+=1
+            elif kind=='horizon':report['results'].pop(0)
+            else:next(r for r in report['results'] if r['status']=='VALID')['post_fill_bps']=float('nan')
+            with self.assertRaises(ValueError,msg=kind):evaluate_temporal_campaign(rows,self.plan)
 
 
 if __name__=='__main__':unittest.main()

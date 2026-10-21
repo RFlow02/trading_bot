@@ -39,7 +39,10 @@ class ObservationEvent:
         if self.kind in ('QUOTE','REFERENCE') and self.source_ns is None:raise ValueError('source timestamp required')
         for name in ('bid','ask','price'):
             value=getattr(self,name)
-            if value is not None and (type(value) not in (float,int) or not isfinite(value) or value<=0):raise ValueError('positive finite price required')
+            if value is not None:
+                try:valid=type(value) in (float,int) and isfinite(value) and value>0
+                except OverflowError:valid=False
+                if not valid:raise ValueError('positive finite representable price required')
         if self.kind=='QUOTE' and (self.bid is None or self.ask is None or self.bid>self.ask):raise ValueError('valid two-sided quote required')
         if self.kind=='REFERENCE' and (self.price is None or self.side not in ('BID','ASK')):raise ValueError('reference price/side required')
 
