@@ -1,0 +1,103 @@
+{
+  "incomplete": {
+    "status": "REFUSED",
+    "reasons": [
+      "PUBLIC_QUALIFICATION_RECEIPT_INCOMPLETE"
+    ]
+  },
+  "live_claim": {
+    "status": "REFUSED",
+    "reasons": [
+      "PUBLIC_QUALIFICATION_RECEIPT_INCOMPLETE"
+    ]
+  },
+  "malformed_pair": {
+    "schema": "STARK_HL_UNIVERSE_V1",
+    "policy": {
+      "network": "mainnet",
+      "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+      "min_day_notional": "20000",
+      "max_candidates": 12
+    },
+    "known_at_ms": 81000000,
+    "metadata_sha256": "71d2930c92177ea357bde8fc9e957a41868398abd2c1e4d43025a68101b053f6",
+    "universe": [
+      {
+        "coin": "@1",
+        "reasons": [],
+        "admission": "NOT_QUALIFIED",
+        "listing_status": "ANNOUNCEMENTS_UNKNOWN",
+        "instrument": {
+          "network": "mainnet",
+          "coin": "@1",
+          "pair_index": 1,
+          "base": "HFUN",
+          "quote": "USDC",
+          "base_token_id": "0xbaf265ef389da684513d98d68edf4eae",
+          "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+          "sz_decimals": 2
+        },
+        "context": {
+          "coin": "@1",
+          "midPx": "100",
+          "dayNtlVlm": "100000"
+        },
+        "mid": "100",
+        "day_notional": "100000",
+        "constraints": {
+          "amount_step": "0.01",
+          "price_quantum_at_mid": "0.01",
+          "dynamic_price_grid": true,
+          "min_quote_notional": "10"
+        },
+        "observation_selected": true
+      },
+      {
+        "coin": "@107",
+        "reasons": [],
+        "admission": "NOT_QUALIFIED",
+        "listing_status": "ANNOUNCEMENTS_UNKNOWN",
+        "instrument": {
+          "network": "mainnet",
+          "coin": "@107",
+          "pair_index": 107,
+          "base": "HYPE",
+          "quote": "USDC",
+          "base_token_id": "0x0d01dc56dcaaca66ad901c959b4011ec",
+          "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+          "sz_decimals": 2
+        },
+        "context": {
+          "coin": "@107",
+          "midPx": "100",
+          "dayNtlVlm": "100000"
+        },
+        "mid": "100",
+        "day_notional": "100000",
+        "constraints": {
+          "amount_step": "0.01",
+          "price_quantum_at_mid": "0.01",
+          "dynamic_price_grid": true,
+          "min_quote_notional": "10"
+        },
+        "observation_selected": true
+      },
+      {
+        "coin": null,
+        "reasons": [
+          "IDENTITY_UNSUPPORTED:ValueError"
+        ],
+        "admission": "NOT_QUALIFIED",
+        "listing_status": "ANNOUNCEMENTS_UNKNOWN"
+      }
+    ],
+    "candidates": [
+      "@1",
+      "@107"
+    ],
+    "universe_count": 3,
+    "qualification": "NO_METADATA_IMPLIED_APPROVAL",
+    "initial_priority": "VOLUME_FOR_OBSERVATION_ONLY_NOT_FINAL_RANKING",
+    "sha256": "1d7d83e297eab881c6c9c23f0d1ea583a9d1c508d7b943f0dc87441cecb16cf1"
+  }
+}

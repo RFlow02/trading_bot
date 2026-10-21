@@ -80,6 +80,8 @@ def select_verified(root,plan):
                 result.update(status='PAPER_ECONOMIC_SCENARIO_QUALIFIED',eligible=True,rankable=True,economics=economics,
                     coverage=min(w['channel']['simultaneous_coverage_lower_bound'] for w in rows))
             except (ValueError,KeyError,TypeError,ArithmeticError) as error:result['reasons'].append(str(error))
+        from research.research_files.hyperliquid_funnel import exclusion_reasons
+        result['reasons']=sorted(set(result['reasons']+exclusion_reasons(rows,shadow)))
         results.append(result)
     admitted=sorted((r for r in results if r['eligible']),key=lambda r:(
         -r['economics']['conservative_margin_bps'],-r['economics']['worst_regime_median_bps'],

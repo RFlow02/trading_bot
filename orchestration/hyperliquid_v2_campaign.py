@@ -1,7 +1,7 @@
 """Full V2 authority -> existing one-OMS U1 Paper domain. No V1 fallback."""
 from copy import deepcopy
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
-from pair_selection.selector_files.hyperliquid_v2_selection import select_verified,_economics,qualification_profile
+from pair_selection.selector_files.hyperliquid_v2_selection import select_verified,_economics
 from common.research_encoding import digest
 
 
@@ -29,7 +29,8 @@ class HyperliquidV2Campaign(HyperliquidCampaign):
             self.selection['ranking']=[];self.selection['admission_veto']='V2_EVIDENCE_FUTURE_OR_STALE'
         if self.selection['ranking']:
             receipt=self.header.get('qualification_receipt')
-            if not isinstance(receipt,dict) or receipt.get('v2_profile_sha256')!=digest(qualification_profile(self.v2_plan)):
+            from orchestration.hyperliquid_qualification import plan_profile_status
+            if plan_profile_status(self.v2_plan,receipt)['status']!='PASS':
                 self.selection['ranking']=[];self.selection['admission_veto']='V2_RESEARCH_OR_COST_PROFILE_NOT_QUALIFIED'
         self._start_selection(frame)
 

@@ -1,0 +1,22 @@
+{
+  "max_drawdown_fraction": {
+    "status": "PASS",
+    "scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+    "source_manifest_sha256": "5b9e58e5b30d80467c1f134d4d183d6c7690cb165ee83f7044243c9193140d7e"
+  },
+  "per_pair_quote": {
+    "status": "PASS",
+    "scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+    "source_manifest_sha256": "5b9e58e5b30d80467c1f134d4d183d6c7690cb165ee83f7044243c9193140d7e"
+  },
+  "decision_delay_ms": {
+    "status": "PASS",
+    "scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+    "source_manifest_sha256": "5b9e58e5b30d80467c1f134d4d183d6c7690cb165ee83f7044243c9193140d7e"
+  },
+  "queue_multiplier": {
+    "status": "PASS",
+    "scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+    "source_manifest_sha256": "5b9e58e5b30d80467c1f134d4d183d6c7690cb165ee83f7044243c9193140d7e"
+  }
+}

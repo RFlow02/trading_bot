@@ -48,10 +48,15 @@ def profile_from_channels(events,channel,start,end,config,notional):
         m.markout_profile(markouts['BID'],markouts['ASK']),m.markout_profile(moves['BID'],moves['ASK']))
 
 
-def build_window(path,plan,window):
+def _replay_window(path,plan,window,*,capture_source_manifest):
+    """Verified replay; callers explicitly identify the original capture sources.
+
+    Operational build_window always requires the current manifest. Only the
+    separate non-operational shadow may request preserved historical sources.
+    """
     header,manifest=recording_info(path)
     if (header.get('schema')!='STARK_HL_RESEARCH_WINDOW_V1' or header.get('plan_sha256')!=digest(plan)
-            or header.get('window')!=window or header.get('code_manifest')!=code_manifest()
+            or header.get('window')!=window or header.get('code_manifest')!=capture_source_manifest
             or header.get('data_origin')!=plan['purpose']):
         raise ValueError('HL_RESEARCH_PLAN_SOURCE_OR_WINDOW_DIFFERS')
     start,end=header['start_ns'],header['end_ns']
@@ -94,6 +99,12 @@ def build_window(path,plan,window):
     if (not deadlines or deadlines[0]-start>1000000000 or end-deadlines[-1]>1000000000
             or any(b-a>2*state.limits.sample_ms*1000000 for a,b in zip(deadlines,deadlines[1:]))):
         raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
+    return header,manifest,state,start,end,deadlines
+
+
+def build_window(path,plan,window):
+    header,manifest,state,start,end,deadlines=_replay_window(path,plan,window,capture_source_manifest=code_manifest())
+    anchor=header['clock_anchor']
     cfg=CampaignConfig(**plan['paper_config']);selector=SelectorConfig(**cfg.selector)
     events=observed_quote_events(state.events,freshness_ms=state.limits.ticker_ms) if data_profile(plan)==OBSERVATION_PROFILE else state.events
     output={};profiles=[]

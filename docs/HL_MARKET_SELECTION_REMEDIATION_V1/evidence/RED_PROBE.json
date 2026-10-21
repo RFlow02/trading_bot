@@ -1,0 +1,22 @@
+{
+  "incomplete": {
+    "status": "QUALIFICATION_TRIAL",
+    "capability": "PUBLIC_PAPER",
+    "reasons": [
+      "PUBLIC_PAPER_NOT_QUALIFIED"
+    ],
+    "trial_id": "hl-paper-@1"
+  },
+  "live_claim": {
+    "status": "QUALIFICATION_TRIAL",
+    "capability": "PUBLIC_PAPER",
+    "reasons": [
+      "PUBLIC_PAPER_NOT_QUALIFIED"
+    ],
+    "trial_id": "hl-paper-@1"
+  },
+  "malformed_pair": {
+    "error": "AttributeError",
+    "message": "'NoneType' object has no attribute 'get'"
+  }
+}
