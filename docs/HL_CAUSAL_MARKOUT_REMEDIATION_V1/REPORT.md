@@ -1,5 +1,7 @@
 # Hyperliquid Causal Markout Remediation V1
 
+Aggiornamento dopo la review: [classificazione corretta, nuova FULL e ricevute correnti](CLASSIFICATION_REVIEW/REPORT.md). Le sezioni seguenti descrivono la release precedente preservata.
+
 Branch locale `fix/hl-causal-markout-remediation-v1`; base `63d6199705d9671526311a8626b1be279c811f21`. Commit dei sorgenti `f60a24651a579145be96b80c8e774ea66cf2dc99`. Sorgenti finali `8d381a5b4fd633f8d4cdd7d217837b694d3bf44c103ca497fa463e382af3c8e9`.
 
 ## Risultato e dieci risposte
