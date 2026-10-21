@@ -306,6 +306,10 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
     identity=book_identity or (lambda event:event.payload.nonce)
     expires=channel_expiry or (lambda event,limit:event.timing.local_received_monotonic_ns+limit*1000000)
     rows = [r for r in events if r.symbol == symbol]
+    if markout_clock_ns:
+        if len(rows)>200000:raise ValueError('HL_CAUSAL_EVENT_BUDGET')
+        if any(a.timing.local_received_monotonic_ns>b.timing.local_received_monotonic_ns for a,b in zip(rows,rows[1:])):
+            raise ValueError('HL_CAUSAL_RECEIPT_ROLLBACK')
     index, ticker, book, book_nonce = 0, None, None, None
     samples, distinct_quotes, distinct_books = [], set(), set()
     for deadline in deadlines:
@@ -334,12 +338,24 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
                             label='LIVE_VALID' if ticker_ok and depth_ok else 'CHANNEL_PARTIAL_OR_UNAVAILABLE'))
     mids, history, proxies, seen = [], deque(maxlen=1000), [], set()
     mid_ns, proxy_ns = [], []
+    # HL quotes have monotone source time after projection. Keep the complete
+    # bounded window index: delayed trades can legitimately reference a quote
+    # behind more than 1000 later-source updates already received locally.
+    entry_sources, entry_mids, last_touch = [], [], None
     for r in rows:
         ns = r.timing.local_received_monotonic_ns
         if ns > end_ns: break
         if r.record_type is K.MARKET_TICKER and quote_valid(r.payload):
             mid = r.payload.best_bid+(r.payload.best_ask-r.payload.best_bid)/2
-            history.append((r.timing.exchange_timestamp_ms,mid))
+            source=r.timing.exchange_timestamp_ms
+            if markout_clock_ns:
+                touch=(r.payload.best_bid,r.payload.best_ask)
+                if entry_sources and source<entry_sources[-1]:raise ValueError('HL_CAUSAL_SOURCE_ROLLBACK')
+                if entry_sources and source==entry_sources[-1]:
+                    if touch!=last_touch:raise ValueError('HL_CAUSAL_SAME_SOURCE_CONFLICT')
+                    continue  # never refresh availability with a duplicate observation
+                entry_sources.append(source);entry_mids.append(mid);last_touch=touch
+            else:history.append((source,mid))
             if ns >= start_ns:
                 mids.append((ns/1e9,mid))
                 mid_ns.append(ns)
@@ -348,7 +364,10 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
             p = r.payload
             if p.side not in ('buy','sell') or p.price <= 0 or p.quantity <= 0:
                 raise ValueError('trade cannot support a valid fill proxy')
-            entry_mid, _ = find_pre_trade_mid(history, r.timing.exchange_timestamp_ms, 250)
+            if markout_clock_ns:
+                prior=bisect_left(entry_sources,r.timing.exchange_timestamp_ms)-1
+                entry_mid=(entry_mids[prior] if prior>=0 and r.timing.exchange_timestamp_ms-entry_sources[prior]<=250 else None)
+            else:entry_mid, _ = find_pre_trade_mid(history, r.timing.exchange_timestamp_ms, 250)
             proxies.append(dict(fill_time=ns/1e9,fill_price=p.price,entry_mid=entry_mid,
                                 side='BID' if p.side == 'sell' else 'ASK'))
             proxy_ns.append(ns)

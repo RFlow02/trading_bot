@@ -104,6 +104,15 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
 
 def build_window(path,plan,window):
     header,manifest,state,start,end,deadlines=_replay_window(path,plan,window,capture_source_manifest=code_manifest())
+    return _window_outputs(plan,window,header,manifest,state,start,end,deadlines)
+
+
+def _window_outputs(plan,window,header,manifest,state,start,end,deadlines):
+    """Native math shared with explicitly non-authoritative historical analysis.
+
+    Admission still enters through build_window and requires CURRENT sources.
+    A historical analysis must preserve its original manifest in a separate schema.
+    """
     anchor=header['clock_anchor']
     cfg=CampaignConfig(**plan['paper_config']);selector=SelectorConfig(**cfg.selector)
     events=observed_quote_events(state.events,freshness_ms=state.limits.ticker_ms) if data_profile(plan)==OBSERVATION_PROFILE else state.events
