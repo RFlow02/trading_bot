@@ -1,0 +1,1 @@
+{"original":{"scope":"PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY","source_manifest_sha256":"2676e5f90849f03509bc62ed5216ff86277a31e385a88c3731b3b8db9f6a4809","status":"PASS"},"probe_scope":"CONSTRUCTED_UNIT_BOUNDARY_NOT_PUBLIC_RELEASE","profile_substitution":{"reasons":["PUBLIC_QUALIFICATION_PROFILE_NOT_IN_RELEASE"],"status":"REFUSED"}}
