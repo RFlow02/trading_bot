@@ -1,0 +1,15 @@
+test_v2_paper_forwards_frozen_coins_instead_of_new_volume_cohort (external_qualification.QualificationTests.test_v2_paper_forwards_frozen_coins_instead_of_new_volume_cohort) ... FAIL
+
+======================================================================
+FAIL: test_v2_paper_forwards_frozen_coins_instead_of_new_volume_cohort (external_qualification.QualificationTests.test_v2_paper_forwards_frozen_coins_instead_of_new_volume_cohort)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_qualification_20261020\checkout\research\research_tests\test_hyperliquid_v2_qualification.py", line 28, in test_v2_paper_forwards_frozen_coins_instead_of_new_volume_cohort
+    self.assertEqual(run.call_args.kwargs['header_extra'].get('observation_coins'),[i['coin'] for i in plan['instruments']])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != ['@1', '@107']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.048s
+
+FAILED (failures=1)

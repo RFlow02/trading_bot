@@ -1,0 +1,21 @@
+from pathlib import Path
+import hashlib,json,os,subprocess,sys,time
+ROOT=Path(__file__).resolve().parent
+WORKSPACE=ROOT.parent
+REPO=WORKSPACE/'oms_deep_audit_v1/checkout'
+PYTHON=Path(r'C:\Users\flavi\Documents\Python\Progetti\stark_runtime\py3.14.7-sqlite3.54.0\python.exe')
+env={k:v for k,v in os.environ.items() if k.upper() in {'SYSTEMROOT','WINDIR','COMSPEC','PATH','PATHEXT','USERPROFILE','LOCALAPPDATA','APPDATA','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE'}}
+(ROOT/'temp').mkdir(exist_ok=True)
+env.update(TEMP=str(ROOT/'temp'),TMP=str(ROOT/'temp'),PYTHONPATH=str(ROOT/'guard'),PYTHONHASHSEED='0',PYTHONUTF8='1',PYTHONDONTWRITEBYTECODE='1')
+paths=subprocess.check_output(['git','ls-files','-z'],cwd=REPO).decode().split('\0')
+manifest={p:hashlib.sha256((REPO/p).read_bytes()).hexdigest() for p in paths if p}
+(ROOT/'BASELINE_MANIFEST.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+cmd=[str(PYTHON),'-B','-s','-m','tools.run_suite','FULL','--jobs','8','--output',str(ROOT/'full_suite')]
+start=time.perf_counter()
+with (ROOT/'full_suite_console.log').open('w',encoding='utf-8') as log:
+    p=subprocess.run(cmd,cwd=REPO,env=env,stdout=log,stderr=subprocess.STDOUT)
+result=dict(command=cmd,returncode=p.returncode,wall_seconds=time.perf_counter()-start,
+            baseline='9dcc77d3777784d240b1c481b1817c9f5c64120f',credential_env='system allowlist only',
+            external_network='denied by audit hook except child interpreters using -E ignore PYTHONPATH')
+(ROOT/'FULL_RUN.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
+print(json.dumps(result,indent=2))

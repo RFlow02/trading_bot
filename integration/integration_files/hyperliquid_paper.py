@@ -30,7 +30,7 @@ from pathlib import Path
 from accounting.accounting_files.accounting_engine import apply_execution_result
 from accounting.accounting_files.accounting_models import FeeSchedule
 from accounting.accounting_files.hyperliquid_fills import SpotFillLedger, parse_spot_fill
-from integration.integration_files.paper_decision_cycle import run_paper_decision_cycle
+from integration.integration_files.paper_decision_cycle import run_paper_decision_cycle, run_policy_paper_decision_cycle
 from market_data.market_files.hyperliquid_spot import HyperliquidDataError, L2SnapshotBook
 from market_data.market_files.market_state import build_market_state
 from market_data.market_files.mexc_client import calculate_sampled_volatility_bps, create_raw_state
@@ -114,7 +114,7 @@ class HyperliquidPaperConfig:
 
 
 class HyperliquidPaperSession:
-    def __init__(self, config, accounting_state, risk_session, journal_path, *, start_exchange_ms):
+    def __init__(self, config, accounting_state, risk_session, journal_path, *, start_exchange_ms, journal_factory=None):
         self.config, self.instrument = config, config.instrument
         self.symbol = self.instrument.coin
         if accounting_state.symbol != self.symbol:
@@ -129,7 +129,9 @@ class HyperliquidPaperSession:
         self.accounting, self.risk_session = accounting_state, risk_session
         self.fills, self.store, self.audit = frozenset(), OrderStore(), AuditTrail()
         self.ids, self.guard = ClientOrderIdGenerator(config.session_id), LocalTimeGuard()
-        self.journal = HyperliquidPaperJournal(journal_path)
+        self.journal = (journal_factory or HyperliquidPaperJournal)(journal_path)
+        self.desired_order_policy = None
+        self.health_inputs = None
         self.ledger = ExecutionEventLedger.from_records(
             [r['ledger'] for r in self.journal.records if r['kind'] == 'ledger'])
         self.fill_ledger = SpotFillLedger(self.instrument, PAPER_ACCOUNT)
@@ -253,14 +255,17 @@ class HyperliquidPaperSession:
         else:
             tick = float(price_quantum(Decimal(repr(market.best_ask))*TICK_HEADROOM, self.instrument.sz_decimals))
             constraints = self._constraints(tick)
-            decision = run_paper_decision_cycle(
+            runner = run_paper_decision_cycle if self.desired_order_policy is None else run_policy_paper_decision_cycle
+            decision = runner(
                 market_state=market, accounting_state=self.accounting, order_store=self.store,
                 fee_schedule=self.fee_schedule, quote_config=self.config.quote_config,
                 instrument_constraints=constraints.quote_constraints, execution_constraints=constraints,
                 inventory_config=self.config.inventory_config, id_generator=self.ids, audit_trail=self.audit,
                 paper_exchange=self.paper, latency_config=self.config.latency, decision_id=f'd-{decision_ms}',
                 processed_at_ms=decision_ms, risk_session=self.risk_session, risk_control=risk_control,
-                before_route=self._before_route(market))
+                before_route=self._before_route(market),
+                **({'desired_order_policy': self.desired_order_policy} if self.desired_order_policy is not None else {}),
+                **({'health_inputs': self.health_inputs} if self.health_inputs is not None else {}))
             self.guard.accept(decision_ms)
             self.risk_session = replace(self.risk_session, latch=decision.risk_result.risk_decision.next_latch)
             self.journal.append('decision', at=decision_ms, routed=len(decision.routed_orders),

@@ -35,6 +35,25 @@ def _decimal(value):
     return None if value is None else Decimal(value)
 
 
+def partition_virtual_capital(total_quote, symbols, max_pairs, per_pair_cap):
+    """Disjoint quote buckets for a frozen multi-pair Paper shortlist; remainder stays idle.
+
+    This does not alter the existing same-symbol succession/recovery contract.
+    No inventory is transferred or liquidated when the ranking changes.
+    """
+    if type(total_quote) is not Decimal or type(per_pair_cap) is not Decimal:
+        raise ValueError('exact virtual quote amounts required')
+    if not total_quote.is_finite() or not per_pair_cap.is_finite() or min(total_quote,per_pair_cap)<=0:
+        raise ValueError('positive finite capital required')
+    if type(max_pairs) is not int or max_pairs<1 or len(set(symbols))!=len(symbols):
+        raise ValueError('distinct symbols and positive portfolio limit required')
+    selected=list(symbols)[:max_pairs]
+    if not selected:return dict(allocations={},idle_quote=total_quote)
+    from decimal import ROUND_FLOOR
+    share=min(per_pair_cap,total_quote/len(selected)).quantize(Decimal('.01'),rounding=ROUND_FLOOR)
+    return dict(allocations={s:share for s in selected},idle_quote=total_quote-share*len(selected))
+
+
 def reconcile(initial, final):
     """Exact Accounting identity of one session (flat or carried start).
 

@@ -1,0 +1,10 @@
+test_domain_hashes_bind_venue_instrument_and_cannot_mutate_operational_config (research.research_tests.test_temporal_engine.ConfigurationTests.test_domain_hashes_bind_venue_instrument_and_cannot_mutate_operational_config) ... ok
+test_invalid_adaptive_limits_warmup_and_statistics_rejected (research.research_tests.test_temporal_engine.ConfigurationTests.test_invalid_adaptive_limits_warmup_and_statistics_rejected) ... ok
+test_overrides_are_explicit_hashed_and_cannot_override_risk (research.research_tests.test_temporal_engine.ConfigurationTests.test_overrides_are_explicit_hashed_and_cannot_override_risk) ... ok
+test_payload_roundtrip_hash_and_immutable_nested_fields (research.research_tests.test_temporal_engine.ConfigurationTests.test_payload_roundtrip_hash_and_immutable_nested_fields) ... ok
+test_unknown_schema_unknown_fields_bool_durations_and_unordered_horizons_rejected (research.research_tests.test_temporal_engine.ConfigurationTests.test_unknown_schema_unknown_fields_bool_durations_and_unordered_horizons_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.003s
+
+OK

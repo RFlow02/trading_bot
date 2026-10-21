@@ -1,0 +1,36 @@
+{
+  "baseline": "c017d1d0ebecaf16bd2afe3231272a694c76e3df",
+  "frozen_source_commit": "4e8d838c1331a9b92358ebadb242d3fa986427d1",
+  "source_manifest_sha256": "11d1b0f499960e3100c0751aa09408b16f9d3115238dc9b2876ff36b880acef2",
+  "source_files": 439,
+  "v2_profile_sha256": "231103d5285d180e7435a0ce4e52e594aa17eff91103e567c596ca254d9ff3ef",
+  "tests": 4545,
+  "status_counts": {
+    "ok": 4542,
+    "skip": 3
+  },
+  "legacy_removed": 0,
+  "legacy_status_changed": 0,
+  "primary_study": {
+    "source_commit": "9915031",
+    "frames": 2072,
+    "events": 2112,
+    "readout_sha256": "0b2b18ec9135cfb4f12d3652bccadc70ba3bb838730c5b83286222663228377d"
+  },
+  "release_smoke": {
+    "frames": 675,
+    "events": 686,
+    "complete": true,
+    "rebuild": {
+      "exact": true,
+      "sha256": "85d695613dffcef0ace5e407d927f4c4f8053a7bed5d6e3108d93e45e35db9f0",
+      "plan_file_sha256": "95766b92562db97c1e1d7e1e03f5ce76a7c477e8dbc93014cd7df7002c04cebb",
+      "failures": []
+    }
+  },
+  "public_paper_sessions": 0,
+  "venue_orders": 0,
+  "long_campaign_executed": false,
+  "master_merged": false,
+  "source_changed_during_full": []
+}

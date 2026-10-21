@@ -1,0 +1,52 @@
+{
+  "origin": "SYNTHETIC_ORACLE_NOT_PUBLIC_HYPERLIQUID",
+  "hypothetical_contract": "floor to0.1,half-open intervals; not claimed for HL",
+  "common_touch": "100",
+  "band_bps": 10,
+  "cutoff": "100.1",
+  "book_a": [
+    [
+      "100",
+      "1"
+    ],
+    [
+      "1001/10",
+      "10"
+    ],
+    [
+      "1003/10",
+      "1"
+    ]
+  ],
+  "book_b": [
+    [
+      "100",
+      "1"
+    ],
+    [
+      "10019/100",
+      "10"
+    ],
+    [
+      "1003/10",
+      "1"
+    ]
+  ],
+  "identical_aggregate": [
+    [
+      "100",
+      "1"
+    ],
+    [
+      "1001/10",
+      "10"
+    ],
+    [
+      "1003/10",
+      "1"
+    ]
+  ],
+  "true_band_notional_a": "1101",
+  "true_band_notional_b": "100",
+  "conclusion": "Even certified geometry cannot identify boundary constituent notional exactly; use a conservative bound or UNKNOWN."
+}

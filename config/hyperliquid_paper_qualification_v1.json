@@ -1,0 +1,32 @@
+{
+  "schema": "STARK_HL_OFFLINE_QUALIFICATION_V1",
+  "status": "OFFLINE_QUALIFIED",
+  "network": "mainnet",
+  "scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+  "policies": [
+    "U1",
+    "H1",
+    "U2",
+    "TRADITIONAL"
+  ],
+  "source_manifest_sha256": "49ca064f9d282c111c0e84d44db55a771eee0d4c8bc4307ce027f77d9a4226c5",
+  "profile_sha256": "98d483da30826b11c24146abab0d0c4deecaa856e0c03b0b5cb39e454a3b8ee3",
+  "runtime": {
+    "python": "3.14.7",
+    "sqlite": "3.54.0",
+    "ccxt": "4.5.78",
+    "aiohttp": "3.14.3"
+  },
+  "evidence": [
+    "docs/HYPERLIQUID_AUTONOMOUS_PAPER_REVIEW_V1/EVIDENCE/REVIEW_FULL_SUITE.json",
+    "docs/HYPERLIQUID_AUTONOMOUS_PAPER_REVIEW_V1/EVIDENCE/SOURCE_MANIFEST.json"
+  ],
+  "limits": [
+    "BOUNDED_LOCAL_SIMULATION_ONLY",
+    "NOT_PRODUCTION_QUALIFIED",
+    "NOT_ECONOMICALLY_QUALIFIED",
+    "MULTI_DAY_NOT_COMPLETED",
+    "PUBLIC_GATES_MAY_ADMIT_ZERO"
+  ],
+  "authority": "Explicit user-authorized local Paper experiment; no account or venue execution capability"
+}

@@ -1,0 +1,12 @@
+test_aggregate_notional_is_not_identifiable_from_bucket_label_and_size (root_cause_probe.VisibleDepthTests.test_aggregate_notional_is_not_identifiable_from_bucket_label_and_size) ... ok
+test_aggregate_or_unproven_request_is_rejected (root_cause_probe.VisibleDepthTests.test_aggregate_or_unproven_request_is_rejected) ... ok
+test_boundary_concentration_asymmetric_book_and_tiny_spread (root_cause_probe.VisibleDepthTests.test_boundary_concentration_asymmetric_book_and_tiny_spread) ... ok
+test_complete_oracle_random_prefixes_never_overstate_in_band_notional (root_cause_probe.VisibleDepthTests.test_complete_oracle_random_prefixes_never_overstate_in_band_notional) ... ok
+test_exact_boundary_does_not_prove_exhaustion (root_cause_probe.VisibleDepthTests.test_exact_boundary_does_not_prove_exhaustion) ... ok
+test_malformed_and_resource_extrema_are_explicit (root_cause_probe.VisibleDepthTests.test_malformed_and_resource_extrema_are_explicit) ... ok
+test_truncated_depth_remains_unknown_and_notional_is_exact_lower_bound (root_cause_probe.VisibleDepthTests.test_truncated_depth_remains_unknown_and_notional_is_exact_lower_bound) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.110s
+
+OK

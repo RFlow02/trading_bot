@@ -1,0 +1,5 @@
+{
+  "schema": "STARK_TEMPORAL_STREAM_RESOURCES_V1",
+  "sqlite_cache_kib": 2048,
+  "query_batch": 128
+}

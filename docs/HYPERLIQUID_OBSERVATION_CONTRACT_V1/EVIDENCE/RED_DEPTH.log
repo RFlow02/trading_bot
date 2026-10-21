@@ -1,0 +1,25 @@
+test_legacy_profile_retains_exact_full_band_requirement (root_cause_probe.ObservationContractTests.test_legacy_profile_retains_exact_full_band_requirement) ... ok
+test_minimum_depth_gate_uses_proof_instead_of_full_band_requirement (root_cause_probe.ObservationContractTests.test_minimum_depth_gate_uses_proof_instead_of_full_band_requirement) ... ERROR
+test_truncated_prefix_preserves_unknown_exact_depth_and_usable_bounds (root_cause_probe.ObservationContractTests.test_truncated_prefix_preserves_unknown_exact_depth_and_usable_bounds) ... FAIL
+
+======================================================================
+ERROR: test_minimum_depth_gate_uses_proof_instead_of_full_band_requirement (root_cause_probe.ObservationContractTests.test_minimum_depth_gate_uses_proof_instead_of_full_band_requirement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_probe.py", line 48, in test_minimum_depth_gate_uses_proof_instead_of_full_band_requirement
+    from research.research_files.hyperliquid_observation_profile import snapshot_bounds,gate_evidence
+ModuleNotFoundError: No module named 'research.research_files.hyperliquid_observation_profile'
+
+======================================================================
+FAIL: test_truncated_prefix_preserves_unknown_exact_depth_and_usable_bounds (root_cause_probe.ObservationContractTests.test_truncated_prefix_preserves_unknown_exact_depth_and_usable_bounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\red_probe.py", line 44, in test_truncated_prefix_preserves_unknown_exact_depth_and_usable_bounds
+    self.assertTrue(row['capabilities']['BOOK_READY'])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.144s
+
+FAILED (failures=1, errors=1)

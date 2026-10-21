@@ -1,0 +1,21 @@
+{
+  "mode": "TECHNICAL_EXPLORATORY_NOT_QUALIFICATION",
+  "baseline_valid": 75,
+  "new_valid": 85,
+  "outcomes": 208,
+  "censored": 9,
+  "before_causes": {
+    "STRICT_PRETRADE_BBO_OLDER_THAN_250MS": 46,
+    "VALID_POST_FILL_PROXY": 75,
+    "FIRST_FUTURE_BBO_AFTER_250MS": 76,
+    "CENSORED_BY_FIXED_WINDOW_END": 9,
+    "NO_FUTURE_BBO_OBSERVED_IN_WINDOW": 2
+  },
+  "after_causes": {
+    "STRICT_PRETRADE_BBO_OLDER_THAN_250MS": 42,
+    "VALID_POST_FILL_PROXY": 85,
+    "FIRST_FUTURE_BBO_AFTER_250MS": 70,
+    "CENSORED_BY_FIXED_WINDOW_END": 9,
+    "NO_FUTURE_BBO_OBSERVED_IN_WINDOW": 2
+  }
+}

@@ -1,0 +1,3 @@
+# Presentation documents use LF; original diagnostic evidence is byte-preserved.
+* text eol=lf
+/evidence/** -text -whitespace

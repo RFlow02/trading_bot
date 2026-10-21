@@ -1,0 +1,234 @@
+{
+  "exact_rebuild_sha256": "a6c60d2030a5be6910d1efb4fa5c75666aedc21d54cd1d5829c781b1f39fcc9f",
+  "plan_file_sha256": "3dd91330f73b831bdea8e8eb3323dd066ebb3163b06b7506d9a6c34707df3b67",
+  "instruments": [
+    {
+      "base": "UBTC",
+      "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+      "coin": "@142",
+      "network": "mainnet",
+      "pair_index": 142,
+      "quote": "USDC",
+      "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+      "sz_decimals": 5
+    }
+  ],
+  "acquisition": {
+    "complete": true,
+    "windows": [
+      {
+        "events": 77,
+        "frames": 78,
+        "status": "COMPLETE",
+        "window": "public_0"
+      },
+      {
+        "events": 35,
+        "frames": 35,
+        "status": "COMPLETE",
+        "window": "public_1"
+      },
+      {
+        "events": 43,
+        "frames": 42,
+        "status": "COMPLETE",
+        "window": "public_2"
+      }
+    ]
+  },
+  "states": {
+    "@142": "CAMPAIGN_INVALID"
+  },
+  "shortlist": [],
+  "windows": {
+    "@142": [
+      {
+        "id": "public_0",
+        "coverage": 0.0,
+        "proxies": 1,
+        "markout": {
+          "BID": {
+            "1.0": {
+              "raw_proxies": 1,
+              "valid_post_fill": 1,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": 0.307238540002458,
+              "negative_ratio": 0.0,
+              "valid_per_minute": 4.0,
+              "valid_per_proxy": 1.0
+            },
+            "5.0": {
+              "raw_proxies": 1,
+              "valid_post_fill": 0,
+              "unavailable": 1,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 1,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": 0.0
+            }
+          },
+          "ASK": {
+            "1.0": {
+              "raw_proxies": 0,
+              "valid_post_fill": 0,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": null
+            },
+            "5.0": {
+              "raw_proxies": 0,
+              "valid_post_fill": 0,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": null
+            }
+          }
+        },
+        "provenance": {
+          "checkpoints": "EXACT_LIVE_OFFLINE_RECONCILIATION",
+          "raw_wire": "HASH_AND_PAYLOAD_IF_PRESENT",
+          "snapshots": "FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE",
+          "duplicates": 0,
+          "pre_window_trades_retained_raw_not_proxies": 30
+        }
+      },
+      {
+        "id": "public_1",
+        "coverage": 0.0,
+        "proxies": 3,
+        "markout": {
+          "BID": {
+            "1.0": {
+              "raw_proxies": 0,
+              "valid_post_fill": 0,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": null
+            },
+            "5.0": {
+              "raw_proxies": 0,
+              "valid_post_fill": 0,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": null
+            }
+          },
+          "ASK": {
+            "1.0": {
+              "raw_proxies": 3,
+              "valid_post_fill": 0,
+              "unavailable": 3,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 3,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": 0.0
+            },
+            "5.0": {
+              "raw_proxies": 3,
+              "valid_post_fill": 0,
+              "unavailable": 3,
+              "censored_by_window_end": 1,
+              "unavailable_observable": 2,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": 0.0
+            }
+          }
+        },
+        "provenance": {
+          "checkpoints": "EXACT_LIVE_OFFLINE_RECONCILIATION",
+          "raw_wire": "HASH_AND_PAYLOAD_IF_PRESENT",
+          "snapshots": "FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE",
+          "duplicates": 0,
+          "pre_window_trades_retained_raw_not_proxies": 30
+        }
+      },
+      {
+        "id": "public_2",
+        "coverage": 0.0,
+        "proxies": 4,
+        "markout": {
+          "BID": {
+            "1.0": {
+              "raw_proxies": 0,
+              "valid_post_fill": 0,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": null
+            },
+            "5.0": {
+              "raw_proxies": 0,
+              "valid_post_fill": 0,
+              "unavailable": 0,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 0,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": null
+            }
+          },
+          "ASK": {
+            "1.0": {
+              "raw_proxies": 4,
+              "valid_post_fill": 0,
+              "unavailable": 4,
+              "censored_by_window_end": 0,
+              "unavailable_observable": 4,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": 0.0
+            },
+            "5.0": {
+              "raw_proxies": 4,
+              "valid_post_fill": 0,
+              "unavailable": 4,
+              "censored_by_window_end": 1,
+              "unavailable_observable": 3,
+              "median_post_fill_bps": null,
+              "negative_ratio": null,
+              "valid_per_minute": 0.0,
+              "valid_per_proxy": 0.0
+            }
+          }
+        },
+        "provenance": {
+          "checkpoints": "EXACT_LIVE_OFFLINE_RECONCILIATION",
+          "raw_wire": "HASH_AND_PAYLOAD_IF_PRESENT",
+          "snapshots": "FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE",
+          "duplicates": 0,
+          "pre_window_trades_retained_raw_not_proxies": 30
+        }
+      }
+    ]
+  },
+  "failures": []
+}

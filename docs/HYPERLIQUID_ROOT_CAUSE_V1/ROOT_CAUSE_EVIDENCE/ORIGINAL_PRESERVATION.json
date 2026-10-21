@@ -1,0 +1,9 @@
+{
+  "head": "07b461f5dd01c0ad3ec2fce58cf5fb81f32320fb",
+  "branch": "master",
+  "files": 1934,
+  "complete_state_and_hashes_identical": true,
+  "start_manifest_sha256": "59e0c8f36c730201f5b450f81d9cd6896583e671f0ffd6140ccbf1b90e6c113b",
+  "end_manifest_sha256": "59e0c8f36c730201f5b450f81d9cd6896583e671f0ffd6140ccbf1b90e6c113b",
+  "changes_preserved": " M pair_selection/selector_files/market_universe_updated.py\u0000?? Claude outputs/D1_3_3C_RECOVERY_CLOCK_UNAPPLIED.patch\u0000?? ER05_E1_live_01/screening.json\u0000?? ER05_E1_live_01/screening.txt\u0000?? ER05_E1_live_01/shortlist.csv\u0000?? ER05_E1_live_01/snapshot.json\u0000"
+}

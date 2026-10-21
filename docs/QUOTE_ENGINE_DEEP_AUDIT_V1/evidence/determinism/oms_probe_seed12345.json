@@ -1,0 +1,345 @@
+{
+  "before_send": {
+    "send": {
+      "outcome": "RAISE",
+      "type": "TimeoutError",
+      "message": "before_send"
+    },
+    "remote": {},
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": null,
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.0,
+        "status": "PENDING_NEW",
+        "cancel_pending": false,
+        "created_at_ms": 10,
+        "updated_at_ms": 10,
+        "last_exchange_event_ms": null
+      }
+    ],
+    "reservation": [
+      "0",
+      "100.00"
+    ],
+    "repeat_prepared": 0,
+    "cancel_prepared": 0,
+    "cancel_reasons": [
+      "pending_new_exchange_ack"
+    ],
+    "trace": [
+      "disconnect_before_send"
+    ]
+  },
+  "lost_ack": {
+    "send": {
+      "outcome": "RAISE",
+      "type": "TimeoutError",
+      "message": "lost_ack"
+    },
+    "remote": {
+      "audit-00000001": {
+        "oid": "1",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      }
+    },
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": null,
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.0,
+        "status": "PENDING_NEW",
+        "cancel_pending": false,
+        "created_at_ms": 10,
+        "updated_at_ms": 10,
+        "last_exchange_event_ms": null
+      }
+    ],
+    "reservation": [
+      "0",
+      "100.00"
+    ],
+    "repeat_prepared": 0,
+    "cancel_prepared": 0,
+    "cancel_reasons": [
+      "pending_new_exchange_ack"
+    ],
+    "trace": [
+      {
+        "remote_accepted": "audit-00000001",
+        "mode": "lost_ack"
+      }
+    ]
+  },
+  "cancel_ack_lost": {
+    "remote": {
+      "audit-00000001": {
+        "oid": "1",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "CANCELLED",
+        "filled": 0.0
+      }
+    },
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": "1",
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.0,
+        "status": "OPEN",
+        "cancel_pending": true,
+        "created_at_ms": 10,
+        "updated_at_ms": 21,
+        "last_exchange_event_ms": 1
+      }
+    ],
+    "reservation": [
+      "0",
+      "100.00"
+    ],
+    "poll_commands": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "fill_before_ack_and_duplicate": {
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": "1",
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.25,
+        "status": "PARTIAL",
+        "cancel_pending": false,
+        "created_at_ms": 10,
+        "updated_at_ms": 11,
+        "last_exchange_event_ms": 1
+      }
+    ],
+    "new_fill": true,
+    "late_ack_status": "PARTIAL",
+    "duplicate_applied": false,
+    "conflicting_same_id_applied": false,
+    "reservation": [
+      "0",
+      "75.000"
+    ],
+    "scope": "Core handler only; durable compatible-fill registry is separately tested by native suite"
+  },
+  "duplicate_reject": {
+    "outcome": "RAISE",
+    "type": "ValueError",
+    "message": "only PENDING_NEW orders can be rejected"
+  },
+  "stale_cancel_rejection": {
+    "second_attempt_before": true,
+    "after_old_duplicate": false,
+    "redundant_cancel_prepared": 1,
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": "1",
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.0,
+        "status": "OPEN",
+        "cancel_pending": true,
+        "created_at_ms": 10,
+        "updated_at_ms": 43,
+        "last_exchange_event_ms": 1
+      }
+    ],
+    "explanation": "ExecutionResponse has no cancel-attempt identity; two identical payloads are indistinguishable"
+  },
+  "fill_then_cancel_ack": {
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": "1",
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.4,
+        "status": "CANCELLED",
+        "cancel_pending": false,
+        "created_at_ms": 10,
+        "updated_at_ms": 23,
+        "last_exchange_event_ms": 1
+      }
+    ],
+    "reservation": [
+      "0",
+      "0"
+    ],
+    "processed_fills": [
+      "f1"
+    ]
+  },
+  "cancel_ack_then_fill": {
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": "1",
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.4,
+        "status": "CANCELLED",
+        "cancel_pending": false,
+        "created_at_ms": 10,
+        "updated_at_ms": 23,
+        "last_exchange_event_ms": 1
+      }
+    ],
+    "reservation": [
+      "0",
+      "0"
+    ],
+    "processed_fills": [
+      "f1"
+    ]
+  },
+  "unsafe_empty_core_restart_counterexample": {
+    "remote": {
+      "session1-00000001": {
+        "oid": "1",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      },
+      "session2-00000001": {
+        "oid": "2",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      }
+    },
+    "count": 2,
+    "scope": "Unsupported reconstructed empty store; native RecoveryCoordinator deliberately does NOT authorize this restart"
+  },
+  "external_activity_inconsistent_snapshot": {
+    "local_known": [
+      "session2-00000001"
+    ],
+    "authoritative": {
+      "session1-00000001": {
+        "oid": "1",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      },
+      "session2-00000001": {
+        "oid": "2",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      },
+      "foreign-00000001": {
+        "oid": "3",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      }
+    },
+    "snapshot_omitting_foreign": {
+      "session2-00000001": {
+        "oid": "2",
+        "terms": [
+          "BID",
+          100.0,
+          1.0
+        ],
+        "status": "OPEN",
+        "filled": 0.0
+      }
+    },
+    "scope": "Fake venue exposes completeness requirement; no STARK live reconciler exists to certify either snapshot"
+  },
+  "unknown_remote_event": {
+    "outcome": "RAISE",
+    "type": "ValueError",
+    "message": "client_order_id does not exist in store"
+  },
+  "partial_prepare_failure": {
+    "error": {
+      "outcome": "RAISE",
+      "type": "OSError",
+      "message": "injected audit write failure"
+    },
+    "states": [
+      {
+        "client_order_id": "audit-00000001",
+        "exchange_order_id": null,
+        "symbol": "TEST/USDC",
+        "side": "BID",
+        "price": 100.0,
+        "original_quantity": 1.0,
+        "filled_quantity": 0.0,
+        "status": "PENDING_NEW",
+        "cancel_pending": false,
+        "created_at_ms": 10,
+        "updated_at_ms": 10,
+        "last_exchange_event_ms": null
+      }
+    ],
+    "next_sequence": 2,
+    "scope": "Low-level OMS has no rollback; integrated Paper entry fail-stops on preparation exceptions"
+  },
+  "assertions": "PASSED: expected counterexamples and safety properties reproduced"
+}

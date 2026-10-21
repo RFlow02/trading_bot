@@ -1,0 +1,45 @@
+test_economic_qualification_uses_actual_allocated_capital (__main__.StructuralReviewTests.test_economic_qualification_uses_actual_allocated_capital) ... FAIL
+test_pre_window_trade_snapshot_is_not_a_current_fill_proxy (__main__.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy) ... ERROR
+test_source_age_is_not_reset_to_zero_at_local_receipt (__main__.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt) ... FAIL
+
+======================================================================
+ERROR: test_pre_window_trade_snapshot_is_not_a_current_fill_proxy (__main__.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_migration_20261020\audit_probes.py", line 22, in test_pre_window_trade_snapshot_is_not_a_current_fill_proxy
+    state.frame(dict(channel='trades',data=[dict(coin=coin,time=WALL-100000,tid=1,side='A',px='100',sz='1')],
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        received_ms=1000000,received_wall_ms=WALL))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_migration_20261020\checkout\research\research_files\hyperliquid_v2_channels.py", line 80, in frame
+    self._event(coin,K.MARKET_TRADE,source,ns,wall,TradeData(
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'buy' if raw['side']=='B' else 'sell',float(raw['px']),float(raw['sz']),key))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_migration_20261020\checkout\research\research_files\hyperliquid_v2_channels.py", line 47, in _event
+    if not 0<=wall-source<=limit or (prior is not None and source<prior):raise ValueError('HL_RESEARCH_SOURCE_CLOCK_INVALID')
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: HL_RESEARCH_SOURCE_CLOCK_INVALID
+
+======================================================================
+FAIL: test_economic_qualification_uses_actual_allocated_capital (__main__.StructuralReviewTests.test_economic_qualification_uses_actual_allocated_capital)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_migration_20261020\audit_probes.py", line 58, in test_economic_qualification_uses_actual_allocated_capital
+    with self.assertRaisesRegex(ValueError,'NOT_FUNDED'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_source_age_is_not_reset_to_zero_at_local_receipt (__main__.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_migration_20261020\audit_probes.py", line 51, in test_source_age_is_not_reset_to_zero_at_local_receipt
+    self.assertLessEqual(output['@1']['channel']['simultaneous_coverage_lower_bound'],3/90)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0.08888888888888889 not less than or equal to 0.03333333333333333
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.788s
+
+FAILED (failures=2, errors=1)

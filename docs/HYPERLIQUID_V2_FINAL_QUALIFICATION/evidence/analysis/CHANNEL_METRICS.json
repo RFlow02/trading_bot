@@ -1,0 +1,794 @@
+[
+  {
+    "window": "smoke_1",
+    "coin": "PURR/USDC",
+    "frame_messages": {
+      "l2Book": 10,
+      "trades": 3,
+      "bbo": 3
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 10,
+        "min": 472,
+        "median": 527.5,
+        "p95": 781,
+        "max": 781
+      },
+      "bbo": {
+        "n": 3,
+        "min": 390,
+        "median": 402,
+        "p95": 468,
+        "max": 468
+      },
+      "trades": {
+        "n": 2,
+        "min": 390,
+        "median": 429.0,
+        "p95": 468,
+        "max": 468
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 305871,
+      "median": 350693.0,
+      "p95": 380942,
+      "max": 387074
+    },
+    "transport_to_processing_ms": {
+      "n": 16,
+      "min": 0,
+      "median": 14.0,
+      "p95": 21,
+      "max": 21
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 2
+    }
+  },
+  {
+    "window": "smoke_1",
+    "coin": "@1",
+    "frame_messages": {
+      "l2Book": 10,
+      "trades": 1
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 10,
+        "min": 472,
+        "median": 527.0,
+        "p95": 998,
+        "max": 998
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 343310,
+      "median": 3674933.0,
+      "p95": 6764870,
+      "max": 6764870
+    },
+    "transport_to_processing_ms": {
+      "n": 11,
+      "min": 0,
+      "median": 1,
+      "p95": 6,
+      "max": 6
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_1",
+    "coin": "@107",
+    "frame_messages": {
+      "l2Book": 10,
+      "trades": 18,
+      "bbo": 150
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 10,
+        "min": 472,
+        "median": 527.0,
+        "p95": 1021,
+        "max": 1021
+      },
+      "bbo": {
+        "n": 150,
+        "min": 375,
+        "median": 458.0,
+        "p95": 629,
+        "max": 840
+      },
+      "trades": {
+        "n": 38,
+        "min": 403,
+        "median": 467.0,
+        "p95": 704,
+        "max": 798
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 5020,
+      "median": 43561.0,
+      "p95": 58103,
+      "max": 58103
+    },
+    "transport_to_processing_ms": {
+      "n": 178,
+      "min": 0,
+      "median": 0.0,
+      "p95": 7,
+      "max": 18
+    },
+    "entry_mid": {
+      "with_strict_pre_mid": 27,
+      "without_strict_pre_mid": 11
+    }
+  },
+  {
+    "window": "smoke_1",
+    "coin": "@142",
+    "frame_messages": {
+      "l2Book": 10,
+      "trades": 8,
+      "bbo": 228
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 10,
+        "min": 472,
+        "median": 527.5,
+        "p95": 1021,
+        "max": 1021
+      },
+      "trades": {
+        "n": 8,
+        "min": 384,
+        "median": 462.5,
+        "p95": 1215,
+        "max": 1215
+      },
+      "bbo": {
+        "n": 228,
+        "min": 371,
+        "median": 448.0,
+        "p95": 669,
+        "max": 840
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 29,
+      "min": 12125,
+      "median": 113228,
+      "p95": 191266,
+      "max": 195033
+    },
+    "transport_to_processing_ms": {
+      "n": 246,
+      "min": 0,
+      "median": 1.0,
+      "p95": 8,
+      "max": 20
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 1,
+      "with_strict_pre_mid": 7
+    }
+  },
+  {
+    "window": "smoke_1",
+    "coin": "@151",
+    "frame_messages": {
+      "l2Book": 10,
+      "trades": 4,
+      "bbo": 164
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 10,
+        "min": 472,
+        "median": 527.5,
+        "p95": 1216,
+        "max": 1216
+      },
+      "bbo": {
+        "n": 164,
+        "min": 371,
+        "median": 450.5,
+        "p95": 615,
+        "max": 807
+      },
+      "trades": {
+        "n": 3,
+        "min": 440,
+        "median": 492,
+        "p95": 586,
+        "max": 586
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 58224,
+      "median": 240887.5,
+      "p95": 507668,
+      "max": 546003
+    },
+    "transport_to_processing_ms": {
+      "n": 178,
+      "min": 0,
+      "median": 3.0,
+      "p95": 12,
+      "max": 21
+    },
+    "entry_mid": {
+      "with_strict_pre_mid": 3
+    }
+  },
+  {
+    "window": "smoke_1",
+    "coin": "@704",
+    "frame_messages": {
+      "l2Book": 10,
+      "trades": 1,
+      "bbo": 45
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 10,
+        "min": 472,
+        "median": 527.5,
+        "p95": 710,
+        "max": 710
+      },
+      "bbo": {
+        "n": 45,
+        "min": 382,
+        "median": 463,
+        "p95": 580,
+        "max": 774
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 1196344,
+      "median": 7315184.0,
+      "p95": 10106039,
+      "max": 10149061
+    },
+    "transport_to_processing_ms": {
+      "n": 56,
+      "min": 0,
+      "median": 3.0,
+      "p95": 17,
+      "max": 18
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_2",
+    "coin": "PURR/USDC",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 1,
+      "bbo": 43
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 446,
+        "median": 483,
+        "p95": 1051,
+        "max": 1051
+      },
+      "bbo": {
+        "n": 43,
+        "min": 401,
+        "median": 461,
+        "p95": 759,
+        "max": 779
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 85010,
+      "median": 433215.0,
+      "p95": 464437,
+      "max": 471132
+    },
+    "transport_to_processing_ms": {
+      "n": 53,
+      "min": 0,
+      "median": 1,
+      "p95": 20,
+      "max": 24
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_2",
+    "coin": "@1",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 1
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 445,
+        "median": 483,
+        "p95": 690,
+        "max": 690
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 433345,
+      "median": 3764968.0,
+      "p95": 6854905,
+      "max": 6854905
+    },
+    "transport_to_processing_ms": {
+      "n": 10,
+      "min": 0,
+      "median": 5.5,
+      "p95": 11,
+      "max": 11
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_2",
+    "coin": "@107",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 14,
+      "bbo": 164
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 446,
+        "median": 483,
+        "p95": 757,
+        "max": 757
+      },
+      "trades": {
+        "n": 36,
+        "min": 386,
+        "median": 386.0,
+        "p95": 837,
+        "max": 907
+      },
+      "bbo": {
+        "n": 164,
+        "min": 362,
+        "median": 463.0,
+        "p95": 773,
+        "max": 1044
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 29,
+      "min": 5166,
+      "median": 26534,
+      "p95": 47193,
+      "max": 49649
+    },
+    "transport_to_processing_ms": {
+      "n": 187,
+      "min": 0,
+      "median": 0,
+      "p95": 11,
+      "max": 22
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 28,
+      "with_strict_pre_mid": 7
+    }
+  },
+  {
+    "window": "smoke_2",
+    "coin": "@142",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 16,
+      "bbo": 230
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 446,
+        "median": 483,
+        "p95": 837,
+        "max": 837
+      },
+      "trades": {
+        "n": 25,
+        "min": 392,
+        "median": 494,
+        "p95": 647,
+        "max": 1182
+      },
+      "bbo": {
+        "n": 230,
+        "min": 362,
+        "median": 462.5,
+        "p95": 760,
+        "max": 1036
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 29,
+      "min": 6776,
+      "median": 113241,
+      "p95": 203218,
+      "max": 204260
+    },
+    "transport_to_processing_ms": {
+      "n": 255,
+      "min": 0,
+      "median": 3,
+      "p95": 13,
+      "max": 38
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 2,
+      "with_strict_pre_mid": 23
+    }
+  },
+  {
+    "window": "smoke_2",
+    "coin": "@151",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 2,
+      "bbo": 214
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 446,
+        "median": 483,
+        "p95": 907,
+        "max": 907
+      },
+      "bbo": {
+        "n": 214,
+        "min": 384,
+        "median": 459.0,
+        "p95": 757,
+        "max": 1036
+      },
+      "trades": {
+        "n": 1,
+        "min": 384,
+        "median": 384,
+        "p95": 384,
+        "max": 384
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 49589,
+      "median": 311494.5,
+      "p95": 555535,
+      "max": 555535
+    },
+    "transport_to_processing_ms": {
+      "n": 225,
+      "min": 0,
+      "median": 3,
+      "p95": 15,
+      "max": 41
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 1
+    }
+  },
+  {
+    "window": "smoke_2",
+    "coin": "@704",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 1,
+      "bbo": 48
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 446,
+        "median": 483,
+        "p95": 907,
+        "max": 907
+      },
+      "bbo": {
+        "n": 48,
+        "min": 400,
+        "median": 472.5,
+        "p95": 647,
+        "max": 905
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 1286400,
+      "median": 7405240.0,
+      "p95": 10196095,
+      "max": 10239117
+    },
+    "transport_to_processing_ms": {
+      "n": 58,
+      "min": 0,
+      "median": 7.0,
+      "p95": 18,
+      "max": 28
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_3",
+    "coin": "PURR/USDC",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 2,
+      "bbo": 24
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 477,
+        "median": 505,
+        "p95": 936,
+        "max": 936
+      },
+      "bbo": {
+        "n": 24,
+        "min": 391,
+        "median": 445.0,
+        "p95": 528,
+        "max": 777
+      },
+      "trades": {
+        "n": 2,
+        "min": 442,
+        "median": 442.0,
+        "p95": 442,
+        "max": 442
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 174999,
+      "median": 523204.0,
+      "p95": 554426,
+      "max": 561121
+    },
+    "transport_to_processing_ms": {
+      "n": 35,
+      "min": 0,
+      "median": 0,
+      "p95": 21,
+      "max": 21
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 2
+    }
+  },
+  {
+    "window": "smoke_3",
+    "coin": "@1",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 1
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 476,
+        "median": 504,
+        "p95": 760,
+        "max": 760
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 523288,
+      "median": 3854911.0,
+      "p95": 6944848,
+      "max": 6944848
+    },
+    "transport_to_processing_ms": {
+      "n": 10,
+      "min": 0,
+      "median": 3.0,
+      "p95": 43,
+      "max": 43
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_3",
+    "coin": "@107",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 21,
+      "bbo": 175
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 477,
+        "median": 504,
+        "p95": 760,
+        "max": 760
+      },
+      "bbo": {
+        "n": 175,
+        "min": 377,
+        "median": 452,
+        "p95": 657,
+        "max": 811
+      },
+      "trades": {
+        "n": 22,
+        "min": 399,
+        "median": 472.5,
+        "p95": 603,
+        "max": 657
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 4919,
+      "median": 30319.5,
+      "p95": 58021,
+      "max": 60043
+    },
+    "transport_to_processing_ms": {
+      "n": 205,
+      "min": 0,
+      "median": 0,
+      "p95": 8,
+      "max": 17
+    },
+    "entry_mid": {
+      "with_strict_pre_mid": 13,
+      "without_strict_pre_mid": 9
+    }
+  },
+  {
+    "window": "smoke_3",
+    "coin": "@142",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 8,
+      "bbo": 148
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 477,
+        "median": 504,
+        "p95": 760,
+        "max": 760
+      },
+      "trades": {
+        "n": 8,
+        "min": 390,
+        "median": 492.0,
+        "p95": 1245,
+        "max": 1245
+      },
+      "bbo": {
+        "n": 148,
+        "min": 385,
+        "median": 452.5,
+        "p95": 692,
+        "max": 811
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 29,
+      "min": 5115,
+      "median": 70517,
+      "p95": 89808,
+      "max": 89808
+    },
+    "transport_to_processing_ms": {
+      "n": 165,
+      "min": 0,
+      "median": 3,
+      "p95": 6,
+      "max": 13
+    },
+    "entry_mid": {
+      "without_strict_pre_mid": 4,
+      "with_strict_pre_mid": 4
+    }
+  },
+  {
+    "window": "smoke_3",
+    "coin": "@151",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 1,
+      "bbo": 124
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 477,
+        "median": 505,
+        "p95": 842,
+        "max": 842
+      },
+      "bbo": {
+        "n": 124,
+        "min": 386,
+        "median": 450.5,
+        "p95": 615,
+        "max": 814
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 56953,
+      "median": 398638.5,
+      "p95": 642549,
+      "max": 645526
+    },
+    "transport_to_processing_ms": {
+      "n": 134,
+      "min": 0,
+      "median": 3.0,
+      "p95": 11,
+      "max": 16
+    },
+    "entry_mid": {}
+  },
+  {
+    "window": "smoke_3",
+    "coin": "@704",
+    "frame_messages": {
+      "l2Book": 9,
+      "trades": 1,
+      "bbo": 40
+    },
+    "source_age_current_ms": {
+      "l2Book": {
+        "n": 9,
+        "min": 477,
+        "median": 505,
+        "p95": 843,
+        "max": 843
+      },
+      "bbo": {
+        "n": 40,
+        "min": 394,
+        "median": 458.0,
+        "p95": 603,
+        "max": 773
+      }
+    },
+    "source_age_pre_window_ms": {
+      "n": 30,
+      "min": 1376326,
+      "median": 7495166.0,
+      "p95": 10286021,
+      "max": 10329043
+    },
+    "transport_to_processing_ms": {
+      "n": 50,
+      "min": 0,
+      "median": 5.0,
+      "p95": 18,
+      "max": 39
+    },
+    "entry_mid": {}
+  }
+]

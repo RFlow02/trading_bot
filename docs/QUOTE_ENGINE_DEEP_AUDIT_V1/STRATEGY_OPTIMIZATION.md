@@ -1,0 +1,46 @@
+# Ottimizzazione: candidati, costi e prove richieste
+
+Nessuna proposta è stata implementata e nessun rendimento è attribuito alle formule. La baseline B0 è il Quote Engine committato allo SHA `9dcc77d3777784d240b1c481b1817c9f5c64120f`, con config, feed e vincoli esattamente registrati per ogni confronto. Una modifica corretta può diminuire fill e P&L apparente rimuovendo assunzioni ottimistiche: non va scartata per questo.
+
+## Valutazione microstrutturale della baseline
+
+**Spread statico/adattivo.** I k e gli step sono statici di config, ma distanze dipendono dallo spread osservato. Volatility opzionale modifica i k simmetricamente, inventory li modifica con segni opposti. Non chiamare V1 completamente statico. Si adatta al book senza stimare un prezzo “fair” predittivo; il cap volatility ha l'effetto descritto in REPORT. Verificare distanza assoluta, distance/spread e distance/sigma su regimi distinti prima di aggiungere complessità.
+
+**Inventario e direzione.** L'inventory skew è corretto per favorire scarico base sopra target. Lati spenti a ratio estremi limitano nuovi intenti, non cancellano automaticamente tutti i rischi futuri; Risk e projected guard devono restare separati. Non aggiungere direzionalità da flow/OBI o sostituire il totale con cash libero. Costo di riduzione rischio, costo di holding e turnover vanno misurati anche con P&L a mercato, senza nascondere base residua.
+
+**Adverse selection.** Entry distance positiva non basta: il mid dopo un fill può muoversi contro il maker. Misurare markout firmato per BID/ASK su orizzonti predefiniti e anche unconditional/eligible quote windows; non selezionare solo i fill favorevoli. La ricerca V1 ha markout a 1/5 s, campioni mancanti null e limiti di matching; è un asset riusabile, non prova dell'edge del QE corrente. [docs/QUOTE_DISTANCE_FILL_PROXY_V1.md:41–59](https://github.com/RFlow02/trading_bot/blob/9dcc77d3777784d240b1c481b1817c9f5c64120f/docs/QUOTE_DISTANCE_FILL_PROXY_V1.md#L41-L59).
+
+**Queue e probabilità di fill.** Un public print che attraversa un prezzo non garantisce un fill nostro. Queue ahead sconosciuta non equivale a zero; il Paper freeze preserva UNKNOWN fino a evidenza compatibile. Holdoff/reprice può migliorare tenure ma lasciare quote obsolete. Confrontare fill censurati e intervalli non osservabili, non riempire i mancanti con zero P&L. Non adattare aggressività su un fill proxy ottimistico come se fosse ground truth.
+
+**Fee e spread recuperabile.** Per quantità base x uguale sui due lati, P&L senza drift è `x*(p_sell-p_buy)-fee_buy-fee_sell`; inventario residuo e liquidazione richiedono altre voci. Per un singolo lato, entry edge bps è `10000*(mid-p_bid)/mid` per BID e `10000*(p_ask-mid)/mid` per ASK; non sommare automaticamente due entry edge assumendo entrambi i fill. Costi di fee/rebate vanno dal conto reale e token, senza fee missing=0. Le tariffe ufficiali dipendono dal profilo; non sono state richieste quelle dell'utente: [fonte](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees).
+
+**Multilivello e illiquidità.** Decay concentra il budget vicino al touch e i minimi possono eliminare livelli lontani; merging può ridurre L. Aumentare L non crea diversificazione indipendente: fill possono essere correlati nello shock. Depth cap è una frazione della profondità osservata, non una stima di liquidità disponibile all'arrivo. Su snapshot scarsi, spread anomalo, sigma stale o fee sconosciute è ragionevole sperimentare no-quote; il veto deve distinguere nuovi trade discrezionali dalla gestione dell'inventario esistente.
+
+**Churn e update.** QE non ha memoria per hysteresis ed è corretto mantenerlo puro. Un owner di decisione può applicare una policy versionata di holdoff/minimum improvement prima di cambiare desired, senza saltare Health/Risk o rinviare cancel urgente. R1/R2 research hanno un modello di decision holdoff separato e non una latenza exchange qualificata: [docs/QUOTE_DISTANCE_FILL_PROXY_V2_R2.md:1–28](https://github.com/RFlow02/trading_bot/blob/9dcc77d3777784d240b1c481b1817c9f5c64120f/docs/QUOTE_DISTANCE_FILL_PROXY_V2_R2.md#L1-L28), [docs/QUOTE_DISTANCE_FILL_PROXY_V2_R2.md:107–120](https://github.com/RFlow02/trading_bot/blob/9dcc77d3777784d240b1c481b1817c9f5c64120f/docs/QUOTE_DISTANCE_FILL_PROXY_V2_R2.md#L107-L120).
+
+## Candidati ordinati
+
+Le soglie sono **criteri proposti**, da concordare prima del relativo esperimento. Non sono risultati, SLA o rendimento atteso.
+
+| Priorità / classe | Proposta e effetto atteso | Costo / complessità | Rischio di overfitting / regressione | Protocollo e criterio quantitativo |
+| --- | --- | --- | --- | --- |
+| 0 / correttezza | Termini HL canonici, minimi e TIF prima Risk; impedire crescita dopo gate | Medio, metadata e facade | Overfit nullo; regressione alta se si tocca MEXC comune | 100.000 casi grid/boundary, zero qty/costo/aggressività aumentati dopo gate, serializer identity, 0 fallback taker |
+| 0 / correttezza | Fee ledger reale scoped e token; rimuovere bias parser nei risultati | Alto, bridge contabile | Overfit nullo; migrazione dati delicata | Tutte fixture buy/sell/rebate/builder/multi-token riconciliano esattamente; duplicate applicati una volta |
+| 1 / correttezza | Dominio numerico e validation uniforme Q01/Q02 | Basso-medio | Overfit nullo; error precedence e callers | Griglia scale/parametri, 0 quote da bool o nonfinite, 0 eccezioni inattese nel dominio ammesso, full suite legacy verde |
+| 1 / robustezza | Versione/horizon sigma e veto shock esterno; non trattare sigma=0 come mercato sicuro | Medio, capture e threshold | Overfit medio; più opportunity loss | Trend/flash-crash/stale deterministic: nessun incremento rischio; holdout superiore CI95% del peggioramento markout ≤0.5 bp |
+| 1 / robustezza | Input L2/freshness e depth quote consistenti | Medio, adapter e snapshot identity | Overfit nullo; rischio dati medio | 10.000 sequenze snapshot/drop/reconnect: nessun livello fantasma, nessuna quote quando health invalida, stesso clock domain |
+| 2 / economica | Economic no-quote gate distinto da Risk/ranking | Medio, cost model e osservabilità | Overfit medio; costi mancanti e censura | Synthetic cost>spread sempre veto nuovi round-trip; dati incompleti UNKNOWN; sul holdout lower CI95% del net markout medio ≥0 prima di qualunque claim di edge |
+| 2 / economica | Hysteresis/holdoff per quote churn | Medio, owner decisione | Overfit medio-alto; stale quotes e priorità cancel | Replay A/B su stesse sequenze, cancel/fill -20% e peggiore CI95% delta markout ≤0.5 bp; nessuna violazione Risk; risultati null rimangono null |
+| 3 / economica | Confronto allocation uniforme, decay B0 e uno schema semplice liquidity-capped | Medio, ricerca causale | Overfit alto se ampia griglia | Massimo tre candidati preregistrati; stesso budget e inventory; holdout non peggiore per net markout/tail exposure e turnover; nessuna scelta su solo in-sample |
+| 3 / economica | Floor distanza assoluto o widening alternativo oltre cap | Medio | Overfit medio; rinuncia fill e regime dependence | Sensitivity e walk-forward temporale; shock exposure non peggiora; lower CI95% delta net markout ≥0 per giustificare maggiore complessità |
+| 4 / computazionale | Una passata quantize/validate e cache puramente immutabile config | Basso-medio | Overfit economico nullo; divergenze numeriche | Bit-identità di output/error precedence; ≥20% meno mediana a L=100 e regressione ≤10% L≤3 in 30 run alternati; prima profilo costo intero |
+
+## Protocollo comune per ipotesi economiche
+
+1. Congelare dataset e provenienza: metadata, fee schedule, clock, buchi, snapshot, config e commit. Includere mercati quieti/illiquidi e shock, non solo la finestra più favorevole. Separare giorni e regimi tra training/validation/holdout per evitare leakage; conservare confini di embargo almeno pari al massimo orizzonte di markout e durata ordine analizzata.
+2. Controfattuali con stesso capitale totale, inventario iniziale, fee, queue/latency policy e event ordering. Output vecchi dei fill proxy non sono risultati del motore produttivo: rieseguire B0 sullo stesso ambiente. Niente reset saldo o cost basis fra casi concatenati.
+3. Preregistrare endpoint primario, soglie e massimo numero candidati. Blocchi temporali nel bootstrap, con sensibilità alla durata dei blocchi; dimensionare il campione sulla varianza osservata e precisione richiesta, non su un numero di fill arbitrario. Riportare CI, effective sample size, esposizione e missingness. Se l'intervallo resta largo, esito inconclusivo.
+4. Reportare separatamente net markout per fill, P&L a mercato con residuo, fee, turnover, inventario massimo, quote lifetime, cancel/fill, fill rate e veto duration. Un aumento fill rate può peggiorare valore; un minor churn può lasciare inventory più a lungo. Nessuna annualizzazione da una finestra breve.
+5. Dopo correttezza ed evidenza fuori campione, candidati possono accedere solo al successivo gate concordato. Paper o shadow non garantiscono maker fill reale; calibrazione empirica resta necessaria e richiede una richiesta separata se coinvolge attività di conto.
+
+Non emergono motivi per ML/RL, modelli predittivi complessi o riscrittura totale. Prima bisogna rendere affidabili termini, fee, dati e misure della baseline.

@@ -1,0 +1,190 @@
+{
+  "rows": 38,
+  "outcomes": 434,
+  "baseline_valid": 126,
+  "new_valid": 131,
+  "depth_status_changes": [
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_1",
+      "coin": "@1",
+      "before": "UNAVAILABLE",
+      "after": "FAIL"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_1",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_1",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_1",
+      "coin": "@151",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_2",
+      "coin": "@1",
+      "before": "UNAVAILABLE",
+      "after": "FAIL"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_2",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_2",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_2",
+      "coin": "@151",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_3",
+      "coin": "@1",
+      "before": "UNAVAILABLE",
+      "after": "FAIL"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_3",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_3",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "PUBLIC_SMOKE",
+      "window": "smoke_3",
+      "coin": "@151",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_1",
+      "coin": "@1",
+      "before": "UNAVAILABLE",
+      "after": "FAIL"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_1",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_1",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_1",
+      "coin": "@151",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_2",
+      "coin": "@1",
+      "before": "UNAVAILABLE",
+      "after": "FAIL"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_2",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_2",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_2",
+      "coin": "@151",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_3",
+      "coin": "@1",
+      "before": "UNAVAILABLE",
+      "after": "FAIL"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_3",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_3",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "RELEASE_SMOKE",
+      "window": "smoke_3",
+      "coin": "@151",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "FINAL_GATE_PROBE",
+      "window": "gate_probe",
+      "coin": "@107",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    },
+    {
+      "study": "FINAL_GATE_PROBE",
+      "window": "gate_probe",
+      "coin": "@142",
+      "before": "UNAVAILABLE",
+      "after": "PASS"
+    }
+  ]
+}

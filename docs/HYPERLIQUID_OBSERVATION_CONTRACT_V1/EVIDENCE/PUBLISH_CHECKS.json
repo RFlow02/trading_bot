@@ -1,0 +1,73 @@
+{
+  "source_frozen_and_matches_git": true,
+  "source_sha256": "a7b375283768f07eb820fd729f976a82b7c7ba8a65b2031fcd964bda836349b4",
+  "source_files": 448,
+  "profiles": {
+    "legacy": "231103d5285d180e7435a0ce4e52e594aa17eff91103e567c596ca254d9ff3ef",
+    "observed": "f1c5b7f5905734c29fa0efbb8033c5f7f160f4297a7b7aa7e9943993e0a4f315",
+    "fast": "bbf45708eba8a522c98ec0b87486da43fa3134547157449e98c2856f6f51f633"
+  },
+  "original_1934_files_preserved": true,
+  "source_mutations_during_final_full": [],
+  "native_slow_rebuild": "da357dbe2482ceef4f727a7c7a084df984e723211c9eb69c08135931bd37f871",
+  "native_fast_rebuild": "f21ed2551828cc11e08798651a8f2dd0b96a5c1c4987c22f40c48ad613bb516c",
+  "zip_crc_and_entry_counts": {
+    "FAST_FEED_PROBE.zip": 3,
+    "PUBLIC_FAST_NATIVE.zip": 14,
+    "PUBLIC_OBSERVATIONS.zip": 23
+  },
+  "local_document_links": [
+    {
+      "file": "README.md",
+      "target": "REPORT.md"
+    },
+    {
+      "file": "README.md",
+      "target": "PROFILE_CONTRACT.md"
+    },
+    {
+      "file": "README.md",
+      "target": "FINDINGS.md"
+    },
+    {
+      "file": "README.md",
+      "target": "TEST_EVIDENCE.md"
+    },
+    {
+      "file": "README.md",
+      "target": "INTEGRATION_AND_ROLLBACK.md"
+    },
+    {
+      "file": "REPORT.md",
+      "target": "FAST_FEED_REVIEW.md"
+    },
+    {
+      "file": "REPORT.md",
+      "target": "TEST_EVIDENCE.md"
+    },
+    {
+      "file": "REPORT.md",
+      "target": "INTEGRATION_AND_ROLLBACK.md"
+    },
+    {
+      "file": "TEST_EVIDENCE.md",
+      "target": "EVIDENCE/TEST_IDENTITY_COMPARISON.json"
+    },
+    {
+      "file": "TEST_EVIDENCE.md",
+      "target": "EVIDENCE/STRUCTURAL_AUDIT.json"
+    },
+    {
+      "file": "TEST_EVIDENCE.md",
+      "target": "EVIDENCE/PUBLIC_OBSERVATIONS.zip"
+    },
+    {
+      "file": "TEST_EVIDENCE.md",
+      "target": "EVIDENCE/reproduce/"
+    }
+  ],
+  "code_ready_for_review": true,
+  "public_statistical_qualification": false,
+  "live_trading": false,
+  "merge_executed": false
+}

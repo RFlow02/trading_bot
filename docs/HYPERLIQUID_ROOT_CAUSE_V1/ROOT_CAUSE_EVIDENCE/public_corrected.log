@@ -1,0 +1,28 @@
+{
+  "rebuild_sha256": "064b405e73f18fe1dbc0335247626e99809ab55f3eb7accbab2af9d2c71fc132",
+  "failures": [],
+  "states": {
+    "@107": "CAMPAIGN_INVALID",
+    "@142": "CAMPAIGN_INVALID"
+  },
+  "ranking": [],
+  "acquisition": {
+    "complete": true,
+    "windows": [
+      {
+        "events": 62,
+        "frames": 63,
+        "resources": {
+          "cpu_seconds": 0.421875,
+          "elapsed_seconds": 12.437817699974403,
+          "max_queue_depth": 3,
+          "peak_observed_rss_bytes": 60444672,
+          "post_window_frames": 3
+        },
+        "status": "COMPLETE",
+        "window": "corrected_12s"
+      }
+    ]
+  },
+  "aggregate_observations": 6
+}

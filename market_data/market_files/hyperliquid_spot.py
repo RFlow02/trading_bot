@@ -59,6 +59,11 @@ class HyperliquidSpotInstrument:
     def asset_id(self):
         return SPOT_ASSET_OFFSET + self.pair_index
 
+    @property
+    def symbol(self):
+        """Registry key is the metadata wire identity, never a derived BASE/QUOTE."""
+        return self.coin
+
     def payload(self):
         return dict(network=self.network, coin=self.coin, pair_index=self.pair_index, base=self.base,
                     quote=self.quote, base_token_id=self.base_token_id, quote_token_id=self.quote_token_id,

@@ -1,0 +1,873 @@
+{
+  "market_data/market_files/hyperliquid_public.py": [
+    {
+      "name": "PublicMarketClient",
+      "start": 15,
+      "end": 30
+    },
+    {
+      "name": "public_frames",
+      "start": 33,
+      "end": 96
+    },
+    {
+      "name": "SerialWorker",
+      "start": 99,
+      "end": 104
+    },
+    {
+      "name": "__init__",
+      "start": 16,
+      "end": 19
+    },
+    {
+      "name": "metadata",
+      "start": 21,
+      "end": 22
+    },
+    {
+      "name": "closed_candles",
+      "start": 24,
+      "end": 30
+    },
+    {
+      "name": "reader",
+      "start": 47,
+      "end": 85
+    },
+    {
+      "name": "__init__",
+      "start": 101,
+      "end": 101
+    },
+    {
+      "name": "call",
+      "start": 102,
+      "end": 103
+    },
+    {
+      "name": "close",
+      "start": 104,
+      "end": 104
+    }
+  ],
+  "orchestration/hyperliquid_campaign.py": [
+    {
+      "name": "jsonable",
+      "start": 39,
+      "end": 46
+    },
+    {
+      "name": "HyperliquidCampaign",
+      "start": 49,
+      "end": 376
+    },
+    {
+      "name": "encode",
+      "start": 40,
+      "end": 45
+    },
+    {
+      "name": "__init__",
+      "start": 50,
+      "end": 72
+    },
+    {
+      "name": "_persist",
+      "start": 74,
+      "end": 76
+    },
+    {
+      "name": "select",
+      "start": 78,
+      "end": 86
+    },
+    {
+      "name": "_start_selection",
+      "start": 88,
+      "end": 139
+    },
+    {
+      "name": "_allocated_budget_veto",
+      "start": 141,
+      "end": 142
+    },
+    {
+      "name": "process",
+      "start": 144,
+      "end": 148
+    },
+    {
+      "name": "quarantine",
+      "start": 150,
+      "end": 153
+    },
+    {
+      "name": "_process",
+      "start": 155,
+      "end": 222
+    },
+    {
+      "name": "_drain",
+      "start": 224,
+      "end": 237
+    },
+    {
+      "name": "_step",
+      "start": 239,
+      "end": 281
+    },
+    {
+      "name": "finish",
+      "start": 283,
+      "end": 296
+    },
+    {
+      "name": "close_resources",
+      "start": 298,
+      "end": 305
+    },
+    {
+      "name": "report",
+      "start": 307,
+      "end": 376
+    }
+  ],
+  "orchestration/hyperliquid_v2_campaign.py": [
+    {
+      "name": "HyperliquidV2Campaign",
+      "start": 8,
+      "end": 49
+    },
+    {
+      "name": "__init__",
+      "start": 9,
+      "end": 22
+    },
+    {
+      "name": "select",
+      "start": 24,
+      "end": 34
+    },
+    {
+      "name": "_allocated_budget_veto",
+      "start": 36,
+      "end": 42
+    },
+    {
+      "name": "report",
+      "start": 44,
+      "end": 49
+    }
+  ],
+  "pair_selection/selector_files/hyperliquid_v2_selection.py": [
+    {
+      "name": "qualification_profile",
+      "start": 15,
+      "end": 28
+    },
+    {
+      "name": "_economics",
+      "start": 31,
+      "end": 60
+    },
+    {
+      "name": "select_verified",
+      "start": 63,
+      "end": 88
+    }
+  ],
+  "pair_selection/selector_files/research_selector_v2.py": [
+    {
+      "name": "classify_instrument",
+      "start": 31,
+      "end": 47
+    },
+    {
+      "name": "median_interval",
+      "start": 50,
+      "end": 71
+    },
+    {
+      "name": "lag_one",
+      "start": 74,
+      "end": 76
+    },
+    {
+      "name": "pair_correlation",
+      "start": 79,
+      "end": 83
+    },
+    {
+      "name": "adjacent_block_pairs",
+      "start": 86,
+      "end": 100
+    },
+    {
+      "name": "censored_by_window_end",
+      "start": 103,
+      "end": 107
+    },
+    {
+      "name": "summarize_side",
+      "start": 110,
+      "end": 176
+    },
+    {
+      "name": "_structurally_complete",
+      "start": 179,
+      "end": 183
+    },
+    {
+      "name": "_threshold_signature",
+      "start": 186,
+      "end": 187
+    },
+    {
+      "name": "evaluate_campaign",
+      "start": 190,
+      "end": 311
+    },
+    {
+      "name": "ranking_sensitivity",
+      "start": 314,
+      "end": 336
+    }
+  ],
+  "research/research_files/hyperliquid_v2_channels.py": [
+    {
+      "name": "SnapshotPayload",
+      "start": 21,
+      "end": 25
+    },
+    {
+      "name": "BoundedSnapshotPayload",
+      "start": 29,
+      "end": 30
+    },
+    {
+      "name": "snapshot_identity",
+      "start": 33,
+      "end": 33
+    },
+    {
+      "name": "snapshot_depth",
+      "start": 34,
+      "end": 34
+    },
+    {
+      "name": "channel_expiry",
+      "start": 35,
+      "end": 38
+    },
+    {
+      "name": "ResearchChannels",
+      "start": 41,
+      "end": 144
+    },
+    {
+      "name": "__init__",
+      "start": 42,
+      "end": 51
+    },
+    {
+      "name": "_clock",
+      "start": 53,
+      "end": 56
+    },
+    {
+      "name": "_event",
+      "start": 58,
+      "end": 68
+    },
+    {
+      "name": "frame",
+      "start": 70,
+      "end": 122
+    },
+    {
+      "name": "checkpoint",
+      "start": 124,
+      "end": 144
+    }
+  ],
+  "research/research_files/hyperliquid_v2_evidence.py": [
+    {
+      "name": "code_manifest",
+      "start": 25,
+      "end": 25
+    },
+    {
+      "name": "profile_from_channels",
+      "start": 28,
+      "end": 48
+    },
+    {
+      "name": "build_window",
+      "start": 51,
+      "end": 129
+    },
+    {
+      "name": "build_campaign",
+      "start": 132,
+      "end": 158
+    }
+  ],
+  "research/research_files/hyperliquid_v2_plan.py": [
+    {
+      "name": "ResearchLimits",
+      "start": 21,
+      "end": 45
+    },
+    {
+      "name": "validate_plan",
+      "start": 48,
+      "end": 116
+    },
+    {
+      "name": "load_plan",
+      "start": 119,
+      "end": 125
+    },
+    {
+      "name": "classify_hl",
+      "start": 128,
+      "end": 140
+    },
+    {
+      "name": "dynamic_tick",
+      "start": 143,
+      "end": 145
+    },
+    {
+      "name": "__post_init__",
+      "start": 34,
+      "end": 43
+    },
+    {
+      "name": "freshness",
+      "start": 45,
+      "end": 45
+    }
+  ],
+  "research/research_files/research_evidence.py": [
+    {
+      "name": "unique_pairs",
+      "start": 35,
+      "end": 40
+    },
+    {
+      "name": "nonfinite_json",
+      "start": 43,
+      "end": 44
+    },
+    {
+      "name": "read_json",
+      "start": 47,
+      "end": 51
+    },
+    {
+      "name": "load_recording",
+      "start": 54,
+      "end": 188
+    },
+    {
+      "name": "validate_checkpoint_channels",
+      "start": 191,
+      "end": 230
+    },
+    {
+      "name": "reconcile_observed",
+      "start": 233,
+      "end": 287
+    },
+    {
+      "name": "quote_valid",
+      "start": 290,
+      "end": 293
+    },
+    {
+      "name": "replay_symbol",
+      "start": 296,
+      "end": 414
+    },
+    {
+      "name": "build",
+      "start": 417,
+      "end": 443
+    }
+  ],
+  "research/run_hyperliquid_paper.py": [
+    {
+      "name": "run_public",
+      "start": 17,
+      "end": 112
+    },
+    {
+      "name": "main",
+      "start": 115,
+      "end": 145
+    },
+    {
+      "name": "initialize",
+      "start": 41,
+      "end": 45
+    },
+    {
+      "name": "publish",
+      "start": 49,
+      "end": 54
+    },
+    {
+      "name": "ws_source",
+      "start": 56,
+      "end": 59
+    },
+    {
+      "name": "deadlines",
+      "start": 61,
+      "end": 64
+    },
+    {
+      "name": "candle_refresh",
+      "start": 66,
+      "end": 75
+    },
+    {
+      "name": "process",
+      "start": 77,
+      "end": 80
+    },
+    {
+      "name": "consumer",
+      "start": 82,
+      "end": 86
+    },
+    {
+      "name": "sources",
+      "start": 88,
+      "end": 91
+    }
+  ],
+  "research/run_hyperliquid_v2.py": [
+    {
+      "name": "write_new",
+      "start": 22,
+      "end": 23
+    },
+    {
+      "name": "failure_detail",
+      "start": 26,
+      "end": 28
+    },
+    {
+      "name": "prepare",
+      "start": 31,
+      "end": 59
+    },
+    {
+      "name": "frame_for_window",
+      "start": 62,
+      "end": 69
+    },
+    {
+      "name": "_window",
+      "start": 72,
+      "end": 141
+    },
+    {
+      "name": "acquire",
+      "start": 144,
+      "end": 163
+    },
+    {
+      "name": "evaluate",
+      "start": 166,
+      "end": 168
+    },
+    {
+      "name": "compare",
+      "start": 171,
+      "end": 177
+    },
+    {
+      "name": "run_paper",
+      "start": 180,
+      "end": 201
+    },
+    {
+      "name": "main",
+      "start": 204,
+      "end": 238
+    },
+    {
+      "name": "publish",
+      "start": 98,
+      "end": 105
+    },
+    {
+      "name": "source",
+      "start": 106,
+      "end": 110
+    },
+    {
+      "name": "checkpoints",
+      "start": 111,
+      "end": 114
+    },
+    {
+      "name": "consume",
+      "start": 115,
+      "end": 123
+    },
+    {
+      "name": "reader",
+      "start": 124,
+      "end": 128
+    },
+    {
+      "name": "sources",
+      "start": 129,
+      "end": 131
+    }
+  ],
+  "market_data/market_files/hyperliquid_snapshot_feed.py": [
+    {
+      "name": "snapshot_core",
+      "start": 10,
+      "end": 20
+    }
+  ],
+  "market_data/market_tests/test_hyperliquid_fast_snapshot.py": [
+    {
+      "name": "FastSnapshotTests",
+      "start": 11,
+      "end": 89
+    },
+    {
+      "name": "setUp",
+      "start": 12,
+      "end": 16
+    },
+    {
+      "name": "test_exact_fast_envelope_is_unwrapped_without_changing_levels",
+      "start": 18,
+      "end": 21
+    },
+    {
+      "name": "test_fast_metadata_cannot_enter_legacy_or_unrequested_mode",
+      "start": 23,
+      "end": 26
+    },
+    {
+      "name": "test_unknown_fields_aggregation_flags_and_nonboolean_marker_are_rejected",
+      "start": 28,
+      "end": 31
+    },
+    {
+      "name": "test_sixth_level_cannot_claim_fast_prefix",
+      "start": 33,
+      "end": 35
+    },
+    {
+      "name": "test_existing_crossed_sort_size_and_source_validation_stays_strict",
+      "start": 37,
+      "end": 44
+    },
+    {
+      "name": "test_fast_source_preserves_bounds_but_not_exact_full_band",
+      "start": 46,
+      "end": 53
+    },
+    {
+      "name": "test_fast_profile_has_distinct_qualification_and_legacy_refuses_it",
+      "start": 55,
+      "end": 61
+    },
+    {
+      "name": "test_nonboolean_feed_parameter_is_rejected",
+      "start": 63,
+      "end": 69
+    },
+    {
+      "name": "test_fast_paper_requires_verified_v2_and_matching_research_feed",
+      "start": 71,
+      "end": 79
+    },
+    {
+      "name": "test_fast_plan_reaches_paper_transport_header_and_matching_receipt",
+      "start": 81,
+      "end": 89
+    }
+  ],
+  "research/research_files/hyperliquid_observation_profile.py": [
+    {
+      "name": "data_profile",
+      "start": 13,
+      "end": 20
+    },
+    {
+      "name": "profile_contract",
+      "start": 23,
+      "end": 31
+    },
+    {
+      "name": "snapshot_bounds",
+      "start": 34,
+      "end": 34
+    },
+    {
+      "name": "observed_quote_events",
+      "start": 37,
+      "end": 73
+    },
+    {
+      "name": "depth_persistence_proof",
+      "start": 76,
+      "end": 106
+    },
+    {
+      "name": "gate_evidence",
+      "start": 109,
+      "end": 125
+    }
+  ],
+  "research/research_tests/hl_observation_fixture.py": [
+    {
+      "name": "record_observations",
+      "start": 11,
+      "end": 43
+    }
+  ],
+  "research/research_tests/test_hyperliquid_observation_contract.py": [
+    {
+      "name": "profile_plan",
+      "start": 17,
+      "end": 19
+    },
+    {
+      "name": "snapshot",
+      "start": 22,
+      "end": 26
+    },
+    {
+      "name": "observed_state",
+      "start": 29,
+      "end": 38
+    },
+    {
+      "name": "ObservationContractTests",
+      "start": 41,
+      "end": 177
+    },
+    {
+      "name": "test_truncated_prefix_preserves_unknown_exact_depth_and_usable_bounds",
+      "start": 42,
+      "end": 48
+    },
+    {
+      "name": "test_minimum_depth_gate_uses_proof_instead_of_full_band_requirement",
+      "start": 50,
+      "end": 62
+    },
+    {
+      "name": "test_legacy_profile_retains_exact_full_band_requirement",
+      "start": 64,
+      "end": 68
+    },
+    {
+      "name": "proof",
+      "start": 70,
+      "end": 74
+    },
+    {
+      "name": "test_insufficient_visible_floor_with_unknown_tail_is_unavailable",
+      "start": 76,
+      "end": 77
+    },
+    {
+      "name": "test_complete_insufficient_depth_is_confirmed_fail",
+      "start": 79,
+      "end": 80
+    },
+    {
+      "name": "test_exact_equality_passes_and_subfloat_boundary_does_not",
+      "start": 82,
+      "end": 84
+    },
+    {
+      "name": "test_no_synthetic_tail_or_expired_interval",
+      "start": 86,
+      "end": 89
+    },
+    {
+      "name": "test_oversized_checkpoint_gap_cannot_support_depth",
+      "start": 91,
+      "end": 92
+    },
+    {
+      "name": "test_malformed_bounds_and_rollback_are_rejected",
+      "start": 94,
+      "end": 97
+    },
+    {
+      "name": "test_persistence_eighty_percent_boundary_and_unknown_portion",
+      "start": 99,
+      "end": 109
+    },
+    {
+      "name": "test_lower_bound_oracle_random_hidden_suffixes_never_false_pass",
+      "start": 111,
+      "end": 124
+    },
+    {
+      "name": "test_profile_version_is_bound_to_qualification_and_unknown_profile_rejected",
+      "start": 126,
+      "end": 135
+    },
+    {
+      "name": "test_temporal_interval_oracle_never_excludes_actual_hidden_depth",
+      "start": 137,
+      "end": 156
+    },
+    {
+      "name": "test_two_sided_statistic_preserves_native_minimum_not_joint_time",
+      "start": 158,
+      "end": 168
+    },
+    {
+      "name": "test_hl_risk_profile_is_five_seconds_without_relaxation",
+      "start": 170,
+      "end": 177
+    },
+    {
+      "name": "run",
+      "start": 101,
+      "end": 106
+    }
+  ],
+  "research/research_tests/test_hyperliquid_observation_integration.py": [
+    {
+      "name": "ObservationIntegrationTests",
+      "start": 13,
+      "end": 111
+    },
+    {
+      "name": "setUpClass",
+      "start": 15,
+      "end": 18
+    },
+    {
+      "name": "tearDownClass",
+      "start": 21,
+      "end": 21
+    },
+    {
+      "name": "test_truncated_book_qualifies_with_exact_metrics_still_unknown",
+      "start": 23,
+      "end": 34
+    },
+    {
+      "name": "test_rebuild_is_byte_identical_and_source_profile_changes_fail",
+      "start": 36,
+      "end": 41
+    },
+    {
+      "name": "test_new_evidence_cannot_drop_a_gate_or_change_any_frozen_threshold",
+      "start": 43,
+      "end": 55
+    },
+    {
+      "name": "test_unknown_depth_and_missing_outcomes_still_block_selection",
+      "start": 57,
+      "end": 65
+    },
+    {
+      "name": "test_explicit_fast_profile_crosses_same_native_seven_gates_without_v1_features",
+      "start": 67,
+      "end": 77
+    },
+    {
+      "name": "test_new_profile_preserves_native_paper_risk_oms_accounting_and_exact_replay",
+      "start": 79,
+      "end": 80
+    },
+    {
+      "name": "_paper_replay",
+      "start": 82,
+      "end": 111
+    }
+  ],
+  "research/research_tests/test_hyperliquid_observed_quotes.py": [
+    {
+      "name": "event",
+      "start": 9,
+      "end": 10
+    },
+    {
+      "name": "book",
+      "start": 13,
+      "end": 14
+    },
+    {
+      "name": "trade",
+      "start": 17,
+      "end": 17
+    },
+    {
+      "name": "ObservedQuoteTests",
+      "start": 20,
+      "end": 69
+    },
+    {
+      "name": "project",
+      "start": 21,
+      "end": 23
+    },
+    {
+      "name": "replay",
+      "start": 25,
+      "end": 26
+    },
+    {
+      "name": "test_actual_l2_observation_recovers_entry_and_future_without_widening",
+      "start": 28,
+      "end": 33
+    },
+    {
+      "name": "test_identical_endpoints_do_not_prove_unobserved_price_in_between",
+      "start": 35,
+      "end": 39
+    },
+    {
+      "name": "test_late_and_equal_source_observations_cannot_repair_entry",
+      "start": 41,
+      "end": 44
+    },
+    {
+      "name": "test_delayed_book_does_not_roll_ticker_back",
+      "start": 46,
+      "end": 49
+    },
+    {
+      "name": "test_same_source_conflict_fails_closed_even_if_mid_is_equal",
+      "start": 51,
+      "end": 53
+    },
+    {
+      "name": "test_duplicate_observation_does_not_refresh_receipt",
+      "start": 55,
+      "end": 59
+    },
+    {
+      "name": "test_receipt_rollback_is_rejected_without_sorting",
+      "start": 61,
+      "end": 62
+    },
+    {
+      "name": "test_l2_can_be_valid_for_depth_but_expired_for_ticker",
+      "start": 64,
+      "end": 69
+    }
+  ]
+}

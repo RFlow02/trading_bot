@@ -1,0 +1,10 @@
+{
+  "tests": 1,
+  "failures": [
+    {
+      "test": "test_unqualified_research_cost_profile_never_enters_registry (__main__.QualificationBoundaryTest.test_unqualified_research_cost_profile_never_enters_registry)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\qualification_probe.py\", line 17, in test_unqualified_research_cost_profile_never_enters_registry\n    self.assertEqual(campaign.selection['ranking'],[])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['@1'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'@1'\n\n- ['@1']\n+ []\n"
+    }
+  ],
+  "errors": []
+}

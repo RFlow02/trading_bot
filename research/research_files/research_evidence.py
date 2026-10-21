@@ -16,19 +16,18 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from market_data.market_files.book_integrity import BookValidity
-from market_data.market_files.market_observer import (
+from common.observation_samples import (
     create_observation_buffer, consume_trade_events, record_market_state,
     build_markout_samples, build_post_fill_move_samples,
 )
 from market_data.market_files.market_state import build_market_state
-from market_data.market_files.mexc_client import is_state_ready, is_state_fresh, calculate_depth, find_pre_trade_mid
-from pair_selection.selector_files.pair_metrics_updated import markout_curve, entry_edge_bps
+from common.market_primitives import is_state_ready, is_state_fresh, calculate_depth, find_pre_trade_mid
+from pair_selection.selector_files.pair_metrics_updated import markout_curve, markout_bps, entry_edge_bps
 from pair_selection.selector_files.pair_metrics_updated import fixed_horizon_returns, rolling_volatility, markout_profile
 from pair_selection.selector_files.pair_selector import build_pair_profile, select_pairs, SelectorConfig
 from replay.replay_files.raw_market_models import RawRecordType as K, StreamEventType as S, raw_market_record_from_dict
-from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
 from replay.replay_files.market_data_gaps import iter_valid_market_records
-from research.research_files.research_recording import encoded, digest, MAX_EVENT_BYTES
+from common.research_encoding import encoded, digest
 
 VERSION = 'STARK_EVIDENCE_BUILDER_V2_1'
 
@@ -53,6 +52,8 @@ def read_json(path, limit):
 
 
 def load_recording(directory):
+    from market_data.market_files.validated_mexc import CCXT_VERSION, SOURCE_PINS
+    from research.research_files.research_recording import MAX_EVENT_BYTES
     root = Path(directory)
     manifest = read_json(root/'manifest.json', 2*1024*1024)
     if manifest.get('schema') != 'STARK_RESEARCH_RECORDING_V1' or manifest.get('status') != 'COMPLETE':
@@ -292,7 +293,18 @@ def quote_valid(payload):
             and math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask)
 
 
-def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000)):
+def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000,2000), *,
+                  book_identity=None, book_depth=None, channel_expiry=None, markout_clock_ns=False,book_bounds=None):
+    """Shared causal channel math; explicit HL callbacks never manufacture a nonce.
+
+    Defaults retain the qualified schema-2/MEXC contract and historical outputs.
+    A venue callback may declare unavailable full-band depth by returning None.
+    HL opts into exact integer-nanosecond matching at the unchanged 250ms boundary.
+    """
+    if type(markout_clock_ns) is not bool:
+        raise ValueError('explicit boolean markout clock mode required')
+    identity=book_identity or (lambda event:event.payload.nonce)
+    expires=channel_expiry or (lambda event,limit:event.timing.local_received_monotonic_ns+limit*1000000)
     rows = [r for r in events if r.symbol == symbol]
     index, ticker, book, book_nonce = 0, None, None, None
     samples, distinct_quotes, distinct_books = [], set(), set()
@@ -300,28 +312,37 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
         while index < len(rows) and rows[index].timing.local_received_monotonic_ns <= deadline:
             r = rows[index]
             if r.record_type is K.MARKET_TICKER: ticker = r
-            if r.record_type is K.MARKET_BOOK and r.payload.nonce != book_nonce:
-                book, book_nonce = r, r.payload.nonce
+            if r.record_type is K.MARKET_BOOK and identity(r) != book_nonce:
+                book, book_nonce = r, identity(r)
             index += 1
         ticker_ok = (ticker is not None and quote_valid(ticker.payload)
-                     and 0 <= deadline-ticker.timing.local_received_monotonic_ns <= limits[0]*1_000_000)
-        depth_ok = book is not None and 0 <= deadline-book.timing.local_received_monotonic_ns <= limits[1]*1_000_000
+                     and ticker.timing.local_received_monotonic_ns<=deadline<=expires(ticker,limits[0]))
+        depth_ok = book is not None and book.timing.local_received_monotonic_ns<=deadline<=expires(book,limits[1])
         mid = (ticker.payload.best_bid+(ticker.payload.best_ask-ticker.payload.best_bid)/2) if ticker_ok else None
-        depth = calculate_depth(dict(bids=book.payload.bids,asks=book.payload.asks)) if depth_ok else None
+        depth = ((book_depth(book) if book_depth is not None else calculate_depth(dict(bids=book.payload.bids,asks=book.payload.asks)))
+                 if depth_ok else None)
+        bounds=book_bounds(book) if depth_ok and book_bounds is not None else None
+        if book_depth is not None and depth is None and bounds is None:depth_ok=False
         if ticker_ok: distinct_quotes.add((ticker.payload.best_bid,ticker.payload.best_ask))
-        if depth_ok: distinct_books.add(book.payload.nonce)
+        if depth_ok: distinct_books.add(identity(book))
         samples.append(dict(monotonic_ns=deadline, mid=mid, depth=depth,
+                            **(dict(depth_bounds=bounds) if book_bounds is not None else {}),
                             ticker_source_ns=ticker.timing.local_received_monotonic_ns if ticker_ok else None,
                             depth_source_ns=book.timing.local_received_monotonic_ns if depth_ok else None,
+                            **(dict(ticker_expiry_ns=expires(ticker,limits[0]) if ticker_ok else None,
+                                    depth_expiry_ns=expires(book,limits[1]) if depth_ok else None) if channel_expiry else {}),
                             label='LIVE_VALID' if ticker_ok and depth_ok else 'CHANNEL_PARTIAL_OR_UNAVAILABLE'))
     mids, history, proxies, seen = [], deque(maxlen=1000), [], set()
+    mid_ns, proxy_ns = [], []
     for r in rows:
         ns = r.timing.local_received_monotonic_ns
         if ns > end_ns: break
         if r.record_type is K.MARKET_TICKER and quote_valid(r.payload):
             mid = r.payload.best_bid+(r.payload.best_ask-r.payload.best_bid)/2
             history.append((r.timing.exchange_timestamp_ms,mid))
-            if ns >= start_ns: mids.append((ns/1e9,mid))
+            if ns >= start_ns:
+                mids.append((ns/1e9,mid))
+                mid_ns.append(ns)
         if r.record_type is K.MARKET_TRADE and ns >= start_ns and r.payload.public_trade_id not in seen:
             seen.add(r.payload.public_trade_id)
             p = r.payload
@@ -330,29 +351,38 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
             entry_mid, _ = find_pre_trade_mid(history, r.timing.exchange_timestamp_ms, 250)
             proxies.append(dict(fill_time=ns/1e9,fill_price=p.price,entry_mid=entry_mid,
                                 side='BID' if p.side == 'sell' else 'ASK'))
+            proxy_ns.append(ns)
     markouts = []
     mid_times = [t for t,m in mids]
-    for proxy in proxies:
+    for proxy, fill_ns in zip(proxies,proxy_ns):
         for horizon in (1.,5.):
             target = proxy['fill_time']+horizon
             eligible = target <= end_ns/1e9
             first = bisect_left(mid_times,target)
             curve = markout_curve(proxy['fill_time'],proxy['fill_price'],proxy['side'],mids[first:first+1],[horizon],.25)
             value = curve.get(horizon) if eligible else None
+            if markout_clock_ns:
+                target_ns=fill_ns+int(horizon)*1_000_000_000
+                eligible=target_ns<=end_ns
+                first=bisect_left(mid_ns,target_ns)
+                matched_ns=mid_ns[first] if eligible and first<len(mid_ns) else None
+                value=(markout_bps(proxy['fill_price'],mids[first][1],proxy['side'])
+                    if matched_ns is not None and matched_ns-target_ns<=250_000_000 else None)
             edge = entry_edge_bps(proxy['fill_price'],proxy['entry_mid'],proxy['side']) if proxy['entry_mid'] is not None else None
             match = mid_times[first] if eligible and first<len(mid_times) else None
             markouts.append(dict(side=proxy['side'],horizon_seconds=horizon,fill_time=proxy['fill_time'],
                                  gross_bps=value,post_fill_bps=value-edge if value is not None and edge is not None else None,
-                                 lag_ms=(match-target)*1000 if match is not None else None,
-                                 known_at_monotonic_ns=round(match*1e9) if value is not None else None,
+                                 lag_ms=((matched_ns-target_ns)/1_000_000 if matched_ns is not None else None) if markout_clock_ns
+                                     else ((match-target)*1000 if match is not None else None),
+                                 known_at_monotonic_ns=(matched_ns if markout_clock_ns else round(match*1e9)) if value is not None else None,
                                  horizon_within_window=eligible,
                                  label='VALID_MARKOUT_PROXY_NOT_EXECUTION' if value is not None else 'UNAVAILABLE'))
     coverage = 0
     for a,b in zip(samples,samples[1:]):
         if a['label'] == 'LIVE_VALID':
             # Integrate only until the actual channel expires, not a whole grid cell.
-            until = min(b['monotonic_ns'],a['ticker_source_ns']+limits[0]*1_000_000,
-                        a['depth_source_ns']+limits[1]*1_000_000)
+            until = min(b['monotonic_ns'],a.get('ticker_expiry_ns',a['ticker_source_ns']+limits[0]*1_000_000),
+                        a.get('depth_expiry_ns',a['depth_source_ns']+limits[1]*1_000_000))
             coverage += max(0,until-a['monotonic_ns'])
     span = end_ns-start_ns
     minutes = span/60_000_000_000
@@ -378,7 +408,8 @@ def replay_symbol(events, symbol, start_ns, end_ns, deadlines, limits=(2000,2000
                 informative_quote_states_per_minute=len(distinct_quotes)/minutes if minutes else None,
                 simultaneous_coverage_lower_bound=coverage/span if span else None,
                 distinct_quote_states=len(distinct_quotes),distinct_book_nonces=len(distinct_books),
-                temporal_axis='LOCAL_RECEIPT_MONOTONIC_SECONDS; NOT_V1_WALL_CLOCK_EQUIVALENCE',
+                temporal_axis=('LOCAL_RECEIPT_MONOTONIC_SECONDS; INTEGER_NS_MATCHING; NOT_V1_WALL_CLOCK_EQUIVALENCE'
+                    if markout_clock_ns else 'LOCAL_RECEIPT_MONOTONIC_SECONDS; NOT_V1_WALL_CLOCK_EQUIVALENCE'),
                 v1_grid_reconciliation='UNAVAILABLE_LOCAL_HEARTBEAT_SCHEDULE_NOT_RECORDED',
                 retrospective='NOT_IMPLEMENTED',wire_continuity='NATIVE_SUPERVISOR_PROVENANCE_NOT_REPROVED')
 

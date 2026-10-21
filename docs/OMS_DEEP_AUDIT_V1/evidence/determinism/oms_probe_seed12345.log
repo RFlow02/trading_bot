@@ -1,0 +1,15 @@
+{
+  "before_send": "RECORDED",
+  "lost_ack": "RECORDED",
+  "cancel_ack_lost": "RECORDED",
+  "fill_before_ack_and_duplicate": "Core handler only; durable compatible-fill registry is separately tested by native suite",
+  "duplicate_reject": "RAISE",
+  "stale_cancel_rejection": "RECORDED",
+  "fill_then_cancel_ack": "RECORDED",
+  "cancel_ack_then_fill": "RECORDED",
+  "unsafe_empty_core_restart_counterexample": "Unsupported reconstructed empty store; native RecoveryCoordinator deliberately does NOT authorize this restart",
+  "external_activity_inconsistent_snapshot": "Fake venue exposes completeness requirement; no STARK live reconciler exists to certify either snapshot",
+  "unknown_remote_event": "RAISE",
+  "partial_prepare_failure": "Low-level OMS has no rollback; integrated Paper entry fail-stops on preparation exceptions",
+  "assertions": "PASSED: expected counterexamples and safety properties reproduced"
+}

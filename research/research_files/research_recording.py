@@ -1,4 +1,5 @@
 """Research opt-in wrapper around schema 2; bounded disk and explicit loss."""
+from common.research_encoding import encoded, digest
 from dataclasses import asdict
 import gzip
 import hashlib
@@ -9,12 +10,8 @@ from replay.replay_files.raw_market_models import RawRecordType, raw_market_reco
 from replay.replay_files.validated_market_recorder import ValidatedMarketRecorder
 
 
-def encoded(value):
-    return (json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False)+'\n').encode('utf-8')
 
 
-def digest(value):
-    return hashlib.sha256(encoded(value)).hexdigest()
 
 
 class GzipOutput:

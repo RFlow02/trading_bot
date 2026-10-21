@@ -1,0 +1,13 @@
+test_after_window_transport_is_countable_outside_population (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_after_window_transport_is_countable_outside_population) ... ok
+test_coverage_clips_source_age_and_never_counts_unobserved_tail (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_coverage_clips_source_age_and_never_counts_unobserved_tail) ... ok
+test_crashed_unsealed_prefix_never_promotes (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_crashed_unsealed_prefix_never_promotes) ... ok
+test_depth_metric_preserves_original_strict_outer_witness_and_units (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_depth_metric_preserves_original_strict_outer_witness_and_units) ... ok
+test_distribution_empty_and_sparse_correlation_stay_unknown (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_distribution_empty_and_sparse_correlation_stay_unknown) ... ok
+test_explicit_universe_is_frozen_metadata_identity_and_not_top_volume_only (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_explicit_universe_is_frozen_metadata_identity_and_not_top_volume_only) ... ok
+test_in_window_transport_frame_cannot_disappear_after_deadline (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_in_window_transport_frame_cannot_disappear_after_deadline) ... ok
+test_missing_capture_retained_and_not_qualified (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_missing_capture_retained_and_not_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.495s
+
+OK

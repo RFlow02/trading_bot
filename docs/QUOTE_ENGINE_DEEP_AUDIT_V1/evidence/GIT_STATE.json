@@ -1,0 +1,22 @@
+{
+  "repository": "RFlow02/trading_bot",
+  "origin": "https://github.com/RFlow02/trading_bot.git",
+  "audit_branch": "audit/quote-engine-deep-v1",
+  "baseline_branch": "master",
+  "baseline_sha": "9dcc77d3777784d240b1c481b1817c9f5c64120f",
+  "original_checkout": {
+    "branch": "master",
+    "head": "9dcc77d3777784d240b1c481b1817c9f5c64120f",
+    "status": "M pair_selection/selector_files/market_universe_updated.py\n?? \"Claude outputs/D1_3_3C_RECOVERY_CLOCK_UNAPPLIED.patch\"\n?? ER05_E1_live_01/screening.json\n?? ER05_E1_live_01/screening.txt\n?? ER05_E1_live_01/shortlist.csv\n?? ER05_E1_live_01/snapshot.json",
+    "tracked_hashes_equal_previous_preserved_snapshot": true,
+    "tracked_count": 1898,
+    "untracked_hashes": {
+      "Claude outputs/D1_3_3C_RECOVERY_CLOCK_UNAPPLIED.patch": "e58da6649d2bb69c170dda81e775e8675c9b0bf7605018578232eeb7da1cafc7",
+      "ER05_E1_live_01/screening.json": "1967ba6bc4d0e173af679df1845bfd9e24287523fc1cfe3673d037f72913d9fa",
+      "ER05_E1_live_01/screening.txt": "2062dd51feb5d6a3d304b14dd4b3149d01d55cb06f096730c851113fe2a9e219",
+      "ER05_E1_live_01/shortlist.csv": "f196c152e49b5bad861bb2c2db3ef059641c8e0b863901ba43f8551f3daff36e",
+      "ER05_E1_live_01/snapshot.json": "66ada8c670d6ce0c044f51a274e63337b3550ea190ba69bfec6a3719482640a1"
+    }
+  },
+  "scope": "Only docs/QUOTE_ENGINE_DEEP_AUDIT_V1 added; original tree preserved"
+}

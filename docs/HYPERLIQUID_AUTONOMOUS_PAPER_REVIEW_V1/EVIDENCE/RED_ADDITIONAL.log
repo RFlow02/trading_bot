@@ -1,0 +1,48 @@
+test_capture_contains_execution_trajectory (__main__.AdditionalForensicTests.test_capture_contains_execution_trajectory) ... FAIL
+test_close_failure_does_not_skip_other_owned_resources (__main__.AdditionalForensicTests.test_close_failure_does_not_skip_other_owned_resources) ... FAIL
+test_newest_bbo_marks_inventory (__main__.AdditionalForensicTests.test_newest_bbo_marks_inventory) ... FAIL
+
+======================================================================
+FAIL: test_capture_contains_execution_trajectory (__main__.AdditionalForensicTests.test_capture_contains_execution_trajectory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\additional_red.py", line 14, in test_capture_contains_execution_trajectory
+    self.assertIn('decision',kinds)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 'decision' not found in {'final_report', 'selection', 'frame'}
+
+======================================================================
+FAIL: test_close_failure_does_not_skip_other_owned_resources (__main__.AdditionalForensicTests.test_close_failure_does_not_skip_other_owned_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\additional_red.py", line 24, in test_close_failure_does_not_skip_other_owned_resources
+    self.assertEqual(closed,['first','second','lease'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['first', 'lease'] != ['first', 'second', 'lease']
+
+First differing element 1:
+'lease'
+'second'
+
+Second list contains 1 additional elements.
+First extra element 2:
+'lease'
+
+- ['first', 'lease']
++ ['first', 'second', 'lease']
+?           ++++++++++
+
+
+======================================================================
+FAIL: test_newest_bbo_marks_inventory (__main__.AdditionalForensicTests.test_newest_bbo_marks_inventory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\additional_red.py", line 35, in test_newest_bbo_marks_inventory
+    self.assertEqual(D(r['pairs']['@107']['equity']),state.quote_quantity+state.base_quantity*D('100.5'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Decimal('1001.1620040') != Decimal('1001.6670040')
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.608s
+
+FAILED (failures=3)

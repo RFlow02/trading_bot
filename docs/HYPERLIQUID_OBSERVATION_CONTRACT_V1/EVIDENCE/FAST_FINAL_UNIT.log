@@ -1,0 +1,15 @@
+test_exact_fast_envelope_is_unwrapped_without_changing_levels (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_exact_fast_envelope_is_unwrapped_without_changing_levels) ... ok
+test_existing_crossed_sort_size_and_source_validation_stays_strict (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_existing_crossed_sort_size_and_source_validation_stays_strict) ... ok
+test_fast_metadata_cannot_enter_legacy_or_unrequested_mode (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_fast_metadata_cannot_enter_legacy_or_unrequested_mode) ... ok
+test_fast_paper_requires_verified_v2_and_matching_research_feed (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_fast_paper_requires_verified_v2_and_matching_research_feed) ... ok
+test_fast_plan_reaches_paper_transport_header_and_matching_receipt (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_fast_plan_reaches_paper_transport_header_and_matching_receipt) ... ok
+test_fast_profile_has_distinct_qualification_and_legacy_refuses_it (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_fast_profile_has_distinct_qualification_and_legacy_refuses_it) ... ok
+test_fast_source_preserves_bounds_but_not_exact_full_band (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_fast_source_preserves_bounds_but_not_exact_full_band) ... ok
+test_nonboolean_feed_parameter_is_rejected (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_nonboolean_feed_parameter_is_rejected) ... ok
+test_sixth_level_cannot_claim_fast_prefix (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_sixth_level_cannot_claim_fast_prefix) ... ok
+test_unknown_fields_aggregation_flags_and_nonboolean_marker_are_rejected (market_data.market_tests.test_hyperliquid_fast_snapshot.FastSnapshotTests.test_unknown_fields_aggregation_flags_and_nonboolean_marker_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.428s
+
+OK

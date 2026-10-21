@@ -105,12 +105,27 @@ def run_paper_decision_cycle(
     )
 
 
+def run_policy_paper_decision_cycle(*args, desired_order_policy, **kwargs):
+    """Explicit policy ingress; the frozen public legacy signature stays intact.
+
+    Bind the SAME public inputs, require Risk, and force the same capital guard.
+    No global monkeypatch and no second OMS or execution engine.
+    """
+    import inspect
+    bound=inspect.signature(run_paper_decision_cycle).bind(*args,**kwargs)
+    bound.apply_defaults()
+    if not callable(desired_order_policy) or not validate_risk_mode(bound.arguments['risk_session'],bound.arguments['risk_control']):
+        raise ValueError('policy ingress requires callable policy and explicit Risk session/control')
+    return _run_paper_decision_cycle(**bound.arguments,projected_inventory_guard=True,
+                                    desired_order_policy=desired_order_policy)
+
+
 def _run_paper_decision_cycle(
     market_state, accounting_state, order_store, fee_schedule, quote_config,
     instrument_constraints, execution_constraints, inventory_config, id_generator,
     audit_trail, paper_exchange, latency_config, decision_id, processed_at_ms,
     volatility_config=None, sizing_config=None, risk_session=None, risk_control=None,
-    before_route=None, *, health_inputs=None, projected_inventory_guard: bool,
+    before_route=None, *, health_inputs=None, projected_inventory_guard: bool, desired_order_policy=None,
 ) -> PaperDecisionCycleResult:
     """Shared implementation; only the research-only historical closed-loop entry
     point passes projected_inventory_guard=False (ER05-C/D1 reproduction)."""
@@ -172,15 +187,23 @@ def _run_paper_decision_cycle(
     )
     if not skip_quotes:
         try:
-            quote_decision = generate_quotes(
+            if desired_order_policy is not None:
+                desired_orders = desired_order_policy(market_state, capital_snapshot, execution_constraints,
+                    active_orders if projected_inventory_guard or risk_enabled
+                    else order_store.active_orders(market_state.symbol))
+                if not isinstance(desired_orders, DesiredOrderSet) or desired_orders.symbol != market_state.symbol:
+                    raise ValueError('desired_order_policy must return matching DesiredOrderSet')
+            else:
+                quote_decision = generate_quotes(
                 market_state=market_state, config=quote_config, constraints=instrument_constraints,
                 inventory=capital_snapshot.total_inventory, inventory_config=inventory_config,
                 volatility_config=volatility_config, sizing_config=sizing_config,
                 executable_capacity=capital_snapshot.executable_capacity,
             )
-            if quote_decision.symbol != market_state.symbol:
+            if desired_order_policy is None and quote_decision.symbol != market_state.symbol:
                 raise ValueError("quote_decision.symbol must match market_state.symbol")
-            desired_orders = normalize_quote_decision(quote_decision, execution_constraints)
+            if desired_order_policy is None:
+                desired_orders = normalize_quote_decision(quote_decision, execution_constraints)
             if desired_orders.symbol != market_state.symbol:
                 raise ValueError("desired_orders.symbol must match market_state.symbol")
         except Exception as error:

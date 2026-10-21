@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\fast_feed_probe.py", line 68, in <module>
+    ins=state.instruments[data['coin']];s=parse_l2_snapshot(data,ins)
+                                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\checkout\market_data\market_files\hyperliquid_spot.py", line 156, in parse_l2_snapshot
+    raise HyperliquidDataError('l2 snapshot must have coin, time, levels')
+market_data.market_files.hyperliquid_spot.HyperliquidDataError: l2 snapshot must have coin, time, levels

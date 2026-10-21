@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "qualified_scope": "PUBLIC_DATA_LOCAL_PAPER_TRIAL_ONLY",
+  "positive_trial": "QUALIFICATION_TRIAL",
+  "wrong_scope": "REFUSED",
+  "actual_public_admissions": [],
+  "note": "Predicate check with explicit profile, no session/order/network created"
+}

@@ -1,0 +1,27 @@
+{
+  "provenance": "Observed read-only command outputs during this audit; no runtime build or installation performed",
+  "executable": "C:/Users/flavi/Documents/Python/Progetti/stark_runtime/py3.14.7-sqlite3.54.0/python.exe",
+  "python": "3.14.7",
+  "sqlite": "3.54.0",
+  "ccxt": "4.5.78",
+  "cryptography": "50.0.1",
+  "attestation_status": "QUALIFIED_RUNTIME",
+  "loaded_sqlite": "C:/Users/flavi/Documents/Python/Progetti/stark_runtime/py3.14.7-sqlite3.54.0/DLLs/sqlite3.dll",
+  "sqlite_dll_sha256": "5ca6a16bdd2c5a5037b1e3a942d9ac1c66efe2def902b202d44774680a8a4656",
+  "runtime_manifest_sha256": "cc24f2e608acebbe7add4c8e4f39f8c940bc6317d67ca60b429128dafc3b28ab",
+  "runtime_file_verification": {
+    "status": "VERIFIED",
+    "files": 4670,
+    "missing": [],
+    "extra": [],
+    "changed": [],
+    "tree_sha256": "3759076bfb6b07121bc2bc0390de8341601c71645cb0b88e755039365b7ec400"
+  },
+  "pip_check": {
+    "exit_code": 0,
+    "output": "No broken requirements found."
+  },
+  "coincurve_installed": false,
+  "hyperliquid_python_sdk_installed": false,
+  "signing_exercised": false
+}

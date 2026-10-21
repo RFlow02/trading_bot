@@ -1,0 +1,58 @@
+======================================================================
+ERROR: test_huge_integer_price_is_typed_rejection (research.research_tests.test_temporal_final_audit.FinalAuditTests.test_huge_integer_price_is_typed_rejection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\research\research_tests\test_temporal_final_audit.py", line 22, in test_huge_integer_price_is_typed_rejection
+    with self.assertRaises(ValueError):quote(0,bid=10**1000,ask=10**1001)
+                                       ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\research\research_tests\test_temporal_engine.py", line 11, in quote
+    return Event(venue,instrument,channel,identity or 'q'+str(ns),'QUOTE',ns,'CLOCK',
+        1000000000000+ns if source is None else source,1000000000000+ns,processing,bid,ask)
+  File "<string>", line 19, in __init__
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\common\temporal_engine.py", line 42, in __post_init__
+    if value is not None and (type(value) not in (float,int) or not isfinite(value) or value<=0):raise ValueError('positive finite price required')
+                                                                    ~~~~~~~~^^^^^^^
+OverflowError: int too large to convert to float
+
+======================================================================
+FAIL: test_cadence_availability_rollback_rejected (research.research_tests.test_temporal_final_audit.FinalAuditTests.test_cadence_availability_rollback_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\research\research_tests\test_temporal_final_audit.py", line 13, in test_cadence_availability_rollback_rejected
+    with self.assertRaisesRegex(ValueError,'AVAILABILITY'):e.observe(1,known_at_ns=50)
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_receive_age_mode_and_non_strict_source_are_explicit (research.research_tests.test_temporal_final_audit.FinalAuditTests.test_receive_age_mode_and_non_strict_source_are_explicit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\research\research_tests\test_temporal_final_audit.py", line 41, in test_receive_age_mode_and_non_strict_source_are_explicit
+    self.assertEqual(report['results'][0]['entry_age_ns'],100)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 100
+
+======================================================================
+FAIL: test_silence_resets_latency_history_as_well_as_intervals (research.research_tests.test_temporal_final_audit.FinalAuditTests.test_silence_resets_latency_history_as_well_as_intervals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\research\research_tests\test_temporal_final_audit.py", line 19, in test_silence_resets_latency_history_as_well_as_intervals
+    self.assertEqual(e.snapshot(c.max_silence_ns+1)['source_delay_samples_ns'],[456])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [123, 456] != [456]
+
+First differing element 0:
+123
+456
+
+First list contains 1 additional elements.
+First extra element 1:
+456
+
+- [123, 456]
++ [456]
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.881s
+
+FAILED (failures=3, errors=1)

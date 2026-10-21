@@ -1,0 +1,13 @@
+======================================================================
+FAIL: test_unknown_completion_schema_is_not_a_completed_report (research.research_tests.test_temporal_stream.StreamTests.test_unknown_completion_schema_is_not_a_completed_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\adaptive_temporal_20261021\checkout\research\research_tests\test_temporal_stream.py", line 94, in test_unknown_completion_schema_is_not_a_completed_report
+    with self.assertRaises(ValueError):verify_stream(path)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.063s
+
+FAILED (failures=1)

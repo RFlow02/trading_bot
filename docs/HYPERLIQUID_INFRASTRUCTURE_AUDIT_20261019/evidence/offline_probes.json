@@ -1,0 +1,125 @@
+{
+  "environment": {
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "ccxt": "4.5.78",
+    "no_credentials": true,
+    "coincurve_installed": false
+  },
+  "fee_parsers": {
+    "input_fee": "0.01",
+    "input_builderFee": "0.002",
+    "input_feeToken": "TEST",
+    "websocket_fee": {
+      "currency": "USDC",
+      "cost": 0.01
+    },
+    "rest_fee": {
+      "currency": "TEST",
+      "cost": 0.012
+    },
+    "websocket_takerOrMaker": null
+  },
+  "amount_rounding": {
+    "input": "0.0016",
+    "result": "0.002"
+  },
+  "price_rounding": {
+    "input": "12.34567",
+    "result": "12.346"
+  },
+  "cloid": {
+    "stark": "audit-00000001"
+  },
+  "instrument": {
+    "accepted": false,
+    "error": "only USDT spot instruments are supported"
+  },
+  "pair_gate": {
+    "eligible": []
+  },
+  "rebate": {
+    "accepted": false,
+    "error": "maker_rate must be non-negative"
+  },
+  "alo_serializer": {
+    "postOnly": {
+      "limit": {
+        "tif": "Alo"
+      }
+    },
+    "postOnly_and_Gtc": {
+      "limit": {
+        "tif": "Gtc"
+      }
+    }
+  },
+  "public_trade_duplicate_cache": {
+    "received": 2,
+    "cached": 2
+  },
+  "l2_reset": {
+    "bids": [
+      [
+        9.0,
+        1.0
+      ]
+    ],
+    "asks": [
+      [
+        12.0,
+        1.0
+      ]
+    ],
+    "nonce": null
+  },
+  "builder_disabled_mock": [
+    {
+      "method": "approve_builder_fee (MOCKED)",
+      "max_fee": "0%"
+    }
+  ],
+  "fetch_trades_without_account": {
+    "exception": "ArgumentsRequired",
+    "message": "hyperliquid fetchTrades() requires a user parameter inside 'params' or the wallet address set"
+  },
+  "fetch_trades_mocked_request": [
+    {
+      "user": "fixture-account-only",
+      "type": "userFillsByTime",
+      "startTime": 1800000000000
+    }
+  ],
+  "spot_context_ticker": {
+    "timestamp": null,
+    "bid": null,
+    "ask": null,
+    "bidVolume": null,
+    "askVolume": null,
+    "quoteVolume": 1000.0,
+    "last": 12.345
+  },
+  "gzip_budget": {
+    "declared_budget": 4096,
+    "fixture_expanded_bytes": 8192,
+    "unbounded_decompress_outputs": [
+      8192
+    ],
+    "error": "input size/digest mismatch: decompressed events exceed budget"
+  },
+  "sandbox": {
+    "rest": {
+      "public": "https://api.hyperliquid-testnet.xyz",
+      "private": "https://api.hyperliquid-testnet.xyz",
+      "ws": {
+        "public": "wss://api.hyperliquid-testnet.xyz/ws"
+      }
+    },
+    "sandboxMode": true
+  },
+  "installed_source_sha256": {
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\pro\\hyperliquid.py": "4fd90d35ae547c5819eb56a2ddab0bfba2458df4269eb40accdfe22536689f1a",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\async_support\\hyperliquid.py": "c497d6845c8976bd959c2e8f2b2633ee5ae39e619323a9ea34adfd83ceafc480",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\hyperliquid.py": "d4ae2045cbfb70988f0c3fc317b118950756e3ab91a791d21f230f0868c8290f",
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\Lib\\site-packages\\ccxt\\base\\exchange.py": "ae4d58d7a4dcc85738f7432f2c09379151667f328a4b62e722a37e8511e2686a"
+  }
+}

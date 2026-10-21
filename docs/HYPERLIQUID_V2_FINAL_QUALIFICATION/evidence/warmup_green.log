@@ -1,0 +1,6 @@
+test_warmup_follows_long_idle_and_still_precedes_fixed_window (research.research_tests.test_hyperliquid_v2_qualification.QualificationTests.test_warmup_follows_long_idle_and_still_precedes_fixed_window) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.051s
+
+OK

@@ -1,0 +1,24 @@
+{
+  "baseline": "c017d1d0ebecaf16bd2afe3231272a694c76e3df",
+  "frozen_source_commit": "9915031661d8d78abd6ca0a40bb08c646ec2031d",
+  "source_manifest_sha256": "6d2db04bd21226f1b1c814311e2617b1f842778eb324b958e0f74b989aaa6607",
+  "source_files": 439,
+  "v2_profile_sha256": "231103d5285d180e7435a0ce4e52e594aa17eff91103e567c596ca254d9ff3ef",
+  "tests": 4544,
+  "status_counts": {
+    "ok": 4541,
+    "skip": 3
+  },
+  "legacy_removed": 0,
+  "legacy_status_changed": 0,
+  "public_frames": 2072,
+  "normalized_events": 2112,
+  "snapshots": 168,
+  "public_paper_sessions": 0,
+  "venue_orders": 0,
+  "readout_sha256": "0b2b18ec9135cfb4f12d3652bccadc70ba3bb838730c5b83286222663228377d",
+  "plan_sha256": "09cc2eb2620a98553faabdd65240d40886003c56493e3f893cb89d2ff14bbc2d",
+  "long_campaign_executed": false,
+  "master_merged": false,
+  "source_changed_during_full": []
+}

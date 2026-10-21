@@ -1,0 +1,810 @@
+[
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_long_run_bounded_v4.V4IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "module": "recovery.recovery_tests.test_long_run_bounded_v4",
+    "status": "skip",
+    "seconds": 0.0005,
+    "detail": "v2 acceleration API (inspect_verified_prefix); v4 is covered by TwinDifferentialTests"
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_long_run_bounded_v4.V4TrialDiagnosticsTests.test_v3_rows_equal_v2_rows_except_the_declared_state_commitment",
+    "module": "recovery.recovery_tests.test_long_run_bounded_v4",
+    "status": "skip",
+    "seconds": 0.2801,
+    "detail": "V2 diagnostics are refused on v4 sessions (test_v2_or_full_digest_is_refused_on_v4)"
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_g2_bounded_checkpoint.V3IncrementalSessionTests.test_incremental_inspection_is_identical_to_independent_full_replay",
+    "module": "recovery.recovery_tests.test_g2_bounded_checkpoint",
+    "status": "skip",
+    "seconds": 0.0006,
+    "detail": "v2 acceleration API (inspect_verified_prefix); covered by V3MutationTests"
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_auto_checkpoint_and_bounded_wal_failure",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.1777,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_checkpoint_io_fault_closes_instance_without_losing_confirmed_prefix",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.2371,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_checkpoint_reader_pins_wal_then_truncate_preserves_records",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 1.3566,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_commit_succeeded_but_response_lost_is_never_assumed_absent",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0322,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_explicit_modes_and_legacy_reopen_never_convert",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0621,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_native_history_uncheckpointed_wal_crash_hash_chain_and_inspection",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 5.4468,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_order_duplicates_and_atomic_commit_with_concurrent_ro_reader",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0531,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_preflight_refuses_unfixed_wal_runtime_without_changing_file",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0327,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_process_death_releases_session_lease",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0505,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_process_kills_before_during_after_commit_atomic_prefix",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 2.4063,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_real_sqlite_full_and_readonly_fail_closed",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0826,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_sealed_reader_preserves_bytes_and_live_reader_uses_original_wal",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0528,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_tampering_and_writer_lock_fail_closed",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 1.2656,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_uncheckpointed_wal_shm_crash_and_ro_recovery",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.3147,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_unfixed_sqlite_wal_is_rejected_and_legacy_is_supported",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0141,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_wal_durability.WalDurabilityTests.test_unsupported_mode_cannot_fallback",
+    "module": "recovery.recovery_tests.test_wal_durability",
+    "status": "ok",
+    "seconds": 0.0006,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_crash_restart_and_halt_during_pending_claim_no_continuity",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.8672,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_divergent_owners_or_unobserved_fill_deny_continuity",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.9831,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_expired_or_undeclared_cancel_deadline_is_denied_without_advance",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.954,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_full_fill_during_pending_cancel_is_answered_cancel_rejected_once",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.8917,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_hard_stop_and_persistence_faults_during_pending_cancel_are_terminal",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 1.9011,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_missing_late_or_causally_invalid_evidence_denies_continuity",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 2.3706,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_partial_fill_while_cancel_pending_keeps_explicit_residual",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 1.0229,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_restricted_cycle_observes_confirmation_without_new_orders_then_resumes",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.6813,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_restricted_path_structurally_refuses_place_before_prepared",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.498,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_pending_cancel_continuity.PendingCancelContinuityTests.test_scheduled_cancel_is_an_expected_pending_never_a_confirmation",
+    "module": "recovery.recovery_tests.test_pending_cancel_continuity",
+    "status": "ok",
+    "seconds": 0.4479,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_ack_produced_without_durable_feedback_is_unresolved",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0561,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_all_tail_stages_and_both_checkpoint_versions_preserve_history",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.298,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_cancel_pending_is_not_confirmation_and_cancel_confirmed_matches",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.088,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_compatible_fill_duplicate_is_counted_once_with_all_observations_retained",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0657,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_complete_history_local_match_does_not_certify_global_completeness",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0536,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_durable_tail_feedback_retains_observing_cycle_and_old_order_identity",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0596,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_empty_feedback_tail_clock_then_further_advance_is_significant",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0596,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_exchange_identity_and_confirmed_cancel_contradictions_are_detected",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0771,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_f02_real_event_changes_paper_without_returned_feedback_and_remains_failed",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0572,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_fill_wins_cancel_race_without_false_contradiction",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.1316,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_identity_price_check_has_no_arbitrary_epsilon",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.074,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_incompatible_durable_fill_identity_is_rejected_by_existing_registry",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0935,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_incompatible_raw_fill_clock_is_detected_without_mixing_local_time",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0884,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_invalidated_paper_can_be_observed_without_resuming_it",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0691,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_local_clock_is_not_used_as_exchange_lower_bound",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0491,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_missing_previously_accepted_paper_order_is_a_contradiction",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0509,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_multiple_orders_and_fills_on_different_cycles",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0878,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_no_routing_advance_journal_scan_or_owner_mutation",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0694,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_order_known_only_from_tail_event_metadata_is_observed_without_adoption",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0653,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_partial_and_full_fills_match_exact_cumulative_quantities",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0783,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_prepared_cancel_does_not_claim_routing_or_completion",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0725,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_prepared_place_not_observable_is_unresolved_not_proven_unrouted",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0458,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_public_contract_cannot_certify_orphan_absence_or_bind_paper_session",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0527,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_real_paper_with_incompatible_terms_produces_explicit_mismatches",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0672,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_regressed_exchange_clock_and_cumulative_quantity_are_explicit",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0632,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_report_cannot_open_gate_or_bypass_closed_coordinator",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0519,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_report_is_deeply_immutable_and_has_no_operational_authority",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0644,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_routed_pending_arrival_and_arrived_before_ack_are_asynchronous_matches",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0829,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_unregistered_paper_fill_is_reported_without_fabricating_payload",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0508,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_paper_reconciliation.PaperReconciliationTests.test_wrong_input_and_foreign_tail_session_are_rejected",
+    "module": "recovery.recovery_tests.test_paper_reconciliation",
+    "status": "ok",
+    "seconds": 0.0651,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_cancel_batch_persists_original_and_latest_order_and_next_latch",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0499,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_complete_batch_committed_and_independently_visible_before_first_route",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0514,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_confirmed_intent_can_remain_unrouted_when_callback_exits_after_commit",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0249,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_coordinator_rejects_caller_journal_hooks_without_mutating_owners",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0378,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_duplicate_batch_identity_refused_without_routing_or_replacement_id",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0285,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_empty_batch_records_real_risk_decision_once",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.025,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_hook_exceptions_and_interrupts_propagate_original_and_fail_stop",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0254,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_legacy_mode_with_hook_records_risk_absence_explicitly",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0251,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_metadata_and_complete_batch_binding_reject_invalid_inputs",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0267,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_none_hook_preserves_original_exception_identity_and_boundaries",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0437,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_none_hook_preserves_real_legacy_results_and_every_owner",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.048,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_process_killed_after_commit_before_first_route_preserves_complete_intent",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.9748,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_real_journal_storage_failure_prevents_every_route_and_feedback",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.1593,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_real_synthetic_risk_error_and_latch_are_persisted",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0335,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_routing_partial_failure_keeps_complete_intent_without_fictitious_outcome",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0356,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "recovery.recovery_tests.test_prepared_batch_journal.PreparedBatchJournalTests.test_serialization_preserves_ints_and_exact_float_bits_without_arithmetic",
+    "module": "recovery.recovery_tests.test_prepared_batch_journal",
+    "status": "ok",
+    "seconds": 0.0376,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "oms.oms_tests.test_oms_boundary_acceptance.test_complete_lifecycle_transition_matrix",
+    "module": "oms.oms_tests.test_oms_boundary_acceptance",
+    "status": "ok",
+    "seconds": 0.0003,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "oms.oms_tests.test_oms_boundary_acceptance.test_no_response_contract_and_cancel_age_survive_a_fill",
+    "module": "oms.oms_tests.test_oms_boundary_acceptance",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "oms.oms_tests.test_oms_boundary_acceptance.test_cancel_all_uses_oms_primitives_without_a_quote_decision",
+    "module": "oms.oms_tests.test_oms_boundary_acceptance",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "oms.oms_tests.test_oms_boundary_acceptance.test_recorded_replay_matches_complete_logical_reference",
+    "module": "oms.oms_tests.test_oms_boundary_acceptance",
+    "status": "ok",
+    "seconds": 0.0002,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "oms.oms_tests.test_oms_boundary_acceptance.test_unknown_order_events_fail_closed_without_store_mutation",
+    "module": "oms.oms_tests.test_oms_boundary_acceptance",
+    "status": "ok",
+    "seconds": 0.0003,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "paper_execution.paper_tests.test_paper_boundary_interrupts.test_advance_interrupt_after_fill_invalidates_partial_batch",
+    "module": "paper_execution.paper_tests.test_paper_boundary_interrupts",
+    "status": "ok",
+    "seconds": 0.0008,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "paper_execution.paper_tests.test_paper_boundary_interrupts.test_direct_trade_interrupt_after_fill_invalidates_run",
+    "module": "paper_execution.paper_tests.test_paper_boundary_interrupts",
+    "status": "ok",
+    "seconds": 0.001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "accounting.accounting_tests.test_accounting_boundary_precision.test_bid_preserves_exact_cash_base_fee_and_notional_at_wide_scales",
+    "module": "accounting.accounting_tests.test_accounting_boundary_precision",
+    "status": "ok",
+    "seconds": 0.0002,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "accounting.accounting_tests.test_accounting_boundary_precision.test_ask_preserves_exact_cash_realized_pnl_and_fee_at_wide_scales",
+    "module": "accounting.accounting_tests.test_accounting_boundary_precision",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "accounting.accounting_tests.test_accounting_boundary_precision.test_reservations_and_available_balance_preserve_small_residual_terms",
+    "module": "accounting.accounting_tests.test_accounting_boundary_precision",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_empty_store_returns_total_available_and_fee_aware_capacity",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_bid_reservation_changes_only_available_quote_and_budget",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_ask_reservation_changes_only_available_base_and_budget",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_cancel_pending_orders_keep_bid_and_ask_reservations",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0002,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_mixed_reservations_share_one_available_balance",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_active_orders_and_available_balance_are_read_exactly_once",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0004,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_over_reserved_capital_fails_closed_on_either_side",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0002,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_invalid_boundary_inputs_fail_before_reading_orders",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0011,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_snapshot_and_all_contained_views_are_immutable",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_snapshot_contains_only_four_typed_views_with_one_symbol",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0002,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_snapshot_matches_legacy_bridges_on_static_state",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0008,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_snapshot_rejects_invalid_contained_view_types",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0004,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_float_boundary_rejects_unrepresentable_total_instead_of_rounding",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_snapshot_rejects_incoherent_available_budget_or_physical_capacity",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_capital_cycle_snapshot.test_later_order_store_changes_do_not_mutate_captured_views",
+    "module": "integration.integration_tests.test_capital_cycle_snapshot",
+    "status": "ok",
+    "seconds": 0.0001,
+    "detail": null
+  },
+  {
+    "kind": "TEST",
+    "id": "integration.integration_tests.test_paper_feedback_interrupts.test_standalone_feedback_interrupt_after_oms_fill_invalidates_runtime",
+    "module": "integration.integration_tests.test_paper_feedback_interrupts",
+    "status": "ok",
+    "seconds": 0.001,
+    "detail": null
+  }
+]

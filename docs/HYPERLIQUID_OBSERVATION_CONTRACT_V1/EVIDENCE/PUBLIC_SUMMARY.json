@@ -1,0 +1,665 @@
+{
+  "rows": [
+    {
+      "coin": "@107",
+      "window": "observability_1",
+      "before_depth": "UNAVAILABLE",
+      "after_depth": "PASS",
+      "depth_proof": {
+        "exact_fraction_bounds": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "lower_fraction": 1.0,
+        "observed_interval_ns": 58385000000,
+        "per_side": {
+          "ASK": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58385000000,
+            "unknown_ns": 0
+          },
+          "BID": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58385000000,
+            "unknown_ns": 0
+          }
+        },
+        "required_depth_quote": "1000",
+        "status": "PASS",
+        "upper_fraction": 1.0
+      },
+      "exact_depth_p25": null,
+      "exact_replenishment": null,
+      "coverage": 0.9730833333333333,
+      "before_valid": 15,
+      "after_valid": 17,
+      "other_gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "UNAVAILABLE",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "source_counts": {
+        "actual_bbo": 275,
+        "actual_l2_touch": 11,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "timing": {
+        "bbo": {
+          "frames": 275,
+          "interarrival_ms": {
+            "maximum": 1732,
+            "minimum": 0,
+            "n": 274,
+            "p50": 154,
+            "p95": 543,
+            "p99": 1039
+          },
+          "wire_source_age_ms": {
+            "maximum": 847,
+            "minimum": 424,
+            "n": 275,
+            "p50": 488,
+            "p95": 711,
+            "p99": 832
+          }
+        },
+        "l2Book": {
+          "frames": 12,
+          "interarrival_ms": {
+            "maximum": 5638,
+            "minimum": 874,
+            "n": 11,
+            "p50": 5349,
+            "p95": 5625,
+            "p99": 5625
+          },
+          "wire_source_age_ms": {
+            "maximum": 832,
+            "minimum": 480,
+            "n": 12,
+            "p50": 550,
+            "p95": 624,
+            "p99": 624
+          }
+        },
+        "trades": {
+          "frames": 18,
+          "interarrival_ms": {
+            "maximum": 10932,
+            "minimum": 195,
+            "n": 17,
+            "p50": 1997,
+            "p95": 10047,
+            "p99": 10047
+          },
+          "wire_source_age_ms": {
+            "maximum": 83288,
+            "minimum": 483,
+            "n": 18,
+            "p50": 528,
+            "p95": 832,
+            "p99": 832
+          }
+        }
+      }
+    },
+    {
+      "coin": "@142",
+      "window": "observability_1",
+      "before_depth": "UNAVAILABLE",
+      "after_depth": "PASS",
+      "depth_proof": {
+        "exact_fraction_bounds": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "lower_fraction": 1.0,
+        "observed_interval_ns": 58385000000,
+        "per_side": {
+          "ASK": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58385000000,
+            "unknown_ns": 0
+          },
+          "BID": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58385000000,
+            "unknown_ns": 0
+          }
+        },
+        "required_depth_quote": "1000",
+        "status": "PASS",
+        "upper_fraction": 1.0
+      },
+      "exact_depth_p25": null,
+      "exact_replenishment": null,
+      "coverage": 0.9730833333333333,
+      "before_valid": 10,
+      "after_valid": 12,
+      "other_gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "FAIL",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "source_counts": {
+        "actual_bbo": 189,
+        "actual_l2_touch": 9,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "timing": {
+        "bbo": {
+          "frames": 189,
+          "interarrival_ms": {
+            "maximum": 2911,
+            "minimum": 7,
+            "n": 188,
+            "p50": 148,
+            "p95": 1094,
+            "p99": 1888
+          },
+          "wire_source_age_ms": {
+            "maximum": 847,
+            "minimum": 430,
+            "n": 189,
+            "p50": 490,
+            "p95": 636,
+            "p99": 783
+          }
+        },
+        "l2Book": {
+          "frames": 12,
+          "interarrival_ms": {
+            "maximum": 5638,
+            "minimum": 658,
+            "n": 11,
+            "p50": 5349,
+            "p95": 5625,
+            "p99": 5625
+          },
+          "wire_source_age_ms": {
+            "maximum": 840,
+            "minimum": 480,
+            "n": 12,
+            "p50": 550,
+            "p95": 832,
+            "p99": 832
+          }
+        },
+        "trades": {
+          "frames": 13,
+          "interarrival_ms": {
+            "maximum": 15078,
+            "minimum": 257,
+            "n": 12,
+            "p50": 2952,
+            "p95": 10901,
+            "p99": 10901
+          },
+          "wire_source_age_ms": {
+            "maximum": 117323,
+            "minimum": 431,
+            "n": 13,
+            "p50": 531,
+            "p95": 603,
+            "p99": 603
+          }
+        }
+      }
+    },
+    {
+      "coin": "@107",
+      "window": "observability_2",
+      "before_depth": "UNAVAILABLE",
+      "after_depth": "PASS",
+      "depth_proof": {
+        "exact_fraction_bounds": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "lower_fraction": 1.0,
+        "observed_interval_ns": 58709000000,
+        "per_side": {
+          "ASK": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58709000000,
+            "unknown_ns": 0
+          },
+          "BID": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58709000000,
+            "unknown_ns": 0
+          }
+        },
+        "required_depth_quote": "1000",
+        "status": "PASS",
+        "upper_fraction": 1.0
+      },
+      "exact_depth_p25": null,
+      "exact_replenishment": null,
+      "coverage": 0.9784833333333334,
+      "before_valid": 22,
+      "after_valid": 24,
+      "other_gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "FAIL",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "source_counts": {
+        "actual_bbo": 269,
+        "actual_l2_touch": 9,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "timing": {
+        "bbo": {
+          "frames": 269,
+          "interarrival_ms": {
+            "maximum": 2720,
+            "minimum": 0,
+            "n": 268,
+            "p50": 155,
+            "p95": 652,
+            "p99": 1002
+          },
+          "wire_source_age_ms": {
+            "maximum": 1273,
+            "minimum": 439,
+            "n": 269,
+            "p50": 517,
+            "p95": 942,
+            "p99": 1099
+          }
+        },
+        "l2Book": {
+          "frames": 12,
+          "interarrival_ms": {
+            "maximum": 5551,
+            "minimum": 1504,
+            "n": 11,
+            "p50": 5239,
+            "p95": 5518,
+            "p99": 5518
+          },
+          "wire_source_age_ms": {
+            "maximum": 901,
+            "minimum": 584,
+            "n": 12,
+            "p50": 632,
+            "p95": 778,
+            "p99": 778
+          }
+        },
+        "trades": {
+          "frames": 20,
+          "interarrival_ms": {
+            "maximum": 10962,
+            "minimum": 533,
+            "n": 19,
+            "p50": 2002,
+            "p95": 9939,
+            "p99": 9939
+          },
+          "wire_source_age_ms": {
+            "maximum": 73826,
+            "minimum": 465,
+            "n": 20,
+            "p50": 542,
+            "p95": 807,
+            "p99": 807
+          }
+        }
+      }
+    },
+    {
+      "coin": "@142",
+      "window": "observability_2",
+      "before_depth": "UNAVAILABLE",
+      "after_depth": "PASS",
+      "depth_proof": {
+        "exact_fraction_bounds": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "lower_fraction": 1.0,
+        "observed_interval_ns": 58709000000,
+        "per_side": {
+          "ASK": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58709000000,
+            "unknown_ns": 0
+          },
+          "BID": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58709000000,
+            "unknown_ns": 0
+          }
+        },
+        "required_depth_quote": "1000",
+        "status": "PASS",
+        "upper_fraction": 1.0
+      },
+      "exact_depth_p25": null,
+      "exact_replenishment": null,
+      "coverage": 0.9784833333333334,
+      "before_valid": 8,
+      "after_valid": 10,
+      "other_gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "FAIL",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "source_counts": {
+        "actual_bbo": 139,
+        "actual_l2_touch": 8,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "timing": {
+        "bbo": {
+          "frames": 139,
+          "interarrival_ms": {
+            "maximum": 3159,
+            "minimum": 0,
+            "n": 138,
+            "p50": 158,
+            "p95": 1941,
+            "p99": 2421
+          },
+          "wire_source_age_ms": {
+            "maximum": 1155,
+            "minimum": 439,
+            "n": 139,
+            "p50": 543,
+            "p95": 836,
+            "p99": 1022
+          }
+        },
+        "l2Book": {
+          "frames": 12,
+          "interarrival_ms": {
+            "maximum": 5551,
+            "minimum": 1287,
+            "n": 11,
+            "p50": 5239,
+            "p95": 5518,
+            "p99": 5518
+          },
+          "wire_source_age_ms": {
+            "maximum": 1119,
+            "minimum": 584,
+            "n": 12,
+            "p50": 632,
+            "p95": 778,
+            "p99": 778
+          }
+        },
+        "trades": {
+          "frames": 14,
+          "interarrival_ms": {
+            "maximum": 9204,
+            "minimum": 270,
+            "n": 13,
+            "p50": 2903,
+            "p95": 9030,
+            "p99": 9030
+          },
+          "wire_source_age_ms": {
+            "maximum": 124058,
+            "minimum": 439,
+            "n": 14,
+            "p50": 545,
+            "p95": 913,
+            "p99": 913
+          }
+        }
+      }
+    },
+    {
+      "coin": "@107",
+      "window": "observability_3",
+      "before_depth": "UNAVAILABLE",
+      "after_depth": "PASS",
+      "depth_proof": {
+        "exact_fraction_bounds": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "lower_fraction": 1.0,
+        "observed_interval_ns": 58835000000,
+        "per_side": {
+          "ASK": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58835000000,
+            "unknown_ns": 0
+          },
+          "BID": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58835000000,
+            "unknown_ns": 0
+          }
+        },
+        "required_depth_quote": "1000",
+        "status": "PASS",
+        "upper_fraction": 1.0
+      },
+      "exact_depth_p25": null,
+      "exact_replenishment": null,
+      "coverage": 0.9805833333333334,
+      "before_valid": 13,
+      "after_valid": 15,
+      "other_gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "PASS",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "source_counts": {
+        "actual_bbo": 245,
+        "actual_l2_touch": 12,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "timing": {
+        "bbo": {
+          "frames": 245,
+          "interarrival_ms": {
+            "maximum": 2116,
+            "minimum": 6,
+            "n": 244,
+            "p50": 170,
+            "p95": 678,
+            "p99": 1101
+          },
+          "wire_source_age_ms": {
+            "maximum": 942,
+            "minimum": 408,
+            "n": 245,
+            "p50": 477,
+            "p95": 641,
+            "p99": 804
+          }
+        },
+        "l2Book": {
+          "frames": 12,
+          "interarrival_ms": {
+            "maximum": 5469,
+            "minimum": 241,
+            "n": 11,
+            "p50": 5350,
+            "p95": 5465,
+            "p99": 5465
+          },
+          "wire_source_age_ms": {
+            "maximum": 959,
+            "minimum": 510,
+            "n": 12,
+            "p50": 532,
+            "p95": 654,
+            "p99": 654
+          }
+        },
+        "trades": {
+          "frames": 18,
+          "interarrival_ms": {
+            "maximum": 9874,
+            "minimum": 97,
+            "n": 17,
+            "p50": 2043,
+            "p95": 5519,
+            "p99": 5519
+          },
+          "wire_source_age_ms": {
+            "maximum": 78839,
+            "minimum": 489,
+            "n": 18,
+            "p50": 511,
+            "p95": 677,
+            "p99": 677
+          }
+        }
+      }
+    },
+    {
+      "coin": "@142",
+      "window": "observability_3",
+      "before_depth": "UNAVAILABLE",
+      "after_depth": "PASS",
+      "depth_proof": {
+        "exact_fraction_bounds": {
+          "lower": "1",
+          "upper": "1"
+        },
+        "lower_fraction": 1.0,
+        "observed_interval_ns": 58835000000,
+        "per_side": {
+          "ASK": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58835000000,
+            "unknown_ns": 0
+          },
+          "BID": {
+            "certain_fail_ns": 0,
+            "certain_pass_ns": 58835000000,
+            "unknown_ns": 0
+          }
+        },
+        "required_depth_quote": "1000",
+        "status": "PASS",
+        "upper_fraction": 1.0
+      },
+      "exact_depth_p25": null,
+      "exact_replenishment": null,
+      "coverage": 0.9805833333333334,
+      "before_valid": 7,
+      "after_valid": 7,
+      "other_gates": {
+        "coverage_ratio": "PASS",
+        "post_fill_move_sample_count": "FAIL",
+        "spread_mean_bps": "FAIL",
+        "spread_persistence_ratio": "FAIL",
+        "volatility_to_spread_ratio": "PASS",
+        "window_duration": "FAIL"
+      },
+      "source_counts": {
+        "actual_bbo": 192,
+        "actual_l2_touch": 12,
+        "max_entry_age_ms": 250,
+        "max_future_lag_ms": 250,
+        "profile": "HL_FULL_PRECISION_MINIMUM_DEPTH_OBSERVED_QUOTES_V1",
+        "unchanged_price_bridging": false
+      },
+      "timing": {
+        "bbo": {
+          "frames": 192,
+          "interarrival_ms": {
+            "maximum": 2620,
+            "minimum": 0,
+            "n": 191,
+            "p50": 166,
+            "p95": 1100,
+            "p99": 1985
+          },
+          "wire_source_age_ms": {
+            "maximum": 942,
+            "minimum": 411,
+            "n": 192,
+            "p50": 479,
+            "p95": 668,
+            "p99": 808
+          }
+        },
+        "l2Book": {
+          "frames": 12,
+          "interarrival_ms": {
+            "maximum": 5469,
+            "minimum": 24,
+            "n": 11,
+            "p50": 5350,
+            "p95": 5465,
+            "p99": 5465
+          },
+          "wire_source_age_ms": {
+            "maximum": 1176,
+            "minimum": 510,
+            "n": 12,
+            "p50": 532,
+            "p95": 654,
+            "p99": 654
+          }
+        },
+        "trades": {
+          "frames": 13,
+          "interarrival_ms": {
+            "maximum": 13263,
+            "minimum": 564,
+            "n": 12,
+            "p50": 1962,
+            "p95": 9998,
+            "p99": 9998
+          },
+          "wire_source_age_ms": {
+            "maximum": 128993,
+            "minimum": 443,
+            "n": 13,
+            "p50": 518,
+            "p95": 777,
+            "p99": 777
+          }
+        }
+      }
+    }
+  ],
+  "ranking": [],
+  "states": {
+    "@107": "CAMPAIGN_INVALID",
+    "@142": "CAMPAIGN_INVALID"
+  },
+  "frames": 1477,
+  "events": 1485
+}

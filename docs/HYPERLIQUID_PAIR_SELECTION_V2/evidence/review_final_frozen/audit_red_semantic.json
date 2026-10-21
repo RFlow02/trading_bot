@@ -1,0 +1,20 @@
+{
+  "tests": 3,
+  "failures": [
+    {
+      "test": "test_economic_qualification_uses_actual_allocated_capital (__main__.StructuralReviewTests.test_economic_qualification_uses_actual_allocated_capital)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\audit_probes.py\", line 58, in test_economic_qualification_uses_actual_allocated_capital\n    with self.assertRaisesRegex(ValueError,'NOT_FUNDED'):\n         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised\n"
+    },
+    {
+      "test": "test_source_age_is_not_reset_to_zero_at_local_receipt (__main__.StructuralReviewTests.test_source_age_is_not_reset_to_zero_at_local_receipt)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\audit_probes.py\", line 51, in test_source_age_is_not_reset_to_zero_at_local_receipt\n    self.assertLessEqual(output['@1']['channel']['simultaneous_coverage_lower_bound'],3/90)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.08888888888888889 not less than or equal to 0.03333333333333333\n"
+    }
+  ],
+  "errors": [
+    {
+      "test": "test_pre_window_trade_snapshot_is_not_a_current_fill_proxy (__main__.StructuralReviewTests.test_pre_window_trade_snapshot_is_not_a_current_fill_proxy)",
+      "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\audit_probes.py\", line 22, in test_pre_window_trade_snapshot_is_not_a_current_fill_proxy\n    state.frame(dict(channel='trades',data=[dict(coin=coin,time=WALL-100000,tid=1,side='A',px='100',sz='1')],\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        received_ms=1000000,received_wall_ms=WALL))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\checkout\\research\\research_files\\hyperliquid_v2_channels.py\", line 80, in frame\n    self._event(coin,K.MARKET_TRADE,source,ns,wall,TradeData(\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        'buy' if raw['side']=='B' else 'sell',float(raw['px']),float(raw['sz']),key))\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_v2_migration_20261020\\checkout\\research\\research_files\\hyperliquid_v2_channels.py\", line 47, in _event\n    if not 0<=wall-source<=limit or (prior is not None and source<prior):raise ValueError('HL_RESEARCH_SOURCE_CLOCK_INVALID')\n                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: HL_RESEARCH_SOURCE_CLOCK_INVALID\n"
+    }
+  ],
+  "source_manifest_sha256": "75097804d002ea26d3a3d263b59fa30846b244235c6ea34370a3348d26cd5615"
+}

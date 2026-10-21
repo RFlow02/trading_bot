@@ -1,0 +1,62 @@
+{
+  "schema": "STARK_TEMPORAL_CONFIGURATION_V1",
+  "profile_id": "CAUSAL_ADAPTIVE_MULTI_V1",
+  "estimand": "ADAPTIVE_TOLERANCE",
+  "horizons_ns": [
+    1000000000,
+    5000000000,
+    30000000000
+  ],
+  "entry_max_age_ns": 250000000,
+  "future_max_lag_ns": 250000000,
+  "first_observed_max_wait_ns": 30000000000,
+  "source_freshness_ns": 8000000000,
+  "clock_tolerance_ns": 0,
+  "entry_age_clock": "SOURCE",
+  "strict_source_before": true,
+  "max_horizon_ns": 86400000000000,
+  "max_events": 200000,
+  "max_references": 20000,
+  "max_results": 100000,
+  "max_streams": 64,
+  "max_output_bytes": 67108864,
+  "cadence": {
+    "window": 64,
+    "warmup": 8,
+    "stabilization": 3,
+    "quantile_num": 9,
+    "quantile_den": 10,
+    "lag_factor_num": 1,
+    "lag_factor_den": 1,
+    "entry_factor_num": 1,
+    "entry_factor_den": 1,
+    "jitter_factor_num": 2,
+    "jitter_factor_den": 1,
+    "min_lag_ns": 50000000,
+    "max_lag_ns": 2000000000,
+    "min_entry_ns": 50000000,
+    "max_entry_ns": 2000000000,
+    "max_silence_ns": 10000000000,
+    "burst_ns": 1000000,
+    "regime_factor": 3,
+    "regime_samples": 3
+  },
+  "statistics": {
+    "block_ns": 10000000000,
+    "min_blocks": 20,
+    "max_blocks": 4096,
+    "missing_num": 1,
+    "missing_den": 5,
+    "coverage_num": 4,
+    "coverage_den": 5,
+    "family_alpha_num": 1,
+    "family_alpha_den": 20,
+    "lag_bands_ns": [
+      50000000,
+      250000000,
+      1000000000,
+      5000000000
+    ]
+  },
+  "declared_overrides": []
+}

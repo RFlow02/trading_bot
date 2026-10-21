@@ -1,0 +1,56 @@
+[
+  {
+    "command": [
+      "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+      "-B",
+      "-s",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\quote_probe.py",
+      "oms_deep_audit_v1/checkout",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\determinism\\quote_probe_seed0.json"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+      "-B",
+      "-s",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\quote_probe.py",
+      "oms_deep_audit_v1/checkout",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\determinism\\quote_probe_seed12345.json"
+    ],
+    "returncode": 0
+  },
+  {
+    "script": "quote_probe",
+    "byte_identical": true,
+    "sha256": "7fec789adc47752153c1b80aaea50134628f510cf3202d1245a4ee32de0b793d"
+  },
+  {
+    "command": [
+      "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+      "-B",
+      "-s",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\oms_probe.py",
+      "oms_deep_audit_v1/checkout",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\determinism\\oms_probe_seed0.json"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+      "-B",
+      "-s",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\oms_probe.py",
+      "oms_deep_audit_v1/checkout",
+      "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\deep_audits_20261019\\determinism\\oms_probe_seed12345.json"
+    ],
+    "returncode": 0
+  },
+  {
+    "script": "oms_probe",
+    "byte_identical": true,
+    "sha256": "edf88e801ab3a147df0f14e3c31b53bb3c6fbfec4c4e26bc477c22f244e91973"
+  }
+]

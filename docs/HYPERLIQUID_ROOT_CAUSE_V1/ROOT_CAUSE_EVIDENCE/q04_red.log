@@ -1,0 +1,32 @@
+test_pure_hl_path_has_no_mexc_or_ccxt_dependency (__main__.ResearchImportContract.test_pure_hl_path_has_no_mexc_or_ccxt_dependency) ... ERROR
+
+======================================================================
+ERROR: test_pure_hl_path_has_no_mexc_or_ccxt_dependency (__main__.ResearchImportContract.test_pure_hl_path_has_no_mexc_or_ccxt_dependency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\test_decoupling.py", line 23, in test_pure_hl_path_has_no_mexc_or_ccxt_dependency
+    from research.research_files.hyperliquid_v2_evidence import replay_symbol
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\research\research_files\hyperliquid_v2_evidence.py", line 10, in <module>
+    from orchestration.hyperliquid_policy import ROOT,QUALIFICATION_SOURCES,CampaignConfig
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\orchestration\hyperliquid_policy.py", line 10, in <module>
+    from orchestration.instrument_registry import InstrumentRegistry,CAPABILITIES
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\orchestration\instrument_registry.py", line 13, in <module>
+    from orchestration.contracts import (ContractError, exact_keys, source_manifest, strict_loads, text)
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\orchestration\contracts.py", line 13, in <module>
+    from recovery.recovery_files.supervised_trial import canonical_sha256
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\recovery\recovery_files\supervised_trial.py", line 27, in <module>
+    from recovery.recovery_files.execution_evidence import (
+        DIAGNOSTICS_SCHEMA, DIAGNOSTICS_SCHEMA_V3, DIAGNOSTICS_SCHEMAS, OrdersDigestCache, inputs_digest, orders_chain_start,
+        orders_chain_step, orders_delta)
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\recovery\recovery_files\execution_evidence.py", line 19, in <module>
+    from market_data.market_files.mexc_causal_driver import MexcCausalDriver
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\baseline\market_data\market_files\mexc_causal_driver.py", line 14, in <module>
+    from ccxt.async_support.base.exchange import BaseExchange as CCXTAsyncBaseExchange
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\test_decoupling.py", line 16, in find_spec
+    raise ImportError('UNNECESSARY_VENUE_IMPORT: ' + fullname)
+ImportError: UNNECESSARY_VENUE_IMPORT: ccxt
+
+----------------------------------------------------------------------
+Ran 1 test in 0.164s
+
+FAILED (errors=1)

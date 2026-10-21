@@ -1,0 +1,18 @@
+{
+  "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "tools.run_suite",
+    "FULL",
+    "--jobs",
+    "8",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\audit_hyperliquid_20261019\\suite_verified"
+  ],
+  "returncode": 1,
+  "seconds": 325.67022470000666,
+  "credentials_environment": "allowlist only; no credential variables forwarded",
+  "network_guard": "sitecustomize socket connect/getaddrinfo/sendto denial; -E child interpreters ignore PYTHONPATH"
+}

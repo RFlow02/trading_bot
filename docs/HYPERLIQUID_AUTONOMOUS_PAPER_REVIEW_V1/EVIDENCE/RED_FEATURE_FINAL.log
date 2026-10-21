@@ -1,0 +1,114 @@
+test_coarse_tick_never_multiplies_funded_quantity (review_probes.HyperliquidReviewTests.test_coarse_tick_never_multiplies_funded_quantity) ... FAIL
+test_fee_received_token_balances_equal_executable_accounting (review_probes.HyperliquidReviewTests.test_fee_received_token_balances_equal_executable_accounting) ... FAIL
+test_future_input_cannot_qualify_observations (review_probes.HyperliquidReviewTests.test_future_input_cannot_qualify_observations) ... FAIL
+test_invalid_book_breaks_prior_mid_for_trade_proxy (review_probes.HyperliquidReviewTests.test_invalid_book_breaks_prior_mid_for_trade_proxy) ... FAIL
+test_missing_anchor_never_opens_u1_session (review_probes.HyperliquidReviewTests.test_missing_anchor_never_opens_u1_session) ... FAIL
+test_receipt_scope_cannot_be_repurposed (review_probes.HyperliquidReviewTests.test_receipt_scope_cannot_be_repurposed) ... FAIL
+test_reconnect_breaks_prior_mid_for_trade_proxy (review_probes.HyperliquidReviewTests.test_reconnect_breaks_prior_mid_for_trade_proxy) ... FAIL
+test_stale_trade_after_paper_is_quarantined (review_probes.HyperliquidReviewTests.test_stale_trade_after_paper_is_quarantined) ... FAIL
+test_synthetic_report_carries_origin (review_probes.HyperliquidReviewTests.test_synthetic_report_carries_origin) ... FAIL
+test_underfunded_buckets_remain_idle (review_probes.HyperliquidReviewTests.test_underfunded_buckets_remain_idle) ... FAIL
+
+======================================================================
+FAIL: test_coarse_tick_never_multiplies_funded_quantity (review_probes.HyperliquidReviewTests.test_coarse_tick_never_multiplies_funded_quantity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 24, in test_coarse_tick_never_multiplies_funded_quantity
+    self.assertEqual(sum(D(str(o.quantity)) for o in desired.orders),D(1))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Decimal('10.0') != Decimal('1')
+
+======================================================================
+FAIL: test_fee_received_token_balances_equal_executable_accounting (review_probes.HyperliquidReviewTests.test_fee_received_token_balances_equal_executable_accounting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 73, in test_fee_received_token_balances_equal_executable_accounting
+    self.assertEqual(s.accounting.base_quantity,s.fill_ledger.balances[s.instrument.base])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Decimal('1.01') != Decimal('1.009556')
+
+======================================================================
+FAIL: test_future_input_cannot_qualify_observations (review_probes.HyperliquidReviewTests.test_future_input_cannot_qualify_observations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 94, in test_future_input_cannot_qualify_observations
+    self.assertFalse(any(r[1] is not None for r in c.observer.rows['@1']))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_invalid_book_breaks_prior_mid_for_trade_proxy (review_probes.HyperliquidReviewTests.test_invalid_book_breaks_prior_mid_for_trade_proxy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 30, in test_invalid_book_breaks_prior_mid_for_trade_proxy
+    self.assertIsNone(o.trades['@107'][-1]['entry_mid'])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 100.0 is not None
+
+======================================================================
+FAIL: test_missing_anchor_never_opens_u1_session (review_probes.HyperliquidReviewTests.test_missing_anchor_never_opens_u1_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 54, in test_missing_anchor_never_opens_u1_session
+    self.assertEqual(c.sessions,{})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: {'@107': <integration.integration_files.hy[191 chars]590>} != {}
++ {}
+- {'@1': <integration.integration_files.hyperliquid_campaign_session.CampaignPaperSession object at 0x000001B3EA9F1590>,
+-  '@107': <integration.integration_files.hyperliquid_campaign_session.CampaignPaperSession object at 0x000001B3EA9CBD90>}
+
+======================================================================
+FAIL: test_receipt_scope_cannot_be_repurposed (review_probes.HyperliquidReviewTests.test_receipt_scope_cannot_be_repurposed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 41, in test_receipt_scope_cannot_be_repurposed
+    self.assertEqual(resolve_paper_trial(i,CampaignConfig(**h['config']),dict(eligible=True,rankable=True),receipt,WALL)['status'],'REFUSED')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'QUALIFICATION_TRIAL' != 'REFUSED'
+- QUALIFICATION_TRIAL
++ REFUSED
+
+
+======================================================================
+FAIL: test_reconnect_breaks_prior_mid_for_trade_proxy (review_probes.HyperliquidReviewTests.test_reconnect_breaks_prior_mid_for_trade_proxy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 36, in test_reconnect_breaks_prior_mid_for_trade_proxy
+    self.assertIsNone(o.trades['@107'][-1]['entry_mid'])
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 100.0 is not None
+
+======================================================================
+FAIL: test_stale_trade_after_paper_is_quarantined (review_probes.HyperliquidReviewTests.test_stale_trade_after_paper_is_quarantined)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 85, in test_stale_trade_after_paper_is_quarantined
+    self.assertTrue(c.status.startswith('QUARANTINED'))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_synthetic_report_carries_origin (review_probes.HyperliquidReviewTests.test_synthetic_report_carries_origin)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 46, in test_synthetic_report_carries_origin
+    self.assertEqual(r.get('data_origin'),'SYNTHETIC_TEST_ONLY')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'SYNTHETIC_TEST_ONLY'
+
+======================================================================
+FAIL: test_underfunded_buckets_remain_idle (review_probes.HyperliquidReviewTests.test_underfunded_buckets_remain_idle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_migration_20261020\review_probes.py", line 63, in test_underfunded_buckets_remain_idle
+    r=c.report();self.assertEqual(r['portfolio']['equity'],'50')
+                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '0.00' != '50'
+- 0.00
++ 50
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 7.911s
+
+FAILED (failures=10)

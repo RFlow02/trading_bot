@@ -1,0 +1,37 @@
+[
+  {
+    "late_ns": 0,
+    "matching": {},
+    "output": {
+      "side": "BID",
+      "horizon_seconds": 1.0,
+      "fill_time": 0.118,
+      "gross_bps": null,
+      "post_fill_bps": null,
+      "lag_ms": 250.00000000000023,
+      "known_at_monotonic_ns": null,
+      "horizon_within_window": true,
+      "label": "UNAVAILABLE"
+    }
+  },
+  {
+    "late_ns": 1,
+    "matching": {},
+    "output": {
+      "side": "BID",
+      "horizon_seconds": 1.0,
+      "fill_time": 0.118,
+      "gross_bps": null,
+      "post_fill_bps": null,
+      "lag_ms": 250.00000100000008,
+      "known_at_monotonic_ns": null,
+      "horizon_within_window": true,
+      "label": "UNAVAILABLE"
+    }
+  }
+]
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_root_cause_20261020\boundary_markout_probe.py", line 18, in <module>
+    assert results[0]['output']['post_fill_bps'] is not None,'EXACT_250MS_FALSE_MISSING'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EXACT_250MS_FALSE_MISSING

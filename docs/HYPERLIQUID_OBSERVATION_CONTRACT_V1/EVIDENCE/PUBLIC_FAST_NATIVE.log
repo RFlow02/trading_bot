@@ -1,0 +1,23 @@
+{
+  "sha256": "f21ed2551828cc11e08798651a8f2dd0b96a5c1c4987c22f40c48ad613bb516c",
+  "failures": [],
+  "ranking": [],
+  "acquisition": {
+    "complete": true,
+    "windows": [
+      {
+        "events": 263,
+        "frames": 260,
+        "resources": {
+          "cpu_seconds": 0.703125,
+          "elapsed_seconds": 20.34881660004612,
+          "max_queue_depth": 5,
+          "peak_observed_rss_bytes": 61112320,
+          "post_window_frames": 5
+        },
+        "status": "COMPLETE",
+        "window": "observability_1"
+      }
+    ]
+  }
+}

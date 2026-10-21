@@ -1,0 +1,1365 @@
+{
+  "plan_sha256": "07ef41fa6d563fe7fd939cf826ba72a91591237dc81edee88a5af32ce2e3b169",
+  "origin": "EXPLORATORY",
+  "failures": [],
+  "states": {
+    "@142": "CAMPAIGN_INVALID"
+  },
+  "shortlist": [],
+  "native_shadow": {
+    "@142": {
+      "dimensions": {
+        "data_quality": {
+          "status": "VALID_NORMALIZED_EVIDENCE",
+          "wire_continuity": "NATIVE_PROVENANCE; NOT_REPROVED_FROM_NORMALIZED_BOOKS"
+        },
+        "instrument_eligibility": [
+          {
+            "instrument": {
+              "base": "UBTC",
+              "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+              "coin": "@142",
+              "network": "mainnet",
+              "pair_index": 142,
+              "quote": "USDC",
+              "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+              "sz_decimals": 5
+            },
+            "reason": "HL_ASSET_NATURE_UNVERIFIED",
+            "status": "UNKNOWN"
+          },
+          {
+            "instrument": {
+              "base": "UBTC",
+              "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+              "coin": "@142",
+              "network": "mainnet",
+              "pair_index": 142,
+              "quote": "USDC",
+              "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+              "sz_decimals": 5
+            },
+            "reason": "HL_ASSET_NATURE_UNVERIFIED",
+            "status": "UNKNOWN"
+          },
+          {
+            "instrument": {
+              "base": "UBTC",
+              "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+              "coin": "@142",
+              "network": "mainnet",
+              "pair_index": 142,
+              "quote": "USDC",
+              "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+              "sz_decimals": 5
+            },
+            "reason": "HL_ASSET_NATURE_UNVERIFIED",
+            "status": "UNKNOWN"
+          }
+        ],
+        "market_opportunity_research": {
+          "execution_model": "UNAVAILABLE",
+          "fees": "UNAVAILABLE_UNVERIFIED_TIER",
+          "fill_probability": "UNIDENTIFIED",
+          "inventory_risk": "NOT_ESTIMATED",
+          "queue_position": "UNIDENTIFIED",
+          "slippage": "UNAVAILABLE",
+          "spread_capture": "NOT_ESTABLISHED",
+          "tick_sizes": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "unwind_liquidity": "UNIDENTIFIED",
+          "v1_property_gate_failure": false,
+          "v1_vacuous_property_gates": []
+        },
+        "statistical_sufficiency": {
+          "by_side_and_horizon": {
+            "ASK": {
+              "1.0": {
+                "block_median_bps": 0.3683919690550746,
+                "block_median_interval": {
+                  "reason": "no finite 95% median interval at this sample size",
+                  "status": "UNAVAILABLE"
+                },
+                "censored_by_window_end": 1,
+                "effective_independent_n": null,
+                "effective_n_reason": "NOT_IDENTIFIABLE_WITHOUT_A_VALIDATED_DEPENDENCE_MODEL",
+                "extreme_deletion_median_range": [
+                  0.3683919690550746,
+                  0.6138735420503377
+                ],
+                "independence_falsification": {
+                  "adjacent_pairs": 0,
+                  "bound": null,
+                  "centring_bias_correction": 1.0,
+                  "contradicted": false,
+                  "family_size": 4,
+                  "familywise_alpha": 0.05,
+                  "meaning": "a significant positive lag-1 correlation contradicts the declared independence; passing it does not prove independence",
+                  "statistic": null,
+                  "test": "ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION_WITHIN_WINDOW_ADJACENT_BLOCKS"
+                },
+                "kish_block_occupancy": 2.6666666666666665,
+                "lag_one_block_correlation": null,
+                "leave_one_block_out_median_range": [
+                  0.4911327555527062,
+                  0.1841959845275373
+                ],
+                "missing_count": 6,
+                "missing_ratio": 0.6,
+                "missingness": "UNIDENTIFIED_FROM_OBSERVED_OUTCOMES; NO_IMPUTATION",
+                "negative_ratio": 0.0,
+                "populated_blocks": 3,
+                "prefix_sensitivity": [
+                  {
+                    "blocks": 3,
+                    "interval": {
+                      "reason": "no finite 95% median interval at this sample size",
+                      "status": "UNAVAILABLE"
+                    },
+                    "median_bps": 0.3683919690550746
+                  }
+                ],
+                "raw_median_bps": 0.4911327555527062,
+                "raw_proxy_count": 10,
+                "regimes": {
+                  "UTC_1": {
+                    "count": 4,
+                    "median_bps": 0.4911327555527062
+                  }
+                },
+                "temporal_block_seconds": 10.0,
+                "valid_count": 4,
+                "windows": {
+                  "public_0": {
+                    "count": 1,
+                    "median_bps": 0.0
+                  },
+                  "public_1": {
+                    "count": 2,
+                    "median_bps": 0.6138735420503377
+                  },
+                  "public_2": {
+                    "count": 1,
+                    "median_bps": 0.3683919690550746
+                  }
+                }
+              },
+              "5.0": {
+                "block_median_bps": 0.951440687153726,
+                "block_median_interval": {
+                  "reason": "no finite 95% median interval at this sample size",
+                  "status": "UNAVAILABLE"
+                },
+                "censored_by_window_end": 3,
+                "effective_independent_n": null,
+                "effective_n_reason": "NOT_IDENTIFIABLE_WITHOUT_A_VALIDATED_DEPENDENCE_MODEL",
+                "extreme_deletion_median_range": [
+                  0.6138735420503377,
+                  0.6138735420503377
+                ],
+                "independence_falsification": {
+                  "adjacent_pairs": 0,
+                  "bound": null,
+                  "centring_bias_correction": 1.0,
+                  "contradicted": false,
+                  "family_size": 4,
+                  "familywise_alpha": 0.05,
+                  "meaning": "a significant positive lag-1 correlation contradicts the declared independence; passing it does not prove independence",
+                  "statistic": null,
+                  "test": "ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION_WITHIN_WINDOW_ADJACENT_BLOCKS"
+                },
+                "kish_block_occupancy": 1.6,
+                "lag_one_block_correlation": null,
+                "leave_one_block_out_median_range": [
+                  1.2890078322571141,
+                  0.6138735420503377
+                ],
+                "missing_count": 4,
+                "missing_ratio": 0.5,
+                "missingness": "UNIDENTIFIED_FROM_OBSERVED_OUTCOMES; NO_IMPUTATION",
+                "negative_ratio": 0.0,
+                "populated_blocks": 2,
+                "prefix_sensitivity": [
+                  {
+                    "blocks": 2,
+                    "interval": {
+                      "reason": "no finite 95% median interval at this sample size",
+                      "status": "UNAVAILABLE"
+                    },
+                    "median_bps": 0.951440687153726
+                  }
+                ],
+                "raw_median_bps": 0.6138735420503377,
+                "raw_proxy_count": 8,
+                "regimes": {
+                  "UTC_1": {
+                    "count": 4,
+                    "median_bps": 0.6138735420503377
+                  }
+                },
+                "temporal_block_seconds": 10.0,
+                "valid_count": 4,
+                "windows": {
+                  "public_0": {
+                    "count": 1,
+                    "median_bps": 1.2890078322571141
+                  },
+                  "public_1": {
+                    "count": 3,
+                    "median_bps": 0.6138735420503377
+                  },
+                  "public_2": {
+                    "count": 0,
+                    "median_bps": null
+                  }
+                }
+              }
+            },
+            "BID": {
+              "1.0": {
+                "block_median_bps": 0.0,
+                "block_median_interval": {
+                  "reason": "no finite 95% median interval at this sample size",
+                  "status": "UNAVAILABLE"
+                },
+                "censored_by_window_end": 0,
+                "effective_independent_n": null,
+                "effective_n_reason": "NOT_IDENTIFIABLE_WITHOUT_A_VALIDATED_DEPENDENCE_MODEL",
+                "extreme_deletion_median_range": null,
+                "independence_falsification": {
+                  "adjacent_pairs": 0,
+                  "bound": null,
+                  "centring_bias_correction": 1.0,
+                  "contradicted": false,
+                  "family_size": 4,
+                  "familywise_alpha": 0.05,
+                  "meaning": "a significant positive lag-1 correlation contradicts the declared independence; passing it does not prove independence",
+                  "statistic": null,
+                  "test": "ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION_WITHIN_WINDOW_ADJACENT_BLOCKS"
+                },
+                "kish_block_occupancy": 1.0,
+                "lag_one_block_correlation": null,
+                "leave_one_block_out_median_range": null,
+                "missing_count": 3,
+                "missing_ratio": 0.75,
+                "missingness": "UNIDENTIFIED_FROM_OBSERVED_OUTCOMES; NO_IMPUTATION",
+                "negative_ratio": 0.0,
+                "populated_blocks": 1,
+                "prefix_sensitivity": [
+                  {
+                    "blocks": 1,
+                    "interval": {
+                      "reason": "no finite 95% median interval at this sample size",
+                      "status": "UNAVAILABLE"
+                    },
+                    "median_bps": 0.0
+                  }
+                ],
+                "raw_median_bps": 0.0,
+                "raw_proxy_count": 4,
+                "regimes": {
+                  "UTC_1": {
+                    "count": 1,
+                    "median_bps": 0.0
+                  }
+                },
+                "temporal_block_seconds": 10.0,
+                "valid_count": 1,
+                "windows": {
+                  "public_0": {
+                    "count": 0,
+                    "median_bps": null
+                  },
+                  "public_1": {
+                    "count": 1,
+                    "median_bps": 0.0
+                  },
+                  "public_2": {
+                    "count": 0,
+                    "median_bps": null
+                  }
+                }
+              },
+              "5.0": {
+                "block_median_bps": null,
+                "block_median_interval": {
+                  "reason": "block count outside [1,4096]",
+                  "status": "UNAVAILABLE"
+                },
+                "censored_by_window_end": 0,
+                "effective_independent_n": null,
+                "effective_n_reason": "NOT_IDENTIFIABLE_WITHOUT_A_VALIDATED_DEPENDENCE_MODEL",
+                "extreme_deletion_median_range": null,
+                "independence_falsification": {
+                  "adjacent_pairs": 0,
+                  "bound": null,
+                  "centring_bias_correction": 0.0,
+                  "contradicted": false,
+                  "family_size": 4,
+                  "familywise_alpha": 0.05,
+                  "meaning": "a significant positive lag-1 correlation contradicts the declared independence; passing it does not prove independence",
+                  "statistic": null,
+                  "test": "ONE_SIDED_LAG1_BLOCK_MEDIAN_AUTOCORRELATION_WITHIN_WINDOW_ADJACENT_BLOCKS"
+                },
+                "kish_block_occupancy": 0.0,
+                "lag_one_block_correlation": null,
+                "leave_one_block_out_median_range": null,
+                "missing_count": 4,
+                "missing_ratio": 1.0,
+                "missingness": "UNIDENTIFIED_FROM_OBSERVED_OUTCOMES; NO_IMPUTATION",
+                "negative_ratio": null,
+                "populated_blocks": 0,
+                "prefix_sensitivity": [],
+                "raw_median_bps": null,
+                "raw_proxy_count": 4,
+                "regimes": {
+                  "UTC_1": {
+                    "count": 0,
+                    "median_bps": null
+                  }
+                },
+                "temporal_block_seconds": 10.0,
+                "valid_count": 0,
+                "windows": {
+                  "public_0": {
+                    "count": 0,
+                    "median_bps": null
+                  },
+                  "public_1": {
+                    "count": 0,
+                    "median_bps": null
+                  },
+                  "public_2": {
+                    "count": 0,
+                    "median_bps": null
+                  }
+                }
+              }
+            }
+          },
+          "inference_scope": "CONDITIONAL_ON_DECLARED_ASSUMPTIONS_NOT_EMPIRICALLY_VALIDATED",
+          "reasons": [
+            "BLOCK_INDEPENDENCE_UNQUALIFIED",
+            "CAUSAL_SIMULTANEOUS_COVERAGE_BELOW_80_PERCENT",
+            "INSTRUMENT_CATEGORY_UNAVAILABLE",
+            "MISSINGNESS_ASSUMPTION_UNQUALIFIED",
+            "REGIME_DESIGN_INCOMPLETE",
+            "STATISTICAL_SUFFICIENCY:ASK:1.0",
+            "STATISTICAL_SUFFICIENCY:ASK:5.0",
+            "STATISTICAL_SUFFICIENCY:BID:1.0",
+            "STATISTICAL_SUFFICIENCY:BID:5.0",
+            "V1_UNAVAILABLE_PRESERVED"
+          ],
+          "status": "CAMPAIGN_INVALID"
+        }
+      },
+      "economic_status": "NOT_DEMONSTRATED",
+      "no_optional_stopping": "FIXED_DESIGN_ONLY; ALL_WINDOWS_RETAINED; NO_ACQUISITION_CONTROLLER",
+      "operational_use": false,
+      "plan_sha256": "07ef41fa6d563fe7fd939cf826ba72a91591237dc81edee88a5af32ce2e3b169",
+      "reason_classes": {
+        "assumption": [
+          "BLOCK_INDEPENDENCE_UNQUALIFIED",
+          "MISSINGNESS_ASSUMPTION_UNQUALIFIED"
+        ],
+        "design": [
+          "REGIME_DESIGN_INCOMPLETE"
+        ],
+        "instrument": [
+          "INSTRUMENT_CATEGORY_UNAVAILABLE"
+        ],
+        "observation": [
+          "CAUSAL_SIMULTANEOUS_COVERAGE_BELOW_80_PERCENT",
+          "STATISTICAL_SUFFICIENCY:ASK:1.0",
+          "STATISTICAL_SUFFICIENCY:ASK:5.0",
+          "STATISTICAL_SUFFICIENCY:BID:1.0",
+          "STATISTICAL_SUFFICIENCY:BID:5.0",
+          "V1_UNAVAILABLE_PRESERVED"
+        ]
+      },
+      "schema": "STARK_PAIR_SELECTOR_V2_RESEARCH_SHADOW_1",
+      "state": "CAMPAIGN_INVALID",
+      "v1_modified": false,
+      "v1_provenance": [
+        {
+          "admission": "NATIVE_WARMUP",
+          "selector_config_sha256": "37a33637a1d0486572ac8819a694437d0ffa701b0768fcafb0737256adb7d3b9",
+          "window": "public_0"
+        },
+        {
+          "admission": "NATIVE_WARMUP",
+          "selector_config_sha256": "37a33637a1d0486572ac8819a694437d0ffa701b0768fcafb0737256adb7d3b9",
+          "window": "public_1"
+        },
+        {
+          "admission": "NATIVE_WARMUP",
+          "selector_config_sha256": "37a33637a1d0486572ac8819a694437d0ffa701b0768fcafb0737256adb7d3b9",
+          "window": "public_2"
+        }
+      ],
+      "v1_results_sha256": "c3637784d9e18fe6436080d102da06796634209b1c1b21c9ddb88a5d2792eb77",
+      "window_ids": [
+        "public_0",
+        "public_1",
+        "public_2"
+      ]
+    }
+  },
+  "comparison": {
+    "dataset_sha256": "340b1003d7b7096a5c06d6a34da883ce34def9cf8e3b60265b755eb419dfabdc",
+    "economic_superiority": "NOT_DEMONSTRATED",
+    "false_candidate_followup": "UNKNOWN_NO_OUT_OF_SAMPLE_FOLLOWUP",
+    "methodological_difference": "FIXED_WINDOWS_BLOCK_UNCERTAINTY_MISSINGNESS_DEPENDENCE_AND_COST_QUALIFICATION",
+    "paper_pnl": "UNKNOWN_UNLESS_SEPARATE_QUALIFIED_PAPER_CAPTURE",
+    "shortlist_stability": "UNKNOWN_SINGLE_FIXED_DESIGN",
+    "v1_same_window_results": {
+      "@142": [
+        {
+          "category_scores": {},
+          "eligible": false,
+          "gate_results": {
+            "coverage_ratio": {
+              "margin": -0.8,
+              "name": "coverage_ratio",
+              "observed": 0.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 0.8
+            },
+            "post_fill_move_sample_count": {
+              "margin": null,
+              "name": "post_fill_move_sample_count",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 5
+            },
+            "spread_mean_bps": {
+              "margin": null,
+              "name": "spread_mean_bps",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 1.0
+            },
+            "spread_persistence_ratio": {
+              "margin": null,
+              "name": "spread_persistence_ratio",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.5
+            },
+            "two_sided_depth_persistence": {
+              "margin": null,
+              "name": "two_sided_depth_persistence",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.8
+            },
+            "volatility_to_spread_ratio": {
+              "margin": null,
+              "name": "volatility_to_spread_ratio",
+              "observed": null,
+              "rule": "max",
+              "status": "UNAVAILABLE",
+              "threshold": 100.0
+            },
+            "window_duration": {
+              "margin": -105.0,
+              "name": "window_duration",
+              "observed": 15.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 120
+            }
+          },
+          "missing_ranking_features": [
+            "spread_p25_bps",
+            "spread_p50_bps",
+            "spread_p75_bps",
+            "spread_p90_bps",
+            "bid_depth_p25",
+            "bid_depth_p50",
+            "ask_depth_p25",
+            "ask_depth_p50",
+            "two_sided_replenishment_ratio",
+            "volatility_to_spread_ratio",
+            "post_fill_move_weaker_median_bps",
+            "post_fill_move_worst_negative_ratio"
+          ],
+          "rank": null,
+          "rankable": false,
+          "ranking_features": {
+            "ask_depth_p25": null,
+            "ask_depth_p50": null,
+            "bid_depth_p25": null,
+            "bid_depth_p50": null,
+            "post_fill_move_weaker_median_bps": null,
+            "post_fill_move_worst_negative_ratio": null,
+            "spread_p25_bps": null,
+            "spread_p50_bps": null,
+            "spread_p75_bps": null,
+            "spread_p90_bps": null,
+            "two_sided_replenishment_ratio": null,
+            "volatility_to_spread_ratio": null
+          },
+          "score": null,
+          "symbol": "@142",
+          "window_end": 541504.203,
+          "window_start": 541489.203
+        },
+        {
+          "category_scores": {},
+          "eligible": false,
+          "gate_results": {
+            "coverage_ratio": {
+              "margin": -0.8,
+              "name": "coverage_ratio",
+              "observed": 0.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 0.8
+            },
+            "post_fill_move_sample_count": {
+              "margin": null,
+              "name": "post_fill_move_sample_count",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 5
+            },
+            "spread_mean_bps": {
+              "margin": null,
+              "name": "spread_mean_bps",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 1.0
+            },
+            "spread_persistence_ratio": {
+              "margin": null,
+              "name": "spread_persistence_ratio",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.5
+            },
+            "two_sided_depth_persistence": {
+              "margin": null,
+              "name": "two_sided_depth_persistence",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.8
+            },
+            "volatility_to_spread_ratio": {
+              "margin": null,
+              "name": "volatility_to_spread_ratio",
+              "observed": null,
+              "rule": "max",
+              "status": "UNAVAILABLE",
+              "threshold": 100.0
+            },
+            "window_duration": {
+              "margin": -105.0,
+              "name": "window_duration",
+              "observed": 15.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 120
+            }
+          },
+          "missing_ranking_features": [
+            "spread_p25_bps",
+            "spread_p50_bps",
+            "spread_p75_bps",
+            "spread_p90_bps",
+            "bid_depth_p25",
+            "bid_depth_p50",
+            "ask_depth_p25",
+            "ask_depth_p50",
+            "two_sided_replenishment_ratio",
+            "volatility_to_spread_ratio",
+            "post_fill_move_weaker_median_bps",
+            "post_fill_move_worst_negative_ratio"
+          ],
+          "rank": null,
+          "rankable": false,
+          "ranking_features": {
+            "ask_depth_p25": null,
+            "ask_depth_p50": null,
+            "bid_depth_p25": null,
+            "bid_depth_p50": null,
+            "post_fill_move_weaker_median_bps": null,
+            "post_fill_move_worst_negative_ratio": null,
+            "spread_p25_bps": null,
+            "spread_p50_bps": null,
+            "spread_p75_bps": null,
+            "spread_p90_bps": null,
+            "two_sided_replenishment_ratio": null,
+            "volatility_to_spread_ratio": null
+          },
+          "score": null,
+          "symbol": "@142",
+          "window_end": 541522.203,
+          "window_start": 541507.203
+        },
+        {
+          "category_scores": {},
+          "eligible": false,
+          "gate_results": {
+            "coverage_ratio": {
+              "margin": -0.8,
+              "name": "coverage_ratio",
+              "observed": 0.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 0.8
+            },
+            "post_fill_move_sample_count": {
+              "margin": null,
+              "name": "post_fill_move_sample_count",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 5
+            },
+            "spread_mean_bps": {
+              "margin": null,
+              "name": "spread_mean_bps",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 1.0
+            },
+            "spread_persistence_ratio": {
+              "margin": null,
+              "name": "spread_persistence_ratio",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.5
+            },
+            "two_sided_depth_persistence": {
+              "margin": null,
+              "name": "two_sided_depth_persistence",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.8
+            },
+            "volatility_to_spread_ratio": {
+              "margin": null,
+              "name": "volatility_to_spread_ratio",
+              "observed": null,
+              "rule": "max",
+              "status": "UNAVAILABLE",
+              "threshold": 100.0
+            },
+            "window_duration": {
+              "margin": -105.0,
+              "name": "window_duration",
+              "observed": 15.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 120
+            }
+          },
+          "missing_ranking_features": [
+            "spread_p25_bps",
+            "spread_p50_bps",
+            "spread_p75_bps",
+            "spread_p90_bps",
+            "bid_depth_p25",
+            "bid_depth_p50",
+            "ask_depth_p25",
+            "ask_depth_p50",
+            "two_sided_replenishment_ratio",
+            "volatility_to_spread_ratio",
+            "post_fill_move_weaker_median_bps",
+            "post_fill_move_worst_negative_ratio"
+          ],
+          "rank": null,
+          "rankable": false,
+          "ranking_features": {
+            "ask_depth_p25": null,
+            "ask_depth_p50": null,
+            "bid_depth_p25": null,
+            "bid_depth_p50": null,
+            "post_fill_move_weaker_median_bps": null,
+            "post_fill_move_worst_negative_ratio": null,
+            "spread_p25_bps": null,
+            "spread_p50_bps": null,
+            "spread_p75_bps": null,
+            "spread_p90_bps": null,
+            "two_sided_replenishment_ratio": null,
+            "volatility_to_spread_ratio": null
+          },
+          "score": null,
+          "symbol": "@142",
+          "window_end": 541540.203,
+          "window_start": 541525.203
+        }
+      ]
+    },
+    "v2_shortlist": [],
+    "v2_states": {
+      "@142": "CAMPAIGN_INVALID"
+    }
+  },
+  "windows": {
+    "@142": [
+      {
+        "acquisition_status": "COMPLETE",
+        "admission": {
+          "status": "PASS",
+          "symbol": "@142"
+        },
+        "clock_anchor": {
+          "clock_domain_id": "c8a5846e-7ee1-487a-88a1-88fe0f2ba8a5",
+          "mono_ns": 541429704000000,
+          "wall_ms": 1792501179123
+        },
+        "data_status": "QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE",
+        "end_ns": 541504203000000,
+        "id": "public_0",
+        "known_at_wall_ms": 1792501253622,
+        "market": {
+          "instrument": {
+            "base": "UBTC",
+            "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+            "coin": "@142",
+            "network": "mainnet",
+            "pair_index": 142,
+            "quote": "USDC",
+            "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+            "sz_decimals": 5
+          },
+          "mid": 81449.5,
+          "symbol": "@142"
+        },
+        "profile": {
+          "ask_depth_p25": null,
+          "ask_depth_p50": null,
+          "ask_depth_persistence_ratio": null,
+          "ask_replenishment_ratio": null,
+          "bid_depth_p25": null,
+          "bid_depth_p50": null,
+          "bid_depth_persistence_ratio": null,
+          "bid_replenishment_ratio": null,
+          "coverage_ratio": 0.0,
+          "heteroskedasticity_ratio": 7.5582134367549045,
+          "markout_profile": {
+            "ASK": {
+              "1.0": {
+                "count": 1,
+                "median_markout_bps": 0.06138132534557686,
+                "negative_ratio": 0.0
+              },
+              "5.0": {
+                "count": 1,
+                "median_markout_bps": 1.350389157602691,
+                "negative_ratio": 0.0
+              }
+            },
+            "BID": {
+              "1.0": null,
+              "5.0": null
+            }
+          },
+          "max_depth_participation_ratio": 0.1,
+          "order_notional": 100.0,
+          "post_fill_move_profile": {
+            "ASK": {
+              "1.0": {
+                "count": 1,
+                "median_markout_bps": 0.0,
+                "negative_ratio": 0.0
+              },
+              "5.0": {
+                "count": 1,
+                "median_markout_bps": 1.2890078322571141,
+                "negative_ratio": 0.0
+              }
+            },
+            "BID": {
+              "1.0": null,
+              "5.0": null
+            }
+          },
+          "required_depth": 1000.0,
+          "return_count": 37,
+          "sample_count": 30,
+          "sigma_q50_bps": 0.07366783989674916,
+          "sigma_q75_bps": 0.1202816031677427,
+          "sigma_q90_bps": 0.5567972573643185,
+          "sigma_q95_bps": 0.5634113817753149,
+          "sigma_q99_bps": 0.5997123606040232,
+          "spread_mean_bps": null,
+          "spread_p25_bps": null,
+          "spread_p50_bps": null,
+          "spread_p75_bps": null,
+          "spread_p90_bps": null,
+          "spread_persistence_ratio": null,
+          "spread_threshold_bps": 1.0,
+          "symbol": "@142",
+          "two_sided_depth_persistence": null,
+          "two_sided_replenishment_ratio": null,
+          "valid_observation_time": 0,
+          "volatility_count": 33,
+          "volatility_horizon_seconds": 1.0,
+          "volatility_to_spread_ratio": null,
+          "volatility_window_size": 5,
+          "window_duration": 15.0,
+          "window_end": 541504.203,
+          "window_start": 541489.203
+        },
+        "provenance": {
+          "checkpoints": "EXACT_LIVE_OFFLINE_RECONCILIATION",
+          "duplicates": 0,
+          "pre_window_trades_retained_raw_not_proxies": 30,
+          "raw_wire": "HASH_AND_PAYLOAD_IF_PRESENT",
+          "snapshots": "FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE"
+        },
+        "recording_sha256": "953202acab6b892463de2174571ddf3e8af7b5d62ba11fc35196398e1074688d",
+        "regime": "UTC_1",
+        "selector_config_sha256": "37a33637a1d0486572ac8819a694437d0ffa701b0768fcafb0737256adb7d3b9",
+        "start_ns": 541489203000000,
+        "symbol": "@142",
+        "v1_selector": {
+          "category_scores": {},
+          "eligible": false,
+          "gate_results": {
+            "coverage_ratio": {
+              "margin": -0.8,
+              "name": "coverage_ratio",
+              "observed": 0.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 0.8
+            },
+            "post_fill_move_sample_count": {
+              "margin": null,
+              "name": "post_fill_move_sample_count",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 5
+            },
+            "spread_mean_bps": {
+              "margin": null,
+              "name": "spread_mean_bps",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 1.0
+            },
+            "spread_persistence_ratio": {
+              "margin": null,
+              "name": "spread_persistence_ratio",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.5
+            },
+            "two_sided_depth_persistence": {
+              "margin": null,
+              "name": "two_sided_depth_persistence",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.8
+            },
+            "volatility_to_spread_ratio": {
+              "margin": null,
+              "name": "volatility_to_spread_ratio",
+              "observed": null,
+              "rule": "max",
+              "status": "UNAVAILABLE",
+              "threshold": 100.0
+            },
+            "window_duration": {
+              "margin": -105.0,
+              "name": "window_duration",
+              "observed": 15.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 120
+            }
+          },
+          "missing_ranking_features": [
+            "spread_p25_bps",
+            "spread_p50_bps",
+            "spread_p75_bps",
+            "spread_p90_bps",
+            "bid_depth_p25",
+            "bid_depth_p50",
+            "ask_depth_p25",
+            "ask_depth_p50",
+            "two_sided_replenishment_ratio",
+            "volatility_to_spread_ratio",
+            "post_fill_move_weaker_median_bps",
+            "post_fill_move_worst_negative_ratio"
+          ],
+          "rank": null,
+          "rankable": false,
+          "ranking_features": {
+            "ask_depth_p25": null,
+            "ask_depth_p50": null,
+            "bid_depth_p25": null,
+            "bid_depth_p50": null,
+            "post_fill_move_weaker_median_bps": null,
+            "post_fill_move_worst_negative_ratio": null,
+            "spread_p25_bps": null,
+            "spread_p50_bps": null,
+            "spread_p75_bps": null,
+            "spread_p90_bps": null,
+            "two_sided_replenishment_ratio": null,
+            "volatility_to_spread_ratio": null
+          },
+          "score": null,
+          "symbol": "@142",
+          "window_end": 541504.203,
+          "window_start": 541489.203
+        }
+      },
+      {
+        "acquisition_status": "COMPLETE",
+        "admission": {
+          "status": "PASS",
+          "symbol": "@142"
+        },
+        "clock_anchor": {
+          "clock_domain_id": "c8a5846e-7ee1-487a-88a1-88fe0f2ba8a5",
+          "mono_ns": 541429704000000,
+          "wall_ms": 1792501179123
+        },
+        "data_status": "QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE",
+        "end_ns": 541522203000000,
+        "id": "public_1",
+        "known_at_wall_ms": 1792501271622,
+        "market": {
+          "instrument": {
+            "base": "UBTC",
+            "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+            "coin": "@142",
+            "network": "mainnet",
+            "pair_index": 142,
+            "quote": "USDC",
+            "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+            "sz_decimals": 5
+          },
+          "mid": 81444.5,
+          "symbol": "@142"
+        },
+        "profile": {
+          "ask_depth_p25": null,
+          "ask_depth_p50": null,
+          "ask_depth_persistence_ratio": null,
+          "ask_replenishment_ratio": null,
+          "bid_depth_p25": null,
+          "bid_depth_p50": null,
+          "bid_depth_persistence_ratio": null,
+          "bid_replenishment_ratio": null,
+          "coverage_ratio": 0.0,
+          "heteroskedasticity_ratio": 1.9077917773017135,
+          "markout_profile": {
+            "ASK": {
+              "1.0": {
+                "count": 3,
+                "median_markout_bps": 0.6752608962553714,
+                "negative_ratio": 0.0
+              },
+              "5.0": {
+                "count": 3,
+                "median_markout_bps": 0.6752608962553714,
+                "negative_ratio": 0.0
+              }
+            },
+            "BID": {
+              "1.0": {
+                "count": 2,
+                "median_markout_bps": 0.06138810789573844,
+                "negative_ratio": 0.0
+              },
+              "5.0": null
+            }
+          },
+          "max_depth_participation_ratio": 0.1,
+          "order_notional": 100.0,
+          "post_fill_move_profile": {
+            "ASK": {
+              "1.0": {
+                "count": 2,
+                "median_markout_bps": 0.6138735420503377,
+                "negative_ratio": 0.0
+              },
+              "5.0": {
+                "count": 3,
+                "median_markout_bps": 0.6138735420503377,
+                "negative_ratio": 0.0
+              }
+            },
+            "BID": {
+              "1.0": {
+                "count": 1,
+                "median_markout_bps": 0.0,
+                "negative_ratio": 0.0
+              },
+              "5.0": null
+            }
+          },
+          "required_depth": 1000.0,
+          "return_count": 23,
+          "sample_count": 30,
+          "sigma_q50_bps": 0.1553027515434541,
+          "sigma_q75_bps": 0.26948506522243587,
+          "sigma_q90_bps": 0.29628531238693273,
+          "sigma_q95_bps": 0.3200232802047493,
+          "sigma_q99_bps": 0.32572971629703557,
+          "spread_mean_bps": null,
+          "spread_p25_bps": null,
+          "spread_p50_bps": null,
+          "spread_p75_bps": null,
+          "spread_p90_bps": null,
+          "spread_persistence_ratio": null,
+          "spread_threshold_bps": 1.0,
+          "symbol": "@142",
+          "two_sided_depth_persistence": null,
+          "two_sided_replenishment_ratio": null,
+          "valid_observation_time": 0,
+          "volatility_count": 19,
+          "volatility_horizon_seconds": 1.0,
+          "volatility_to_spread_ratio": null,
+          "volatility_window_size": 5,
+          "window_duration": 15.0,
+          "window_end": 541522.203,
+          "window_start": 541507.203
+        },
+        "provenance": {
+          "checkpoints": "EXACT_LIVE_OFFLINE_RECONCILIATION",
+          "duplicates": 0,
+          "pre_window_trades_retained_raw_not_proxies": 30,
+          "raw_wire": "HASH_AND_PAYLOAD_IF_PRESENT",
+          "snapshots": "FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE"
+        },
+        "recording_sha256": "be03ecfd99ec3d769c6212672c210eb278ba373dcbc64e9a778701e0efe48592",
+        "regime": "UTC_1",
+        "selector_config_sha256": "37a33637a1d0486572ac8819a694437d0ffa701b0768fcafb0737256adb7d3b9",
+        "start_ns": 541507203000000,
+        "symbol": "@142",
+        "v1_selector": {
+          "category_scores": {},
+          "eligible": false,
+          "gate_results": {
+            "coverage_ratio": {
+              "margin": -0.8,
+              "name": "coverage_ratio",
+              "observed": 0.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 0.8
+            },
+            "post_fill_move_sample_count": {
+              "margin": null,
+              "name": "post_fill_move_sample_count",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 5
+            },
+            "spread_mean_bps": {
+              "margin": null,
+              "name": "spread_mean_bps",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 1.0
+            },
+            "spread_persistence_ratio": {
+              "margin": null,
+              "name": "spread_persistence_ratio",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.5
+            },
+            "two_sided_depth_persistence": {
+              "margin": null,
+              "name": "two_sided_depth_persistence",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.8
+            },
+            "volatility_to_spread_ratio": {
+              "margin": null,
+              "name": "volatility_to_spread_ratio",
+              "observed": null,
+              "rule": "max",
+              "status": "UNAVAILABLE",
+              "threshold": 100.0
+            },
+            "window_duration": {
+              "margin": -105.0,
+              "name": "window_duration",
+              "observed": 15.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 120
+            }
+          },
+          "missing_ranking_features": [
+            "spread_p25_bps",
+            "spread_p50_bps",
+            "spread_p75_bps",
+            "spread_p90_bps",
+            "bid_depth_p25",
+            "bid_depth_p50",
+            "ask_depth_p25",
+            "ask_depth_p50",
+            "two_sided_replenishment_ratio",
+            "volatility_to_spread_ratio",
+            "post_fill_move_weaker_median_bps",
+            "post_fill_move_worst_negative_ratio"
+          ],
+          "rank": null,
+          "rankable": false,
+          "ranking_features": {
+            "ask_depth_p25": null,
+            "ask_depth_p50": null,
+            "bid_depth_p25": null,
+            "bid_depth_p50": null,
+            "post_fill_move_weaker_median_bps": null,
+            "post_fill_move_worst_negative_ratio": null,
+            "spread_p25_bps": null,
+            "spread_p50_bps": null,
+            "spread_p75_bps": null,
+            "spread_p90_bps": null,
+            "two_sided_replenishment_ratio": null,
+            "volatility_to_spread_ratio": null
+          },
+          "score": null,
+          "symbol": "@142",
+          "window_end": 541522.203,
+          "window_start": 541507.203
+        }
+      },
+      {
+        "acquisition_status": "COMPLETE",
+        "admission": {
+          "status": "PASS",
+          "symbol": "@142"
+        },
+        "clock_anchor": {
+          "clock_domain_id": "c8a5846e-7ee1-487a-88a1-88fe0f2ba8a5",
+          "mono_ns": 541429704000000,
+          "wall_ms": 1792501179123
+        },
+        "data_status": "QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE",
+        "end_ns": 541540203000000,
+        "id": "public_2",
+        "known_at_wall_ms": 1792501289622,
+        "market": {
+          "instrument": {
+            "base": "UBTC",
+            "base_token_id": "0x8f254b963e8468305d409b33aa137c67",
+            "coin": "@142",
+            "network": "mainnet",
+            "pair_index": 142,
+            "quote": "USDC",
+            "quote_token_id": "0x6d1e7cde53ba9467b783cb7c530ce054",
+            "sz_decimals": 5
+          },
+          "mid": 81431.5,
+          "symbol": "@142"
+        },
+        "profile": {
+          "ask_depth_p25": null,
+          "ask_depth_p50": null,
+          "ask_depth_persistence_ratio": null,
+          "ask_replenishment_ratio": null,
+          "bid_depth_p25": null,
+          "bid_depth_p50": null,
+          "bid_depth_persistence_ratio": null,
+          "bid_replenishment_ratio": null,
+          "coverage_ratio": 0.0,
+          "heteroskedasticity_ratio": 6.603725360628531,
+          "markout_profile": {
+            "ASK": {
+              "1.0": {
+                "count": 1,
+                "median_markout_bps": 0.4297906305642537,
+                "negative_ratio": 0.0
+              },
+              "5.0": null
+            },
+            "BID": {
+              "1.0": null,
+              "5.0": {
+                "count": 1,
+                "median_markout_bps": -2.0258324329633632,
+                "negative_ratio": 1.0
+              }
+            }
+          },
+          "max_depth_participation_ratio": 0.1,
+          "order_notional": 100.0,
+          "post_fill_move_profile": {
+            "ASK": {
+              "1.0": {
+                "count": 1,
+                "median_markout_bps": 0.3683919690550746,
+                "negative_ratio": 0.0
+              },
+              "5.0": null
+            },
+            "BID": {
+              "1.0": null,
+              "5.0": null
+            }
+          },
+          "required_depth": 1000.0,
+          "return_count": 24,
+          "sample_count": 30,
+          "sigma_q50_bps": 0.12274446945631656,
+          "sigma_q75_bps": 0.1431082507308509,
+          "sigma_q90_bps": 0.8105707658255719,
+          "sigma_q95_bps": 0.9930072067659318,
+          "sigma_q99_bps": 1.0157731275215727,
+          "spread_mean_bps": null,
+          "spread_p25_bps": null,
+          "spread_p50_bps": null,
+          "spread_p75_bps": null,
+          "spread_p90_bps": null,
+          "spread_persistence_ratio": null,
+          "spread_threshold_bps": 1.0,
+          "symbol": "@142",
+          "two_sided_depth_persistence": null,
+          "two_sided_replenishment_ratio": null,
+          "valid_observation_time": 0,
+          "volatility_count": 20,
+          "volatility_horizon_seconds": 1.0,
+          "volatility_to_spread_ratio": null,
+          "volatility_window_size": 5,
+          "window_duration": 15.0,
+          "window_end": 541540.203,
+          "window_start": 541525.203
+        },
+        "provenance": {
+          "checkpoints": "EXACT_LIVE_OFFLINE_RECONCILIATION",
+          "duplicates": 0,
+          "pre_window_trades_retained_raw_not_proxies": 29,
+          "raw_wire": "HASH_AND_PAYLOAD_IF_PRESENT",
+          "snapshots": "FULL_REPLACEMENT; FULL_BAND_OR_UNAVAILABLE"
+        },
+        "recording_sha256": "4e010dde11d41e7ad671d16fca9aedeb933e388b52aab1949603d00aa6b7e1cb",
+        "regime": "UTC_1",
+        "selector_config_sha256": "37a33637a1d0486572ac8819a694437d0ffa701b0768fcafb0737256adb7d3b9",
+        "start_ns": 541525203000000,
+        "symbol": "@142",
+        "v1_selector": {
+          "category_scores": {},
+          "eligible": false,
+          "gate_results": {
+            "coverage_ratio": {
+              "margin": -0.8,
+              "name": "coverage_ratio",
+              "observed": 0.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 0.8
+            },
+            "post_fill_move_sample_count": {
+              "margin": null,
+              "name": "post_fill_move_sample_count",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 5
+            },
+            "spread_mean_bps": {
+              "margin": null,
+              "name": "spread_mean_bps",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 1.0
+            },
+            "spread_persistence_ratio": {
+              "margin": null,
+              "name": "spread_persistence_ratio",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.5
+            },
+            "two_sided_depth_persistence": {
+              "margin": null,
+              "name": "two_sided_depth_persistence",
+              "observed": null,
+              "rule": "min",
+              "status": "UNAVAILABLE",
+              "threshold": 0.8
+            },
+            "volatility_to_spread_ratio": {
+              "margin": null,
+              "name": "volatility_to_spread_ratio",
+              "observed": null,
+              "rule": "max",
+              "status": "UNAVAILABLE",
+              "threshold": 100.0
+            },
+            "window_duration": {
+              "margin": -105.0,
+              "name": "window_duration",
+              "observed": 15.0,
+              "rule": "min",
+              "status": "FAIL",
+              "threshold": 120
+            }
+          },
+          "missing_ranking_features": [
+            "spread_p25_bps",
+            "spread_p50_bps",
+            "spread_p75_bps",
+            "spread_p90_bps",
+            "bid_depth_p25",
+            "bid_depth_p50",
+            "ask_depth_p25",
+            "ask_depth_p50",
+            "two_sided_replenishment_ratio",
+            "volatility_to_spread_ratio",
+            "post_fill_move_weaker_median_bps",
+            "post_fill_move_worst_negative_ratio"
+          ],
+          "rank": null,
+          "rankable": false,
+          "ranking_features": {
+            "ask_depth_p25": null,
+            "ask_depth_p50": null,
+            "bid_depth_p25": null,
+            "bid_depth_p50": null,
+            "post_fill_move_weaker_median_bps": null,
+            "post_fill_move_worst_negative_ratio": null,
+            "spread_p25_bps": null,
+            "spread_p50_bps": null,
+            "spread_p75_bps": null,
+            "spread_p90_bps": null,
+            "two_sided_replenishment_ratio": null,
+            "volatility_to_spread_ratio": null
+          },
+          "score": null,
+          "symbol": "@142",
+          "window_end": 541540.203,
+          "window_start": 541525.203
+        }
+      }
+    ]
+  }
+}

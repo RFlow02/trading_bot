@@ -1,0 +1,16 @@
+test_paper_header_preserves_frozen_observation_universe (external_qualification.QualificationTests.test_paper_header_preserves_frozen_observation_universe) ... FAIL
+
+======================================================================
+FAIL: test_paper_header_preserves_frozen_observation_universe (external_qualification.QualificationTests.test_paper_header_preserves_frozen_observation_universe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_v2_qualification_20261020\checkout\research\research_tests\test_hyperliquid_v2_qualification.py", line 15, in test_paper_header_preserves_frozen_observation_universe
+    try:self.assertEqual(set(campaign.instruments),{'@1'})
+        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+'@107'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.050s
+
+FAILED (failures=1)

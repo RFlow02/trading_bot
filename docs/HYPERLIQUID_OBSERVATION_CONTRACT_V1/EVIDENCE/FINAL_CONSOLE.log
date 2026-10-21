@@ -1,0 +1,2 @@
+{"mode": "FULL", "jobs": 8, "wall_seconds": 298.04, "parallel_phase_seconds": 265.07, "serial_phase_seconds": 32.54, "modules": 284, "tests": 4610, "status_counts": {"ok": 4607, "skip": 3}, "verdict": "PASS"}
+report: C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_semantics_20261020\tests\final_fast_frozen\suite\SUITE_REPORT.json

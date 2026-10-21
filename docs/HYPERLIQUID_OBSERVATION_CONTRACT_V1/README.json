@@ -1,0 +1,16 @@
+{
+  "source_manifest_sha256": "a7b375283768f07eb820fd729f976a82b7c7ba8a65b2031fcd964bda836349b4",
+  "baseline": 4571,
+  "final": 4610,
+  "preserved": 4571,
+  "added": 39,
+  "public_depth_passes": 6,
+  "public_outcomes": 208,
+  "public_valid_before": 75,
+  "public_valid_after": 85,
+  "public_missing_after": 114,
+  "censored": 9,
+  "public_paper_started": false,
+  "master_modified": false,
+  "merge_executed": false
+}

@@ -1,0 +1,26 @@
+{
+  "HL_RECEIPT_MARKOUT_CAUSAL_TRACE_V1": {
+    "status": "REFUSED",
+    "reasons": [
+      "SELECTOR_NOT_QUALIFIED"
+    ]
+  },
+  "HL_FULL_PRECISION_L2_DERIVED_BBO_DIAGNOSTIC_V1": {
+    "status": "REFUSED",
+    "reasons": [
+      "SELECTOR_NOT_QUALIFIED"
+    ]
+  },
+  "HL_VISIBLE_FULL_PRECISION_DEPTH_LOWER_BOUND_V1": {
+    "status": "REFUSED",
+    "reasons": [
+      "SELECTOR_NOT_QUALIFIED"
+    ]
+  },
+  "HL_AGGREGATE_OBSERVED_SCHEMA_QUARANTINE_V1": {
+    "status": "REFUSED",
+    "reasons": [
+      "SELECTOR_NOT_QUALIFIED"
+    ]
+  }
+}

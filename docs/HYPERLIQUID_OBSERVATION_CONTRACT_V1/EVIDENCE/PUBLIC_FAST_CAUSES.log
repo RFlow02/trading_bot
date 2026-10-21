@@ -1,0 +1,19 @@
+[
+  {
+    "coin": "@107",
+    "counts": {
+      "FIRST_FUTURE_BBO_AFTER_250MS": 3,
+      "VALID_POST_FILL_PROXY": 16,
+      "STRICT_PRETRADE_BBO_OLDER_THAN_250MS": 4,
+      "CENSORED_BY_FIXED_WINDOW_END": 5
+    }
+  },
+  {
+    "coin": "@142",
+    "counts": {
+      "FIRST_FUTURE_BBO_AFTER_250MS": 3,
+      "STRICT_PRETRADE_BBO_OLDER_THAN_250MS": 2,
+      "VALID_POST_FILL_PROXY": 3
+    }
+  }
+]

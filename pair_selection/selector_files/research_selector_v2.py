@@ -10,7 +10,7 @@ from math import comb, isfinite, sqrt
 from statistics import median
 
 from pair_selection.selector_files.discovery_features import concept_plates, tick_size
-from research.research_files.research_recording import digest
+from common.research_encoding import digest
 
 SCHEMA = 'STARK_PAIR_SELECTOR_V2_RESEARCH_SHADOW_1'
 CRYPTO_TAGS = frozenset({'Layer 1','Layer 2','DeFi','Ethereum Ecosystem','Solana Ecosystem',
@@ -187,7 +187,7 @@ def _threshold_signature(result):
     return tuple(sorted((name, g.get('rule'), g.get('threshold')) for name, g in result.get('gate_results', {}).items()))
 
 
-def evaluate_campaign(windows, plan):
+def evaluate_campaign(windows, plan, *, instrument_classifier=None, price_tick=None,native_gate_evidence=None):
     """All planned windows, favorable or unfavorable, must be present once.
 
     Reasons are kept in four classes that never mix:
@@ -222,7 +222,12 @@ def evaluate_campaign(windows, plan):
     digests = [w.get('recording_sha256') for w in windows]
     if len(set(digests)) != len(digests): design.append('REUSED_RECORDING_NOT_INDEPENDENT_WINDOW')
     if len({w.get('symbol') for w in windows}) != 1: design.append('MIXED_INSTRUMENT_CAMPAIGN')
-    native = [copy.deepcopy(w.get('v1_selector') or {}) for w in windows]
+    legacy = [copy.deepcopy(w.get('v1_selector') or {}) for w in windows]
+    native = ([copy.deepcopy(native_gate_evidence(w)) for w in windows] if native_gate_evidence is not None else legacy)
+    if native_gate_evidence is not None and any(
+            set(r.get('gate_results',{}))!=set(old.get('gate_results',{}))
+            or _threshold_signature(r)!=_threshold_signature(old) for r,old in zip(native,legacy)):
+        design.append('NATIVE_GATE_NAMES_RULES_OR_THRESHOLDS_DIFFER_FROM_FROZEN_SELECTOR')
     if any(len(result.get('gate_results',{})) != 7 for result in native): design.append('SEVEN_V1_GATES_REQUIRED')
     elif len({_threshold_signature(r) for r in native}) != 1:
         design.append('V1_SELECTOR_CONFIGURATION_DIFFERS_ACROSS_WINDOWS')
@@ -236,7 +241,9 @@ def evaluate_campaign(windows, plan):
         assumption.append('MISSINGNESS_ASSUMPTION_UNQUALIFIED')
     invalid = any(w.get('data_status') != 'QUALIFIED_NORMALIZED_CHANNEL_EVIDENCE' for w in windows)
     failed = any(w.get('acquisition_status') not in ('COMPLETE','PARTIAL') for w in windows)
-    instruments = [classify_instrument(w.get('market') or {},w.get('admission') or {}) for w in windows]
+    classify=instrument_classifier or classify_instrument
+    instrument_ticks=price_tick or tick_size
+    instruments = [classify(w.get('market') or {},w.get('admission') or {}) for w in windows]
     if not instruments or any(i['status']=='UNKNOWN' for i in instruments):
         instrument_reasons.append('INSTRUMENT_CATEGORY_UNAVAILABLE')
     excluded = any(i['status']=='EXCLUDED' for i in instruments)
@@ -253,9 +260,10 @@ def evaluate_campaign(windows, plan):
                 if plan.get('independent_blocks_assumption') == INDEPENDENCE and row['independence_falsification']['contradicted']:
                     assumption.append('BLOCK_INDEPENDENCE_CONTRADICTED_BY_LAG1:'+side+':'+h)
     gates = [g for result in native for g in result.get('gate_results',{}).values()]
-    if any(g.get('status')=='UNAVAILABLE' for g in gates): observation.append('V1_UNAVAILABLE_PRESERVED')
+    if any(g.get('status')=='UNAVAILABLE' for g in gates):
+        observation.append('NATIVE_GATE_UNAVAILABLE_PRESERVED' if native_gate_evidence is not None else 'V1_UNAVAILABLE_PRESERVED')
     property_failure = any(g.get('name') in PROPERTY_GATES and g.get('status')=='FAIL' for g in gates)
-    native_pass = bool(native) and all(r.get('eligible') and r.get('rankable') and
+    native_pass = bool(native) and all(r.get('eligible') and (native_gate_evidence is not None or r.get('rankable')) and
                            all(g.get('status')=='PASS' for g in r.get('gate_results',{}).values()) for r in native)
     vacuous = sorted({g['name'] for g in gates if g.get('name') in NONNEGATIVE_MIN_PROPERTY_GATES
                       and g.get('rule') == 'min' and type(g.get('threshold')) in (int,float) and g['threshold'] <= 0})
@@ -284,13 +292,20 @@ def evaluate_campaign(windows, plan):
                                 statistical_sufficiency=dict(status=sufficiency_status,
                                     reasons=reasons,inference_scope='CONDITIONAL_ON_DECLARED_ASSUMPTIONS_NOT_EMPIRICALLY_VALIDATED',
                                     by_side_and_horizon=stats),
-                                market_opportunity_research=dict(v1_property_gate_failure=property_failure,
+                                market_opportunity_research=dict(v1_property_gate_failure=(
+                                    any(g.get('name') in PROPERTY_GATES and g.get('status')=='FAIL'
+                                        for r in legacy for g in r.get('gate_results',{}).values())
+                                    if native_gate_evidence is not None else property_failure),
+                                    **(dict(native_property_gate_failure=property_failure) if native_gate_evidence is not None else {}),
                                     v1_vacuous_property_gates=vacuous,
                                     execution_model='UNAVAILABLE',queue_position='UNIDENTIFIED',fill_probability='UNIDENTIFIED',
                                     fees='UNAVAILABLE_UNVERIFIED_TIER',slippage='UNAVAILABLE',unwind_liquidity='UNIDENTIFIED',
                                     inventory_risk='NOT_ESTIMATED',spread_capture='NOT_ESTABLISHED',
-                                    tick_sizes=[tick_size(w.get('market') or {}) for w in windows])),
-                v1_results=native,v1_results_sha256=digest(native),v1_modified=False,
+                                    tick_sizes=[instrument_ticks(w.get('market') or {}) for w in windows])),
+                **(dict(native_gate_results=native,native_gate_results_sha256=digest(native),
+                         gate_evidence_contract='EXPLICIT_VENUE_OBSERVATION_PROFILE; SEVEN_NATIVE_THRESHOLDS; V2_RANK_SEPARATE')
+                   if native_gate_evidence is not None else {}),
+                v1_results=legacy,v1_results_sha256=digest(legacy),v1_modified=False,
                 v1_provenance=[dict(window=w.get('id'),admission=w.get('v1_admission','NATIVE_WARMUP'),
                                     selector_config_sha256=w.get('selector_config_sha256')) for w in windows],
                 no_optional_stopping='FIXED_DESIGN_ONLY; ALL_WINDOWS_RETAINED; NO_ACQUISITION_CONTROLLER')
