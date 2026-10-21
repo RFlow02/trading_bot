@@ -126,6 +126,31 @@ class ReceiptRegressionTests(unittest.TestCase):
             with self.assertRaises((ValueError,OSError,KeyError)):
                 verify_suite(d,code_manifest())
 
+    def test_suite_qualification_counts_empty_optin_modules_without_skipping_execution(self):
+        import hashlib
+        from orchestration.hyperliquid_qualification import verify_suite
+        source=code_manifest()
+        before={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in source['files']}
+        with tempfile.TemporaryDirectory() as d:
+            directory=Path(d);suite=directory/'suite';suite.mkdir()
+            (directory/'RUN.json').write_bytes(encoded(dict(exit=0,source_changed=[])))
+            (directory/'source_before.json').write_bytes(encoded(before))
+            test_id='constructed.module.Unit.test_valid'
+            report=dict(mode='FULL',verdict='PASS',identity_problems=[],fixture_errors=[],tests=1,test_ids=[test_id])
+            (suite/'SUITE_REPORT.json').write_bytes(encoded(report))
+            rows=[dict(kind='TEST',id=test_id,module='constructed.module',status='ok'),
+                  dict(kind='MODULE_END',module='constructed.module'),
+                  dict(kind='MODULE_END',module='empty.live.module')]
+            path=suite/'worker.ndjson'
+            path.write_bytes(b''.join(encoded(row) for row in rows))
+            with patch('run_tests.test_module_names',return_value=['constructed.module','empty.live.module']):
+                self.assertEqual(verify_suite(directory,source)[0],report)
+                # An empty module must still have completed, exactly once.
+                for invalid in (rows[:-1],rows+[rows[-1]]):
+                    path.write_bytes(b''.join(encoded(row) for row in invalid))
+                    with self.assertRaisesRegex(ValueError,'NOT_COMPLETE_AND_PASSING'):
+                        verify_suite(directory,source)
+
     def test_receipt_cannot_substitute_an_unqualified_profile_with_the_same_bundle(self):
         import hashlib, zipfile
         from orchestration.hyperliquid_qualification import SCHEMA, verify_public_receipt

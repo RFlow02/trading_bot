@@ -42,12 +42,13 @@ def verify_suite(directory, expected_manifest):
             for line in f.read_text(encoding='utf-8').splitlines()]
     outcomes = [r for r in rows if r.get('kind') == 'TEST']
     ids = [r['id'] for r in outcomes]
+    ended_modules = [r['module'] for r in rows if r.get('kind') == 'MODULE_END']
     if (run.get('exit') != 0 or run.get('source_changed') != [] or report.get('mode') != 'FULL'
             or report.get('verdict') != 'PASS' or report.get('identity_problems') != []
             or report.get('fixture_errors') != [] or not outcomes or len(ids) != len(set(ids))
             or sorted(ids) != sorted(report.get('test_ids', []))
             or len(ids) != report.get('tests')
-            or set(r['module'] for r in outcomes) != modules
+            or len(ended_modules) != len(set(ended_modules)) or set(ended_modules) != modules
             or any(r.get('status') not in ('ok', 'skip') for r in outcomes)):
         raise ValueError('QUALIFICATION_FULL_SUITE_NOT_COMPLETE_AND_PASSING')
     return report, run, before
