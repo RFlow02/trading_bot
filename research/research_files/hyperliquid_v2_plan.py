@@ -67,6 +67,11 @@ def validate_plan(plan):
     if any(observed.get(i.coin)!=i.payload() for i in parsed):raise ValueError('frozen discovery identity/admission differs')
     seen=set();last=-1
     limits=ResearchLimits(**plan['research_limits']);cfg=CampaignConfig(**plan['paper_config'])
+    if 'temporal_config' in plan:
+        from common.temporal_config import TemporalConfig
+        temporal=TemporalConfig.from_payload(plan['temporal_config'])
+        if temporal.max_output_bytes>limits.max_evidence_mib*1024*1024:
+            raise ValueError('temporal per-window output exceeds campaign evidence budget')
     from research.research_files.hyperliquid_observation_profile import OBSERVATION_PROFILE
     if data_profile(plan)==OBSERVATION_PROFILE and limits.max_events>100000:
         raise ValueError('quote projection may at most double the 100000 normalized event budget')

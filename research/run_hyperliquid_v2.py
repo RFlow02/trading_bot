@@ -28,7 +28,7 @@ def failure_detail(error):
     return (type(error).__name__+':'+str(error))[:1000]
 
 
-def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None,l2_fast=False):
+def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None,l2_fast=False,temporal_config=None):
     if type(l2_fast) is not bool:raise ValueError('explicit boolean L2 feed mode required')
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
     cfg=CampaignConfig(**json.loads(Path(config).read_bytes()));client=PublicMarketClient()
@@ -52,6 +52,9 @@ def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3
             report_sha256=universe['sha256'],rest_requests=client.client.log))
     if data_profile is not None:plan['data_profile']=data_profile
     if l2_fast:plan['l2_fast']=l2_fast
+    if temporal_config is not None:
+        from common.temporal_config import TemporalConfig
+        plan['temporal_config']=TemporalConfig.from_payload(temporal_config).payload()
     preflight=validate_plan(plan);write_new(root/'plan.json',plan)
     sha=hashlib.sha256((root/'plan.json').read_bytes()).hexdigest()
     write_new(root/'PREREGISTRATION.json',dict(plan_file_sha256=sha,canonical_plan_sha256=digest(plan),
@@ -208,6 +211,7 @@ def main(argv=None):
     p.add_argument('--classification',type=Path);p.add_argument('--assumptions',type=Path);p.add_argument('--max-candidates',type=int,default=3)
     p.add_argument('--coins',nargs='+',help='Explicit metadata wire identities, frozen before observations')
     p.add_argument('--research-limits',type=Path,help='Preregister resource/channel limits; semantic changes require new qualification')
+    p.add_argument('--temporal-config',type=Path,help='Opt-in versioned Research estimand; prevents operational admission until separately qualified')
     from research.research_files.hyperliquid_observation_profile import LEGACY_PROFILE,OBSERVATION_PROFILE
     p.add_argument('--data-profile',choices=[LEGACY_PROFILE,OBSERVATION_PROFILE],default=OBSERVATION_PROFILE,
         help='Explicit versioned observations; old plans retain their original profile and receipt')
@@ -221,11 +225,13 @@ def main(argv=None):
         if name=='replay':p.add_argument('--capture',type=Path,required=True)
     args=parser.parse_args(argv)
     if args.command=='prepare':
+        from common.temporal_config import strict_json
         result=prepare(args.output,config=args.config,windows=json.loads(args.windows.read_bytes()),purpose=args.purpose,
             classification=json.loads(args.classification.read_bytes()) if args.classification else None,max_candidates=args.max_candidates,
             assumptions=json.loads(args.assumptions.read_bytes()) if args.assumptions else None,coins=args.coins,
             limits=json.loads(args.research_limits.read_bytes()) if args.research_limits else None,data_profile=args.data_profile,
-            l2_fast=(args.l2_feed=='FAST_5' or (args.l2_feed is None and args.data_profile==OBSERVATION_PROFILE)))
+            l2_fast=(args.l2_feed=='FAST_5' or (args.l2_feed is None and args.data_profile==OBSERVATION_PROFILE)),
+            temporal_config=strict_json(args.temporal_config.read_text(encoding='utf-8')) if args.temporal_config else None)
         write_new(args.output/'paper_config.json',json.loads(args.config.read_bytes()))
     elif args.command=='acquire':result=asyncio.run(acquire(args.plan,args.plan_sha256,args.output))
     elif args.command=='evaluate':result=evaluate(args.plan,args.plan_sha256,args.research)

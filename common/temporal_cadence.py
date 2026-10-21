@@ -16,16 +16,20 @@ class CadenceEstimator:
     def __init__(self,config=CadenceConfig()):
         self.config=config;self.intervals=deque(maxlen=config.window)
         self.last_ns=None;self.first_ns=None;self.revision=0;self.bursts=0;self.silences=0;self.regimes=0
+        self.source_delays=deque(maxlen=config.window);self.processing_delays=deque(maxlen=config.window)
         self._cached=None;self.known_at_ns=None
 
     def reset(self):
         self.intervals.clear();self.last_ns=None;self.first_ns=None;self.known_at_ns=None;self.revision+=1;self._cached=None
+        self.source_delays.clear();self.processing_delays.clear()
 
-    def observe(self,ns,*,known_at_ns=None):
+    def observe(self,ns,*,known_at_ns=None,source_delay_ns=None):
         integer(ns,'cadence receipt')
         known_at_ns=ns if known_at_ns is None else integer(known_at_ns,'cadence availability',ns)
         if self.last_ns is not None and ns<self.last_ns:raise ValueError('CADENCE_CLOCK_ROLLBACK')
         previous=self.last_ns;self.last_ns=ns;self.known_at_ns=known_at_ns;self.revision+=1;self._cached=None
+        if source_delay_ns is not None:self.source_delays.append(source_delay_ns)
+        self.processing_delays.append(known_at_ns-ns)
         if previous is None:self.first_ns=ns;return
         delta=ns-previous
         if delta<=self.config.burst_ns:self.bursts+=1
@@ -43,8 +47,10 @@ class CadenceEstimator:
     def snapshot(self,now_ns):
         integer(now_ns,'cadence decision')
         if self.known_at_ns is not None and now_ns<self.known_at_ns:raise ValueError('CADENCE_LOOKAHEAD')
-        base=dict(revision=self.revision,known_at_ns=self.known_at_ns,history_first_ns=self.first_ns,
+        base=dict(revision=self.revision,known_at_ns=self.known_at_ns,
+            history_first_ns=None if self.last_ns is None else self.last_ns-sum(self.intervals),history_last_ns=self.last_ns,
             intervals_ns=list(self.intervals),observations=len(self.intervals),bursts=self.bursts,
+            source_delay_samples_ns=list(self.source_delays),processing_delay_samples_ns=list(self.processing_delays),
             silence_resets=self.silences,regime_resets=self.regimes,
             interpretation='OBSERVATION_CADENCE_NOT_MARKET_CHANGE_RATE')
         if self.last_ns is None or len(self.intervals)<self.config.warmup+self.config.stabilization:

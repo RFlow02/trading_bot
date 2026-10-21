@@ -126,6 +126,12 @@ def build_window(path,plan,window):
                 actual_bbo=sum(r.symbol==coin and getattr(r,'quote_origin',None)=='ACTUAL_BBO' for r in events),
                 actual_l2_touch=sum(r.symbol==coin and getattr(r,'quote_origin',None)=='ACTUAL_FULL_PRECISION_L2_TOUCH' for r in events),
                 max_entry_age_ms=250,max_future_lag_ms=250,unchanged_price_bridging=False)
+        if 'temporal_config' in plan:
+            from research.research_files.temporal_adapter import analyze_records
+            output[coin]['temporal_evidence']=analyze_records([r for r in events if r.symbol==coin],
+                plan['temporal_config'],venue='HYPERLIQUID_SPOT_MAINNET_PUBLIC',clock_domain=plan['clock_domain_id'],
+                start_ns=start,end_ns=end,source_manifest_sha256=header['code_manifest']['sha256'],
+                paper_config=plan['paper_config'],instruments=(coin,))
     return output
 
 
@@ -154,5 +160,8 @@ def build_campaign(root,plan):
     result=dict(schema='STARK_HL_RESEARCH_V2_EVIDENCE_V1',plan_sha256=digest(plan),source_manifest=code_manifest(),
         origin=plan['purpose'],windows=windows,shadow=shadows,failures=failures,resource_preflight=preflight,
         operational_use=False,economic_status='NOT_DEMONSTRATED')
+    if 'temporal_config' in plan:
+        from research.research_files.temporal_adapter import evaluate_temporal_campaign
+        result['temporal_shadow']={coin:evaluate_temporal_campaign(rows,plan) for coin,rows in windows.items()}
     bounded_json_size(result,limits.max_evidence_mib*1024*1024);check_rss(limits)
     return result

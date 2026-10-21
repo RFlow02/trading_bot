@@ -56,6 +56,8 @@ class ObservationEvent:
 def _point(event):
     return dict(identity=event.identity,channel=event.channel,source_ns=event.source_ns,
         received_ns=event.received_ns,processing_ns=event.processing_ns,known_at_ns=event.available_ns,
+        received_wall_ns=event.received_wall_ns,source_age_at_receipt_ns=(
+            None if event.received_wall_ns is None else event.received_wall_ns-event.source_ns),
         source_clock=event.source_clock,clock_domain=event.clock_domain,origin=event.origin,mid=event.mid)
 
 
@@ -101,7 +103,8 @@ class TemporalObservationEngine:
             if state['source_clock']!=event.source_clock:raise ValueError('TEMPORAL_SOURCE_CLOCK_MISMATCH')
             while state['pending'] and state['pending'][0].available_ns<=event.received_ns:
                 observed=state['pending'].popleft()
-                state['cadence'].observe(observed.received_ns,known_at_ns=observed.available_ns)
+                state['cadence'].observe(observed.received_ns,known_at_ns=observed.available_ns,
+                    source_delay_ns=None if observed.received_wall_ns is None else observed.received_wall_ns-observed.source_ns)
             identity=(*key,event.kind,event.identity)
             signature=asdict(event);signature.pop('received_ns');signature.pop('received_wall_ns');signature.pop('processing_ns')
             fingerprint=digest(signature)
@@ -181,6 +184,8 @@ class TemporalObservationEngine:
                 row=dict(schema='STARK_TEMPORAL_OBSERVATION_V1',configuration_sha256=config_sha,
                     estimand=config.estimand,profile_id=config.profile_id,venue=event.venue,instrument=event.instrument,
                     channel=event.channel,reference_id=event.identity,side=event.side,reference_source_ns=event.source_ns,
+                    reference_price=event.price,reference_origin=event.origin,reference_source_clock=event.source_clock,
+                    reference_received_wall_ns=event.received_wall_ns,
                     reference_received_ns=event.received_ns,reference_processing_ns=event.processing_ns,
                     reference_known_at_ns=event.available_ns,horizon_ns=horizon,target_ns=target,
                     observation=None if future is None or target>end_ns else _point(future),

@@ -25,6 +25,9 @@ def qualification_profile(plan):
         maker_fee_rate=cfg['maker_fee_rate'],strategy=dict(name=cfg['policy'],levels=10,spacing_pct=1.))
     from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,profile_contract
     if data_profile(plan)==OBSERVATION_PROFILE:result['data_contract']=profile_contract(plan)
+    if 'temporal_config' in plan:
+        from common.temporal_config import TemporalConfig
+        result['temporal_contract']=TemporalConfig.from_payload(plan['temporal_config']).payload()
     return result
 
 
@@ -66,7 +69,10 @@ def select_verified(root,plan):
         coin=instrument['coin'];shadow=evidence['shadow'][coin];rows=evidence['windows'][coin]
         result=dict(symbol=coin,instrument=instrument,status='RESEARCH_ONLY',eligible=False,rankable=False,
             shadow_state=shadow['state'],shadow_sha256=digest(shadow),reasons=[])
-        if shadow['state']!='RESEARCH_CANDIDATE':result['reasons'].append('V2_NOT_RESEARCH_CANDIDATE')
+        if 'temporal_config' in plan:
+            result['reasons'].append('TEMPORAL_PROFILE_REQUIRES_SEPARATE_QUALIFICATION')
+            result['temporal_shadow_sha256']=digest(evidence['temporal_shadow'][coin])
+        elif shadow['state']!='RESEARCH_CANDIDATE':result['reasons'].append('V2_NOT_RESEARCH_CANDIDATE')
         elif plan['purpose'] not in ('VALIDATION','SYNTHETIC_TEST_ONLY'):result['reasons'].append('EXPLORATORY_NOT_PROMOTABLE')
         else:
             try:

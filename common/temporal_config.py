@@ -8,6 +8,19 @@ MAX_NS=(1<<63)-1
 ESTIMANDS=('FIXED_HORIZON','FIRST_OBSERVED_AFTER_HORIZON','ADAPTIVE_TOLERANCE')
 
 
+def strict_json(text):
+    """Reject duplicate keys/nonfinite literals before typed schema validation."""
+    if len(text.encode('utf-8'))>1024*1024:raise ValueError('TEMPORAL_CONFIGURATION_BYTE_BUDGET')
+    def pairs(items):
+        result={}
+        for key,value in items:
+            if key in result:raise ValueError('TEMPORAL_DUPLICATE_JSON_KEY:'+key)
+            result[key]=value
+        return result
+    def constant(value):raise ValueError('TEMPORAL_NONFINITE_JSON_LITERAL:'+value)
+    return json.loads(text,object_pairs_hook=pairs,parse_constant=constant)
+
+
 def integer(value,name,minimum=0,maximum=MAX_NS):
     if type(value) is not int or not minimum<=value<=maximum:raise ValueError(name+': exact bounded integer required')
     return value
