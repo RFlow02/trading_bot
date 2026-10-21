@@ -69,7 +69,9 @@ def observed_quote_events(events,*,freshness_ms=8000):
         if source<latest.get(coin,-1):continue
         latest[coin]=source
         out.append(SimpleNamespace(symbol=coin,record_type=K.MARKET_TICKER,timing=event.timing,
-            payload=quote,quote_origin=origin))
+            payload=quote,quote_origin=origin,
+            source_frame_ordinal=getattr(event,'source_frame_ordinal',None),
+            source_event_ordinal=getattr(event,'source_event_ordinal',None)))
     return out
 
 

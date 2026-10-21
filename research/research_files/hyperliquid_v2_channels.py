@@ -61,7 +61,8 @@ class ResearchChannels:
         if not 0<=wall-source<=limit or (prior is not None and source<prior):raise ValueError('HL_RESEARCH_SOURCE_CLOCK_INVALID')
         self.source[key]=source
         row=SimpleNamespace(symbol=coin,record_type=kind,payload=payload,
-            timing=ReceiveTiming(source,wall,ns,ns))
+            timing=ReceiveTiming(source,wall,ns,ns),source_frame_ordinal=self.frames,
+            source_event_ordinal=len(self.events))
         self.event_bytes+=len(encoded(dict(coin=coin,kind=kind.value,source=source,ns=ns,payload=payload.__dict__)))
         if len(self.events)>=self.limits.max_events or self.event_bytes>self.limits.max_mib*1024*1024:
             raise ValueError('HL_RESEARCH_NORMALIZED_EVENT_BUDGET')

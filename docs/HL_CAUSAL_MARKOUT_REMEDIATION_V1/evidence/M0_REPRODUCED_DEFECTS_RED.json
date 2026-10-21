@@ -1,0 +1,30 @@
+{
+  "retention": {
+    "expected": "VALID: source 1000 received 1100 precedes trade source 1001 received 2200",
+    "actual": {
+      "side": "BID",
+      "horizon_seconds": 1.0,
+      "fill_time": 2.2,
+      "gross_bps": 101.01010101010101,
+      "post_fill_bps": null,
+      "lag_ms": 0.0,
+      "known_at_monotonic_ns": 3200000000,
+      "horizon_within_window": true,
+      "label": "VALID_MARKOUT_PROXY_NOT_EXECUTION"
+    }
+  },
+  "duplicate": {
+    "expected": "Unavailable: replaying the same source quote cannot create a fresh post-horizon quote",
+    "actual": {
+      "side": "BID",
+      "horizon_seconds": 1.0,
+      "fill_time": 1.0,
+      "gross_bps": 101.01010101010101,
+      "post_fill_bps": 0.0,
+      "lag_ms": 0.0,
+      "known_at_monotonic_ns": 2000000000,
+      "horizon_within_window": true,
+      "label": "VALID_MARKOUT_PROXY_NOT_EXECUTION"
+    }
+  }
+}

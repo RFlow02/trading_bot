@@ -1,0 +1,80 @@
+{
+ "cells": 24,
+ "all_native_statistics_identical": true,
+ "cases": [
+  {
+   "case": "explore01",
+   "changed_native_rows": [],
+   "shadow_identical": true,
+   "temporal_counts": {
+    "@151": {
+     "VALID": 66,
+     "MISSING": 40
+    },
+    "@256": {
+     "VALID": 32,
+     "MISSING": 39,
+     "CENSORED": 1
+    },
+    "@702": {
+     "MISSING": 6,
+     "VALID": 4
+    }
+   },
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "research.run_hyperliquid_causal_markouts",
+    "--plan",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\M0\\explore01\\design\\plan.json",
+    "--plan-sha256",
+    "859906c43c3c87abcf0595c82fca4385ae14afe45561d8a67a03f693e2531a9e",
+    "--research",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\M0\\explore01\\capture",
+    "--capture-source-manifest",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\CLASSIFICATION_REVIEW_RECONSTRUCTION\\explore01_CAPTURE_SOURCE_MANIFEST.json",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\CLASSIFICATION_REVIEW_RECONSTRUCTION\\explore01_AFTER.json"
+   ],
+   "exit": 0
+  },
+  {
+   "case": "explore02",
+   "changed_native_rows": [],
+   "shadow_identical": true,
+   "temporal_counts": {
+    "@107": {
+     "VALID": 61,
+     "MISSING": 56,
+     "CENSORED": 1
+    },
+    "@210": {
+     "VALID": 2,
+     "MISSING": 8,
+     "CENSORED": 2
+    },
+    "@706": {}
+   },
+   "command": [
+    "C:\\Users\\flavi\\Documents\\Python\\Progetti\\stark_runtime\\py3.14.7-sqlite3.54.0\\python.exe",
+    "-B",
+    "-s",
+    "-m",
+    "research.run_hyperliquid_causal_markouts",
+    "--plan",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\M0\\explore02\\design\\plan.json",
+    "--plan-sha256",
+    "cffb23a4ebfd146c777f550cd78bfe9cde8bdc190cdcc1865b7670bb11b34341",
+    "--research",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\M0\\explore02\\capture",
+    "--capture-source-manifest",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\CLASSIFICATION_REVIEW_RECONSTRUCTION\\explore02_CAPTURE_SOURCE_MANIFEST.json",
+    "--output",
+    "C:\\Users\\flavi\\.codex\\.chatgpt-projects\\g-p-6a9c6fde5e58819199b2a9af42d34eee\\hl_causal_evidence\\CLASSIFICATION_REVIEW_RECONSTRUCTION\\explore02_AFTER.json"
+   ],
+   "exit": 0
+  }
+ ]
+}

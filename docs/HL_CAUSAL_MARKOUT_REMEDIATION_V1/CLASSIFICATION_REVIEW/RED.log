@@ -1,0 +1,48 @@
+test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) ... 
+  test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) (source=901) ... FAIL
+  test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) (source=920) ... FAIL
+  test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) (source=950) ... FAIL
+test_equal_source_is_ambiguous_even_with_an_additional_later_source_quote (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_equal_source_is_ambiguous_even_with_an_additional_later_source_quote) ... ok
+test_future_obstacle_keeps_priority_and_exclusive_accounting (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_future_obstacle_keeps_priority_and_exclusive_accounting) ... FAIL
+test_strict_predecessors_keep_valid_or_stale_reason_despite_later_source_quote (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_strict_predecessors_keep_valid_or_stale_reason_despite_later_source_quote) ... ok
+
+======================================================================
+FAIL: test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) (source=901)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_causal_markout_remediation_v1\research\research_tests\test_hyperliquid_causal_classification_review.py", line 13, in test_already_received_strictly_later_source_quote_is_no_predecessor
+    self.assertEqual(report['counts']['NO_PRECEDING_QUOTE'],2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) (source=920)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_causal_markout_remediation_v1\research\research_tests\test_hyperliquid_causal_classification_review.py", line 13, in test_already_received_strictly_later_source_quote_is_no_predecessor
+    self.assertEqual(report['counts']['NO_PRECEDING_QUOTE'],2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_already_received_strictly_later_source_quote_is_no_predecessor (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_already_received_strictly_later_source_quote_is_no_predecessor) (source=950)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_causal_markout_remediation_v1\research\research_tests\test_hyperliquid_causal_classification_review.py", line 13, in test_already_received_strictly_later_source_quote_is_no_predecessor
+    self.assertEqual(report['counts']['NO_PRECEDING_QUOTE'],2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_future_obstacle_keeps_priority_and_exclusive_accounting (research.research_tests.test_hyperliquid_causal_classification_review.EntryClassificationReviewTests.test_future_obstacle_keeps_priority_and_exclusive_accounting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\flavi\.codex\.chatgpt-projects\g-p-6a9c6fde5e58819199b2a9af42d34eee\hl_causal_markout_remediation_v1\research\research_tests\test_hyperliquid_causal_classification_review.py", line 43, in test_future_obstacle_keeps_priority_and_exclusive_accounting
+    self.assertTrue(all(row['entry_reason']=='NO_PRECEDING_QUOTE' for row in report['rows']))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=4)
