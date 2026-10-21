@@ -15,3 +15,5 @@ Rollback tracciabile: il primo parent del merge è il vecchio master; un eventua
 Le evidenze in questa cartella fissano il commit di merge testato; il successivo commit di sola documentazione ne pubblica il risultato. Lo SHA remoto finale viene verificato dopo il push. Non vengono riscritti i source pin o le receipt storiche.
 
 Correzione documentale di packaging: le precedenti suite ZIP contenevano metadata/console ma non i worker `.ndjson`/`.stdout`. I tre supplementi `*_WORKER_STREAMS.zip` forniscono ora gli stream originali preservati; il nuovo `FULL_LOGS.zip` include tutti i worker. Aggiornata la nota in TEST_EVIDENCE e il relativo hash documentale; archivi storici e risultati dei test non alterati. Nessun sorgente runtime modificato.
+
+Gli hash in ARTIFACT_SHA256.json identificano i blob Git: testo con newline LF, archivi ZIP come byte originali.
