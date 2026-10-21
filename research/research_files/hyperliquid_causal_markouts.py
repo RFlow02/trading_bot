@@ -85,7 +85,7 @@ def diagnose_markouts(events,symbol,start_ns,end_ns,*,clock_anchor,clock_domain,
         later=(quotes[strict-1] if strict>available and trade['source_ms']-quotes[strict-1]['source_ms']<=250 else None)
         entry_reason=('VALID' if entry is not None else 'PRE_ENTRY_QUOTE_STALE' if nearest is not None else
             'PRE_ENTRY_EVENT_UNAVAILABLE_AT_RECEIPT' if later is not None else
-            'PRE_ENTRY_TIMESTAMP_AMBIGUOUS' if available else 'NO_PRECEDING_QUOTE')
+            'PRE_ENTRY_TIMESTAMP_AMBIGUOUS' if same_source is not None else 'NO_PRECEDING_QUOTE')
         if source_age is not None:entry_ages.append(source_age)
         if receipt_age is not None:receipt_ages.append(receipt_age/1000000)
         for horizon in (1,5):
