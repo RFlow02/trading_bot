@@ -60,3 +60,12 @@ M4 VALIDATE/AUDIT: confronti su tutti i capture conservati pertinenti, benchmark
 Rollback tramite piani senza temporal_config e codice/receipt corrispondenti; i vecchi sorgenti restano disponibili per i recording source-pinned. Revert dei commit del nuovo motore senza eliminare dati, journal o inventario. Nessun force-push/reset dei lavori altrui.
 
 Rischi: confondere clock, usare la cadenza futura, confondere evento uguale con nuova osservazione, aggregare estimandi diversi, trattare silenzio come continuità, allargare Risk, quantità di output e false comparabilità. Saranno esplicitamente oggetto dell'audit finale. Una conclusione statistica dei nuovi estimandi non può essere qualificata dai soli test o dai capture esplorativi; quella parte operativa resta separata se non dimostrata.
+
+
+## Esiti e modifica esplicita del piano dopo il benchmark
+
+FULL iniziale:4610 test,4607PASS,3SKIP. M0 piano salvato/committato prima dei sorgenti; l'indice esaustivo degli hardcoded è stato completato nella consegna, estendendo la ricognizione iniziale riportata nel piano. M1/M2/M3/M4 completate; i nuovi estimandi operativi restano OPEN per qualifica indipendente, come previsto.
+
+Su richiesta dell'utente dopo il benchmark è stata aggiunta M5: memoria del percorso temporale incrementale stabile al crescere della storia. Il batch conserva per contratto l'intero report e resta opzionale; CLI streaming, indice temporaneo su disco, cache/query batch bounded e footer versionato sono in `MEMORY_ARCHITECTURE_AMENDMENT.md`. Causa misurata e confronto in `MEMORY_ROOT_CAUSE_AND_FIX.md`. Nessuna promessa di tempo totale costante o spazio disco costante.
+
+FULL finale:4683 test,4680PASS,3SKIP;73 aggiunti,0 rimossi,stessi skip,0 problemi di identità. Sorgenti congelati09b8f68; nessuna modifica durante la suite.5,085 risultati streaming uguali al batch;678 outcome legacy senza differenze. Branch dedicato,nessun merge.

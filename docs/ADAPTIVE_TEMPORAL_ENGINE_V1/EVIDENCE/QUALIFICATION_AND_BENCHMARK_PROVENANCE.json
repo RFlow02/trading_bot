@@ -1,0 +1,9 @@
+{
+  "stream_benchmark_commit": "8bfbb1620fe2366d103ead1efc41ebc3e32891b8",
+  "stream_benchmark_source_manifest_sha256": "d3ad907424a53b31579434c73e3492b8d39d145c1f6ff46400456afb3c6b51ef",
+  "final_code_commit": "09b8f68d179dabc8e4db3c24de8e87c70d95a9ca",
+  "final_source_manifest_sha256": "b29f30ad2b9915e249cb98af020e17ed2dd1994b96720ab3d09b69e4fc741a49",
+  "difference_after_benchmark": "completion/resource/source verification hardening only; processing/result builder/disk index unchanged; benchmark timer excludes completed-file verification",
+  "old_test_files_changed": [],
+  "full_run_source_unchanged": true
+}
