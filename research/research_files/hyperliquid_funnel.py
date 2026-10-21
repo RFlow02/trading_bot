@@ -49,7 +49,7 @@ def exclusion_reasons(windows, shadow):
     return sorted(set(reasons))
 
 
-def funnel_report(evidence, selection, plan, *, receipt_status=None, runtime_report=None, observability=None):
+def funnel_report(evidence, selection, plan, *, receipt_status=None, runtime_report=None, observability=None, admission_preflight=None):
     from research.research_files.hyperliquid_v2_evidence import code_manifest
     if evidence['plan_sha256'] != digest(plan) or selection['plan_sha256'] != digest(plan):
         raise ValueError('FUNNEL_PLAN_PROVENANCE_DIFFERS')
@@ -58,6 +58,19 @@ def funnel_report(evidence, selection, plan, *, receipt_status=None, runtime_rep
     selected = {r['symbol']:r for r in selection['selection']}
     if set(selected) != {i['coin'] for i in plan['instruments']}:
         raise ValueError('FUNNEL_FROZEN_UNIVERSE_DIFFERS')
+    preflight_by_coin = {}
+    if admission_preflight is not None:
+        unsigned = {k:v for k,v in admission_preflight.items() if k != 'sha256'}
+        if (admission_preflight.get('schema') != 'STARK_HL_RELEASE_PREFLIGHT_V1'
+                or admission_preflight.get('sha256') != digest(unsigned)
+                or admission_preflight.get('plan_sha256') != digest(plan)
+                or admission_preflight.get('source_manifest_sha256') != code_manifest()['sha256']
+                or admission_preflight.get('operational_use') is not False):
+            raise ValueError('FUNNEL_PREFLIGHT_PROVENANCE_DIFFERS')
+        preflight_by_coin = {row['symbol']:row for row in admission_preflight['instruments']}
+        if set(preflight_by_coin) != set(selected):
+            raise ValueError('FUNNEL_PREFLIGHT_UNIVERSE_DIFFERS')
+        receipt_status = admission_preflight['receipt_verification']
     rows = []
     for instrument in plan['instruments']:
         coin = instrument['coin']; windows = evidence['windows'][coin]; shadow = evidence['shadow'][coin]
@@ -88,6 +101,7 @@ def funnel_report(evidence, selection, plan, *, receipt_status=None, runtime_rep
                 min_notional_quote='10', funded_bands=10, per_pair_quote=plan['paper_config']['per_pair_quote'],
                 allocation_recheck='REQUIRED_AFTER_PORTFOLIO_ALLOCATION'),
             qualification_receipt=receipt_status or dict(status='NOT_EVALUATED'),
+            admission_preflight=preflight_by_coin.get(coin),
             registry=dict(status='NOT_EVALUATED' if admission is None else admission['status'], observed=admission),
             portfolio=dict(status='NOT_EVALUATED' if runtime_report is None else 'SEE_OBSERVED_RUNTIME',
                 observed=(runtime_report or {}).get('portfolio')),
@@ -104,6 +118,7 @@ def funnel_report(evidence, selection, plan, *, receipt_status=None, runtime_rep
             research_candidates=sum(r['research_candidate'] for r in rows),
             economic_scenarios=sum(r['scenario_qualified'] for r in rows), excluded=sum(bool(r['exclusions']) for r in rows)),
         exclusion_counts=dict(sorted(counts.items())), native_ranking=list(selection['ranking']),
+        admission_preflight=admission_preflight,
         operational_use=False, selection_authority='NONE', v1_fallback=False)
     report['sha256'] = digest(report)
     return report

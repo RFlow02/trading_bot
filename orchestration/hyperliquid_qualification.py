@@ -16,6 +16,34 @@ from orchestration.contracts import canonical_sha256, strict_loads
 SCHEMA = 'STARK_HL_OFFLINE_QUALIFICATION_V2'
 
 
+def qualification_config_differences(qualified, config):
+    """All CampaignConfig fields are release-bound; no implicit runtime overrides."""
+    actual = config.payload()
+    if type(qualified) is not dict:
+        return sorted(actual)
+    return sorted(key for key in set(qualified) | set(actual)
+                  if key not in qualified or key not in actual or digest(qualified[key]) != digest(actual[key]))
+
+
+def plan_profile_status(plan, receipt):
+    """Shared native V2 research/cost profile check, without admission effects."""
+    from pair_selection.selector_files.hyperliquid_v2_selection import qualification_profile
+    try:
+        if type(receipt) is not dict or receipt.get('v2_profile_sha256') != digest(qualification_profile(plan)):
+            raise ValueError('V2_RESEARCH_OR_COST_PROFILE_NOT_QUALIFIED')
+        return dict(status='PASS', reasons=[])
+    except (ValueError, KeyError, TypeError, ArithmeticError):
+        return dict(status='REFUSED', reasons=['V2_RESEARCH_OR_COST_PROFILE_NOT_QUALIFIED'])
+
+
+def receipt_path_for_plan(plan, root):
+    """One default receipt resolver for public Paper and read-only diagnostics."""
+    from research.research_files.hyperliquid_observation_profile import data_profile, OBSERVATION_PROFILE
+    name = ('hyperliquid_observation_paper_qualification_v1.json' if plan.get('l2_fast', False)
+            else 'hyperliquid_slow_observation_paper_qualification_v1.json') if data_profile(plan) == OBSERVATION_PROFILE else 'hyperliquid_v2_paper_qualification_v1.json'
+    return Path(root)/'config'/name
+
+
 def _hash(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -87,9 +115,8 @@ def verify_public_receipt(receipt, config, known_at_wall_ms, *, root, source_sha
         qualification_config = receipt['qualification_config']
         if receipt.get('qualification_config_sha256') != digest(qualification_config):
             raise ValueError('PUBLIC_QUALIFICATION_CONFIG_INTEGRITY')
-        for key in ('selector', 'freshness_ms', 'maker_fee_rate', 'policy'):
-            if qualification_config.get(key) != config.payload()[key]:
-                raise ValueError('PUBLIC_QUALIFICATION_CONFIG_SEMANTICS')
+        if qualification_config_differences(qualification_config, config):
+            raise ValueError('PUBLIC_QUALIFICATION_CONFIG_SEMANTICS')
         ref = receipt['release_evidence']
         path = (Path(root)/ref['path']).resolve()
         if not path.is_relative_to(Path(root).resolve()) or path.suffix != '.zip' or path.stat().st_size > 32*1024*1024:

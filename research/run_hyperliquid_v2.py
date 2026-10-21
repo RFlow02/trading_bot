@@ -198,10 +198,8 @@ async def run_paper(plan_path,sha,research,output,seconds,qualification=None):
         observation_coins=[i['coin'] for i in plan['instruments']])
     if plan.get('l2_fast',False):extra['l2_fast']=True
     if qualification is None:
-        from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE
-        name=('hyperliquid_observation_paper_qualification_v1.json' if plan.get('l2_fast',False)
-            else 'hyperliquid_slow_observation_paper_qualification_v1.json') if data_profile(plan)==OBSERVATION_PROFILE else 'hyperliquid_v2_paper_qualification_v1.json'
-        qualification=ROOT/'config'/name
+        from orchestration.hyperliquid_qualification import receipt_path_for_plan
+        qualification=receipt_path_for_plan(plan,ROOT)
     return await run_public(plan['paper_config'],output,seconds,
         len(plan['instruments']),qualification,campaign_factory=factory,header_extra=extra)
 
