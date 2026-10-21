@@ -23,7 +23,8 @@ def main():
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=False)
     datasets={k:ROOT/'docs/HYPERLIQUID_V2_FINAL_QUALIFICATION/evidence'/(k+'.zip') for k in ('PUBLIC_SMOKE','RELEASE_SMOKE','FINAL_GATE_PROBE')}
     datasets.update({k:ROOT/'docs/HYPERLIQUID_OBSERVATION_CONTRACT_V1/EVIDENCE'/(k+'.zip') for k in ('PUBLIC_OBSERVATIONS','PUBLIC_FAST_NATIVE')})
-    profiles={p.stem:TemporalConfig.from_payload(json.loads(p.read_bytes())) for p in sorted((ROOT/'config').glob('temporal_*_v1.json'))}
+    profiles={p.stem:TemporalConfig.from_payload(json.loads(p.read_bytes())) for p in sorted((ROOT/'config').glob('temporal_*_v1.json'))
+        if p.name!='temporal_stream_resources_v1.json'}
     all_rows=[];trace=[];inputs=[];campaigns=[];differentials=[];stream_comparisons=[]
     (out/'streams').mkdir()
     for study,archive in datasets.items():

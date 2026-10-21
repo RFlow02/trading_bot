@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,tempfile
 from dataclasses import dataclass,asdict
-from common.temporal_config import TemporalConfig
+from common.temporal_config import TemporalConfig,integer
 from common.temporal_stream import process_observations
 from common.research_encoding import encoded,digest
 from research.research_files.temporal_disk_index import TemporalDiskIndex
@@ -60,7 +60,7 @@ def stream_evidence(events,output,*,config,start_ns,end_ns,resources=StreamResou
         finally:index.close()
 
 
-def verify_stream(path):
+def verify_stream(path,*,require_current_source=False):
     """Validate completion/digest incrementally without retaining observations."""
     sha=hashlib.sha256();count=0;size=0;observations=0;header=None;footer=None
     with Path(path).open('rb') as source:
@@ -75,13 +75,22 @@ def verify_stream(path):
                 if kind!='HEADER' or record.get('schema')!='STARK_TEMPORAL_JSONL_V1':raise ValueError('TEMPORAL_HEADER_REQUIRED')
                 if TemporalConfig.from_payload(record['configuration']).sha256!=record['configuration_sha256']:raise ValueError('TEMPORAL_STREAM_CONFIG_DIFFERS')
                 if digest(record['resources'])!=record['resources_sha256']:raise ValueError('TEMPORAL_STREAM_RESOURCES_DIFFERS')
+                try:StreamResources(**record['resources'])
+                except TypeError as error:raise ValueError('TEMPORAL_UNKNOWN_RESOURCE_FIELD') from error
+                from common.canonical_digest import canonical_sha256
+                manifest=record.get('implementation_manifest',{})
+                if type(manifest.get('files')) is not dict or canonical_sha256(manifest['files'])!=manifest.get('sha256'):
+                    raise ValueError('TEMPORAL_IMPLEMENTATION_MANIFEST_DIFFERS')
                 header=record
             elif kind=='HEADER':raise ValueError('TEMPORAL_DUPLICATE_HEADER')
             if kind=='FOOTER':footer=record;continue
             if kind not in ('HEADER','POLICY','OBSERVATION'):raise ValueError('TEMPORAL_UNDECLARED_RECORD')
             if kind=='OBSERVATION':observations+=1
             sha.update(line);count+=1;size+=len(line)
-    if (footer is None or footer.get('complete') is not True or footer.get('prefix_sha256')!=sha.hexdigest()
+    if (footer is None or footer.get('schema')!='STARK_TEMPORAL_STREAM_COMPLETION_V1' or footer.get('complete') is not True or footer.get('prefix_sha256')!=sha.hexdigest()
             or footer.get('prefix_records')!=count or footer.get('prefix_bytes')!=size
             or footer.get('summary',{}).get('results')!=observations):raise ValueError('TEMPORAL_INCOMPLETE_OR_CHANGED_EVIDENCE')
-    return dict(header=header,footer=footer,observations=observations)
+    for name in ('prefix_records','prefix_bytes'):integer(footer[name],name)
+    current=header['implementation_manifest']==implementation_manifest()
+    if require_current_source and not current:raise ValueError('TEMPORAL_CURRENT_SOURCE_DIFFERS')
+    return dict(header=header,footer=footer,observations=observations,source_matches_current=current)

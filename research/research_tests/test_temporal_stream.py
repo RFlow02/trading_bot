@@ -85,5 +85,13 @@ class StreamTests(unittest.TestCase):
         for kwargs in ({'query_batch':0},{'sqlite_cache_kib':True},{'schema':'UNKNOWN'}):
             with self.assertRaises(ValueError):StreamResources(**kwargs)
 
+    def test_unknown_completion_schema_is_not_a_completed_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'out.jsonl';stream_evidence([],path,config=config(),start_ns=0,end_ns=1000)
+            rows=[json.loads(line) for line in path.read_text().splitlines()]
+            rows[-1]['schema']='UNKNOWN_COMPLETION'
+            path.write_bytes(b''.join(encoded(row) for row in rows))
+            with self.assertRaises(ValueError):verify_stream(path)
+
 
 if __name__=='__main__':unittest.main()
