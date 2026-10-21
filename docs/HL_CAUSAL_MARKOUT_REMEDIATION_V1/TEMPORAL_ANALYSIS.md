@@ -1,0 +1,9 @@
+# Analisi temporale separata
+
+È riutilizzato TemporalObservationEngine tramite analyze_preserved, senza inserire temporal_config nei piani originali. Profilo HL_FIRST_OBSERVED_SOURCE_ENTRY_250MS_V1, estimand FIRST_OBSERVED_AFTER_HORIZON: source entry strettamente precedente e age <=250ms invariati; prima quotazione osservata dopo il target entro il limite dichiarato 30s e comunque dentro la finestra. La configurazione completa è salvata e hashata nei report temporali.
+
+@107: 61 VALID, 56 MISSING, 1 CENSORED. Gli 11 risultati in più rispetto ai 50 nativi appartengono a questo diverso estimando. Quattro dei 15 futuri nativi tardivi hanno anche entry stale, quindi attendere una quotazione non ripara quegli entry. I 52 casi nativi con entry stale rimangono tali; nessuna fusione dei campioni, modifica di ranking o autorizzazione. Tutte le analisi sono post hoc, descrittive e non preregistrate come validazione.
+
+I report diagnostici includono distribuzioni source age e receipt age del predecessore, cadenza di osservazione e lag del futuro, oltre a celle di disponibilità condizionata per source age. Sono clock diversi: l'età source confronta due timestamp exchange; la disponibilità richiede un record precedente; il futuro è ancorato al monotonic locale. La differenza source/wall non costituisce una misura di latenza di rete senza un clock exchange fidato. L'ordine nel medesimo millisecondo exchange non è identificabile e non viene inventato. Una perturbazione che ammettesse quote same-source cambierebbe il contratto: non è usata per recuperare campioni.
+
+Gli intervalli e i blocchi del motore temporale restano quelli dichiarati. I campioni brevi e dipendenti non consentono di sostenere un vantaggio economico o un miglioramento statisticamente significativo. Gli output temporali mantengono il proprio schema, configuration hash, capture source e analysis source.
