@@ -11,6 +11,7 @@ from functools import partial
 from pathlib import Path
 from common.research_encoding import digest,encoded
 from common.checkpoint_timing import checkpoint_failures
+from common.source_clock import source_clock_failures
 from research.research_files.hyperliquid_v2_plan import ResearchLimits,validate_plan,load_plan
 from research.research_files.hyperliquid_v2_channels import ResearchChannels
 from research.research_files.hyperliquid_v2_evidence import code_manifest
@@ -302,7 +303,7 @@ async def _window(root,plan,window,anchor,client):
                 primary_failure=primary_failure(error),resources=dict(max_queue_depth=metrics['max_queue_depth'],
                     peak_observed_rss_bytes=metrics['peak_observed_rss_bytes'],persistence_ns=metrics['persistence_ns'],
                     max_persistence_ns=metrics['max_persistence_ns']),failed_clock_samples=failed_clock_samples(error),
-                producer_cleanup_errors=list(producer_cleanup_errors))
+                producer_cleanup_errors=list(producer_cleanup_errors),source_clock_failures=source_clock_failures(error))
             return report
         def cleanup():
             report=failure_report()

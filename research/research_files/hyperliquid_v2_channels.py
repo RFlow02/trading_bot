@@ -12,6 +12,7 @@ from market_data.market_files.hyperliquid_events import trade_identity,bbo_field
 from replay.replay_files.raw_market_models import RawRecordType as K,ReceiveTiming,TickerData,TradeData
 from research.research_files.research_readiness import CapabilityObservation
 from common.research_encoding import digest,encoded
+from common.source_clock import SourceClockError
 from research.research_files.hyperliquid_v2_plan import ResearchLimits
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE
 from market_data.market_files.hyperliquid_snapshot_feed import snapshot_core
@@ -41,6 +42,7 @@ def channel_expiry(event,limit):
 class ResearchChannels:
     def __init__(self,plan,*,window_start_wall_ms=None):
         self.data_profile=data_profile(plan)
+        self.clock_domain=plan['clock_domain_id']
         self.l2_fast=plan.get('l2_fast',False)
         self.limits=ResearchLimits(**plan['research_limits'])
         self.instruments={i['coin']:HyperliquidSpotInstrument.from_payload(i) for i in plan['instruments']}
@@ -58,7 +60,9 @@ class ResearchChannels:
     def _event(self,coin,kind,source,ns,wall,payload):
         key=(coin,kind);prior=self.source.get(key)
         limit={K.MARKET_TICKER:self.limits.ticker_ms,K.MARKET_BOOK:self.limits.depth_ms,K.MARKET_TRADE:self.limits.trade_ms}[kind]
-        if not 0<=wall-source<=limit or (prior is not None and source<prior):raise ValueError('HL_RESEARCH_SOURCE_CLOCK_INVALID')
+        if not 0<=wall-source<=limit or (prior is not None and source<prior):
+            raise SourceClockError(coin=coin,channel={K.MARKET_TICKER:'bbo',K.MARKET_BOOK:'l2Book',K.MARKET_TRADE:'trades'}[kind],
+                source_ms=source,wall_ms=wall,received_ns=ns,limit_ms=limit,prior_source_ms=prior,local_domain=self.clock_domain)
         self.source[key]=source
         row=SimpleNamespace(symbol=coin,record_type=kind,payload=payload,
             timing=ReceiveTiming(source,wall,ns,ns),source_frame_ordinal=self.frames,
@@ -69,6 +73,11 @@ class ResearchChannels:
         self.events.append(row);self.latest[key]=row
 
     def frame(self,frame):
+        try:return self._frame(frame)
+        except SourceClockError as error:
+            error.bind_frame(frame);raise
+
+    def _frame(self,frame):
         ns,wall=frame['received_ms']*1000000,frame['received_wall_ms'];self._clock(ns,wall)
         self.frames+=1
         if self.frames>self.limits.max_frames:raise ValueError('HL_RESEARCH_FRAME_BUDGET')
