@@ -1,0 +1,9 @@
+# Remaining limitations
+
+The physical source of the historical offset cannot be determined from raw feed/checkpoint clocks alone. OS time synchronization and power telemetry were not preserved. Small clock effects that occur and cancel entirely between probes are unobservable; this is a bounded observation contract, not proof of perfect clocks or hardware timestamping. Observed rollbacks are refused even if small; coherence excursions above 250 ms and oversized observation gaps are refused. Slow adjustments that stay within each window's bound may pass by design.
+
+Idle continuity is checked every at most 10 seconds with a 12-second gap limit; bus observations have a 3-second gap limit and the stricter existing checkpoint schedule. Excessive scheduling delay, slow storage, a wide sampling bracket or a real suspension can produce a conservative refusal. No missing samples are fabricated to recover a window. Preflight storage is finite (10,000 probes per window and conservative plan admission); this does not promise unlimited campaign idle time.
+
+The Windows public-feed path still requires a targeted empirical run. Deterministic tests establish software behavior and real journal replay under controlled clocks, not future OS or venue behavior. The common domain is a declared local identity with observed bridges, not a hardware boot attestation. Local hashes bind a trusted local release and detect stale/substituted artifacts; they do not defeat an operator who can rewrite both software and every trusted artifact.
+
+The public feed still has no exchange wire-sequence proof, kernel receive timestamp or guaranteed completeness. Transport, bus, worker and exchange availability remain distinct. Historical 03 remains unusable under its original contract. Historical 01/02 cannot become current-source admission credentials. Existing statistical dependence, sample sufficiency and economic uncertainty remain unchanged. No empirical trading edge is claimed.

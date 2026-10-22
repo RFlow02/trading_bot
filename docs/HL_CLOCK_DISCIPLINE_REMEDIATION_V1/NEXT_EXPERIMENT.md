@@ -1,0 +1,9 @@
+# Targeted Windows validation, pending acquisition authorization
+
+Prepare a new future V2 plan on Windows with the same three instruments only if fresh public metadata admits their exact token identities: @107, @702, @706; FAST_5 full-precision feed; three fixed 600-second windows; at least two actual UTC8h regimes. Choose the first two windows with at least a few minutes between them and the third in a later UTC regime, preferably separated by about five hours. Freeze every UTC start/end before observing. Keep the same statistical, economic, risk and native markout limits and conservative storage/event budgets. Do not patch or reuse the historical plan.
+
+After explicit public-acquisition authorization, preserve plan bytes/digest, source and release manifest, metadata provenance, per-window preflight/anchors, original bus/worker samples, raw wire, checkpoints, seals and campaign bridge evidence. Capture read-only Windows Time Service and system power/resume telemetry before/after the campaign, plus platform/runtime clock information. Do not manually change clock or synchronization settings to make the run pass; a separately authorized controlled fault experiment would require its own plan.
+
+Acceptance: no missed UTC start or end barrier, no unavailable gaps, original sample brackets within 5 ms, local coherence within 250 ms, exact live/offline checkpoint and seal equivalence, unchanged common domain, correct bridge from each prior end, successful native replay of all three windows and a fully accounted funnel. Negative selection or economic results are valid experimental outcomes; clock success does not imply pair admission or profitability. Preserve and report any refusal instead of extending, reanchoring or repairing a fixed window.
+
+This task executed no such acquisition. The new experiment is a bounded empirical validation proposal, not Paper or trading authorization.

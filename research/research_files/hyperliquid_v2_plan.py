@@ -12,6 +12,7 @@ from research.research_files.research_evidence import read_json
 from orchestration.hyperliquid_policy import CampaignConfig
 from market_data.market_files.hyperliquid_spot import HyperliquidSpotInstrument
 from oms.oms_files.hyperliquid_order_terms import price_quantum
+from research.research_files.hyperliquid_clock import PLAN_V2,CONTRACT,modern,MAX_PREFLIGHT
 
 SCHEMA='STARK_HL_RESEARCH_V2_PLAN_V1'
 ALLOWED_NATURES=frozenset({'NATIVE_CHAIN_TOKEN','NATIVE_PROTOCOL_TOKEN'})
@@ -46,7 +47,10 @@ class ResearchLimits:
 
 
 def validate_plan(plan):
-    if type(plan) is not dict or plan.get('schema')!=SCHEMA:raise ValueError('HL V2 fixed plan required')
+    if type(plan) is not dict or plan.get('schema') not in (SCHEMA,PLAN_V2):raise ValueError('HL V2 fixed plan required')
+    if ((modern(plan) and plan.get('clock_contract')!=CONTRACT)
+            or (not modern(plan) and 'clock_contract' in plan)):
+        raise ValueError('HL_EXPLICIT_CLOCK_PLAN_VERSION_REQUIRED')
     from research.research_files.hyperliquid_observation_profile import data_profile
     data_profile(plan)
     if plan.get('purpose') not in ('EXPLORATORY','VALIDATION','SYNTHETIC_TEST_ONLY'):raise ValueError('explicit data origin/purpose required')
@@ -86,6 +90,9 @@ def validate_plan(plan):
         a,b=w['start_wall_ms'],w['end_wall_ms']
         if type(a) is not int or type(b) is not int or not 0<a<b or a<=last or b-a>1200000:raise ValueError('nonoverlapping windows <=1200s required')
         if a<=plan['created_wall_ms']:raise ValueError('plan must precede every acquisition window')
+        previous=plan['created_wall_ms'] if last<0 else last
+        if modern(plan) and (a-previous)//10000+200>=MAX_PREFLIGHT:
+            raise ValueError('HL_CLOCK_PREFLIGHT_DESIGN_BUDGET')
         if type(w['regime']) is not str or not w['regime']:raise ValueError('regime must be declared before observations')
         if plan['purpose']=='VALIDATION' and w['regime']!='UTC_'+str((a//3600000%24)//8):raise ValueError('validation uses preregistered UTC8h temporal regimes')
         if plan['purpose']=='VALIDATION' and (a//28800000)!=(b//28800000):raise ValueError('window crosses declared UTC regime')

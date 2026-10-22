@@ -11,6 +11,7 @@ from research.research_files.hyperliquid_observation_profile import data_profile
 from research.research_files.hyperliquid_causal_markouts import diagnose_markouts
 from research.research_files.hyperliquid_v2_resources import bounded_json_size
 from replay.replay_files.hyperliquid_recording import iter_recording
+from research.research_files.hyperliquid_clock import modern,CampaignClockChain
 
 
 def analyze_preserved_causal(root,plan,*,capture_source_manifest):
@@ -20,10 +21,12 @@ def analyze_preserved_causal(root,plan,*,capture_source_manifest):
         raise ValueError('CAUSAL_CAPTURE_SOURCE_MANIFEST_INTEGRITY')
     original=digest(plan);analysis_sources=code_manifest();limits=ResearchLimits(**plan['research_limits'])
     by_coin={i['coin']:[] for i in plan['instruments']};reports=[];anchors=[]
+    chain=CampaignClockChain(plan)
     for window in plan['windows']:
         path=Path(root)/window['id']
         header,manifest,state,start,end,deadlines=_replay_window(path,plan,window,capture_source_manifest=capture_source_manifest)
-        if anchors and anchors[0]!=header['clock_anchor']:raise ValueError('CAUSAL_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
+        if not modern(plan) and anchors and anchors[0]!=header['clock_anchor']:raise ValueError('CAUSAL_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
+        if modern(plan):chain.accept(dict(id=window['id'],clock_evidence=state.clock_evidence))
         anchors.append(header['clock_anchor'])
         rows=_window_outputs(plan,window,header,manifest,state,start,end,deadlines)
         frames={};ordinal=0

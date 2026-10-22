@@ -14,6 +14,7 @@ from research.research_files.hyperliquid_v2_resources import bounded_json_size, 
 from research.research_files.hyperliquid_v2_evidence import code_manifest, _replay_window
 from research.research_files.hyperliquid_observation_profile import data_profile, OBSERVATION_PROFILE, observed_quote_events
 from research.research_files.temporal_adapter import analyze_records, evaluate_temporal_campaign
+from research.research_files.hyperliquid_clock import modern,CampaignClockChain
 
 
 def analyze_preserved(root, plan, configuration, *, capture_source_manifest):
@@ -29,12 +30,14 @@ def analyze_preserved(root, plan, configuration, *, capture_source_manifest):
     windows = {i['coin']:[] for i in plan['instruments']}; failures = []
     analysis_sources = code_manifest()
     limits = ResearchLimits(**plan['research_limits']); evidence_bytes = 0; anchors = []
+    chain = CampaignClockChain(plan)
     for window in plan['windows']:
         try:
             header, manifest, state, start, end, deadlines = _replay_window(
                 Path(root)/window['id'], plan, window, capture_source_manifest=capture_source_manifest)
-            if anchors and header['clock_anchor'] != anchors[0]:
+            if not modern(plan) and anchors and header['clock_anchor'] != anchors[0]:
                 raise ValueError('SHADOW_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
+            if modern(plan):chain.accept(dict(id=window['id'],clock_evidence=state.clock_evidence))
             anchors.append(header['clock_anchor'])
             events = observed_quote_events(state.events, freshness_ms=state.limits.ticker_ms) if data_profile(plan) == OBSERVATION_PROFILE else state.events
             window_rows = {}

@@ -8,7 +8,7 @@ from dataclasses import asdict
 from functools import partial
 from pathlib import Path
 from common.research_encoding import digest,encoded
-from research.research_files.hyperliquid_v2_plan import SCHEMA,ResearchLimits,validate_plan,load_plan
+from research.research_files.hyperliquid_v2_plan import ResearchLimits,validate_plan,load_plan
 from research.research_files.hyperliquid_v2_channels import ResearchChannels
 from research.research_files.hyperliquid_v2_evidence import code_manifest
 from pair_selection.selector_files.hyperliquid_v2_selection import select_verified
@@ -17,6 +17,7 @@ from orchestration.hyperliquid_policy import CampaignConfig,ROOT
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
 from research.research_files.hyperliquid_v2_resources import rss_bytes,check_rss
+from research.research_files.hyperliquid_clock import PLAN_V2,CONTRACT,CampaignClock,WindowClock,sample_clock,point
 
 
 def write_new(path,value):
@@ -43,7 +44,7 @@ def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3
             or any(c not in universe['candidates'] for c in chosen)):
         raise ValueError('explicit universe must contain 1..6 unique metadata-admitted coins')
     instruments=[r['instrument'] for r in universe['universe'] if r['coin'] in chosen]
-    plan=dict(schema=SCHEMA,id=str(uuid.uuid4()),clock_domain_id=str(uuid.uuid4()),purpose=purpose,
+    plan=dict(schema=PLAN_V2,clock_contract=CONTRACT,id=str(uuid.uuid4()),clock_domain_id=str(uuid.uuid4()),purpose=purpose,
         created_wall_ms=time.time_ns()//1000000,preregistered=True,terminal_budget=True,
         windows=windows,instruments=instruments,research_limits=asdict(ResearchLimits(**(limits or {}))),paper_config=cfg.payload(),
         classification_registry=classification or {},
@@ -76,37 +77,44 @@ def frame_for_window(payload,ns,wall,end):
 
 async def _window(root,plan,window,anchor,client):
     limits=ResearchLimits(**plan['research_limits'])
-    start=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*1000000
-    end=anchor['mono_ns']+(window['end_wall_ms']-anchor['wall_ms'])*1000000
-    # A later UTC regime may be hours away. Warm-up must not precede that idle
-    # interval; retain the fixed window and leave bounded time for public REST.
-    warmup=start-120000000000
-    while time.monotonic_ns()<warmup:
-        await asyncio.sleep(min(30,(warmup-time.monotonic_ns())/1e9))
+    discipline=anchor if isinstance(anchor,CampaignClock) else None
+    if discipline:
+        await discipline.wait_wall((window['start_wall_ms']-120000)*1000000)
+    else:
+        # Retain the legacy warm-up probe API, but never acquire a legacy feed.
+        start=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*1000000
+        warmup=start-120000000000
+        while time.monotonic_ns()<warmup:
+            await asyncio.sleep(min(30,(warmup-time.monotonic_ns())/1e9))
     # Fetch closed candles before the fixed window. Slow REST cannot shift the design.
     candles={};candle_known={}
     for instrument in plan['instruments']:
-        coin=instrument['coin'];candles[coin]=await asyncio.to_thread(client.closed_candles,coin,time.time_ns()//1000000)
+        coin=instrument['coin']
+        call=discipline.checked_call if discipline else asyncio.to_thread
+        candles[coin]=await call(client.closed_candles,coin,time.time_ns()//1000000)
         candle_known[coin]=time.time_ns()//1000000
-    while time.monotonic_ns()<start:
-        await asyncio.sleep(min(30,(start-time.monotonic_ns())/1e9))
-    if time.monotonic_ns()-start>250000000:raise ValueError('FIXED_WINDOW_START_MISSED')
-    header=dict(schema='STARK_HL_RESEARCH_WINDOW_V1',plan_sha256=digest(plan),window=window,
-        code_manifest=code_manifest(),start_ns=start,end_ns=end,clock_anchor=anchor,candles=candles,candles_known_at_wall_ms=candle_known,
-        data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
-    worker=SerialWorker();capture=None;queue=asyncio.Queue(limits.queue_size)
+    if discipline is None:raise ValueError('HL_ACQUISITION_REQUIRES_CLOCK_PLAN_V2')
+    sources_manifest=code_manifest()
     state=ResearchChannels(plan,window_start_wall_ms=window['start_wall_ms'])
+    clock_header=await discipline.begin(window)
+    start,end=clock_header['start_ns'],clock_header['end_ns']
+    header=dict(clock_header,plan_sha256=digest(plan),window=window,
+        code_manifest=sources_manifest,candles=candles,candles_known_at_wall_ms=candle_known,
+        data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
+    clock=WindowClock(plan,window,header)
+    worker=SerialWorker();capture=None;queue=asyncio.Queue(limits.queue_size)
     metrics=dict(max_queue_depth=0,peak_observed_rss_bytes=0,post_window_frames=0)
     started=time.perf_counter();cpu_started=time.process_time()
     try:
         capture=await worker.call(lambda:HyperliquidRecording(root/window['id'],header=header,max_bytes=limits.max_mib*1024*1024))
         def publish(kind,payload):
-            now=time.monotonic_ns()//1000000*1000000;wall=time.time_ns()//1000000
+            observed=discipline.observe();now,wall=point(observed)
             if kind=='frame':
                 payload=frame_for_window(payload,now,wall,end)
                 if payload is None:metrics['post_window_frames']+=1;return
             elif now>end:return
-            queue.put_nowait((kind,payload,now,wall))
+            if wall>window['end_wall_ms']:raise ValueError('HL_CLOCK_RECEIPT_AFTER_UTC_END')
+            queue.put_nowait((kind,payload,now,wall,observed))
             metrics['max_queue_depth']=max(metrics['max_queue_depth'],queue.qsize())
         async def source():
             seconds=max(.001,(end-time.monotonic_ns())/1e9)
@@ -117,15 +125,19 @@ async def _window(root,plan,window,anchor,client):
             while time.monotonic_ns()<end:
                 publish('checkpoint',None)
                 await asyncio.sleep(min(limits.sample_ms/1000,max(.001,(end-time.monotonic_ns())/1e9)))
-        def consume(kind,payload,ns,wall):
+        def consume(kind,payload,ns,wall,observed):
             check_rss(limits)
             metrics['peak_observed_rss_bytes']=max(metrics['peak_observed_rss_bytes'],rss_bytes())
+            processed=sample_clock();pn,pw=point(processed)
+            clocks=dict(clock_observation=observed,processing_clock_observation=processed,
+                processing_ms=pn//1000000,processing_wall_ms=pw)
             if kind=='frame':
-                payload=dict(payload,processing_ms=time.monotonic_ns()//1000000,processing_wall_ms=time.time_ns()//1000000)
+                payload=dict(payload,**clocks);clock.accept(kind,payload)
                 capture.append('frame',payload);state.frame(payload)
             else:
+                payload=dict(monotonic_ns=ns,wall_ms=wall,**clocks);clock.accept(kind,payload)
                 rows=state.checkpoint(ns,wall)
-                capture.append('checkpoint',dict(monotonic_ns=ns,wall_ms=wall,rows=rows))
+                capture.append('checkpoint',dict(payload,rows=rows))
         async def reader():
             while True:
                 item=await queue.get()
@@ -135,12 +147,15 @@ async def _window(root,plan,window,anchor,client):
             async with asyncio.TaskGroup() as group:group.create_task(source());group.create_task(checkpoints())
             await queue.put(None)
         async with asyncio.TaskGroup() as group:group.create_task(sources());group.create_task(reader())
+        end_observation=await discipline.close(window,start,end)
+        clock_seal=await worker.call(clock.finish,end_observation)
         await worker.call(capture.append,'seal',dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
-            events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary())))
+            events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()),clock_seal=clock_seal))
         await worker.call(capture.close)
         metrics.update(elapsed_seconds=time.perf_counter()-started,cpu_seconds=time.process_time()-cpu_started)
         return dict(window=window['id'],status='COMPLETE',frames=state.frames,events=len(state.events),resources=metrics)
     except BaseException as error:
+        discipline.sequence.failed=True
         if capture is not None:await worker.call(capture.close,False,failure_detail(error))
         raise
     finally:worker.close()
@@ -149,20 +164,22 @@ async def _window(root,plan,window,anchor,client):
 async def acquire(plan_path,sha,output):
     plan=load_plan(plan_path,sha)
     if plan['purpose']=='SYNTHETIC_TEST_ONLY':raise ValueError('synthetic plans cannot acquire public validation')
+    anchor=CampaignClock(plan);anchor.observe()
     root=Path(output);root.mkdir(parents=True,exist_ok=False)
     write_new(root/'plan.json',plan);write_new(root/'ACQUISITION_START.json',dict(plan_file_sha256=sha,
         before_feed_wall_ms=time.time_ns()//1000000,preflight=validate_plan(plan),source=code_manifest()))
-    anchor=dict(clock_domain_id=plan['clock_domain_id'],mono_ns=time.monotonic_ns()//1000000*1000000,wall_ms=time.time_ns()//1000000)
     results=[];client=PublicMarketClient()
     # A fresh identity/operational-status check before any subscriptions, never patch the plan.
-    metadata=await asyncio.to_thread(client.metadata);policy=UniversePolicy(**plan['discovery']['universe_policy'])
+    metadata=await anchor.checked_call(client.metadata);policy=UniversePolicy(**plan['discovery']['universe_policy'])
     universe=discover(metadata,policy,known_at_ms=time.time_ns()//1000000)
     admitted={r['coin']:r['instrument'] for r in universe['universe'] if not r['reasons']}
     if any(admitted.get(i['coin'])!=i for i in plan['instruments']):raise ValueError('FROZEN_DISCOVERY_IDENTITY_OR_STATUS_CHANGED')
     write_new(root/'LIVE_DISCOVERY.json',dict(metadata=metadata,universe=universe,known_at_wall_ms=time.time_ns()//1000000))
     for window in plan['windows']:
         try:result=await _window(root,plan,window,anchor,client)
-        except Exception as error:result=dict(window=window['id'],status='FAILED',error=failure_detail(error))
+        except Exception as error:
+            anchor.sequence.failed=True
+            result=dict(window=window['id'],status='FAILED',error=failure_detail(error))
         results.append(result);write_new(root/(window['id']+'.result.json'),result)
     write_new(root/'ACQUISITION_END.json',dict(windows=results,complete=all(r['status']=='COMPLETE' for r in results)))
     return evaluate(plan_path,sha,root)
