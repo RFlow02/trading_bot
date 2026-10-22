@@ -185,6 +185,22 @@ class ClockTests(unittest.TestCase):
         value['processing_clock_observation']['monotonic_after_ns']-=1
         with self.assertRaisesRegex(ValueError,'PROCESSING_SAMPLE_SUBSTITUTED'):c.WindowClock(self.plan,self.window,self.h).accept('checkpoint',value)
 
+    def test_first_processing_wall_rollback_cannot_hide_between_sequences(self):
+        self.sim.advance(500*c.NS);value=checkpoint(self.sim.read())
+        value['processing_clock_observation']['wall_ns']-=c.NS;value['processing_wall_ms']-=1
+        with self.assertRaisesRegex(ValueError,'PROCESSING_ORDER_OR_DISCONTINUITY'):
+            c.WindowClock(self.plan,self.window,self.h).accept('checkpoint',value)
+
+    def test_end_wall_rollback_cannot_hide_behind_later_monotonic_time(self):
+        guard=c.WindowClock(self.plan,self.window,self.h)
+        for _ in range(20):
+            row=checkpoint(self.sim.read());row['processing_clock_observation']['wall_ns']+=2*c.NS;row['processing_wall_ms']+=2
+            guard.accept('checkpoint',row);self.sim.advance(500*c.NS)
+        row=checkpoint(self.sim.read());row['processing_clock_observation']['wall_ns']+=2*c.NS;row['processing_wall_ms']+=2
+        guard.accept('checkpoint',row)
+        end=self.sim.read();end['monotonic_before_ns']+=c.NS;end['monotonic_after_ns']+=c.NS
+        with self.assertRaisesRegex(ValueError,'DISCONTINUITY'):guard.finish(end)
+
     def test_transport_cannot_arrive_after_bus_receipt(self):
         value=frame(self.sim.read());value['source_received_ms']+=1
         with self.assertRaisesRegex(ValueError,'TRANSPORT_AVAILABILITY'):c.WindowClock(self.plan,self.window,self.h).accept('frame',value)

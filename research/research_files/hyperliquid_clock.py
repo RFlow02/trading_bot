@@ -148,6 +148,9 @@ class WindowClock:
         processed=value['processing_clock_observation'];pn,pw=point(processed)
         if (pn//NS,pw)!=(value['processing_ms'],value['processing_wall_ms']) or original(processed).monotonic_before_ns<original(observed).monotonic_after_ns:
             raise ValueError('HL_CLOCK_PROCESSING_SAMPLE_SUBSTITUTED')
+        if clock_anomalies(original(observed),original(processed),tolerance_ns=TOLERANCE):
+            raise ValueError('HL_CLOCK_PROCESSING_ORDER_OR_DISCONTINUITY')
+        coherent(observed,processed)
         self.processing.observe(processed,gap=IDLE_GAP,anchor=self.anchor)
         if kind=='frame':
             if any(type(value[k]) is not int for k in ('source_received_ms','source_received_wall_ms')):
@@ -175,6 +178,7 @@ class WindowClock:
         self.bus.observe(value,gap=LIVE_GAP,anchor=self.anchor)
         if self.processing.previous is not None and original(value).monotonic_before_ns<original(self.processing.previous).monotonic_after_ns:
             raise ValueError('HL_CLOCK_END_PRECEDES_PROCESSING')
+        self.processing.observe(value,gap=IDLE_GAP,anchor=self.anchor)
         barrier(value,self.window,self.start,self.end,closing=True)
         return dict(schema='STARK_HL_WINDOW_CLOCK_SEAL_V1',end_observation=deepcopy(value),
             observations=self.count,trace_sha256=self.hash.hexdigest())
