@@ -1,0 +1,9 @@
+# Root cause and evidence limits
+
+The runner established one monotonic/wall anchor before metadata and all three windows. Each UTC start/end was projected through this same offset even hours later. Wall clock and monotonic time need not retain a fixed relative offset: oscillator-rate differences and synchronization slew can accumulate, synchronization steps can jump, and suspension behavior depends on the platform and clock. The live channel reducer checked ordering but did not apply replay's absolute anchor-coherence veto before writing COMPLETE.
+
+The third window begins roughly 19,093 seconds after that anchor with an already -398 ms residual. Its first violating record is a checkpoint; every one of its 9,284 observations violates 250 ms, ending near -410 ms. This is consistent with stale anchor use and cannot be explained by millisecond truncation alone. None of it proves exchange timestamp corruption. Exact monotonic-to-wall arithmetic follows the declared old mapping; changing arithmetic after recording would misrepresent its original contract.
+
+Windows 01/02/03 change approximately -21/-14/-12 ms during their observed portions. Adjacent residual steps are no larger than 1 ms. These facts support smooth local variation; they do not identify a physical oscillator cause, exclude a synchronization event or suspension between windows, or prove uninterrupted observation during the idle hours. No Windows Time Service, power or suspend telemetry was preserved. The dominant physical contribution is therefore UNKNOWN; the unsafe software assumption and completion mismatch are demonstrated.
+
+Correction: near-start per-window anchors, bounded continuous idle probes, original paired samples during acquisition, immutable in-window anchor, fixed UTC barriers and the same validation at recording and replay. A detected failure is terminal. Historical evidence is not repaired or promoted.
