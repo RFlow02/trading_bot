@@ -8,6 +8,23 @@ from dataclasses import dataclass
 from copy import deepcopy
 from common.temporal_config import integer,MAX_NS
 
+STRICT_SOURCE_TIME='LEGACY_STRICT_SOURCE_WALL_V1'
+RECEIPT_CAUSAL_CAPTURE='RECEIPT_CAUSAL_CAPTURE_SOURCE_VETO_V1'
+
+
+def source_contract(plan):
+    """Absence preserves the historical contract; unknown explicit modes fail."""
+    value=plan.get('source_time_contract',STRICT_SOURCE_TIME)
+    if type(value) is not str or value not in (STRICT_SOURCE_TIME,RECEIPT_CAUSAL_CAPTURE):
+        raise ValueError('SOURCE_TIME_CONTRACT_UNKNOWN')
+    return value
+
+
+class SourceTimeQualificationError(ValueError):
+    def __init__(self,summary):
+        super().__init__('HL_SOURCE_TIME_WINDOW_UNQUALIFIED')
+        self.source_time_qualification=deepcopy(summary)
+
 
 @dataclass(frozen=True,slots=True)
 class SourceOffsetBound:

@@ -7,6 +7,7 @@ never rank this shortlist. Only rebuilt evidence enters this public boundary.
 from decimal import Decimal as D
 from research.research_files.hyperliquid_v2_evidence import build_campaign
 from common.research_encoding import digest
+from common.source_clock import source_contract,RECEIPT_CAUSAL_CAPTURE
 from quote_engine.quote_files.u1_faithful import closed_anchor
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size
 from research.research_files.hyperliquid_v2_plan import ResearchLimits
@@ -28,6 +29,7 @@ def qualification_profile(plan):
     if 'temporal_config' in plan:
         from common.temporal_config import TemporalConfig
         result['temporal_contract']=TemporalConfig.from_payload(plan['temporal_config']).payload()
+    if source_contract(plan)==RECEIPT_CAUSAL_CAPTURE:result['source_time_contract']=RECEIPT_CAUSAL_CAPTURE
     return result
 
 
@@ -69,7 +71,9 @@ def select_verified(root,plan):
         coin=instrument['coin'];shadow=evidence['shadow'][coin];rows=evidence['windows'][coin]
         result=dict(symbol=coin,instrument=instrument,status='RESEARCH_ONLY',eligible=False,rankable=False,
             shadow_state=shadow['state'],shadow_sha256=digest(shadow),reasons=[])
-        if 'temporal_config' in plan:
+        if source_contract(plan)==RECEIPT_CAUSAL_CAPTURE:
+            result['reasons'].append('SOURCE_TIME_CAPTURE_REQUIRES_SEPARATE_PAPER_QUALIFICATION')
+        elif 'temporal_config' in plan:
             result['reasons'].append('TEMPORAL_PROFILE_REQUIRES_SEPARATE_QUALIFICATION')
             result['temporal_shadow_sha256']=digest(evidence['temporal_shadow'][coin])
         elif shadow['state']!='RESEARCH_CANDIDATE':result['reasons'].append('V2_NOT_RESEARCH_CANDIDATE')

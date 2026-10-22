@@ -3,10 +3,13 @@ from copy import deepcopy
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
 from pair_selection.selector_files.hyperliquid_v2_selection import select_verified,_economics
 from common.research_encoding import digest
+from common.source_clock import source_contract,RECEIPT_CAUSAL_CAPTURE
 
 
 class HyperliquidV2Campaign(HyperliquidCampaign):
     def __init__(self,root,header,capture,*,research_root,plan):
+        if source_contract(plan)==RECEIPT_CAUSAL_CAPTURE:
+            raise ValueError('SOURCE_TIME_CAPTURE_REQUIRES_SEPARATE_PAPER_QUALIFICATION')
         evidence,decision=select_verified(research_root,plan)
         if type(header.get('l2_fast',False)) is not bool or header.get('l2_fast',False)!=plan.get('l2_fast',False):
             raise ValueError('V2_PAPER_FEED_DIFFERS_FROM_RESEARCH_PROFILE')

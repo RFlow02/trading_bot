@@ -105,7 +105,7 @@ def verify_public_receipt(receipt, config, known_at_wall_ms, *, root, source_sha
         profile = receipt['v2_profile']
         if (receipt.get('v2_profile_sha256') != digest(profile)
                 or profile.get('schema') != 'STARK_HL_V2_QUALIFICATION_PROFILE_V1'
-                or 'temporal_contract' in profile
+                or 'temporal_contract' in profile or 'source_time_contract' in profile
                 or profile.get('selector') != config.selector
                 or profile.get('paper_freshness_ms') != config.freshness_ms
                 or profile.get('maker_fee_rate') != config.maker_fee_rate

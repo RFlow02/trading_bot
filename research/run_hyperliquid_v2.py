@@ -11,7 +11,7 @@ from functools import partial
 from pathlib import Path
 from common.research_encoding import digest,encoded
 from common.checkpoint_timing import checkpoint_failures
-from common.source_clock import source_clock_failures
+from common.source_clock import source_clock_failures,source_contract,STRICT_SOURCE_TIME,RECEIPT_CAUSAL_CAPTURE
 from research.research_files.hyperliquid_v2_plan import ResearchLimits,validate_plan,load_plan
 from research.research_files.hyperliquid_v2_channels import ResearchChannels
 from research.research_files.hyperliquid_v2_evidence import code_manifest
@@ -65,7 +65,8 @@ def primary_failure(error):
     return failure_detail(error)[:1000]
 
 
-def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None,l2_fast=False,temporal_config=None):
+def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None,l2_fast=False,temporal_config=None,source_time_contract=RECEIPT_CAUSAL_CAPTURE):
+    source_contract(dict(source_time_contract=source_time_contract))
     if type(l2_fast) is not bool:raise ValueError('explicit boolean L2 feed mode required')
     if temporal_config is not None:
         from common.temporal_config import TemporalConfig
@@ -80,7 +81,7 @@ def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3
             or any(c not in universe['candidates'] for c in chosen)):
         raise ValueError('explicit universe must contain 1..6 unique metadata-admitted coins')
     instruments=[r['instrument'] for r in universe['universe'] if r['coin'] in chosen]
-    plan=dict(schema=PLAN_V2,clock_contract=CONTRACT,id=str(uuid.uuid4()),clock_domain_id=str(uuid.uuid4()),purpose=purpose,
+    plan=dict(schema=PLAN_V2,clock_contract=CONTRACT,source_time_contract=source_time_contract,id=str(uuid.uuid4()),clock_domain_id=str(uuid.uuid4()),purpose=purpose,
         created_wall_ms=time.time_ns()//1000000,preregistered=True,terminal_budget=True,
         windows=windows,instruments=instruments,research_limits=asdict(ResearchLimits(**(limits or {}))),paper_config=cfg.payload(),
         classification_registry=classification or {},
@@ -173,6 +174,7 @@ async def _window(root,plan,window,anchor,client):
         header=dict(clock_header,schema=HEADER_V3,end_barrier_contract=END_CONTRACT,plan_sha256=plan_sha,window=window,
             code_manifest=sources_manifest,candles=candles,candles_known_at_wall_ms=candle_known,
             data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
+        if state.isolate_source_time:header['source_time_contract']=state.source_contract
         lifecycle['deadline_ns']=end
 
         def publish(kind,payload):
@@ -284,14 +286,14 @@ async def _window(root,plan,window,anchor,client):
         clock_seal=await worker.call(partial(clock.finish,end_observation,finalized=finalized,lifecycle=deepcopy(lifecycle)))
         metrics['seal_created_ns']=time.monotonic_ns()
         await worker.call(capture.append,'seal',dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
-            events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()),clock_seal=clock_seal))
+            events=state.event_count,checkpoint_sha256=digest(state.checkpoints.summary()),clock_seal=clock_seal,**state.capture_fields()))
         await worker.call(capture.close)
         discipline.release(finalized)
         metrics['recording_closed_ns']=time.monotonic_ns()
         metrics['lifecycle_durations']=lifecycle_durations(lifecycle)
         startup['phase']='COMPLETE'
         metrics.update(elapsed_seconds=time.perf_counter()-started,cpu_seconds=time.process_time()-cpu_started)
-        return dict(window=window['id'],status='COMPLETE',frames=state.frames,events=len(state.events),resources=metrics)
+        return dict(window=window['id'],status='COMPLETE',frames=state.frames,events=state.event_count,resources=metrics,**state.capture_fields())
     except BaseException as error:
         primary_error=error
         discipline.sequence.failed=True
@@ -367,7 +369,10 @@ def compare(evidence,selection):
 async def run_paper(plan_path,sha,research,output,seconds,qualification=None):
     from orchestration.hyperliquid_v2_campaign import HyperliquidV2Campaign
     from research.run_hyperliquid_paper import run_public
-    plan=load_plan(plan_path,sha);evidence,selection=select_verified(research,plan)
+    plan=load_plan(plan_path,sha)
+    if source_contract(plan)==RECEIPT_CAUSAL_CAPTURE:
+        raise ValueError('SOURCE_TIME_CAPTURE_REQUIRES_SEPARATE_PAPER_QUALIFICATION')
+    evidence,selection=select_verified(research,plan)
     del evidence  # constructor re-verifies raw inputs; do not retain two full evidence graphs
     if plan['purpose']!='VALIDATION':raise ValueError('only fixed-design VALIDATION may enter public Paper')
     # No V1 fallback, including when zero pairs qualify. Preserve inspectable negative evidence.
@@ -394,6 +399,8 @@ def main(argv=None):
     p.add_argument('--coins',nargs='+',help='Explicit metadata wire identities, frozen before observations')
     p.add_argument('--research-limits',type=Path,help='Preregister resource/channel limits; semantic changes require new qualification')
     p.add_argument('--temporal-config',type=Path,help='Opt-in versioned Research estimand; prevents operational admission until separately qualified')
+    p.add_argument('--source-time-contract',choices=[RECEIPT_CAUSAL_CAPTURE,STRICT_SOURCE_TIME],default=RECEIPT_CAUSAL_CAPTURE,
+        help='Preserve receipt-causal raw capture; uncertain source ages veto the entire window for qualified metrics')
     from research.research_files.hyperliquid_observation_profile import LEGACY_PROFILE,OBSERVATION_PROFILE
     p.add_argument('--data-profile',choices=[LEGACY_PROFILE,OBSERVATION_PROFILE],default=OBSERVATION_PROFILE,
         help='Explicit versioned observations; old plans retain their original profile and receipt')
@@ -413,7 +420,8 @@ def main(argv=None):
             assumptions=json.loads(args.assumptions.read_bytes()) if args.assumptions else None,coins=args.coins,
             limits=json.loads(args.research_limits.read_bytes()) if args.research_limits else None,data_profile=args.data_profile,
             l2_fast=(args.l2_feed=='FAST_5' or (args.l2_feed is None and args.data_profile==OBSERVATION_PROFILE)),
-            temporal_config=read_config(args.temporal_config).payload() if args.temporal_config else None)
+            temporal_config=read_config(args.temporal_config).payload() if args.temporal_config else None,
+            source_time_contract=args.source_time_contract)
         write_new(args.output/'paper_config.json',json.loads(args.config.read_bytes()))
     elif args.command=='acquire':result=asyncio.run(acquire(args.plan,args.plan_sha256,args.output))
     elif args.command=='evaluate':result=evaluate(args.plan,args.plan_sha256,args.research)

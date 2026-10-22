@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from common.research_encoding import digest,encoded
 from common.checkpoint_timing import CheckpointTimingError
+from common.source_clock import source_contract,RECEIPT_CAUSAL_CAPTURE
 from market_data.market_files.mexc_feed_evidence import ReceiveClock,sample_receive_clock,clock_anomalies
 
 PLAN_V2='STARK_HL_RESEARCH_V2_PLAN_V2'
@@ -94,6 +95,10 @@ def barrier(value,window,start,end,*,closing=False):
 
 
 def verify_header(plan,window,header):
+    contract=source_contract(plan)
+    if ((contract==RECEIPT_CAUSAL_CAPTURE and header.get('source_time_contract')!=contract)
+            or (contract!=RECEIPT_CAUSAL_CAPTURE and 'source_time_contract' in header)):
+        raise ValueError('HL_SOURCE_TIME_HEADER_CONTRACT_DIFFERS')
     d=header.get('clock_discipline')
     if (not modern(plan) or plan.get('clock_contract')!=CONTRACT or header.get('schema') not in (HEADER_V2,HEADER_V3)
             or (header.get('schema')==HEADER_V3 and header.get('end_barrier_contract')!=END_CONTRACT)
@@ -304,6 +309,7 @@ class CampaignClock:
             plan_sha256=digest(self.plan),window_sha256=digest(window),preflight=deepcopy(self.preflight),anchor_index=index)
         d['sha256']=digest(d)
         header=dict(schema=HEADER_V2,clock_discipline=d,clock_anchor=anchor_point(self.plan,anchor),start_ns=start,end_ns=end)
+        if source_contract(self.plan)==RECEIPT_CAUSAL_CAPTURE:header['source_time_contract']=RECEIPT_CAUSAL_CAPTURE
         verify_header(self.plan,window,header)
         self.active=anchor
         return header

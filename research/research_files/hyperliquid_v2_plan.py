@@ -8,6 +8,7 @@ from decimal import Decimal as D
 from pathlib import Path
 import hashlib,json,math,re
 from common.research_encoding import encoded,digest
+from common.source_clock import source_contract,STRICT_SOURCE_TIME
 from research.research_files.research_evidence import read_json
 from orchestration.hyperliquid_policy import CampaignConfig
 from market_data.market_files.hyperliquid_spot import HyperliquidSpotInstrument
@@ -51,6 +52,8 @@ def validate_plan(plan):
     if ((modern(plan) and plan.get('clock_contract')!=CONTRACT)
             or (not modern(plan) and 'clock_contract' in plan)):
         raise ValueError('HL_EXPLICIT_CLOCK_PLAN_VERSION_REQUIRED')
+    if source_contract(plan)!=STRICT_SOURCE_TIME and not modern(plan):
+        raise ValueError('SOURCE_TIME_CAPTURE_REQUIRES_CLOCK_PLAN_V2')
     from research.research_files.hyperliquid_observation_profile import data_profile
     data_profile(plan)
     if plan.get('purpose') not in ('EXPLORATORY','VALIDATION','SYNTHETIC_TEST_ONLY'):raise ValueError('explicit data origin/purpose required')
