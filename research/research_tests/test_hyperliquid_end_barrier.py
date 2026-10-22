@@ -171,6 +171,18 @@ class EndBarrierTests(unittest.TestCase):
         self.assertIn('HL_FIXED_WINDOW_END_MISSED',diagnostic['primary_failure'])
         self.assertIn('injected cleanup error',diagnostic['cleanup_error'])
 
+    def test_generator_cleanup_cannot_replace_original_causal_failure(self):
+        case=LifecycleCase()
+        async def stream(*a,**kw):
+            try:
+                value=frame(case.sim.read(),case.plan['instruments'][0]['coin'])
+                await case.until(case.header_clock['end_ns']);await case.cooperative_tail(1)
+                yield value
+            finally:raise OSError('injected generator close failure')
+        with patch.object(case,'stream',return_value=stream):report=self.failed(case,'HL_IN_WINDOW_FRAME_DELIVERED_AFTER_DEADLINE')
+        self.assertEqual(report['primary_failure'],'ValueError:HL_IN_WINDOW_FRAME_DELIVERED_AFTER_DEADLINE')
+        self.assertIn('injected generator close failure',report['producer_cleanup_errors'][0])
+
     def test_following_window_refused_without_new_recording(self):
         case=LifecycleCase(starvation=251)
         with tempfile.TemporaryDirectory() as d:

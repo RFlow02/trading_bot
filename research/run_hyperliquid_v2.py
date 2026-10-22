@@ -5,7 +5,6 @@ or repairs gaps. evaluate/replay are offline. No wallets, accounts, or orders.
 """
 import argparse,asyncio,hashlib,json,time,uuid,sys
 from copy import deepcopy
-from contextlib import aclosing
 from inspect import iscoroutinefunction
 from dataclasses import asdict
 from functools import partial
@@ -134,6 +133,7 @@ async def _window(root,plan,window,anchor,client):
         queue_depth_at_end=None,max_queue_depth=0,queue_capacity=limits.queue_size,
         frames_published=0,checkpoints_published=0,records_persisted=0)
     metrics['lifecycle']=lifecycle;wakeup=asyncio.Event();stop=asyncio.Event();primary_error=None
+    producer_cleanup_errors=[]
     started=time.perf_counter();cpu_started=time.process_time()
 
     async def prepare_stage(name,operation):
@@ -194,11 +194,21 @@ async def _window(root,plan,window,anchor,client):
             seconds=max(.001,(end-time.monotonic_ns())/1e9)
             options=dict(l2_fast=True) if plan.get('l2_fast',False) else {}
             if getattr(public_frames,'supports_stop_event',False) is True:options['stop_event']=stop
+            stream=None;source_error=None
             try:
-                async with aclosing(public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0,**options)) as stream:
-                    async for frame in stream:publish('frame',frame)
+                stream=public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0,**options)
+                async for frame in stream:publish('frame',frame)
+            except BaseException as error:
+                source_error=error;raise
             finally:
-                lifecycle['feed_completed_ns']=time.monotonic_ns();wakeup.set()
+                try:
+                    close=getattr(stream,'aclose',None)
+                    if callable(close):await close()
+                except BaseException as close_error:
+                    if source_error is None:raise
+                    if len(producer_cleanup_errors)<2:producer_cleanup_errors.append(failure_detail(close_error)[:500])
+                finally:
+                    lifecycle['feed_completed_ns']=time.monotonic_ns();wakeup.set()
         async def checkpoints():
             due=first_checkpoint_ns+limits.sample_ms*1000000
             try:
@@ -291,7 +301,8 @@ async def _window(root,plan,window,anchor,client):
                 lifecycle_durations=lifecycle_durations(lifecycle),
                 primary_failure=primary_failure(error),resources=dict(max_queue_depth=metrics['max_queue_depth'],
                     peak_observed_rss_bytes=metrics['peak_observed_rss_bytes'],persistence_ns=metrics['persistence_ns'],
-                    max_persistence_ns=metrics['max_persistence_ns']),failed_clock_samples=failed_clock_samples(error))
+                    max_persistence_ns=metrics['max_persistence_ns']),failed_clock_samples=failed_clock_samples(error),
+                producer_cleanup_errors=list(producer_cleanup_errors))
             return report
         def cleanup():
             report=failure_report()
