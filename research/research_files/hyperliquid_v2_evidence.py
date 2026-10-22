@@ -15,6 +15,7 @@ from research.research_files.hyperliquid_v2_channels import ResearchChannels,sna
 from research.research_files.hyperliquid_v2_plan import validate_plan,classify_hl,dynamic_tick,ResearchLimits
 from research.research_files.hyperliquid_v2_resources import check_rss,bounded_json_size
 from common.research_encoding import digest
+from common.source_clock import source_contract,RECEIPT_CAUSAL_CAPTURE,SourceTimeQualificationError
 from research.research_files.research_evidence import replay_symbol
 from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs
@@ -98,7 +99,7 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
         elif kind=='seal':seal=payload
         else:raise ValueError('HL_UNDECLARED_RESEARCH_RECORD')
     expected_seal=dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
-            events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()))
+            events=state.event_count,checkpoint_sha256=digest(state.checkpoints.summary()),**state.capture_fields())
     if clock is not None:
         if seal is None or type(seal.get('clock_seal')) is not dict:raise ValueError('HL_CLOCK_SEAL_REQUIRED')
         stored=seal['clock_seal']
@@ -174,19 +175,30 @@ def build_campaign(root,plan):
     chain=CampaignClockChain(plan)
     limits=ResearchLimits(**plan['research_limits']);evidence_bytes=0;check_rss(limits)
     for window in plan['windows']:
+        source_veto={};raw_window={}
         try:
-            rows=build_window(Path(root)/window['id'],plan,window)
+            if source_contract(plan)==RECEIPT_CAUSAL_CAPTURE:
+                h,m,state,start,end,deadlines=_replay_window(Path(root)/window['id'],plan,window,capture_source_manifest=code_manifest())
+                # A source-age veto must not erase an otherwise verified clock
+                # bridge or prevent a later independently complete window's replay.
+                chain.accept(dict(id=window['id'],clock_evidence=state.clock_evidence));anchors.append(h['clock_anchor'])
+                raw_window=dict(start_ns=start,end_ns=end,recording_sha256=m['database_sha256'],acquisition_status='COMPLETE')
+                rows=_window_outputs(plan,window,h,m,state,start,end,deadlines)
+            else:
+                rows=build_window(Path(root)/window['id'],plan,window)
+                chain.accept(next(iter(rows.values())));anchors.append(next(iter(rows.values()))['clock_anchor'])
             evidence_bytes+=bounded_json_size(rows,limits.max_evidence_mib*1024*1024-evidence_bytes)
             check_rss(limits)
-            chain.accept(next(iter(rows.values())))
-            anchors.append(next(iter(rows.values()))['clock_anchor'])
         except (ValueError,KeyError,TypeError,OSError,ArithmeticError) as error:
-            failures.append(dict(window=window['id'],error=type(error).__name__+':'+str(error)));rows={}
+            if isinstance(error,SourceTimeQualificationError):
+                source_veto=dict(source_time_qualification=error.source_time_qualification,raw_capture_status='COMPLETE',**raw_window)
+            failures.append(dict(window=window['id'],error=type(error).__name__+':'+str(error),**source_veto));rows={}
         for instrument in plan['instruments']:
             coin=instrument['coin']
-            windows[coin].append(rows.get(coin,dict(id=window['id'],regime=window['regime'],symbol=coin,
+            unavailable=dict(id=window['id'],regime=window['regime'],symbol=coin,
                 start_ns=None,end_ns=None,data_status='UNAVAILABLE',acquisition_status='FAILED',
-                recording_sha256='FAILED:'+window['id'],market=dict(instrument=instrument),admission=dict(status='REFUSED'))))
+                recording_sha256='FAILED:'+window['id'],market=dict(instrument=instrument),admission=dict(status='REFUSED'))
+            unavailable.update(source_veto);windows[coin].append(rows.get(coin,unavailable))
     if not modern(plan) and anchors and any(a!=anchors[0] for a in anchors):raise ValueError('HL_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
     shadows={coin:evaluate_campaign(rows,plan,
         instrument_classifier=lambda market,admission:classify_hl(market,admission,plan['classification_registry']),

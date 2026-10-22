@@ -12,6 +12,8 @@ from market_data.market_files.hyperliquid_events import trade_identity,bbo_field
 from replay.replay_files.raw_market_models import RawRecordType as K,ReceiveTiming,TickerData,TradeData
 from research.research_files.research_readiness import CapabilityObservation
 from common.research_encoding import digest,encoded
+from common.source_clock import SourceClockError,SourceTimeQualificationError,source_contract,RECEIPT_CAUSAL_CAPTURE
+from common.temporal_config import MAX_NS
 from research.research_files.hyperliquid_v2_plan import ResearchLimits
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE
 from market_data.market_files.hyperliquid_snapshot_feed import snapshot_core
@@ -41,14 +43,45 @@ def channel_expiry(event,limit):
 class ResearchChannels:
     def __init__(self,plan,*,window_start_wall_ms=None):
         self.data_profile=data_profile(plan)
+        self.clock_domain=plan['clock_domain_id']
+        self.source_contract=source_contract(plan)
+        self.isolate_source_time=self.source_contract==RECEIPT_CAUSAL_CAPTURE
         self.l2_fast=plan.get('l2_fast',False)
         self.limits=ResearchLimits(**plan['research_limits'])
         self.instruments={i['coin']:HyperliquidSpotInstrument.from_payload(i) for i in plan['instruments']}
         self.books={c:L2SnapshotBook(i,self.limits.depth_band_bps/100) for c,i in self.instruments.items()}
         self.checkpoints=CapabilityObservation(limits=self.limits.freshness)
-        self.events=[];self.latest={};self.source={};self.ids={};self.last=(-1,-1)
+        self._events=[];self.latest={};self.source={};self.ids={};self.last=(-1,-1)
+        self.observations=0;self.excluded=0;self.source_vetoes={};self.first_exclusion=None;self.last_exclusion=None
         self.frames=0;self.event_bytes=0;self.duplicates=0;self.bbo={}
         self.window_start_wall_ms=window_start_wall_ms;self.pre_window_trades=0
+
+    @property
+    def event_count(self):return len(self._events)
+
+    @property
+    def events(self):
+        # Never let a caller silently analyze a population with uncertain events
+        # removed. The entire fixed window is unavailable for qualified estimates.
+        if self.excluded:raise SourceTimeQualificationError(self.source_time_summary())
+        return self._events
+
+    def source_time_summary(self):
+        return dict(schema='STARK_SOURCE_TIME_CAPTURE_QUALIFICATION_V1',contract=self.source_contract,
+            status='REFUSED' if self.excluded else 'LEGACY_SOURCE_GATES_SATISFIED',
+            independent_offset_measured=False,observations=self.observations,excluded_events=self.excluded,
+            by_channel=[dict(coin=coin,channel=channel,**counts) for (coin,channel),counts in sorted(self.source_vetoes.items())],
+            first_exclusion=None if self.first_exclusion is None else dict(self.first_exclusion),
+            last_exclusion=None if self.last_exclusion is None else dict(self.last_exclusion))
+
+    def capture_fields(self):
+        return dict(source_time_qualification=self.source_time_summary()) if self.isolate_source_time else {}
+
+    def _budget(self,coin,kind,source,ns,payload):
+        self.observations+=1
+        self.event_bytes+=len(encoded(dict(coin=coin,kind=kind.value,source=source,ns=ns,payload=payload.__dict__)))
+        if self.observations>self.limits.max_events or self.event_bytes>self.limits.max_mib*1024*1024:
+            raise ValueError('HL_RESEARCH_NORMALIZED_EVENT_BUDGET')
 
     def _clock(self,ns,wall):
         if type(ns) is not int or type(wall) is not int or ns<self.last[0] or wall<self.last[1]:
@@ -58,17 +91,36 @@ class ResearchChannels:
     def _event(self,coin,kind,source,ns,wall,payload):
         key=(coin,kind);prior=self.source.get(key)
         limit={K.MARKET_TICKER:self.limits.ticker_ms,K.MARKET_BOOK:self.limits.depth_ms,K.MARKET_TRADE:self.limits.trade_ms}[kind]
-        if not 0<=wall-source<=limit or (prior is not None and source<prior):raise ValueError('HL_RESEARCH_SOURCE_CLOCK_INVALID')
+        if not 0<=wall-source<=limit or (prior is not None and source<prior):
+            channel={K.MARKET_TICKER:'bbo',K.MARKET_BOOK:'l2Book',K.MARKET_TRADE:'trades'}[kind]
+            if not self.isolate_source_time or (prior is not None and source<prior):
+                raise SourceClockError(coin=coin,channel=channel,source_ms=source,wall_ms=wall,received_ns=ns,
+                    limit_ms=limit,prior_source_ms=prior,local_domain=self.clock_domain)
+            self._budget(coin,kind,source,ns,payload)
+            self.source[key]=source;self.latest.pop(key,None);self.excluded+=1
+            reason='negative_apparent_age' if source>wall else 'stale_apparent_age'
+            counts=self.source_vetoes.get((coin,channel))
+            if counts is None:
+                counts=dict(negative_apparent_age=0,stale_apparent_age=0);self.source_vetoes[(coin,channel)]=counts
+            counts[reason]+=1
+            fact=dict(frame_ordinal=self.frames,coin=coin,channel=channel,source_ms=source,received_ns=ns,
+                received_wall_ms=wall,apparent_age_ms=wall-source,freshness_limit_ms=limit,reason=reason)
+            if self.first_exclusion is None:self.first_exclusion=dict(fact)
+            self.last_exclusion=fact
+            return
         self.source[key]=source
         row=SimpleNamespace(symbol=coin,record_type=kind,payload=payload,
             timing=ReceiveTiming(source,wall,ns,ns),source_frame_ordinal=self.frames,
-            source_event_ordinal=len(self.events))
-        self.event_bytes+=len(encoded(dict(coin=coin,kind=kind.value,source=source,ns=ns,payload=payload.__dict__)))
-        if len(self.events)>=self.limits.max_events or self.event_bytes>self.limits.max_mib*1024*1024:
-            raise ValueError('HL_RESEARCH_NORMALIZED_EVENT_BUDGET')
-        self.events.append(row);self.latest[key]=row
+            source_event_ordinal=self.event_count)
+        self._budget(coin,kind,source,ns,payload)
+        self._events.append(row);self.latest[key]=row
 
     def frame(self,frame):
+        try:return self._frame(frame)
+        except SourceClockError as error:
+            error.bind_frame(frame);raise
+
+    def _frame(self,frame):
         ns,wall=frame['received_ms']*1000000,frame['received_wall_ms'];self._clock(ns,wall)
         self.frames+=1
         if self.frames>self.limits.max_frames:raise ValueError('HL_RESEARCH_FRAME_BUDGET')
@@ -85,6 +137,7 @@ class ResearchChannels:
             if coin not in self.books:raise ValueError('HL_RESEARCH_UNDECLARED_IDENTITY')
             source=raw.get('time')
             if type(source) is not int or source<=0:raise ValueError('HL_SOURCE_TIME_REQUIRED')
+            if self.isolate_source_time and source>MAX_NS:raise ValueError('HL_SOURCE_TIME_RANGE')
             if channel=='trades':
                 key,terms=trade_identity(raw,coin)
                 if key in self.ids:
