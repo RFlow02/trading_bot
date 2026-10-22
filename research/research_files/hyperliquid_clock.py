@@ -1,0 +1,265 @@
+"""Bounded per-window UTC clock evidence. No clock writes or exchange authority."""
+import asyncio,hashlib,time
+from copy import deepcopy
+
+from common.research_encoding import digest,encoded
+from market_data.market_files.mexc_feed_evidence import ReceiveClock,sample_receive_clock,clock_anomalies
+
+PLAN_V2='STARK_HL_RESEARCH_V2_PLAN_V2'
+HEADER_V2='STARK_HL_RESEARCH_WINDOW_V2'
+CONTRACT='HL_UTC_PER_WINDOW_CLOCK_V1'
+NS=1000000
+TOLERANCE=250*NS
+SAMPLE_SPAN=5*NS
+IDLE_GAP=12*1000000000
+LIVE_GAP=3000000000
+MAX_PREFLIGHT=10000
+
+
+def modern(plan):return plan.get('schema')==PLAN_V2
+
+
+def payload(sample):
+    return dict(wall_ns=sample.wall_ns,monotonic_before_ns=sample.monotonic_before_ns,monotonic_after_ns=sample.monotonic_after_ns)
+
+
+def original(value):
+    if type(value) is not dict or set(value)!={'wall_ns','monotonic_before_ns','monotonic_after_ns'}:
+        raise ValueError('HL_CLOCK_SAMPLE_SHAPE')
+    if any(type(v) is not int or v<0 for v in value.values()):raise ValueError('HL_CLOCK_SAMPLE_TYPE')
+    sample=ReceiveClock(**value)
+    if not 0<=sample.monotonic_after_ns-sample.monotonic_before_ns<=SAMPLE_SPAN:
+        raise ValueError('HL_CLOCK_SAMPLE_BRACKET_TOO_WIDE')
+    return sample
+
+
+def sample_clock():
+    sample=sample_receive_clock(wall_clock=time.time_ns,monotonic_clock=time.monotonic_ns)
+    original(payload(sample))
+    return payload(sample)
+
+
+def point(value):
+    s=original(value)
+    return s.monotonic_before_ns//NS*NS,s.wall_ns//NS
+
+
+def coherent(anchor,current):
+    a,b=original(anchor),original(current)
+    lower=b.wall_ns-a.wall_ns-(b.monotonic_after_ns-a.monotonic_before_ns)
+    upper=b.wall_ns-a.wall_ns-(b.monotonic_before_ns-a.monotonic_after_ns)
+    if min(lower,upper)<-TOLERANCE or max(lower,upper)>TOLERANCE:
+        raise ValueError('HL_CLOCK_ANCHOR_COHERENCE_EXCEEDED')
+
+
+class Sequence:
+    def __init__(self,initial=None):self.previous=deepcopy(initial);self.failed=False
+
+    def observe(self,value,*,gap=IDLE_GAP,anchor=None):
+        if self.failed:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
+        try:
+            current=original(value)
+            if self.previous is not None:
+                previous=original(self.previous)
+                if clock_anomalies(previous,current,tolerance_ns=TOLERANCE):raise ValueError('HL_CLOCK_DISCONTINUITY_OR_ROLLBACK')
+                coherent(self.previous,value)
+                if current.monotonic_before_ns-previous.monotonic_after_ns>gap:
+                    raise ValueError('HL_CLOCK_UNOBSERVED_GAP')
+            if anchor is not None:coherent(anchor,value)
+            self.previous=deepcopy(value)
+        except (ValueError,TypeError,KeyError):
+            self.failed=True;raise
+
+
+def anchor_point(plan,value):
+    ns,wall=point(value)
+    return dict(clock_domain_id=plan['clock_domain_id'],mono_ns=ns,wall_ms=wall)
+
+
+def bounds(window,anchor):
+    start=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*NS
+    return start,start+(window['end_wall_ms']-window['start_wall_ms'])*NS
+
+
+def barrier(value,window,start,end,*,closing=False):
+    ns,wall=point(value);target_ns=end if closing else start
+    target_wall=window['end_wall_ms'] if closing else window['start_wall_ms']
+    if not 0<=wall-target_wall<=250 or not 0<=ns-target_ns<=TOLERANCE:
+        raise ValueError('HL_FIXED_WINDOW_END_MISSED' if closing else 'FIXED_WINDOW_START_MISSED')
+
+
+def verify_header(plan,window,header):
+    d=header.get('clock_discipline')
+    if (not modern(plan) or plan.get('clock_contract')!=CONTRACT or header.get('schema')!=HEADER_V2
+            or type(d) is not dict or set(d)!={'schema','contract','clock_domain_id','plan_sha256','window_sha256','preflight','anchor_index','sha256'}
+            or d.get('schema')!='STARK_HL_WINDOW_CLOCK_EVIDENCE_V1' or d.get('contract')!=CONTRACT
+            or d.get('clock_domain_id')!=plan['clock_domain_id'] or d.get('plan_sha256')!=digest(plan)
+            or d.get('window_sha256')!=digest(window) or d.get('sha256')!=digest({k:v for k,v in d.items() if k!='sha256'})):
+        raise ValueError('HL_WINDOW_CLOCK_CONTRACT_OR_BINDING')
+    probes=d['preflight'];index=d['anchor_index']
+    if type(probes) is not list or not 2<=len(probes)<=MAX_PREFLIGHT or type(index) is not int or not 0<=index<len(probes)-1:
+        raise ValueError('HL_WINDOW_CLOCK_PREFLIGHT_ENVELOPE')
+    sequence=Sequence()
+    for value in probes:sequence.observe(value)
+    anchor=probes[index]
+    if not 0<window['start_wall_ms']*NS-original(anchor).wall_ns<=1000*NS:
+        raise ValueError('HL_WINDOW_CLOCK_ANCHOR_NOT_NEAR_START')
+    start,end=bounds(window,anchor_point(plan,anchor))
+    if any(point(v)[0]>=start and point(v)[1]>=window['start_wall_ms'] for v in probes[:-1]):
+        raise ValueError('HL_WINDOW_CLOCK_START_ALREADY_CROSSED')
+    if original(probes[0]).wall_ns<plan['created_wall_ms']*NS:raise ValueError('HL_CLOCK_PREFLIGHT_PRECEDES_PLAN')
+    if header.get('clock_anchor')!=anchor_point(plan,anchor):raise ValueError('HL_WINDOW_CLOCK_ANCHOR_SUBSTITUTED')
+    start,end=bounds(window,header['clock_anchor'])
+    if header.get('start_ns')!=start or header.get('end_ns')!=end:raise ValueError('HL_WINDOW_CLOCK_BOUNDARIES_SUBSTITUTED')
+    barrier(probes[-1],window,start,end)
+    coherent(anchor,probes[-1])
+    return deepcopy(d)
+
+
+class WindowClock:
+    """Same original-sample checks in recording and replay, no in-window reanchor."""
+    def __init__(self,plan,window,header):
+        self.descriptor=verify_header(plan,window,header);self.window=window
+        self.anchor=self.descriptor['preflight'][self.descriptor['anchor_index']]
+        self.start,self.end=header['start_ns'],header['end_ns']
+        self.bus=Sequence(self.descriptor['preflight'][-1]);self.processing=Sequence()
+        self.hash=hashlib.sha256(encoded(self.descriptor));self.count=0;self.failed=False;self.transport=None
+        self.last_checkpoint=None;self.checkpoint_gap=2*plan['research_limits']['sample_ms']*NS
+
+    def accept(self,kind,value):
+        if self.failed:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
+        try:self._accept(kind,value)
+        except BaseException:
+            self.failed=True;raise
+
+    def _accept(self,kind,value):
+        if kind not in ('frame','checkpoint'):raise ValueError('HL_CLOCK_UNDECLARED_RECORD')
+        observed=value['clock_observation'];ns,wall=point(observed)
+        actual=(value['received_ms']*NS,value['received_wall_ms']) if kind=='frame' else (value['monotonic_ns'],value['wall_ms'])
+        if actual!=(ns,wall):raise ValueError('HL_CLOCK_RECEIPT_SAMPLE_SUBSTITUTED')
+        if not self.start<=ns<=self.end or not self.window['start_wall_ms']<=wall<=self.window['end_wall_ms']:
+            raise ValueError('HL_CLOCK_RECORD_OUTSIDE_FROZEN_WINDOW')
+        self.bus.observe(observed,gap=LIVE_GAP,anchor=self.anchor)
+        if kind=='checkpoint':
+            if ((self.last_checkpoint is None and ns-self.start>1000000000)
+                    or (self.last_checkpoint is not None and not 0<ns-self.last_checkpoint<=self.checkpoint_gap)):
+                raise ValueError('HL_CHECKPOINT_ORDER_OR_SCHEDULE')
+            self.last_checkpoint=ns
+        processed=value['processing_clock_observation'];pn,pw=point(processed)
+        if (pn//NS,pw)!=(value['processing_ms'],value['processing_wall_ms']) or original(processed).monotonic_before_ns<original(observed).monotonic_after_ns:
+            raise ValueError('HL_CLOCK_PROCESSING_SAMPLE_SUBSTITUTED')
+        self.processing.observe(processed,gap=IDLE_GAP,anchor=self.anchor)
+        if kind=='frame':
+            if any(type(value[k]) is not int for k in ('source_received_ms','source_received_wall_ms')):
+                raise ValueError('HL_CLOCK_TRANSPORT_SAMPLE_TYPE')
+            sn,sw=value['source_received_ms']*NS,value['source_received_wall_ms']
+            if sn>ns or sw>wall or sn<self.start or sw<self.window['start_wall_ms']:
+                raise ValueError('HL_CLOCK_TRANSPORT_AVAILABILITY_DIFFERS')
+            projected=point(self.anchor)[1]+(sn-point(self.anchor)[0])//NS
+            if abs(sw-projected)>250:raise ValueError('HL_CLOCK_TRANSPORT_DOMAINS_DIVERGED')
+            if self.transport is not None and (sn<self.transport[0] or sw<self.transport[1]):
+                raise ValueError('HL_CLOCK_TRANSPORT_ROLLBACK')
+            self.transport=(sn,sw)
+        self.hash.update(encoded(dict(kind=kind,clock_observation=observed,processing_clock_observation=processed)))
+        self.count+=1
+
+    def finish(self,value):
+        if self.failed:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
+        try:return self._finish(value)
+        except BaseException:
+            self.failed=True;raise
+
+    def _finish(self,value):
+        if self.last_checkpoint is None or self.end-self.last_checkpoint>1000000000:
+            raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
+        self.bus.observe(value,gap=LIVE_GAP,anchor=self.anchor)
+        if self.processing.previous is not None and original(value).monotonic_before_ns<original(self.processing.previous).monotonic_after_ns:
+            raise ValueError('HL_CLOCK_END_PRECEDES_PROCESSING')
+        barrier(value,self.window,self.start,self.end,closing=True)
+        return dict(schema='STARK_HL_WINDOW_CLOCK_SEAL_V1',end_observation=deepcopy(value),
+            observations=self.count,trace_sha256=self.hash.hexdigest())
+
+
+class CampaignClock:
+    """One campaign identity, continuously checked idle bridges and local windows."""
+    def __init__(self,plan):
+        if not modern(plan) or plan.get('clock_contract')!=CONTRACT:raise ValueError('HL_ACQUISITION_REQUIRES_CLOCK_PLAN_V2')
+        self.plan=plan;self.sequence=Sequence();self.preflight=[];self.active=None
+
+    def observe(self):
+        try:
+            value=sample_clock()
+            self.sequence.observe(value,gap=LIVE_GAP if self.active else IDLE_GAP,anchor=self.active)
+            if self.active is None:
+                if len(self.preflight)>=MAX_PREFLIGHT:raise ValueError('HL_CLOCK_PREFLIGHT_BUDGET')
+                self.preflight.append(value)
+            return value
+        except BaseException:
+            self.sequence.failed=True;raise
+
+    async def checked_call(self,fn,*args):
+        """Observe idle continuity even while a public REST worker is blocked."""
+        self.observe()
+        task=asyncio.create_task(asyncio.to_thread(fn,*args))
+        try:
+            while not task.done():
+                await asyncio.wait({task},timeout=10)
+                self.observe()
+            return task.result()
+        finally:
+            if not task.done():task.cancel()
+
+    async def wait_wall(self,target):
+        while True:
+            value=self.observe();remaining=target-original(value).wall_ns
+            if remaining<=0:return value
+            await asyncio.sleep(min(10,remaining/1000000000))
+
+    async def begin(self,window):
+        try:return await self._begin(window)
+        except BaseException:
+            self.sequence.failed=True;raise
+
+    async def _begin(self,window):
+        await self.wait_wall(window['start_wall_ms']*NS-500*NS)
+        anchor=self.preflight[-1];index=len(self.preflight)-1
+        if not 0<window['start_wall_ms']*NS-original(anchor).wall_ns<=1000*NS:raise ValueError('FIXED_WINDOW_START_MISSED')
+        start,end=bounds(window,anchor_point(self.plan,anchor))
+        while True:
+            value=self.observe();ns,wall=point(value)
+            if wall>=window['start_wall_ms'] and ns>=start:break
+            await asyncio.sleep(min(.01,max(.001,(window['start_wall_ms']-wall)/1000)))
+        d=dict(schema='STARK_HL_WINDOW_CLOCK_EVIDENCE_V1',contract=CONTRACT,clock_domain_id=self.plan['clock_domain_id'],
+            plan_sha256=digest(self.plan),window_sha256=digest(window),preflight=deepcopy(self.preflight),anchor_index=index)
+        d['sha256']=digest(d)
+        header=dict(schema=HEADER_V2,clock_discipline=d,clock_anchor=anchor_point(self.plan,anchor),start_ns=start,end_ns=end)
+        verify_header(self.plan,window,header)
+        self.active=anchor
+        return header
+
+    async def close(self,window,start,end):
+        try:return await self._close(window,start,end)
+        except BaseException:
+            self.sequence.failed=True;raise
+
+    async def _close(self,window,start,end):
+        while True:
+            value=self.observe();ns,wall=point(value)
+            if ns>=end and wall>=window['end_wall_ms']:break
+            await asyncio.sleep(.001)
+        barrier(value,window,start,end,closing=True)
+        self.active=None;self.preflight=[deepcopy(value)]
+        return value
+
+
+class CampaignClockChain:
+    def __init__(self,plan):self.plan=plan;self.index=0;self.previous_end=None
+
+    def accept(self,row):
+        if not modern(self.plan):return
+        expected=self.plan['windows'][self.index]
+        if row['id']!=expected['id']:raise ValueError('HL_CAMPAIGN_CLOCK_CHAIN_INCOMPLETE')
+        clock=row['clock_evidence'];d=clock['descriptor']
+        if self.previous_end is not None and d['preflight'][0]!=self.previous_end:
+            raise ValueError('HL_CAMPAIGN_CLOCK_BRIDGE_SUBSTITUTED')
+        self.previous_end=deepcopy(clock['end_observation']);self.index+=1

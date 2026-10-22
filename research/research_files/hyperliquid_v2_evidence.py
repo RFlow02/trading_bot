@@ -20,6 +20,7 @@ from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs
 from pair_selection.selector_files import pair_metrics_updated as m
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,snapshot_bounds,gate_evidence,observed_quote_events
+from research.research_files.hyperliquid_clock import modern,HEADER_V2,WindowClock,CampaignClockChain
 
 
 def code_manifest():return source_manifest(ROOT,QUALIFICATION_SOURCES)
@@ -55,7 +56,8 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
     separate non-operational shadow may request preserved historical sources.
     """
     header,manifest=recording_info(path)
-    if (header.get('schema')!='STARK_HL_RESEARCH_WINDOW_V1' or header.get('plan_sha256')!=digest(plan)
+    expected_schema=HEADER_V2 if modern(plan) else 'STARK_HL_RESEARCH_WINDOW_V1'
+    if (header.get('schema')!=expected_schema or header.get('plan_sha256')!=digest(plan)
             or header.get('window')!=window or header.get('code_manifest')!=capture_source_manifest
             or header.get('data_origin')!=plan['purpose']):
         raise ValueError('HL_RESEARCH_PLAN_SOURCE_OR_WINDOW_DIFFERS')
@@ -72,11 +74,13 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
             or start!=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*1000000
             or anchor['wall_ms']<plan['created_wall_ms']):raise ValueError('HL_WINDOW_CLOCK_DOMAIN_DIFFERS')
     state=ResearchChannels(plan,window_start_wall_ms=window['start_wall_ms']);seal=None;deadlines=[];last_checkpoint=None
+    clock=WindowClock(plan,window,header) if modern(plan) else None
     check_rss(state.limits);record_count=0
     for kind,payload in iter_recording(path,manifest):
         record_count+=1
         if record_count%256==0:check_rss(state.limits)
         if seal is not None:raise ValueError('HL_RECORD_AFTER_WINDOW_SEAL')
+        if clock is not None and kind in ('frame','checkpoint'):clock.accept(kind,payload)
         if kind=='frame':
             if plan['purpose']!='SYNTHETIC_TEST_ONLY' and 'wire_text' not in payload:raise ValueError('PUBLIC_RESEARCH_RAW_WIRE_REQUIRED')
             ns=payload['received_ms']*1000000
@@ -93,8 +97,14 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
             deadlines.append(ns);last_checkpoint=ns
         elif kind=='seal':seal=payload
         else:raise ValueError('HL_UNDECLARED_RESEARCH_RECORD')
-    if (seal is None or seal!=dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
-            events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()))):
+    expected_seal=dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
+            events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()))
+    if clock is not None:
+        if seal is None or type(seal.get('clock_seal')) is not dict:raise ValueError('HL_CLOCK_SEAL_REQUIRED')
+        verified=clock.finish(seal['clock_seal']['end_observation'])
+        expected_seal['clock_seal']=verified
+        state.clock_evidence=dict(descriptor=clock.descriptor,end_observation=verified['end_observation'])
+    if seal!=expected_seal:
         raise ValueError('HL_WINDOW_SEAL_OR_COUNTS_DIFFERS')
     if (not deadlines or deadlines[0]-start>1000000000 or end-deadlines[-1]>1000000000
             or any(b-a>2*state.limits.sample_ms*1000000 for a,b in zip(deadlines,deadlines[1:]))):
@@ -146,6 +156,7 @@ def _window_outputs(plan,window,header,manifest,state,start,end,deadlines):
                 actual_bbo=sum(r.symbol==coin and getattr(r,'quote_origin',None)=='ACTUAL_BBO' for r in events),
                 actual_l2_touch=sum(r.symbol==coin and getattr(r,'quote_origin',None)=='ACTUAL_FULL_PRECISION_L2_TOUCH' for r in events),
                 max_entry_age_ms=250,max_future_lag_ms=250,unchanged_price_bridging=False)
+        if modern(plan):output[coin]['clock_evidence']=state.clock_evidence
         if 'temporal_config' in plan:
             from research.research_files.temporal_adapter import analyze_records
             output[coin]['temporal_evidence']=analyze_records([r for r in events if r.symbol==coin],
@@ -157,12 +168,14 @@ def _window_outputs(plan,window,header,manifest,state,start,end,deadlines):
 
 def build_campaign(root,plan):
     preflight=validate_plan(plan);windows={i['coin']:[] for i in plan['instruments']};failures=[];anchors=[]
+    chain=CampaignClockChain(plan)
     limits=ResearchLimits(**plan['research_limits']);evidence_bytes=0;check_rss(limits)
     for window in plan['windows']:
         try:
             rows=build_window(Path(root)/window['id'],plan,window)
             evidence_bytes+=bounded_json_size(rows,limits.max_evidence_mib*1024*1024-evidence_bytes)
             check_rss(limits)
+            chain.accept(next(iter(rows.values())))
             anchors.append(next(iter(rows.values()))['clock_anchor'])
         except (ValueError,KeyError,TypeError,OSError,ArithmeticError) as error:
             failures.append(dict(window=window['id'],error=type(error).__name__+':'+str(error)));rows={}
@@ -171,13 +184,13 @@ def build_campaign(root,plan):
             windows[coin].append(rows.get(coin,dict(id=window['id'],regime=window['regime'],symbol=coin,
                 start_ns=None,end_ns=None,data_status='UNAVAILABLE',acquisition_status='FAILED',
                 recording_sha256='FAILED:'+window['id'],market=dict(instrument=instrument),admission=dict(status='REFUSED'))))
-    if anchors and any(a!=anchors[0] for a in anchors):raise ValueError('HL_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
+    if not modern(plan) and anchors and any(a!=anchors[0] for a in anchors):raise ValueError('HL_CAMPAIGN_CLOCK_ANCHOR_CHANGED')
     shadows={coin:evaluate_campaign(rows,plan,
         instrument_classifier=lambda market,admission:classify_hl(market,admission,plan['classification_registry']),
         price_tick=dynamic_tick,**(dict(native_gate_evidence=lambda w:w.get('v2_gate_evidence',{}))
             if data_profile(plan)==OBSERVATION_PROFILE else {})) for coin,rows in windows.items()}
     check_rss(limits)
-    result=dict(schema='STARK_HL_RESEARCH_V2_EVIDENCE_V1',plan_sha256=digest(plan),source_manifest=code_manifest(),
+    result=dict(schema='STARK_HL_RESEARCH_V2_EVIDENCE_V2' if modern(plan) else 'STARK_HL_RESEARCH_V2_EVIDENCE_V1',plan_sha256=digest(plan),source_manifest=code_manifest(),
         origin=plan['purpose'],windows=windows,shadow=shadows,failures=failures,resource_preflight=preflight,
         operational_use=False,economic_status='NOT_DEMONSTRATED')
     if 'temporal_config' in plan:
