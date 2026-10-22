@@ -5,6 +5,7 @@ import asyncio
 import time
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
+from common.async_stream import drain_producer
 
 from research.research_files.hyperliquid_public_data import PublicInfoClient, HttpTransport, Pacer
 
@@ -36,7 +37,7 @@ def prepare_public_frames():
     return aiohttp
 
 
-async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_fast=False):
+async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_fast=False,stop_event=None):
     """One bounded reader queue / connection for all instruments and consumers.
 
     Gaps are emitted explicitly; observers invalidate and Paper may halt. A
@@ -54,7 +55,7 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_f
         reconnects=0
         try:
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None,connect=20)) as client:
-                while time.monotonic()<end:
+                while time.monotonic()<end and not (stop_event and stop_event.is_set()):
                     try:
                         async with client.ws_connect(WS_URL,heartbeat=15,max_msg_size=2*1024*1024) as ws:
                             for coin in coins:
@@ -62,7 +63,7 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_f
                                     subscription=dict(type=channel,coin=coin)
                                     if channel=='l2Book' and l2_fast:subscription['fast']=True
                                     await ws.send_json(dict(method='subscribe',subscription=subscription))
-                            while time.monotonic()<end:
+                            while time.monotonic()<end and not (stop_event and stop_event.is_set()):
                                 timeout=min(20,max(.01,end-time.monotonic()))
                                 try:message=await ws.receive(timeout=timeout)
                                 except asyncio.TimeoutError:
@@ -92,11 +93,7 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_f
 
     task=asyncio.create_task(reader())
     try:
-        while not task.done() or not queue.empty():
-            try:frame=await asyncio.wait_for(queue.get(),.25)
-            except asyncio.TimeoutError:continue
-            yield frame
-        await task
+        async for frame in drain_producer(queue,task):yield frame
     finally:
         if not task.done():task.cancel()
         await asyncio.gather(task,return_exceptions=True)
@@ -104,6 +101,7 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_f
 
 # Optional preparation hook: a different stream can supply its own local bootstrap.
 public_frames.prepare=prepare_public_frames
+public_frames.supports_stop_event=True
 
 
 class SerialWorker:

@@ -5,6 +5,7 @@ or repairs gaps. evaluate/replay are offline. No wallets, accounts, or orders.
 """
 import argparse,asyncio,hashlib,json,time,uuid,sys
 from copy import deepcopy
+from contextlib import aclosing
 from inspect import iscoroutinefunction
 from dataclasses import asdict
 from functools import partial
@@ -20,7 +21,7 @@ from orchestration.hyperliquid_policy import CampaignConfig,ROOT
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
 from research.research_files.hyperliquid_v2_resources import rss_bytes,check_rss
-from research.research_files.hyperliquid_clock import PLAN_V2,CONTRACT,CampaignClock,WindowClock,sample_clock,point
+from research.research_files.hyperliquid_clock import PLAN_V2,CONTRACT,HEADER_V3,END_CONTRACT,LIFECYCLE_SCHEMA,CampaignClock,WindowClock,sample_clock,point
 
 
 def write_new(path,value):
@@ -30,6 +31,38 @@ def write_new(path,value):
 def failure_detail(error):
     if isinstance(error,BaseExceptionGroup):return ';'.join(failure_detail(e) for e in error.exceptions)[:4000]
     return (type(error).__name__+':'+str(error))[:1000]
+
+
+def lifecycle_durations(value):
+    """Observed intervals, not a claim about CPU/OS attribution."""
+    def interval(a,b):
+        x,y=value.get(a),value.get(b)
+        return max(0,y-x) if type(x) is int and type(y) is int else None
+    return dict(feed_shutdown_ns=interval('producer_stop_requested_ns','feed_completed_ns'),
+        producers_shutdown_ns=interval('producer_stop_requested_ns','producers_completed_ns'),
+        final_queue_drain_ns=interval('producers_completed_ns','queue_drain_completed_ns'),
+        post_end_persistence_ns=interval('deadline_ns','last_event_persisted_ns'))
+
+
+def failed_clock_samples(error):
+    pending=[error];samples=[];visited=0
+    while pending and visited<32 and len(samples)<4:
+        current=pending.pop();visited+=1
+        value=getattr(current,'clock_observation',None)
+        if (type(value) is dict and set(value)=={'wall_ns','monotonic_before_ns','monotonic_after_ns'}
+                and all(type(n) is int for n in value.values())):samples.append(deepcopy(value))
+        if isinstance(current,BaseExceptionGroup):pending.extend(reversed(current.exceptions[:8]))
+    return samples
+
+
+def primary_failure(error):
+    pending=[error];visited=0
+    while pending and visited<32:
+        current=pending.pop();visited+=1
+        if isinstance(current,BaseExceptionGroup):pending.extend(reversed(current.exceptions[:8]));continue
+        if isinstance(current,asyncio.CancelledError) or str(current)=='HL_CLOCK_DISCIPLINE_TERMINAL':continue
+        return failure_detail(current)
+    return failure_detail(error)[:1000]
 
 
 def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3,assumptions=None,coins=None,limits=None,data_profile=None,l2_fast=False,temporal_config=None):
@@ -91,9 +124,16 @@ async def _window(root,plan,window,anchor,client):
             await asyncio.to_thread(client.closed_candles,instrument['coin'],time.time_ns()//1000000)
         raise ValueError('HL_ACQUISITION_REQUIRES_CLOCK_PLAN_V2')
     worker=None;capture=None;clock=None;queue=asyncio.Queue(limits.queue_size)
-    metrics=dict(max_queue_depth=0,peak_observed_rss_bytes=0,post_window_frames=0)
+    metrics=dict(max_queue_depth=0,peak_observed_rss_bytes=0,post_window_frames=0,persistence_ns=0,max_persistence_ns=0)
     startup=dict(schema='STARK_STREAM_STARTUP_TIMING_V1',phase='WARMUP',phases=[],first_checkpoint=None)
     metrics['startup']=startup
+    lifecycle=dict(schema=LIFECYCLE_SCHEMA,deadline_ns=None,deadline_wall_ms=window['end_wall_ms'],end_observation=None,
+        monotonic_lateness_ns=None,wall_lateness_ms=None,timekeeper_scheduling_delay_ns=None,
+        producer_stop_requested_ns=None,feed_completed_ns=None,checkpoints_completed_ns=None,producers_completed_ns=None,
+        queue_drain_completed_ns=None,last_event_persisted_ns=None,finalization_started_ns=None,
+        queue_depth_at_end=None,max_queue_depth=0,queue_capacity=limits.queue_size,
+        frames_published=0,checkpoints_published=0,records_persisted=0)
+    metrics['lifecycle']=lifecycle;wakeup=asyncio.Event();stop=asyncio.Event();primary_error=None
     started=time.perf_counter();cpu_started=time.process_time()
 
     async def prepare_stage(name,operation):
@@ -129,52 +169,70 @@ async def _window(root,plan,window,anchor,client):
         startup['phase']='UTC_START_BARRIER'
         clock_header=await discipline.begin(window)
         start,end=clock_header['start_ns'],clock_header['end_ns']
-        header=dict(clock_header,plan_sha256=plan_sha,window=window,
+        header=dict(clock_header,schema=HEADER_V3,end_barrier_contract=END_CONTRACT,plan_sha256=plan_sha,window=window,
             code_manifest=sources_manifest,candles=candles,candles_known_at_wall_ms=candle_known,
             data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
+        lifecycle['deadline_ns']=end
 
         def publish(kind,payload):
             observed=discipline.observe();now,wall=point(observed)
+            wakeup.set()
             if kind=='frame':
                 payload=frame_for_window(payload,now,wall,end)
                 if payload is None:metrics['post_window_frames']+=1;return
             elif now>end:return
             if wall>window['end_wall_ms']:raise ValueError('HL_CLOCK_RECEIPT_AFTER_UTC_END')
             queue.put_nowait((kind,payload,now,wall,observed))
+            lifecycle['frames_published' if kind=='frame' else 'checkpoints_published']+=1
             if kind=='checkpoint' and startup['first_checkpoint'] is None:
                 startup['first_checkpoint']=dict(received_ns=now,received_wall_ms=wall,
                     clock_observation=deepcopy(observed),processing_ns=None,start_delay_ns=now-start,persisted_ns=None)
             metrics['max_queue_depth']=max(metrics['max_queue_depth'],queue.qsize())
+            lifecycle['max_queue_depth']=metrics['max_queue_depth']
             return now
         async def source():
             seconds=max(.001,(end-time.monotonic_ns())/1e9)
-            async for frame in public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0,
-                    **(dict(l2_fast=True) if plan.get('l2_fast',False) else {})):
-                publish('frame',frame)
+            options=dict(l2_fast=True) if plan.get('l2_fast',False) else {}
+            if getattr(public_frames,'supports_stop_event',False) is True:options['stop_event']=stop
+            try:
+                async with aclosing(public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0,**options)) as stream:
+                    async for frame in stream:publish('frame',frame)
+            finally:
+                lifecycle['feed_completed_ns']=time.monotonic_ns();wakeup.set()
         async def checkpoints():
             due=first_checkpoint_ns+limits.sample_ms*1000000
-            while time.monotonic_ns()<end:
-                await asyncio.sleep(max(.001,(min(due,end)-time.monotonic_ns())/1e9))
-                if time.monotonic_ns()>=end:return
-                actual=publish('checkpoint',None)
-                if actual is None:return
-                due=actual+limits.sample_ms*1000000
+            try:
+                while time.monotonic_ns()<end:
+                    await asyncio.sleep(max(.001,(min(due,end)-time.monotonic_ns())/1e9))
+                    if time.monotonic_ns()>=end:return
+                    actual=publish('checkpoint',None)
+                    if actual is None:return
+                    due=actual+limits.sample_ms*1000000
+            finally:
+                lifecycle['checkpoints_completed_ns']=time.monotonic_ns();wakeup.set()
         def consume(kind,payload,ns,wall,observed):
             check_rss(limits)
             metrics['peak_observed_rss_bytes']=max(metrics['peak_observed_rss_bytes'],rss_bytes())
             processed=sample_clock();pn,pw=point(processed)
             clocks=dict(clock_observation=observed,processing_clock_observation=processed,
                 processing_ms=pn//1000000,processing_wall_ms=pw)
+            def persist(record):
+                before=time.monotonic_ns()
+                try:capture.append(kind,record)
+                finally:
+                    elapsed=time.monotonic_ns()-before
+                    metrics['persistence_ns']+=elapsed;metrics['max_persistence_ns']=max(metrics['max_persistence_ns'],elapsed)
             if kind=='frame':
                 payload=dict(payload,**clocks);clock.accept(kind,payload)
-                capture.append('frame',payload);state.frame(payload)
+                persist(payload);state.frame(payload)
             else:
                 first=clock.last_checkpoint is None
                 if first:startup['first_checkpoint']['processing_ns']=pn
                 payload=dict(monotonic_ns=ns,wall_ms=wall,**clocks);clock.accept(kind,payload)
                 rows=state.checkpoint(ns,wall)
-                capture.append('checkpoint',dict(payload,rows=rows))
+                persist(dict(payload,rows=rows))
                 if first:startup['first_checkpoint']['persisted_ns']=time.monotonic_ns()
+            lifecycle['last_event_persisted_ns']=time.monotonic_ns();lifecycle['records_persisted']=capture.sequence
 
         def activate_window():
             nonlocal clock
@@ -189,40 +247,68 @@ async def _window(root,plan,window,anchor,client):
             await worker.call(activate_window)
             while True:
                 item=await queue.get()
-                if item is None:return
+                if item is None:
+                    lifecycle['queue_drain_completed_ns']=time.monotonic_ns();return
                 await worker.call(consume,*item)
         async def sources():
             async with asyncio.TaskGroup() as group:group.create_task(checkpoints());group.create_task(source())
+            lifecycle['producers_completed_ns']=time.monotonic_ns()
             await queue.put(None)
+        async def timekeeper():
+            try:return await discipline.observe_end(window,start,end,wakeup,lifecycle,stop)
+            finally:lifecycle['queue_depth_at_end']=queue.qsize()
         # A real observation, never the scheduled timestamp or a backdated barrier.
         # Producers can run while the owner persists the one immutable header.
         startup['phase']='HEADER_FINALIZATION'
         first_checkpoint_ns=publish('checkpoint',None)
         if first_checkpoint_ns is None:raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
-        async with asyncio.TaskGroup() as group:group.create_task(sources());group.create_task(reader())
-        end_observation=await discipline.close(window,start,end)
-        clock_seal=await worker.call(clock.finish,end_observation)
+        async with asyncio.TaskGroup() as group:
+            ending=group.create_task(timekeeper())
+            group.create_task(sources());group.create_task(reader())
+        end_observation=ending.result()
+        lifecycle['finalization_started_ns']=time.monotonic_ns()
+        finalized=discipline.observe()
+        clock_seal=await worker.call(partial(clock.finish,end_observation,finalized=finalized,lifecycle=deepcopy(lifecycle)))
+        metrics['seal_created_ns']=time.monotonic_ns()
         await worker.call(capture.append,'seal',dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
             events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()),clock_seal=clock_seal))
         await worker.call(capture.close)
+        discipline.release(finalized)
+        metrics['recording_closed_ns']=time.monotonic_ns()
+        metrics['lifecycle_durations']=lifecycle_durations(lifecycle)
         startup['phase']='COMPLETE'
         metrics.update(elapsed_seconds=time.perf_counter()-started,cpu_seconds=time.process_time()-cpu_started)
         return dict(window=window['id'],status='COMPLETE',frames=state.frames,events=len(state.events),resources=metrics)
     except BaseException as error:
+        primary_error=error
         discipline.sequence.failed=True
-        def cleanup():
+        def failure_report():
             report=dict(schema='STARK_STREAM_WINDOW_FAILURE_V1',window=window['id'],startup=deepcopy(startup),
                 checkpoint_failures=checkpoint_failures(error),records_persisted=capture.sequence if capture else 0,
-                last_clock_observation=deepcopy(discipline.sequence.previous))
+                last_clock_observation=deepcopy(discipline.sequence.previous),lifecycle=deepcopy(lifecycle),
+                lifecycle_durations=lifecycle_durations(lifecycle),
+                primary_failure=primary_failure(error),resources=dict(max_queue_depth=metrics['max_queue_depth'],
+                    peak_observed_rss_bytes=metrics['peak_observed_rss_bytes'],persistence_ns=metrics['persistence_ns'],
+                    max_persistence_ns=metrics['max_persistence_ns']),failed_clock_samples=failed_clock_samples(error))
+            return report
+        def cleanup():
+            report=failure_report()
             error.window_diagnostics=report
             if capture is not None:
                 try:capture.close(False,failure_detail(error),diagnostics=report)
                 except Exception as close_error:report['cleanup_error']=failure_detail(close_error)[:1000]
             return report
-        error.window_diagnostics=await worker.call(cleanup) if worker is not None else cleanup()
+        try:error.window_diagnostics=await worker.call(cleanup) if worker is not None else cleanup()
+        except BaseException as cleanup_error:
+            report=getattr(error,'window_diagnostics',failure_report())
+            report['cleanup_dispatch_error']=failure_detail(cleanup_error)[:1000];error.window_diagnostics=report
         raise
     finally:
-        if worker is not None:worker.close()
+        if worker is not None:
+            try:worker.close()
+            except Exception as close_error:
+                if primary_error is None:raise
+                primary_error.window_diagnostics['worker_cleanup_error']=failure_detail(close_error)[:1000]
 
 
 async def acquire(plan_path,sha,output):
