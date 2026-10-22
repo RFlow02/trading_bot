@@ -18,5 +18,3 @@ data = dict(command=cmd, exit=result.returncode, elapsed=time.perf_counter()-sta
 (out/'RUN.json').write_text(json.dumps(data,indent=2),encoding='utf-8')
 print(json.dumps(data,indent=2))
 sys.exit(result.returncode)
-
-
