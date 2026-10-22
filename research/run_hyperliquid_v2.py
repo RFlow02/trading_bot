@@ -218,7 +218,10 @@ async def _window(root,plan,window,anchor,client):
                 processing_ms=pn//1000000,processing_wall_ms=pw)
             def persist(record):
                 before=time.monotonic_ns()
-                try:capture.append(kind,record)
+                try:
+                    capture.append(kind,record)
+                    lifecycle['last_event_persisted_ns']=time.monotonic_ns()
+                    lifecycle['records_persisted']=capture.sequence
                 finally:
                     elapsed=time.monotonic_ns()-before
                     metrics['persistence_ns']+=elapsed;metrics['max_persistence_ns']=max(metrics['max_persistence_ns'],elapsed)
@@ -232,7 +235,6 @@ async def _window(root,plan,window,anchor,client):
                 rows=state.checkpoint(ns,wall)
                 persist(dict(payload,rows=rows))
                 if first:startup['first_checkpoint']['persisted_ns']=time.monotonic_ns()
-            lifecycle['last_event_persisted_ns']=time.monotonic_ns();lifecycle['records_persisted']=capture.sequence
 
         def activate_window():
             nonlocal clock

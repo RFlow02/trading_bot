@@ -197,13 +197,14 @@ class WindowClock:
                 phase='MISSING_CHECKPOINT' if self.last_checkpoint is None else 'FINAL_CHECKPOINT',
                 start_ns=self.start,observed_ns=self.end,previous_ns=self.last_checkpoint,limit_ns=CHECKPOINT_EDGE_NS)
         self.bus.observe(value,gap=LIVE_GAP,anchor=self.anchor)
-        barrier(value,self.window,self.start,self.end,closing=True)
         if self.independent_end:
+            barrier(value,self.window,self.start,self.end,closing=True)
             return self._finish_independent(value,finalized,lifecycle)
         if finalized is not None or lifecycle is not None:raise ValueError('HL_LEGACY_CLOCK_SEAL_CONTRACT')
         if self.processing.previous is not None and original(value).monotonic_before_ns<original(self.processing.previous).monotonic_after_ns:
             raise ValueError('HL_CLOCK_END_PRECEDES_PROCESSING')
         self.processing.observe(value,gap=IDLE_GAP,anchor=self.anchor)
+        barrier(value,self.window,self.start,self.end,closing=True)
         return dict(schema='STARK_HL_WINDOW_CLOCK_SEAL_V1',end_observation=deepcopy(value),
             observations=self.count,trace_sha256=self.hash.hexdigest())
 
