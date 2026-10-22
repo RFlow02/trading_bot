@@ -6,6 +6,8 @@ import hashlib,json,sqlite3
 from contextlib import closing
 from recovery.recovery_files.durable_journal import DurableJournal,iter_checked,read_only_journal_uri
 
+PREPARATION_SCHEMA='STARK_HL_CAPTURE_PREPARATION_V1'
+
 
 def encoded(value):
     return (json.dumps(value,sort_keys=True,separators=(',', ':'),allow_nan=False)+'\n').encode()
@@ -19,6 +21,29 @@ def file_sha256(path):
 
 
 class HyperliquidRecording:
+    @classmethod
+    def prepare(cls,path,*,max_bytes=256*1024*1024):
+        """Allocate storage on its owner thread; no header or market fact yet."""
+        if type(max_bytes) is not int or max_bytes<65536:raise ValueError('recording byte budget too small')
+        self=cls.__new__(cls)
+        self.root=Path(path);self.root.mkdir(parents=True,exist_ok=False)
+        self.max_bytes=max_bytes;self.bytes=0;self.sequence=0;self.closed=False
+        self.header=None;self.journal=None
+        self._manifest('PREPARING')
+        try:self.journal=DurableJournal(self.root/'capture.sqlite3')
+        except BaseException as error:
+            self.closed=True;self._manifest('UNAVAILABLE',(type(error).__name__+':'+str(error))[:1000]);raise
+        return self
+
+    def activate(self,header):
+        """Write the immutable final header once, after the real start barrier."""
+        if self.closed or self.header is not None:raise RuntimeError('capture header already finalized or closed')
+        raw=encoded(header)
+        if len(raw)>4*1024*1024:raise ValueError('capture header budget exhausted')
+        with (self.root/'header.json').open('xb') as out:out.write(raw)
+        self.header=json.loads(raw)
+        self._manifest('OPEN')
+
     def __init__(self,path,*,header,max_bytes=256*1024*1024):
         if type(max_bytes) is not int or max_bytes<65536:raise ValueError('recording byte budget too small')
         header_bytes=encoded(header)
@@ -30,17 +55,22 @@ class HyperliquidRecording:
         self.journal=DurableJournal(self.root/'capture.sqlite3')
         self._manifest('OPEN')
 
-    def _manifest(self,status,reason=None):
-        value=dict(schema='STARK_HL_PUBLIC_CAPTURE_V1',status=status,reason=reason,
-            header_sha256=file_sha256(self.root/'header.json'),
+    def _manifest(self,status,reason=None,diagnostics=None):
+        prepared=self.header is None
+        value=dict(schema=PREPARATION_SCHEMA if prepared else 'STARK_HL_PUBLIC_CAPTURE_V1',status=status,reason=reason,
+            header_sha256=None if prepared else file_sha256(self.root/'header.json'),
             count=self.sequence,payload_bytes=self.bytes,max_bytes=self.max_bytes,
             credentials=False,signing=False,venue_orders=0)
-        if status!='OPEN':
+        if status not in ('OPEN','PREPARING') and (self.root/'capture.sqlite3').exists():
             value['database_sha256']=file_sha256(self.root/'capture.sqlite3')
+        if diagnostics is not None:
+            if type(diagnostics) is not dict or len(encoded(diagnostics))>8192:raise ValueError('capture failure diagnostics exceed budget')
+            value['failure_diagnostics']=diagnostics
         temp=self.root/'manifest.tmp';temp.write_bytes(encoded(value));temp.replace(self.root/'manifest.json')
 
     def append(self,kind,payload):
         if self.closed:raise RuntimeError('capture closed')
+        if self.header is None:raise RuntimeError('capture header not finalized')
         body=encoded(payload)
         if len(body)>2*1024*1024 or self.bytes+len(body)>self.max_bytes:
             raise ValueError('CAPTURE_BYTE_BUDGET_EXHAUSTED')
@@ -50,15 +80,20 @@ class HyperliquidRecording:
         disk=sum(p.stat().st_size for p in self.root.iterdir() if p.is_file())
         if disk>4*self.max_bytes+4*1024*1024:raise ValueError('CAPTURE_PHYSICAL_STORAGE_BUDGET_EXHAUSTED')
 
-    def close(self,complete=True,reason=None):
+    def close(self,complete=True,reason=None,*,diagnostics=None):
         if self.closed:return
-        try:self.journal.checkpoint('TRUNCATE')
-        finally:self.journal.close();self.closed=True
-        self._manifest('COMPLETE' if complete else 'UNAVAILABLE',reason)
+        if complete and self.header is None:raise RuntimeError('capture header not finalized')
+        try:
+            if self.journal is not None:self.journal.checkpoint('TRUNCATE')
+        finally:
+            if self.journal is not None:self.journal.close()
+            self.closed=True
+        self._manifest('COMPLETE' if complete else 'UNAVAILABLE',reason,diagnostics)
 
 
 def recording_info(path,*,allow_incomplete=False):
     root=Path(path);manifest=json.loads((root/'manifest.json').read_bytes())
+    if manifest.get('schema')==PREPARATION_SCHEMA:raise ValueError('capture header not finalized; preparation is not evidence')
     if manifest['schema']!='STARK_HL_PUBLIC_CAPTURE_V1':raise ValueError('capture schema differs')
     if manifest['status']!='COMPLETE' and not allow_incomplete:raise ValueError('capture incomplete/unavailable')
     if (root/'header.json').stat().st_size>4*1024*1024:raise ValueError('capture header budget exhausted')

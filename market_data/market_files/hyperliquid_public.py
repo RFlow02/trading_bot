@@ -30,13 +30,19 @@ class PublicMarketClient:
         return [x for x in values if x['T'] < known_at_wall_ms]
 
 
+def prepare_public_frames():
+    """Local dependency bootstrap only: no socket, session or subscription."""
+    import aiohttp
+    return aiohttp
+
+
 async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_fast=False):
     """One bounded reader queue / connection for all instruments and consumers.
 
     Gaps are emitted explicitly; observers invalidate and Paper may halt. A
     reconnect is not a trade backfill. Queue overflow is terminal, never eviction.
     """
-    import aiohttp
+    aiohttp=prepare_public_frames()
     if type(l2_fast) is not bool:raise ValueError('explicit boolean L2 feed mode required')
     if not coins or len(set(coins))!=len(coins) or len(coins)>100:
         raise ValueError('1..100 distinct metadata coins required')
@@ -94,6 +100,10 @@ async def public_frames(coins, seconds, *, queue_size=256, max_reconnects=3,l2_f
     finally:
         if not task.done():task.cancel()
         await asyncio.gather(task,return_exceptions=True)
+
+
+# Optional preparation hook: a different stream can supply its own local bootstrap.
+public_frames.prepare=prepare_public_frames
 
 
 class SerialWorker:
