@@ -20,7 +20,7 @@ from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs
 from pair_selection.selector_files import pair_metrics_updated as m
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,snapshot_bounds,gate_evidence,observed_quote_events
-from research.research_files.hyperliquid_clock import modern,HEADER_V2,WindowClock,CampaignClockChain
+from research.research_files.hyperliquid_clock import modern,HEADER_V2,WindowClock,CampaignClockChain,CHECKPOINT_EDGE_NS
 
 
 def code_manifest():return source_manifest(ROOT,QUALIFICATION_SOURCES)
@@ -106,7 +106,7 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
         state.clock_evidence=dict(descriptor=clock.descriptor,end_observation=verified['end_observation'])
     if seal!=expected_seal:
         raise ValueError('HL_WINDOW_SEAL_OR_COUNTS_DIFFERS')
-    if (not deadlines or deadlines[0]-start>1000000000 or end-deadlines[-1]>1000000000
+    if (not deadlines or deadlines[0]-start>CHECKPOINT_EDGE_NS or end-deadlines[-1]>CHECKPOINT_EDGE_NS
             or any(b-a>2*state.limits.sample_ms*1000000 for a,b in zip(deadlines,deadlines[1:]))):
         raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
     return header,manifest,state,start,end,deadlines

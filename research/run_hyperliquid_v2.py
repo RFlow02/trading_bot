@@ -4,10 +4,13 @@ prepare freezes a future design before acquisition. acquire never extends window
 or repairs gaps. evaluate/replay are offline. No wallets, accounts, or orders.
 """
 import argparse,asyncio,hashlib,json,time,uuid,sys
+from copy import deepcopy
+from inspect import iscoroutinefunction
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
 from common.research_encoding import digest,encoded
+from common.checkpoint_timing import checkpoint_failures
 from research.research_files.hyperliquid_v2_plan import ResearchLimits,validate_plan,load_plan
 from research.research_files.hyperliquid_v2_channels import ResearchChannels
 from research.research_files.hyperliquid_v2_evidence import code_manifest
@@ -78,35 +81,58 @@ def frame_for_window(payload,ns,wall,end):
 async def _window(root,plan,window,anchor,client):
     limits=ResearchLimits(**plan['research_limits'])
     discipline=anchor if isinstance(anchor,CampaignClock) else None
-    if discipline:
-        await discipline.wait_wall((window['start_wall_ms']-120000)*1000000)
-    else:
+    if discipline is None:
         # Retain the legacy warm-up probe API, but never acquire a legacy feed.
         start=anchor['mono_ns']+(window['start_wall_ms']-anchor['wall_ms'])*1000000
         warmup=start-120000000000
         while time.monotonic_ns()<warmup:
             await asyncio.sleep(min(30,(warmup-time.monotonic_ns())/1e9))
-    # Fetch closed candles before the fixed window. Slow REST cannot shift the design.
-    candles={};candle_known={}
-    for instrument in plan['instruments']:
-        coin=instrument['coin']
-        call=discipline.checked_call if discipline else asyncio.to_thread
-        candles[coin]=await call(client.closed_candles,coin,time.time_ns()//1000000)
-        candle_known[coin]=time.time_ns()//1000000
-    if discipline is None:raise ValueError('HL_ACQUISITION_REQUIRES_CLOCK_PLAN_V2')
-    sources_manifest=code_manifest()
-    state=ResearchChannels(plan,window_start_wall_ms=window['start_wall_ms'])
-    clock_header=await discipline.begin(window)
-    start,end=clock_header['start_ns'],clock_header['end_ns']
-    header=dict(clock_header,plan_sha256=digest(plan),window=window,
-        code_manifest=sources_manifest,candles=candles,candles_known_at_wall_ms=candle_known,
-        data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
-    clock=WindowClock(plan,window,header)
-    worker=SerialWorker();capture=None;queue=asyncio.Queue(limits.queue_size)
+        for instrument in plan['instruments']:
+            await asyncio.to_thread(client.closed_candles,instrument['coin'],time.time_ns()//1000000)
+        raise ValueError('HL_ACQUISITION_REQUIRES_CLOCK_PLAN_V2')
+    worker=None;capture=None;clock=None;queue=asyncio.Queue(limits.queue_size)
     metrics=dict(max_queue_depth=0,peak_observed_rss_bytes=0,post_window_frames=0)
+    startup=dict(schema='STARK_STREAM_STARTUP_TIMING_V1',phase='WARMUP',phases=[],first_checkpoint=None)
+    metrics['startup']=startup
     started=time.perf_counter();cpu_started=time.process_time()
+
+    async def prepare_stage(name,operation):
+        startup['phase']=name;before=time.monotonic_ns()
+        try:return await discipline.checked_await(operation)
+        finally:startup['phases'].append(dict(phase=name,started_ns=before,finished_ns=time.monotonic_ns()))
+
+    async def start_worker():
+        nonlocal worker
+        worker=SerialWorker()
+        await worker.call(lambda:None)  # Start the lazy owner thread before UTC start.
+
+    def prepare_capture():
+        nonlocal capture
+        capture=HyperliquidRecording.prepare(root/window['id'],max_bytes=limits.max_mib*1024*1024)
+
     try:
-        capture=await worker.call(lambda:HyperliquidRecording(root/window['id'],header=header,max_bytes=limits.max_mib*1024*1024))
+        await discipline.wait_wall((window['start_wall_ms']-120000)*1000000)
+        candles={};candle_known={}
+        for instrument in plan['instruments']:
+            coin=instrument['coin']
+            candles[coin]=await discipline.checked_call(client.closed_candles,coin,time.time_ns()//1000000)
+            candle_known[coin]=time.time_ns()//1000000
+        # All storage allocation and local transport bootstrap precede the barrier.
+        sources_manifest=code_manifest();plan_sha=digest(plan)
+        state=ResearchChannels(plan,window_start_wall_ms=window['start_wall_ms'])
+        await prepare_stage('WORKER_STARTUP',start_worker())
+        await prepare_stage('STORAGE_PREPARATION',worker.call(prepare_capture))
+        bootstrap=getattr(public_frames,'prepare',None)
+        if callable(bootstrap):
+            operation=bootstrap() if iscoroutinefunction(bootstrap) else worker.call(bootstrap)
+            await prepare_stage('TRANSPORT_PREPARATION',operation)
+        startup['phase']='UTC_START_BARRIER'
+        clock_header=await discipline.begin(window)
+        start,end=clock_header['start_ns'],clock_header['end_ns']
+        header=dict(clock_header,plan_sha256=plan_sha,window=window,
+            code_manifest=sources_manifest,candles=candles,candles_known_at_wall_ms=candle_known,
+            data_origin=plan['purpose'],contract='HL_FULL_SNAPSHOT_NO_WIRE_SEQUENCE_PROOF')
+
         def publish(kind,payload):
             observed=discipline.observe();now,wall=point(observed)
             if kind=='frame':
@@ -115,16 +141,24 @@ async def _window(root,plan,window,anchor,client):
             elif now>end:return
             if wall>window['end_wall_ms']:raise ValueError('HL_CLOCK_RECEIPT_AFTER_UTC_END')
             queue.put_nowait((kind,payload,now,wall,observed))
+            if kind=='checkpoint' and startup['first_checkpoint'] is None:
+                startup['first_checkpoint']=dict(received_ns=now,received_wall_ms=wall,
+                    clock_observation=deepcopy(observed),processing_ns=None,start_delay_ns=now-start,persisted_ns=None)
             metrics['max_queue_depth']=max(metrics['max_queue_depth'],queue.qsize())
+            return now
         async def source():
             seconds=max(.001,(end-time.monotonic_ns())/1e9)
             async for frame in public_frames(list(state.instruments),seconds,queue_size=limits.queue_size,max_reconnects=0,
                     **(dict(l2_fast=True) if plan.get('l2_fast',False) else {})):
                 publish('frame',frame)
         async def checkpoints():
+            due=first_checkpoint_ns+limits.sample_ms*1000000
             while time.monotonic_ns()<end:
-                publish('checkpoint',None)
-                await asyncio.sleep(min(limits.sample_ms/1000,max(.001,(end-time.monotonic_ns())/1e9)))
+                await asyncio.sleep(max(.001,(min(due,end)-time.monotonic_ns())/1e9))
+                if time.monotonic_ns()>=end:return
+                actual=publish('checkpoint',None)
+                if actual is None:return
+                due=actual+limits.sample_ms*1000000
         def consume(kind,payload,ns,wall,observed):
             check_rss(limits)
             metrics['peak_observed_rss_bytes']=max(metrics['peak_observed_rss_bytes'],rss_bytes())
@@ -135,30 +169,60 @@ async def _window(root,plan,window,anchor,client):
                 payload=dict(payload,**clocks);clock.accept(kind,payload)
                 capture.append('frame',payload);state.frame(payload)
             else:
+                first=clock.last_checkpoint is None
+                if first:startup['first_checkpoint']['processing_ns']=pn
                 payload=dict(monotonic_ns=ns,wall_ms=wall,**clocks);clock.accept(kind,payload)
                 rows=state.checkpoint(ns,wall)
                 capture.append('checkpoint',dict(payload,rows=rows))
+                if first:startup['first_checkpoint']['persisted_ns']=time.monotonic_ns()
+
+        def activate_window():
+            nonlocal clock
+            before=time.monotonic_ns()
+            try:
+                clock=WindowClock(plan,window,header)
+                capture.activate(header)
+                startup['phase']='ACTIVE'
+            finally:startup['phases'].append(dict(phase='HEADER_FINALIZATION',started_ns=before,finished_ns=time.monotonic_ns()))
+
         async def reader():
+            await worker.call(activate_window)
             while True:
                 item=await queue.get()
                 if item is None:return
                 await worker.call(consume,*item)
         async def sources():
-            async with asyncio.TaskGroup() as group:group.create_task(source());group.create_task(checkpoints())
+            async with asyncio.TaskGroup() as group:group.create_task(checkpoints());group.create_task(source())
             await queue.put(None)
+        # A real observation, never the scheduled timestamp or a backdated barrier.
+        # Producers can run while the owner persists the one immutable header.
+        startup['phase']='HEADER_FINALIZATION'
+        first_checkpoint_ns=publish('checkpoint',None)
+        if first_checkpoint_ns is None:raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
         async with asyncio.TaskGroup() as group:group.create_task(sources());group.create_task(reader())
         end_observation=await discipline.close(window,start,end)
         clock_seal=await worker.call(clock.finish,end_observation)
         await worker.call(capture.append,'seal',dict(status='COMPLETE',start_ns=start,end_ns=end,frames=state.frames,
             events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()),clock_seal=clock_seal))
         await worker.call(capture.close)
+        startup['phase']='COMPLETE'
         metrics.update(elapsed_seconds=time.perf_counter()-started,cpu_seconds=time.process_time()-cpu_started)
         return dict(window=window['id'],status='COMPLETE',frames=state.frames,events=len(state.events),resources=metrics)
     except BaseException as error:
         discipline.sequence.failed=True
-        if capture is not None:await worker.call(capture.close,False,failure_detail(error))
+        def cleanup():
+            report=dict(schema='STARK_STREAM_WINDOW_FAILURE_V1',window=window['id'],startup=deepcopy(startup),
+                checkpoint_failures=checkpoint_failures(error),records_persisted=capture.sequence if capture else 0,
+                last_clock_observation=deepcopy(discipline.sequence.previous))
+            error.window_diagnostics=report
+            if capture is not None:
+                try:capture.close(False,failure_detail(error),diagnostics=report)
+                except Exception as close_error:report['cleanup_error']=failure_detail(close_error)[:1000]
+            return report
+        error.window_diagnostics=await worker.call(cleanup) if worker is not None else cleanup()
         raise
-    finally:worker.close()
+    finally:
+        if worker is not None:worker.close()
 
 
 async def acquire(plan_path,sha,output):
@@ -180,6 +244,7 @@ async def acquire(plan_path,sha,output):
         except Exception as error:
             anchor.sequence.failed=True
             result=dict(window=window['id'],status='FAILED',error=failure_detail(error))
+            if hasattr(error,'window_diagnostics'):result['diagnostics']=error.window_diagnostics
         results.append(result);write_new(root/(window['id']+'.result.json'),result)
     write_new(root/'ACQUISITION_END.json',dict(windows=results,complete=all(r['status']=='COMPLETE' for r in results)))
     return evaluate(plan_path,sha,root)

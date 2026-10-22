@@ -3,6 +3,7 @@ import asyncio,hashlib,time
 from copy import deepcopy
 
 from common.research_encoding import digest,encoded
+from common.checkpoint_timing import CheckpointTimingError
 from market_data.market_files.mexc_feed_evidence import ReceiveClock,sample_receive_clock,clock_anomalies
 
 PLAN_V2='STARK_HL_RESEARCH_V2_PLAN_V2'
@@ -14,6 +15,7 @@ SAMPLE_SPAN=5*NS
 IDLE_GAP=12*1000000000
 LIVE_GAP=3000000000
 MAX_PREFLIGHT=10000
+CHECKPOINT_EDGE_NS=1000000000  # Existing native first/last checkpoint contract.
 
 
 def modern(plan):return plan.get('schema')==PLAN_V2
@@ -141,9 +143,13 @@ class WindowClock:
             raise ValueError('HL_CLOCK_RECORD_OUTSIDE_FROZEN_WINDOW')
         self.bus.observe(observed,gap=LIVE_GAP,anchor=self.anchor)
         if kind=='checkpoint':
-            if ((self.last_checkpoint is None and ns-self.start>1000000000)
-                    or (self.last_checkpoint is not None and not 0<ns-self.last_checkpoint<=self.checkpoint_gap)):
-                raise ValueError('HL_CHECKPOINT_ORDER_OR_SCHEDULE')
+            if self.last_checkpoint is None and ns-self.start>CHECKPOINT_EDGE_NS:
+                raise CheckpointTimingError('HL_CHECKPOINT_ORDER_OR_SCHEDULE',phase='FIRST_CHECKPOINT',
+                    start_ns=self.start,observed_ns=ns,previous_ns=None,limit_ns=CHECKPOINT_EDGE_NS)
+            if self.last_checkpoint is not None and not 0<ns-self.last_checkpoint<=self.checkpoint_gap:
+                raise CheckpointTimingError('HL_CHECKPOINT_ORDER_OR_SCHEDULE',
+                    phase='CHECKPOINT_ORDER' if ns<=self.last_checkpoint else 'CHECKPOINT_GAP',
+                    start_ns=self.start,observed_ns=ns,previous_ns=self.last_checkpoint,limit_ns=self.checkpoint_gap)
             self.last_checkpoint=ns
         processed=value['processing_clock_observation'];pn,pw=point(processed)
         if (pn//NS,pw)!=(value['processing_ms'],value['processing_wall_ms']) or original(processed).monotonic_before_ns<original(observed).monotonic_after_ns:
@@ -173,8 +179,10 @@ class WindowClock:
             self.failed=True;raise
 
     def _finish(self,value):
-        if self.last_checkpoint is None or self.end-self.last_checkpoint>1000000000:
-            raise ValueError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE')
+        if self.last_checkpoint is None or self.end-self.last_checkpoint>CHECKPOINT_EDGE_NS:
+            raise CheckpointTimingError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE',
+                phase='MISSING_CHECKPOINT' if self.last_checkpoint is None else 'FINAL_CHECKPOINT',
+                start_ns=self.start,observed_ns=self.end,previous_ns=self.last_checkpoint,limit_ns=CHECKPOINT_EDGE_NS)
         self.bus.observe(value,gap=LIVE_GAP,anchor=self.anchor)
         if self.processing.previous is not None and original(value).monotonic_before_ns<original(self.processing.previous).monotonic_after_ns:
             raise ValueError('HL_CLOCK_END_PRECEDES_PROCESSING')
@@ -203,9 +211,13 @@ class CampaignClock:
 
     async def checked_call(self,fn,*args):
         """Observe idle continuity even while a public REST worker is blocked."""
-        self.observe()
-        task=asyncio.create_task(asyncio.to_thread(fn,*args))
+        return await self.checked_await(asyncio.to_thread(fn,*args))
+
+    async def checked_await(self,operation):
+        """Monitor any asynchronous preparation, including an owner-thread job."""
+        task=asyncio.ensure_future(operation)
         try:
+            self.observe()
             while not task.done():
                 await asyncio.wait({task},timeout=10)
                 self.observe()
