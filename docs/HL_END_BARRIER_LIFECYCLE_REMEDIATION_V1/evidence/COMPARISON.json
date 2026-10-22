@@ -1,0 +1,356 @@
+{
+  "plan_sha256": "cb1a905ecf78a543b045e61d629fc1fa2bf49362e33f9fefcd8d84b402bb1454",
+  "cases": [
+    {
+      "version": "baseline",
+      "phase": "feed_shutdown",
+      "status": "FAILED",
+      "source": "f4b1c7aeabd0421edea58db97600156f6e513430a1962acae20672cbed4f5657",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "feed_shutdown": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122000000000
+        }
+      },
+      "replay": null,
+      "lifecycle": null
+    },
+    {
+      "version": "baseline",
+      "phase": "writer_drain",
+      "status": "FAILED",
+      "source": "f4b1c7aeabd0421edea58db97600156f6e513430a1962acae20672cbed4f5657",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "feed_shutdown": {
+          "completed_ns": 1122000000000,
+          "duration_ns": 0,
+          "started_ns": 1122000000000
+        },
+        "writer": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122000000000
+        }
+      },
+      "replay": null,
+      "lifecycle": null
+    },
+    {
+      "version": "baseline",
+      "phase": "starvation",
+      "status": "FAILED",
+      "source": "f4b1c7aeabd0421edea58db97600156f6e513430a1962acae20672cbed4f5657",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "feed_shutdown": {
+          "completed_ns": 1122000000000,
+          "duration_ns": 0,
+          "started_ns": 1122000000000
+        },
+        "timekeeper_ns": 251000000
+      },
+      "replay": null,
+      "lifecycle": null
+    },
+    {
+      "version": "baseline",
+      "phase": "loop_blocking",
+      "status": "FAILED",
+      "source": "f4b1c7aeabd0421edea58db97600156f6e513430a1962acae20672cbed4f5657",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "feed_shutdown": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 0,
+          "started_ns": 1122400000000
+        },
+        "loop_blocking_ns": 900000000
+      },
+      "replay": null,
+      "lifecycle": null
+    },
+    {
+      "version": "baseline",
+      "phase": "combined",
+      "status": "FAILED",
+      "source": "f4b1c7aeabd0421edea58db97600156f6e513430a1962acae20672cbed4f5657",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "cooperative_cpu_ns": 100000000,
+        "feed_shutdown": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122000000000
+        },
+        "writer": {
+          "completed_ns": 1122800000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122400000000
+        }
+      },
+      "replay": null,
+      "lifecycle": null
+    },
+    {
+      "version": "baseline",
+      "phase": "clock_jump",
+      "status": "FAILED",
+      "source": "f4b1c7aeabd0421edea58db97600156f6e513430a1962acae20672cbed4f5657",
+      "error": "ValueError:HL_CLOCK_PROCESSING_ORDER_OR_DISCONTINUITY;ValueError:HL_CLOCK_DISCONTINUITY_OR_ROLLBACK;ValueError:HL_CLOCK_DISCIPLINE_TERMINAL",
+      "injected": {},
+      "replay": null,
+      "lifecycle": null
+    },
+    {
+      "version": "corrected",
+      "phase": "feed_shutdown",
+      "status": "COMPLETE",
+      "source": "2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad",
+      "error": null,
+      "injected": {
+        "feed_shutdown": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122000000000
+        }
+      },
+      "replay": {
+        "checkpoint_sha256": "5e747ef88e9ca9ff46168a597f6009f6275f0bdafa4d8507934ccb4775248923",
+        "exact": true
+      },
+      "lifecycle": {
+        "checkpoints_completed_ns": 1122000000000,
+        "checkpoints_published": 4,
+        "deadline_ns": 1122000000000,
+        "deadline_wall_ms": 27302000,
+        "end_observation": {
+          "monotonic_after_ns": 1122000000000,
+          "monotonic_before_ns": 1122000000000,
+          "wall_ns": 27302000000000
+        },
+        "feed_completed_ns": 1122400000000,
+        "finalization_started_ns": 1122400000000,
+        "frames_published": 0,
+        "last_event_persisted_ns": 1122000000000,
+        "max_queue_depth": 1,
+        "monotonic_lateness_ns": 0,
+        "producer_stop_requested_ns": 1122000000000,
+        "producers_completed_ns": 1122400000000,
+        "queue_capacity": 256,
+        "queue_depth_at_end": 1,
+        "queue_drain_completed_ns": 1122400000000,
+        "records_persisted": 4,
+        "schema": "STARK_STREAM_END_LIFECYCLE_V1",
+        "timekeeper_scheduling_delay_ns": 0,
+        "wall_lateness_ms": 0
+      }
+    },
+    {
+      "version": "corrected",
+      "phase": "writer_drain",
+      "status": "COMPLETE",
+      "source": "2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad",
+      "error": null,
+      "injected": {
+        "feed_shutdown": {
+          "completed_ns": 1122000000000,
+          "duration_ns": 0,
+          "started_ns": 1122000000000
+        },
+        "writer": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122000000000
+        }
+      },
+      "replay": {
+        "checkpoint_sha256": "5e747ef88e9ca9ff46168a597f6009f6275f0bdafa4d8507934ccb4775248923",
+        "exact": true
+      },
+      "lifecycle": {
+        "checkpoints_completed_ns": 1122000000000,
+        "checkpoints_published": 4,
+        "deadline_ns": 1122000000000,
+        "deadline_wall_ms": 27302000,
+        "end_observation": {
+          "monotonic_after_ns": 1122000000000,
+          "monotonic_before_ns": 1122000000000,
+          "wall_ns": 27302000000000
+        },
+        "feed_completed_ns": 1122000000000,
+        "finalization_started_ns": 1122400000000,
+        "frames_published": 0,
+        "last_event_persisted_ns": 1122400000000,
+        "max_queue_depth": 1,
+        "monotonic_lateness_ns": 0,
+        "producer_stop_requested_ns": 1122000000000,
+        "producers_completed_ns": 1122400000000,
+        "queue_capacity": 256,
+        "queue_depth_at_end": 1,
+        "queue_drain_completed_ns": 1122400000000,
+        "records_persisted": 4,
+        "schema": "STARK_STREAM_END_LIFECYCLE_V1",
+        "timekeeper_scheduling_delay_ns": 0,
+        "wall_lateness_ms": 0
+      }
+    },
+    {
+      "version": "corrected",
+      "phase": "starvation",
+      "status": "FAILED",
+      "source": "2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "timekeeper_ns": 251000000
+      },
+      "replay": null,
+      "lifecycle": {
+        "checkpoints_completed_ns": 1122251000000,
+        "checkpoints_published": 4,
+        "deadline_ns": 1122000000000,
+        "deadline_wall_ms": 27302000,
+        "end_observation": {
+          "monotonic_after_ns": 1122251000000,
+          "monotonic_before_ns": 1122251000000,
+          "wall_ns": 27302251000000
+        },
+        "feed_completed_ns": 1122251000000,
+        "finalization_started_ns": null,
+        "frames_published": 0,
+        "last_event_persisted_ns": 1122251000000,
+        "max_queue_depth": 1,
+        "monotonic_lateness_ns": 251000000,
+        "producer_stop_requested_ns": 1122251000000,
+        "producers_completed_ns": null,
+        "queue_capacity": 256,
+        "queue_depth_at_end": 1,
+        "queue_drain_completed_ns": null,
+        "records_persisted": 4,
+        "schema": "STARK_STREAM_END_LIFECYCLE_V1",
+        "timekeeper_scheduling_delay_ns": 251000000,
+        "wall_lateness_ms": 251
+      }
+    },
+    {
+      "version": "corrected",
+      "phase": "loop_blocking",
+      "status": "FAILED",
+      "source": "2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad",
+      "error": "ValueError:HL_FIXED_WINDOW_END_MISSED",
+      "injected": {
+        "loop_blocking_ns": 900000000
+      },
+      "replay": null,
+      "lifecycle": {
+        "checkpoints_completed_ns": 1122400000000,
+        "checkpoints_published": 3,
+        "deadline_ns": 1122000000000,
+        "deadline_wall_ms": 27302000,
+        "end_observation": {
+          "monotonic_after_ns": 1122400000000,
+          "monotonic_before_ns": 1122400000000,
+          "wall_ns": 27302400000000
+        },
+        "feed_completed_ns": 1122400000000,
+        "finalization_started_ns": null,
+        "frames_published": 0,
+        "last_event_persisted_ns": 1122400000000,
+        "max_queue_depth": 1,
+        "monotonic_lateness_ns": 400000000,
+        "producer_stop_requested_ns": 1122400000000,
+        "producers_completed_ns": null,
+        "queue_capacity": 256,
+        "queue_depth_at_end": 1,
+        "queue_drain_completed_ns": null,
+        "records_persisted": 3,
+        "schema": "STARK_STREAM_END_LIFECYCLE_V1",
+        "timekeeper_scheduling_delay_ns": 400000000,
+        "wall_lateness_ms": 400
+      }
+    },
+    {
+      "version": "corrected",
+      "phase": "combined",
+      "status": "COMPLETE",
+      "source": "2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad",
+      "error": null,
+      "injected": {
+        "cooperative_cpu_ns": 100000000,
+        "feed_shutdown": {
+          "completed_ns": 1122400000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122000000000
+        },
+        "writer": {
+          "completed_ns": 1122800000000,
+          "duration_ns": 400000000,
+          "started_ns": 1122400000000
+        }
+      },
+      "replay": {
+        "checkpoint_sha256": "24c540d1bbb0fb5796b5e68d7a6d5adc7f399a1cd12921bf84b0f81b4e562738",
+        "exact": true
+      },
+      "lifecycle": {
+        "checkpoints_completed_ns": 1122000000000,
+        "checkpoints_published": 4,
+        "deadline_ns": 1122000000000,
+        "deadline_wall_ms": 27302000,
+        "end_observation": {
+          "monotonic_after_ns": 1122000000000,
+          "monotonic_before_ns": 1122000000000,
+          "wall_ns": 27302000000000
+        },
+        "feed_completed_ns": 1122400000000,
+        "finalization_started_ns": 1122800000000,
+        "frames_published": 1,
+        "last_event_persisted_ns": 1122800000000,
+        "max_queue_depth": 2,
+        "monotonic_lateness_ns": 0,
+        "producer_stop_requested_ns": 1122000000000,
+        "producers_completed_ns": 1122800000000,
+        "queue_capacity": 256,
+        "queue_depth_at_end": 1,
+        "queue_drain_completed_ns": 1122800000000,
+        "records_persisted": 5,
+        "schema": "STARK_STREAM_END_LIFECYCLE_V1",
+        "timekeeper_scheduling_delay_ns": 0,
+        "wall_lateness_ms": 0
+      }
+    },
+    {
+      "version": "corrected",
+      "phase": "clock_jump",
+      "status": "FAILED",
+      "source": "2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad",
+      "error": "ValueError:HL_CLOCK_DISCIPLINE_TERMINAL;ValueError:HL_CLOCK_PROCESSING_ORDER_OR_DISCONTINUITY;ValueError:HL_CLOCK_DISCONTINUITY_OR_ROLLBACK;ValueError:HL_CLOCK_DISCIPLINE_TERMINAL",
+      "injected": {},
+      "replay": null,
+      "lifecycle": {
+        "checkpoints_completed_ns": 1121500000000,
+        "checkpoints_published": 3,
+        "deadline_ns": 1122000000000,
+        "deadline_wall_ms": 27302000,
+        "end_observation": null,
+        "feed_completed_ns": 1121500000000,
+        "finalization_started_ns": null,
+        "frames_published": 0,
+        "last_event_persisted_ns": 1121000000000,
+        "max_queue_depth": 1,
+        "monotonic_lateness_ns": null,
+        "producer_stop_requested_ns": null,
+        "producers_completed_ns": null,
+        "queue_capacity": 256,
+        "queue_depth_at_end": 1,
+        "queue_drain_completed_ns": null,
+        "records_persisted": 2,
+        "schema": "STARK_STREAM_END_LIFECYCLE_V1",
+        "timekeeper_scheduling_delay_ns": null,
+        "wall_lateness_ms": null
+      }
+    }
+  ]
+}

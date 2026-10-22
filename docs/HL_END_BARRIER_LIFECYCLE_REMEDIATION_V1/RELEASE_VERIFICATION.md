@@ -1,0 +1,9 @@
+# Offline release verification
+
+Runtime source manifest: `2a6643fa2aeefd7ca4b1b492ee4020dadd1fd0793285a84229007628859a5fad`. Three receipts were regenerated after final source freeze and passing FULL by the official `tools.run_hyperliquid_qualification` CLI, using the prior 4,815-test qualified release as comparison baseline. The exact/legacy V2, slow observation and FAST_5 semantic profiles and all operational parameters are unchanged. No receipt hash was patched manually.
+
+All three new receipts verify PASS against the current sources, config and official QUALIFICATION_EVIDENCE.zip. All three immediately previous receipts verify REFUSED. Each of the 15 operational config fields was changed individually for each new receipt; all 45 mutations are REFUSED with the exact changed field identified. Previous bytes are retained in evidence/PREVIOUS_RECEIPTS. Checks and responses are preserved in RECEIPT_VERIFICATION.json.
+
+Source and test bytes are checked against the tested freeze after issuing receipts. Baseline source archive is reconstructed from the exact baseline Git commit and matches the historical source manifest. Every historical original is rehashed and unchanged. CONTROLLED_REPRODUCTIONS.zip retains complete journal/manifest/result/plan files for all twelve comparable runs. ARTIFACT_SHA256.json covers all shipped evidence, reports and harness files.
+
+This is offline software qualification only. It creates no trial grant, public statistical validation, economic edge, wallet capability, venue order or new trading authority. No strategy, pair selection, Risk, OMS or economic gate changed. The user explicitly authorized a GitHub branch push; merge is not authorized in this task. Final publication/commit verification is recorded separately after delivery, so the frozen source/qualification bundle is not rewritten to record deployment metadata.

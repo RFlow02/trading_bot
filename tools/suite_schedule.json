@@ -7,6 +7,7 @@
   "tests_run": 4158
  },
  "serial": [
+  "research.research_tests.test_hyperliquid_end_barrier",
   "integration.integration_tests.test_trial_qualification",
   "market_data.market_tests.test_mexc_scoped_recovery",
   "recovery.recovery_tests.test_shadow_consumer",

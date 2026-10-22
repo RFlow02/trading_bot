@@ -8,6 +8,9 @@ from market_data.market_files.mexc_feed_evidence import ReceiveClock,sample_rece
 
 PLAN_V2='STARK_HL_RESEARCH_V2_PLAN_V2'
 HEADER_V2='STARK_HL_RESEARCH_WINDOW_V2'
+HEADER_V3='STARK_HL_RESEARCH_WINDOW_V3'
+END_CONTRACT='HL_INDEPENDENT_END_BARRIER_V1'
+LIFECYCLE_SCHEMA='STARK_STREAM_END_LIFECYCLE_V1'
 CONTRACT='HL_UTC_PER_WINDOW_CLOCK_V1'
 NS=1000000
 TOLERANCE=250*NS
@@ -92,7 +95,9 @@ def barrier(value,window,start,end,*,closing=False):
 
 def verify_header(plan,window,header):
     d=header.get('clock_discipline')
-    if (not modern(plan) or plan.get('clock_contract')!=CONTRACT or header.get('schema')!=HEADER_V2
+    if (not modern(plan) or plan.get('clock_contract')!=CONTRACT or header.get('schema') not in (HEADER_V2,HEADER_V3)
+            or (header.get('schema')==HEADER_V3 and header.get('end_barrier_contract')!=END_CONTRACT)
+            or (header.get('schema')==HEADER_V2 and 'end_barrier_contract' in header)
             or type(d) is not dict or set(d)!={'schema','contract','clock_domain_id','plan_sha256','window_sha256','preflight','anchor_index','sha256'}
             or d.get('schema')!='STARK_HL_WINDOW_CLOCK_EVIDENCE_V1' or d.get('contract')!=CONTRACT
             or d.get('clock_domain_id')!=plan['clock_domain_id'] or d.get('plan_sha256')!=digest(plan)
@@ -127,9 +132,13 @@ class WindowClock:
         self.bus=Sequence(self.descriptor['preflight'][-1]);self.processing=Sequence()
         self.hash=hashlib.sha256(encoded(self.descriptor));self.count=0;self.failed=False;self.transport=None
         self.last_checkpoint=None;self.checkpoint_gap=2*plan['research_limits']['sample_ms']*NS
+        self.independent_end=header['schema']==HEADER_V3
+        self.counts=dict(frame=0,checkpoint=0)
+        self.queue_capacity=plan['research_limits']['queue_size']
+        self.finished=False
 
     def accept(self,kind,value):
-        if self.failed:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
+        if self.failed or self.finished:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
         try:self._accept(kind,value)
         except BaseException:
             self.failed=True;raise
@@ -171,25 +180,69 @@ class WindowClock:
             self.transport=(sn,sw)
         self.hash.update(encoded(dict(kind=kind,clock_observation=observed,processing_clock_observation=processed)))
         self.count+=1
+        self.counts[kind]+=1
 
-    def finish(self,value):
-        if self.failed:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
-        try:return self._finish(value)
+    def finish(self,value,*,finalized=None,lifecycle=None):
+        if self.failed or self.finished:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
+        try:
+            result=self._finish(value,finalized=finalized,lifecycle=lifecycle)
+            self.finished=True
+            return result
         except BaseException:
             self.failed=True;raise
 
-    def _finish(self,value):
+    def _finish(self,value,*,finalized=None,lifecycle=None):
         if self.last_checkpoint is None or self.end-self.last_checkpoint>CHECKPOINT_EDGE_NS:
             raise CheckpointTimingError('HL_CHECKPOINT_SCHEDULE_INCOMPLETE',
                 phase='MISSING_CHECKPOINT' if self.last_checkpoint is None else 'FINAL_CHECKPOINT',
                 start_ns=self.start,observed_ns=self.end,previous_ns=self.last_checkpoint,limit_ns=CHECKPOINT_EDGE_NS)
         self.bus.observe(value,gap=LIVE_GAP,anchor=self.anchor)
+        if self.independent_end:
+            barrier(value,self.window,self.start,self.end,closing=True)
+            return self._finish_independent(value,finalized,lifecycle)
+        if finalized is not None or lifecycle is not None:raise ValueError('HL_LEGACY_CLOCK_SEAL_CONTRACT')
         if self.processing.previous is not None and original(value).monotonic_before_ns<original(self.processing.previous).monotonic_after_ns:
             raise ValueError('HL_CLOCK_END_PRECEDES_PROCESSING')
         self.processing.observe(value,gap=IDLE_GAP,anchor=self.anchor)
         barrier(value,self.window,self.start,self.end,closing=True)
         return dict(schema='STARK_HL_WINDOW_CLOCK_SEAL_V1',end_observation=deepcopy(value),
             observations=self.count,trace_sha256=self.hash.hexdigest())
+
+    def _finish_independent(self,value,finalized,lifecycle):
+        """Receipt sequence ends at the barrier; processing may finish afterward."""
+        end_sample=original(value);final=original(finalized)
+        if final.monotonic_before_ns<end_sample.monotonic_after_ns:raise ValueError('HL_FINALIZATION_PRECEDES_END')
+        if self.processing.previous is not None and final.monotonic_before_ns<original(self.processing.previous).monotonic_after_ns:
+            raise ValueError('HL_CLOCK_END_PRECEDES_PROCESSING')
+        Sequence(value).observe(finalized,gap=IDLE_GAP,anchor=self.anchor)
+        last_processing=deepcopy(self.processing.previous)
+        self.processing.observe(finalized,gap=IDLE_GAP,anchor=self.anchor)
+        keys={'schema','deadline_ns','deadline_wall_ms','end_observation','monotonic_lateness_ns','wall_lateness_ms',
+            'timekeeper_scheduling_delay_ns','producer_stop_requested_ns','feed_completed_ns','checkpoints_completed_ns',
+            'producers_completed_ns','queue_drain_completed_ns','last_event_persisted_ns','finalization_started_ns',
+            'queue_depth_at_end','max_queue_depth','queue_capacity','frames_published','checkpoints_published','records_persisted'}
+        if type(lifecycle) is not dict or set(lifecycle)!=keys or lifecycle['schema']!=LIFECYCLE_SCHEMA:
+            raise ValueError('HL_END_LIFECYCLE_SHAPE')
+        numeric=keys-{'schema','end_observation'}
+        if any(type(lifecycle[k]) is not int or lifecycle[k]<0 for k in numeric):raise ValueError('HL_END_LIFECYCLE_TYPE')
+        n,w=point(value)
+        expected=dict(deadline_ns=self.end,deadline_wall_ms=self.window['end_wall_ms'],end_observation=value,
+            monotonic_lateness_ns=n-self.end,wall_lateness_ms=w-self.window['end_wall_ms'],
+            timekeeper_scheduling_delay_ns=end_sample.monotonic_before_ns-self.end,
+            frames_published=self.counts['frame'],checkpoints_published=self.counts['checkpoint'],records_persisted=self.count)
+        if any(lifecycle[k]!=v for k,v in expected.items()):raise ValueError('HL_END_LIFECYCLE_BINDING_OR_COUNTS')
+        l=lifecycle
+        if (l['queue_capacity']!=self.queue_capacity or not 0<=l['queue_depth_at_end']<=l['max_queue_depth']<=l['queue_capacity']
+                or l['producer_stop_requested_ns']<end_sample.monotonic_after_ns
+                or max(l['feed_completed_ns'],l['checkpoints_completed_ns'])>l['producers_completed_ns']
+                or max(l['producers_completed_ns'],l['last_event_persisted_ns'])>l['queue_drain_completed_ns']
+                or l['queue_drain_completed_ns']>l['finalization_started_ns']
+                or l['finalization_started_ns']>final.monotonic_before_ns
+                or l['producer_stop_requested_ns']>final.monotonic_before_ns
+                or (last_processing is not None and l['last_event_persisted_ns']<original(last_processing).monotonic_after_ns)):
+            raise ValueError('HL_END_LIFECYCLE_ORDER_OR_RESOURCE')
+        return dict(schema='STARK_HL_WINDOW_CLOCK_SEAL_V2',end_observation=deepcopy(value),
+            finalized_observation=deepcopy(finalized),lifecycle=deepcopy(lifecycle),observations=self.count,trace_sha256=self.hash.hexdigest())
 
 
 class CampaignClock:
@@ -199,6 +252,7 @@ class CampaignClock:
         self.plan=plan;self.sequence=Sequence();self.preflight=[];self.active=None
 
     def observe(self):
+        if self.sequence.failed:raise ValueError('HL_CLOCK_DISCIPLINE_TERMINAL')
         try:
             value=sample_clock()
             self.sequence.observe(value,gap=LIVE_GAP if self.active else IDLE_GAP,anchor=self.active)
@@ -206,7 +260,8 @@ class CampaignClock:
                 if len(self.preflight)>=MAX_PREFLIGHT:raise ValueError('HL_CLOCK_PREFLIGHT_BUDGET')
                 self.preflight.append(value)
             return value
-        except BaseException:
+        except BaseException as error:
+            if 'value' in locals():error.clock_observation=deepcopy(value)
             self.sequence.failed=True;raise
 
     async def checked_call(self,fn,*args):
@@ -267,6 +322,35 @@ class CampaignClock:
         self.active=None;self.preflight=[deepcopy(value)]
         return value
 
+    async def observe_end(self,window,start,end,wakeup,lifecycle,stop):
+        """Independent asyncio authority. The timeout does not await any producer/writer.
+
+        Pulses allow prompt clock checks; the real deadline timeout also works on
+        a quiet feed. Blocking this event loop still causes a genuine refusal.
+        """
+        while True:
+            wakeup.clear()
+            value=self.observe();ns,wall=point(value)
+            if ns>=end and wall>=window['end_wall_ms']:
+                lifecycle.update(end_observation=deepcopy(value),monotonic_lateness_ns=ns-end,
+                    wall_lateness_ms=wall-window['end_wall_ms'],
+                    timekeeper_scheduling_delay_ns=original(value).monotonic_before_ns-end,
+                    producer_stop_requested_ns=time.monotonic_ns())
+                stop.set()
+                barrier(value,window,start,end,closing=True)
+                return value
+            remaining=max(.001,min(end-ns,(window['end_wall_ms']-wall)*NS)/1e9)
+            try:await asyncio.wait_for(wakeup.wait(),min(LIVE_GAP/2e9,remaining))
+            except asyncio.TimeoutError:pass
+
+    def release(self,finalized):
+        """Continue the next idle bridge from the actual post-drain observation."""
+        # Already accepted by observe(): replaying a nonzero sampling bracket as
+        # a second observation would falsely report overlapping/rolled-back time.
+        if self.sequence.failed or self.sequence.previous!=finalized:
+            raise ValueError('HL_CLOCK_FINALIZATION_SAMPLE_SUBSTITUTED')
+        self.active=None;self.preflight=[deepcopy(finalized)]
+
 
 class CampaignClockChain:
     def __init__(self,plan):self.plan=plan;self.index=0;self.previous_end=None
@@ -278,4 +362,4 @@ class CampaignClockChain:
         clock=row['clock_evidence'];d=clock['descriptor']
         if self.previous_end is not None and d['preflight'][0]!=self.previous_end:
             raise ValueError('HL_CAMPAIGN_CLOCK_BRIDGE_SUBSTITUTED')
-        self.previous_end=deepcopy(clock['end_observation']);self.index+=1
+        self.previous_end=deepcopy(clock.get('finalized_observation',clock['end_observation']));self.index+=1

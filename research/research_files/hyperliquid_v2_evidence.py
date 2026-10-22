@@ -20,7 +20,7 @@ from pair_selection.selector_files.research_selector_v2 import evaluate_campaign
 from pair_selection.selector_files.pair_selector import SelectorConfig,build_pair_profile,select_pairs
 from pair_selection.selector_files import pair_metrics_updated as m
 from research.research_files.hyperliquid_observation_profile import data_profile,OBSERVATION_PROFILE,snapshot_bounds,gate_evidence,observed_quote_events
-from research.research_files.hyperliquid_clock import modern,HEADER_V2,WindowClock,CampaignClockChain,CHECKPOINT_EDGE_NS
+from research.research_files.hyperliquid_clock import modern,HEADER_V2,HEADER_V3,WindowClock,CampaignClockChain,CHECKPOINT_EDGE_NS
 
 
 def code_manifest():return source_manifest(ROOT,QUALIFICATION_SOURCES)
@@ -56,8 +56,8 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
     separate non-operational shadow may request preserved historical sources.
     """
     header,manifest=recording_info(path)
-    expected_schema=HEADER_V2 if modern(plan) else 'STARK_HL_RESEARCH_WINDOW_V1'
-    if (header.get('schema')!=expected_schema or header.get('plan_sha256')!=digest(plan)
+    expected_schemas=(HEADER_V2,HEADER_V3) if modern(plan) else ('STARK_HL_RESEARCH_WINDOW_V1',)
+    if (header.get('schema') not in expected_schemas or header.get('plan_sha256')!=digest(plan)
             or header.get('window')!=window or header.get('code_manifest')!=capture_source_manifest
             or header.get('data_origin')!=plan['purpose']):
         raise ValueError('HL_RESEARCH_PLAN_SOURCE_OR_WINDOW_DIFFERS')
@@ -101,9 +101,12 @@ def _replay_window(path,plan,window,*,capture_source_manifest):
             events=len(state.events),checkpoint_sha256=digest(state.checkpoints.summary()))
     if clock is not None:
         if seal is None or type(seal.get('clock_seal')) is not dict:raise ValueError('HL_CLOCK_SEAL_REQUIRED')
-        verified=clock.finish(seal['clock_seal']['end_observation'])
+        stored=seal['clock_seal']
+        options=dict(finalized=stored.get('finalized_observation'),lifecycle=stored.get('lifecycle')) if clock.independent_end else {}
+        verified=clock.finish(stored['end_observation'],**options)
         expected_seal['clock_seal']=verified
         state.clock_evidence=dict(descriptor=clock.descriptor,end_observation=verified['end_observation'])
+        if clock.independent_end:state.clock_evidence['finalized_observation']=verified['finalized_observation']
     if seal!=expected_seal:
         raise ValueError('HL_WINDOW_SEAL_OR_COUNTS_DIFFERS')
     if (not deadlines or deadlines[0]-start>CHECKPOINT_EDGE_NS or end-deadlines[-1]>CHECKPOINT_EDGE_NS
