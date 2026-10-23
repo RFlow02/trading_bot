@@ -14,7 +14,7 @@ import time
 import urllib.request
 
 INFO_URL = 'https://api.hyperliquid.xyz/info'
-ALLOWED_TYPES = frozenset({'spotMetaAndAssetCtxs', 'candleSnapshot', 'l2Book'})
+ALLOWED_TYPES = frozenset({'spotMetaAndAssetCtxs', 'candleSnapshot', 'l2Book', 'exchangeStatus'})
 INTERVAL_MS = {'1m': 60_000, '5m': 300_000, '15m': 900_000, '1h': 3_600_000}
 MAX_CANDLES = 5000          # "Only the most recent 5000 candles are available"
 PAGE_ITEMS = 5000           # observed: one candleSnapshot response returns up to the 5000 available candles
@@ -22,7 +22,7 @@ WEIGHT_PER_MINUTE = 600     # half of the documented 1200
 
 
 def request_weight(body, items=0):
-    if body['type'] == 'l2Book':
+    if body['type'] in ('l2Book', 'exchangeStatus'):
         return 2
     return 20 + (math.ceil(items/60) if body['type'] == 'candleSnapshot' else 0)
 

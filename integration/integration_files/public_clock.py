@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from integration.integration_files.causal_clock import ClockQualification
-from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies, sample_receive_clock
+from common.receive_clock import ReceiveClock, clock_anomalies, sample_receive_clock
 from replay.replay_files.raw_market_models import ClockSample
 
 

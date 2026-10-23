@@ -1,0 +1,300 @@
+"""Continuous multi-day Hyperliquid Spot Paper on public data (U1 grid). Never orders, signs or uses credentials.
+
+run:      python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_v1.json --output DIR --hours 72
+          (--minutes N instead of --hours for a short smoke run; its verdict is INCONCLUSIVE_SHORT_RUN)
+replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR2 [--queue-multiplier 2]
+evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
+
+The verdict criteria are read from the config, i.e. declared before the run; evaluate never changes them.
+"""
+import argparse
+import asyncio
+from collections import Counter
+from decimal import Decimal as D
+import json
+from pathlib import Path
+import time
+
+from integration.integration_files.hyperliquid_session_clock import HyperliquidClockProfile, HyperliquidSessionClock
+from market_data.market_files.hyperliquid_public import PublicMarketClient, SerialWorker, public_frames
+from orchestration.contracts import source_manifest
+from orchestration.hyperliquid_continuous import GAP_PROOF, ContinuousCampaign
+from orchestration.hyperliquid_policy import QUALIFICATION_SOURCES, ROOT, CampaignConfig
+from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy, discover, frozen_observation_coins
+from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
+from replay.replay_files.hyperliquid_recording import HyperliquidRecording
+
+SCHEMA = 'STARK_HL_CONTINUOUS_PAPER_V1'
+MAX_SECONDS = 168 * 3600
+PROOF_WINDOW_MS = 119 * 60_000  # minute_candles serves at most 120 minutes
+
+
+def load_config(path):
+    config = json.loads(Path(path).read_bytes())
+    if config.get('schema') != SCHEMA:
+        raise ValueError('continuous Paper config schema required')
+    CampaignConfig(**config['campaign'])
+    HyperliquidClockProfile.from_payload(config['clock'])
+    if type(config.get('l2_fast')) is not bool:
+        raise ValueError('explicit l2_fast feed mode required')
+    rule = config['coins']
+    if not (rule.get('rule') == 'TOP_DAY_NOTIONAL_VOLUME' and type(rule.get('count')) is int and 1 <= rule['count'] <= 10
+            or rule.get('rule') == 'EXPLICIT' and type(rule.get('coins')) is list):
+        raise ValueError('coin rule must be TOP_DAY_NOTIONAL_VOLUME(count) or EXPLICIT(coins)')
+    return config
+
+
+def choose_coins(metadata, rule, known_ms):
+    explicit = rule['rule'] == 'EXPLICIT'
+    policy = UniversePolicy(max_candidates=100 if explicit else rule['count'])
+    universe = discover(metadata, policy, known_at_ms=known_ms)
+    return policy, frozen_observation_coins(universe, rule['coins'] if explicit else None)
+
+
+async def run(config, output, seconds):
+    if type(seconds) is not int or not 60 <= seconds <= MAX_SECONDS:
+        raise ValueError(f'60..{MAX_SECONDS} seconds required')
+    root = Path(output)
+    root.mkdir(parents=True, exist_ok=False)
+    campaign_config = CampaignConfig(**config['campaign'])
+    profile = HyperliquidClockProfile.from_payload(config['clock'])
+    # Separate public clients: each owns its pacer/log and is used from one thread at a time.
+    client, clock_client, proof_client = PublicMarketClient(), PublicMarketClient(), PublicMarketClient()
+    clock = HyperliquidSessionClock(profile, fetch_time=lambda: asyncio.to_thread(clock_client.exchange_time),
+                                    session_id=root.name, evidence_dir=root)
+    await clock.start(seconds + 3600)  # horizon: run + startup + shutdown
+
+    def bounds():
+        return list(clock.interval(time.monotonic_ns()))
+
+    metadata = await asyncio.to_thread(client.metadata)
+    known = bounds()[0]
+    policy, coins = choose_coins(metadata, config['coins'], known)
+    candles = {coin: await asyncio.to_thread(client.closed_candles, coin, known) for coin in coins}
+    header = dict(schema='STARK_HL_CAMPAIGN_HEADER_V1', data_origin='HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA',
+        code_manifest=source_manifest(ROOT, QUALIFICATION_SOURCES), config=campaign_config.payload(),
+        metadata=metadata, metadata_known_at_ms=known, universe_policy=policy.__dict__, observation_coins=coins,
+        candles=candles, qualification_receipt=None, l2_fast=config['l2_fast'], rest_requests=list(client.client.log),
+        clock_semantics='HYPERLIQUID_MULTI_EPOCH_SESSION_CLOCK; frames carry outward exchange-time bounds',
+        continuous=dict(gap_proof=GAP_PROOF, trade_id_retention_ms=config['trade_id_retention_ms'],
+                        coin_rule=config['coins'], seconds=seconds, clock_root=clock.root,
+                        clock_profile=profile.payload(), evaluation=config['evaluation']))
+    worker = SerialWorker()
+    capture = campaign = None
+    stop, reasons, errors = asyncio.Event(), [], Counter()
+    queue = asyncio.Queue(4096)
+    end = time.monotonic() + seconds
+    started = time.monotonic()
+
+    def stamp(frame):
+        monotonic = time.monotonic_ns()
+        frame = dict(frame)
+        if 'received_ms' in frame:
+            frame['source_received_ms'] = frame['received_ms']
+        frame.update(received_ms=monotonic // 1_000_000, received_wall_ms=time.time_ns() // 1_000_000,
+                     exchange_now_ms=list(clock.interval(monotonic)))
+        queue.put_nowait(frame)
+
+    def initialize():
+        cap = HyperliquidRecording(root/'capture', header=header, max_bytes=campaign_config.max_capture_mib*1024*1024)
+        try:
+            runtime = ContinuousCampaign(root/'runtime', header, cap)
+        except BaseException:
+            cap.close(False, 'INITIALIZATION_FAILED')
+            raise
+        return cap, runtime
+
+    def process(frame):
+        monotonic = time.monotonic_ns()
+        frame.update(processing_ms=monotonic // 1_000_000, processing_wall_ms=time.time_ns() // 1_000_000,
+                     processing_exchange_now_ms=list(clock.interval(monotonic)))
+        campaign.process(frame)
+        return campaign.status, campaign.selection is not None
+
+    def halt(reason):
+        if not stop.is_set():
+            reasons.append(reason)
+            stop.set()
+
+    gap = dict(open=False, task=None)
+
+    async def prove_gap():
+        # Wait until the minute of the resumed stream closes, so every gap trade is inside a published candle.
+        upper = bounds()[1]
+        await asyncio.sleep((upper // 60_000 * 60_000 + 60_000 - upper) / 1000 + 5)
+        upper = bounds()[1]
+        data = dict(requested=[upper - PROOF_WINDOW_MS, upper], candles={})
+        try:
+            for coin in coins:
+                data['candles'][coin] = await asyncio.to_thread(proof_client.minute_candles, coin,
+                                                                upper - PROOF_WINDOW_MS, upper)
+        except Exception as error:
+            data['error'] = f'{type(error).__name__}: {error}'
+        gap.update(open=False, task=None)
+        stamp(dict(channel='gap_proof', data=data))
+
+    async def market_source():
+        async for frame in public_frames(coins, seconds, queue_size=4096, max_reconnects=config['max_reconnects'],
+                                         l2_fast=config['l2_fast'], stop_event=stop):
+            if frame['channel'] == 'gap':
+                errors['public_gaps'] += 1
+                if gap['task'] is not None:
+                    gap['task'].cancel()  # a new disconnect before the proof: prove the whole extended gap later
+                gap.update(open=True, task=None)
+            elif gap['open'] and gap['task'] is None:
+                gap['task'] = asyncio.create_task(prove_gap())
+            stamp(frame)
+        halt('DURATION_COMPLETED')
+
+    async def clock_source():
+        while not stop.is_set():
+            try:
+                record = await clock.tick()
+            except Exception as error:
+                halt(f'CLOCK_FAILED: {type(error).__name__}: {error}')
+                return
+            if record is not None:
+                stamp(dict(channel='clock_epoch', data=record))
+            stamp(dict(channel='clock', data=dict(request_stop=time.monotonic() >= end - 2)))
+            await asyncio.sleep(.25 if clock.collecting else 1)
+
+    async def candle_source():
+        latest = {coin: max((c['T'] for c in candles[coin]), default=0) for coin in coins}
+        while not stop.is_set():
+            await asyncio.sleep(5)
+            lower = bounds()[0]
+            due = lower // 900_000 * 900_000 - 1
+            for coin in coins:
+                if latest[coin] >= due:
+                    continue
+                try:
+                    closed = await asyncio.to_thread(client.closed_candles, coin, lower)
+                except Exception:
+                    errors['candle_refresh_errors'] += 1  # anchor goes stale: U1 keeps funded orders, places none
+                    continue
+                newest = max((c['T'] for c in closed), default=0)
+                if newest > latest[coin]:
+                    latest[coin] = newest
+                    stamp(dict(channel='candles', data=dict(coin=coin, candles=sorted(closed, key=lambda c: c['t']))))
+
+    async def consumer():
+        while True:
+            frame = await queue.get()
+            if frame is None:
+                return
+            status, selected = await worker.call(process, frame)
+            if selected and status != 'PAPER_TRIAL':
+                halt('CAMPAIGN_' + status)
+
+    async def sources():
+        try:
+            async with asyncio.TaskGroup() as group:
+                group.create_task(market_source())
+                group.create_task(clock_source())
+                group.create_task(candle_source())
+        finally:
+            if gap['task'] is not None:
+                gap['task'].cancel()
+            await clock.close()
+            await queue.put(None)
+
+    primary_failure = False
+    try:
+        capture, campaign = await worker.call(initialize)
+        async with asyncio.TaskGroup() as group:
+            group.create_task(sources())
+            group.create_task(consumer())
+        reason = reasons[0] if reasons else 'STOP_REQUESTED'
+        report = await worker.call(campaign.finish, reason)
+        report['run'] = dict(seconds_requested=seconds, seconds_elapsed=time.monotonic() - started, stop_reasons=reasons,
+                             runner_counts=dict(errors), coins=coins)
+        (root/'report.json').write_text(json.dumps(report, sort_keys=True, indent=2), encoding='utf-8')
+        await worker.call(capture.close)
+        return report
+    except BaseException as error:
+        primary_failure = True
+        if campaign is not None:
+            try:
+                await worker.call(campaign.quarantine, 'CLI_FAILURE:' + type(error).__name__)
+            except BaseException:
+                pass
+        if capture is not None:
+            try:
+                await worker.call(capture.close, False, type(error).__name__)
+            except BaseException:
+                pass  # preserve the original failure; an OPEN manifest is never COMPLETE
+        raise
+    finally:
+        try:
+            if campaign is not None:
+                await worker.call(campaign.close_resources)
+        except BaseException:
+            if not primary_failure:
+                raise
+        finally:
+            worker.close()
+
+
+def evaluate(report, criteria):
+    """Pre-registered verdict: INVALID_RUN, INCONCLUSIVE_*, PASS or FAIL. Never tunes anything."""
+    run = report.get('run', {})
+    status = report.get('status')
+    if status != 'STOPPED_WITH_HELD_CAPITAL' or report.get('campaign_stop_reason'):
+        return dict(verdict='INVALID_RUN', reason=report.get('campaign_stop_reason') or status)
+    hours = run.get('seconds_elapsed', 0) / 3600
+    if hours < criteria['min_hours']:
+        return dict(verdict='INCONCLUSIVE_SHORT_RUN', hours=hours)
+    sells = sum(pair.get('filled_orders_by_side', {}).get('ASK', 0) for pair in report['pairs'].values())
+    if sells < criteria['min_sell_fills']:
+        return dict(verdict='INCONCLUSIVE_FEW_ROUND_TRIPS', sell_fills=sells)
+    portfolio = report['portfolio']
+    if portfolio['net_return'] is None or portfolio['alpha_vs_buy_hold'] is None:
+        return dict(verdict='INVALID_RUN', reason='MARKS_UNAVAILABLE')
+    net, alpha = D(str(portfolio['net_return'])), D(str(portfolio['alpha_vs_buy_hold']))
+    passed = net > 0 and alpha > 0
+    return dict(verdict='PASS' if passed else 'FAIL', hours=hours, sell_fills=sells, net_return=str(net),
+                alpha_vs_buy_hold=str(alpha), note='PASS also requires the same verdict on the queue-stress replay '
+                f"(--queue-multiplier {criteria['robustness_replay_queue_multiplier']})")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    live = sub.add_parser('run')
+    live.add_argument('--config', type=Path, required=True)
+    live.add_argument('--output', type=Path, required=True)
+    duration = live.add_mutually_exclusive_group(required=True)
+    duration.add_argument('--hours', type=int)
+    duration.add_argument('--minutes', type=int)
+    again = sub.add_parser('replay')
+    again.add_argument('--capture', type=Path, required=True)
+    again.add_argument('--output', type=Path, required=True)
+    again.add_argument('--queue-multiplier', type=int)
+    again.add_argument('--allow-incomplete', action='store_true')
+    judge = sub.add_parser('evaluate')
+    judge.add_argument('--config', type=Path, required=True)
+    judge.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args(argv)
+    if args.command == 'run':
+        config = load_config(args.config)
+        seconds = args.hours * 3600 if args.hours is not None else args.minutes * 60
+        report = asyncio.run(run(config, args.output, seconds))
+        verdict = evaluate(report, config['evaluation'])
+        (args.output/'verdict.json').write_text(json.dumps(verdict, indent=2), encoding='utf-8')
+        print(json.dumps(dict(status=report['status'], verdict=verdict, portfolio=report['portfolio']), default=str))
+    elif args.command == 'replay':
+        result = replay_campaign(args.capture, args.output, allow_incomplete=args.allow_incomplete,
+                                 queue_multiplier=args.queue_multiplier, campaign_factory=ContinuousCampaign)
+        original = args.capture.parent/'report.json'
+        if original.is_file():  # the replayed report keeps the live run's duration for evaluate
+            result['report']['run'] = json.loads(original.read_bytes()).get('run')
+            (args.output/'report.json').write_text(json.dumps(result['report'], sort_keys=True, indent=2), encoding='utf-8')
+        print(json.dumps(dict(status=result['status'], events_checked=result['events_checked'],
+                              portfolio=result['report']['portfolio']), default=str))
+    else:
+        config = load_config(args.config)
+        print(json.dumps(evaluate(json.loads(args.report.read_bytes()), config['evaluation']), indent=2))
+
+
+if __name__ == '__main__':
+    main()

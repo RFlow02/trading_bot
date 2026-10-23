@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, replace
 from integration.integration_files.clock_discipline import ClockDiscipline
 from integration.integration_files.epoch_clock import EpochQualification
 from integration.integration_files.public_clock import select_clock
-from market_data.market_files.mexc_feed_evidence import ReceiveClock
+from common.receive_clock import ReceiveClock
 from replay.replay_files.raw_market_models import ClockSample
 
 NS_PER_MS = 1_000_000

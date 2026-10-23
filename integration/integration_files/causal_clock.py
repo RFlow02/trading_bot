@@ -10,7 +10,7 @@ This module neither acquires a feed nor advances Paper or journals a cycle.
 from dataclasses import dataclass
 from typing import Literal
 
-from market_data.market_files.mexc_feed_evidence import (
+from common.receive_clock import (
     ReceiveClock, clock_anomalies, sample_receive_clock,
 )
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig

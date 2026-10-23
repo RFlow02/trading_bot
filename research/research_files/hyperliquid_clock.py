@@ -5,7 +5,7 @@ from copy import deepcopy
 from common.research_encoding import digest,encoded
 from common.checkpoint_timing import CheckpointTimingError
 from common.source_clock import source_contract,RECEIPT_CAUSAL_CAPTURE
-from market_data.market_files.mexc_feed_evidence import ReceiveClock,sample_receive_clock,clock_anomalies
+from common.receive_clock import ReceiveClock,sample_receive_clock,clock_anomalies
 
 PLAN_V2='STARK_HL_RESEARCH_V2_PLAN_V2'
 HEADER_V2='STARK_HL_RESEARCH_WINDOW_V2'

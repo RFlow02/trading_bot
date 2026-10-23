@@ -1,0 +1,232 @@
+"""Continuous Hyperliquid Paper campaign on declared synthetic frames carrying exchange-time bounds."""
+import heapq
+from pathlib import Path
+import tempfile
+import unittest
+
+from orchestration.hyperliquid_continuous import GAP_PROOF, ContinuousCampaign
+from orchestration.orchestration_tests.hyperliquid_fixture import WALL, frames, header
+from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
+from replay.replay_files.hyperliquid_recording import HyperliquidRecording
+from research.run_hl_continuous_paper import evaluate
+
+HALF_WIDTH_MS = 1000
+
+
+def continuous_header():
+    h = header()
+    h['continuous'] = dict(gap_proof=GAP_PROOF, trade_id_retention_ms=60_000)
+    return h
+
+
+def bounded(frame):
+    frame = dict(frame)
+    frame['exchange_now_ms'] = [frame['received_wall_ms'] - HALF_WIDTH_MS, frame['received_wall_ms'] + HALF_WIDTH_MS]
+    frame['processing_exchange_now_ms'] = [frame['processing_wall_ms'] - HALF_WIDTH_MS,
+                                           frame['processing_wall_ms'] + HALF_WIDTH_MS]
+    return frame
+
+
+def at(dt, channel, data):
+    return bounded(dict(channel=channel, data=data, received_ms=1000000 + dt, received_wall_ms=WALL + dt,
+                        processing_ms=1000000 + dt, processing_wall_ms=WALL + dt))
+
+
+def minute_candles(low, high):
+    return [dict(t=t, T=t + 59999, o='100', c='100', l=str(low), h=str(high))
+            for t in range(WALL - 600_000, WALL + 600_000, 60_000)]
+
+
+def stream(seconds=40, gap_at=None):
+    """Fixture frames; a public gap is inserted before the first frame received at or after gap_at (ms)."""
+    for frame in frames(seconds):
+        if gap_at is not None and frame['received_ms'] - 1000000 >= gap_at:
+            yield at(frame['received_ms'] - 1000000 - 1, 'gap', dict(reason='ConnectionError', generation=1))
+            gap_at = None
+        yield bounded(frame)
+
+
+def run(root, items, *, capture=None):
+    h = continuous_header()
+    capture = capture or HyperliquidRecording(Path(root)/'capture', header=h)
+    campaign = ContinuousCampaign(Path(root)/'runtime', h, capture)
+    for frame in items:
+        campaign.process(frame)
+    report = campaign.finish()
+    capture.close()
+    return campaign, report
+
+
+class ContinuousCampaignTests(unittest.TestCase):
+    def test_operator_coins_trade_u1_without_selector_or_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, stream())
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            self.assertEqual(report['schema'], 'STARK_HL_CONTINUOUS_REPORT_V1')
+            self.assertEqual({a['status'] for a in report['admissions'].values()}, {'OPERATOR_EXPLICIT_PAPER_ONLY'})
+            self.assertEqual(report['selection']['selector'], 'NOT_USED')
+            self.assertGreater(report['counts'].get('simulated_fill_events', 0), 0)
+            self.assertTrue(all(p['reconciliation']['status'] == 'RECONCILED' for p in report['pairs'].values()))
+            self.assertTrue(all(p['filled_orders_by_side']['BID'] > 0 for p in report['pairs'].values()))
+            self.assertIsNone(report['campaign_stop_reason'])
+
+    def test_frames_without_exchange_clock_bounds_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = continuous_header()
+            capture = HyperliquidRecording(Path(d)/'capture', header=h)
+            campaign = ContinuousCampaign(Path(d)/'runtime', h, capture)
+            unbounded = next(iter(frames(1)))
+            with self.assertRaises(ValueError):
+                campaign.process(unbounded)
+            self.assertEqual(campaign.status, 'QUARANTINED_ERROR')
+            campaign.close_resources()
+            capture.close(False, 'TEST')
+
+    def test_gap_proven_fill_free_keeps_trading(self):
+        with tempfile.TemporaryDirectory() as d:
+            items = list(stream(gap_at=25_000)) + [at(41_000, 'gap_proof', dict(candles={
+                coin: minute_candles('99.5', '100.5') for coin in ('@1', '@107')}))]
+            campaign, report = run(d, items)
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            self.assertEqual(len(report['gaps']), 1)
+            verdicts = report['gaps'][0]['verdicts']
+            self.assertEqual({v['status'] for v in verdicts.values()}, {'PROVEN_FILL_FREE'})
+            self.assertTrue(all(v['resting_bids'] > 0 for v in verdicts.values()))
+            self.assertFalse(report['open_gap'])
+            self.assertEqual(report['counts']['public_gaps'], 1)
+
+    def test_gap_reaching_a_resting_bid_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            items = list(stream(gap_at=25_000)) + [at(41_000, 'gap_proof', dict(candles={
+                coin: minute_candles('97', '100.5') for coin in ('@1', '@107')}))]
+            _, report = run(d, items)
+            self.assertEqual(report['status'], 'STOPPED_GAP_FILL_AMBIGUOUS')
+            self.assertEqual(report['campaign_stop_reason'], 'GAP_FILL_AMBIGUOUS')
+            self.assertIn('AMBIGUOUS', {v['status'] for v in report['gaps'][0]['verdicts'].values()})
+            self.assertTrue(all(p['paper_failed'] for p in report['pairs'].values()))
+            self.assertEqual(evaluate(dict(report, run=dict(seconds_elapsed=10**6)),
+                                      dict(min_hours=1, min_sell_fills=0))['verdict'], 'INVALID_RUN')
+
+    def test_gap_with_missing_minutes_or_proof_error_is_ambiguous(self):
+        for proof in (dict(candles={'@1': [], '@107': []}), dict(error='RuntimeError: refused', candles={})):
+            with self.subTest(proof=proof), tempfile.TemporaryDirectory() as d:
+                _, report = run(d, list(stream(gap_at=25_000)) + [at(41_000, 'gap_proof', proof)])
+                self.assertEqual(report['status'], 'STOPPED_GAP_FILL_AMBIGUOUS')
+
+    def test_unsimulated_trades_stop_only_when_they_could_touch_a_resting_order(self):
+        cases = ((dict(px='1000'), 'STOPPED_WITH_HELD_CAPITAL'), (dict(px='1'), 'STOPPED_UNSIMULATED_TRADE_COULD_FILL'))
+        for terms, status in cases:
+            for age, counter in ((1_500, 'late_trades_not_simulated'), (9_000, 'stale_trades_not_simulated')):
+                with self.subTest(terms=terms, age=age), tempfile.TemporaryDirectory() as d:
+                    old = at(30_150, 'trades', [dict(coin='@107', time=WALL + 30_150 - age, tid=10**6 + age,
+                                                     side='A', sz='0.5', **terms)])
+                    items = list(stream())
+                    index = next(i for i, f in enumerate(items) if f['received_ms'] - 1000000 > 30_150)
+                    _, report = run(d, items[:index] + [old] + items[index:])
+                    self.assertEqual(report['status'], status)
+                    self.assertEqual(report['counts'][counter], 1)
+
+    def test_exact_replay_of_a_continuous_capture_with_gap(self):
+        with tempfile.TemporaryDirectory() as d:
+            items = list(stream(gap_at=25_000)) + [at(41_000, 'gap_proof', dict(candles={
+                coin: minute_candles('99.5', '100.5') for coin in ('@1', '@107')}))]
+            _, report = run(d, items)
+            result = replay_campaign(Path(d)/'capture', Path(d)/'replay', campaign_factory=ContinuousCampaign)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
+            self.assertEqual(result['report']['portfolio'], report['portfolio'])
+            self.assertEqual(result['report']['gaps'], report['gaps'])
+
+    def test_trade_identity_retention_prunes_only_old_identities(self):
+        with tempfile.TemporaryDirectory() as d:
+            campaign, _ = run(d, stream())
+            ids = campaign.trade_ids['@107']
+            recent = len(ids)
+            ids['1:@107:7'] = (None, None, 'A', 1)
+            campaign._prune_trade_ids()
+            self.assertNotIn('1:@107:7', ids)
+            self.assertEqual(len(ids), recent)
+
+    def test_events_of_one_exchange_ms_are_all_queued_before_one_step(self):
+        """Regression (live smoke 2026-10-23): one block stamps book, bbo and trades with the same ms; stepping
+        after the first of them let an order event at that ms precede the rest (Paper causality fail-stop)."""
+        with tempfile.TemporaryDirectory() as d:
+            h = continuous_header()
+            capture = HyperliquidRecording(Path(d)/'capture', header=h)
+            campaign = ContinuousCampaign(Path(d)/'runtime', h, capture)
+            try:
+                for frame in stream(15):
+                    campaign.process(frame)
+                self.assertEqual(campaign.status, 'PAPER_TRIAL')
+                session = campaign.sessions['@107']
+                t = max(campaign.frontier['@107'], session.paper.current_time_ms) + 10
+                levels = [[dict(px='99', sz='100', n=1)], [dict(px='101', sz='100', n=1)]]
+                queued, steps = [], []
+                original_on_trade, original_step = session.on_trade, campaign._step
+                session.on_trade = lambda raw, received: (queued.append(raw['time']), original_on_trade(raw, received))[1]
+                campaign._step = lambda coin, at, frame, kill=False: (
+                    steps.append((at, sum(q >= t for q in queued))) if at >= t else None,
+                    original_step(coin, at, frame, kill))[1]
+                for k, (channel, raw) in enumerate((
+                        ('l2Book', dict(coin='@107', time=t, levels=levels)),
+                        ('trades', dict(coin='@107', time=t, tid=900001, side='A', px='99', sz='0.5')),
+                        ('trades', dict(coin='@107', time=t, tid=900002, side='B', px='101', sz='0.5')),
+                        ('trades', dict(coin='@107', time=t + 1, tid=900003, side='B', px='101', sz='0.5')))):
+                    heapq.heappush(campaign.pending['@107'], (raw['time'], 10**6 + k, channel, raw, 2_000_000))
+                campaign._drain('@107', t + 1, at(15_100, 'clock', {}))
+                self.assertEqual(steps, [(t, 2), (t + 1, 3)])
+            finally:
+                campaign.close_resources()
+                capture.close(False, 'TEST')
+
+    def test_fast_l2_feed_is_explicit_to_the_continuous_campaign(self):
+        from orchestration.hyperliquid_campaign import HyperliquidCampaign
+        with tempfile.TemporaryDirectory() as d:
+            h = dict(continuous_header(), l2_fast=True)
+            capture = HyperliquidRecording(Path(d)/'capture', header=h)
+            try:
+                with self.assertRaisesRegex(ValueError, 'FAST_PAPER_FEED_REQUIRES_VERIFIED_V2_PLAN'):
+                    HyperliquidCampaign(Path(d)/'finite', h, capture)
+            finally:
+                capture.close(False, 'TEST')
+        with tempfile.TemporaryDirectory() as d:
+            h = dict(continuous_header(), l2_fast=True)
+            fast = [dict(f, data=dict(f['data'], fast=True)) if f['channel'] == 'l2Book' else f for f in stream()]
+            capture = HyperliquidRecording(Path(d)/'capture', header=h)
+            campaign = ContinuousCampaign(Path(d)/'runtime', h, capture)
+            for frame in fast:
+                campaign.process(frame)
+            report = campaign.finish()
+            capture.close()
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            self.assertGreater(report['counts'].get('simulated_fill_events', 0), 0)
+
+    def test_settings_are_required(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = header()
+            capture = HyperliquidRecording(Path(d)/'capture', header=h)
+            try:
+                with self.assertRaises(ValueError):
+                    ContinuousCampaign(Path(d)/'runtime', h, capture)
+            finally:
+                capture.close(False, 'TEST')
+
+
+class EvaluateTests(unittest.TestCase):
+    CRITERIA = dict(min_hours=72, min_sell_fills=20, robustness_replay_queue_multiplier=2)
+
+    def report(self, net, alpha, sells=25, hours=80):
+        return dict(status='STOPPED_WITH_HELD_CAPITAL', campaign_stop_reason=None, run=dict(seconds_elapsed=hours*3600),
+                    pairs={'@107': dict(filled_orders_by_side=dict(BID=40, ASK=sells))},
+                    portfolio=dict(net_return=net, alpha_vs_buy_hold=alpha))
+
+    def test_declared_verdicts(self):
+        self.assertEqual(evaluate(self.report('0.01', '0.002'), self.CRITERIA)['verdict'], 'PASS')
+        self.assertEqual(evaluate(self.report('0.01', '-0.002'), self.CRITERIA)['verdict'], 'FAIL')
+        self.assertEqual(evaluate(self.report('0.01', '0.002', sells=3), self.CRITERIA)['verdict'],
+                         'INCONCLUSIVE_FEW_ROUND_TRIPS')
+        self.assertEqual(evaluate(self.report('0.01', '0.002', hours=10), self.CRITERIA)['verdict'],
+                         'INCONCLUSIVE_SHORT_RUN')
+
+
+if __name__ == '__main__':
+    unittest.main()
