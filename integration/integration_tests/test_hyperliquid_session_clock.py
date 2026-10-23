@@ -102,6 +102,24 @@ class HyperliquidSessionClockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
             asyncio.run(scenario(folder))
 
+    def test_local_clock_far_ahead_of_the_exchange_stops_at_the_first_check(self):
+        """Live 2026-10-23 after a crash: Windows lost NTP sync and ran ~800 ms ahead; the interval's lower bound
+        fell more than half the width limit below the wall clock. The margin check must stop, never widen."""
+        fake = FakeTime()
+        lagging = fake.fetch
+
+        async def far_behind():
+            return await lagging() - 1000          # exchange stamp 1.2 s behind the local wall clock in total
+
+        async def scenario(folder):
+            c = HyperliquidSessionClock(profile(), fetch_time=far_behind, session_id='hl-test', evidence_dir=folder,
+                                        sampler=fake.sample)
+            await c.start(3600)
+            await c.tick()
+
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(ValueError, 'INSUFFICIENT_SAFE_MARGIN'):
+            asyncio.run(scenario(folder))
+
     def test_campaign_digest_is_the_recovery_domain(self):
         value = dict(rows=[dict(index=0, status='VALID')], selected_index=0)
         self.assertEqual(campaign_sha256(value), recovery_campaign_sha256(value))

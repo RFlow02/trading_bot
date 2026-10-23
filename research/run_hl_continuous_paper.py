@@ -97,6 +97,14 @@ async def run(config, output, seconds):
     clock = HyperliquidSessionClock(profile, fetch_time=lambda: asyncio.to_thread(clock_client.exchange_time),
                                     session_id=root.name, evidence_dir=root)
     await clock.start(seconds + 3600)  # horizon: run + startup + shutdown
+    try:
+        await clock.tick()  # fail before the slow startup if the local clock is already outside the declared margin
+    except Exception as error:
+        now = time.time_ns()//1_000_000
+        low, high = clock.interval(time.monotonic_ns())
+        raise RuntimeError(f'CLOCK_NOT_USABLE_AT_START: {type(error).__name__}: {error}; exchange interval is '
+                           f'{low - now}..{high - now} ms from the local wall clock (declared limit '
+                           f'+/-{profile.exchange_width_limit_ms//2} ms): synchronize the system clock') from error
 
     def bounds():
         return list(clock.interval(time.monotonic_ns()))
