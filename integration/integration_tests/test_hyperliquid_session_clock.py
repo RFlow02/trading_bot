@@ -8,7 +8,8 @@ import unittest
 from common.receive_clock import ReceiveClock
 from integration.integration_files.epoch_renewal import RenewalLimits
 from integration.integration_files.hyperliquid_session_clock import (
-    HyperliquidClockProfile, HyperliquidSessionClock, campaign_sha256,
+    HyperliquidClockProfile, HyperliquidSessionClock, campaign_sha256, exchange_anchor_offset_ns,
+    exchange_anchored_sampler,
 )
 from recovery.recovery_files.epoch_journal import campaign_sha256 as recovery_campaign_sha256
 
@@ -18,14 +19,19 @@ LAG_MS = 200  # exchangeStatus trails the true instant (measured 160-310 ms)
 class FakeTime:
     def __init__(self):
         self.monotonic = 10**12
-        self.offset = 1_792_000_000_000 * 10**6 - self.monotonic  # wall = monotonic + offset
+        self.offset = 1_792_000_000_000 * 10**6 - self.monotonic  # true time = monotonic + offset
+        self.os_error = 0                                            # OS wall clock = true time + os_error
         self.server_calls = 0
 
     def sample(self):
         self.monotonic += 1_000
         before = self.monotonic
         self.monotonic += 1_000
-        return ReceiveClock(before + self.offset + 500, before, self.monotonic)
+        return ReceiveClock(before + self.offset + self.os_error + 500, before, self.monotonic)
+
+    def read_monotonic(self):
+        self.monotonic += 1_000
+        return self.monotonic
 
     def advance(self, ms):
         self.monotonic += ms * 1_000_000
@@ -119,6 +125,40 @@ class HyperliquidSessionClockTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(ValueError, 'INSUFFICIENT_SAFE_MARGIN'):
             asyncio.run(scenario(folder))
+
+    def test_exchange_anchored_local_time_ignores_the_os_wall_clock(self):
+        """An OS clock 800 ms ahead (the case that stopped the live smoke) and a later 50 ms OS step change nothing:
+        session local time is monotonic anchored to exchangeStatus; epochs and renewals still run."""
+        fake = FakeTime()
+        fake.os_error = 800_000_000
+
+        async def scenario(folder):
+            offset = await exchange_anchor_offset_ns(fake.fetch, monotonic=fake.read_monotonic)
+            c = HyperliquidSessionClock(profile(60_000), fetch_time=fake.fetch, session_id='hl-test',
+                                        evidence_dir=folder, sampler=exchange_anchored_sampler(offset, fake.read_monotonic))
+            await c.start(3600)
+            await c.tick()
+            fake.os_error += 50_000_000
+            for _ in range(400):
+                fake.advance(250)
+                record = await c.tick()
+                await asyncio.sleep(0)
+                if record is not None:
+                    return record
+            self.fail('no renewal')
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(asyncio.run(scenario(folder))['epoch']['index'], 1)
+
+    def test_anchor_offset_uses_the_minimum_round_trip_probe(self):
+        fake, delays = FakeTime(), iter([40, 3, 25])
+
+        async def fetch():
+            fake.monotonic += next(delays)*1_000_000
+            return (fake.monotonic + fake.offset)//1_000_000
+
+        offset = asyncio.run(exchange_anchor_offset_ns(fetch, probes=3, monotonic=fake.read_monotonic))
+        self.assertLess(abs(offset - fake.offset), 3_000_000)    # within half the 3 ms round trip
 
     def test_campaign_digest_is_the_recovery_domain(self):
         value = dict(rows=[dict(index=0, status='VALID')], selected_index=0)

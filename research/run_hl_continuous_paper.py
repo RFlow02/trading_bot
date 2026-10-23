@@ -15,7 +15,9 @@ import json
 from pathlib import Path
 import time
 
-from integration.integration_files.hyperliquid_session_clock import HyperliquidClockProfile, HyperliquidSessionClock
+from integration.integration_files.hyperliquid_session_clock import (
+    HyperliquidClockProfile, HyperliquidSessionClock, exchange_anchor_offset_ns, exchange_anchored_sampler,
+)
 from market_data.market_files.hyperliquid_public import PublicMarketClient, SerialWorker, public_frames
 from orchestration.contracts import source_manifest
 from orchestration.hyperliquid_continuous import GAP_PROOF, ContinuousCampaign
@@ -94,8 +96,12 @@ async def run(config, output, seconds):
     profile = HyperliquidClockProfile.from_payload(config['clock'])
     # Separate public clients: each owns its pacer/log and is used from one thread at a time.
     client, clock_client, proof_client = PublicMarketClient(), PublicMarketClient(), PublicMarketClient()
-    clock = HyperliquidSessionClock(profile, fetch_time=lambda: asyncio.to_thread(clock_client.exchange_time),
-                                    session_id=root.name, evidence_dir=root)
+    fetch_time = lambda: asyncio.to_thread(clock_client.exchange_time)
+    # Session local time = monotonic anchored to exchangeStatus; the OS wall clock is recorded, never trusted.
+    offset = await exchange_anchor_offset_ns(fetch_time)
+    os_wall_minus_exchange_ms = (time.time_ns() - (time.monotonic_ns() + offset))//1_000_000
+    clock = HyperliquidSessionClock(profile, fetch_time=fetch_time, session_id=root.name, evidence_dir=root,
+                                    sampler=exchange_anchored_sampler(offset))
     await clock.start(seconds + 3600)  # horizon: run + startup + shutdown
     try:
         await clock.tick()  # fail before the slow startup if the local clock is already outside the declared margin
@@ -103,8 +109,8 @@ async def run(config, output, seconds):
         now = time.time_ns()//1_000_000
         low, high = clock.interval(time.monotonic_ns())
         raise RuntimeError(f'CLOCK_NOT_USABLE_AT_START: {type(error).__name__}: {error}; exchange interval is '
-                           f'{low - now}..{high - now} ms from the local wall clock (declared limit '
-                           f'+/-{profile.exchange_width_limit_ms//2} ms): synchronize the system clock') from error
+                           f'{low - now}..{high - now} ms from the OS wall clock (declared limit '
+                           f'+/-{profile.exchange_width_limit_ms//2} ms)') from error
 
     def bounds():
         return list(clock.interval(time.monotonic_ns()))
@@ -131,6 +137,8 @@ async def run(config, output, seconds):
         continuous=dict(gap_proof=GAP_PROOF, trade_id_retention_ms=config['trade_id_retention_ms'],
                         coin_rule=config['coins'], seconds=seconds, clock_root=clock.root,
                         clock_profile=profile.payload(), evaluation=config['evaluation'], candles=config['candles'],
+                        local_time='MONOTONIC_ANCHORED_TO_EXCHANGE_STATUS',
+                        os_wall_minus_exchange_ms=os_wall_minus_exchange_ms,
                         selection_table=selection_table,
                         **({'g2': config['g2']} if 'g2' in config else {})))
     worker = SerialWorker()
