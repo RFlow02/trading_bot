@@ -74,7 +74,7 @@ class ContinuousCampaign(HyperliquidCampaign):
         if self.config.policy != 'G2':
             return super()._initial_allocation(coin, budget, book, known)
         config, instrument = self.g2_config, self.instruments[coin]
-        anchor, sigma, _ = closed_g2_inputs(self.candles[coin], known)
+        _, sigma, _, _ = closed_g2_inputs(self.candles[coin], known)
         spacing = grid_spacing(config, sigma)
         ask = D(str(book.snapshot.asks[0].price))
         gross = canonical_size(budget*D(repr(config.start_base))/ask, instrument.sz_decimals)

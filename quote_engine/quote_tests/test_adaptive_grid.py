@@ -56,9 +56,25 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertEqual([(lot.level, lot.quantity, round(lot.target, 6)) for lot in seeded],
                          [(-1, 2., 101.), (-2, 2., 102.), (-3, 2., 103.)])
 
+    def test_trend_rules_change_only_bids(self):
+        lots = [Lot(1, .5, 101.)]
+        plain = orders(G2Config(levels=3), lots=lots, base=.5, quote=950.)
+        self.assertEqual(orders(G2Config(levels=3), lots=lots, base=.5, quote=950., trend=-5.), plain)  # NONE ignores it
+        paused = orders(G2Config(levels=3, trend='PAUSE', trend_strength=1.), lots=lots, base=.5, quote=950., trend=-1.5)
+        self.assertEqual(paused, ([], plain[1]))                                  # no bid, the lot still sells
+        self.assertEqual(orders(G2Config(levels=3, trend='PAUSE', trend_strength=1.), lots=lots, base=.5, quote=950.,
+                                trend=-.5), plain)
+        widened, asks = orders(G2Config(levels=3, trend='WIDEN', trend_strength=2.), trend=-.5)
+        self.assertEqual([round(p, 6) for _, p, _ in widened], [98.5, 97., 95.5])      # 1.5x spacing
+        capped, _ = orders(G2Config(levels=3, trend='WIDEN', trend_strength=2.), trend=-9.)
+        self.assertEqual([round(p, 6) for _, p, _ in capped], [98., 96., 94.])           # at most 2x
+        self.assertEqual(orders(G2Config(levels=3, trend='WIDEN', trend_strength=2.), trend=.7)[0],
+                         orders(G2Config(levels=3))[0])                                   # rises change nothing
+
     def test_invalid_configs_are_refused(self):
         for bad in (dict(anchor='MID'), dict(asks='TP'), dict(levels=0), dict(inventory_cap=0.),
-                    dict(start_base=.6, inventory_cap=.5), dict(k=0.)):
+                    dict(start_base=.6, inventory_cap=.5), dict(k=0.), dict(trend='STOP'),
+                    dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 G2Config(**bad)
 

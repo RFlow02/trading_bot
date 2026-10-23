@@ -8,7 +8,7 @@ from collections import deque
 import math
 
 from market_data.market_files.pine_kama import kama
-from quote_engine.quote_files.adaptive_grid import Lot, desired_orders, grid_spacing, seed_lots
+from quote_engine.quote_files.adaptive_grid import Lot, desired_orders, grid_spacing, seed_lots, trend_z
 from research.research_files.grid_strategy_lab import CAPITAL, MAKER_FEE, MIN_NOTIONAL, PineParams
 
 TAKER_FEE = 0.0007        # Hyperliquid Spot tier 0 taker: the optional start inventory is bought at the open
@@ -94,7 +94,10 @@ def sigma_series(closes, minutes):
 
 def market_cache(bars, minutes):
     closes = [b.c for b in bars]
-    return dict(KAMA_MIN=anchors(bars, minutes, 'KAMA_MIN'), CLOSE=closes, sigma=sigma_series(closes, minutes))
+    params = PineParams()
+    slow = kama(closes, round(params.kama_slow_period*params.reference_minutes/minutes))
+    return dict(KAMA_MIN=anchors(bars, minutes, 'KAMA_MIN'), CLOSE=closes, sigma=sigma_series(closes, minutes),
+                KAMA_SLOW=slow)
 
 
 def warmup_bars(minutes):
@@ -106,7 +109,8 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
     """Simulate one window. trade_from: first trading bar (earlier bars only warm the indicators)."""
     closes = [b.c for b in bars]
     cache = cache or market_cache(bars, minutes)
-    anchor_series, sigmas = cache[config.anchor], cache['sigma']
+    anchor_series, sigmas, slow = cache[config.anchor], cache['sigma'], cache['KAMA_SLOW']
+    step = round(60/minutes)
     through = through_bps/10000
     book, lots = FifoBook(capital), []
     lot_notional = capital/config.levels
@@ -127,9 +131,10 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
             if tp:
                 lots = seed_lots(config, quantity, bar.o, spacing)
             seeded = True
+        z = trend_z(slow[j], slow[j - step], sigmas[j]) if j >= step else None
         bids, asks = desired_orders(config, anchor=anchor_series[j], reference=reference, spacing=spacing,
                                     quote=book.quote, base=book.base, lots=lots, lot_notional=lot_notional,
-                                    min_notional=MIN_NOTIONAL)
+                                    min_notional=MIN_NOTIONAL, trend=z)
         resting[i] = sum(amount for _, _, amount in bids)
         sold = set()
         for key, price, quantity in asks:                # inventory held at the bar open only

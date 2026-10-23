@@ -157,11 +157,12 @@ class CampaignPaperSession(HyperliquidPaperSession):
         if inputs is None:  # stale or warming candles: keep funded orders, add nothing; Risk may still cancel
             return DesiredOrderSet(self.symbol,tuple(DesiredOrder(o.symbol,o.side,o.price,o.remaining_quantity)
                 for o in active))
-        anchor,sigma,_=inputs;spacing=grid_spacing(config,sigma)
+        anchor,sigma,_,trend=inputs;spacing=grid_spacing(config,sigma)
         inventory=capital.total_inventory
         bids,asks=desired_orders(config,anchor=anchor,reference=(market.best_bid+market.best_ask)/2,spacing=spacing,
             quote=float(inventory.quote_quantity),base=float(inventory.base_quantity),
-            lots=[Lot(k,float(q),float(t)) for k,(q,t) in self.g2_lots.items()],lot_notional=float(self.g2['lot_notional']))
+            lots=[Lot(k,float(q),float(t)) for k,(q,t) in self.g2_lots.items()],lot_notional=float(self.g2['lot_notional']),
+            trend=trend)
         desired,keys={},{}
         # The session's OMS checks one book-wide tick (the venue quantum at best ask * headroom): coarser than the
         # venue grid only across a power of ten. Bids floor and asks ceil to it, still valid venue prices.

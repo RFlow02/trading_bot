@@ -75,7 +75,9 @@ class LiveParityTests(unittest.TestCase):
         candles = [dict(t=b.t, T=b.t + 299_999, c=repr(b.c)) for b in bars]
         cache = market_cache(bars, 5)
         for j in (600, 899):
-            anchor, sigma, close = closed_g2_inputs(candles[:j + 1], candles[j]['T'] + 1)
+            anchor, sigma, close, z = closed_g2_inputs(candles[:j + 1], candles[j]['T'] + 1)
+            slow = cache['KAMA_SLOW']
+            self.assertAlmostEqual(z, (slow[j] - slow[j - 12])/(slow[j]*cache['sigma'][j]), places=9)
             self.assertAlmostEqual(anchor, cache['KAMA_MIN'][j], places=9)
             self.assertAlmostEqual(sigma, cache['sigma'][j], places=12)
             self.assertEqual(close, bars[j].c)

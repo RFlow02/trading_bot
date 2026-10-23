@@ -12,6 +12,7 @@ from market_data.market_files.pine_kama import kama
 
 ANCHORS = ('KAMA_MIN', 'CLOSE')
 ASK_MODES = ('LOT_TP', 'ANCHOR')
+TRENDS = ('NONE', 'PAUSE', 'WIDEN')      # docs/GRID_V2_ECONOMICS amendment A2
 MIN_SPACING = 0.002        # 20 bp: 2.5x the 8 bp maker round trip
 
 
@@ -24,10 +25,16 @@ class G2Config:
     inventory_cap: float = 1.0
     start_base: float = 0.0
     min_spacing: float = MIN_SPACING
+    trend: str = 'NONE'
+    trend_strength: float = 0.0
 
     def __post_init__(self):
-        if self.anchor not in ANCHORS or self.asks not in ASK_MODES:
-            raise ValueError('unknown anchor or ask mode')
+        if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
+            raise ValueError('unknown anchor, ask mode or trend rule')
+        if type(self.trend_strength) not in (int, float) or not math.isfinite(self.trend_strength) or not (
+                self.trend_strength == 0 if self.trend == 'NONE' else
+                self.trend_strength > 0 if self.trend == 'PAUSE' else self.trend_strength >= 1):
+            raise ValueError('trend strength: 0 for NONE, > 0 for PAUSE (z threshold), >= 1 for WIDEN (max multiple)')
         if type(self.levels) is not int or not 1 <= self.levels <= 20:
             raise ValueError('levels must be in [1, 20]')
         for name in ('k', 'inventory_cap', 'start_base', 'min_spacing'):
@@ -39,8 +46,9 @@ class G2Config:
 
     @property
     def name(self):
+        trend = '' if self.trend == 'NONE' else f'_{self.trend}{self.trend_strength:g}'
         return (f'G2_{self.anchor}_k{self.k:g}_N{self.levels}_{self.asks}_cap{self.inventory_cap:g}'
-                f'_b{self.start_base:g}')
+                f'_b{self.start_base:g}{trend}')
 
 
 @dataclass(frozen=True)
@@ -62,8 +70,15 @@ def hourly_sigma(closes, minutes):
     return math.sqrt(sum((r - mean)**2 for r in returns)/(len(returns) - 1))
 
 
+def trend_z(slow_now, slow_hour_ago, sigma):
+    """1 h change of the slow KAMA in units of the hourly sigma (< 0 in declines); None without a usable scale."""
+    if slow_now is None or slow_hour_ago is None or not sigma:
+        return None
+    return (slow_now - slow_hour_ago)/(slow_now*sigma)
+
+
 def closed_g2_inputs(candles, known_at_ms, minutes=5, *, fast_period=20, slow_period=75, reference_minutes=15):
-    """(KAMA_MIN anchor, hourly sigma, last close) from contiguous closed candles known at known_at_ms, or None.
+    """(KAMA_MIN anchor, hourly sigma, last close, trend z) from contiguous closed candles known at known_at_ms.
 
     The same computation as the experiment lab (Pine periods scaled to the chart, KAMA over the whole history
     given): the newest closed candle must be the one that closed at the last boundary, else the inputs are stale."""
@@ -94,7 +109,9 @@ def closed_g2_inputs(candles, known_at_ms, minutes=5, *, fast_period=20, slow_pe
     sigma = hourly_sigma(closes, minutes)
     if slow[-1] is None or sigma is None:
         return None
-    return min(fast[-1], slow[-1]), sigma, closes[-1]
+    step = round(60/minutes)
+    z = trend_z(slow[-1], slow[-1 - step], sigma) if len(slow) > step else None
+    return min(fast[-1], slow[-1]), sigma, closes[-1], z
 
 
 def grid_spacing(config, sigma):
@@ -107,11 +124,13 @@ def seed_lots(config, quantity, price, spacing):
     return [Lot(-j, quantity/n, price*(1 + j*spacing)) for j in range(1, n + 1)]
 
 
-def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot_notional, min_notional=10.):
+def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot_notional, min_notional=10., trend=None):
     """Bids (level, price, notional) and asks (key, price, quantity) resting from this bar-open state.
 
     reference is the last closed price: bids stay below it and asks above it (maker-only). Bids are funded from the
-    held quote, nearest level first, while inventory value plus funded bids stays within the cap of equity."""
+    held quote, nearest level first, while inventory value plus funded bids stays within the cap of equity.
+    trend (z, < 0 in declines) only changes bids: PAUSE places none below -strength, WIDEN spaces them up to
+    `strength` times wider; lot targets and asks never change."""
     n = config.levels
     asks = []
     if config.asks == 'LOT_TP':
@@ -125,13 +144,18 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
             if price > reference and share*price >= min_notional:
                 asks.append((j, price, share))
     occupied = {lot.level for lot in lots} if config.asks == 'LOT_TP' else set()
+    bid_spacing = spacing
+    if trend is not None and config.trend == 'PAUSE' and trend < -config.trend_strength:
+        return [], asks
+    if trend is not None and config.trend == 'WIDEN':
+        bid_spacing = spacing*min(config.trend_strength, 1 + max(0., -trend))
     equity = quote + base*reference
     budget = min(quote, max(0., config.inventory_cap*equity - base*reference))
     bids = []
     for j in range(1, n + 1):
         if j in occupied:
             continue
-        price = anchor*(1 - j*spacing)
+        price = anchor*(1 - j*bid_spacing)
         if not 0 < price < reference:
             continue
         amount = min(lot_notional, budget)
