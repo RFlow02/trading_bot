@@ -1,5 +1,5 @@
 """Independent replay of a committed Clock envelope from rooted timing and original commands."""
-from market_data.market_files.mexc_feed_evidence import ReceiveClock
+from common.receive_clock import ReceiveClock
 from paper_execution.paper_files.oms_paper_adapter import PaperLatencyConfig
 from integration.integration_files.epoch_clock import EpochCycleClock
 from integration.integration_files.timing_envelope import _timing_envelope

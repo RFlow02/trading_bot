@@ -47,9 +47,13 @@ def jsonable(value):
 
 
 class HyperliquidCampaign:
+    ADMITTED=('QUALIFIED','QUALIFICATION_TRIAL')
+    FUTURE_TOLERANCE_MS=2000
+    FAST_L2_ALLOWED=False  # the finite campaign admits the fast feed only through a verified V2 plan
+
     def __init__(self,root,header,capture):
         fast=header.get('l2_fast',False)
-        if type(fast) is not bool or (fast and not getattr(self,'v2_plan',{}).get('l2_fast',False)):
+        if type(fast) is not bool or (fast and not self.FAST_L2_ALLOWED and not getattr(self,'v2_plan',{}).get('l2_fast',False)):
             raise ValueError('FAST_PAPER_FEED_REQUIRES_VERIFIED_V2_PLAN')
         self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True)
         if (self.root/'campaign.json').exists():raise ValueError('campaign domain exists; replay/inspect, never reset balances')
@@ -90,19 +94,18 @@ class HyperliquidCampaign:
         results={r['symbol']:r for r in self.selection['selection']}
         allowed=[]
         for coin in self.selection['ranking']:
-            resolution=resolve_paper_trial(self.instruments[coin],self.config,results[coin],
-                self.header.get('qualification_receipt'),frame['received_wall_ms'],
-                data_origin=self.header.get('data_origin'))
-            if resolution['status'] in ('QUALIFIED','QUALIFICATION_TRIAL'):
+            resolution=self._paper_admission(coin,results[coin],frame)
+            known=self._exchange_now(frame,processing=False)[0]
+            if resolution['status'] in self.ADMITTED:
                 try:
-                    if self.config.policy in ('U1','H1') and closed_anchor(self.candles.get(coin,[]),frame['received_wall_ms']) is None:
+                    if self.config.policy in ('U1','H1') and closed_anchor(self.candles.get(coin,[]),known) is None:
                         raise ValueError('CLOSED_KAMA_WARMUP_INSUFFICIENT')
                     book=self.observer.books[coin]
                     if book.snapshot is None or frame['received_ms']-book.received_ms>self.config.freshness_ms:
                         raise ValueError('ADMISSION_BOOK_STALE_OR_MISSING')
                 except ValueError as error:resolution=dict(status='REFUSED',reasons=[str(error)])
             self.admissions[coin]=resolution
-            if resolution['status'] in ('QUALIFIED','QUALIFICATION_TRIAL'):allowed.append(coin)
+            if resolution['status'] in self.ADMITTED:allowed.append(coin)
         self.budgets=partition_virtual_capital(D(self.config.virtual_quote),allowed,self.config.max_pairs,D(self.config.per_pair_quote))
         for coin,budget in list(self.budgets['allocations'].items()):
             veto='TEN_BANDS_MIN_NOTIONAL_NOT_FUNDED' if budget<D(100) else self._allocated_budget_veto(coin,budget,frame)
@@ -118,7 +121,7 @@ class HyperliquidCampaign:
             initial=AccountingState(coin,D(0),budget,None,D(0),D(0))
             session=CampaignPaperSession(cfg,initial,None,self.root/f'pair-{instrument.pair_index}.sqlite3',
                 start_exchange_ms=book.snapshot.exchange_time_ms,strategy=self.config.policy,
-                candles=self.candles.get(coin,[]),known_at_wall_ms=frame['received_wall_ms'],
+                candles=self.candles.get(coin,[]),known_at_wall_ms=self._exchange_now(frame,processing=False)[0],
                 max_records=self.config.max_session_records,queue_multiplier=self.config.queue_multiplier)
             self.sessions[coin]=session  # own resources before any subsequent fallible initialization
             s=book.snapshot
@@ -137,6 +140,33 @@ class HyperliquidCampaign:
         self.capture.append('selection',jsonable(dict(universe=self.universe,selection=self.selection,
             admissions=self.admissions,budgets=self.budgets)))
         self._persist()
+
+    def _paper_admission(self,coin,profile,frame):
+        return resolve_paper_trial(self.instruments[coin],self.config,profile,
+            self.header.get('qualification_receipt'),frame['received_wall_ms'],
+            data_origin=self.header.get('data_origin'))
+
+    def _exchange_now(self,frame,*,processing):
+        """(lower, upper) exchange-time bounds of the frame's receipt or processing: here the local wall clock."""
+        wall=frame.get('processing_wall_ms',frame['received_wall_ms']) if processing else frame['received_wall_ms']
+        return wall,wall
+
+    def _extra_channel(self,frame):
+        return False  # venue/runner subclasses may consume their own recorded channels
+
+    def _on_gap(self,frame):
+        if self.selection is None:self.observer.event('gap',{},frame['received_ms'])
+        if self.sessions:
+            self.status='QUARANTINED_GAP';self.errors.append('PUBLIC_GAP_FILL_HISTORY_UNIDENTIFIED')
+            for session in self.sessions.values():session.paper.invalidate_run()
+            self._persist()
+
+    def _stale_trade(self,coin,raw,frame):
+        self.counts['stale_trade_packets_not_qualified']+=1
+        if self.sessions:self.quarantine('STALE_PUBLIC_TRADE_FILL_HISTORY_UNIDENTIFIED')
+
+    def _late_event(self,coin,channel,raw):
+        raise ValueError('PUBLIC_EVENT_LATER_THAN_REORDER_BUDGET')
 
     def _allocated_budget_veto(self,coin,budget,frame):
         return None  # venue/policy subclasses may only add admission vetoes
@@ -162,6 +192,7 @@ class HyperliquidCampaign:
         if self.start_ms is None:self.start_ms=frame['received_ms']
         self.capture.append('frame',frame);self.counts['frames']+=1
         channel,data=frame['channel'],frame['data']
+        if self._extra_channel(frame):return
         if channel=='clock':
             if self.selection is None:
                 self.observer.event('clock',{},frame['received_ms'])
@@ -175,13 +206,8 @@ class HyperliquidCampaign:
             self.candles[data['coin']]=data['candles']
             if data['coin'] in self.sessions:self.sessions[data['coin']].candles=data['candles']
             return
-        if channel=='gap':
-            if self.selection is None:self.observer.event('gap',{},frame['received_ms'])
-            if self.sessions:
-                self.status='QUARANTINED_GAP';self.errors.append('PUBLIC_GAP_FILL_HISTORY_UNIDENTIFIED')
-                for session in self.sessions.values():session.paper.invalidate_run()
-                self._persist()
-            return
+        if channel=='gap':return self._on_gap(frame)
+        upper=self._exchange_now(frame,processing=False)[1]
         values=data if channel=='trades' else [data]
         for raw in values:
             coin=raw.get('coin')
@@ -189,14 +215,13 @@ class HyperliquidCampaign:
             if channel=='l2Book' and self.header.get('l2_fast',False):
                 raw=snapshot_core(raw,self.instruments[coin],fast=True)
             if type(raw.get('time')) is not int or raw['time']<=0:raise ValueError('market exchange clock required')
-            if raw['time']>frame['received_wall_ms']+2000:
+            if raw['time']>upper+self.FUTURE_TOLERANCE_MS:
                 self.counts['future_market_inputs_rejected']+=1
                 if self.sessions:self.quarantine('PUBLIC_EVENT_IN_FUTURE')
                 else:self.observer._invalidate(coin,frame['received_ms'])
                 continue
-            if channel=='trades' and frame['received_wall_ms']-raw.get('time',0)>self.config.freshness_ms:
-                self.counts['stale_trade_packets_not_qualified']+=1
-                if self.sessions:self.quarantine('STALE_PUBLIC_TRADE_FILL_HISTORY_UNIDENTIFIED')
+            if channel=='trades' and upper-raw.get('time',0)>self.config.freshness_ms:
+                self._stale_trade(coin,raw,frame)
                 continue
             if self.selection is None:self.observer.event(channel,raw,frame['received_ms'])
             if coin in self.sessions and self.status=='PAPER_TRIAL':
@@ -228,23 +253,25 @@ class HyperliquidCampaign:
             if at<session.paper.current_time_ms:
                 if at<self.observer.books[coin].snapshot.exchange_time_ms:
                     self.counts['pre_session_events_not_simulated']+=1;continue
-                raise ValueError('PUBLIC_EVENT_LATER_THAN_REORDER_BUDGET')
+                self._late_event(coin,channel,raw);continue
             if channel=='l2Book':
                 accepted=session.on_l2(raw,received)
                 if not accepted and session.book.snapshot is None:raise ValueError('INVALID_L2_DURING_PAPER')
             elif channel=='bbo':session.on_bbo(raw,received)
             else:session.on_trade(raw,received)
-            self._step(coin,at,frame,self.stopping)
+            # One venue block stamps book, bbo and trades with the same ms: every market event of that ms
+            # must be queued before Paper advances there, or an order event at that ms is processed first.
+            if not queue or queue[0][0]!=at:self._step(coin,at,frame,self.stopping)
 
     def _step(self,coin,exchange_ms,frame,kill=False):
         session=self.sessions[coin]
-        wall=frame.get('processing_wall_ms',frame['received_wall_ms'])
-        session.known_at_wall_ms=wall
+        known,wall=self._exchange_now(frame,processing=True)
+        session.known_at_wall_ms=known
         lag=max(0,wall-exchange_ms)+self.config.decision_delay_ms
         base=self._base_latency[coin]
         session.config=replace(session.config,latency=PaperLatencyConfig(
             base.place_arrival_ms+lag,base.place_ack_ms+lag,base.cancel_arrival_ms+lag,base.cancel_effective_ms+lag))
-        clock_ok=exchange_ms<=wall+2000 and wall-exchange_ms<=self.config.freshness_ms
+        clock_ok=exchange_ms<=wall+self.FUTURE_TOLERANCE_MS and wall-exchange_ms<=self.config.freshness_ms
         session.health_inputs=HealthInputs(HealthSignal(HealthState.OK,None),HealthSignal(HealthState.OK,None),
             HealthSignal(HealthState.OK if clock_ok else HealthState.BAD,None))
         local=max(frame['processing_ms'],session.guard.last_local_ms or 0)

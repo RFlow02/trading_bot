@@ -30,6 +30,28 @@ class PublicMarketClient:
             startTime=known_at_wall_ms-(bars+1)*step,endTime=known_at_wall_ms)),bars+1)
         return [x for x in values if x['T'] < known_at_wall_ms]
 
+    def exchange_time(self):
+        """Server time (ms) of the public exchangeStatus query: the Hyperliquid Clock source.
+
+        Measured 2026-10-23 against NTP: it trails the true request instant by about 160-310 ms
+        (a block-time stamp, not "now"); the Clock profile declares the skew explicitly.
+        """
+        value = self.client.query(dict(type='exchangeStatus'))
+        if type(value) is not dict or type(value.get('time')) is not int or value['time'] <= 0:
+            raise ValueError('exchangeStatus time required')
+        return value['time']
+
+    def minute_candles(self, coin, start_ms, end_ms):
+        """Closed and forming 1m candles whose minute overlaps [start_ms, end_ms]; at most 120 minutes."""
+        if type(coin) is not str or type(start_ms) is not int or type(end_ms) is not int or not 0 < start_ms <= end_ms:
+            raise ValueError('explicit candle interval required')
+        first, last = start_ms // 60000 * 60000, end_ms // 60000 * 60000
+        if (last - first) // 60000 >= 120:
+            raise ValueError('minute candle interval too long')
+        values = self.client.query(dict(type='candleSnapshot', req=dict(coin=coin, interval='1m',
+            startTime=first, endTime=last + 59999)), (last - first) // 60000 + 1)
+        return [x for x in values if first <= x['t'] <= last]
+
 
 def prepare_public_frames():
     """Local dependency bootstrap only: no socket, session or subscription."""

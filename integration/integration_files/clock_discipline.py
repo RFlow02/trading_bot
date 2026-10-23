@@ -8,7 +8,7 @@ from collections import deque
 from dataclasses import asdict
 from fractions import Fraction
 
-from market_data.market_files.mexc_feed_evidence import ReceiveClock, clock_anomalies
+from common.receive_clock import ReceiveClock, clock_anomalies
 
 PPM = 1_000_000
 

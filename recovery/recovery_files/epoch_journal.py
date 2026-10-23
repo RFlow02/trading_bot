@@ -21,7 +21,7 @@ from integration.integration_files.epoch_clock import (
     CLOCK_CONTRACT, MANIFEST_DOMAIN, EpochQualification, ExchangeEpoch, SessionLocalClock, chain_start, chain_step,
     domain_hash, epoch_id, is_digest, session_clock_root)
 from integration.integration_files.public_clock import select_clock
-from market_data.market_files.mexc_feed_evidence import ReceiveClock
+from common.receive_clock import ReceiveClock
 
 TRANSITION = "CLOCK_EPOCH_TRANSITION"
 POLICY_DOMAIN = "STARK/CLOCK/POLICY/V1"

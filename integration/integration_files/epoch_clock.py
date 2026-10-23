@@ -22,7 +22,7 @@ import json
 
 from integration.integration_files.causal_clock import ClockQualification, NS_PER_MS, _CycleClockCore
 from integration.integration_files.clock_discipline import local_anomalies
-from market_data.market_files.mexc_feed_evidence import ReceiveClock
+from common.receive_clock import ReceiveClock
 from replay.replay_files.raw_market_models import ClockSample
 
 CLOCK_CONTRACT = "STARK_MULTI_EPOCH_CLOCK_V1"
