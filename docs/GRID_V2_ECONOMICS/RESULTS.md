@@ -64,3 +64,20 @@ alpha. **Chosen: cap 0.5, start 0.5** - the only eligible variant, i.e. the oper
 Each extra 0.1 of cap adds about 1.5 points of 52-day drawdown and pushes the mean (tail) alpha below zero. The
 cap does not buy margin cheaply: the drawdown comes from trends, so a better trade-off needs a trend-aware rule
 (a separate, pre-registered experiment), not a different cap. Starting at 0.25 base was worse in every window.
+
+## Amendment A2: trend-aware bids (evidence/amendment_a2.json)
+
+Rule fixed before the run (the A1 rule). **Chosen: cap 0.75, start 0.5, WIDEN 2** (bid spacing up to 2x in
+declines). PAUSE did not help; WIDEN 4 behaves like WIDEN 2 (z rarely falls below -1). Trend NONE reproduces A1.
+
+| variant | TRAIN 5m alpha | TRAIN 15m alpha median / mean | TRAIN 15m drawdown | holdout (seen, descriptive) |
+|---|---|---|---|---|
+| cap 0.5, none (previous live) | +0.30 | +0.23 / +0.10 | 11.5% | +0.24, 66% pairs positive |
+| cap 0.5, WIDEN 2 | +0.30 | +0.34 / +0.84 | 10.9% | +0.37, 76% |
+| cap 0.75, none | +0.94 | +0.83 / -0.12 | 14.2% | +0.61, 76% |
+| **cap 0.75, WIDEN 2** | **+0.88** | +0.41 / +0.54 | 11.97% | +0.61, 83% |
+
+Caveats: the chosen variant sits at the drawdown bound (11.97% vs 12%); at 5 bp through-fill its TRAIN 15m mean
+alpha is +0.05 (cap 0.5 + WIDEN 2: +0.36). Widening bids in declines buys lower instead of stopping: it keeps the
+dip buying the operator wants, and the lots still sell only above their own cost. No unseen data validated A2:
+the continuous Paper run is its out-of-sample test.
