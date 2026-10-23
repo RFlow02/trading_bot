@@ -345,7 +345,11 @@ class CampaignClock:
                 stop.set()
                 barrier(value,window,start,end,closing=True)
                 return value
-            remaining=max(.001,min(end-ns,(window['end_wall_ms']-wall)*NS)/1e9)
+            mono_remaining=end-ns;wall_remaining=(window['end_wall_ms']-wall)*NS
+            # Wake at the first boundary, then wait for the still-positive one.
+            # A completed domain must not force a 1ms loop during permitted slew.
+            remaining_ns=min(mono_remaining,wall_remaining) if min(mono_remaining,wall_remaining)>0 else max(mono_remaining,wall_remaining)
+            remaining=max(.001,remaining_ns/1e9)
             try:await asyncio.wait_for(wakeup.wait(),min(LIVE_GAP/2e9,remaining))
             except asyncio.TimeoutError:pass
 
