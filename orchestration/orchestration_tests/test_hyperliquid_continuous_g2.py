@@ -98,6 +98,23 @@ class ScoreSelectionTests(unittest.TestCase):
         self.assertEqual(coins, [])
         self.assertTrue(all(r['score_per_day'] is None for r in table))
 
+    def test_the_runner_runs_only_g2(self):
+        import json
+        import tempfile as temp
+        from research.run_hl_continuous_paper import load_config
+        root = Path(__file__).resolve().parents[2]
+        config = json.loads((root/'config'/'hyperliquid_continuous_paper_g2_v1.json').read_bytes())
+        self.assertEqual(load_config(root/'config'/'hyperliquid_continuous_paper_g2_v1.json')['campaign']['policy'], 'G2')
+        u1 = dict(config, campaign=dict(config['campaign'], policy='U1'))
+        u1.pop('g2')
+        volume = dict(config, coins=dict(rule='TOP_DAY_NOTIONAL_VOLUME', count=3))
+        for bad in (u1, volume, dict(config, candles=dict(interval='15m', bars=100))):
+            with temp.TemporaryDirectory() as d, self.subTest(bad=bad['coins']['rule']):
+                path = Path(d)/'c.json'
+                path.write_text(json.dumps(bad), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    load_config(path)
+
     def test_evaluate_uses_the_declared_alpha_metric(self):
         report = dict(status='STOPPED_WITH_HELD_CAPITAL', campaign_stop_reason=None, run=dict(seconds_elapsed=80*3600),
                       pairs={'@107': dict(filled_orders_by_side=dict(BID=30, ASK=25))},

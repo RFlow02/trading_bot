@@ -1,22 +1,33 @@
 # Hyperliquid continuous Paper V1
 
-One question: does the U1 grid (Pine KAMA bands, 10 levels, 1% spacing) earn after the 4 bp maker fee on
-Hyperliquid Spot, over days, on public data? No orders, signing, wallet or credentials.
+One question: does the G2 adaptive grid (docs/GRID_V2_ECONOMICS) earn after the 4 bp maker fee on Hyperliquid
+Spot, over days, on public data? No orders, signing, wallet or credentials. G2 replaced the U1 grid (Pine bands,
+10 levels, fixed 1%) in this runner after the pre-registered experiment; U1 remains for the finite campaign and
+replays of earlier captures.
 
 ```
-python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_v1.json --output DIR --hours 72
+python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_g2_v1.json --output DIR --hours 72
 python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR_Q2 --queue-multiplier 2
-python -E -s -B -m research.run_hl_continuous_paper evaluate --config config/hyperliquid_continuous_paper_v1.json --report DIR_Q2/report.json
+python -E -s -B -m research.run_hl_continuous_paper evaluate --config config/hyperliquid_continuous_paper_g2_v1.json --report DIR_Q2/report.json
 ```
+
+## The policy (config/hyperliquid_continuous_paper_g2_v1.json)
+
+- Spacing = 1 x hourly sigma (floor 20 bp), 6 bid levels below the Pine KAMA_MIN anchor, lot = budget / 6, from
+  closed 5m candles (live inputs equal the experiment lab, tested).
+- Start: half the budget bought as a simulated taker at the best ask (spread + 7 bp paid, recorded), as 6 lots.
+- Each lot sells whole at its own fill price + spacing (never below its cost); inventory cap 75% of equity.
+- Declines (1 h slow-KAMA change below 0 in hourly sigmas) widen the bid spacing up to 2x: dip buying continues,
+  lower. Coins: top 3 by the G2 realized cycle profit of the last 3 days among liquid pairs (>= 200k USDC / 24 h).
 
 ## What runs
 
-The native campaign pipeline, unchanged: U1 policy, Risk, OMS, Paper (FIFO, unknown queue, ALO), Accounting with
+The native campaign pipeline, unchanged: G2 policy, Risk, OMS, Paper (FIFO, unknown queue, ALO), Accounting with
 the token fee ledger, journal and capture. `ContinuousCampaign` (orchestration/hyperliquid_continuous.py) changes only:
 
 | Area | Finite campaign | Continuous |
 |---|---|---|
-| Admission | V2 selector gates + code receipt | Operator coin rule from the config (top 3 by day volume), PAPER ONLY, not Registry-qualified |
+| Admission | V2 selector gates + code receipt | G2 cycle-profit coin rule from the config, PAPER ONLY, not Registry-qualified |
 | Exchange time | local wall clock (+2 s tolerance) | Hyperliquid multi-epoch session Clock: outward bounds on every frame, no tolerance |
 | Public gap | quarantine | proven fill-free from 1m candles, otherwise stop (`STOPPED_GAP_FILL_AMBIGUOUS`) |
 | Late/stale trade | quarantine / error | never simulated; stop only if it could have touched a resting order |
@@ -43,7 +54,12 @@ the token fee ledger, journal and capture. `ContinuousCampaign` (orchestration/h
 public-time source is `exchangeStatus`. Measured 2026-10-23: the local clock was 161-165 ms ahead of NTP, and
 `exchangeStatus.time` trailed the NTP-corrected request instant by 160-310 ms (a block stamp, not "now").
 Declared skew: 1000 ms; width limit 4000 ms; epoch lifetime 15 min; local assumptions as the MEXC plans
-(100 ppm, 5 ms). Any acquisition, renewal or local wall step beyond tolerance stops the run.
+(100 ppm, 5 ms). Any acquisition, renewal or local discontinuity beyond tolerance stops the run.
+
+Session local time is the monotonic clock anchored once to exchangeStatus, not the Windows clock: after a reboot
+Windows ran ~800-990 ms off NTP and corrects slowly, which stopped the Clock at start. No decision reads the OS
+clock; it is recorded only (`os_wall_minus_exchange_ms` in the header). Live check: 20 min with the OS 988 ms off,
+one renewal.
 
 ## Gap proof
 
@@ -53,8 +69,9 @@ the high below every ask), no fill was missed. Missing minutes or a failed fetch
 
 ## Verdict (declared in the config before any run)
 
-PASS iff, after >= 72 h and >= 20 sell fills, portfolio net return > 0 and alpha vs buy-and-hold > 0, on the live
-report and on the replay with queue multiplier 2. Fewer hours or sells: INCONCLUSIVE. Any stop: INVALID_RUN.
+PASS iff, after >= 72 h and >= 20 sell fills, portfolio net return > 0 and alpha vs average base exposure > 0
+(G2 starts at 50% base, so holding 100% base is not its benchmark), on the live report and on the replay with
+queue multiplier 2. Fewer hours or sells: INCONCLUSIVE. Any stop: INVALID_RUN.
 
 ## Known limits
 

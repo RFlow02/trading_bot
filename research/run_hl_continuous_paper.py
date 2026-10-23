@@ -1,6 +1,7 @@
-"""Continuous multi-day Hyperliquid Spot Paper on public data (U1 grid). Never orders, signs or uses credentials.
+"""Continuous multi-day Hyperliquid Spot Paper on public data: the G2 adaptive grid (docs/GRID_V2_ECONOMICS).
+Never orders, signs or uses credentials.
 
-run:      python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_v1.json --output DIR --hours 72
+run:      python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_g2_v1.json --output DIR --hours 72
           (--minutes N instead of --hours for a short smoke run; its verdict is INCONCLUSIVE_SHORT_RUN)
 replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR2 [--queue-multiplier 2]
 evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
@@ -44,27 +45,23 @@ def load_config(path):
     if type(config.get('l2_fast')) is not bool:
         raise ValueError('explicit l2_fast feed mode required')
     rule = config['coins']
-    if not (rule.get('rule') in ('TOP_DAY_NOTIONAL_VOLUME', 'G2_TRAILING_CYCLE_PROFIT')
-            and type(rule.get('count')) is int and 1 <= rule['count'] <= 10
+    if not (rule.get('rule') == 'G2_TRAILING_CYCLE_PROFIT' and type(rule.get('count')) is int and 1 <= rule['count'] <= 10
             or rule.get('rule') == 'EXPLICIT' and type(rule.get('coins')) is list):
-        raise ValueError('coin rule must be TOP_DAY_NOTIONAL_VOLUME, G2_TRAILING_CYCLE_PROFIT or EXPLICIT')
+        raise ValueError('coin rule must be G2_TRAILING_CYCLE_PROFIT or EXPLICIT')
     candles = config['candles']
-    if candles.get('interval') not in INTERVAL_MS or type(candles.get('bars')) is not int:
-        raise ValueError('explicit candle interval and history required')
-    if (config['campaign']['policy'] == 'G2') != ('g2' in config):
-        raise ValueError('G2 settings are required for, and only for, the G2 policy')
-    if 'g2' in config:
-        G2Config(**config['g2']['config'])
-    if rule['rule'] == 'G2_TRAILING_CYCLE_PROFIT' and 'g2' not in config:
-        raise ValueError('the G2 selection rule scores the G2 policy')
+    if candles.get('interval') != '5m' or type(candles.get('bars')) is not int:
+        raise ValueError('G2 decides on closed 5m candles: explicit 5m interval and history required')
+    if config['campaign']['policy'] != 'G2' or 'g2' not in config:
+        raise ValueError('the continuous runner runs the G2 policy (U1 replaced, docs/GRID_V2_ECONOMICS)')
+    G2Config(**config['g2']['config'])
     return config
 
 
-def choose_coins(metadata, rule, known_ms):
-    explicit = rule['rule'] == 'EXPLICIT'
-    policy = UniversePolicy(max_candidates=100 if explicit else rule['count'])
+def explicit_coins(metadata, rule, known_ms):
+    """Operator override: exactly the listed coins, if the current universe admits them."""
+    policy = UniversePolicy(max_candidates=100)
     universe = discover(metadata, policy, known_at_ms=known_ms)
-    return policy, frozen_observation_coins(universe, rule['coins'] if explicit else None)
+    return policy, frozen_observation_coins(universe, rule['coins'])
 
 
 def score_coins(metadata, rule, known_ms, fetch, config):
@@ -127,7 +124,7 @@ async def run(config, output, seconds):
         policy, coins, selection_table, candles = await asyncio.to_thread(
             score_coins, metadata, config['coins'], known, fetch, g2_config)
     else:
-        policy, coins = choose_coins(metadata, config['coins'], known)
+        policy, coins = explicit_coins(metadata, config['coins'], known)
         candles = {coin: await asyncio.to_thread(fetch, coin) for coin in coins}
     header = dict(schema='STARK_HL_CAMPAIGN_HEADER_V1', data_origin='HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA',
         code_manifest=source_manifest(ROOT, QUALIFICATION_SOURCES), config=campaign_config.payload(),
