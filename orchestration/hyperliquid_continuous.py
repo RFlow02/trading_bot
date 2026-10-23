@@ -9,10 +9,15 @@ Differences from the finite campaign, each explicit and recorded:
   An unprovable gap stops the run (STOPPED_GAP_FILL_AMBIGUOUS); nothing is backfilled or repaired.
 - Late or stale public trades are never simulated; one that could have touched a resting order stops the run.
 - Trade-identity dedupe keeps a bounded exchange-time retention instead of a lifetime budget.
+- G2 (docs/GRID_V2_ECONOMICS): the start base is a simulated TAKER buy at the best ask (spread and taker fee paid,
+  recorded); the report adds alpha versus the average base exposure, the metric the G2 experiment decided on.
 """
 from decimal import Decimal as D
 
+from accounting.accounting_files.accounting_models import AccountingState
+from oms.oms_files.hyperliquid_order_terms import canonical_size
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
+from quote_engine.quote_files.adaptive_grid import G2Config, closed_g2_inputs, grid_spacing
 
 GAP_PROOF = 'MINUTE_CANDLE_RANGE_V1'
 MINUTE_MS = 60_000
@@ -30,6 +35,10 @@ class ContinuousCampaign(HyperliquidCampaign):
         if (type(settings) is not dict or settings.get('gap_proof') != GAP_PROOF
                 or type(settings.get('trade_id_retention_ms')) is not int or settings['trade_id_retention_ms'] < MINUTE_MS):
             raise ValueError('CONTINUOUS_SETTINGS_REQUIRED')
+        g2 = settings.get('g2')
+        if (header.get('config', {}).get('policy') == 'G2') != (g2 is not None):
+            raise ValueError('G2_SETTINGS_REQUIRED_FOR_G2_ONLY')  # before the base class takes the session lease
+        g2_config = None if g2 is None else G2Config(**g2['config'])
         super().__init__(root, header, capture)
         self.retention_ms = settings['trade_id_retention_ms']
         self.open_gap = None
@@ -38,6 +47,10 @@ class ContinuousCampaign(HyperliquidCampaign):
         self.last_trade_ms = {}
         self.stop_reason = None
         self._steps = 0
+        self.g2_config = g2_config
+        self.g2_taker_fee = None if g2 is None else D(g2['start_taker_fee'])
+        self.start_allocations = {}
+        self.exposure = {}                          # coin -> [sum of sampled base exposure, samples, last sample ms]
 
     # -- admission and time ------------------------------------------------------------------------
     def select(self, frame):
@@ -51,6 +64,28 @@ class ContinuousCampaign(HyperliquidCampaign):
     def _paper_admission(self, coin, profile, frame):
         return dict(status='OPERATOR_EXPLICIT_PAPER_ONLY', scope='PUBLIC_DATA_LOCAL_PAPER_ONLY',
                     registry='NOT_QUALIFIED', live=False)
+
+    def _policy_inputs_ready(self, coin, known):
+        if self.config.policy != 'G2':
+            return super()._policy_inputs_ready(coin, known)
+        return closed_g2_inputs(self.candles.get(coin, []), known) is not None
+
+    def _initial_allocation(self, coin, budget, book, known):
+        if self.config.policy != 'G2':
+            return super()._initial_allocation(coin, budget, book, known)
+        config, instrument = self.g2_config, self.instruments[coin]
+        anchor, sigma, _ = closed_g2_inputs(self.candles[coin], known)
+        spacing = grid_spacing(config, sigma)
+        ask = D(str(book.snapshot.asks[0].price))
+        gross = canonical_size(budget*D(repr(config.start_base))/ask, instrument.sz_decimals)
+        fee = gross*self.g2_taker_fee                       # a buy pays its fee in the received base token
+        base, spent = gross - fee, gross*ask
+        state = AccountingState(coin, base, budget - spent, spent/base if base else None, D(0), fee*ask)
+        n = config.levels
+        seed = [(-j, base/n, ask*(1 + j*D(repr(spacing)))) for j in range(1, n + 1)] if base else []
+        self.start_allocations[coin] = dict(mode='SIMULATED_TAKER_AT_BEST_ASK', price=str(ask), gross=str(gross),
+                                            fee_base=str(fee), spent_quote=str(spent), spacing=spacing)
+        return state, dict(g2=dict(config=config, lot_notional=budget/n, seed=seed))
 
     def _exchange_now(self, frame, *, processing):
         bounds = frame.get('processing_exchange_now_ms' if processing else 'exchange_now_ms')
@@ -173,11 +208,29 @@ class ContinuousCampaign(HyperliquidCampaign):
     # -- bounded memory -----------------------------------------------------------------------------
     def _step(self, coin, exchange_ms, frame, kill=False):
         super()._step(coin, exchange_ms, frame, kill)
+        self._sample_exposure(coin, exchange_ms)
         if self.open_gap is not None:
             self._note_resting_orders()
         self._steps += 1
         if self._steps % 1000 == 0:
             self._prune_trade_ids()
+
+    def _sample_exposure(self, coin, exchange_ms):
+        """Base value / equity, at most once per exchange minute (deterministic in replay)."""
+        session = self.sessions[coin]
+        row = self.exposure.setdefault(coin, [0., 0, None])
+        if row[2] is not None and exchange_ms < row[2] + MINUTE_MS:
+            return
+        book = session.book.snapshot
+        if book is None:
+            return
+        mid = (book.bids[0].price + book.asks[0].price)/2
+        state = session.accounting
+        equity = state.quote_quantity + state.base_quantity*mid
+        if equity > 0:
+            row[0] += float(state.base_quantity*mid/equity)
+            row[1] += 1
+            row[2] = exchange_ms
 
     def _prune_trade_ids(self):
         for coin, session in self.sessions.items():
@@ -189,10 +242,24 @@ class ContinuousCampaign(HyperliquidCampaign):
     # -- report -------------------------------------------------------------------------------------
     def report(self):
         report = super().report()
+        weighted, budgets = D(0), D(0)
         for coin, row in report['pairs'].items():
             orders = tuple(self.sessions[coin].store.orders_by_client_id.values())
             row['filled_orders_by_side'] = {side: sum(o.side == side and o.filled_quantity > 0 for o in orders)
                                             for side in ('BID', 'ASK')}
+            total, samples, _ = self.exposure.get(coin, (0., 0, None))
+            exposure = total/samples if samples else None
+            row['average_exposure'] = exposure
+            alpha = None
+            if exposure is not None and row['net_return'] is not None and row['buy_hold_return'] is not None:
+                alpha = D(row['net_return']) - D(repr(exposure))*D(row['buy_hold_return'])
+                weighted += alpha*D(row['initial_quote'])
+                budgets += D(row['initial_quote'])
+            row['alpha_vs_average_exposure'] = None if alpha is None else str(alpha)
+            row['start_allocation'] = self.start_allocations.get(coin)
+            if self.config.policy == 'G2':
+                row['g2_open_lots'] = len(self.sessions[coin].g2_lots)
+        report['portfolio']['alpha_vs_average_exposure'] = str(weighted/budgets) if budgets else None
         report.update(schema='STARK_HL_CONTINUOUS_REPORT_V1', admission='OPERATOR_EXPLICIT_PAPER_ONLY; NOT_REGISTRY_QUALIFIED',
                       campaign_stop_reason=self.stop_reason, gaps=self.gaps, open_gap=self.open_gap is not None,
                       clock_epochs=self.clock_epochs, time_source='HYPERLIQUID_MULTI_EPOCH_EXCHANGE_STATUS_CLOCK')

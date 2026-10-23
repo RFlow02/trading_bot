@@ -68,5 +68,19 @@ class GridV2LabTests(unittest.TestCase):
         self.assertIsNone(selection_score(bars, 5, G2Config(), 500))
 
 
+class LiveParityTests(unittest.TestCase):
+    def test_live_inputs_equal_the_lab_series_on_the_same_candles(self):
+        from quote_engine.quote_files.adaptive_grid import closed_g2_inputs
+        bars = walk(900)
+        candles = [dict(t=b.t, T=b.t + 299_999, c=repr(b.c)) for b in bars]
+        cache = market_cache(bars, 5)
+        for j in (600, 899):
+            anchor, sigma, close = closed_g2_inputs(candles[:j + 1], candles[j]['T'] + 1)
+            self.assertAlmostEqual(anchor, cache['KAMA_MIN'][j], places=9)
+            self.assertAlmostEqual(sigma, cache['sigma'][j], places=12)
+            self.assertEqual(close, bars[j].c)
+        self.assertIsNone(closed_g2_inputs(candles, candles[-1]['T'] + 300_001))   # the newest close is missing
+
+
 if __name__ == '__main__':
     unittest.main()

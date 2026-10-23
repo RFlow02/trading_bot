@@ -1,7 +1,10 @@
 {
   "schema": "STARK_HL_CONTINUOUS_PAPER_V1",
   "scope": "PUBLIC_DATA_LOCAL_PAPER_ONLY; NOT_REGISTRY_QUALIFIED; NO_ORDERS_NO_SIGNING_NO_CREDENTIALS",
-  "coins": {"rule": "TOP_DAY_NOTIONAL_VOLUME", "count": 3},
+  "coins": {
+    "rule": "TOP_DAY_NOTIONAL_VOLUME",
+    "count": 3
+  },
   "l2_fast": true,
   "campaign": {
     "observation_seconds": 15,
@@ -42,9 +45,18 @@
     "wall_tolerance_ns": 5000000,
     "exchange_width_limit_ms": 4000,
     "renewal": {
-      "samples": 20, "request_timeout_ms": 2000, "campaign_budget_ms": 30000, "verification_budget_ms": 30,
-      "barrier_budget_ms": 65, "boundary_closure_ms": 2000, "reaction_ms": 1250, "drain_bound_ms": 5000,
-      "halt_bound_ms": 5000, "shutdown_bound_ms": 5000, "final_closure_ms": 5000, "safety_margin_ms": 10000,
+      "samples": 20,
+      "request_timeout_ms": 2000,
+      "campaign_budget_ms": 30000,
+      "verification_budget_ms": 30,
+      "barrier_budget_ms": 65,
+      "boundary_closure_ms": 2000,
+      "reaction_ms": 1250,
+      "drain_bound_ms": 5000,
+      "halt_bound_ms": 5000,
+      "shutdown_bound_ms": 5000,
+      "final_closure_ms": 5000,
+      "safety_margin_ms": 10000,
       "epoch_lifetime_ms": 900000
     }
   },
@@ -53,12 +65,17 @@
     "min_hours": 72,
     "min_sell_fills": 20,
     "rule": "PASS iff net_return > 0 AND alpha_vs_buy_hold > 0 on the live report AND on the queue-stress replay",
-    "robustness_replay_queue_multiplier": 2
+    "robustness_replay_queue_multiplier": 2,
+    "alpha_metric": "alpha_vs_buy_hold"
   },
   "notes": {
     "selector": "Required by CampaignConfig; NOT used: coins come from the declared volume rule.",
     "l2_fast": "Non-fast l2Book arrived every ~5.4 s in the live smoke (2026-10-23), above the 5 s Paper Risk freshness: 35% of decisions were vetoed STALE_DEPTH. Fast l2Book (~0.5 s, 5 levels) is used; the limit is unchanged.",
     "max_drawdown_fraction": "Existing Paper Risk limit, unchanged: a pair above 10% drawdown stops quoting.",
     "server_event_skew_ms": "exchangeStatus trailed the NTP-corrected request instant by 160-310 ms (2026-10-23); 1000 ms declared."
+  },
+  "candles": {
+    "interval": "15m",
+    "bars": 100
   }
 }

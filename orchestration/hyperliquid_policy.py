@@ -60,7 +60,7 @@ class CampaignConfig:
             raise ValueError('invalid pair count/decision latency')
         if type(self.reorder_ms) is not int or not 0<=self.reorder_ms<=10000:raise ValueError('invalid reorder budget')
         if type(self.queue_multiplier) is not int or not 1<=self.queue_multiplier<=10:raise ValueError('invalid queue sensitivity')
-        if self.policy not in ('U1','H1','TRADITIONAL','U2') or type(self.paper_trial_authorized) is not bool:
+        if self.policy not in ('U1','H1','TRADITIONAL','U2','G2') or type(self.paper_trial_authorized) is not bool:
             raise ValueError('explicit strategy and Paper-only authorization required')
         for name in ('virtual_quote','per_pair_quote','maker_fee_rate','max_drawdown_fraction'):
             if type(getattr(self,name)) is not str or not D(getattr(self,name)).is_finite():raise ValueError('exact finite amounts required')

@@ -5,15 +5,16 @@ import json
 import hashlib
 from pathlib import Path
 from collections import deque
-from integration.integration_files.hyperliquid_paper import HyperliquidPaperSession,PAPER_ACCOUNT
+from integration.integration_files.hyperliquid_paper import HyperliquidPaperSession,PAPER_ACCOUNT,TICK_HEADROOM
 from accounting.accounting_files.hyperliquid_fills import parse_spot_fill
 from accounting.accounting_files.hyperliquid_accounting import apply_received_token_fill
 from common.quantities import add_quantities
 from accounting.accounting_files.accounting_engine import _exact_product
 from quote_engine.quote_files.u1_faithful import closed_anchor,u1_desired
 from quote_engine.quote_files.anchored_grid import AnchoredGridConfig,anchored_grid_orders,OpenLot
+from quote_engine.quote_files.adaptive_grid import Lot,closed_g2_inputs,desired_orders,grid_spacing
 from oms.oms_files.order_normalizer import DesiredOrderSet,DesiredOrder
-from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size
+from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size,price_quantum
 from recovery.recovery_files.durable_journal import DurableJournal
 from market_data.market_files.hyperliquid_events import bbo_fields,trade_identity
 from paper_execution.paper_files.paper_models import TopOfBookUpdate
@@ -38,7 +39,7 @@ class SQLitePaperJournal:
 
 
 class CampaignPaperSession(HyperliquidPaperSession):
-    def __init__(self,*args,strategy='U1',candles=(),known_at_wall_ms=0,max_records=200000,queue_multiplier=1,**kwargs):
+    def __init__(self,*args,strategy='U1',candles=(),known_at_wall_ms=0,max_records=200000,queue_multiplier=1,g2=None,**kwargs):
         self.queue_multiplier=queue_multiplier
         config,*rest=args
         self.signed_maker_rate=config.maker_fee_rate
@@ -53,12 +54,23 @@ class CampaignPaperSession(HyperliquidPaperSession):
         self.strategy=strategy;self.candles=list(candles);self.known_at_wall_ms=known_at_wall_ms
         self.h1_lots={};self.h1_levels={};self.h1_order_owners={};self._h1_exact={}
         self._public_trade_ids={};self._base_flow=deque();self._latest_bbo=None
+        if (strategy=='G2')!=(g2 is not None):raise ValueError('G2 requires its settings and only G2 takes them')
+        # G2 lots: key -> (net quantity, target). Bid level j >= 1, seeded start lots j <= -1.
+        self.g2=g2;self.g2_lots={} if g2 is None else {k:(q,t) for k,q,t in g2['seed']}
+        self.g2_keys={};self.g2_spacing={};self.g2_owner={};self.g2_order_spacing={}
         self.desired_order_policy=None if strategy in ('TRADITIONAL','U2') else self._policy
 
     def _before_route(self,market):
         check=super()._before_route(market)
         def owned(commands,risk_result):
             check(commands,risk_result)
+            if self.strategy=='G2':
+                for prepared in commands:
+                    if prepared.command.command_type is CommandType.CANCEL:continue
+                    order=prepared.order;key=self.g2_keys.get((order.side,order.price))
+                    if key is None:raise ValueError('G2 prepared order lacks lot ownership')
+                    self.g2_owner[order.client_order_id]=key
+                    if order.side=='BID':self.g2_order_spacing[order.client_order_id]=self.g2_spacing[key]
             if self.strategy=='H1':
                 for prepared in commands:
                     if prepared.command.command_type is CommandType.CANCEL:continue
@@ -114,6 +126,7 @@ class CampaignPaperSession(HyperliquidPaperSession):
         return state
 
     def _policy(self,market,capital,constraints,active):
+        if self.strategy=='G2':return self._g2_policy(market,capital,active)
         anchor=closed_anchor(self.candles,self.known_at_wall_ms)
         if self.strategy=='U1':return u1_desired(self.instrument,anchor,market,capital,active,
                                                 maker_fee_rate=self.fee_schedule.maker_rate)
@@ -137,6 +150,60 @@ class CampaignPaperSession(HyperliquidPaperSession):
         self.h1_levels=owners
         return DesiredOrderSet(self.symbol,tuple(DesiredOrder(self.symbol,s,p,float(q)) for (s,p),q in sorted(desired.items())))
 
+    def _g2_policy(self,market,capital,active):
+        """docs/GRID_V2_ECONOMICS: the tested G2 decision on total inventory, canonicalized for the venue."""
+        config,sz=self.g2['config'],self.instrument.sz_decimals
+        inputs=closed_g2_inputs(self.candles,self.known_at_wall_ms)
+        if inputs is None:  # stale or warming candles: keep funded orders, add nothing; Risk may still cancel
+            return DesiredOrderSet(self.symbol,tuple(DesiredOrder(o.symbol,o.side,o.price,o.remaining_quantity)
+                for o in active))
+        anchor,sigma,_=inputs;spacing=grid_spacing(config,sigma)
+        inventory=capital.total_inventory
+        bids,asks=desired_orders(config,anchor=anchor,reference=(market.best_bid+market.best_ask)/2,spacing=spacing,
+            quote=float(inventory.quote_quantity),base=float(inventory.base_quantity),
+            lots=[Lot(k,float(q),float(t)) for k,(q,t) in self.g2_lots.items()],lot_notional=float(self.g2['lot_notional']))
+        desired,keys={},{}
+        # The session's OMS checks one book-wide tick (the venue quantum at best ask * headroom): coarser than the
+        # venue grid only across a power of ten. Bids floor and asks ceil to it, still valid venue prices.
+        tick=price_quantum(D(repr(market.best_ask))*TICK_HEADROOM,sz)
+        for level,price,amount in bids:
+            p=canonical_price(D(repr(price)),'BID',sz)
+            p=None if p is None else (p//tick)*tick
+            if not p or p>=D(str(market.best_ask)):continue
+            q=canonical_size(D(repr(amount))/p,sz);key=('BID',float(p))
+            if q<=0 or q*p<10 or key in keys:continue
+            keys[key]=level;self.g2_spacing[level]=spacing;desired[key]=q
+        for lot,price,_ in asks:
+            p=canonical_price(D(repr(price)),'ASK',sz)
+            p=None if p is None else -((-p)//tick)*tick
+            if p is None or p<=D(str(market.best_bid)):continue
+            q=canonical_size(self.g2_lots[lot][0],sz);key=('ASK',float(p))
+            if q<=0 or q*p<10 or key in keys:continue
+            keys[key]=lot;desired[key]=q
+        for order in active:  # an order already resting at a desired price keeps its exact remaining quantity
+            if (order.side,order.price) in desired:desired[(order.side,order.price)]=D(str(order.remaining_quantity))
+        self.g2_keys=keys
+        return DesiredOrderSet(self.symbol,tuple(DesiredOrder(self.symbol,s,p,float(q)) for (s,p),q in sorted(desired.items())))
+
+    def _g2_fill(self,order,price,size,fee):
+        key=self.g2_owner.get(order.client_order_id)
+        if key is None:raise ValueError('G2 fill lacks lot ownership')
+        if order.side=='BID':
+            net=add_quantities(size,-fee)  # the venue charges a buy in the received base token
+            target=price*(1+D(repr(self.g2_order_spacing[order.client_order_id])))
+            prior=self.g2_lots.get(key)
+            if prior:
+                total=add_quantities(prior[0],net);target=(prior[0]*prior[1]+net*target)/total
+            else:total=net
+            self.g2_lots[key]=(total,target)
+        else:
+            held,target=self.g2_lots[key]
+            if size>held:raise ValueError('G2 lot oversold')
+            left=add_quantities(held,-size)
+            if left*target<10:del self.g2_lots[key]  # below the venue minimum: dust stays as base, never sold by G2
+            else:self.g2_lots[key]=(left,target)
+        self.journal.append('g2_lot',key=key,lot=None if key not in self.g2_lots else [str(v) for v in self.g2_lots[key]])
+
     def _reconcile_fill(self,result,before):
         order,fill=result.order,result.applied_fill
         price,size=D(str(fill.price)),D(str(fill.quantity));buy=order.side=='BID'
@@ -156,6 +223,7 @@ class CampaignPaperSession(HyperliquidPaperSession):
         self.journal.append('fill',fill_id=fill.fill_id,side=order.side,px=str(price),sz=str(size),
             fee=str(fee),fee_token=raw['feeToken'],fee_quote_value=str(fee*price if buy else fee),
             accounting=dict(base=str(next_state.base_quantity),quote=str(next_state.quote_quantity),cost_basis=str(next_cost)))
+        if self.strategy=='G2':return self._g2_fill(order,price,size,fee)
         if self.strategy!='H1':return
         order,fill=result.order,result.applied_fill
         levels=self.h1_order_owners.get(order.client_order_id)

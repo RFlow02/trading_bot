@@ -8,6 +8,8 @@ above its own cost (LOT_TP) or on the anchor ladder (ANCHOR). Venue canonicaliza
 from dataclasses import dataclass
 import math
 
+from market_data.market_files.pine_kama import kama
+
 ANCHORS = ('KAMA_MIN', 'CLOSE')
 ASK_MODES = ('LOT_TP', 'ANCHOR')
 MIN_SPACING = 0.002        # 20 bp: 2.5x the 8 bp maker round trip
@@ -58,6 +60,41 @@ def hourly_sigma(closes, minutes):
     returns = [math.log(tail[i]/tail[i - step]) for i in range(step, len(tail))]
     mean = sum(returns)/len(returns)
     return math.sqrt(sum((r - mean)**2 for r in returns)/(len(returns) - 1))
+
+
+def closed_g2_inputs(candles, known_at_ms, minutes=5, *, fast_period=20, slow_period=75, reference_minutes=15):
+    """(KAMA_MIN anchor, hourly sigma, last close) from contiguous closed candles known at known_at_ms, or None.
+
+    The same computation as the experiment lab (Pine periods scaled to the chart, KAMA over the whole history
+    given): the newest closed candle must be the one that closed at the last boundary, else the inputs are stale."""
+    step = minutes*60_000
+    if type(known_at_ms) is not int or known_at_ms <= 0:
+        raise ValueError('decision time required')
+    rows = {}
+    for row in candles:
+        if type(row) is not dict or type(row.get('t')) is not int or type(row.get('T')) is not int:
+            raise ValueError('closed-candle time fields required')
+        if row['t'] % step or row['T'] != row['t'] + step - 1:
+            raise ValueError('candle alignment differs from the chart interval')
+        if row['T'] >= known_at_ms:
+            continue
+        if row['t'] in rows and rows[row['t']] != row:
+            raise ValueError('conflicting candle duplicate')
+        rows[row['t']] = row
+    ordered = [rows[t] for t in sorted(rows)]
+    if not ordered or ordered[-1]['T'] != known_at_ms//step*step - 1:
+        return None
+    if any(b['t'] != a['t'] + step for a, b in zip(ordered, ordered[1:])):
+        raise ValueError('candle gap')
+    closes = [float(r['c']) for r in ordered]
+    if any(not math.isfinite(c) or c <= 0 for c in closes):
+        raise ValueError('positive finite closes required')
+    scale = reference_minutes/minutes
+    fast, slow = kama(closes, round(fast_period*scale)), kama(closes, round(slow_period*scale))
+    sigma = hourly_sigma(closes, minutes)
+    if slow[-1] is None or sigma is None:
+        return None
+    return min(fast[-1], slow[-1]), sigma, closes[-1]
 
 
 def grid_spacing(config, sigma):

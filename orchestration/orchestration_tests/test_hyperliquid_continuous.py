@@ -212,7 +212,7 @@ class ContinuousCampaignTests(unittest.TestCase):
 
 
 class EvaluateTests(unittest.TestCase):
-    CRITERIA = dict(min_hours=72, min_sell_fills=20, robustness_replay_queue_multiplier=2)
+    CRITERIA = dict(min_hours=72, min_sell_fills=20, robustness_replay_queue_multiplier=2, alpha_metric='alpha_vs_buy_hold')
 
     def report(self, net, alpha, sells=25, hours=80):
         return dict(status='STOPPED_WITH_HELD_CAPITAL', campaign_stop_reason=None, run=dict(seconds_elapsed=hours*3600),
