@@ -78,3 +78,19 @@ and cap 0.5 (operator's first choice) are known; the variants in between are not
   the two known endpoints (15.6% uncapped, 11.5% cap 0.5) and was fixed before the intermediate variants were run.
 - The forward holdout was already seen for two of these variants: it is reported only as a description. The real
   out-of-sample test of the chosen variant is the continuous Paper run on new data.
+
+## Amendment A2 (2026-10-23, before computing any trend-aware variant)
+
+Reason: the drawdown comes from trends (A1). The operator: buying dips is fine if a rebound above the purchase
+follows, which is not knowable ex ante. A2 tests whether a causal trend measure improves the trade-off.
+
+- Trend measure (closed bars only): z = (KAMA_slow now - KAMA_slow 1 h earlier) / (KAMA_slow now * hourly sigma),
+  KAMA_slow = the Pine 75-period KAMA on 15m-equivalent periods. z < 0 in declines.
+- `PAUSE(z0)`: no new bid while z < -z0 (lots keep their asks), z0 in {0.5, 1.0}.
+- `WIDEN(m)`: bid spacing = s * min(m, 1 + max(0, -z)); asks unchanged, m in {2, 4}.
+- Base: KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5; cap in {0.5, 0.75}; trend in {none, PAUSE 0.5, PAUSE 1,
+  WIDEN 2, WIDEN 4}: 10 variants (cap 0.5 / none = the current live policy).
+- Decision on TRAIN only, the A1 rule: TRAIN 15m median drawdown <= 12% and mean alpha >= 0, TRAIN 5m through-5
+  median alpha > 0; then the highest TRAIN 5m median alpha.
+- No unseen holdout is available (the 4-day forward set was seen in A1): its numbers are descriptive only. The
+  out-of-sample test of the chosen variant is the continuous Paper run on new data.
