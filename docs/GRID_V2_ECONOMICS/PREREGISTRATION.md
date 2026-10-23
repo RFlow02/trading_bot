@@ -64,3 +64,17 @@ plus net return, drawdown, round trips per day, realized (FIFO) versus unrealize
 3. **Verdict (FORWARD HOLDOUT, once)**: G2 passes if, over the 29 pairs, median alpha > 0 and G2 beats U1 on more
    than half of the pairs, at through 0 and 5 bp. The selected top 3 (rule 2, scored on the 3 days before the
    split) are reported against U1 on the volume top 3. No parameter is changed after the holdout is seen.
+
+## Amendment A1 (2026-10-23, before computing any of the variants below)
+
+Reason: the operator asked for an inventory-cap compromise (good net margin, bounded drawdown). Cap 1.0 (winner)
+and cap 0.5 (operator's first choice) are known; the variants in between are not.
+
+- Fixed: KAMA_MIN, k = 1, N = 6, LOT_TP. Varied: cap in {0.5, 0.6, 0.75, 1.0} x start base in {0.25, 0.5}
+  (8 variants). A start below the cap lets bids work from the first bar.
+- Decision on TRAIN only: among variants with median max drawdown <= 12% on TRAIN 15m (52 days, the longer
+  horizon) and mean alpha >= 0 on TRAIN 15m (tails), pick the highest median alpha on TRAIN 5m at through 0, with
+  median alpha > 0 also at through 5 bp. If none qualifies, keep cap 0.5 / start 0.5. The 12% bound sits between
+  the two known endpoints (15.6% uncapped, 11.5% cap 0.5) and was fixed before the intermediate variants were run.
+- The forward holdout was already seen for two of these variants: it is reported only as a description. The real
+  out-of-sample test of the chosen variant is the continuous Paper run on new data.
