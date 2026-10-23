@@ -47,3 +47,20 @@ Portfolio: score-selected @700, @496, @272 with G2: alpha +1.50%, +1.89%, -0.87%
   decides.
 - Short holdout (4 days, one regime); pairs move together, so sign-test p values overstate independence; bar model
   fills on trade-through without queue position (the 20 bp stress keeps the ordering).
+
+## Amendment A1: inventory-cap compromise (evidence/amendment_a1.json)
+
+Rule fixed before the run: TRAIN 15m median drawdown <= 12%, TRAIN 15m mean alpha >= 0, then best TRAIN 5m median
+alpha. **Chosen: cap 0.5, start 0.5** - the only eligible variant, i.e. the operator's first choice.
+
+| cap / start | TRAIN 5m alpha | TRAIN 15m alpha median / mean | TRAIN 15m drawdown | holdout alpha (seen, descriptive) |
+|---|---|---|---|---|
+| 0.5 / 0.5 | +0.30 | +0.23 / +0.10 | 11.5% | +0.24 |
+| 0.6 / 0.5 | +0.33 | +0.27 / +0.01 | 13.0% | +0.30 |
+| 0.75 / 0.5 | +0.94 | +0.83 / -0.12 | 14.2% | +0.61 |
+| 1.0 / 0.5 | +1.47 | +1.35 / -0.44 | 15.6% | +0.61 |
+| x / 0.25 | +0.09..+0.82 | mean -0.69..-1.61 | 11.5-15.3% | -0.01 |
+
+Each extra 0.1 of cap adds about 1.5 points of 52-day drawdown and pushes the mean (tail) alpha below zero. The
+cap does not buy margin cheaply: the drawdown comes from trends, so a better trade-off needs a trend-aware rule
+(a separate, pre-registered experiment), not a different cap. Starting at 0.25 base was worse in every window.

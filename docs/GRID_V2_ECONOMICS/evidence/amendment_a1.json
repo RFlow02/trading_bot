@@ -1,0 +1,488 @@
+{
+ "amendment": "A1",
+ "rule": "median TRAIN 15m drawdown <= 12.0% and mean TRAIN 15m alpha >= 0; max median TRAIN 5m alpha; through-5 median alpha > 0",
+ "chosen": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.5_b0.5",
+ "fallback": false,
+ "variants": [
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.5_b0.25",
+   "cap": 0.5,
+   "start": 0.25,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.09144852840332263,
+    "mean_alpha": -0.9394547309440108,
+    "positive_share": 0.5172413793103449,
+    "median_round_trips_per_day": 1.4102618692782627,
+    "median_net": -3.0155920077950094,
+    "median_drawdown": 7.934726449821561,
+    "median_exposure": 0.3103612779093328,
+    "median_realized": 1.9527926553461916,
+    "median_unrealized": -5.478588319159773
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.024088098572965677,
+    "mean_alpha": -1.015977609980528,
+    "positive_share": 0.5172413793103449,
+    "median_round_trips_per_day": 1.2876304023845007,
+    "median_net": -3.5097953979157825,
+    "median_drawdown": 8.132535324063872,
+    "median_exposure": 0.3142881074082256,
+    "median_realized": 1.6474989681822259,
+    "median_unrealized": -5.45160975889045
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.0942722665733342,
+    "mean_alpha": -0.688422443767069,
+    "positive_share": 0.5172413793103449,
+    "median_round_trips_per_day": 1.2941176470588236,
+    "median_net": -0.8040160587996281,
+    "median_drawdown": 11.518884568366117,
+    "median_exposure": 0.30776047192345907,
+    "median_realized": 9.373451983779164,
+    "median_unrealized": -7.392498554857108
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": -0.006986419273213779,
+    "mean_alpha": -0.09981552256386218,
+    "positive_share": 0.4827586206896552,
+    "median_round_trips_per_day": 2.513089005235602,
+    "median_net": -0.21688708195580775,
+    "median_drawdown": 2.109183029837103,
+    "median_exposure": 0.21436291700042645,
+    "median_realized": 1.1566704631356175,
+    "median_unrealized": -1.2824580620301085
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 0.5986297624543839,
+    "a_better_share": 0.6551724137931034,
+    "sign_test_p": 0.13604594767093658
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.5_b0.5",
+   "cap": 0.5,
+   "start": 0.5,
+   "eligible": true,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.30460448082302527,
+    "mean_alpha": -0.8416226200884277,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.2263146689376196,
+    "median_net": -2.4108514564533223,
+    "median_drawdown": 7.973218588991915,
+    "median_exposure": 0.3789459644926643,
+    "median_realized": 2.655557764463644,
+    "median_unrealized": -5.725726639298841
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.12483446088094118,
+    "mean_alpha": -0.9210403756001314,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.2263146689376196,
+    "median_net": -2.9005659224131786,
+    "median_drawdown": 8.116935417377514,
+    "median_exposure": 0.3789459644926643,
+    "median_realized": 2.2881087860750258,
+    "median_unrealized": -5.725726639298856
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.23184492194576992,
+    "mean_alpha": 0.10254935011348452,
+    "positive_share": 0.5172413793103449,
+    "median_round_trips_per_day": 1.2941176470588236,
+    "median_net": 0.10566191695500216,
+    "median_drawdown": 11.505205917887873,
+    "median_exposure": 0.3129630886399152,
+    "median_realized": 9.758072929560004,
+    "median_unrealized": -6.362810070473147
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": 0.23857619263573682,
+    "mean_alpha": 0.40799848198843003,
+    "positive_share": 0.6551724137931034,
+    "median_round_trips_per_day": 2.0104712041884816,
+    "median_net": 0.34997797973010947,
+    "median_drawdown": 2.276222941319228,
+    "median_exposure": 0.258106978928478,
+    "median_realized": 1.6918433237639734,
+    "median_unrealized": -1.5889452842746008
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 1.0559769620786605,
+    "a_better_share": 0.6896551724137931,
+    "sign_test_p": 0.06142834573984146
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.6_b0.25",
+   "cap": 0.6,
+   "start": 0.25,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.28853368399847357,
+    "mean_alpha": -0.6585826718018364,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.4102618692782627,
+    "median_net": -2.8569768219625424,
+    "median_drawdown": 8.884249865469684,
+    "median_exposure": 0.32476253394836024,
+    "median_realized": 2.246724698075896,
+    "median_unrealized": -5.725726639298827
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.09590428514776894,
+    "mean_alpha": -0.757210403763004,
+    "positive_share": 0.5172413793103449,
+    "median_round_trips_per_day": 1.2876304023845007,
+    "median_net": -3.260345111542151,
+    "median_drawdown": 9.207662578220699,
+    "median_exposure": 0.34614254397594696,
+    "median_realized": 2.164968842560761,
+    "median_unrealized": -5.7257266392988155
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.09902932762953207,
+    "mean_alpha": -0.933687772048933,
+    "positive_share": 0.5172413793103449,
+    "median_round_trips_per_day": 1.3725490196078431,
+    "median_net": -0.009197856816633987,
+    "median_drawdown": 12.97047134598598,
+    "median_exposure": 0.3308980452069075,
+    "median_realized": 10.216225990120538,
+    "median_unrealized": -7.392498554857098
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": -0.006986419273213779,
+    "mean_alpha": -0.05610582703770597,
+    "positive_share": 0.4827586206896552,
+    "median_round_trips_per_day": 2.5396825396825395,
+    "median_net": -0.19262781153195352,
+    "median_drawdown": 2.109183029837103,
+    "median_exposure": 0.2144526632156267,
+    "median_realized": 1.352218288283543,
+    "median_unrealized": -1.285075860172173
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 0.5033440585579914,
+    "a_better_share": 0.6551724137931034,
+    "sign_test_p": 0.13604594767093658
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.6_b0.5",
+   "cap": 0.6,
+   "start": 0.5,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.3339849706379203,
+    "mean_alpha": -0.6496256035017516,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.2876304023845007,
+    "median_net": -2.311896664078894,
+    "median_drawdown": 9.184226603444866,
+    "median_exposure": 0.3786584036905965,
+    "median_realized": 3.0532011739541645,
+    "median_unrealized": -5.75121586012365
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.25552723018825674,
+    "mean_alpha": -0.7560708688438146,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.2263146689376196,
+    "median_net": -2.999614080291013,
+    "median_drawdown": 9.254529871309792,
+    "median_exposure": 0.39390921650071503,
+    "median_realized": 2.443697528859545,
+    "median_unrealized": -5.969704646332491
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.2670845203468689,
+    "mean_alpha": 0.00536150682375076,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.3333333333333333,
+    "median_net": 0.22915183520697546,
+    "median_drawdown": 12.988464564226977,
+    "median_exposure": 0.34985021382659043,
+    "median_realized": 10.582404136964396,
+    "median_unrealized": -7.3924985548571485
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": 0.30045536811090057,
+    "mean_alpha": 0.5191483997326307,
+    "positive_share": 0.6896551724137931,
+    "median_round_trips_per_day": 2.513089005235602,
+    "median_net": 0.4263807933380104,
+    "median_drawdown": 2.2733589136317733,
+    "median_exposure": 0.268348755948755,
+    "median_realized": 1.7299270223050074,
+    "median_unrealized": -1.588945284274581
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 1.1591432741262575,
+    "a_better_share": 0.7241379310344828,
+    "sign_test_p": 0.0241195447742939
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.25",
+   "cap": 0.75,
+   "start": 0.25,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.5806198990990739,
+    "mean_alpha": -0.32544384622617983,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.4102618692782627,
+    "median_net": -2.5111341915446506,
+    "median_drawdown": 9.986381297313097,
+    "median_exposure": 0.36094319322556756,
+    "median_realized": 2.6036687326861228,
+    "median_unrealized": -5.751215860123646
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.11263546553580595,
+    "mean_alpha": -0.4167781562017886,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.3017649591046063,
+    "median_net": -3.239263503268952,
+    "median_drawdown": 9.973363992580708,
+    "median_exposure": 0.37946933489002305,
+    "median_realized": 2.35877878711006,
+    "median_unrealized": -5.8468336547610225
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.5124750645370773,
+    "mean_alpha": -1.1325240055613595,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.4114764141311007,
+    "median_net": 0.40096568314769154,
+    "median_drawdown": 14.32113988881486,
+    "median_exposure": 0.37105312612469665,
+    "median_realized": 10.822851870284362,
+    "median_unrealized": -8.015006095823159
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": -0.006986419273213779,
+    "mean_alpha": -0.010831769594389017,
+    "positive_share": 0.4827586206896552,
+    "median_round_trips_per_day": 2.5396825396825395,
+    "median_net": -0.18527001175422386,
+    "median_drawdown": 2.109183029837103,
+    "median_exposure": 0.2144526632156267,
+    "median_realized": 1.352218288283543,
+    "median_unrealized": -1.285075860172173
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 0.5033440585579914,
+    "a_better_share": 0.6551724137931034,
+    "sign_test_p": 0.13604594767093658
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5",
+   "cap": 0.75,
+   "start": 0.5,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.9409246433799279,
+    "mean_alpha": -0.3014415679033677,
+    "positive_share": 0.6206896551724138,
+    "median_round_trips_per_day": 1.4102618692782627,
+    "median_net": -2.276774485093014,
+    "median_drawdown": 10.802553268071113,
+    "median_exposure": 0.37886165358504253,
+    "median_realized": 3.2417888631755916,
+    "median_unrealized": -5.883135225940155
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.6284280020452631,
+    "mean_alpha": -0.4027110683080299,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.3017649591046063,
+    "median_net": -2.5767626825053735,
+    "median_drawdown": 10.691431948272545,
+    "median_exposure": 0.4011641924855598,
+    "median_realized": 2.6331736875074383,
+    "median_unrealized": -5.969704646332488
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.826734523226337,
+    "mean_alpha": -0.11830944388514891,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.4509803921568627,
+    "median_net": 0.8310998788234603,
+    "median_drawdown": 14.242875601364746,
+    "median_exposure": 0.37841764875787837,
+    "median_realized": 11.470882143185168,
+    "median_unrealized": -8.015006095823153
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": 0.6056172890069904,
+    "mean_alpha": 0.6240860034706066,
+    "positive_share": 0.7586206896551724,
+    "median_round_trips_per_day": 2.513089005235602,
+    "median_net": 0.47635486155084283,
+    "median_drawdown": 2.2733589136317733,
+    "median_exposure": 0.26976839522327567,
+    "median_realized": 1.7389572460640963,
+    "median_unrealized": -1.588945284274611
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 1.1544094638601612,
+    "a_better_share": 0.7586206896551724,
+    "sign_test_p": 0.008130058646202087
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.25",
+   "cap": 1.0,
+   "start": 0.25,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 0.8170739778707237,
+    "mean_alpha": -0.020921327156323177,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.425742574257426,
+    "median_net": -2.5020609617579015,
+    "median_drawdown": 11.656883161403142,
+    "median_exposure": 0.3607032385896448,
+    "median_realized": 2.734288644090249,
+    "median_unrealized": -5.751215860123628
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.22541104152690242,
+    "mean_alpha": -0.051206263946855034,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.3017649591046063,
+    "median_net": -2.7711541028556885,
+    "median_drawdown": 11.418177338182511,
+    "median_exposure": 0.37935018133566495,
+    "median_realized": 2.3991179748858658,
+    "median_unrealized": -6.34668002887895
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.9918936837758743,
+    "mean_alpha": -1.609011310564755,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.450684092301409,
+    "median_net": 1.1851896315915988,
+    "median_drawdown": 15.335718923817787,
+    "median_exposure": 0.39203078335108316,
+    "median_realized": 11.075087819683379,
+    "median_unrealized": -8.015006095823162
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": -0.006986419273213779,
+    "mean_alpha": 0.0014279522897839387,
+    "positive_share": 0.4827586206896552,
+    "median_round_trips_per_day": 2.5396825396825395,
+    "median_net": -0.18527001175422386,
+    "median_drawdown": 2.109183029837103,
+    "median_exposure": 0.2144526632156267,
+    "median_realized": 1.352218288283543,
+    "median_unrealized": -1.285075860172173
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 0.5033440585579914,
+    "a_better_share": 0.6551724137931034,
+    "sign_test_p": 0.13604594767093658
+   }
+  },
+  {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5",
+   "cap": 1.0,
+   "start": 0.5,
+   "eligible": false,
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 1.47204282579718,
+    "mean_alpha": 0.06359804878229315,
+    "positive_share": 0.6206896551724138,
+    "median_round_trips_per_day": 1.425742574257426,
+    "median_net": -1.973588423516548,
+    "median_drawdown": 11.718471218694383,
+    "median_exposure": 0.40066203592758304,
+    "median_realized": 3.877230678604029,
+    "median_unrealized": -5.969704646332485
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 1.0785780842586394,
+    "mean_alpha": 0.01945455113601843,
+    "positive_share": 0.6551724137931034,
+    "median_round_trips_per_day": 1.3017649591046063,
+    "median_net": -2.0769406940905566,
+    "median_drawdown": 11.719974249176712,
+    "median_exposure": 0.4344558925733523,
+    "median_realized": 3.878053990778993,
+    "median_unrealized": -6.346680028878945
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 1.352410068731292,
+    "mean_alpha": -0.43975495466148357,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.450684092301409,
+    "median_net": 1.5774536542467965,
+    "median_drawdown": 15.600178505761464,
+    "median_exposure": 0.40008660321544715,
+    "median_realized": 11.851013454133037,
+    "median_unrealized": -8.015006095823153
+   },
+   "forward_descriptive": {
+    "pairs": 29,
+    "median_alpha": 0.6056172890069904,
+    "mean_alpha": 0.7127584426027684,
+    "positive_share": 0.7586206896551724,
+    "median_round_trips_per_day": 2.5396825396825395,
+    "median_net": 0.47635486155084283,
+    "median_drawdown": 2.2733589136317733,
+    "median_exposure": 0.2699375299894049,
+    "median_realized": 1.8319526604509577,
+    "median_unrealized": -1.588945284274614
+   },
+   "forward_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": 1.1544094638601612,
+    "a_better_share": 0.8275862068965517,
+    "sign_test_p": 0.0005461126565933228
+   }
+  }
+ ]
+}
