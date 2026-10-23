@@ -22,11 +22,12 @@ class PublicMarketClient:
     def metadata(self):
         return self.client.query(dict(type='spotMetaAndAssetCtxs'))
 
-    def closed_candles(self, coin, known_at_wall_ms, bars=100):
-        if type(coin) is not str or type(bars) is not int or not 76 <= bars <= 500:
+    def closed_candles(self, coin, known_at_wall_ms, bars=100, interval='15m'):
+        steps={'5m':300000,'15m':900000}
+        if type(coin) is not str or type(bars) is not int or not 76 <= bars <= 1500 or interval not in steps:
             raise ValueError('bounded closed-candle warmup required')
-        step=900000
-        values=self.client.query(dict(type='candleSnapshot',req=dict(coin=coin,interval='15m',
+        step=steps[interval]
+        values=self.client.query(dict(type='candleSnapshot',req=dict(coin=coin,interval=interval,
             startTime=known_at_wall_ms-(bars+1)*step,endTime=known_at_wall_ms)),bars+1)
         return [x for x in values if x['T'] < known_at_wall_ms]
 

@@ -1,0 +1,170 @@
+"""Causal bar simulation of the G2 policy (quote_engine/quote_files/adaptive_grid.py) with FIFO P&L attribution.
+
+Same fill model as grid_strategy_lab's causal candidates: every resting order is decided at the bar open from bars
+<= i-1; a bid at P fills only if low < P*(1 - through), an ask only if high > P*(1 + through); bids are funded by the
+quote held at the open, asks sell only inventory held at the open; fills change the state from the next bar.
+"""
+from collections import deque
+import math
+
+from market_data.market_files.pine_kama import kama
+from quote_engine.quote_files.adaptive_grid import Lot, desired_orders, grid_spacing, seed_lots, trend_z
+from research.research_files.grid_strategy_lab import CAPITAL, MAKER_FEE, MIN_NOTIONAL, PineParams
+
+TAKER_FEE = 0.0007        # Hyperliquid Spot tier 0 taker: the optional start inventory is bought at the open
+
+
+class FifoBook:
+    """Quote/base with fees; realized P&L (cost includes the buy fee) by specific lot when a sale names its lot
+    (LOT_TP), otherwise FIFO over anonymous purchases (ANCHOR)."""
+    def __init__(self, quote):
+        self.quote, self.base, self.fees, self.buys, self.sells, self.realized = quote, 0., 0., 0, 0, 0.
+        self._lots = deque()            # anonymous (quantity, cost per unit)
+        self._named = {}                # lot key -> (quantity, cost per unit)
+
+    def buy(self, notional, price, fee, keys=()):
+        """keys: split the purchase into equal named lots (one per key); none -> one anonymous FIFO lot."""
+        quantity = notional*(1 - fee)/price
+        self.quote -= notional
+        self.base += quantity
+        self.fees += notional*fee
+        self.buys += 1
+        for key in keys:
+            self._named[key] = (quantity/len(keys), notional/quantity)
+        if not keys:
+            self._lots.append([quantity, notional/quantity])
+        return quantity
+
+    def sell(self, quantity, price, fee, key=None):
+        quantity = min(quantity, self.base)
+        proceeds = quantity*price*(1 - fee)
+        self.base -= quantity
+        self.quote += proceeds
+        self.fees += quantity*price*fee
+        self.sells += 1
+        if key is not None:
+            held, unit = self._named.pop(key)
+            self.realized += proceeds - quantity*unit
+            return quantity
+        cost, left = 0., quantity
+        while left > 1e-15 and self._lots:
+            lot = self._lots[0]
+            used = min(left, lot[0])
+            cost += used*lot[1]
+            lot[0] -= used
+            left -= used
+            if lot[0] <= 1e-15:
+                self._lots.popleft()
+        self.realized += proceeds - cost
+        return quantity
+
+    def equity(self, price):
+        return self.quote + self.base*price
+
+
+def anchors(bars, minutes, anchor):
+    closes = [b.c for b in bars]
+    if anchor == 'CLOSE':
+        return closes
+    params = PineParams()
+    scale = params.reference_minutes/minutes
+    k1 = kama(closes, round(params.kama_fast_period*scale))
+    k2 = kama(closes, round(params.kama_slow_period*scale))
+    return [None if a is None or b is None else min(a, b) for a, b in zip(k1, k2)]
+
+
+def sigma_series(closes, minutes):
+    """hourly_sigma at every bar index in O(n): entry j uses closes[:j + 1] exactly as the live policy would."""
+    step, window = round(60/minutes), round(1440/minutes)
+    out = [None]*len(closes)
+    total = squares = 0.
+    returns = [None]*len(closes)
+    for t in range(step, len(closes)):
+        returns[t] = math.log(closes[t]/closes[t - step])
+        total += returns[t]
+        squares += returns[t]**2
+        if t - window >= step:
+            total -= returns[t - window]
+            squares -= returns[t - window]**2
+        if t + 1 >= window + step:
+            mean = total/window
+            out[t] = math.sqrt(max(0., squares - window*mean*mean)/(window - 1))
+    return out
+
+
+def market_cache(bars, minutes):
+    closes = [b.c for b in bars]
+    params = PineParams()
+    slow = kama(closes, round(params.kama_slow_period*params.reference_minutes/minutes))
+    return dict(KAMA_MIN=anchors(bars, minutes, 'KAMA_MIN'), CLOSE=closes, sigma=sigma_series(closes, minutes),
+                KAMA_SLOW=slow)
+
+
+def warmup_bars(minutes):
+    """Bars needed before the first decision: KAMA 75 (15m-equivalent) and 24 h + 1 h of closes."""
+    return max(round(PineParams().kama_slow_period*PineParams().reference_minutes/minutes), round(1500/minutes)) + 2
+
+
+def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0, cache=None):
+    """Simulate one window. trade_from: first trading bar (earlier bars only warm the indicators)."""
+    closes = [b.c for b in bars]
+    cache = cache or market_cache(bars, minutes)
+    anchor_series, sigmas, slow = cache[config.anchor], cache['sigma'], cache['KAMA_SLOW']
+    step = round(60/minutes)
+    through = through_bps/10000
+    book, lots = FifoBook(capital), []
+    lot_notional = capital/config.levels
+    curve, bases, resting = [None]*len(bars), [None]*len(bars), [None]*len(bars)
+    seeded = config.start_base == 0
+    for i, bar in enumerate(bars):
+        j = i - 1
+        if j < 0 or i < trade_from or anchor_series[j] is None:
+            continue
+        spacing = grid_spacing(config, sigmas[j])
+        if spacing is None:
+            continue
+        reference = closes[j]
+        if not seeded:                                   # start inventory, bought once at the first trading open
+            tp = config.asks == 'LOT_TP'
+            quantity = book.buy(capital*config.start_base, bar.o, TAKER_FEE,
+                                keys=tuple(range(-1, -config.levels - 1, -1)) if tp else ())
+            if tp:
+                lots = seed_lots(config, quantity, bar.o, spacing)
+            seeded = True
+        z = trend_z(slow[j], slow[j - step], sigmas[j]) if j >= step else None
+        bids, asks = desired_orders(config, anchor=anchor_series[j], reference=reference, spacing=spacing,
+                                    quote=book.quote, base=book.base, lots=lots, lot_notional=lot_notional,
+                                    min_notional=MIN_NOTIONAL, trend=z)
+        resting[i] = sum(amount for _, _, amount in bids)
+        sold = set()
+        for key, price, quantity in asks:                # inventory held at the bar open only
+            if bar.h > price*(1 + through):
+                book.sell(quantity, price, fee, key=key if config.asks == 'LOT_TP' else None)
+                sold.add(key)
+        if config.asks == 'LOT_TP' and sold:
+            lots = [lot for lot in lots if lot.level not in sold]
+        for level, price, amount in bids:
+            if bar.l < price*(1 - through):
+                quantity = book.buy(amount, price, fee, keys=(level,) if config.asks == 'LOT_TP' else ())
+                if config.asks == 'LOT_TP':
+                    lots.append(Lot(level, quantity, price*(1 + spacing)))
+        curve[i] = book.equity(bar.c)
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, resting=resting, fills=book.buys + book.sells, fees=book.fees,
+                cycles=book.sells, realized=book.realized, final_base=book.base, final_quote=book.quote,
+                open_lots=len(lots))
+
+
+def selection_score(bars, minutes, config, end, days=3, *, cache=None):
+    """Realized round-trip profit per day of the policy over the `days` before bar `end` (closed bars only)."""
+    span = round(days*1440/minutes)
+    if end - span < warmup_bars(minutes):
+        return None
+    result = run_g2(bars[:end], minutes, config, trade_from=end - span, cache=cache)
+    return result['realized']/days
+
+
+def trailing_notional(bars, minutes, end):
+    """Quote notional of the 24 h of closed bars before `end` (base volume * close)."""
+    span = round(1440/minutes)
+    return sum(b.v*b.c for b in bars[max(0, end - span):end])

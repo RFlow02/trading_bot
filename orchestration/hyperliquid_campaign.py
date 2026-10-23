@@ -98,7 +98,7 @@ class HyperliquidCampaign:
             known=self._exchange_now(frame,processing=False)[0]
             if resolution['status'] in self.ADMITTED:
                 try:
-                    if self.config.policy in ('U1','H1') and closed_anchor(self.candles.get(coin,[]),known) is None:
+                    if not self._policy_inputs_ready(coin,known):
                         raise ValueError('CLOSED_KAMA_WARMUP_INSUFFICIENT')
                     book=self.observer.books[coin]
                     if book.snapshot is None or frame['received_ms']-book.received_ms>self.config.freshness_ms:
@@ -118,11 +118,12 @@ class HyperliquidCampaign:
                 QuoteConfig(3,1.,1.,.5,.5,float(budget/5),float(budget/5),.7,.7,0.),
                 InventoryConfig(.5,.2,0.,1.),PaperLatencyConfig(40,70,30,60),D(self.config.maker_fee_rate),
                 self.observer.policy.depth_band_bps/100,self.config.freshness_ms)
-            initial=AccountingState(coin,D(0),budget,None,D(0),D(0))
+            known=self._exchange_now(frame,processing=False)[0]
+            initial,extra=self._initial_allocation(coin,budget,book,known)
             session=CampaignPaperSession(cfg,initial,None,self.root/f'pair-{instrument.pair_index}.sqlite3',
                 start_exchange_ms=book.snapshot.exchange_time_ms,strategy=self.config.policy,
-                candles=self.candles.get(coin,[]),known_at_wall_ms=self._exchange_now(frame,processing=False)[0],
-                max_records=self.config.max_session_records,queue_multiplier=self.config.queue_multiplier)
+                candles=self.candles.get(coin,[]),known_at_wall_ms=known,
+                max_records=self.config.max_session_records,queue_multiplier=self.config.queue_multiplier,**extra)
             self.sessions[coin]=session  # own resources before any subsequent fallible initialization
             s=book.snapshot
             payload=dict(coin=coin,time=s.exchange_time_ms,levels=[
@@ -140,6 +141,13 @@ class HyperliquidCampaign:
         self.capture.append('selection',jsonable(dict(universe=self.universe,selection=self.selection,
             admissions=self.admissions,budgets=self.budgets)))
         self._persist()
+
+    def _policy_inputs_ready(self,coin,known):
+        return self.config.policy not in ('U1','H1') or closed_anchor(self.candles.get(coin,[]),known) is not None
+
+    def _initial_allocation(self,coin,budget,book,known):
+        """(initial AccountingState, extra session kwargs): all quote, no base, here."""
+        return AccountingState(coin,D(0),budget,None,D(0),D(0)),{}
 
     def _paper_admission(self,coin,profile,frame):
         return resolve_paper_trial(self.instruments[coin],self.config,profile,

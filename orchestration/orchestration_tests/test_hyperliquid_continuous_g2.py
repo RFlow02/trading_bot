@@ -1,0 +1,128 @@
+"""G2 on the continuous campaign: seeded start, lot-owned round trips, cap, exposure alpha, replay, selection."""
+from decimal import Decimal as D
+from pathlib import Path
+import tempfile
+import unittest
+
+from orchestration.hyperliquid_continuous import ContinuousCampaign
+from orchestration.hyperliquid_policy import CampaignConfig
+from orchestration.orchestration_tests.hyperliquid_fixture import WALL, header
+from orchestration.orchestration_tests.test_hyperliquid_continuous import continuous_header, stream
+from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
+from replay.replay_files.hyperliquid_recording import HyperliquidRecording
+from research.run_hl_continuous_paper import evaluate, score_coins
+
+
+def candles_5m(count=400, wiggle=.002, end=WALL):
+    """Closed 5m candles ending at the decision boundary; closes alternate by `wiggle` around 100."""
+    first = end - count*300_000
+    return [dict(t=first + k*300_000, T=first + (k + 1)*300_000 - 1, o='100', h=str(100*(1 + wiggle)),
+                 l=str(100*(1 - wiggle)), c=str(100*(1 + wiggle*(k % 2))), v='10') for k in range(count)]
+
+
+def g2_header(cap=1.0, start=.5):
+    h = continuous_header()
+    h['config'] = CampaignConfig(**dict(h['config'], policy='G2')).payload()
+    h['candles'] = {coin: candles_5m() for coin in h['candles']}
+    h['continuous']['g2'] = dict(config=dict(anchor='KAMA_MIN', k=1.0, levels=6, asks='LOT_TP', inventory_cap=cap,
+                                             start_base=start), start_taker_fee='0.0007')
+    return h
+
+
+def run(root, h, items):
+    capture = HyperliquidRecording(Path(root)/'capture', header=h)
+    campaign = ContinuousCampaign(Path(root)/'runtime', h, capture)
+    for frame in items:
+        campaign.process(frame)
+    report = campaign.finish()
+    capture.close()
+    return campaign, report
+
+
+class ContinuousG2Tests(unittest.TestCase):
+    def test_seeded_start_and_lot_owned_round_trips_reconcile(self):
+        with tempfile.TemporaryDirectory() as d:
+            campaign, report = run(d, g2_header(), stream())
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            for coin, pair in report['pairs'].items():
+                start = pair['start_allocation']
+                self.assertEqual(start['mode'], 'SIMULATED_TAKER_AT_BEST_ASK')
+                self.assertEqual(D(start['price']), D('101'))                 # paid the ask, not the mid
+                self.assertGreater(D(start['fee_base']), 0)
+                self.assertEqual(pair['reconciliation']['status'], 'RECONCILED')
+                self.assertGreater(pair['filled_orders_by_side']['BID'], 0)
+                self.assertGreater(pair['filled_orders_by_side']['ASK'], 0)  # bought lots sold above their cost
+                self.assertIsNotNone(pair['alpha_vs_average_exposure'])
+                self.assertGreater(pair['average_exposure'], 0)
+            self.assertIsNotNone(report['portfolio']['alpha_vs_average_exposure'])
+            # Every remaining lot is above the venue minimum and every target above its fill.
+            for session in campaign.sessions.values():
+                self.assertTrue(all(q*t >= 10 for q, t in session.g2_lots.values()))
+
+    def test_cap_at_the_start_allocation_places_no_bid_until_a_lot_sells(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, g2_header(cap=.5), stream(20))
+            for pair in report['pairs'].values():
+                self.assertEqual(pair['filled_orders_by_side']['BID'], 0)
+                self.assertTrue(all(o['side'] == 'ASK' for o in pair['active_orders']) or not pair['active_orders'])
+
+    def test_exact_replay(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, g2_header(), stream())
+            result = replay_campaign(Path(d)/'capture', Path(d)/'replay', campaign_factory=ContinuousCampaign)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
+            self.assertEqual(result['report']['portfolio'], report['portfolio'])
+
+    def test_g2_settings_are_required_for_g2_only(self):
+        for h in (dict(g2_header(), continuous=dict(g2_header()['continuous'], g2=None)),):
+            h['continuous'].pop('g2')
+            with tempfile.TemporaryDirectory() as d:
+                capture = HyperliquidRecording(Path(d)/'capture', header=h)
+                try:
+                    with self.assertRaises(ValueError):
+                        ContinuousCampaign(Path(d)/'runtime', h, capture)
+                finally:
+                    capture.close(False, 'TEST')
+
+
+class ScoreSelectionTests(unittest.TestCase):
+    def test_oscillating_pair_outranks_a_flat_one_and_thin_pairs_are_excluded(self):
+        from quote_engine.quote_files.adaptive_grid import G2Config
+        metadata = header()['metadata']
+        series = {'@1': candles_5m(1500, wiggle=.0), '@107': candles_5m(1500, wiggle=.004)}
+        rule = dict(rule='G2_TRAILING_CYCLE_PROFIT', count=1, candidates=10, min_notional_24h=200_000)
+        _, coins, table, history = score_coins(metadata, rule, WALL, lambda coin: series[coin], G2Config())
+        self.assertEqual(coins, ['@107'])
+        self.assertEqual(set(history), {'@107'})
+        _, coins, table, _ = score_coins(metadata, dict(rule, min_notional_24h=10**9), WALL, lambda c: series[c], G2Config())
+        self.assertEqual(coins, [])
+        self.assertTrue(all(r['score_per_day'] is None for r in table))
+
+    def test_the_runner_runs_only_g2(self):
+        import json
+        import tempfile as temp
+        from research.run_hl_continuous_paper import load_config
+        root = Path(__file__).resolve().parents[2]
+        config = json.loads((root/'config'/'hyperliquid_continuous_paper_g2_v1.json').read_bytes())
+        self.assertEqual(load_config(root/'config'/'hyperliquid_continuous_paper_g2_v1.json')['campaign']['policy'], 'G2')
+        u1 = dict(config, campaign=dict(config['campaign'], policy='U1'))
+        u1.pop('g2')
+        volume = dict(config, coins=dict(rule='TOP_DAY_NOTIONAL_VOLUME', count=3))
+        for bad in (u1, volume, dict(config, candles=dict(interval='15m', bars=100))):
+            with temp.TemporaryDirectory() as d, self.subTest(bad=bad['coins']['rule']):
+                path = Path(d)/'c.json'
+                path.write_text(json.dumps(bad), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    load_config(path)
+
+    def test_evaluate_uses_the_declared_alpha_metric(self):
+        report = dict(status='STOPPED_WITH_HELD_CAPITAL', campaign_stop_reason=None, run=dict(seconds_elapsed=80*3600),
+                      pairs={'@107': dict(filled_orders_by_side=dict(BID=30, ASK=25))},
+                      portfolio=dict(net_return='0.01', alpha_vs_buy_hold='-0.05', alpha_vs_average_exposure='0.004'))
+        criteria = dict(min_hours=72, min_sell_fills=20, robustness_replay_queue_multiplier=2)
+        self.assertEqual(evaluate(report, dict(criteria, alpha_metric='alpha_vs_average_exposure'))['verdict'], 'PASS')
+        self.assertEqual(evaluate(report, dict(criteria, alpha_metric='alpha_vs_buy_hold'))['verdict'], 'FAIL')
+
+
+if __name__ == '__main__':
+    unittest.main()

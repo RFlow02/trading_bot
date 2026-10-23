@@ -1,0 +1,83 @@
+# Grid V2 economics: results
+
+Protocol: `PREREGISTRATION.md` (commit 198c6ed), code frozen at 286c6d7 before the run. Evidence:
+`evidence/g2_experiment.json`. Verdict by the pre-registered rule: **PASS**.
+
+## Rule 1: variant (TRAIN, 5m, 17 days, 29 pairs)
+
+Chosen: **G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5** (8 of 96 variants eligible).
+Spacing = 1 x hourly sigma (floor 20 bp), 6 levels, each lot sold at its own cost + spacing, no inventory cap,
+half the capital bought at the start.
+
+| TRAIN 5m, through 0 | G2 chosen | U1 (live) |
+|---|---|---|
+| Median alpha vs average exposure | +1.47% | -1.70% |
+| Pairs with positive alpha | 62% | 21% |
+| Median net return (market fell) | -1.97% | -6.95% |
+| Median drawdown | 11.7% | 13.1% |
+| Round trips per day (median) | 1.43 | n/a |
+| Realized cycles / unrealized inventory | +3.88% / -5.97% | n/a |
+
+## Rule 2: selection (TRAIN, 12 days, chosen variant)
+
+Mean next-day alpha: top 3 by trailing 3-day realized cycle profit **0.73%**, top 3 by volume (current rule) 0.36%,
+all eligible pairs 0.63%. The score rule is adopted; its edge over "all pairs" is small.
+
+## Rule 3: FORWARD HOLDOUT (3.98 days after 2026-10-19, never analysed before)
+
+| 29 pairs | through 0 | through 5 bp | through 20 bp |
+|---|---|---|---|
+| G2 median alpha | +0.61% | +0.64% | +0.55% |
+| G2 positive pairs | 76% | 72% | 69% |
+| U1 median alpha | -0.97% | -0.72% | -0.41% |
+| G2 better than U1 (pairs, sign-test p) | 83% (0.0005) | 79% (0.002) | 90% (<0.0001) |
+| G2 median net / drawdown | +0.48% / 2.3% | +0.53% / 2.4% | +0.41% / 2.7% |
+
+Portfolio: score-selected @700, @496, @272 with G2: alpha +1.50%, +1.89%, -0.87%. Current live choice (volume top
+@142, @107, @272 with U1): -0.55%, -0.51%, -4.40%.
+
+## What the numbers do not show
+
+- **Inventory risk is still the dominant cost.** TRAIN 15m (52 days, descriptive): G2 median alpha +1.35% but mean
+  -0.44%, median drawdown 15.6%, realized cycles +11.9% against inventory -8.0%. The cycle profit is real; trends
+  still cost most of it on some pairs.
+- **The inventory cap lost on this metric by construction.** Alpha vs average exposure neutralizes exposure, so a
+  cap's main benefit (smaller drawdowns) is not credited: on TRAIN 5m the cap 0.5 twins have about half the
+  drawdown (5.1-6.7% vs 8.7-11.7%) and lower alpha. Choosing the cap is a risk decision, not something this test
+  decides.
+- Short holdout (4 days, one regime); pairs move together, so sign-test p values overstate independence; bar model
+  fills on trade-through without queue position (the 20 bp stress keeps the ordering).
+
+## Amendment A1: inventory-cap compromise (evidence/amendment_a1.json)
+
+Rule fixed before the run: TRAIN 15m median drawdown <= 12%, TRAIN 15m mean alpha >= 0, then best TRAIN 5m median
+alpha. **Chosen: cap 0.5, start 0.5** - the only eligible variant, i.e. the operator's first choice.
+
+| cap / start | TRAIN 5m alpha | TRAIN 15m alpha median / mean | TRAIN 15m drawdown | holdout alpha (seen, descriptive) |
+|---|---|---|---|---|
+| 0.5 / 0.5 | +0.30 | +0.23 / +0.10 | 11.5% | +0.24 |
+| 0.6 / 0.5 | +0.33 | +0.27 / +0.01 | 13.0% | +0.30 |
+| 0.75 / 0.5 | +0.94 | +0.83 / -0.12 | 14.2% | +0.61 |
+| 1.0 / 0.5 | +1.47 | +1.35 / -0.44 | 15.6% | +0.61 |
+| x / 0.25 | +0.09..+0.82 | mean -0.69..-1.61 | 11.5-15.3% | -0.01 |
+
+Each extra 0.1 of cap adds about 1.5 points of 52-day drawdown and pushes the mean (tail) alpha below zero. The
+cap does not buy margin cheaply: the drawdown comes from trends, so a better trade-off needs a trend-aware rule
+(a separate, pre-registered experiment), not a different cap. Starting at 0.25 base was worse in every window.
+
+## Amendment A2: trend-aware bids (evidence/amendment_a2.json)
+
+Rule fixed before the run (the A1 rule). **Chosen: cap 0.75, start 0.5, WIDEN 2** (bid spacing up to 2x in
+declines). PAUSE did not help; WIDEN 4 behaves like WIDEN 2 (z rarely falls below -1). Trend NONE reproduces A1.
+
+| variant | TRAIN 5m alpha | TRAIN 15m alpha median / mean | TRAIN 15m drawdown | holdout (seen, descriptive) |
+|---|---|---|---|---|
+| cap 0.5, none (previous live) | +0.30 | +0.23 / +0.10 | 11.5% | +0.24, 66% pairs positive |
+| cap 0.5, WIDEN 2 | +0.30 | +0.34 / +0.84 | 10.9% | +0.37, 76% |
+| cap 0.75, none | +0.94 | +0.83 / -0.12 | 14.2% | +0.61, 76% |
+| **cap 0.75, WIDEN 2** | **+0.88** | +0.41 / +0.54 | 11.97% | +0.61, 83% |
+
+Caveats: the chosen variant sits at the drawdown bound (11.97% vs 12%); at 5 bp through-fill its TRAIN 15m mean
+alpha is +0.05 (cap 0.5 + WIDEN 2: +0.36). Widening bids in declines buys lower instead of stopping: it keeps the
+dip buying the operator wants, and the lots still sell only above their own cost. No unseen data validated A2:
+the continuous Paper run is its out-of-sample test.

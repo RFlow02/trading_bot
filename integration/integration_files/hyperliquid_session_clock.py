@@ -6,12 +6,18 @@ decides when to renew (EpochRenewalMonitor). Only the public-time source (exchan
 skew are Hyperliquid's. There is no Recovery barrier: local Paper holds no venue authority, so a renewal
 replaces the read view between frames after the native continuity checks. Every acquisition, renewal or
 local-discipline failure is terminal for the run, never a fallback to the wall clock.
+
+Local time: by default the operating-system wall clock. `exchange_anchored_sampler` replaces it with the monotonic
+clock anchored once to exchangeStatus: no Paper decision reads the OS wall clock, which on this machine ran up to
+~800 ms off NTP and is corrected by Windows in slews or steps that would stop a multi-day run. Every exchange
+epoch, renewal and continuity check still runs; only the OS clock leaves the trust chain (it is still recorded).
 """
 from dataclasses import asdict, dataclass, fields, replace
 import json
 from pathlib import Path
+import time
 
-from common.receive_clock import sample_receive_clock
+from common.receive_clock import ReceiveClock, sample_receive_clock
 from integration.integration_files.epoch_clock import (
     EpochQualification, ExchangeEpoch, SessionLocalClock, domain_hash, epoch_id, session_clock_root,
 )
@@ -61,6 +67,32 @@ class HyperliquidClockProfile:
 
     def payload(self):
         return {f.name: asdict(self.renewal) if f.name == 'renewal' else getattr(self, f.name) for f in fields(self)}
+
+
+async def exchange_anchor_offset_ns(fetch_time, probes=5, monotonic=time.monotonic_ns):
+    """Offset mapping monotonic ns to the exchangeStatus time scale: the minimum-RTT probe, at its midpoint."""
+    best = None
+    for _ in range(probes):
+        before = monotonic()
+        server = await fetch_time()
+        after = monotonic()
+        if type(server) is not int or server <= 0 or after < before:
+            raise HyperliquidClockError('positive exchange time and ordered monotonic readings required')
+        if best is None or after - before < best[0]:
+            best = (after - before, server*NS_PER_MS - (before + after)//2)
+    return best[1]
+
+
+def exchange_anchored_sampler(offset_ns, monotonic=time.monotonic_ns):
+    """ReceiveClock whose wall reading is monotonic + a fixed exchange offset: no OS wall clock, no slews/steps."""
+    if type(offset_ns) is not int:
+        raise HyperliquidClockError('integer offset required')
+
+    def sample():
+        before = monotonic()
+        after = monotonic()
+        return ReceiveClock(before + offset_ns, before, after)
+    return sample
 
 
 def campaign_sha256(campaign):

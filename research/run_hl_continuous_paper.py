@@ -1,6 +1,7 @@
-"""Continuous multi-day Hyperliquid Spot Paper on public data (U1 grid). Never orders, signs or uses credentials.
+"""Continuous multi-day Hyperliquid Spot Paper on public data: the G2 adaptive grid (docs/GRID_V2_ECONOMICS).
+Never orders, signs or uses credentials.
 
-run:      python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_v1.json --output DIR --hours 72
+run:      python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_g2_v1.json --output DIR --hours 72
           (--minutes N instead of --hours for a short smoke run; its verdict is INCONCLUSIVE_SHORT_RUN)
 replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR2 [--queue-multiplier 2]
 evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
@@ -15,7 +16,9 @@ import json
 from pathlib import Path
 import time
 
-from integration.integration_files.hyperliquid_session_clock import HyperliquidClockProfile, HyperliquidSessionClock
+from integration.integration_files.hyperliquid_session_clock import (
+    HyperliquidClockProfile, HyperliquidSessionClock, exchange_anchor_offset_ns, exchange_anchored_sampler,
+)
 from market_data.market_files.hyperliquid_public import PublicMarketClient, SerialWorker, public_frames
 from orchestration.contracts import source_manifest
 from orchestration.hyperliquid_continuous import GAP_PROOF, ContinuousCampaign
@@ -23,10 +26,14 @@ from orchestration.hyperliquid_policy import QUALIFICATION_SOURCES, ROOT, Campai
 from pair_selection.selector_files.hyperliquid_discovery import UniversePolicy, discover, frozen_observation_coins
 from replay.replay_files.hyperliquid_campaign_replay import replay_campaign
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
+from quote_engine.quote_files.adaptive_grid import G2Config
+from research.research_files.grid_strategy_lab import Bar
+from research.research_files.grid_v2_lab import selection_score, trailing_notional
 
 SCHEMA = 'STARK_HL_CONTINUOUS_PAPER_V1'
 MAX_SECONDS = 168 * 3600
 PROOF_WINDOW_MS = 119 * 60_000  # minute_candles serves at most 120 minutes
+INTERVAL_MS = {'5m': 300_000, '15m': 900_000}
 
 
 def load_config(path):
@@ -38,17 +45,43 @@ def load_config(path):
     if type(config.get('l2_fast')) is not bool:
         raise ValueError('explicit l2_fast feed mode required')
     rule = config['coins']
-    if not (rule.get('rule') == 'TOP_DAY_NOTIONAL_VOLUME' and type(rule.get('count')) is int and 1 <= rule['count'] <= 10
+    if not (rule.get('rule') == 'G2_TRAILING_CYCLE_PROFIT' and type(rule.get('count')) is int and 1 <= rule['count'] <= 10
             or rule.get('rule') == 'EXPLICIT' and type(rule.get('coins')) is list):
-        raise ValueError('coin rule must be TOP_DAY_NOTIONAL_VOLUME(count) or EXPLICIT(coins)')
+        raise ValueError('coin rule must be G2_TRAILING_CYCLE_PROFIT or EXPLICIT')
+    candles = config['candles']
+    if candles.get('interval') != '5m' or type(candles.get('bars')) is not int:
+        raise ValueError('G2 decides on closed 5m candles: explicit 5m interval and history required')
+    if config['campaign']['policy'] != 'G2' or 'g2' not in config:
+        raise ValueError('the continuous runner runs the G2 policy (U1 replaced, docs/GRID_V2_ECONOMICS)')
+    G2Config(**config['g2']['config'])
     return config
 
 
-def choose_coins(metadata, rule, known_ms):
-    explicit = rule['rule'] == 'EXPLICIT'
-    policy = UniversePolicy(max_candidates=100 if explicit else rule['count'])
+def explicit_coins(metadata, rule, known_ms):
+    """Operator override: exactly the listed coins, if the current universe admits them."""
+    policy = UniversePolicy(max_candidates=100)
     universe = discover(metadata, policy, known_at_ms=known_ms)
-    return policy, frozen_observation_coins(universe, rule['coins'] if explicit else None)
+    return policy, frozen_observation_coins(universe, rule['coins'])
+
+
+def score_coins(metadata, rule, known_ms, fetch, config):
+    """G2_TRAILING_CYCLE_PROFIT (docs/GRID_V2_ECONOMICS rule 2): among the top `candidates` pairs by day volume,
+    those with >= min_notional_24h over the last closed 24 h, ranked by the G2 policy's realized round-trip profit
+    per day over the last 3 days of closed candles. Returns the universe policy, the coins and the score table."""
+    policy = UniversePolicy(max_candidates=rule['candidates'])
+    universe = discover(metadata, policy, known_at_ms=known_ms)
+    minutes = INTERVAL_MS['5m']//60_000
+    table, history = [], {}
+    for coin in universe['candidates']:
+        rows = sorted(fetch(coin), key=lambda c: c['t'])
+        bars = [Bar(r['t'], float(r['o']), float(r['h']), float(r['l']), float(r['c']), float(r['v'])) for r in rows]
+        notional = trailing_notional(bars, minutes, len(bars))
+        score = selection_score(bars, minutes, config, len(bars)) if notional >= rule['min_notional_24h'] else None
+        table.append(dict(coin=coin, notional_24h=notional, score_per_day=score))
+        history[coin] = rows
+    ranked = sorted((r for r in table if r['score_per_day'] is not None), key=lambda r: -r['score_per_day'])
+    coins = [r['coin'] for r in ranked[:rule['count']]]
+    return policy, coins, table, {coin: history[coin] for coin in coins}
 
 
 async def run(config, output, seconds):
@@ -60,17 +93,39 @@ async def run(config, output, seconds):
     profile = HyperliquidClockProfile.from_payload(config['clock'])
     # Separate public clients: each owns its pacer/log and is used from one thread at a time.
     client, clock_client, proof_client = PublicMarketClient(), PublicMarketClient(), PublicMarketClient()
-    clock = HyperliquidSessionClock(profile, fetch_time=lambda: asyncio.to_thread(clock_client.exchange_time),
-                                    session_id=root.name, evidence_dir=root)
+    fetch_time = lambda: asyncio.to_thread(clock_client.exchange_time)
+    # Session local time = monotonic anchored to exchangeStatus; the OS wall clock is recorded, never trusted.
+    offset = await exchange_anchor_offset_ns(fetch_time)
+    os_wall_minus_exchange_ms = (time.time_ns() - (time.monotonic_ns() + offset))//1_000_000
+    clock = HyperliquidSessionClock(profile, fetch_time=fetch_time, session_id=root.name, evidence_dir=root,
+                                    sampler=exchange_anchored_sampler(offset))
     await clock.start(seconds + 3600)  # horizon: run + startup + shutdown
+    try:
+        await clock.tick()  # fail before the slow startup if the local clock is already outside the declared margin
+    except Exception as error:
+        now = time.time_ns()//1_000_000
+        low, high = clock.interval(time.monotonic_ns())
+        raise RuntimeError(f'CLOCK_NOT_USABLE_AT_START: {type(error).__name__}: {error}; exchange interval is '
+                           f'{low - now}..{high - now} ms from the OS wall clock (declared limit '
+                           f'+/-{profile.exchange_width_limit_ms//2} ms)') from error
 
     def bounds():
         return list(clock.interval(time.monotonic_ns()))
 
     metadata = await asyncio.to_thread(client.metadata)
     known = bounds()[0]
-    policy, coins = choose_coins(metadata, config['coins'], known)
-    candles = {coin: await asyncio.to_thread(client.closed_candles, coin, known) for coin in coins}
+    interval, history = config['candles']['interval'], config['candles']['bars']
+
+    def fetch(coin):
+        return client.closed_candles(coin, known, bars=history, interval=interval)
+    selection_table = None
+    if config['coins']['rule'] == 'G2_TRAILING_CYCLE_PROFIT':
+        g2_config = G2Config(**config['g2']['config'])
+        policy, coins, selection_table, candles = await asyncio.to_thread(
+            score_coins, metadata, config['coins'], known, fetch, g2_config)
+    else:
+        policy, coins = explicit_coins(metadata, config['coins'], known)
+        candles = {coin: await asyncio.to_thread(fetch, coin) for coin in coins}
     header = dict(schema='STARK_HL_CAMPAIGN_HEADER_V1', data_origin='HYPERLIQUID_PUBLIC_MAINNET_MARKET_DATA',
         code_manifest=source_manifest(ROOT, QUALIFICATION_SOURCES), config=campaign_config.payload(),
         metadata=metadata, metadata_known_at_ms=known, universe_policy=policy.__dict__, observation_coins=coins,
@@ -78,7 +133,11 @@ async def run(config, output, seconds):
         clock_semantics='HYPERLIQUID_MULTI_EPOCH_SESSION_CLOCK; frames carry outward exchange-time bounds',
         continuous=dict(gap_proof=GAP_PROOF, trade_id_retention_ms=config['trade_id_retention_ms'],
                         coin_rule=config['coins'], seconds=seconds, clock_root=clock.root,
-                        clock_profile=profile.payload(), evaluation=config['evaluation']))
+                        clock_profile=profile.payload(), evaluation=config['evaluation'], candles=config['candles'],
+                        local_time='MONOTONIC_ANCHORED_TO_EXCHANGE_STATUS',
+                        os_wall_minus_exchange_ms=os_wall_minus_exchange_ms,
+                        selection_table=selection_table,
+                        **({'g2': config['g2']} if 'g2' in config else {})))
     worker = SerialWorker()
     capture = campaign = None
     stop, reasons, errors = asyncio.Event(), [], Counter()
@@ -163,12 +222,13 @@ async def run(config, output, seconds):
         while not stop.is_set():
             await asyncio.sleep(5)
             lower = bounds()[0]
-            due = lower // 900_000 * 900_000 - 1
+            step = INTERVAL_MS[interval]
+            due = lower // step * step - 1
             for coin in coins:
                 if latest[coin] >= due:
                     continue
                 try:
-                    closed = await asyncio.to_thread(client.closed_candles, coin, lower)
+                    closed = await asyncio.to_thread(client.closed_candles, coin, lower, history, interval)
                 except Exception:
                     errors['candle_refresh_errors'] += 1  # anchor goes stale: U1 keeps funded orders, places none
                     continue
@@ -247,13 +307,13 @@ def evaluate(report, criteria):
     sells = sum(pair.get('filled_orders_by_side', {}).get('ASK', 0) for pair in report['pairs'].values())
     if sells < criteria['min_sell_fills']:
         return dict(verdict='INCONCLUSIVE_FEW_ROUND_TRIPS', sell_fills=sells)
-    portfolio = report['portfolio']
-    if portfolio['net_return'] is None or portfolio['alpha_vs_buy_hold'] is None:
+    portfolio, metric = report['portfolio'], criteria['alpha_metric']
+    if portfolio['net_return'] is None or portfolio.get(metric) is None:
         return dict(verdict='INVALID_RUN', reason='MARKS_UNAVAILABLE')
-    net, alpha = D(str(portfolio['net_return'])), D(str(portfolio['alpha_vs_buy_hold']))
+    net, alpha = D(str(portfolio['net_return'])), D(str(portfolio[metric]))
     passed = net > 0 and alpha > 0
     return dict(verdict='PASS' if passed else 'FAIL', hours=hours, sell_fills=sells, net_return=str(net),
-                alpha_vs_buy_hold=str(alpha), note='PASS also requires the same verdict on the queue-stress replay '
+                **{metric: str(alpha)}, note='PASS also requires the same verdict on the queue-stress replay '
                 f"(--queue-multiplier {criteria['robustness_replay_queue_multiplier']})")
 
 

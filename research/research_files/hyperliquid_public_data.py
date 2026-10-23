@@ -153,7 +153,8 @@ def select_universe(meta_and_ctxs, *, quote='USDC', min_day_volume=20_000., limi
 
 
 def collect(output, *, transport=None, intervals=('1m', '15m', '1h'), limit=40, min_day_volume=20_000.,
-            now_ms=None, pacer=None):
+            now_ms=None, pacer=None, frozen_universe=None):
+    """frozen_universe: rows of an earlier universe.json; collects exactly those pairs (no volume reselection)."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     log = []
@@ -161,7 +162,11 @@ def collect(output, *, transport=None, intervals=('1m', '15m', '1h'), limit=40, 
     end_ms = int(time.time()*1000) if now_ms is None else now_ms
     meta = client.query(dict(type='spotMetaAndAssetCtxs'))
     (output/'spot_meta_and_asset_ctxs.json').write_bytes(encoded(meta))
-    universe = select_universe(meta, limit=limit, min_day_volume=min_day_volume)
+    if frozen_universe is None:
+        universe = select_universe(meta, limit=limit, min_day_volume=min_day_volume)
+    else:
+        names = {pair['name'] for pair in meta[0]['universe']}
+        universe = [row for row in frozen_universe if row['coin'] in names]
     (output/'universe.json').write_bytes(encoded(universe))
     summary = dict(end_ms=end_ms, intervals=list(intervals), coins={})
     for row in universe:
@@ -199,7 +204,9 @@ if __name__ == '__main__':
     parser.add_argument('--limit', type=int, default=40)
     parser.add_argument('--min-day-volume', type=float, default=20_000.)
     parser.add_argument('--intervals', nargs='+', default=['1m', '15m', '1h'], choices=sorted(INTERVAL_MS))
+    parser.add_argument('--universe-from', type=Path, help='universe.json of an earlier dataset: same pairs, same order')
     args = parser.parse_args()
+    frozen = json.loads(args.universe_from.read_bytes()) if args.universe_from else None
     result = collect(args.output, intervals=tuple(args.intervals), limit=args.limit,
-                     min_day_volume=args.min_day_volume)
+                     min_day_volume=args.min_day_volume, frozen_universe=frozen)
     print(json.dumps(dict(requests=result['requests'], coins=len(result['summary']['coins'])), indent=1))

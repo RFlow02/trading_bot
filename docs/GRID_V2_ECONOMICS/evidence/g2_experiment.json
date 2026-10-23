@@ -1,0 +1,2206 @@
+{
+ "preregistration": "docs/GRID_V2_ECONOMICS/PREREGISTRATION.md",
+ "split_ms": 1792439002395,
+ "variants": 96,
+ "rule1": {
+  "chosen": {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5",
+   "eligible": true,
+   "through0": {
+    "pairs": 29,
+    "median_alpha": 1.47204282579718,
+    "mean_alpha": 0.06359804878229315,
+    "positive_share": 0.6206896551724138,
+    "median_round_trips_per_day": 1.425742574257426,
+    "median_net": -1.973588423516548,
+    "median_drawdown": 11.718471218694383,
+    "median_exposure": 0.40066203592758304,
+    "median_realized": 3.877230678604029,
+    "median_unrealized": -5.969704646332485
+   },
+   "through5": {
+    "pairs": 29,
+    "median_alpha": 1.0785780842586394,
+    "mean_alpha": 0.01945455113601843,
+    "positive_share": 0.6551724137931034,
+    "median_round_trips_per_day": 1.3017649591046063,
+    "median_net": -2.0769406940905566,
+    "median_drawdown": 11.719974249176712,
+    "median_exposure": 0.4344558925733523,
+    "median_realized": 3.878053990778993,
+    "median_unrealized": -6.346680028878945
+   }
+  },
+  "u1_train": {
+   "through0": {
+    "pairs": 29,
+    "median_alpha": -1.6976744647294693,
+    "mean_alpha": -3.446357509815214,
+    "positive_share": 0.20689655172413793,
+    "median_round_trips_per_day": null,
+    "median_net": -6.9469505826556315,
+    "median_drawdown": 13.050946405867492,
+    "median_exposure": 0.39767287264211093,
+    "median_realized": 0.0,
+    "median_unrealized": 0.0
+   },
+   "through5": {
+    "pairs": 29,
+    "median_alpha": -1.510086769130746,
+    "mean_alpha": -3.6012948220044776,
+    "positive_share": 0.3103448275862069,
+    "median_round_trips_per_day": null,
+    "median_net": -7.8187583261274956,
+    "median_drawdown": 12.964427222920172,
+    "median_exposure": 0.39271921179982383,
+    "median_realized": 0.0,
+    "median_unrealized": 0.0
+   }
+  },
+  "top10": [
+   {
+    "variant": "G2_KAMA_MIN_k2_N3_LOT_TP_cap1_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 2.5619506116208957,
+     "mean_alpha": 0.5457703800064629,
+     "positive_share": 0.7241379310344828,
+     "median_round_trips_per_day": 0.5518416010219289,
+     "median_net": -2.1768561511356865,
+     "median_drawdown": 9.936612480452855,
+     "median_exposure": 0.4383655589463827,
+     "median_realized": 2.8847672404786437,
+     "median_unrealized": -7.161214115505572
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 2.4096067839904407,
+     "mean_alpha": 0.604462063871728,
+     "positive_share": 0.7241379310344828,
+     "median_round_trips_per_day": 0.4905258675750479,
+     "median_net": -2.2454131353611184,
+     "median_drawdown": 9.936612480452855,
+     "median_exposure": 0.4433161471880152,
+     "median_realized": 2.8847672404786437,
+     "median_unrealized": -6.982820368242298
+    }
+   },
+   {
+    "variant": "G2_KAMA_MIN_k2_N6_LOT_TP_cap1_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 1.5688367168424584,
+     "mean_alpha": 0.569911105505783,
+     "positive_share": 0.8275862068965517,
+     "median_round_trips_per_day": 0.6131573344688098,
+     "median_net": -2.1704147134327445,
+     "median_drawdown": 8.66547861398448,
+     "median_exposure": 0.43129222481498936,
+     "median_realized": 2.677297959408931,
+     "median_unrealized": -4.881953027691977
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 1.657568713786954,
+     "mean_alpha": 0.6437035398198406,
+     "positive_share": 0.8275862068965517,
+     "median_round_trips_per_day": 0.5518416010219289,
+     "median_net": -2.438379411380398,
+     "median_drawdown": 8.731795838452749,
+     "median_exposure": 0.46002413713143225,
+     "median_realized": 2.6066597038137163,
+     "median_unrealized": -4.881953027691968
+    }
+   },
+   {
+    "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5",
+    "eligible": true,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 1.47204282579718,
+     "mean_alpha": 0.06359804878229315,
+     "positive_share": 0.6206896551724138,
+     "median_round_trips_per_day": 1.425742574257426,
+     "median_net": -1.973588423516548,
+     "median_drawdown": 11.718471218694383,
+     "median_exposure": 0.40066203592758304,
+     "median_realized": 3.877230678604029,
+     "median_unrealized": -5.969704646332485
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 1.0785780842586394,
+     "mean_alpha": 0.01945455113601843,
+     "positive_share": 0.6551724137931034,
+     "median_round_trips_per_day": 1.3017649591046063,
+     "median_net": -2.0769406940905566,
+     "median_drawdown": 11.719974249176712,
+     "median_exposure": 0.4344558925733523,
+     "median_realized": 3.878053990778993,
+     "median_unrealized": -6.346680028878945
+    }
+   },
+   {
+    "variant": "G2_CLOSE_k2_N6_LOT_TP_cap1_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 1.4016990629610917,
+     "mean_alpha": -0.8973349821738946,
+     "positive_share": 0.7931034482758621,
+     "median_round_trips_per_day": 0.4959104606112786,
+     "median_net": -2.6136064903569345,
+     "median_drawdown": 5.885441682997794,
+     "median_exposure": 0.37334081237429545,
+     "median_realized": 1.967829159797752,
+     "median_unrealized": -3.4880989639198092
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 1.5823741899698165,
+     "mean_alpha": -0.9634027335520021,
+     "positive_share": 0.8275862068965517,
+     "median_round_trips_per_day": 0.4292101341281669,
+     "median_net": -2.6136064903569345,
+     "median_drawdown": 6.043817558147035,
+     "median_exposure": 0.3841650871226144,
+     "median_realized": 2.2451457526309495,
+     "median_unrealized": -3.4880989639198092
+    }
+   },
+   {
+    "variant": "G2_CLOSE_k2_N3_LOT_TP_cap1_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 1.3592015214094344,
+     "mean_alpha": -0.8152061609110272,
+     "positive_share": 0.6896551724137931,
+     "median_round_trips_per_day": 0.4292101341281669,
+     "median_net": -0.5817688032322965,
+     "median_drawdown": 7.410382263703852,
+     "median_exposure": 0.3154318530863002,
+     "median_realized": 3.172420067997541,
+     "median_unrealized": -4.351011595279334
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 1.1213118192946894,
+     "mean_alpha": -0.8875416977019249,
+     "positive_share": 0.7241379310344828,
+     "median_round_trips_per_day": 0.4292101341281669,
+     "median_net": -0.5352858740791833,
+     "median_drawdown": 7.366914000646185,
+     "median_exposure": 0.31550416041116264,
+     "median_realized": 2.86041963576086,
+     "median_unrealized": -4.351011595279334
+    }
+   },
+   {
+    "variant": "G2_CLOSE_k1_N6_LOT_TP_cap1_b0.5",
+    "eligible": true,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 1.1068416485417814,
+     "mean_alpha": -0.8153722059254244,
+     "positive_share": 0.7931034482758621,
+     "median_round_trips_per_day": 1.1649989354907386,
+     "median_net": -1.5053522968409672,
+     "median_drawdown": 7.563024333713397,
+     "median_exposure": 0.29638585471982254,
+     "median_realized": 2.299984956383304,
+     "median_unrealized": -5.340351609411472
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 1.3456872361400178,
+     "mean_alpha": -0.8518126012883327,
+     "positive_share": 0.7931034482758621,
+     "median_round_trips_per_day": 0.9810517351500958,
+     "median_net": -1.5621747965421595,
+     "median_drawdown": 7.791979795945458,
+     "median_exposure": 0.3043380710976322,
+     "median_realized": 2.3373447109460397,
+     "median_unrealized": -5.340351609411482
+    }
+   },
+   {
+    "variant": "G2_CLOSE_k2_N6_LOT_TP_cap0.5_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 0.7960244838574897,
+     "mean_alpha": -0.43499018383790267,
+     "positive_share": 0.7586206896551724,
+     "median_round_trips_per_day": 0.4905258675750479,
+     "median_net": -2.6136064903569345,
+     "median_drawdown": 5.0888169191871775,
+     "median_exposure": 0.3676732930064578,
+     "median_realized": 1.4342639997119162,
+     "median_unrealized": -3.4594765175342204
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 0.7965746267135869,
+     "mean_alpha": -0.4669524399114587,
+     "positive_share": 0.7586206896551724,
+     "median_round_trips_per_day": 0.4292101341281669,
+     "median_net": -2.6136064903569345,
+     "median_drawdown": 5.1156591299224115,
+     "median_exposure": 0.3819183193033233,
+     "median_realized": 1.4342639997119162,
+     "median_unrealized": -3.488098963919807
+    }
+   },
+   {
+    "variant": "G2_CLOSE_k1_N6_LOT_TP_cap0.5_b0.5",
+    "eligible": true,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 0.6994983418300667,
+     "mean_alpha": -0.5003488740907569,
+     "positive_share": 0.6551724137931034,
+     "median_round_trips_per_day": 1.0423674685969768,
+     "median_net": -1.9789304529631235,
+     "median_drawdown": 6.7495216921352625,
+     "median_exposure": 0.2880461897028432,
+     "median_realized": 2.10995532373917,
+     "median_unrealized": -4.629633460749316
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 0.4679534416893676,
+     "mean_alpha": -0.5607409768299109,
+     "positive_share": 0.7241379310344828,
+     "median_round_trips_per_day": 0.8584202682563338,
+     "median_net": -1.6102719594314308,
+     "median_drawdown": 6.744639965713873,
+     "median_exposure": 0.2952409497564681,
+     "median_realized": 2.0166756080300132,
+     "median_unrealized": -4.629633460749316
+    }
+   },
+   {
+    "variant": "G2_CLOSE_k2_N6_ANCHOR_cap1_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 0.5840051476331496,
+     "mean_alpha": -1.606210494534042,
+     "positive_share": 0.6206896551724138,
+     "median_round_trips_per_day": 0.7971045348094528,
+     "median_net": -5.826321362170683,
+     "median_drawdown": 14.911718328121015,
+     "median_exposure": 0.7363454362102951,
+     "median_realized": -2.623676527164874,
+     "median_unrealized": -1.260844367098383
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 0.36479014840748825,
+     "mean_alpha": -1.6282022340485738,
+     "positive_share": 0.5517241379310345,
+     "median_round_trips_per_day": 0.7357888013625719,
+     "median_net": -6.325461946761246,
+     "median_drawdown": 14.707533207097367,
+     "median_exposure": 0.744389806161246,
+     "median_realized": -2.6838169759181763,
+     "median_unrealized": -2.0582674923794824
+    }
+   },
+   {
+    "variant": "G2_KAMA_MIN_k2_N6_LOT_TP_cap0.5_b0.5",
+    "eligible": false,
+    "through0": {
+     "pairs": 29,
+     "median_alpha": 0.5528428241236938,
+     "mean_alpha": 0.12979029670352626,
+     "positive_share": 0.7586206896551724,
+     "median_round_trips_per_day": 0.4905258675750479,
+     "median_net": -3.2577442430822945,
+     "median_drawdown": 6.400637990756564,
+     "median_exposure": 0.4167423686174926,
+     "median_realized": 1.1364004189978403,
+     "median_unrealized": -3.9420140189661095
+    },
+    "through5": {
+     "pairs": 29,
+     "median_alpha": 0.4981032275999484,
+     "mean_alpha": 0.12385102159966202,
+     "positive_share": 0.7586206896551724,
+     "median_round_trips_per_day": 0.4292101341281669,
+     "median_net": -3.1549713181677097,
+     "median_drawdown": 6.400637990756564,
+     "median_exposure": 0.43870314061070165,
+     "median_realized": 1.1364004189978403,
+     "median_unrealized": -3.942014018966087
+    }
+   }
+  ],
+  "eligible": 8
+ },
+ "train_15m": {
+  "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+   "pairs": 29,
+   "median_alpha": 1.352410068731292,
+   "mean_alpha": -0.43975495466148357,
+   "positive_share": 0.5862068965517241,
+   "median_round_trips_per_day": 1.450684092301409,
+   "median_net": 1.5774536542467965,
+   "median_drawdown": 15.600178505761464,
+   "median_exposure": 0.40008660321544715,
+   "median_realized": 11.851013454133037,
+   "median_unrealized": -8.015006095823153
+  },
+  "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+   "pairs": 29,
+   "median_alpha": 0.8152326008776725,
+   "mean_alpha": -1.1914326992147048,
+   "positive_share": 0.5862068965517241,
+   "median_round_trips_per_day": 1.333061057790484,
+   "median_net": 0.59422931993105,
+   "median_drawdown": 15.644207898682838,
+   "median_exposure": 0.4138009399609666,
+   "median_realized": 10.932249560769343,
+   "median_unrealized": -8.01500609582313
+  },
+  "U1@0.0": {
+   "pairs": 29,
+   "median_alpha": 0.0,
+   "mean_alpha": -1.7281579449337225,
+   "positive_share": 0.4827586206896552,
+   "median_round_trips_per_day": null,
+   "median_net": 1.7497010540904023,
+   "median_drawdown": 16.718868413111277,
+   "median_exposure": 0.42072857795740215,
+   "median_realized": 0.0,
+   "median_unrealized": 0.0
+  },
+  "U1@5.0": {
+   "pairs": 29,
+   "median_alpha": 0.0,
+   "mean_alpha": -2.5405576239510257,
+   "positive_share": 0.4827586206896552,
+   "median_round_trips_per_day": null,
+   "median_net": 0.621492852817429,
+   "median_drawdown": 16.003949240745442,
+   "median_exposure": 0.41637843837442745,
+   "median_realized": 0.0,
+   "median_unrealized": 0.0
+  }
+ },
+ "rule2": {
+  "score": {
+   "days": 12,
+   "mean_next_day_alpha": 0.7290168813176897
+  },
+  "volume": {
+   "days": 12,
+   "mean_next_day_alpha": 0.35777002368415634
+  },
+  "all": {
+   "days": 12,
+   "mean_next_day_alpha": 0.6291763294979131
+  },
+  "adopt_score_rule": true
+ },
+ "forward": {
+  "0.0": {
+   "g2": {
+    "pairs": 29,
+    "median_alpha": 0.6056172890069904,
+    "mean_alpha": 0.7127584426027684,
+    "positive_share": 0.7586206896551724,
+    "median_round_trips_per_day": 2.5396825396825395,
+    "median_net": 0.47635486155084283,
+    "median_drawdown": 2.2733589136317733,
+    "median_exposure": 0.2699375299894049,
+    "median_realized": 1.8319526604509577,
+    "median_unrealized": -1.588945284274614
+   },
+   "u1": {
+    "pairs": 29,
+    "median_alpha": -0.9691281261097356,
+    "mean_alpha": -0.8225051935045627,
+    "positive_share": 0.27586206896551724,
+    "median_round_trips_per_day": null,
+    "median_net": -0.6353798984829129,
+    "median_drawdown": 4.327314412521166,
+    "median_exposure": 0.30027200493521916,
+    "median_realized": 0.0,
+    "median_unrealized": 0.0
+   },
+   "g2_vs_u1": {
+    "n": 29,
+    "median_diff": 1.1544094638601612,
+    "a_better_share": 0.8275862068965517,
+    "sign_test_p": 0.0005461126565933228
+   }
+  },
+  "5.0": {
+   "g2": {
+    "pairs": 29,
+    "median_alpha": 0.6444790038593411,
+    "mean_alpha": 0.7238862470112452,
+    "positive_share": 0.7241379310344828,
+    "median_round_trips_per_day": 2.513089005235602,
+    "median_net": 0.5266446092520249,
+    "median_drawdown": 2.354082118595624,
+    "median_exposure": 0.2783019161178183,
+    "median_realized": 1.8319526604509577,
+    "median_unrealized": -1.3484067685713412
+   },
+   "u1": {
+    "pairs": 29,
+    "median_alpha": -0.7172112886093249,
+    "mean_alpha": -0.7883006474946519,
+    "positive_share": 0.2413793103448276,
+    "median_round_trips_per_day": null,
+    "median_net": -0.6866561253688341,
+    "median_drawdown": 3.6917308887216893,
+    "median_exposure": 0.2929370839697742,
+    "median_realized": 0.0,
+    "median_unrealized": 0.0
+   },
+   "g2_vs_u1": {
+    "n": 29,
+    "median_diff": 1.0194907545524956,
+    "a_better_share": 0.7931034482758621,
+    "sign_test_p": 0.002315700054168701
+   }
+  },
+  "20.0": {
+   "g2": {
+    "pairs": 29,
+    "median_alpha": 0.545442471043931,
+    "mean_alpha": 0.5845112502315358,
+    "positive_share": 0.6896551724137931,
+    "median_round_trips_per_day": 1.7591623036649215,
+    "median_net": 0.4088341411224272,
+    "median_drawdown": 2.738677541620682,
+    "median_exposure": 0.33346855313073026,
+    "median_realized": 1.682304995845233,
+    "median_unrealized": -1.2707237082500087
+   },
+   "u1": {
+    "pairs": 29,
+    "median_alpha": -0.40744170234997107,
+    "mean_alpha": -0.7699247568293978,
+    "positive_share": 0.1724137931034483,
+    "median_round_trips_per_day": null,
+    "median_net": -0.2308530216148852,
+    "median_drawdown": 3.27168991243052,
+    "median_exposure": 0.22677098532656523,
+    "median_realized": 0.0,
+    "median_unrealized": 0.0
+   },
+   "g2_vs_u1": {
+    "n": 29,
+    "median_diff": 0.8819681574040341,
+    "a_better_share": 0.896551724137931,
+    "sign_test_p": 1.5236437320709229e-05
+   }
+  }
+ },
+ "portfolio": {
+  "rule": "score",
+  "selected": [
+   "@700",
+   "@496",
+   "@272"
+  ],
+  "volume_top": [
+   "@142",
+   "@107",
+   "@272"
+  ],
+  "g2_selected": [
+   {
+    "alpha": 1.5005445088950238,
+    "net": 0.9911958606799054,
+    "drawdown": 3.6237160617370923,
+    "exposure": 0.40364079643503953,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 1.7299270223050074,
+    "unrealized_pct": -0.7341692175024535
+   },
+   {
+    "alpha": 1.892613868231505,
+    "net": 0.661319965137741,
+    "drawdown": 5.042659286246421,
+    "exposure": 0.3550916008289398,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.0769022618382365,
+    "unrealized_pct": -2.7413274024433147
+   },
+   {
+    "alpha": -0.8694492053625975,
+    "net": 0.953390734106252,
+    "drawdown": 3.380235200516235,
+    "exposure": 0.21845022313910975,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.185502768554477,
+    "unrealized_pct": -2.4457309970920393
+   }
+  ],
+  "u1_volume_top": [
+   {
+    "alpha": -0.5491853661573345,
+    "net": -0.6356257387842734,
+    "drawdown": 0.7252426891448893,
+    "exposure": 0.11519235520283444,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   {
+    "alpha": -0.5103304778312051,
+    "net": -0.8034291170543328,
+    "drawdown": 3.6909575147984985,
+    "exposure": 0.38019289986828464,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   {
+    "alpha": -4.397326031473093,
+    "net": -1.2208667749361801,
+    "drawdown": 9.213457724364671,
+    "exposure": 0.3806687676510817,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  ]
+ },
+ "verdict": "PASS",
+ "forward_days": 3.9802963541666667,
+ "per_pair_forward": {
+  "@142": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -0.5054626696110089,
+    "net": -0.7740442370966938,
+    "drawdown": 1.769705379079911,
+    "exposure": 0.35791774586940117,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 0.6894501723209076,
+    "unrealized_pct": -1.588945284274614
+   },
+   "U1@0.0": {
+    "alpha": -0.5491853661573345,
+    "net": -0.6356257387842734,
+    "drawdown": 0.7252426891448893,
+    "exposure": 0.11519235520283444,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.3008694217990281,
+    "net": -0.5679226615284749,
+    "drawdown": 1.5033135492073857,
+    "exposure": 0.35588106244922757,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 0.6547726337186205,
+    "unrealized_pct": -1.3484067685713412
+   },
+   "U1@5.0": {
+    "alpha": -0.3565388529630038,
+    "net": -0.4169060185240214,
+    "drawdown": 0.47983439893637403,
+    "exposure": 0.08044662194949767,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.3552130665194404,
+    "net": -0.05744100217637271,
+    "drawdown": 2.115294063701756,
+    "exposure": 0.5499119521644558,
+    "round_trips_per_day": 1.256544502617801,
+    "realized_pct": 0.4316401839891242,
+    "unrealized_pct": -0.6154380588741233
+   },
+   "U1@20.0": {
+    "alpha": -0.1990981565184005,
+    "net": -0.2308530216148852,
+    "drawdown": 0.2639345202056331,
+    "exposure": 0.04231723659266569,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@107": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.6440789860289562,
+    "net": 0.4748590403376607,
+    "drawdown": 1.6260524113284047,
+    "exposure": 0.2195036525534665,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 1.5745876222823143,
+    "unrealized_pct": -1.2824580620301105
+   },
+   "U1@0.0": {
+    "alpha": -0.5103304778312051,
+    "net": -0.8034291170543328,
+    "drawdown": 3.6909575147984985,
+    "exposure": 0.38019289986828464,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.6444790038593411,
+    "net": 0.4748631504352119,
+    "drawdown": 1.6260523456268716,
+    "exposure": 0.22001720426911187,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 1.5745917249050108,
+    "unrealized_pct": -1.282458062030119
+   },
+   "U1@5.0": {
+    "alpha": -0.5006350196881612,
+    "net": -0.7538018855590134,
+    "drawdown": 2.5018295316745043,
+    "exposure": 0.3283954000643799,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.997989949503844,
+    "net": 0.8095732995894833,
+    "drawdown": 0.9664456486770279,
+    "exposure": 0.2444046574364159,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 1.1911327360422364,
+    "unrealized_pct": -0.54015187618907
+   },
+   "U1@20.0": {
+    "alpha": -0.40744170234997107,
+    "net": -0.5273561532006421,
+    "drawdown": 0.9243191626841729,
+    "exposure": 0.15554702992094976,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@272": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -0.8694492053625975,
+    "net": 0.953390734106252,
+    "drawdown": 3.380235200516235,
+    "exposure": 0.21845022313910975,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.185502768554477,
+    "unrealized_pct": -2.4457309970920393
+   },
+   "U1@0.0": {
+    "alpha": -4.397326031473093,
+    "net": -1.2208667749361801,
+    "drawdown": 9.213457724364671,
+    "exposure": 0.3806687676510817,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.8694492053625975,
+    "net": 0.953390734106252,
+    "drawdown": 3.380235200516235,
+    "exposure": 0.21845022313910975,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.185502768554477,
+    "unrealized_pct": -2.4457309970920393
+   },
+   "U1@5.0": {
+    "alpha": -4.703148818235984,
+    "net": -1.459980749149814,
+    "drawdown": 9.14787544433009,
+    "exposure": 0.38866319144617184,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -1.046291016480589,
+    "net": 0.8064401141330668,
+    "drawdown": 3.369000638935582,
+    "exposure": 0.22203240127449744,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 3.0388630984044713,
+    "unrealized_pct": -2.445730997092045
+   },
+   "U1@20.0": {
+    "alpha": -4.735849005902889,
+    "net": -1.6137167883543913,
+    "drawdown": 7.508089112503535,
+    "exposure": 0.3741581829680598,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@151": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.4149896666951844,
+    "net": 0.3811812673310877,
+    "drawdown": 1.4339035363024943,
+    "exposure": 0.2699375299894049,
+    "round_trips_per_day": 3.267015706806283,
+    "realized_pct": 1.2691452733049586,
+    "unrealized_pct": -1.0484181803891275
+   },
+   "U1@0.0": {
+    "alpha": -0.9103578991974745,
+    "net": -0.9465444029776782,
+    "drawdown": 2.47467659466557,
+    "exposure": 0.28892510834907537,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.34165574882308136,
+    "net": 0.30679974964329393,
+    "drawdown": 1.5052638540921426,
+    "exposure": 0.2783019161178183,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 1.1948826506616241,
+    "unrealized_pct": -1.0484181803890933
+   },
+   "U1@5.0": {
+    "alpha": -0.6778350057294142,
+    "net": -0.7105829255228513,
+    "drawdown": 1.9211590466583939,
+    "exposure": 0.26147030760406814,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.03654772337433855,
+    "net": -0.00954713271529295,
+    "drawdown": 1.8992446390833417,
+    "exposure": 0.36803669597165073,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 0.8613773175905906,
+    "unrealized_pct": -1.03075406539579
+   },
+   "U1@20.0": {
+    "alpha": -0.09991692783589855,
+    "net": -0.11866678580788603,
+    "drawdown": 0.9400981797102914,
+    "exposure": 0.1497051160010066,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@334": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -0.17195795742402709,
+    "net": 4.022236475793317,
+    "drawdown": 2.084565189418408,
+    "exposure": 0.1814640914601901,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.832623945922498,
+    "unrealized_pct": 2.842170943040401e-15
+   },
+   "U1@0.0": {
+    "alpha": -1.8861569607603021,
+    "net": 4.438247426668518,
+    "drawdown": 5.079752375471969,
+    "exposure": 0.27362877769861826,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.17522911098090876,
+    "net": 4.022236475793317,
+    "drawdown": 2.084565189418408,
+    "exposure": 0.18160561968871597,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.832623945922498,
+    "unrealized_pct": 2.842170943040401e-15
+   },
+   "U1@5.0": {
+    "alpha": -2.189736141183583,
+    "net": 4.11764511656223,
+    "drawdown": 4.8515204359778625,
+    "exposure": 0.27289226278236384,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.3641331371982801,
+    "net": 4.052765164749816,
+    "drawdown": 2.084565189418408,
+    "exposure": 0.19109949483677963,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 3.6364059146736483,
+    "unrealized_pct": 0.2266910722771655
+   },
+   "U1@20.0": {
+    "alpha": -1.5693037212093888,
+    "net": 4.186175304044171,
+    "drawdown": 3.7446066969626712,
+    "exposure": 0.2490139140818644,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@496": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.892613868231505,
+    "net": 0.661319965137741,
+    "drawdown": 5.042659286246421,
+    "exposure": 0.3550916008289398,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.0769022618382365,
+    "unrealized_pct": -2.7413274024433147
+   },
+   "U1@0.0": {
+    "alpha": -2.3426902761191295,
+    "net": -4.033592634338278,
+    "drawdown": 5.613586933226444,
+    "exposure": 0.4876376174013623,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.8936295098871974,
+    "net": 0.661319965137741,
+    "drawdown": 5.042659286246421,
+    "exposure": 0.3553845006966986,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 3.0769022618382365,
+    "unrealized_pct": -2.7413274024433147
+   },
+   "U1@5.0": {
+    "alpha": -1.92828399719397,
+    "net": -3.546408885667951,
+    "drawdown": 5.1756865509077326,
+    "exposure": 0.46664939665962163,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.3610154524662863,
+    "net": 0.1589778485867388,
+    "drawdown": 4.927700735062579,
+    "exposure": 0.3466544063490485,
+    "round_trips_per_day": 2.261780104712042,
+    "realized_pct": 2.5564156400704303,
+    "unrealized_pct": -2.721557292814295
+   },
+   "U1@20.0": {
+    "alpha": -1.4243917811467715,
+    "net": -2.584516747912813,
+    "drawdown": 4.067784193410451,
+    "exposure": 0.33456726340924947,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@260": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.6075341399012946,
+    "net": 1.781283246966403,
+    "drawdown": 2.6221451000377205,
+    "exposure": 0.23704342463882316,
+    "round_trips_per_day": 4.272251308900524,
+    "realized_pct": 2.95987596031008,
+    "unrealized_pct": -1.1918751501704832
+   },
+   "U1@0.0": {
+    "alpha": -1.6002359979196734,
+    "net": -1.321658076696175,
+    "drawdown": 5.313980748658665,
+    "exposure": 0.3800598782406244,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.1279713229869812,
+    "net": 1.303085015140959,
+    "drawdown": 2.6221451000377205,
+    "exposure": 0.2389051085814947,
+    "round_trips_per_day": 3.769633507853403,
+    "realized_pct": 2.611794760153154,
+    "unrealized_pct": -1.3219297770667
+   },
+   "U1@5.0": {
+    "alpha": -1.3118394014116146,
+    "net": -1.0369020780571003,
+    "drawdown": 5.329384628356082,
+    "exposure": 0.3750930625765104,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.1463725683692574,
+    "net": 1.3542977672114098,
+    "drawdown": 2.847688709814733,
+    "exposure": 0.28366937842036094,
+    "round_trips_per_day": 3.769633507853403,
+    "realized_pct": 2.611794760153154,
+    "unrealized_pct": -1.2707237082500087
+   },
+   "U1@20.0": {
+    "alpha": -0.21192774793807373,
+    "net": 0.045273117363486826,
+    "drawdown": 3.8268171481256608,
+    "exposure": 0.3508954662328382,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@188": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 2.855726755497817,
+    "net": 2.9783371519676693,
+    "drawdown": 1.2195159102155073,
+    "exposure": 0.09300691587522635,
+    "round_trips_per_day": 3.769633507853403,
+    "realized_pct": 4.9812228658594595,
+    "unrealized_pct": -2.3671253964969905
+   },
+   "U1@0.0": {
+    "alpha": -1.2099989912634626,
+    "net": -0.6307105655202094,
+    "drawdown": 7.868430556643025,
+    "exposure": 0.43942301331553496,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 2.619005253163485,
+    "net": 2.7464947611284263,
+    "drawdown": 1.645203244733351,
+    "exposure": 0.09670799772011816,
+    "round_trips_per_day": 3.518324607329843,
+    "realized_pct": 4.75020051349812,
+    "unrealized_pct": -2.367125396497008
+   },
+   "U1@5.0": {
+    "alpha": -2.651668563956666,
+    "net": -2.0796157800374804,
+    "drawdown": 8.040786608018923,
+    "exposure": 0.4339343700209202,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.3672282969532363,
+    "net": 1.5429748544746547,
+    "drawdown": 2.472372995680039,
+    "exposure": 0.133313697381072,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 3.9515970396412388,
+    "unrealized_pct": -2.7677849173944296
+   },
+   "U1@20.0": {
+    "alpha": -4.145273376596677,
+    "net": -3.6294938473589666,
+    "drawdown": 7.331117101236362,
+    "exposure": 0.3912479256828004,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "PURR/USDC": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.9313067282803529,
+    "net": 1.9463498802228196,
+    "drawdown": 2.2733589136317733,
+    "exposure": 0.299942029546686,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 2.620145466705098,
+    "unrealized_pct": -0.5882319024839305
+   },
+   "U1@0.0": {
+    "alpha": 1.5217050091155635,
+    "net": 1.538091870043412,
+    "drawdown": 4.605102381801318,
+    "exposure": 0.32673394135725586,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.9313067282803529,
+    "net": 1.9463498802228196,
+    "drawdown": 2.2733589136317733,
+    "exposure": 0.299942029546686,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 2.620145466705098,
+    "unrealized_pct": -0.5882319024839305
+   },
+   "U1@5.0": {
+    "alpha": 1.7354876564286803,
+    "net": 1.7509013578364208,
+    "drawdown": 3.671409358346256,
+    "exposure": 0.3073303321502036,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 2.423975151442259,
+    "net": 2.438943196418153,
+    "drawdown": 2.026222450267856,
+    "exposure": 0.29844448860093636,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 2.620145466705098,
+    "unrealized_pct": -0.09522515217450263
+   },
+   "U1@20.0": {
+    "alpha": 1.4156421656413103,
+    "net": 1.4307918029825561,
+    "drawdown": 3.024622407014599,
+    "exposure": 0.30206521800805897,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@700": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.5005445088950238,
+    "net": 0.9911958606799054,
+    "drawdown": 3.6237160617370923,
+    "exposure": 0.40364079643503953,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 1.7299270223050074,
+    "unrealized_pct": -0.7341692175024535
+   },
+   "U1@0.0": {
+    "alpha": 2.7277096033687425,
+    "net": 2.4393422113991425,
+    "drawdown": 2.43101453602772,
+    "exposure": 0.22852096332912133,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.5037776992042748,
+    "net": 0.9944131448369475,
+    "drawdown": 3.620718371398113,
+    "exposure": 0.4036534014983264,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 1.7299270223050074,
+    "unrealized_pct": -0.73095178801522
+   },
+   "U1@5.0": {
+    "alpha": 3.077792204868358,
+    "net": 2.808905344121082,
+    "drawdown": 1.9683261381494677,
+    "exposure": 0.21308333104107868,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.7279075309065925,
+    "net": 1.2478806042407031,
+    "drawdown": 3.299830789017466,
+    "exposure": 0.380404368733795,
+    "round_trips_per_day": 2.261780104712042,
+    "realized_pct": 1.5656955454337562,
+    "unrealized_pct": -0.3132414021838727
+   },
+   "U1@20.0": {
+    "alpha": 1.277771909782124,
+    "net": 1.0553157556540071,
+    "drawdown": 2.0846404745715086,
+    "exposure": 0.17628863753502316,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@162": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -0.7682706587732537,
+    "net": -0.9329534396751105,
+    "drawdown": 3.61639199218845,
+    "exposure": 0.27980199714192416,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 2.7440787211732,
+    "unrealized_pct": -3.7117056271444238
+   },
+   "U1@0.0": {
+    "alpha": -2.5910495726540717,
+    "net": -2.7637095507581644,
+    "drawdown": 5.145142803279191,
+    "exposure": 0.293355543520952,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.8888876422634254,
+    "net": -1.0482463648197604,
+    "drawdown": 3.6204530534614254,
+    "exposure": 0.2707562295770391,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 2.6288261485523363,
+    "unrealized_pct": -3.7117056271444127
+   },
+   "U1@5.0": {
+    "alpha": -2.792128661588834,
+    "net": -2.964542347374477,
+    "drawdown": 5.185538470480655,
+    "exposure": 0.2929370839697742,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.8887522433300132,
+    "net": -1.0482463648197604,
+    "drawdown": 3.6204530534614254,
+    "exposure": 0.2709862772588437,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 2.6288261485523363,
+    "unrealized_pct": -3.7117056271444127
+   },
+   "U1@20.0": {
+    "alpha": -2.5372209372748316,
+    "net": -2.684828498882874,
+    "drawdown": 4.065048066752808,
+    "exposure": 0.250790582385133,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@206": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.6056172890069904,
+    "net": 2.368466394708846,
+    "drawdown": 1.4893732775636104,
+    "exposure": 0.14927221821733144,
+    "round_trips_per_day": 2.261780104712042,
+    "realized_pct": 2.853228687246164,
+    "unrealized_pct": -0.5205912557754772
+   },
+   "U1@0.0": {
+    "alpha": -3.7730911355021477,
+    "net": -0.2269909857966268,
+    "drawdown": 6.638839491487348,
+    "exposure": 0.30027200493521916,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.6056172890069904,
+    "net": 2.368466394708846,
+    "drawdown": 1.4893732775636104,
+    "exposure": 0.14927221821733144,
+    "round_trips_per_day": 2.261780104712042,
+    "realized_pct": 2.853228687246164,
+    "unrealized_pct": -0.5205912557754772
+   },
+   "U1@5.0": {
+    "alpha": -3.305534699965715,
+    "net": 0.08142940234052709,
+    "drawdown": 6.113689597784521,
+    "exposure": 0.2867968919962866,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.4691431038321172,
+    "net": 2.2252083432868774,
+    "drawdown": 1.491449435644887,
+    "exposure": 0.14869778291284722,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 2.7100207761422124,
+    "unrealized_pct": -0.5205912557754943
+   },
+   "U1@20.0": {
+    "alpha": -0.22185926404264666,
+    "net": 2.4562213155601365,
+    "drawdown": 3.305798036366947,
+    "exposure": 0.22677098532656523,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@256": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.26316719346709,
+    "net": 1.8160429434672887,
+    "drawdown": 0.38468067342402046,
+    "exposure": 0.09458611982256525,
+    "round_trips_per_day": 3.0157068062827226,
+    "realized_pct": 1.6918433237639734,
+    "unrealized_pct": 2.842170943040401e-15
+   },
+   "U1@0.0": {
+    "alpha": 1.7568101581120326,
+    "net": 2.7338991122077383,
+    "drawdown": 1.2584805784607966,
+    "exposure": 0.16716061952322597,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.187039652305407,
+    "net": 1.725761963724648,
+    "drawdown": 0.46372935233917056,
+    "exposure": 0.09216474605545881,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 1.601672472671271,
+    "unrealized_pct": 0.0
+   },
+   "U1@5.0": {
+    "alpha": 0.9307674549979014,
+    "net": 1.654616264417852,
+    "drawdown": 0.7655726403298924,
+    "exposure": 0.1238362330436668,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.0603166788083975,
+    "net": 2.0235774848003762,
+    "drawdown": 0.46372935233917056,
+    "exposure": 0.1647948965312828,
+    "round_trips_per_day": 2.261780104712042,
+    "realized_pct": 1.4335429529621506,
+    "unrealized_pct": 0.4655817525113065
+   },
+   "U1@20.0": {
+    "alpha": 0.17834852140436347,
+    "net": 0.31088848813314307,
+    "drawdown": 0.2865629175094808,
+    "exposure": 0.022674970233877427,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@719": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 2.4010149349829106,
+    "net": -13.299017805606095,
+    "drawdown": 13.39795384884519,
+    "exposure": 0.7561132578424753,
+    "round_trips_per_day": 4.523560209424084,
+    "realized_pct": 2.75410500915628,
+    "unrealized_pct": -16.24957301187945
+   },
+   "U1@0.0": {
+    "alpha": 3.1359105977139183,
+    "net": -9.455853581190398,
+    "drawdown": 10.264960504572961,
+    "exposure": 0.6064191070558455,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 2.737157185015487,
+    "net": -12.73771819072753,
+    "drawdown": 12.818177097003158,
+    "exposure": 0.7452696837255375,
+    "round_trips_per_day": 4.523560209424084,
+    "realized_pct": 2.7593708532225047,
+    "unrealized_pct": -15.6948110538793
+   },
+   "U1@5.0": {
+    "alpha": 3.3474571884023057,
+    "net": -9.84780112036212,
+    "drawdown": 10.608694446100131,
+    "exposure": 0.6354833720899972,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 2.4879611394513805,
+    "net": -14.874582132501557,
+    "drawdown": 14.972014634951803,
+    "exposure": 0.8361797312592593,
+    "round_trips_per_day": 3.267015706806283,
+    "realized_pct": 2.0221377526755697,
+    "unrealized_pct": -17.089600112095994
+   },
+   "U1@20.0": {
+    "alpha": 2.5533981220259747,
+    "net": -10.18203731449072,
+    "drawdown": 10.447007121875519,
+    "exposure": 0.6133383119037932,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@210": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.1891315790886886,
+    "net": 0.6648577829436064,
+    "drawdown": 2.386983599602488,
+    "exposure": 0.2622613564376617,
+    "round_trips_per_day": 3.267015706806283,
+    "realized_pct": 2.3284642594912786,
+    "unrealized_pct": -1.866033903304168
+   },
+   "U1@0.0": {
+    "alpha": -2.2687038023805015,
+    "net": -1.6644097027527782,
+    "drawdown": 6.424125078387,
+    "exposure": 0.33313908078095855,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.4380412224772035,
+    "net": 1.9620281076608848,
+    "drawdown": 3.1491914408019017,
+    "exposure": 0.28886681067862086,
+    "round_trips_per_day": 3.769633507853403,
+    "realized_pct": 2.566844130179504,
+    "unrealized_pct": -0.8098519350633069
+   },
+   "U1@5.0": {
+    "alpha": -1.6079662682987839,
+    "net": -1.0145903093376596,
+    "drawdown": 5.738093037165138,
+    "exposure": 0.3271200590037332,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.19373109389576537,
+    "net": 0.34932267344662815,
+    "drawdown": 3.446564031605104,
+    "exposure": 0.29937812230589866,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 1.9873998946530436,
+    "unrealized_pct": -1.8398701369560455
+   },
+   "U1@20.0": {
+    "alpha": -1.2275348401702335,
+    "net": -0.6947264666550823,
+    "drawdown": 4.402055483052781,
+    "exposure": 0.2937299766696115,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@182": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.13472041392945733,
+    "net": -1.6454179005990555,
+    "drawdown": 1.835314697119983,
+    "exposure": 0.5433891925980632,
+    "round_trips_per_day": 3.267015706806283,
+    "realized_pct": 0.2511694922890115,
+    "unrealized_pct": -1.931011496622864
+   },
+   "U1@0.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.06866115408870166,
+    "net": -1.7420157606357956,
+    "drawdown": 1.8854347926752668,
+    "exposure": 0.5527111341394237,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 0.15078084781507925,
+    "unrealized_pct": -1.9271869029346502
+   },
+   "U1@5.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.24209220464142356,
+    "net": -2.1779673021843693,
+    "drawdown": 2.3102822426783187,
+    "exposure": 0.5909280181428896,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -2.2122050136286022
+   },
+   "U1@20.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@243": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.5503513976017516,
+    "net": 2.475706370857189,
+    "drawdown": 1.1822110453293289,
+    "exposure": 0.17580891630126844,
+    "round_trips_per_day": 3.2698689956331877,
+    "realized_pct": 2.870491884810858,
+    "unrealized_pct": -0.4306520111834601
+   },
+   "U1@0.0": {
+    "alpha": 0.14369659103987065,
+    "net": 1.7333744067190349,
+    "drawdown": 3.441972525354897,
+    "exposure": 0.30202413357060226,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.5594543942979624,
+    "net": 2.4840624382145293,
+    "drawdown": 1.1822110453293289,
+    "exposure": 0.17566700661102433,
+    "round_trips_per_day": 3.2698689956331877,
+    "realized_pct": 2.870491884810858,
+    "unrealized_pct": -0.4222988684497153
+   },
+   "U1@5.0": {
+    "alpha": -0.08645820079633038,
+    "net": 1.5882764177147735,
+    "drawdown": 3.6826783706162214,
+    "exposure": 0.3181841421750042,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.4959420432608042,
+    "net": 2.3820706464409813,
+    "drawdown": 1.1499865351083716,
+    "exposure": 0.16835626752033364,
+    "round_trips_per_day": 3.0183406113537115,
+    "realized_pct": 2.7685357901644325,
+    "unrealized_pct": -0.4222988684497153
+   },
+   "U1@20.0": {
+    "alpha": -0.6436785418866653,
+    "net": 0.8015275515989018,
+    "drawdown": 3.27168991243052,
+    "exposure": 0.27457583789042883,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@184": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.1347058434008528,
+    "net": 1.5353548671035,
+    "drawdown": 1.8136102280569166,
+    "exposure": 0.21394339800572829,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 1.8319526604509577,
+    "unrealized_pct": -0.4949556224084688
+   },
+   "U1@0.0": {
+    "alpha": -0.9691281261097356,
+    "net": -0.2615465541781048,
+    "drawdown": 1.6178807361797443,
+    "exposure": 0.10808018518808157,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.12500925729093249,
+    "net": 1.5353548671035,
+    "drawdown": 1.996213865890295,
+    "exposure": 0.21542451179391162,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 1.8319526604509577,
+    "unrealized_pct": -0.4949556224084688
+   },
+   "U1@5.0": {
+    "alpha": -0.8498237635181607,
+    "net": -0.10352060516697348,
+    "drawdown": 1.6178807361797443,
+    "exposure": 0.11399474881864251,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.0942951710916824,
+    "net": 2.4914001227037907,
+    "drawdown": 3.2772162377744163,
+    "exposure": 0.39495435901539905,
+    "round_trips_per_day": 1.256544502617801,
+    "realized_pct": 1.1100828614549274,
+    "unrealized_pct": 1.1810917176205207
+   },
+   "U1@20.0": {
+    "alpha": -0.5221135291807408,
+    "net": 0.08596531246796157,
+    "drawdown": 1.100836549753803,
+    "exposure": 0.09288155093543916,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@706": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.7365985765100072,
+    "net": -1.2722915756444242,
+    "drawdown": 3.9974456281462456,
+    "exposure": 0.485502153725384,
+    "round_trips_per_day": 1.5104895104895104,
+    "realized_pct": 0.6790397560583685,
+    "unrealized_pct": -1.9858860296513101
+   },
+   "U1@0.0": {
+    "alpha": 0.332762062767856,
+    "net": -0.6353798984829129,
+    "drawdown": 3.702438508105299,
+    "exposure": 0.23397745605705578,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.7350817810156753,
+    "net": -1.2719530047158756,
+    "drawdown": 3.997110068175036,
+    "exposure": 0.48505375469605316,
+    "round_trips_per_day": 1.5104895104895104,
+    "realized_pct": 0.6793782084871097,
+    "unrealized_pct": -1.9858860296513214
+   },
+   "U1@5.0": {
+    "alpha": 0.29486908880228213,
+    "net": -0.6866561253688341,
+    "drawdown": 3.6917308887216893,
+    "exposure": 0.23721187786439643,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.6156548778381743,
+    "net": -1.404740236498614,
+    "drawdown": 4.128716405032318,
+    "exposure": 0.48828263622815943,
+    "round_trips_per_day": 1.2587412587412588,
+    "realized_pct": 0.5466374522354968,
+    "unrealized_pct": -1.9858860296513299
+   },
+   "U1@20.0": {
+    "alpha": -0.008739397547478878,
+    "net": -0.5889918762103097,
+    "drawdown": 2.1746341220840515,
+    "exposure": 0.14023356518183594,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@465": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -0.07343102583202211,
+    "net": -0.13756135949715143,
+    "drawdown": 2.3536851739611286,
+    "exposure": 0.25532539060027615,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 1.6614060792696521,
+    "unrealized_pct": -1.8339192922909817
+   },
+   "U1@0.0": {
+    "alpha": -3.3216673528547216,
+    "net": -3.4133192818517677,
+    "drawdown": 6.484478055577281,
+    "exposure": 0.36489853136634903,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.09243955169567628,
+    "net": -0.15469497706803725,
+    "drawdown": 2.354082118595624,
+    "exposure": 0.24786072193520312,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 1.6442784584649062,
+    "unrealized_pct": -1.833919292290976
+   },
+   "U1@5.0": {
+    "alpha": -2.913712410357699,
+    "net": -2.9979450665937546,
+    "drawdown": 5.814235946764379,
+    "exposure": 0.3353597997333352,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.48410015894848524,
+    "net": 0.4088341411224272,
+    "drawdown": 3.843536517906676,
+    "exposure": 0.2996604617826117,
+    "round_trips_per_day": 2.7643979057591626,
+    "realized_pct": 1.682304995845233,
+    "unrealized_pct": -1.3086139466722115
+   },
+   "U1@20.0": {
+    "alpha": -1.6126077235016065,
+    "net": -1.667197730757064,
+    "drawdown": 4.058651866389596,
+    "exposure": 0.21734199915679603,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@702": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.44854785214249726,
+    "net": -0.8456403189592621,
+    "drawdown": 2.120536382827576,
+    "exposure": 0.45852436661725327,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 0.7044162063589922,
+    "unrealized_pct": -1.584760551206621
+   },
+   "U1@0.0": {
+    "alpha": 0.39887030258099443,
+    "net": -0.08466282966537175,
+    "drawdown": 0.8750725371721502,
+    "exposure": 0.1713133593339642,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.13357760661564888,
+    "net": -1.2930971907519906,
+    "drawdown": 2.5501974046938103,
+    "exposure": 0.5054637126492167,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 0.49799353672514285,
+    "unrealized_pct": -1.8256381434603681
+   },
+   "U1@5.0": {
+    "alpha": 0.38121067603039316,
+    "net": -0.0704984677484366,
+    "drawdown": 0.8650871758271617,
+    "exposure": 0.16003828011353716,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.7047682108184321,
+    "net": -0.6474665299003091,
+    "drawdown": 2.11493322425943,
+    "exposure": 0.47908997458852115,
+    "round_trips_per_day": 1.5078534031413613,
+    "realized_pct": 0.3385327108727282,
+    "unrealized_pct": -1.0207726274875724
+   },
+   "U1@20.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@703": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.07706156392052993,
+    "net": -0.21277854273936692,
+    "drawdown": 0.5740774542879468,
+    "exposure": 0.3332167735910283,
+    "round_trips_per_day": 1.2788632326820604,
+    "realized_pct": 0.1498020519999997,
+    "unrealized_pct": -0.3975061222494148
+   },
+   "U1@0.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.21187381042519787,
+    "net": -0.09124607448258715,
+    "drawdown": 0.46116025883037315,
+    "exposure": 0.34848396664018777,
+    "round_trips_per_day": 1.0230905861456483,
+    "realized_pct": 0.12982604666666617,
+    "unrealized_pct": -0.25604018502318837
+   },
+   "U1@5.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 8.825165660608647e-05,
+    "net": -0.4347599671863045,
+    "drawdown": 0.939817874052018,
+    "exposure": 0.49992639788345994,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -0.46960780119778744
+   },
+   "U1@20.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@286": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -0.6649117253552999,
+    "net": -2.38275159714052,
+    "drawdown": 5.6234742680091205,
+    "exposure": 0.43675460550515594,
+    "round_trips_per_day": 1.7622377622377623,
+    "realized_pct": 1.454158613831396,
+    "unrealized_pct": -3.871076247912913
+   },
+   "U1@0.0": {
+    "alpha": -1.5787921237691696,
+    "net": -2.625838389156554,
+    "drawdown": 4.327314412521166,
+    "exposure": 0.26620774502670874,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.6649117253552999,
+    "net": -2.38275159714052,
+    "drawdown": 5.6234742680091205,
+    "exposure": 0.43675460550515594,
+    "round_trips_per_day": 1.7622377622377623,
+    "realized_pct": 1.454158613831396,
+    "unrealized_pct": -3.871076247912913
+   },
+   "U1@5.0": {
+    "alpha": -1.5149789365862596,
+    "net": -2.5938693570075166,
+    "drawdown": 4.327314412521166,
+    "exposure": 0.2743040068482547,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.8547545159199752,
+    "net": -2.56831455557055,
+    "drawdown": 5.633680739656399,
+    "exposure": 0.4356664735865198,
+    "round_trips_per_day": 1.5104895104895104,
+    "realized_pct": 1.2686606024368217,
+    "unrealized_pct": -3.871076247912916
+   },
+   "U1@20.0": {
+    "alpha": -1.459468711724163,
+    "net": -2.5202573361710945,
+    "drawdown": 4.263717368113873,
+    "exposure": 0.2697016903637239,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@335": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 3.321420661988124,
+    "net": 2.6578973515452686,
+    "drawdown": 5.822128660740889,
+    "exposure": 0.46960488129313016,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 5.662424149156252,
+    "unrealized_pct": -3.040457061684036
+   },
+   "U1@0.0": {
+    "alpha": -1.7164573062983828,
+    "net": -2.3621185580138704,
+    "drawdown": 6.543437779031935,
+    "exposure": 0.4569631099547306,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 3.321420661988124,
+    "net": 2.6578973515452686,
+    "drawdown": 5.822128660740889,
+    "exposure": 0.46960488129313016,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 5.662424149156252,
+    "unrealized_pct": -3.040457061684036
+   },
+   "U1@5.0": {
+    "alpha": -1.6498671681390922,
+    "net": -2.3025609663860913,
+    "drawdown": 6.532765282900376,
+    "exposure": 0.46194035510519066,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 3.186276888550098,
+    "net": 2.5229521401306965,
+    "drawdown": 5.945926761874098,
+    "exposure": 0.4694643501407412,
+    "round_trips_per_day": 1.5078534031413613,
+    "realized_pct": 5.527526168565689,
+    "unrealized_pct": -3.040457061684036
+   },
+   "U1@20.0": {
+    "alpha": -1.8574449285573156,
+    "net": -2.4860983397745784,
+    "drawdown": 6.38989583012134,
+    "exposure": 0.44492590675098703,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@705": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.9184521517428244,
+    "net": -1.072211098644793,
+    "drawdown": 5.502602512495647,
+    "exposure": 0.6045412141854953,
+    "round_trips_per_day": 2.5396825396825395,
+    "realized_pct": 1.41158600795723,
+    "unrealized_pct": -2.5184218327174945
+   },
+   "U1@0.0": {
+    "alpha": -1.0183868564723917,
+    "net": -2.9996184222309874,
+    "drawdown": 6.39165628759415,
+    "exposure": 0.4004918093640579,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.7227990357503598,
+    "net": -1.1081484928568974,
+    "drawdown": 5.5567135924799,
+    "exposure": 0.5722558218541798,
+    "round_trips_per_day": 2.2857142857142856,
+    "realized_pct": 1.2673281605004958,
+    "unrealized_pct": -2.4100888013848945
+   },
+   "U1@5.0": {
+    "alpha": -0.7172112886093249,
+    "net": -2.6528363094914686,
+    "drawdown": 6.009315340822752,
+    "exposure": 0.391272772078318,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 1.3700291471366222,
+    "net": -1.8321106547172672,
+    "drawdown": 6.426921818982012,
+    "exposure": 0.6472896885176059,
+    "round_trips_per_day": 1.2698412698412698,
+    "realized_pct": 0.654803901595635,
+    "unrealized_pct": -2.52127331758375
+   },
+   "U1@20.0": {
+    "alpha": -0.5647400519141879,
+    "net": -2.0949573378708064,
+    "drawdown": 4.669584766452905,
+    "exposure": 0.3093224942326585,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@307": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 1.0245752634180363,
+    "net": 0.0493475484469208,
+    "drawdown": 2.659510664329101,
+    "exposure": 0.3354960884208178,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 1.7389572460640963,
+    "unrealized_pct": -1.826781386252678
+   },
+   "U1@0.0": {
+    "alpha": 1.7286055446530453,
+    "net": 0.7471113112627048,
+    "drawdown": 3.712659467547963,
+    "exposure": 0.33765188484189196,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 1.0245752634180363,
+    "net": 0.0493475484469208,
+    "drawdown": 2.659510664329101,
+    "exposure": 0.3354960884208178,
+    "round_trips_per_day": 2.513089005235602,
+    "realized_pct": 1.7389572460640963,
+    "unrealized_pct": -1.826781386252678
+   },
+   "U1@5.0": {
+    "alpha": 1.6310445758882754,
+    "net": 0.7502516289618955,
+    "drawdown": 3.3067968641973366,
+    "exposure": 0.30300880898488175,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.644918044921568,
+    "net": -0.3244159840239291,
+    "drawdown": 2.7710278778563913,
+    "exposure": 0.33346855313073026,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 1.3766807445960139,
+    "unrealized_pct": -1.8130483674947655
+   },
+   "U1@20.0": {
+    "alpha": 0.4268759609664805,
+    "net": -0.15757365925526123,
+    "drawdown": 2.146548291963013,
+    "exposure": 0.20106130953141998,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@299": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": -1.7226911695869336,
+    "net": 0.47635486155084283,
+    "drawdown": 3.0207655630984154,
+    "exposure": 0.10968959819826615,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 2.9621745287061967,
+    "unrealized_pct": -2.520986391356888
+   },
+   "U1@0.0": {
+    "alpha": -1.3841988296813106,
+    "net": -0.4979364157975952,
+    "drawdown": 2.507441048942183,
+    "exposure": 0.044207245642253444,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -1.7226911695869336,
+    "net": 0.47635486155084283,
+    "drawdown": 3.0207655630984154,
+    "exposure": 0.10968959819826615,
+    "round_trips_per_day": 1.7591623036649215,
+    "realized_pct": 2.9621745287061967,
+    "unrealized_pct": -2.520986391356888
+   },
+   "U1@5.0": {
+    "alpha": -1.4556839774440973,
+    "net": -0.6386302958635071,
+    "drawdown": 2.4765957840411246,
+    "exposure": 0.04075507686968192,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -1.7644878445205512,
+    "net": 0.3367431568819024,
+    "drawdown": 2.4517821031459053,
+    "exposure": 0.10481053193157788,
+    "round_trips_per_day": 1.5078534031413613,
+    "realized_pct": 2.822611688133864,
+    "unrealized_pct": -2.5209863913568737
+   },
+   "U1@20.0": {
+    "alpha": -2.0135352138242375,
+    "net": -0.9993361723327876,
+    "drawdown": 2.4765957840411246,
+    "exposure": 0.05058879340361288,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@292": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.7838991620255248,
+    "net": 1.4266166532384883,
+    "drawdown": 1.8654436201848146,
+    "exposure": 0.19847345183680784,
+    "round_trips_per_day": 2.012227074235808,
+    "realized_pct": 2.367581230901108,
+    "unrealized_pct": -0.9764638934912525
+   },
+   "U1@0.0": {
+    "alpha": -3.5709633745402343,
+    "net": -2.585596568844706,
+    "drawdown": 9.005152756928469,
+    "exposure": 0.30428478130059033,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": 0.7838991620255248,
+    "net": 1.4266166532384883,
+    "drawdown": 1.8654436201848146,
+    "exposure": 0.19847345183680784,
+    "round_trips_per_day": 2.012227074235808,
+    "realized_pct": 2.367581230901108,
+    "unrealized_pct": -0.9764638934912525
+   },
+   "U1@5.0": {
+    "alpha": -3.046296447096407,
+    "net": -2.085269387597777,
+    "drawdown": 8.440844287983628,
+    "exposure": 0.2967685809317263,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": 0.545442471043931,
+    "net": 1.2405528560900825,
+    "drawdown": 2.738677541620682,
+    "exposure": 0.21465256417303438,
+    "round_trips_per_day": 1.7606986899563317,
+    "realized_pct": 2.1815825560816835,
+    "unrealized_pct": -0.9764638934912441
+   },
+   "U1@20.0": {
+    "alpha": -2.7177090687506107,
+    "net": -1.9325986836984388,
+    "drawdown": 6.82915314440482,
+    "exposure": 0.24244488492160554,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  },
+  "@1": {
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@0.0": {
+    "alpha": 0.010110710670009349,
+    "net": 0.36001953417850174,
+    "drawdown": 0.3399635969480008,
+    "exposure": 0.14653873916383128,
+    "round_trips_per_day": 2.0104712041884816,
+    "realized_pct": 0.34771111185414866,
+    "unrealized_pct": -0.02281758451261595
+   },
+   "U1@0.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@5.0": {
+    "alpha": -0.008853751555987555,
+    "net": 0.5266446092520249,
+    "drawdown": 0.513139009845498,
+    "exposure": 0.22426200582849845,
+    "round_trips_per_day": 1.5078534031413613,
+    "realized_pct": 0.3212650980998106,
+    "unrealized_pct": 0.17019518553897656
+   },
+   "U1@5.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   },
+   "G2_KAMA_MIN_k1_N6_LOT_TP_cap1_b0.5@20.0": {
+    "alpha": -0.0815272720090503,
+    "net": 0.9225157658352856,
+    "drawdown": 0.9890435859548741,
+    "exposure": 0.42048439749722694,
+    "round_trips_per_day": 0.5026178010471204,
+    "realized_pct": 0.11514180511081236,
+    "unrealized_pct": 0.7720510802064211
+   },
+   "U1@20.0": {
+    "alpha": 0.0,
+    "net": 0.0,
+    "drawdown": 0.0,
+    "exposure": 0.0,
+    "round_trips_per_day": null,
+    "realized_pct": null,
+    "unrealized_pct": null
+   }
+  }
+ }
+}

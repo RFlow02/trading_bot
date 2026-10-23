@@ -1,0 +1,96 @@
+# Grid V2 economics: pre-registration
+
+Written 2026-10-24, before any G2 result was computed. Changes after this commit are listed as amendments with a
+reason; the decision rules below are not changed after results are seen.
+
+## Why
+
+The live U1 policy (Pine indicator bands taken as a bot) has three structural problems found on 2026-10-23:
+
+1. **Pair selection measures the wrong thing.** V2 gates (spread >= 1 bp, persistence, touch markouts) rate a touch
+   market maker; the continuous runner ranks by day volume. Neither measures oscillation at the grid's scale.
+2. **Placement is fixed and far.** 1% of the close for every coin, 10 levels of capital/10: UBTC (median 15m range
+   0.18%) crossed the first bid 1.4 bars/day, @272 (0.76%) 29/day; ~90% of capital rests at -2%..-10%.
+3. **Inventory is one-directional.** Start with no base, buy only; asks on the anchor ladder regardless of cost, no
+   inventory cap. Downtrends fill every bid, uptrends sell everything early: profit only in ranges.
+
+## Policy family G2 (quote_engine/quote_files/adaptive_grid.py)
+
+Decided at each bar open from closed bars only (bar i uses bars <= i-1):
+
+| Mechanism | Definition | Variants |
+|---|---|---|
+| Anchor A | `KAMA_MIN` = min(KAMA 20, KAMA 75) on 15m-equivalent periods (Pine), or `CLOSE` = previous close | 2 |
+| Volatility | sigma = std of overlapping 1h log returns over the trailing 24 h of closes | - |
+| Spacing | s = max(20 bp, k * sigma) | k in {0.5, 1, 2} |
+| Levels | N bid levels at A*(1 - j*s), j = 1..N; lot notional = initial capital / N | N in {3, 6} |
+| Asks | `LOT_TP`: each bought lot sells whole at its fill price * (1 + s at fill); `ANCHOR`: base/N on A*(1 + j*s) | 2 |
+| Inventory cap | bids are funded only while base value + funded bids <= c * equity (bar open) | c in {0.5, 1.0} |
+| Start | base fraction b0 of capital bought at the first trading bar open, taker fee 7 bp | b0 in {0, 0.5} |
+
+96 variants. With `LOT_TP` and b0 = 0.5 the initial base is N lots with targets p0*(1 + j*s0), j = 1..N.
+
+Baseline **U1** = the live policy (KAMA_MIN, 1% of close, 10 levels, ANCHOR asks, no cap, b0 = 0), via
+`run_user_bands`. Reference: buy-and-hold of the initial allocation.
+
+## Fill model (identical for every candidate; the causal lab model)
+
+Maker fee 4 bp, taker 7 bp (start only), 10 USDC minimum. A bid at P fills only if the bar low < P*(1 - through);
+an ask at P only if the high > P*(1 + through). Bids < previous close, asks > previous close (maker-only). Bids are
+funded by the quote held at the bar open; asks sell only inventory held at the bar open; fills change the state
+from the next bar. through = 0 (primary), 5 bp and 20 bp (stress).
+
+## Data and split
+
+- **TRAIN**: frozen dataset `stark_evidence/hyperliquid_public_20261019` (29 pairs, collected 2026-10-19), 5m bars
+  (17.4 days) primary, 15m (52 days) secondary. Already seen by the earlier lab: used only to choose.
+- **FORWARD HOLDOUT**: `stark_evidence/hyperliquid_public_20261024_forward`, the same 29 pairs (frozen universe),
+  trading only on bars with t >= the TRAIN dataset end (`summary.end_ms`); earlier bars only warm indicators.
+  No analysis has looked at these bars. About 4.5 days: low power, reported as such.
+
+## Metric
+
+Per pair and window: `alpha_vs_average_exposure` (return minus a hold at the strategy's average base exposure),
+plus net return, drawdown, round trips per day, realized (FIFO) versus unrealized P&L.
+
+## Decision rules
+
+1. **Variant (TRAIN, 5m, all pairs)**: maximize the median across pairs of alpha, among variants with a median of at
+   least 1 round trip per day and median alpha > 0 also at through = 5 bp. Tie: fewer levels, then smaller k.
+2. **Selection (TRAIN, chosen variant)**: each day d with 3 days of history, rank pairs with trailing 24 h notional
+   >= 200k USDC by the trailing 3-day realized round-trip profit per day; compare the next-day mean alpha of the
+   top 3 with the top 3 by trailing 24 h volume (current rule) and with the all-pairs mean. Adopt the score rule
+   only if its mean next-day alpha exceeds the volume rule's.
+3. **Verdict (FORWARD HOLDOUT, once)**: G2 passes if, over the 29 pairs, median alpha > 0 and G2 beats U1 on more
+   than half of the pairs, at through 0 and 5 bp. The selected top 3 (rule 2, scored on the 3 days before the
+   split) are reported against U1 on the volume top 3. No parameter is changed after the holdout is seen.
+
+## Amendment A1 (2026-10-23, before computing any of the variants below)
+
+Reason: the operator asked for an inventory-cap compromise (good net margin, bounded drawdown). Cap 1.0 (winner)
+and cap 0.5 (operator's first choice) are known; the variants in between are not.
+
+- Fixed: KAMA_MIN, k = 1, N = 6, LOT_TP. Varied: cap in {0.5, 0.6, 0.75, 1.0} x start base in {0.25, 0.5}
+  (8 variants). A start below the cap lets bids work from the first bar.
+- Decision on TRAIN only: among variants with median max drawdown <= 12% on TRAIN 15m (52 days, the longer
+  horizon) and mean alpha >= 0 on TRAIN 15m (tails), pick the highest median alpha on TRAIN 5m at through 0, with
+  median alpha > 0 also at through 5 bp. If none qualifies, keep cap 0.5 / start 0.5. The 12% bound sits between
+  the two known endpoints (15.6% uncapped, 11.5% cap 0.5) and was fixed before the intermediate variants were run.
+- The forward holdout was already seen for two of these variants: it is reported only as a description. The real
+  out-of-sample test of the chosen variant is the continuous Paper run on new data.
+
+## Amendment A2 (2026-10-23, before computing any trend-aware variant)
+
+Reason: the drawdown comes from trends (A1). The operator: buying dips is fine if a rebound above the purchase
+follows, which is not knowable ex ante. A2 tests whether a causal trend measure improves the trade-off.
+
+- Trend measure (closed bars only): z = (KAMA_slow now - KAMA_slow 1 h earlier) / (KAMA_slow now * hourly sigma),
+  KAMA_slow = the Pine 75-period KAMA on 15m-equivalent periods. z < 0 in declines.
+- `PAUSE(z0)`: no new bid while z < -z0 (lots keep their asks), z0 in {0.5, 1.0}.
+- `WIDEN(m)`: bid spacing = s * min(m, 1 + max(0, -z)); asks unchanged, m in {2, 4}.
+- Base: KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5; cap in {0.5, 0.75}; trend in {none, PAUSE 0.5, PAUSE 1,
+  WIDEN 2, WIDEN 4}: 10 variants (cap 0.5 / none = the current live policy).
+- Decision on TRAIN only, the A1 rule: TRAIN 15m median drawdown <= 12% and mean alpha >= 0, TRAIN 5m through-5
+  median alpha > 0; then the highest TRAIN 5m median alpha.
+- No unseen holdout is available (the 4-day forward set was seen in A1): its numbers are descriptive only. The
+  out-of-sample test of the chosen variant is the continuous Paper run on new data.
