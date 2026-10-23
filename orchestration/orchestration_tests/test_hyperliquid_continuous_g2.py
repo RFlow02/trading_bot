@@ -66,6 +66,27 @@ class ContinuousG2Tests(unittest.TestCase):
                 self.assertEqual(pair['filled_orders_by_side']['BID'], 0)
                 self.assertTrue(all(o['side'] == 'ASK' for o in pair['active_orders']) or not pair['active_orders'])
 
+    def test_g2_inputs_are_recomputed_only_for_new_candles_or_a_new_5m_boundary(self):
+        import integration.integration_files.hyperliquid_campaign_session as module
+        with tempfile.TemporaryDirectory() as d:
+            campaign, _ = run(d, g2_header(), stream(12))
+            session = next(iter(campaign.sessions.values()))
+            calls, original = [], module.closed_g2_inputs
+            module.closed_g2_inputs = lambda candles, known: calls.append(known) or original(candles, known)
+            try:
+                session._g2_inputs = None                              # start cold: the run already cached WALL's boundary
+                session.known_at_wall_ms = WALL + 1_000
+                first = session._closed_g2_inputs()
+                session.known_at_wall_ms = WALL + 200_000              # same 5m boundary: cached
+                self.assertIs(session._closed_g2_inputs(), first)
+                session.known_at_wall_ms = WALL + 300_001              # next boundary: recomputed (stale -> None)
+                self.assertIsNone(session._closed_g2_inputs())
+                session.candles = candles_5m(400, end=WALL + 300_000)  # a refreshed candle list: recomputed
+                self.assertIsNotNone(session._closed_g2_inputs())
+                self.assertEqual(len(calls), 3)
+            finally:
+                module.closed_g2_inputs = original
+
     def test_exact_replay(self):
         with tempfile.TemporaryDirectory() as d:
             _, report = run(d, g2_header(), stream())
