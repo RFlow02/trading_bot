@@ -13,6 +13,7 @@ from accounting.accounting_files.accounting_engine import _exact_product
 from quote_engine.quote_files.u1_faithful import closed_anchor,u1_desired
 from quote_engine.quote_files.anchored_grid import AnchoredGridConfig,anchored_grid_orders,OpenLot
 from quote_engine.quote_files.adaptive_grid import Lot,closed_g2_inputs,desired_orders,grid_spacing
+G2_CANDLE_MS=300000  # G2 decides on closed 5m candles (closed_g2_inputs default)
 from oms.oms_files.order_normalizer import DesiredOrderSet,DesiredOrder
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size,price_quantum
 from recovery.recovery_files.durable_journal import DurableJournal
@@ -57,7 +58,7 @@ class CampaignPaperSession(HyperliquidPaperSession):
         if (strategy=='G2')!=(g2 is not None):raise ValueError('G2 requires its settings and only G2 takes them')
         # G2 lots: key -> (net quantity, target). Bid level j >= 1, seeded start lots j <= -1.
         self.g2=g2;self.g2_lots={} if g2 is None else {k:(q,t) for k,q,t in g2['seed']}
-        self.g2_keys={};self.g2_spacing={};self.g2_owner={};self.g2_order_spacing={}
+        self.g2_keys={};self.g2_spacing={};self.g2_owner={};self.g2_order_spacing={};self._g2_inputs=None
         self.desired_order_policy=None if strategy in ('TRADITIONAL','U2') else self._policy
 
     def _before_route(self,market):
@@ -150,10 +151,19 @@ class CampaignPaperSession(HyperliquidPaperSession):
         self.h1_levels=owners
         return DesiredOrderSet(self.symbol,tuple(DesiredOrder(self.symbol,s,p,float(q)) for (s,p),q in sorted(desired.items())))
 
+    def _closed_g2_inputs(self):
+        """closed_g2_inputs depends only on the candle list and the 5m boundary of the decision time: recompute the
+        full-history KAMA once per new candle set or boundary, not at every decision (94% of CPU before)."""
+        key=self.known_at_wall_ms//G2_CANDLE_MS
+        cached=self._g2_inputs
+        if cached is None or cached[0] is not self.candles or cached[1]!=len(self.candles) or cached[2]!=key:
+            cached=self._g2_inputs=(self.candles,len(self.candles),key,closed_g2_inputs(self.candles,self.known_at_wall_ms))
+        return cached[3]
+
     def _g2_policy(self,market,capital,active):
         """docs/GRID_V2_ECONOMICS: the tested G2 decision on total inventory, canonicalized for the venue."""
         config,sz=self.g2['config'],self.instrument.sz_decimals
-        inputs=closed_g2_inputs(self.candles,self.known_at_wall_ms)
+        inputs=self._closed_g2_inputs()
         if inputs is None:  # stale or warming candles: keep funded orders, add nothing; Risk may still cancel
             return DesiredOrderSet(self.symbol,tuple(DesiredOrder(o.symbol,o.side,o.price,o.remaining_quantity)
                 for o in active))

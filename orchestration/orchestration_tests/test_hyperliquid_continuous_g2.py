@@ -29,9 +29,9 @@ def g2_header(cap=1.0, start=.5):
     return h
 
 
-def run(root, h, items):
+def run(root, h, items, factory=ContinuousCampaign):
     capture = HyperliquidRecording(Path(root)/'capture', header=h)
-    campaign = ContinuousCampaign(Path(root)/'runtime', h, capture)
+    campaign = factory(Path(root)/'runtime', h, capture)
     for frame in items:
         campaign.process(frame)
     report = campaign.finish()
@@ -65,6 +65,66 @@ class ContinuousG2Tests(unittest.TestCase):
             for pair in report['pairs'].values():
                 self.assertEqual(pair['filled_orders_by_side']['BID'], 0)
                 self.assertTrue(all(o['side'] == 'ASK' for o in pair['active_orders']) or not pair['active_orders'])
+
+    def test_g2_inputs_are_recomputed_only_for_new_candles_or_a_new_5m_boundary(self):
+        import integration.integration_files.hyperliquid_campaign_session as module
+        with tempfile.TemporaryDirectory() as d:
+            campaign, _ = run(d, g2_header(), stream(12))
+            session = next(iter(campaign.sessions.values()))
+            calls, original = [], module.closed_g2_inputs
+            module.closed_g2_inputs = lambda candles, known: calls.append(known) or original(candles, known)
+            try:
+                session._g2_inputs = None                              # start cold: the run already cached WALL's boundary
+                session.known_at_wall_ms = WALL + 1_000
+                first = session._closed_g2_inputs()
+                session.known_at_wall_ms = WALL + 200_000              # same 5m boundary: cached
+                self.assertIs(session._closed_g2_inputs(), first)
+                session.known_at_wall_ms = WALL + 300_001              # next boundary: recomputed (stale -> None)
+                self.assertIsNone(session._closed_g2_inputs())
+                session.candles = candles_5m(400, end=WALL + 300_000)  # a refreshed candle list: recomputed
+                self.assertIsNotNone(session._closed_g2_inputs())
+                self.assertEqual(len(calls), 3)
+            finally:
+                module.closed_g2_inputs = original
+
+    def test_sampled_curve_keeps_the_exact_per_step_drawdowns(self):
+        from orchestration.hyperliquid_campaign import HyperliquidCampaign
+
+        class Unsampled(ContinuousCampaign):
+            CURVE_SAMPLE_MS = 0                                       # keep every step, like the finite campaign
+
+        class Sampled(ContinuousCampaign):
+            CURVE_SAMPLE_MS = 5_000                                   # the fixture spans 40 s
+
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
+            full, full_report = run(d1, g2_header(), stream(), factory=Unsampled)
+            sampled, sampled_report = run(d2, g2_header(), stream(), factory=Sampled)
+            reference = HyperliquidCampaign.report(full)              # the base arithmetic over the whole curve
+            for coin in reference['pairs']:
+                self.assertEqual(sampled_report['pairs'][coin]['drawdown'], reference['pairs'][coin]['drawdown'])
+                self.assertLess(len(sampled.curves[coin]), len(full.curves[coin]))
+            self.assertEqual(sampled_report['portfolio']['drawdown'], str(reference['portfolio']['drawdown']))
+            self.assertEqual(full_report['portfolio']['drawdown'], str(reference['portfolio']['drawdown']))
+            self.assertGreater(D(sampled_report['portfolio']['drawdown']), 0)
+
+    def test_bounded_audit_changes_no_decision(self):
+        class Unbounded(ContinuousCampaign):
+            BOUND_EVERY_STEPS = 10**9
+
+        class Aggressive(ContinuousCampaign):                     # bound at every step, retire as soon as allowed
+            BOUND_EVERY_STEPS = 1
+            RETIRE_AFTER_MS = 0
+
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
+            plain, plain_report = run(d1, g2_header(), stream(), factory=Unbounded)
+            bounded, bounded_report = run(d2, g2_header(), stream(), factory=Aggressive)
+            self.assertEqual(bounded_report['pairs'], plain_report['pairs'])
+            self.assertEqual(bounded_report['portfolio'], plain_report['portfolio'])
+            self.assertTrue(any(bounded.retired_orders.values()))
+            for coin, session in bounded.sessions.items():
+                self.assertLess(len(session.audit._entries), len(plain.sessions[coin].audit._entries))
+            result = replay_campaign(Path(d2)/'capture', Path(d2)/'replay', campaign_factory=Aggressive)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
 
     def test_exact_replay(self):
         with tempfile.TemporaryDirectory() as d:

@@ -264,8 +264,9 @@ async def run(config, output, seconds):
         async with asyncio.TaskGroup() as group:
             group.create_task(sources())
             group.create_task(consumer())
-        reason = reasons[0] if reasons else 'STOP_REQUESTED'
-        report = await worker.call(campaign.finish, reason)
+        # finish() exactly as replay_campaign calls it, so the capture replays EXACTLY (its final report is a
+        # recorded output); why the runner stopped is run metadata below, not a campaign input.
+        report = await worker.call(campaign.finish)
         report['run'] = dict(seconds_requested=seconds, seconds_elapsed=time.monotonic() - started, stop_reasons=reasons,
                              runner_counts=dict(errors), coins=coins)
         (root/'report.json').write_text(json.dumps(report, sort_keys=True, indent=2), encoding='utf-8')
