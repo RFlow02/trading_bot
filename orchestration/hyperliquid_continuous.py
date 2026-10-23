@@ -9,6 +9,11 @@ Differences from the finite campaign, each explicit and recorded:
   An unprovable gap stops the run (STOPPED_GAP_FILL_AMBIGUOUS); nothing is backfilled or repaired.
 - Late or stale public trades are never simulated; one that could have touched a resting order stops the run.
 - Trade-identity dedupe keeps a bounded exchange-time retention instead of a lifetime budget.
+- Equity history: drawdowns are tracked exactly per step, but the kept curve is thinned to one point per
+  CURVE_SAMPLE_MS of local time (a per-step curve grew ~14k points per 20 min of 3 pairs).
+- OMS audit: the long-run bounded mode (AuditTrail.discard_before) forgets entries already written to the journal;
+  orders still working stay pinned, so every index query answers as before. Only orders terminal for at least
+  RETIRE_AFTER_MS, with no cancel attempt pending, leave the indexes (no response can still reach them).
 - G2 (docs/GRID_V2_ECONOMICS): the start base is a simulated TAKER buy at the best ask (spread and taker fee paid,
   recorded); the report adds alpha versus the average base exposure, the metric the G2 experiment decided on.
 """
@@ -16,11 +21,15 @@ from decimal import Decimal as D
 
 from accounting.accounting_files.accounting_models import AccountingState
 from oms.oms_files.hyperliquid_order_terms import canonical_size
+from oms.oms_files.order_models import OrderStatus
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
 from quote_engine.quote_files.adaptive_grid import G2Config, closed_g2_inputs, grid_spacing
 
 GAP_PROOF = 'MINUTE_CANDLE_RANGE_V1'
 MINUTE_MS = 60_000
+CURVE_SAMPLE_MS = 60_000
+RETIRE_AFTER_MS = 60_000
+TERMINAL = (OrderStatus.FILLED, OrderStatus.CANCELLED, OrderStatus.REJECTED)
 
 
 class ContinuousCampaign(HyperliquidCampaign):
@@ -29,6 +38,9 @@ class ContinuousCampaign(HyperliquidCampaign):
     # Non-fast l2Book arrives every ~5.4 s (live 2026-10-23), beyond the 5 s Paper Risk freshness; the fast feed
     # (~0.5 s, five-level prefix) keeps depth fresh. Levels it omits stay UNKNOWN to Paper, never empty queues.
     FAST_L2_ALLOWED = True
+    CURVE_SAMPLE_MS = CURVE_SAMPLE_MS
+    RETIRE_AFTER_MS = RETIRE_AFTER_MS
+    BOUND_EVERY_STEPS = 1000
 
     def __init__(self, root, header, capture):
         settings = header.get('continuous')
@@ -51,6 +63,9 @@ class ContinuousCampaign(HyperliquidCampaign):
         self.g2_taker_fee = None if g2 is None else D(g2['start_taker_fee'])
         self.start_allocations = {}
         self.exposure = {}                          # coin -> [sum of sampled base exposure, samples, last sample ms]
+        self.pair_drawdown = {}                     # coin -> [peak, max drawdown], exact over every step
+        self.retired_orders = {}                    # coin -> client order IDs retired from the audit indexes
+        self.portfolio_drawdown = None              # [latest equity per coin, peak, max drawdown], exact
 
     # -- admission and time ------------------------------------------------------------------------
     def select(self, frame):
@@ -207,13 +222,36 @@ class ContinuousCampaign(HyperliquidCampaign):
 
     # -- bounded memory -----------------------------------------------------------------------------
     def _step(self, coin, exchange_ms, frame, kill=False):
+        curve = self.curves.get(coin)
+        before = None if curve is None else len(curve)
         super()._step(coin, exchange_ms, frame, kill)
+        if curve is not None and len(curve) > before:
+            self._track_equity(coin, curve)
         self._sample_exposure(coin, exchange_ms)
         if self.open_gap is not None:
             self._note_resting_orders()
         self._steps += 1
-        if self._steps % 1000 == 0:
+        if self._steps % self.BOUND_EVERY_STEPS == 0:
             self._prune_trade_ids()
+            self._bound_audit()
+
+    def _track_equity(self, coin, curve):
+        """The base report's drawdown arithmetic, updated per step; the curve keeps one point per sample period."""
+        at, _, value = curve[-1]
+        value = D(value)
+        pair = self.pair_drawdown.setdefault(coin, [D(self.budgets['allocations'][coin]), D(0)])
+        pair[0] = max(pair[0], value)
+        pair[1] = max(pair[1], (pair[0] - value)/pair[0])
+        if self.portfolio_drawdown is None:
+            self.portfolio_drawdown = [{c: D(self.budgets['allocations'][c]) for c in self.sessions},
+                                       D(self.config.virtual_quote), D(0)]
+        latest, peak, drawdown = self.portfolio_drawdown
+        latest[coin] = value
+        total = sum(latest.values(), D(self.budgets['idle_quote']))
+        peak = max(peak, total)
+        self.portfolio_drawdown[1:] = [peak, max(drawdown, (peak - total)/peak)]
+        if len(curve) > 1 and at < curve[-2][0] + self.CURVE_SAMPLE_MS:
+            del curve[-1]                           # drawdown already counted; keep the sampled history only
 
     def _sample_exposure(self, coin, exchange_ms):
         """Base value / equity, at most once per exchange minute (deterministic in replay)."""
@@ -232,6 +270,18 @@ class ContinuousCampaign(HyperliquidCampaign):
             row[1] += 1
             row[2] = exchange_ms
 
+    def _bound_audit(self):
+        for coin, session in self.sessions.items():
+            audit = session.audit
+            if not (audit.index_usable and audit.append_only_intact):
+                continue                                # never bound an audit the native checks would refuse
+            now, retired = session.guard.last_local_ms or 0, self.retired_orders.setdefault(coin, set())
+            leaving = [cid for cid, order in session.store.orders_by_client_id.items()
+                       if cid not in retired and order.status in TERMINAL and not order.cancel_pending
+                       and order.updated_at_ms <= now - self.RETIRE_AFTER_MS and not session._cancel_attempts.get(cid)]
+            audit.discard_before(audit.entry_count(), leaving)
+            retired.update(leaving)
+
     def _prune_trade_ids(self):
         for coin, session in self.sessions.items():
             horizon = self.frontier[coin] - self.retention_ms
@@ -242,6 +292,11 @@ class ContinuousCampaign(HyperliquidCampaign):
     # -- report -------------------------------------------------------------------------------------
     def report(self):
         report = super().report()
+        for coin, (_, drawdown) in self.pair_drawdown.items():
+            report['pairs'][coin]['drawdown'] = str(drawdown)        # exact; the kept curve is sampled
+        if self.portfolio_drawdown is not None:
+            report['portfolio']['drawdown'] = str(self.portfolio_drawdown[2])
+        report['portfolio']['curve_sample_ms'] = self.CURVE_SAMPLE_MS
         weighted, budgets = D(0), D(0)
         for coin, row in report['pairs'].items():
             orders = tuple(self.sessions[coin].store.orders_by_client_id.values())
