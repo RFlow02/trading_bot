@@ -21,7 +21,8 @@ from orchestration.hyperliquid_policy import CampaignConfig,ROOT
 from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 from market_data.market_files.hyperliquid_public import PublicMarketClient,public_frames,SerialWorker
 from research.research_files.hyperliquid_v2_resources import rss_bytes,check_rss
-from research.research_files.hyperliquid_clock import PLAN_V2,CONTRACT,HEADER_V3,END_CONTRACT,LIFECYCLE_SCHEMA,CampaignClock,WindowClock,sample_clock,point
+from research.research_files.hyperliquid_clock import (PLAN_V2,CONTRACT,HEADER_V3,END_CONTRACT,LIFECYCLE_SCHEMA,
+    CHECKPOINT_EDGE_NS,TOLERANCE,SAMPLE_SPAN,NS,CampaignClock,WindowClock,sample_clock,point)
 
 
 def write_new(path,value):
@@ -102,14 +103,22 @@ def prepare(output,*,config,windows,purpose,classification=None,max_candidates=3
     return dict(plan=str(root/'plan.json'),sha256=sha,resources=preflight,candidates=[i['coin'] for i in instruments])
 
 
-def frame_for_window(payload,ns,wall,end):
-    """A transport frame from this window cannot disappear in a delayed queue drain."""
-    if ns>end:
-        if payload['received_ms']*1000000<=end:
-            raise ValueError('HL_IN_WINDOW_FRAME_DELIVERED_AFTER_DEADLINE')
-        return None
-    return dict(payload,source_received_ms=payload['received_ms'],source_received_wall_ms=payload['received_wall_ms'],
-        received_ms=ns//1000000,received_wall_ms=wall)
+def frame_for_window(payload,ns,wall,end,*,end_wall_ms=None):
+    """Intersect both frozen domains; preserve genuinely late in-window vetoes.
+
+    Legacy direct callers may supply only the monotonic bound. Acquisition always
+    supplies both, and WindowClock independently checks every admitted record.
+    """
+    received,received_wall=payload['received_ms'],payload['received_wall_ms']
+    if type(received) is not int or type(received_wall) is not int or received<0 or received_wall<0:
+        raise ValueError('HL_CLOCK_TRANSPORT_SAMPLE_TYPE')
+    source_ns=received*NS
+    if source_ns>ns or received_wall>wall:raise ValueError('HL_CLOCK_TRANSPORT_AVAILABILITY_DIFFERS')
+    if source_ns>end or (end_wall_ms is not None and received_wall>end_wall_ms):return None
+    if ns>end or (end_wall_ms is not None and wall>end_wall_ms):
+        raise ValueError('HL_IN_WINDOW_FRAME_DELIVERED_AFTER_DEADLINE')
+    return dict(payload,source_received_ms=received,source_received_wall_ms=received_wall,
+        received_ms=ns//NS,received_wall_ms=wall)
 
 
 async def _window(root,plan,window,anchor,client):
@@ -126,6 +135,9 @@ async def _window(root,plan,window,anchor,client):
         raise ValueError('HL_ACQUISITION_REQUIRES_CLOCK_PLAN_V2')
     worker=None;capture=None;clock=None;queue=asyncio.Queue(limits.queue_size)
     metrics=dict(max_queue_depth=0,peak_observed_rss_bytes=0,post_window_frames=0,persistence_ns=0,max_persistence_ns=0)
+    boundary=dict(schema='STARK_DUAL_CLOCK_END_ADMISSION_V1',first_outside_kind=None,first_outside=None,
+        excluded_checkpoints=0,excluded_frames=0,late_frames=0)
+    metrics['end_boundary']=boundary
     startup=dict(schema='STARK_STREAM_STARTUP_TIMING_V1',phase='WARMUP',phases=[],first_checkpoint=None)
     metrics['startup']=startup
     lifecycle=dict(schema=LIFECYCLE_SCHEMA,deadline_ns=None,deadline_wall_ms=window['end_wall_ms'],end_observation=None,
@@ -180,11 +192,21 @@ async def _window(root,plan,window,anchor,client):
         def publish(kind,payload):
             observed=discipline.observe();now,wall=point(observed)
             wakeup.set()
+            outside=now>end or wall>window['end_wall_ms']
+            if outside and boundary['first_outside'] is None:
+                mono_delta=observed['monotonic_before_ns']-end
+                wall_delta=observed['wall_ns']-window['end_wall_ms']*NS
+                boundary.update(first_outside_kind=kind,first_outside=dict(clock_observation=deepcopy(observed),
+                    monotonic_delta_ns=mono_delta,wall_delta_ns=wall_delta,domain_discrepancy_ns=wall_delta-mono_delta))
             if kind=='frame':
-                payload=frame_for_window(payload,now,wall,end)
-                if payload is None:metrics['post_window_frames']+=1;return
-            elif now>end:return
-            if wall>window['end_wall_ms']:raise ValueError('HL_CLOCK_RECEIPT_AFTER_UTC_END')
+                try:payload=frame_for_window(payload,now,wall,end,end_wall_ms=window['end_wall_ms'])
+                except ValueError as error:
+                    if str(error)=='HL_IN_WINDOW_FRAME_DELIVERED_AFTER_DEADLINE':boundary['late_frames']+=1
+                    raise
+                if payload is None:
+                    metrics['post_window_frames']+=1;boundary['excluded_frames']+=1;return
+            elif outside:
+                boundary['excluded_checkpoints']+=1;return
             queue.put_nowait((kind,payload,now,wall,observed))
             lifecycle['frames_published' if kind=='frame' else 'checkpoints_published']+=1
             if kind=='checkpoint' and startup['first_checkpoint'] is None:
@@ -213,14 +235,19 @@ async def _window(root,plan,window,anchor,client):
                 finally:
                     lifecycle['feed_completed_ns']=time.monotonic_ns();wakeup.set()
         async def checkpoints():
-            due=first_checkpoint_ns+limits.sample_ms*1000000
+            last=first_checkpoint_ns;due=last+limits.sample_ms*NS
+            # The last checkpoint must lie within the existing 1s end edge even
+            # when UTC leads by the permitted coherence/bracket/point budgets.
+            margin=TOLERANCE+SAMPLE_SPAN+NS
+            final_due=end-(CHECKPOINT_EDGE_NS+margin)//2
             try:
                 while time.monotonic_ns()<end:
+                    if last<end-CHECKPOINT_EDGE_NS and due>end-margin:due=min(due,final_due)
                     await asyncio.sleep(max(.001,(min(due,end)-time.monotonic_ns())/1e9))
                     if time.monotonic_ns()>=end:return
                     actual=publish('checkpoint',None)
                     if actual is None:return
-                    due=actual+limits.sample_ms*1000000
+                    last=actual;due=actual+limits.sample_ms*NS
             finally:
                 lifecycle['checkpoints_completed_ns']=time.monotonic_ns();wakeup.set()
         def consume(kind,payload,ns,wall,observed):
@@ -305,7 +332,8 @@ async def _window(root,plan,window,anchor,client):
                 primary_failure=primary_failure(error),resources=dict(max_queue_depth=metrics['max_queue_depth'],
                     peak_observed_rss_bytes=metrics['peak_observed_rss_bytes'],persistence_ns=metrics['persistence_ns'],
                     max_persistence_ns=metrics['max_persistence_ns']),failed_clock_samples=failed_clock_samples(error),
-                producer_cleanup_errors=list(producer_cleanup_errors),source_clock_failures=source_clock_failures(error))
+                producer_cleanup_errors=list(producer_cleanup_errors),source_clock_failures=source_clock_failures(error),
+                end_boundary=deepcopy(boundary))
             return report
         def cleanup():
             report=failure_report()
