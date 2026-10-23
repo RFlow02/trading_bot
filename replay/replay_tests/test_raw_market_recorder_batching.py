@@ -24,12 +24,12 @@ def without_dequeue_time(path):
     return rows
 
 
-async def burst(path, batch, count=1500, capacity=5000):
+async def burst(path, batch, receive_start_ns, count=1500, capacity=5000):
     recorder = RawMarketRecorder(path, (SYMBOL,), capacity, session_id="batch")
     recorder.WRITE_BATCH = batch
     await recorder.start()
     generation = recorder.start_stream(SYMBOL)
-    clock = 10**12
+    clock = receive_start_ns
     for i in range(count):  # enqueued without yielding: the writer sees one large backlog
         clock += 1000
         kind = i % 3
@@ -47,8 +47,10 @@ async def burst(path, batch, count=1500, capacity=5000):
 def test_batched_output_equals_one_by_one_output():
     with tempfile.TemporaryDirectory() as folder:
         one, batched = Path(folder) / "one.jsonl", Path(folder) / "batched.jsonl"
-        a, health_a = asyncio.run(burst(one, 1))
-        b, health_b = asyncio.run(burst(batched, 512))
+        # Receive stamps must precede the real enqueue clock; a fixed 10**12 ns (~17 min) failed right after a boot.
+        start = time.monotonic_ns() - 1500 * 1000 - 1
+        a, health_a = asyncio.run(burst(one, 1, start))
+        b, health_b = asyncio.run(burst(batched, 512, start))
         assert health_a.complete and health_b.complete
         assert without_dequeue_time(one) == without_dequeue_time(batched)
         assert a.record_counts == b.record_counts
