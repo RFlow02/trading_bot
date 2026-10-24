@@ -13,6 +13,7 @@ from market_data.market_files.pine_kama import kama
 ANCHORS = ('KAMA_MIN', 'CLOSE')
 ASK_MODES = ('LOT_TP', 'ANCHOR')
 TRENDS = ('NONE', 'PAUSE', 'WIDEN')      # docs/GRID_V2_ECONOMICS amendment A2
+LOT_SIZING = ('FIXED', 'SPREAD')         # amendment A4
 MIN_SPACING = 0.002        # 20 bp: 2.5x the 8 bp maker round trip
 
 
@@ -27,6 +28,8 @@ class G2Config:
     min_spacing: float = MIN_SPACING
     trend: str = 'NONE'
     trend_strength: float = 0.0
+    hysteresis: float = 0.0          # amendment A3: fraction of the spacing a resting bid may drift before a replace
+    lot_sizing: str = 'FIXED'        # amendment A4: FIXED budget/N per level, or SPREAD the room over open levels
 
     def __post_init__(self):
         if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
@@ -35,6 +38,10 @@ class G2Config:
                 self.trend_strength == 0 if self.trend == 'NONE' else
                 self.trend_strength > 0 if self.trend == 'PAUSE' else self.trend_strength >= 1):
             raise ValueError('trend strength: 0 for NONE, > 0 for PAUSE (z threshold), >= 1 for WIDEN (max multiple)')
+        if type(self.hysteresis) not in (int, float) or not 0 <= self.hysteresis < 1:
+            raise ValueError('hysteresis must be a fraction of the spacing in [0, 1)')
+        if self.lot_sizing not in LOT_SIZING:
+            raise ValueError('unknown lot sizing')
         if type(self.levels) is not int or not 1 <= self.levels <= 20:
             raise ValueError('levels must be in [1, 20]')
         for name in ('k', 'inventory_cap', 'start_base', 'min_spacing'):
@@ -47,8 +54,10 @@ class G2Config:
     @property
     def name(self):
         trend = '' if self.trend == 'NONE' else f'_{self.trend}{self.trend_strength:g}'
+        hold = f'_H{self.hysteresis:g}' if self.hysteresis else ''
+        sizing = '' if self.lot_sizing == 'FIXED' else f'_{self.lot_sizing}'
         return (f'G2_{self.anchor}_k{self.k:g}_N{self.levels}_{self.asks}_cap{self.inventory_cap:g}'
-                f'_b{self.start_base:g}{trend}')
+                f'_b{self.start_base:g}{trend}{hold}{sizing}')
 
 
 @dataclass(frozen=True)
@@ -124,6 +133,12 @@ def seed_lots(config, quantity, price, spacing):
     return [Lot(-j, quantity/n, price*(1 + j*spacing)) for j in range(1, n + 1)]
 
 
+def keep_resting(config, desired_price, resting_price, spacing):
+    """True while a resting bid is within hysteresis x spacing (relative) of its level's newly desired price."""
+    return bool(config.hysteresis) and resting_price is not None and \
+        abs(desired_price/resting_price - 1) < config.hysteresis*spacing
+
+
 def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot_notional, min_notional=10., trend=None):
     """Bids (level, price, notional) and asks (key, price, quantity) resting from this bar-open state.
 
@@ -143,7 +158,9 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
             price = anchor*(1 + j*spacing)
             if price > reference and share*price >= min_notional:
                 asks.append((j, price, share))
-    occupied = {lot.level for lot in lots} if config.asks == 'LOT_TP' else set()
+    # A lot below the venue minimum cannot be sold: it must not block its level, so a later fill there grows it.
+    occupied = ({lot.level for lot in lots if lot.quantity*lot.target >= min_notional}
+                if config.asks == 'LOT_TP' else set())
     bid_spacing = spacing
     if trend is not None and config.trend == 'PAUSE' and trend < -config.trend_strength:
         return [], asks
@@ -152,12 +169,11 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
     equity = quote + base*reference
     budget = min(quote, max(0., config.inventory_cap*equity - base*reference))
     bids = []
-    for j in range(1, n + 1):
-        if j in occupied:
-            continue
-        price = anchor*(1 - j*bid_spacing)
-        if not 0 < price < reference:
-            continue
+    levels = [(j, anchor*(1 - j*bid_spacing)) for j in range(1, n + 1) if j not in occupied]
+    levels = [(j, price) for j, price in levels if 0 < price < reference]
+    if config.lot_sizing == 'SPREAD' and levels:
+        lot_notional = max(min_notional, budget/len(levels))   # the room under the cap over every open level
+    for j, price in levels:
         amount = min(lot_notional, budget)
         if amount < min_notional:
             break

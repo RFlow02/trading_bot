@@ -8,7 +8,7 @@ from collections import deque
 import math
 
 from market_data.market_files.pine_kama import kama
-from quote_engine.quote_files.adaptive_grid import Lot, desired_orders, grid_spacing, seed_lots, trend_z
+from quote_engine.quote_files.adaptive_grid import Lot, desired_orders, grid_spacing, keep_resting, seed_lots, trend_z
 from research.research_files.grid_strategy_lab import CAPITAL, MAKER_FEE, MIN_NOTIONAL, PineParams
 
 TAKER_FEE = 0.0007        # Hyperliquid Spot tier 0 taker: the optional start inventory is bought at the open
@@ -114,8 +114,9 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
     through = through_bps/10000
     book, lots = FifoBook(capital), []
     lot_notional = capital/config.levels
-    curve, bases, resting = [None]*len(bars), [None]*len(bars), [None]*len(bars)
+    curve, bases, resting_notional = [None]*len(bars), [None]*len(bars), [None]*len(bars)
     seeded = config.start_base == 0
+    resting, replacements = {}, 0                    # bid level -> price resting since an earlier bar (A3)
     for i, bar in enumerate(bars):
         j = i - 1
         if j < 0 or i < trade_from or anchor_series[j] is None:
@@ -135,7 +136,15 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
         bids, asks = desired_orders(config, anchor=anchor_series[j], reference=reference, spacing=spacing,
                                     quote=book.quote, base=book.base, lots=lots, lot_notional=lot_notional,
                                     min_notional=MIN_NOTIONAL, trend=z)
-        resting[i] = sum(amount for _, _, amount in bids)
+        held = []
+        for level, price, amount in bids:
+            if keep_resting(config, price, resting.get(level), spacing) and resting[level] < reference:
+                price = resting[level]
+            elif level in resting:
+                replacements += 1
+            held.append((level, price, amount))
+        bids, resting = held, {level: price for level, price, _ in held}
+        resting_notional[i] = sum(amount for _, _, amount in bids)
         sold = set()
         for key, price, quantity in asks:                # inventory held at the bar open only
             if bar.h > price*(1 + through):
@@ -150,9 +159,9 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
                     lots.append(Lot(level, quantity, price*(1 + spacing)))
         curve[i] = book.equity(bar.c)
         bases[i] = book.base
-    return dict(curve=curve, bases=bases, resting=resting, fills=book.buys + book.sells, fees=book.fees,
+    return dict(curve=curve, bases=bases, resting=resting_notional, fills=book.buys + book.sells, fees=book.fees,
                 cycles=book.sells, realized=book.realized, final_base=book.base, final_quote=book.quote,
-                open_lots=len(lots))
+                open_lots=len(lots), bid_replacements=replacements)
 
 
 def selection_score(bars, minutes, config, end, days=3, *, cache=None):

@@ -94,3 +94,38 @@ follows, which is not knowable ex ante. A2 tests whether a causal trend measure 
   median alpha > 0; then the highest TRAIN 5m median alpha.
 - No unseen holdout is available (the 4-day forward set was seen in A1): its numbers are descriptive only. The
   out-of-sample test of the chosen variant is the continuous Paper run on new data.
+
+## Amendment A3 (2026-10-24, before computing any hysteresis variant)
+
+Reason: the live 10h run showed quote churn - bids cancelled and re-placed every ~5 min for moves of median 1.9 bp
+(@188) and 11 bp (@206) against a spacing of ~70-100 bp. Live, each move costs queue priority and venue request
+budget; the bar lab re-decides every bar and cannot show this cost.
+
+- Hysteresis h: a resting bid of a level stays at its price (and remaining quantity) while the newly desired price
+  of that level is within h x spacing of it (relative); beyond that it is replaced. Asks are unaffected (lot
+  targets are fixed).
+- Variants: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2) with h in {0, 0.25, 0.5}.
+- Extra metric: bid price replacements per day (median across pairs).
+- Decision on TRAIN only (non-inferiority): adopt the largest h whose TRAIN 5m median alpha is at least the h = 0
+  value minus 0.05 percentage points, with TRAIN 15m median drawdown <= 12%, TRAIN 15m mean alpha >= 0 and TRAIN 5m
+  through-5 median alpha > 0. Otherwise h = 0. The forward set is descriptive only.
+
+## Operator decision D1 (2026-10-24): hysteresis 0.25
+
+The operator delegated the hysteresis choice. Adopted: h = 0.25, as a declared risk decision, not a test result:
+A3 showed the same TRAIN alpha or better (+1.22 vs +0.88) and 88% fewer bid replacements, at a TRAIN 15m median
+drawdown of 12.31% (A3 bound 12%). Live, replacements cost queue priority and venue request budget, which the bar
+lab does not price.
+
+## Amendment A4 (2026-10-24, before computing any lot-sizing variant)
+
+Reason: live, with a 50% start and a 75% cap only ~25% of equity can rest as bids: 1-2 of 6 levels are funded with
+fixed lots of budget/6, the other levels stay empty.
+
+- `FIXED` (current): each funded level gets min(budget/N, remaining room).
+- `SPREAD`: the room under the cap (min(quote, cap*equity - base value)) is split equally over the levels that
+  would be placed this bar (unoccupied, below the reference), at least 10 USDC each, nearest level first.
+- Base: the live policy after D1 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25).
+- Decision on TRAIN only: adopt SPREAD iff its TRAIN 5m median alpha exceeds FIXED's, its TRAIN 15m median drawdown
+  is not above FIXED's, its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha > 0. Else FIXED.
+  The forward set is descriptive only.

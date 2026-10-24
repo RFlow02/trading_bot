@@ -4,9 +4,13 @@ Differences from the finite campaign, each explicit and recorded:
 - Admission: operator-chosen coins, PAPER ONLY, not Registry-qualified (no selector gates, no receipt).
 - Time: every frame carries outward exchange-time bounds from the Hyperliquid multi-epoch session Clock
   (`exchange_now_ms`, `processing_exchange_now_ms`); the local wall clock is never used as exchange time.
-- Public gaps: a reconnect is not quarantine. The gap is proven fill-free from 1m candles (a resting bid at P can
-  only fill on a trade at <= P, so a candle low above P over every gap minute excludes it; symmetric for asks).
-  An unprovable gap stops the run (STOPPED_GAP_FILL_AMBIGUOUS); nothing is backfilled or repaired.
+- Public gaps: a reconnect is not quarantine. First proof: the venue's recent-trades snapshot sent on resubscribe;
+  when it reaches back past the last trade observed before the gap (it overlaps a known trade, or starts earlier),
+  it holds every trade of the gap, and only a gap trade at or through a resting price is ambiguous. Fallback: 1m
+  candles (a bid at P fills only on a trade at <= P, so a low above P over every gap minute excludes it); a minute
+  without a candle is empty only when the response has a later candle. An unprovable gap stops the run
+  (STOPPED_GAP_FILL_AMBIGUOUS); nothing is backfilled or repaired. Live 2026-10-24: 3 gaps, the snapshot covered
+  each with zero trades inside, yet the candle-only proof stopped the 10 h run at the third.
 - Late or stale public trades are never simulated; one that could have touched a resting order stops the run.
 - Trade-identity dedupe keeps a bounded exchange-time retention instead of a lifetime budget.
 - Equity history: drawdowns are tracked exactly per step, but the kept curve is thinned to one point per
@@ -41,6 +45,9 @@ class ContinuousCampaign(HyperliquidCampaign):
     CURVE_SAMPLE_MS = CURVE_SAMPLE_MS
     RETIRE_AFTER_MS = RETIRE_AFTER_MS
     BOUND_EVERY_STEPS = 1000
+    # Live 2026-10-24: a selected coin's candles were one 5m boundary stale at admission (the refresh was throttled
+    # behind the startup scoring) and the coin was refused for the whole run, leaving a third of the capital idle.
+    ADMISSION_WAIT_MS = 180_000
 
     def __init__(self, root, header, capture):
         settings = header.get('continuous')
@@ -71,6 +78,11 @@ class ContinuousCampaign(HyperliquidCampaign):
     def select(self, frame):
         if self.selection is not None:
             raise ValueError('SHORTLIST_FROZEN_WITH_CAPITAL_NO_ROTATION')
+        known = self._exchange_now(frame, processing=False)[0]
+        deadline = self.start_ms + self.config.observation_seconds*1000 + self.ADMISSION_WAIT_MS
+        if frame['received_ms'] < deadline and not all(self._policy_inputs_ready(c, known) for c in self.instruments):
+            self.counts['admission_waits_for_fresh_inputs'] += 1
+            return                                      # the base campaign calls select() again on the next frame
         coins = list(self.instruments)
         self.selection = dict(mode='OPERATOR_EXPLICIT_COINS', selector='NOT_USED', ranking=coins,
                               selection=[dict(symbol=coin) for coin in coins])
@@ -118,6 +130,8 @@ class ContinuousCampaign(HyperliquidCampaign):
         if channel == 'gap_proof':
             self._prove_gap(frame)
             return True
+        if channel == 'trades' and self.sessions and self.open_gap is not None:
+            self._note_trade_snapshot(data)
         if channel in ('l2Book', 'bbo', 'trades') and self.sessions:
             for raw in (data if channel == 'trades' else [data]):
                 coin = raw.get('coin') if type(raw) is dict else None
@@ -140,10 +154,24 @@ class ContinuousCampaign(HyperliquidCampaign):
             self.open_gap = dict(received_ms=frame['received_ms'], reason=frame['data'].get('reason'), resumed={},
                 start_ms={coin: self.last_trade_ms.get(coin, session.paper.current_time_ms)
                           for coin, session in self.sessions.items()},
-                orders={coin: set() for coin in self.sessions})
+                orders={coin: set() for coin in self.sessions}, snapshot={})
         else:
             self.open_gap['resumed'] = {}  # a second disconnect before the proof extends the same gap
+            self.open_gap['snapshot'] = {}
         self._note_resting_orders()
+
+    def _note_trade_snapshot(self, data):
+        """Record the first trades message of each coin after a reconnect (the venue's recent-trades snapshot):
+        whether it reaches back past the last observed trade, and its unobserved trades since then."""
+        trades = [t for t in data if type(t) is dict and type(t.get('time')) is int and type(t.get('tid')) is int]
+        coin = trades[0].get('coin') if trades else None
+        if coin not in self.sessions or coin in self.open_gap['resumed']:
+            return
+        known, start = self.trade_ids.get(coin, {}), self.open_gap['start_ms'][coin]
+        seen = [f"{t['time']}:{coin}:{t['tid']}" in known for t in trades]
+        covers = any(seen) or min(t['time'] for t in trades) < start
+        inside = [(t.get('side'), t.get('px'), t['time']) for t, old in zip(trades, seen) if not old and t['time'] >= start]
+        self.open_gap['snapshot'][coin] = dict(covers=covers, trades=inside)
 
     def _note_resting_orders(self):
         for coin, session in self.sessions.items():
@@ -159,7 +187,7 @@ class ContinuousCampaign(HyperliquidCampaign):
         for coin in self.sessions:
             start = gap['start_ms'][coin]
             end = gap['resumed'].get(coin, self._exchange_now(frame, processing=False)[1])
-            verdicts[coin] = self._gap_verdict(coin, start, end, gap['orders'][coin], data)
+            verdicts[coin] = self._gap_verdict(coin, start, end, gap['orders'][coin], data, gap['snapshot'].get(coin))
         record = dict(received_ms=gap['received_ms'], reason=gap['reason'], verdicts=verdicts,
                       error=data.get('error'))
         self.gaps.append(record)
@@ -168,19 +196,32 @@ class ContinuousCampaign(HyperliquidCampaign):
             self._stop('GAP_FILL_AMBIGUOUS')
 
     @staticmethod
-    def _gap_verdict(coin, start, end, orders, data):
+    def _gap_verdict(coin, start, end, orders, data, snapshot=None):
         minutes = range(start // MINUTE_MS * MINUTE_MS, end // MINUTE_MS * MINUTE_MS + 1, MINUTE_MS)
         candles = {c['t']: c for c in (data.get('candles') or {}).get(coin, []) if type(c) is dict and type(c.get('t')) is int}
-        missing = [m for m in minutes if m not in candles]
         bids = [p for side, p in orders if side == 'BID']
         asks = [p for side, p in orders if side == 'ASK']
         verdict = dict(start_ms=start, end_ms=end, minutes=len(minutes), resting_bids=len(bids), resting_asks=len(asks))
         if not bids and not asks:
             return dict(verdict, status='PROVEN_FILL_FREE', basis='NO_RESTING_ORDERS')
+        if snapshot is not None and snapshot['covers']:
+            touching = [t for t in snapshot['trades'] if (t[0] == 'A' and bids and D(t[1]) <= max(bids))
+                        or (t[0] == 'B' and asks and D(t[1]) >= min(asks))]
+            verdict.update(gap_trades=len(snapshot['trades']))
+            if touching:
+                return dict(verdict, status='AMBIGUOUS', basis='GAP_TRADE_REACHES_RESTING_ORDER', touching=len(touching))
+            return dict(verdict, status='PROVEN_FILL_FREE', basis='TRADE_SNAPSHOT_COVERS_GAP')
+        latest = max(candles, default=None)
+        # Candles are published in time order: a minute without one, before a later published minute, had no trade.
+        missing = [m for m in minutes if m not in candles and (latest is None or latest <= m)]
         if missing:
             return dict(verdict, status='AMBIGUOUS', basis='MINUTE_CANDLES_MISSING', missing=len(missing))
-        low = min(D(candles[m]['l']) for m in minutes)
-        high = max(D(candles[m]['h']) for m in minutes)
+        traded = [m for m in minutes if m in candles]
+        verdict.update(empty_minutes=len(minutes) - len(traded))
+        if not traded:
+            return dict(verdict, status='PROVEN_FILL_FREE', basis='NO_TRADE_IN_GAP_MINUTES')
+        low = min(D(candles[m]['l']) for m in traded)
+        high = max(D(candles[m]['h']) for m in traded)
         verdict.update(low=str(low), high=str(high))
         if (bids and low <= max(bids)) or (asks and high >= min(asks)):
             return dict(verdict, status='AMBIGUOUS', basis='GAP_RANGE_REACHES_RESTING_ORDER')

@@ -71,10 +71,36 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertEqual(orders(G2Config(levels=3, trend='WIDEN', trend_strength=2.), trend=.7)[0],
                          orders(G2Config(levels=3))[0])                                   # rises change nothing
 
+    def test_hysteresis_keeps_a_resting_bid_within_a_fraction_of_the_spacing(self):
+        from quote_engine.quote_files.adaptive_grid import keep_resting
+        config = G2Config(hysteresis=.25)
+        self.assertTrue(keep_resting(config, 99.8, 99.6, .01))         # 20 bp move < 0.25 x 100 bp
+        self.assertFalse(keep_resting(config, 99.0, 99.6, .01))        # 60 bp move: replace
+        self.assertFalse(keep_resting(config, 99.8, None, .01))        # nothing resting at that level
+        self.assertFalse(keep_resting(G2Config(), 99.8, 99.79, .01))   # h = 0: always the newly desired price
+        self.assertIn('_H0.25', config.name)
+        self.assertEqual(G2Config().name, G2Config(hysteresis=0.).name)
+
+    def test_spread_sizing_covers_every_open_level_with_the_room_under_the_cap(self):
+        fixed, _ = orders(G2Config(levels=6, inventory_cap=.75), quote=500., base=5.)       # room 250 (equity 1000)
+        spread, _ = orders(G2Config(levels=6, inventory_cap=.75, lot_sizing='SPREAD'), quote=500., base=5.)
+        self.assertEqual([round(a, 2) for _, _, a in fixed], [166.67, 83.33])
+        self.assertEqual(len(spread), 6)
+        self.assertAlmostEqual(sum(a for _, _, a in spread), 250.)
+        thin, _ = orders(G2Config(levels=6, inventory_cap=.75, lot_sizing='SPREAD'), quote=275., base=7.25)  # room 25
+        self.assertEqual([round(a, 2) for _, _, a in thin], [10.0, 10.0])                  # 25/6 < 10: nearest levels at 10
+        self.assertIn('_SPREAD', G2Config(lot_sizing='SPREAD').name)
+
+    def test_unsellable_lot_does_not_block_its_level(self):
+        dust, sellable = [Lot(1, .05, 101.)], [Lot(1, .5, 101.)]                             # 5 vs 50 USDC
+        self.assertIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=dust, base=.05, quote=995.)[0]])
+        self.assertNotIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=sellable, base=.5, quote=950.)[0]])
+
     def test_invalid_configs_are_refused(self):
         for bad in (dict(anchor='MID'), dict(asks='TP'), dict(levels=0), dict(inventory_cap=0.),
                     dict(start_base=.6, inventory_cap=.5), dict(k=0.), dict(trend='STOP'),
-                    dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.)):
+                    dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.),
+                    dict(hysteresis=1.), dict(hysteresis=-.1), dict(lot_sizing='ALL')):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 G2Config(**bad)
 

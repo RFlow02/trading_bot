@@ -81,3 +81,30 @@ Caveats: the chosen variant sits at the drawdown bound (11.97% vs 12%); at 5 bp 
 alpha is +0.05 (cap 0.5 + WIDEN 2: +0.36). Widening bids in declines buys lower instead of stopping: it keeps the
 dip buying the operator wants, and the lots still sell only above their own cost. No unseen data validated A2:
 the continuous Paper run is its out-of-sample test.
+
+## Amendment A3: bid hysteresis (evidence/amendment_a3.json)
+
+Rule fixed before the run (non-inferiority, then the A1 bounds). **Chosen: h = 0** (unchanged live policy).
+
+| h | TRAIN 5m alpha | TRAIN 15m drawdown | TRAIN 15m mean alpha | bid replacements / day | holdout (seen) |
+|---|---|---|---|---|---|
+| 0 | +0.88 | 11.97% | +0.54 | ~810 | +0.61, 83% pairs positive |
+| 0.25 | +1.22 | 12.31% (over the 12% bound) | +0.55 | ~100 | +0.59, 79% |
+| 0.5 | +0.76 (below h0 - 0.05) | 12.45% | +0.28 | ~48 | +0.48, 76% |
+
+h = 0.25 cuts replacements by 88% with no loss of alpha but misses the drawdown bound by 0.31 points; the rule
+excludes it. The lab metric does not price churn; live, every replace costs queue priority and venue request
+budget. Adopting h = 0.25 would be an operator risk decision, not a result of this test. Note: A1-A3 all decided on
+the same TRAIN data; each further variant raises the risk of fitting it. The live Paper run on new data is the test.
+
+## Operator decision D1 and amendment A4: lot sizing (evidence/amendment_a4.json)
+
+Live config after D1: hysteresis 0.25. A4 rule (SPREAD only if its TRAIN 5m median alpha is higher): **FIXED kept**.
+
+| sizing | TRAIN 5m alpha / net / drawdown | TRAIN 15m alpha median / mean / drawdown | holdout (seen) |
+|---|---|---|---|
+| FIXED | +1.22 / -2.48 / 8.9% | +0.67 / +0.55 / 12.31% | +0.59, 79% pairs positive, dd 1.9% |
+| SPREAD | +1.03 / -1.75 / 7.3% | +0.72 / +0.27 / 10.26% | +0.61, 90%, dd 1.6% |
+
+SPREAD beats FIXED on 62% of pairs (TRAIN 5m, sign-test p 0.26) with about 2 points less 52-day drawdown, but a
+lower median and tail-mean alpha; it is a lower-risk alternative, not a better-return one.

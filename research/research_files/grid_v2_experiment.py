@@ -37,7 +37,9 @@ def metrics(bars, result, start, end, base_fraction):
     return dict(alpha=m['alpha_vs_average_exposure_pct'], net=m['return_pct'], drawdown=m['max_drawdown_pct'],
                 exposure=m['average_exposure'], round_trips_per_day=result['cycles']/days if days and result['cycles'] is not None else None,
                 realized_pct=None if result.get('realized') is None else 100*result['realized']/CAPITAL,
-                unrealized_pct=None if result.get('realized') is None else 100*(total - result['realized'])/CAPITAL)
+                unrealized_pct=None if result.get('realized') is None else 100*(total - result['realized'])/CAPITAL,
+                bid_replacements_per_day=None if result.get('bid_replacements') is None or not days
+                else result['bid_replacements']/days)
 
 
 def evaluate_pair(task):

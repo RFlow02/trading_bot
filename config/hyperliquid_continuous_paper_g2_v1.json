@@ -76,7 +76,7 @@
     "l2_fast": "Non-fast l2Book arrived every ~5.4 s in the live smoke (2026-10-23), above the 5 s Paper Risk freshness: 35% of decisions were vetoed STALE_DEPTH. Fast l2Book (~0.5 s, 5 levels) is used; the limit is unchanged.",
     "max_drawdown_fraction": "Existing Paper Risk limit, unchanged: a pair above 10% drawdown stops quoting.",
     "server_event_skew_ms": "exchangeStatus trailed the NTP-corrected request instant by 160-310 ms (2026-10-23); 1000 ms declared.",
-    "g2": "docs/GRID_V2_ECONOMICS: G2_KAMA_MIN_k1_N6_LOT_TP, start 0.5; amendment A2 rule chose cap 0.75 with WIDEN 2 (TRAIN 5m alpha +0.88, TRAIN 15m drawdown 11.97% <= 12%, mean alpha +0.54). Safer documented alternative: cap 0.5 + WIDEN 2 (drawdown 10.9%, mean alpha +0.84, TRAIN 5m alpha +0.30)."
+    "g2": "docs/GRID_V2_ECONOMICS: G2_KAMA_MIN_k1_N6_LOT_TP, start 0.5, cap 0.75, WIDEN 2 (A2); hysteresis 0.25 by operator decision D1 (A3: same alpha, 88% fewer bid replacements, TRAIN 15m drawdown 12.31%); lot sizing FIXED by A4 (SPREAD: lower drawdown 10.26%, lower median alpha)."
   },
   "candles": {
     "interval": "5m",
@@ -91,7 +91,9 @@
       "inventory_cap": 0.75,
       "start_base": 0.5,
       "trend": "WIDEN",
-      "trend_strength": 2.0
+      "trend_strength": 2.0,
+      "hysteresis": 0.25,
+      "lot_sizing": "FIXED"
     },
     "start_taker_fee": "0.0007"
   }

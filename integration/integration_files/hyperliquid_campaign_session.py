@@ -12,7 +12,7 @@ from common.quantities import add_quantities
 from accounting.accounting_files.accounting_engine import _exact_product
 from quote_engine.quote_files.u1_faithful import closed_anchor,u1_desired
 from quote_engine.quote_files.anchored_grid import AnchoredGridConfig,anchored_grid_orders,OpenLot
-from quote_engine.quote_files.adaptive_grid import Lot,closed_g2_inputs,desired_orders,grid_spacing
+from quote_engine.quote_files.adaptive_grid import Lot,closed_g2_inputs,desired_orders,grid_spacing,keep_resting
 G2_CANDLE_MS=300000  # G2 decides on closed 5m candles (closed_g2_inputs default)
 from oms.oms_files.order_normalizer import DesiredOrderSet,DesiredOrder
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size,price_quantum
@@ -177,9 +177,12 @@ class CampaignPaperSession(HyperliquidPaperSession):
         # The session's OMS checks one book-wide tick (the venue quantum at best ask * headroom): coarser than the
         # venue grid only across a power of ten. Bids floor and asks ceil to it, still valid venue prices.
         tick=price_quantum(D(repr(market.best_ask))*TICK_HEADROOM,sz)
+        resting={self.g2_owner.get(o.client_order_id):o.price for o in active if o.side=='BID'}
         for level,price,amount in bids:
             p=canonical_price(D(repr(price)),'BID',sz)
             p=None if p is None else (p//tick)*tick
+            if p and keep_resting(config,float(p),resting.get(level),spacing):
+                p=D(repr(resting[level]))  # A3: within hysteresis the resting order keeps its price (and queue)
             if not p or p>=D(str(market.best_ask)):continue
             q=canonical_size(D(repr(amount))/p,sz);key=('BID',float(p))
             if q<=0 or q*p<10 or key in keys:continue
