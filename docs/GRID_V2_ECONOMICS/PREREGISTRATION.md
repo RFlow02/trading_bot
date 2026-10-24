@@ -158,3 +158,29 @@ Paper run collects new data: each further variant on the same TRAIN data raises 
 - Decision on TRAIN only: adopt N = 3 iff its TRAIN 5m median alpha is higher than N = 6's, its TRAIN 15m median
   drawdown is not above N = 6's (12.31%), its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha
   > 0. Else N = 6 stays. The fresh 18.9 h set is descriptive only.
+
+## Amendment A7 (2026-10-24, before computing it): volatility-scaled lots
+
+Reason: the operator asked to decouple the lot size from the number of levels and tie it to something else. A
+hindsight check (scratch, not a decision) showed that the trend of a pair-day is not predictable from earlier days
+(day-to-day correlation of the efficiency ratio among eligible pairs 0.01-0.07) while volatility is (0.55 on 15m,
+0.29 on 5m), and that trend days carry the inventory losses. Sizing by known volatility is therefore the one causal
+lever left on spot. A7 exceeds A6's declaration as the last TRAIN-only variant: at the operator's request, and for
+that reason TRAIN only screens it; adoption needs fresh data (below).
+
+- `VOL`: every bid lot = clamp(L x R / s, L / 2, 2 L), with L = capital / N (the FIXED lot), s the bar's spacing
+  max(20 bp, k sigma_1h) before any WIDEN, and R the reference spacing. Equal lot x spacing means equal profit per
+  cycle and equal loss per spacing of adverse move across pairs and time. Seeded start lots, cap, budget, the 10 USDC
+  minimum and nearest-first funding are unchanged. One variant, no search over R or the clamp.
+- R, fixed before any VOL result: the median of max(20 bp, sigma_1h) over every TRAIN 5m bar of the 29 pairs from
+  the first trading bar (`warmup_bars`) on. It uses volatility only, never an outcome; so the median VOL lot on TRAIN
+  is about the FIXED lot and A7 compares distribution, not size.
+- Base: the live policy (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25); FIXED rerun as
+  the reference.
+- TRAIN screen: VOL passes iff its TRAIN 5m median alpha >= FIXED's - 0.05 percentage points, its TRAIN 15m median
+  drawdown <= FIXED's - 1.0 point, its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha > 0.
+  Failing the screen ends A7: FIXED stays.
+- Fresh confirmation, only if the screen passes: the same 29 pairs, 5m bars after 1792851607958 (the end of the
+  last fresh set; no decision or report has read them), evaluated once at least 72 hours of them exist. Adopt VOL
+  iff its fresh median alpha >= FIXED's - 0.05 points and its fresh median drawdown <= FIXED's. Else FIXED stays.
+  The live config stays FIXED until then.
