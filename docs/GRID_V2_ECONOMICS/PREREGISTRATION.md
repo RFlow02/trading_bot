@@ -129,3 +129,32 @@ fixed lots of budget/6, the other levels stay empty.
 - Decision on TRAIN only: adopt SPREAD iff its TRAIN 5m median alpha exceeds FIXED's, its TRAIN 15m median drawdown
   is not above FIXED's, its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha > 0. Else FIXED.
   The forward set is descriptive only.
+
+## Amendment A5 (2026-10-24, before computing TAPER or reading the fresh data)
+
+Reason: A4 showed two trade-offs, FIXED (higher median and tail alpha) and SPREAD (about 2 points less 52-day
+drawdown). The operator asked for one compromise between them.
+
+- `TAPER`: the room under the cap is split over the open levels (unoccupied, below the reference) with weights
+  n, n-1, ..., 1 from the nearest level outward (6 levels: 29% ... 5%), at least 10 USDC each, nearest first.
+  One variant only, no weight search.
+- Base: the live policy (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25); FIXED and SPREAD
+  rerun as references.
+- Decision on TRAIN only: adopt TAPER iff its TRAIN 5m median alpha >= FIXED's - 0.05 percentage points, its TRAIN
+  15m median drawdown <= 11.3% (midway between FIXED 12.31% and SPREAD 10.26%), its TRAIN 15m mean alpha >= 0 and
+  its TRAIN 5m through-5 median alpha > 0. Else FIXED stays.
+- Fresh data, never used by any decision: `stark_evidence/hyperliquid_public_20261024_fresh`, same 29 pairs, bars
+  after the previous forward set's end (1792783490360). About 20 hours: reported for the three variants,
+  descriptive only (too short to decide). The earlier forward set (seen) is not reused.
+
+## Amendment A6 (2026-10-24, before computing it): 3 levels instead of 6
+
+Reason: the operator asked for 3 bid levels (and 3 seeded ask lots). N was last compared on the base grid (rule 1,
+no cap/WIDEN/hysteresis), never on the live policy. Declared as the last TRAIN-only variant before the continuous
+Paper run collects new data: each further variant on the same TRAIN data raises the risk of fitting it.
+
+- Variants: the live policy (KAMA_MIN, k = 1, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25, FIXED) with N = 6
+  (current) and N = 3 (lot = capital / 3; start inventory as 3 lots at +1..+3 spacings).
+- Decision on TRAIN only: adopt N = 3 iff its TRAIN 5m median alpha is higher than N = 6's, its TRAIN 15m median
+  drawdown is not above N = 6's (12.31%), its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha
+  > 0. Else N = 6 stays. The fresh 18.9 h set is descriptive only.

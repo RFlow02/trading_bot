@@ -13,7 +13,7 @@ from market_data.market_files.pine_kama import kama
 ANCHORS = ('KAMA_MIN', 'CLOSE')
 ASK_MODES = ('LOT_TP', 'ANCHOR')
 TRENDS = ('NONE', 'PAUSE', 'WIDEN')      # docs/GRID_V2_ECONOMICS amendment A2
-LOT_SIZING = ('FIXED', 'SPREAD')         # amendment A4
+LOT_SIZING = ('FIXED', 'SPREAD', 'TAPER')   # amendments A4, A5
 MIN_SPACING = 0.002        # 20 bp: 2.5x the 8 bp maker round trip
 
 
@@ -29,7 +29,7 @@ class G2Config:
     trend: str = 'NONE'
     trend_strength: float = 0.0
     hysteresis: float = 0.0          # amendment A3: fraction of the spacing a resting bid may drift before a replace
-    lot_sizing: str = 'FIXED'        # amendment A4: FIXED budget/N per level, or SPREAD the room over open levels
+    lot_sizing: str = 'FIXED'        # A4: FIXED budget/N per level, SPREAD the room equally; A5: TAPER n..1 weights
 
     def __post_init__(self):
         if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
@@ -172,9 +172,14 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
     levels = [(j, anchor*(1 - j*bid_spacing)) for j in range(1, n + 1) if j not in occupied]
     levels = [(j, price) for j, price in levels if 0 < price < reference]
     if config.lot_sizing == 'SPREAD' and levels:
-        lot_notional = max(min_notional, budget/len(levels))   # the room under the cap over every open level
-    for j, price in levels:
-        amount = min(lot_notional, budget)
+        targets = [max(min_notional, budget/len(levels))]*len(levels)   # the room under the cap, equally
+    elif config.lot_sizing == 'TAPER' and levels:
+        weights = range(len(levels), 0, -1)                             # nearest level weighs most
+        targets = [max(min_notional, budget*w/sum(weights)) for w in weights]
+    else:
+        targets = [lot_notional]*len(levels)
+    for (j, price), target in zip(levels, targets):
+        amount = min(target, budget)
         if amount < min_notional:
             break
         bids.append((j, price, amount))
