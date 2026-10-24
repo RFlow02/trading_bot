@@ -41,6 +41,9 @@ class ContinuousCampaign(HyperliquidCampaign):
     CURVE_SAMPLE_MS = CURVE_SAMPLE_MS
     RETIRE_AFTER_MS = RETIRE_AFTER_MS
     BOUND_EVERY_STEPS = 1000
+    # Live 2026-10-24: a selected coin's candles were one 5m boundary stale at admission (the refresh was throttled
+    # behind the startup scoring) and the coin was refused for the whole run, leaving a third of the capital idle.
+    ADMISSION_WAIT_MS = 180_000
 
     def __init__(self, root, header, capture):
         settings = header.get('continuous')
@@ -71,6 +74,11 @@ class ContinuousCampaign(HyperliquidCampaign):
     def select(self, frame):
         if self.selection is not None:
             raise ValueError('SHORTLIST_FROZEN_WITH_CAPITAL_NO_ROTATION')
+        known = self._exchange_now(frame, processing=False)[0]
+        deadline = self.start_ms + self.config.observation_seconds*1000 + self.ADMISSION_WAIT_MS
+        if frame['received_ms'] < deadline and not all(self._policy_inputs_ready(c, known) for c in self.instruments):
+            self.counts['admission_waits_for_fresh_inputs'] += 1
+            return                                      # the base campaign calls select() again on the next frame
         coins = list(self.instruments)
         self.selection = dict(mode='OPERATOR_EXPLICIT_COINS', selector='NOT_USED', ranking=coins,
                               selection=[dict(symbol=coin) for coin in coins])

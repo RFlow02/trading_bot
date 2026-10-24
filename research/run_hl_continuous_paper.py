@@ -92,7 +92,10 @@ async def run(config, output, seconds):
     campaign_config = CampaignConfig(**config['campaign'])
     profile = HyperliquidClockProfile.from_payload(config['clock'])
     # Separate public clients: each owns its pacer/log and is used from one thread at a time.
-    client, clock_client, proof_client = PublicMarketClient(), PublicMarketClient(), PublicMarketClient()
+    # One public client (own pacer) per job: the startup scoring spends most of its weight budget and must not
+    # throttle the candle refresh, the Clock or the gap proofs.
+    client, clock_client, proof_client, refresh_client = (PublicMarketClient(), PublicMarketClient(),
+                                                          PublicMarketClient(), PublicMarketClient())
     fetch_time = lambda: asyncio.to_thread(clock_client.exchange_time)
     # Session local time = monotonic anchored to exchangeStatus; the OS wall clock is recorded, never trusted.
     offset = await exchange_anchor_offset_ns(fetch_time)
@@ -228,7 +231,7 @@ async def run(config, output, seconds):
                 if latest[coin] >= due:
                     continue
                 try:
-                    closed = await asyncio.to_thread(client.closed_candles, coin, lower, history, interval)
+                    closed = await asyncio.to_thread(refresh_client.closed_candles, coin, lower, history, interval)
                 except Exception:
                     errors['candle_refresh_errors'] += 1  # anchor goes stale: U1 keeps funded orders, places none
                     continue
