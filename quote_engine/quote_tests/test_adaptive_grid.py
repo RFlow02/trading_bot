@@ -91,6 +91,16 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertEqual([round(a, 2) for _, _, a in thin], [10.0, 10.0])                  # 25/6 < 10: nearest levels at 10
         self.assertIn('_SPREAD', G2Config(lot_sizing='SPREAD').name)
 
+    def test_taper_weights_the_room_toward_the_nearest_level(self):
+        taper, _ = orders(G2Config(levels=6, inventory_cap=.75, lot_sizing='TAPER'), quote=500., base=5.)   # room 250
+        self.assertEqual([round(a, 2) for _, _, a in taper], [71.43, 59.52, 47.62, 35.71, 23.81, 11.9])
+        self.assertAlmostEqual(sum(a for _, _, a in taper), 250.)
+        thin, _ = orders(G2Config(levels=6, inventory_cap=.75, lot_sizing='TAPER'), quote=275., base=7.25)  # room 25
+        self.assertEqual([round(a, 2) for _, _, a in thin], [10.0, 10.0])
+        fixed = orders(G2Config(levels=6, inventory_cap=.75), quote=500., base=5.)[0]
+        self.assertEqual([round(a, 2) for _, _, a in fixed], [166.67, 83.33])      # FIXED unchanged
+        self.assertIn('_TAPER', G2Config(lot_sizing='TAPER').name)
+
     def test_unsellable_lot_does_not_block_its_level(self):
         dust, sellable = [Lot(1, .05, 101.)], [Lot(1, .5, 101.)]                             # 5 vs 50 USDC
         self.assertIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=dust, base=.05, quote=995.)[0]])
