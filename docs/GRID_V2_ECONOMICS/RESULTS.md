@@ -147,5 +147,5 @@ Rule and R (77.3 bp) fixed before the run. **Screen failed: FIXED stays**; no fr
 
 Failed conditions: TRAIN 15m drawdown 11.70% > 11.31% (FIXED - 1 point) and TRAIN 15m mean alpha -0.59 < 0. The
 higher TRAIN 5m median hides a per-pair loss: VOL is below FIXED on 66% of pairs at 5m (median difference -0.22,
-sign-test p 0.14) and 59% at 15m (-0.46). Most bars sit below the pooled median spacing on liquid pairs, so their
-lots grow toward double and exposure rises (0.36 -> 0.41) instead of risk being redistributed.
+sign-test p 0.14) and 59% at 15m (-0.46). Median exposure rises (0.36 -> 0.41 at 5m): the larger lots on calm bars
+add more inventory than the smaller lots on volatile bars remove, so VOL adds risk instead of redistributing it.
