@@ -184,3 +184,5 @@ that reason TRAIN only screens it; adoption needs fresh data (below).
   last fresh set; no decision or report has read them), evaluated once at least 72 hours of them exist. Adopt VOL
   iff its fresh median alpha >= FIXED's - 0.05 points and its fresh median drawdown <= FIXED's. Else FIXED stays.
   The live config stays FIXED until then.
+- Calibrated before any VOL result (`grid_v2_amendment_a7 calibrate`): R = 0.007734662963440756 (77.3 bp) over
+  136173 TRAIN 5m pair-bars.

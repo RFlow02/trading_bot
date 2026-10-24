@@ -13,7 +13,7 @@ from market_data.market_files.pine_kama import kama
 ANCHORS = ('KAMA_MIN', 'CLOSE')
 ASK_MODES = ('LOT_TP', 'ANCHOR')
 TRENDS = ('NONE', 'PAUSE', 'WIDEN')      # docs/GRID_V2_ECONOMICS amendment A2
-LOT_SIZING = ('FIXED', 'SPREAD', 'TAPER')   # amendments A4, A5
+LOT_SIZING = ('FIXED', 'SPREAD', 'TAPER', 'VOL')   # amendments A4, A5, A7
 MIN_SPACING = 0.002        # 20 bp: 2.5x the 8 bp maker round trip
 
 
@@ -30,6 +30,7 @@ class G2Config:
     trend_strength: float = 0.0
     hysteresis: float = 0.0          # amendment A3: fraction of the spacing a resting bid may drift before a replace
     lot_sizing: str = 'FIXED'        # A4: FIXED budget/N per level, SPREAD the room equally; A5: TAPER n..1 weights
+    vol_reference: float = 0.0       # A7: VOL lot = clamp(FIXED lot x vol_reference / spacing, half, double)
 
     def __post_init__(self):
         if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
@@ -42,6 +43,9 @@ class G2Config:
             raise ValueError('hysteresis must be a fraction of the spacing in [0, 1)')
         if self.lot_sizing not in LOT_SIZING:
             raise ValueError('unknown lot sizing')
+        if type(self.vol_reference) not in (int, float) or not math.isfinite(self.vol_reference) or (
+                self.vol_reference <= 0 if self.lot_sizing == 'VOL' else self.vol_reference != 0):
+            raise ValueError('vol_reference: > 0 for VOL lot sizing, 0 otherwise')
         if type(self.levels) is not int or not 1 <= self.levels <= 20:
             raise ValueError('levels must be in [1, 20]')
         for name in ('k', 'inventory_cap', 'start_base', 'min_spacing'):
@@ -56,6 +60,7 @@ class G2Config:
         trend = '' if self.trend == 'NONE' else f'_{self.trend}{self.trend_strength:g}'
         hold = f'_H{self.hysteresis:g}' if self.hysteresis else ''
         sizing = '' if self.lot_sizing == 'FIXED' else f'_{self.lot_sizing}'
+        sizing += f'{self.vol_reference:g}' if self.lot_sizing == 'VOL' else ''
         return (f'G2_{self.anchor}_k{self.k:g}_N{self.levels}_{self.asks}_cap{self.inventory_cap:g}'
                 f'_b{self.start_base:g}{trend}{hold}{sizing}')
 
@@ -176,6 +181,9 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
     elif config.lot_sizing == 'TAPER' and levels:
         weights = range(len(levels), 0, -1)                             # nearest level weighs most
         targets = [max(min_notional, budget*w/sum(weights)) for w in weights]
+    elif config.lot_sizing == 'VOL' and levels:
+        scaled = lot_notional*config.vol_reference/spacing                # equal lot x spacing across pairs and time
+        targets = [min(2*lot_notional, max(lot_notional/2, scaled))]*len(levels)
     else:
         targets = [lot_notional]*len(levels)
     for (j, price), target in zip(levels, targets):

@@ -101,6 +101,21 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertEqual([round(a, 2) for _, _, a in fixed], [166.67, 83.33])      # FIXED unchanged
         self.assertIn('_TAPER', G2Config(lot_sizing='TAPER').name)
 
+    def test_vol_lots_scale_inversely_with_spacing_within_half_and_double(self):
+        vol = G2Config(levels=6, lot_sizing='VOL', vol_reference=.01)
+        calm, _ = orders(vol, spacing=.005)                               # 2x the reference lot, capped at double
+        self.assertEqual([round(a, 2) for _, _, a in calm], [333.33, 333.33, 333.33])
+        wild, _ = orders(vol, spacing=.04)                                # 0.25x, floored at half
+        self.assertEqual([round(a, 2) for _, _, a in wild], [83.33]*6)
+        mid, _ = orders(vol, spacing=.0125)                               # 0.8x
+        self.assertEqual([round(a, 2) for _, _, a in mid][:2], [133.33, 133.33])
+        same, _ = orders(vol, spacing=.01)
+        self.assertEqual(same, orders(G2Config(levels=6), spacing=.01)[0])   # at the reference VOL is FIXED
+        widened, _ = orders(G2Config(levels=6, lot_sizing='VOL', vol_reference=.01, trend='WIDEN', trend_strength=2.),
+                            spacing=.01, trend=-3.)
+        self.assertEqual({round(a, 2) for _, _, a in widened}, {166.67})   # WIDEN moves prices, not the lot
+        self.assertEqual(vol.name[-8:], '_VOL0.01')
+
     def test_unsellable_lot_does_not_block_its_level(self):
         dust, sellable = [Lot(1, .05, 101.)], [Lot(1, .5, 101.)]                             # 5 vs 50 USDC
         self.assertIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=dust, base=.05, quote=995.)[0]])
@@ -110,7 +125,8 @@ class AdaptiveGridTests(unittest.TestCase):
         for bad in (dict(anchor='MID'), dict(asks='TP'), dict(levels=0), dict(inventory_cap=0.),
                     dict(start_base=.6, inventory_cap=.5), dict(k=0.), dict(trend='STOP'),
                     dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.),
-                    dict(hysteresis=1.), dict(hysteresis=-.1), dict(lot_sizing='ALL')):
+                    dict(hysteresis=1.), dict(hysteresis=-.1), dict(lot_sizing='ALL'),
+                    dict(lot_sizing='VOL'), dict(lot_sizing='VOL', vol_reference=-.01), dict(vol_reference=.01)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 G2Config(**bad)
 
