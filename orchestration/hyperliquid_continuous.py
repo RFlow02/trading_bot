@@ -11,6 +11,12 @@ Differences from the finite campaign, each explicit and recorded:
   without a candle is empty only when the response has a later candle. An unprovable gap stops the run
   (STOPPED_GAP_FILL_AMBIGUOUS); nothing is backfilled or repaired. Live 2026-10-24: 3 gaps, the snapshot covered
   each with zero trades inside, yet the candle-only proof stopped the 10 h run at the third.
+- Quiet candle tail (G2): Hyperliquid publishes a 5m candle only once a later trade exists, so a coin with no trade
+  since its newest candle looks stale. When the newest trade seen since the latest (re)subscription (the venue's
+  recent-trades snapshot holds it) is not after that candle, and the exchange-time lower bound is past each missing
+  boundary by QUIET_PROOF_MARGIN_MS, the missing candles are the venue's empty ones (OHLC = previous close, volume 0)
+  and are appended for the policy; a trade later seen inside them is counted (quiet_tail_contradicted). Live
+  2026-10-24 (24 h run): @260 had traded last 1792861696830, before its newest candle's end, and was refused.
 - Late or stale public trades are never simulated; one that could have touched a resting order stops the run.
 - Trade-identity dedupe keeps a bounded exchange-time retention instead of a lifetime budget.
 - Equity history: drawdowns are tracked exactly per step, but the kept curve is thinned to one point per
@@ -27,6 +33,7 @@ from accounting.accounting_files.accounting_models import AccountingState
 from oms.oms_files.hyperliquid_order_terms import canonical_size
 from oms.oms_files.order_models import OrderStatus
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
+from integration.integration_files.hyperliquid_campaign_session import G2_CANDLE_MS
 from quote_engine.quote_files.adaptive_grid import G2Config, closed_g2_inputs, grid_spacing
 
 GAP_PROOF = 'MINUTE_CANDLE_RANGE_V1'
@@ -45,9 +52,11 @@ class ContinuousCampaign(HyperliquidCampaign):
     CURVE_SAMPLE_MS = CURVE_SAMPLE_MS
     RETIRE_AFTER_MS = RETIRE_AFTER_MS
     BOUND_EVERY_STEPS = 1000
-    # Live 2026-10-24: a selected coin's candles were one 5m boundary stale at admission (the refresh was throttled
-    # behind the startup scoring) and the coin was refused for the whole run, leaving a third of the capital idle.
+    # Live 2026-10-24: a selected coin's candles were one 5m boundary stale at admission and the coin was refused for
+    # the whole run, leaving a third of the capital idle. The wait covers a late refresh; a coin with no trade since
+    # its newest candle (the 24 h run's actual cause) needs the quiet-tail proof instead.
     ADMISSION_WAIT_MS = 180_000
+    QUIET_PROOF_MARGIN_MS = 5_000    # a trade before a boundary has reached the feed once exchange time is this past it
 
     def __init__(self, root, header, capture):
         settings = header.get('continuous')
@@ -73,6 +82,9 @@ class ContinuousCampaign(HyperliquidCampaign):
         self.pair_drawdown = {}                     # coin -> [peak, max drawdown], exact over every step
         self.retired_orders = {}                    # coin -> client order IDs retired from the audit indexes
         self.portfolio_drawdown = None              # [latest equity per coin, peak, max drawdown], exact
+        self.newest_trade = {}                      # coin -> newest trade time seen since the latest (re)subscription
+        self.quiet_spans = {}                       # coin -> (newest real candle end, newest appended empty candle end)
+        self._quiet_cache = {}
 
     # -- admission and time ------------------------------------------------------------------------
     def select(self, frame):
@@ -95,13 +107,13 @@ class ContinuousCampaign(HyperliquidCampaign):
     def _policy_inputs_ready(self, coin, known):
         if self.config.policy != 'G2':
             return super()._policy_inputs_ready(coin, known)
-        return closed_g2_inputs(self.candles.get(coin, []), known) is not None
+        return closed_g2_inputs(self._quiet_tail(coin, known), known) is not None
 
     def _initial_allocation(self, coin, budget, book, known):
         if self.config.policy != 'G2':
             return super()._initial_allocation(coin, budget, book, known)
         config, instrument = self.g2_config, self.instruments[coin]
-        _, sigma, _, _ = closed_g2_inputs(self.candles[coin], known)
+        _, sigma, _, _ = closed_g2_inputs(self._quiet_tail(coin, known), known)
         spacing = grid_spacing(config, sigma)
         ask = D(str(book.snapshot.asks[0].price))
         gross = canonical_size(budget*D(repr(config.start_base))/ask, instrument.sz_decimals)
@@ -130,6 +142,8 @@ class ContinuousCampaign(HyperliquidCampaign):
         if channel == 'gap_proof':
             self._prove_gap(frame)
             return True
+        if channel == 'trades':
+            self._note_trade_times(data)
         if channel == 'trades' and self.sessions and self.open_gap is not None:
             self._note_trade_snapshot(data)
         if channel in ('l2Book', 'bbo', 'trades') and self.sessions:
@@ -147,6 +161,7 @@ class ContinuousCampaign(HyperliquidCampaign):
 
     # -- gaps ---------------------------------------------------------------------------------------
     def _on_gap(self, frame):
+        self.newest_trade = {}                      # unknown until each coin's resubscription snapshot
         if not self.sessions:
             return super()._on_gap(frame)
         self.counts['public_gaps'] += 1
@@ -261,8 +276,45 @@ class ContinuousCampaign(HyperliquidCampaign):
         else:
             self.counts['late_book_events_not_simulated'] += 1
 
+    # -- quiet candle tail ---------------------------------------------------------------------------
+    def _note_trade_times(self, data):
+        for raw in data if type(data) is list else ():
+            if type(raw) is dict and raw.get('coin') in self.instruments and type(raw.get('time')) is int:
+                coin, time = raw['coin'], raw['time']
+                span = self.quiet_spans.get(coin)
+                if span is not None and span[0] < time <= span[1]:
+                    self.counts['quiet_tail_contradicted'] += 1
+                self.newest_trade[coin] = max(self.newest_trade.get(coin, 0), time)
+
+    def _quiet_tail(self, coin, known):
+        """The coin's closed candles, plus the empty 5m candles the venue has not published because nothing traded
+        since the newest one (module docstring). The same list object is returned until its inputs change."""
+        rows = self.candles.get(coin) or []
+        if self.config.policy != 'G2' or not rows:
+            return rows
+        step, newest = G2_CANDLE_MS, self.newest_trade.get(coin)
+        proven = (known - self.QUIET_PROOF_MARGIN_MS)//step*step    # boundaries passed by more than the margin
+        key = (len(rows), known//step, proven, newest, self.open_gap is None)
+        cached = self._quiet_cache.get(coin)
+        if cached is not None and cached[0] is rows and cached[1] == key:
+            return cached[2]
+        last, due, out = max(rows, key=lambda r: r['T']), known//step*step, rows
+        if last['T'] < due - 1 and proven >= due and newest is not None and newest <= last['T'] and self.open_gap is None:
+            close = last['c']
+            out = rows + [dict(t=t, T=t + step - 1, o=close, h=close, l=close, c=close, v='0.0', n=0, quiet=True)
+                          for t in range(last['T'] + 1, due, step)]
+            self.quiet_spans[coin] = (last['T'], due - 1)
+            self.counts['quiet_tail_extensions'] += 1
+        self._quiet_cache[coin] = (rows, key, out)
+        return out
+
     # -- bounded memory -----------------------------------------------------------------------------
     def _step(self, coin, exchange_ms, frame, kill=False):
+        if self.config.policy == 'G2':
+            session = self.sessions[coin]
+            candles = self._quiet_tail(coin, self._exchange_now(frame, processing=True)[0])
+            if session.candles is not candles:
+                session.candles = candles
         curve = self.curves.get(coin)
         before = None if curve is None else len(curve)
         super()._step(coin, exchange_ms, frame, kill)

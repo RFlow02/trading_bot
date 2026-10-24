@@ -258,8 +258,12 @@ class HyperliquidCampaign:
         session=self.sessions[coin];queue=self.pending[coin]
         while queue and queue[0][0]<=watermark:
             at,seq,channel,raw,received=heapq.heappop(queue)
-            if at<session.paper.current_time_ms:
-                if at<self.observer.books[coin].snapshot.exchange_time_ms:
+            # The session starts from the book snapshot of one venue block; that block's trades are already in it
+            # (same ms, ordered before the book update Paper processed first), so they precede the session too.
+            start=self.observer.books[coin].snapshot.exchange_time_ms
+            before=at<start or (at==start and channel=='trades')
+            if before or at<session.paper.current_time_ms:
+                if before:
                     self.counts['pre_session_events_not_simulated']+=1;continue
                 self._late_event(coin,channel,raw);continue
             if channel=='l2Book':
