@@ -44,11 +44,12 @@ def metrics(bars, result, start, end, base_fraction):
 
 def evaluate_pair(task):
     """All variants and U1 on one pair, one window, the given through values."""
-    dataset, row, interval, start_ms, throughs, configs = task
+    dataset, row, interval, start_ms, throughs, configs, *rest = task
+    min_hours = rest[0] if rest else 24            # shorter only for an explicitly descriptive window
     minutes = MINUTES[interval]
     bars = load_bars(dataset, row['pair_index'], interval)
     start = max(warmup_bars(minutes), bisect_left([b.t for b in bars], start_ms))
-    if len(bars) - start < round(1440/minutes):
+    if len(bars) - start < round(min_hours*60/minutes):
         return row['coin'], None
     cache = market_cache(bars, minutes)
     out = {}
@@ -85,6 +86,8 @@ def summary(results, key):
 
 def paired(results, a, b):
     diffs = [r[a]['alpha'] - r[b]['alpha'] for r in results.values() if r and r.get(a) and r.get(b)]
+    if not diffs:
+        return None
     wins = sum(d > 0 for d in diffs)
     return dict(n=len(diffs), median_diff=median(diffs), a_better_share=wins/len(diffs), sign_test_p=sign_test(wins, len(diffs)))
 

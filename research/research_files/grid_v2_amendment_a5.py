@@ -24,9 +24,11 @@ def main(argv=None):
     parser.add_argument('--jobs', type=int, default=12)
     args = parser.parse_args(argv)
     universe = json.loads((args.train/'universe.json').read_bytes())
-    windows = dict(train5=(args.train, '5m', 0), train15=(args.train, '15m', 0), fresh5=(args.fresh, '5m', args.fresh_from_ms))
-    results = {name: run_tasks([(data, row, interval, start, (0., 5.), VARIANTS) for row in universe], args.jobs)
-               for name, (data, interval, start) in windows.items()}
+    # The fresh set holds ~19 h: its descriptive window may be 12 h long (TRAIN windows keep the 24 h minimum).
+    windows = dict(train5=(args.train, '5m', 0, 24), train15=(args.train, '15m', 0, 24),
+                   fresh5=(args.fresh, '5m', args.fresh_from_ms, 12))
+    results = {name: run_tasks([(data, row, interval, start, (0., 5.), VARIANTS, hours) for row in universe], args.jobs)
+               for name, (data, interval, start, hours) in windows.items()}
     rows = {}
     for config in VARIANTS:
         key0, key5 = f'{config.name}@0.0', f'{config.name}@5.0'
