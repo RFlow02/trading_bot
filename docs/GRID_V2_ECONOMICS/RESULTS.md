@@ -108,3 +108,18 @@ Live config after D1: hysteresis 0.25. A4 rule (SPREAD only if its TRAIN 5m medi
 
 SPREAD beats FIXED on 62% of pairs (TRAIN 5m, sign-test p 0.26) with about 2 points less 52-day drawdown, but a
 lower median and tail-mean alpha; it is a lower-risk alternative, not a better-return one.
+
+## Amendment A5: TAPER lot sizing (evidence/amendment_a5.json)
+
+Rule fixed before the run. **TAPER rejected; FIXED stays.** (The first harness run crashed before producing any
+output: the fresh window was below the shared 24 h minimum; fixed to 12 h for that descriptive set only, 4b3246a.)
+
+| sizing | TRAIN 5m alpha / drawdown | TRAIN 15m alpha median / mean / drawdown | fresh 18.9 h (never used to decide) |
+|---|---|---|---|
+| FIXED | +1.22 / 8.9% | +0.67 / +0.55 / 12.31% | +0.02, 59% pairs positive, net -1.48%, dd 3.21% |
+| SPREAD | +1.03 / 7.3% | +0.72 / +0.27 / 10.26% | +0.05, 72%, net -1.25%, dd 2.35% |
+| TAPER | +0.65 / 10.0% | +0.15 / +0.03 / 13.51% | +0.04, 66%, net -1.34%, dd 2.70% |
+
+TAPER is below FIXED on 79% of pairs (TRAIN 5m, sign-test p 0.002) and has the highest drawdown: weighting the
+deeper levels buys more inventory deep in declines, where each lot needs a larger rebound to sell above its cost.
+On the fresh hours the three are indistinguishable. The choice stays between FIXED (return) and SPREAD (risk).
