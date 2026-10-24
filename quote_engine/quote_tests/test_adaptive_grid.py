@@ -71,10 +71,21 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertEqual(orders(G2Config(levels=3, trend='WIDEN', trend_strength=2.), trend=.7)[0],
                          orders(G2Config(levels=3))[0])                                   # rises change nothing
 
+    def test_hysteresis_keeps_a_resting_bid_within_a_fraction_of_the_spacing(self):
+        from quote_engine.quote_files.adaptive_grid import keep_resting
+        config = G2Config(hysteresis=.25)
+        self.assertTrue(keep_resting(config, 99.8, 99.6, .01))         # 20 bp move < 0.25 x 100 bp
+        self.assertFalse(keep_resting(config, 99.0, 99.6, .01))        # 60 bp move: replace
+        self.assertFalse(keep_resting(config, 99.8, None, .01))        # nothing resting at that level
+        self.assertFalse(keep_resting(G2Config(), 99.8, 99.79, .01))   # h = 0: always the newly desired price
+        self.assertIn('_H0.25', config.name)
+        self.assertEqual(G2Config().name, G2Config(hysteresis=0.).name)
+
     def test_invalid_configs_are_refused(self):
         for bad in (dict(anchor='MID'), dict(asks='TP'), dict(levels=0), dict(inventory_cap=0.),
                     dict(start_base=.6, inventory_cap=.5), dict(k=0.), dict(trend='STOP'),
-                    dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.)):
+                    dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.),
+                    dict(hysteresis=1.), dict(hysteresis=-.1)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 G2Config(**bad)
 

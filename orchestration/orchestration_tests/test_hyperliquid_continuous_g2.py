@@ -126,6 +126,30 @@ class ContinuousG2Tests(unittest.TestCase):
             result = replay_campaign(Path(d2)/'capture', Path(d2)/'replay', campaign_factory=Aggressive)
             self.assertEqual(result['status'], 'EXACT_REPLAY')
 
+    def test_hysteresis_cuts_cancels_and_still_reconciles(self):
+        def header_with(h):
+            header = g2_header()
+            header['continuous']['g2']['config'].update(hysteresis=h, inventory_cap=1.0)
+            return header
+
+        def candle_frames():
+            # the anchor drifts a little at every 5m boundary: the churn case of the live run
+            from orchestration.orchestration_tests.test_hyperliquid_continuous import at
+            return [at(dt, 'candles', dict(coin=coin, candles=candles_5m(end=WALL + dt//300_000*300_000)))
+                    for dt in (16_000, 26_000, 36_000) for coin in ('@1', '@107')]
+
+        def cancels(campaign):
+            return sum(len(s._cancel_attempts) for s in campaign.sessions.values())
+
+        items = sorted(list(stream()) + candle_frames(), key=lambda f: f['received_ms'])
+        with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
+            plain, _ = run(d1, header_with(0.), items)
+            held, report = run(d2, header_with(.5), items)
+            self.assertLessEqual(cancels(held), cancels(plain))
+            self.assertTrue(all(p['reconciliation']['status'] == 'RECONCILED' for p in report['pairs'].values()))
+            result = replay_campaign(Path(d2)/'capture', Path(d2)/'replay', campaign_factory=ContinuousCampaign)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
+
     def test_exact_replay(self):
         with tempfile.TemporaryDirectory() as d:
             _, report = run(d, g2_header(), stream())

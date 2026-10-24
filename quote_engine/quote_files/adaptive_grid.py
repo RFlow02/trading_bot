@@ -27,6 +27,7 @@ class G2Config:
     min_spacing: float = MIN_SPACING
     trend: str = 'NONE'
     trend_strength: float = 0.0
+    hysteresis: float = 0.0          # amendment A3: fraction of the spacing a resting bid may drift before a replace
 
     def __post_init__(self):
         if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
@@ -35,6 +36,8 @@ class G2Config:
                 self.trend_strength == 0 if self.trend == 'NONE' else
                 self.trend_strength > 0 if self.trend == 'PAUSE' else self.trend_strength >= 1):
             raise ValueError('trend strength: 0 for NONE, > 0 for PAUSE (z threshold), >= 1 for WIDEN (max multiple)')
+        if type(self.hysteresis) not in (int, float) or not 0 <= self.hysteresis < 1:
+            raise ValueError('hysteresis must be a fraction of the spacing in [0, 1)')
         if type(self.levels) is not int or not 1 <= self.levels <= 20:
             raise ValueError('levels must be in [1, 20]')
         for name in ('k', 'inventory_cap', 'start_base', 'min_spacing'):
@@ -47,8 +50,9 @@ class G2Config:
     @property
     def name(self):
         trend = '' if self.trend == 'NONE' else f'_{self.trend}{self.trend_strength:g}'
+        hold = f'_H{self.hysteresis:g}' if self.hysteresis else ''
         return (f'G2_{self.anchor}_k{self.k:g}_N{self.levels}_{self.asks}_cap{self.inventory_cap:g}'
-                f'_b{self.start_base:g}{trend}')
+                f'_b{self.start_base:g}{trend}{hold}')
 
 
 @dataclass(frozen=True)
@@ -122,6 +126,12 @@ def seed_lots(config, quantity, price, spacing):
     """Start inventory as N lots with targets one to N spacings above the seed price."""
     n = config.levels
     return [Lot(-j, quantity/n, price*(1 + j*spacing)) for j in range(1, n + 1)]
+
+
+def keep_resting(config, desired_price, resting_price, spacing):
+    """True while a resting bid is within hysteresis x spacing (relative) of its level's newly desired price."""
+    return bool(config.hysteresis) and resting_price is not None and \
+        abs(desired_price/resting_price - 1) < config.hysteresis*spacing
 
 
 def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot_notional, min_notional=10., trend=None):

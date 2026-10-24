@@ -40,6 +40,15 @@ class GridV2LabTests(unittest.TestCase):
             cut = run_g2(altered, 5, config, trade_from=start)
             self.assertEqual(full['curve'][:1000], cut['curve'][:1000])
 
+    def test_hysteresis_reduces_replacements_and_stays_causal(self):
+        bars, start = walk(seed=5), warmup_bars(5)
+        plain = run_g2(bars, 5, G2Config(levels=3), trade_from=start)
+        held = run_g2(bars, 5, G2Config(levels=3, hysteresis=.5), trade_from=start)
+        self.assertLess(held['bid_replacements'], plain['bid_replacements'])
+        altered = bars[:1000] + [Bar(b.t, b.o*2, b.h*2, b.l*2, b.c*2, b.v) for b in bars[1000:]]
+        cut = run_g2(altered, 5, G2Config(levels=3, hysteresis=.5), trade_from=start)
+        self.assertEqual(held['curve'][:1000], cut['curve'][:1000])
+
     def test_fifo_realized_profit_and_fees(self):
         book = FifoBook(1000.)
         quantity = book.buy(100., 100., .0004)
