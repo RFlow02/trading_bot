@@ -182,6 +182,73 @@ class ContinuousG2Tests(unittest.TestCase):
             self.assertEqual(report['admissions']['@107']['reasons'], ['CLOSED_KAMA_WARMUP_INSUFFICIENT'])
             self.assertEqual(set(report['pairs']), {'@1'})
 
+    def test_quiet_coin_is_admitted_with_the_venue_empty_candles(self):
+        """Live 2026-10-24 (24 h run): @260 had not traded since its newest 5m candle, which the venue publishes only
+        after a later trade, and was refused as stale. A trades snapshot proving no trade since then admits it."""
+        from orchestration.orchestration_tests.test_hyperliquid_continuous import at
+
+        class ShortWait(ContinuousCampaign):
+            ADMISSION_WAIT_MS = 2_000
+
+        def quiet_header():
+            h = g2_header()
+            h['candles']['@107'] = candles_5m(end=WALL - 300_000)      # no candle for [WALL - 5m, WALL)
+            return h
+
+        def quiet_stream(last_trade=None, extra=()):
+            items = [f for f in stream() if not (f['channel'] == 'trades' and f['data'][0]['coin'] == '@107')]
+            if last_trade is not None:                                   # the subscription's recent-trades snapshot
+                items.append(at(200, 'trades', [dict(coin='@107', time=last_trade, tid=10**6, side='A', px='100',
+                                                      sz='1')]))
+            return sorted(items + list(extra), key=lambda f: f['received_ms'])
+
+        newest_candle_end = WALL - 300_001
+        with tempfile.TemporaryDirectory() as d:
+            campaign, report = run(d, quiet_header(), quiet_stream(newest_candle_end - 100_000), factory=ShortWait)
+            self.assertEqual({a['status'] for a in report['admissions'].values()}, {'OPERATOR_EXPLICIT_PAPER_ONLY'})
+            self.assertEqual(set(report['pairs']), {'@1', '@107'})
+            self.assertGreater(report['counts']['quiet_tail_extensions'], 0)
+            self.assertNotIn('quiet_tail_contradicted', report['counts'])
+            self.assertIn('BID', {o['side'] for o in report['pairs']['@107']['active_orders']})
+            tail = campaign.sessions['@107'].candles
+            self.assertEqual((tail[-1]['t'], tail[-1]['T'], tail[-1]['n']), (WALL - 300_000, WALL - 1, 0))
+            self.assertEqual({tail[-1][k] for k in 'ohlc'}, {tail[-2]['c']})   # the venue's empty candle
+            self.assertIs(campaign._quiet_tail('@107', WALL + 10_000), campaign._quiet_tail('@107', WALL + 10_000))
+            self.assertIs(campaign._quiet_tail('@1', WALL + 10_000), campaign.candles['@1'])   # fresh: unchanged
+            result = replay_campaign(Path(d)/'capture', Path(d)/'replay', campaign_factory=ShortWait)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
+        late = at(20_000, 'trades', [dict(coin='@107', time=WALL - 100, tid=10**6 + 1, side='A', px='1000', sz='1')])
+        with tempfile.TemporaryDirectory() as d:                         # a trade later seen inside them is counted
+            _, report = run(d, quiet_header(), quiet_stream(newest_candle_end - 100_000, [late]), factory=ShortWait)
+            self.assertEqual(report['counts']['quiet_tail_contradicted'], 1)
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+        gap = at(5_000, 'gap', dict(reason='ConnectionError', generation=1))
+        for name, items in (('traded after the newest candle', quiet_stream(newest_candle_end + 1)),
+                            ('no trades snapshot', quiet_stream()),
+                            ('snapshot before a reconnect', quiet_stream(newest_candle_end - 100_000, [gap]))):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                _, report = run(d, quiet_header(), items, factory=ShortWait)
+                self.assertEqual(report['admissions']['@107']['reasons'], ['CLOSED_KAMA_WARMUP_INSUFFICIENT'])
+                self.assertEqual(set(report['pairs']), {'@1'})
+
+    def test_a_trade_of_the_start_snapshot_block_precedes_the_session(self):
+        """What-if on the 24 h capture (2026-10-24): Paper processed the start book update, then a trade stamped with
+        the same ms was drained; it failed the Paper causality check and would have stopped the run at its start."""
+        from orchestration.orchestration_tests.test_hyperliquid_continuous import at
+        with tempfile.TemporaryDirectory() as d:
+            campaign, _ = run(d, g2_header(), stream())
+            coin, start = min(((c, campaign.observer.books[c].snapshot.exchange_time_ms) for c in campaign.sessions),
+                              key=lambda x: x[1])
+        self.assertLessEqual(start, WALL + 10_100 - 500)       # drained by the fixture's trades at WALL + 10.1 s
+        bbo = at(10_150, 'bbo', dict(coin=coin, time=start, bbo=[dict(px='99', sz='100', n=1), dict(px='101', sz='100', n=1)]))
+        trade = at(10_160, 'trades', [dict(coin=coin, time=start, tid=10**6, side='A', px='99', sz='1')])
+        items = sorted(list(stream()) + [bbo, trade], key=lambda f: f['received_ms'])
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, g2_header(), items)
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            self.assertEqual(report['counts']['pre_session_events_not_simulated'], 1)
+            self.assertNotIn('late_trades_not_simulated', report['counts'])
+
     def test_g2_settings_are_required_for_g2_only(self):
         for h in (dict(g2_header(), continuous=dict(g2_header()['continuous'], g2=None)),):
             h['continuous'].pop('g2')
