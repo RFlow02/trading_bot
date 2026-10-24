@@ -146,3 +146,15 @@ drawdown). The operator asked for one compromise between them.
 - Fresh data, never used by any decision: `stark_evidence/hyperliquid_public_20261024_fresh`, same 29 pairs, bars
   after the previous forward set's end (1792783490360). About 20 hours: reported for the three variants,
   descriptive only (too short to decide). The earlier forward set (seen) is not reused.
+
+## Amendment A6 (2026-10-24, before computing it): 3 levels instead of 6
+
+Reason: the operator asked for 3 bid levels (and 3 seeded ask lots). N was last compared on the base grid (rule 1,
+no cap/WIDEN/hysteresis), never on the live policy. Declared as the last TRAIN-only variant before the continuous
+Paper run collects new data: each further variant on the same TRAIN data raises the risk of fitting it.
+
+- Variants: the live policy (KAMA_MIN, k = 1, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25, FIXED) with N = 6
+  (current) and N = 3 (lot = capital / 3; start inventory as 3 lots at +1..+3 spacings).
+- Decision on TRAIN only: adopt N = 3 iff its TRAIN 5m median alpha is higher than N = 6's, its TRAIN 15m median
+  drawdown is not above N = 6's (12.31%), its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha
+  > 0. Else N = 6 stays. The fresh 18.9 h set is descriptive only.
