@@ -1,4 +1,5 @@
 """Continuous Hyperliquid Paper campaign on declared synthetic frames carrying exchange-time bounds."""
+from decimal import Decimal as D
 import heapq
 from pathlib import Path
 import tempfile
@@ -112,6 +113,43 @@ class ContinuousCampaignTests(unittest.TestCase):
             with self.subTest(proof=proof), tempfile.TemporaryDirectory() as d:
                 _, report = run(d, list(stream(gap_at=25_000)) + [at(41_000, 'gap_proof', proof)])
                 self.assertEqual(report['status'], 'STOPPED_GAP_FILL_AMBIGUOUS')
+
+    def snapshot_items(self, extra=()):
+        """A gap, then each coin's first trades message repeating the last trades observed before it (the venue's
+        recent-trades snapshot), optional unobserved trades, and a candle proof whose range reaches the bids."""
+        before = [f for f in stream() if f['received_ms'] - 1000000 < 25_000]
+        after = [f for f in stream() if f['received_ms'] - 1000000 >= 25_000]
+        gap = at(24_999, 'gap', dict(reason='ConnectionError', generation=1))
+        snapshots = [at(25_000, 'trades', [dict(coin=coin, time=WALL + 24_600, tid=98, side='A', px='98.9', sz='0.5'),
+                                           dict(coin=coin, time=WALL + 24_600, tid=99, side='B', px='101.1', sz='0.5')]
+                        + [dict(t, coin=coin) for t in extra]) for coin in ('@1', '@107')]
+        proof = at(41_000, 'gap_proof', dict(candles={coin: minute_candles('97', '100.5') for coin in ('@1', '@107')}))
+        return before + [gap] + snapshots + after + [proof]
+
+    def test_trade_snapshot_covering_the_gap_proves_it_even_when_candles_reach_orders(self):
+        """Live 10 h run, third gap: zero trades inside the gap, but the 1m candle range reached a resting order."""
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, self.snapshot_items())
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            verdicts = report['gaps'][0]['verdicts']
+            self.assertEqual({v['basis'] for v in verdicts.values()}, {'TRADE_SNAPSHOT_COVERS_GAP'})
+            self.assertEqual({v['gap_trades'] for v in verdicts.values()}, {0})
+
+    def test_unobserved_gap_trade_through_a_resting_bid_is_ambiguous(self):
+        hit = dict(time=WALL + 24_800, tid=10**6, side='A', px='1', sz='0.5')
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, self.snapshot_items([hit]))
+            self.assertEqual(report['status'], 'STOPPED_GAP_FILL_AMBIGUOUS')
+            self.assertIn('GAP_TRADE_REACHES_RESTING_ORDER', {v['basis'] for v in report['gaps'][0]['verdicts'].values()})
+
+    def test_minutes_without_candles_before_a_later_candle_had_no_trade(self):
+        from orchestration.hyperliquid_continuous import ContinuousCampaign as C
+        orders = {('BID', D('99'))}
+        later = [dict(t=WALL + 120_000, T=WALL + 179_999, l='99.5', h='100.5')]
+        verdict = C._gap_verdict('@1', WALL + 1_000, WALL + 61_000, orders, dict(candles={'@1': later}))
+        self.assertEqual((verdict['status'], verdict['basis']), ('PROVEN_FILL_FREE', 'NO_TRADE_IN_GAP_MINUTES'))
+        verdict = C._gap_verdict('@1', WALL + 1_000, WALL + 61_000, orders, dict(candles={'@1': []}))
+        self.assertEqual((verdict['status'], verdict['basis']), ('AMBIGUOUS', 'MINUTE_CANDLES_MISSING'))
 
     def test_unsimulated_trades_stop_only_when_they_could_touch_a_resting_order(self):
         cases = ((dict(px='1000'), 'STOPPED_WITH_HELD_CAPITAL'), (dict(px='1'), 'STOPPED_UNSIMULATED_TRADE_COULD_FILL'))
