@@ -135,3 +135,17 @@ Rule fixed before the run. **N = 6 kept.** Declared as the last TRAIN-only varia
 
 N = 3 is below N = 6 on 86% of pairs (TRAIN 5m, sign-test p 0.0001): a lot of capital / 3 brings inventory near the
 75% cap in one fill, so exposure rises and each larger lot needs a larger rebound to sell above its cost.
+
+## Amendment A7: volatility-scaled lots (evidence/amendment_a7_screen.json)
+
+Rule and R (77.3 bp) fixed before the run. **Screen failed: FIXED stays**; no fresh confirmation is due.
+
+| Lots | TRAIN 5m alpha / net / drawdown / exposure | TRAIN 15m alpha / mean / net / drawdown / exposure |
+|---|---|---|
+| FIXED | +1.22 / -2.48 / 8.92% / 0.36 | +0.67 / +0.55 / +1.96 / 12.31% / 0.34 |
+| VOL | +1.51 / -1.89 / 8.33% / 0.41 | +0.50 / -0.59 / +0.87 / 11.70% / 0.38 |
+
+Failed conditions: TRAIN 15m drawdown 11.70% > 11.31% (FIXED - 1 point) and TRAIN 15m mean alpha -0.59 < 0. The
+higher TRAIN 5m median hides a per-pair loss: VOL is below FIXED on 66% of pairs at 5m (median difference -0.22,
+sign-test p 0.14) and 59% at 15m (-0.46). Most bars sit below the pooled median spacing on liquid pairs, so their
+lots grow toward double and exposure rises (0.36 -> 0.41) instead of risk being redistributed.
