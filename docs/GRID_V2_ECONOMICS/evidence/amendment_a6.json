@@ -1,0 +1,133 @@
+{
+ "amendment": "A6",
+ "adopt_three_levels": false,
+ "chosen": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5_WIDEN2_H0.25",
+ "variants": {
+  "6": {
+   "variant": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5_WIDEN2_H0.25",
+   "train5": {
+    "pairs": 29,
+    "median_alpha": 1.2194580629161131,
+    "mean_alpha": -0.41818607718068934,
+    "positive_share": 0.6551724137931034,
+    "median_round_trips_per_day": 1.1036832020438578,
+    "median_net": -2.479341361496634,
+    "median_drawdown": 8.924313407208862,
+    "median_exposure": 0.35565016918238407,
+    "median_realized": 2.762359703675375,
+    "median_unrealized": -5.540453497562714
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": 0.7097063627677613,
+    "mean_alpha": -0.6216919767501324,
+    "positive_share": 0.6206896551724138,
+    "median_round_trips_per_day": 0.9298321136461473,
+    "median_net": -3.2361919787905036,
+    "median_drawdown": 9.146970407272958,
+    "median_exposure": 0.3773013507762801,
+    "median_realized": 2.4877820172634455,
+    "median_unrealized": -5.138288520139157
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": 0.6749745452316205,
+    "mean_alpha": 0.5478883415699158,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.2350418623647132,
+    "median_net": 1.9601739772165505,
+    "median_drawdown": 12.307191523267235,
+    "median_exposure": 0.33824958696981666,
+    "median_realized": 10.085250045626985,
+    "median_unrealized": -5.703532683491329
+   },
+   "fresh_descriptive": {
+    "pairs": 29,
+    "median_alpha": 0.01978196286568701,
+    "mean_alpha": 0.16268978752892158,
+    "positive_share": 0.5862068965517241,
+    "median_round_trips_per_day": 1.2743362831858407,
+    "median_net": -1.4783709867555506,
+    "median_drawdown": 3.212599956073525,
+    "median_exposure": 0.6407601130270445,
+    "median_realized": 0.06014951274330258,
+    "median_unrealized": -1.6292053252093537
+   },
+   "fresh_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": -0.06128468604270985,
+    "a_better_share": 0.4482758620689655,
+    "sign_test_p": 0.711071103811264
+   }
+  },
+  "3": {
+   "variant": "G2_KAMA_MIN_k1_N3_LOT_TP_cap0.75_b0.5_WIDEN2_H0.25",
+   "train5": {
+    "pairs": 29,
+    "median_alpha": -0.12611225264677195,
+    "mean_alpha": -2.299142878145855,
+    "positive_share": 0.4482758620689655,
+    "median_round_trips_per_day": 0.8584202682563338,
+    "median_net": -5.903733585157522,
+    "median_drawdown": 12.014525089200278,
+    "median_exposure": 0.5301555666539208,
+    "median_realized": 2.704650824945486,
+    "median_unrealized": -9.773444971760386
+   },
+   "train5_through5": {
+    "pairs": 29,
+    "median_alpha": -0.22053402075358886,
+    "mean_alpha": -2.5283883540503664,
+    "positive_share": 0.4482758620689655,
+    "median_round_trips_per_day": 0.6131573344688098,
+    "median_net": -6.137363458832656,
+    "median_drawdown": 12.50358904724692,
+    "median_exposure": 0.5304150693114927,
+    "median_realized": 2.704650824945486,
+    "median_unrealized": -10.05557096625638
+   },
+   "train15": {
+    "pairs": 29,
+    "median_alpha": -0.13331888875885856,
+    "mean_alpha": 0.07937019530435253,
+    "positive_share": 0.4827586206896552,
+    "median_round_trips_per_day": 1.0782111496834796,
+    "median_net": -0.3342615673392224,
+    "median_drawdown": 17.0961909408476,
+    "median_exposure": 0.4700868283556932,
+    "median_realized": 14.616773723163362,
+    "median_unrealized": -10.564002012460584
+   },
+   "fresh_descriptive": {
+    "pairs": 29,
+    "median_alpha": 0.013205681129354996,
+    "mean_alpha": 0.12304706522896161,
+    "positive_share": 0.5517241379310345,
+    "median_round_trips_per_day": 1.2743362831858407,
+    "median_net": -1.7448790767793154,
+    "median_drawdown": 3.488713885808936,
+    "median_exposure": 0.7027295768905734,
+    "median_realized": 0.02999246571529568,
+    "median_unrealized": -1.8644692278118187
+   },
+   "fresh_vs_u1_descriptive": {
+    "n": 29,
+    "median_diff": -0.07361254154974906,
+    "a_better_share": 0.41379310344827586,
+    "sign_test_p": 0.45825831964612007
+   }
+  }
+ },
+ "paired_train5_three_vs_six": {
+  "n": 29,
+  "median_diff": -0.5855326025593737,
+  "a_better_share": 0.13793103448275862,
+  "sign_test_p": 0.00010371580719947815
+ },
+ "paired_fresh_three_vs_six": {
+  "n": 29,
+  "median_diff": -0.015089707686502751,
+  "a_better_share": 0.3793103448275862,
+  "sign_test_p": 0.26493089646101
+ }
+}

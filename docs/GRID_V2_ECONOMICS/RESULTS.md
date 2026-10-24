@@ -123,3 +123,15 @@ output: the fresh window was below the shared 24 h minimum; fixed to 12 h for th
 TAPER is below FIXED on 79% of pairs (TRAIN 5m, sign-test p 0.002) and has the highest drawdown: weighting the
 deeper levels buys more inventory deep in declines, where each lot needs a larger rebound to sell above its cost.
 On the fresh hours the three are indistinguishable. The choice stays between FIXED (return) and SPREAD (risk).
+
+## Amendment A6: 3 levels vs 6 on the live policy (evidence/amendment_a6.json)
+
+Rule fixed before the run. **N = 6 kept.** Declared as the last TRAIN-only variant before new Paper data.
+
+| N | TRAIN 5m alpha / net / drawdown / exposure / round trips per day | TRAIN 15m alpha / mean / drawdown | fresh 18.9 h |
+|---|---|---|---|
+| 6 | +1.22 / -2.48 / 8.9% / 0.36 / 1.10 | +0.67 / +0.55 / 12.31% | +0.02, 59% positive, dd 3.21% |
+| 3 | -0.13 / -5.90 / 12.0% / 0.53 / 0.86 | -0.13 / +0.08 / 17.10% | +0.01, 55%, dd 3.49% |
+
+N = 3 is below N = 6 on 86% of pairs (TRAIN 5m, sign-test p 0.0001): a lot of capital / 3 brings inventory near the
+75% cap in one fill, so exposure rises and each larger lot needs a larger rebound to sell above its cost.
