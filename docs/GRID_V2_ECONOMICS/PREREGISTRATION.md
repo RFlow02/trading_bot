@@ -94,3 +94,18 @@ follows, which is not knowable ex ante. A2 tests whether a causal trend measure 
   median alpha > 0; then the highest TRAIN 5m median alpha.
 - No unseen holdout is available (the 4-day forward set was seen in A1): its numbers are descriptive only. The
   out-of-sample test of the chosen variant is the continuous Paper run on new data.
+
+## Amendment A3 (2026-10-24, before computing any hysteresis variant)
+
+Reason: the live 10h run showed quote churn - bids cancelled and re-placed every ~5 min for moves of median 1.9 bp
+(@188) and 11 bp (@206) against a spacing of ~70-100 bp. Live, each move costs queue priority and venue request
+budget; the bar lab re-decides every bar and cannot show this cost.
+
+- Hysteresis h: a resting bid of a level stays at its price (and remaining quantity) while the newly desired price
+  of that level is within h x spacing of it (relative); beyond that it is replaced. Asks are unaffected (lot
+  targets are fixed).
+- Variants: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2) with h in {0, 0.25, 0.5}.
+- Extra metric: bid price replacements per day (median across pairs).
+- Decision on TRAIN only (non-inferiority): adopt the largest h whose TRAIN 5m median alpha is at least the h = 0
+  value minus 0.05 percentage points, with TRAIN 15m median drawdown <= 12%, TRAIN 15m mean alpha >= 0 and TRAIN 5m
+  through-5 median alpha > 0. Otherwise h = 0. The forward set is descriptive only.
