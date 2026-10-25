@@ -17,7 +17,10 @@ Differences from the finite campaign, each explicit and recorded:
   boundary by QUIET_PROOF_MARGIN_MS, the missing candles are the venue's empty ones (OHLC = previous close, volume 0)
   and are appended for the policy; a trade later seen inside them is counted (quiet_tail_contradicted). Live
   2026-10-24 (24 h run): @260 had traded last 1792861696830, before its newest candle's end, and was refused.
-- Late or stale public trades are never simulated; one that could have touched a resting order stops the run.
+- Late or stale public trades are never simulated; one that could have touched a resting order stops the run, except
+  in the recent-trades snapshot after a reconnect (up to 30 trades, some minutes old): its trades before the gap
+  were streamed live, and unobserved ones inside it are judged by the gap proof. Live 2026-10-25 (24 h run, third
+  reconnect): already simulated trades re-sent by the snapshot stopped the run as unsimulated.
 - Trade-identity dedupe keeps a bounded exchange-time retention instead of a lifetime budget.
 - Equity history: drawdowns are tracked exactly per step, but the kept curve is thinned to one point per
   CURVE_SAMPLE_MS of local time (a per-step curve grew ~14k points per 20 min of 3 pairs).
@@ -85,6 +88,7 @@ class ContinuousCampaign(HyperliquidCampaign):
         self.newest_trade = {}                      # coin -> newest trade time seen since the latest (re)subscription
         self.quiet_spans = {}                       # coin -> (newest real candle end, newest appended empty candle end)
         self._quiet_cache = {}
+        self._resubscribe_snapshot = None           # coin whose recent-trades snapshot the current frame carries
 
     # -- admission and time ------------------------------------------------------------------------
     def select(self, frame):
@@ -135,6 +139,7 @@ class ContinuousCampaign(HyperliquidCampaign):
     # -- recorded runner channels --------------------------------------------------------------------
     def _extra_channel(self, frame):
         channel, data = frame['channel'], frame['data']
+        self._resubscribe_snapshot = None
         if channel == 'clock_epoch':
             self.clock_epochs.append(dict(index=data['epoch']['index'], epoch_id=data['epoch_id'],
                                           received_ms=frame['received_ms']))
@@ -156,6 +161,7 @@ class ContinuousCampaign(HyperliquidCampaign):
                         # First trades message after a reconnect is the venue's recent-trades snapshot; every
                         # trade after its receipt is streamed, so the unobserved interval ends at this bound.
                         self.open_gap['resumed'][coin] = self._exchange_now(frame, processing=False)[1]
+                        self._resubscribe_snapshot = coin
                     self.last_trade_ms[coin] = max(self.last_trade_ms.get(coin, 0), raw['time'])
         return False
 
@@ -268,6 +274,9 @@ class ContinuousCampaign(HyperliquidCampaign):
     def _stale_trade(self, coin, raw, frame):
         if not self.sessions:
             return super()._stale_trade(coin, raw, frame)
+        if self.open_gap is not None and coin == self._resubscribe_snapshot:
+            self.counts['gap_snapshot_trades_left_to_proof'] += 1
+            return
         self._unsimulated_trade(coin, raw, 'stale_trades_not_simulated')
 
     def _late_event(self, coin, channel, raw):
