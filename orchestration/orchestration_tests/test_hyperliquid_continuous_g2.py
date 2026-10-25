@@ -249,6 +249,33 @@ class ContinuousG2Tests(unittest.TestCase):
             self.assertEqual(report['counts']['pre_session_events_not_simulated'], 1)
             self.assertNotIn('late_trades_not_simulated', report['counts'])
 
+    def test_partial_fills_after_a_lot_becomes_dust_sell_that_dust(self):
+        """Live 2026-10-25 (24 h run v3, @256 seed lot -2): a partial fill left 323.28 base (5.5 USDC) on a resting
+        ask; the lot was released as dust and the next partial fill of the same order raised KeyError: -2."""
+        from types import SimpleNamespace
+        from integration.integration_files.hyperliquid_campaign_session import CampaignPaperSession
+        journal = []
+        session = SimpleNamespace(g2_owner={'ask': -2, 'bid': 3}, g2_lots={-2: (D('1063.231311'), D('0.0171211'))},
+                                  g2_order_spacing={'bid': .01}, g2_released=set(),
+                                  journal=SimpleNamespace(append=lambda kind, **f: journal.append((kind, f))))
+        fill = lambda order, price, size: CampaignPaperSession._g2_fill(session, order, D(price), D(size), D(0))
+        ask = lambda remaining: SimpleNamespace(client_order_id='ask', side='ASK', remaining_quantity=remaining)
+        fill(ask(323.28), '0.017122', '739.95')
+        self.assertNotIn(-2, session.g2_lots)                           # dust released, its ask still rests
+        self.assertEqual(session.g2_released, {'ask'})
+        fill(ask(0.), '0.017122', '323.28')                             # the rest of the same order: no KeyError
+        self.assertEqual(journal[-1], ('g2_lot', dict(key=-2, lot=None, released_dust_sold='323.28')))
+        self.assertEqual(session.g2_lots, {})
+        session.g2_lots[-1] = (D('130.137924'), D('0.37'))              # rounding dust after a fully filled ask
+        session.g2_owner['done'] = -1
+        fill(SimpleNamespace(client_order_id='done', side='ASK', remaining_quantity=0.), '0.37', '130.13')
+        self.assertNotIn(-1, session.g2_lots)
+        self.assertNotIn('done', session.g2_released)
+        with self.assertRaises(ValueError):                             # a live lot still refuses an oversell
+            session.g2_lots[-3] = (D('100'), D('1'))
+            session.g2_owner['big'] = -3
+            fill(SimpleNamespace(client_order_id='big', side='ASK', remaining_quantity=0.), '1', '101')
+
     def test_g2_settings_are_required_for_g2_only(self):
         for h in (dict(g2_header(), continuous=dict(g2_header()['continuous'], g2=None)),):
             h['continuous'].pop('g2')

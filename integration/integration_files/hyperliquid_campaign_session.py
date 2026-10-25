@@ -59,6 +59,7 @@ class CampaignPaperSession(HyperliquidPaperSession):
         # G2 lots: key -> (net quantity, target). Bid level j >= 1, seeded start lots j <= -1.
         self.g2=g2;self.g2_lots={} if g2 is None else {k:(q,t) for k,q,t in g2['seed']}
         self.g2_keys={};self.g2_spacing={};self.g2_owner={};self.g2_order_spacing={};self._g2_inputs=None
+        self.g2_released=set()  # asks still resting after their lot was released as dust: their rest sells that dust
         self.desired_order_policy=None if strategy in ('TRADITIONAL','U2') else self._policy
 
     def _before_route(self,market):
@@ -211,10 +212,16 @@ class CampaignPaperSession(HyperliquidPaperSession):
             else:total=net
             self.g2_lots[key]=(total,target)
         else:
+            if order.client_order_id in self.g2_released:
+                # Live 2026-10-25: a partial fill left 5.5 USDC (dust, released below) while the ask still rested;
+                # the next partial fill of the same order found no lot and stopped the run.
+                self.journal.append('g2_lot',key=key,lot=None,released_dust_sold=str(size));return
             held,target=self.g2_lots[key]
             if size>held:raise ValueError('G2 lot oversold')
             left=add_quantities(held,-size)
-            if left*target<10:del self.g2_lots[key]  # below the venue minimum: dust stays as base, never sold by G2
+            if left*target<10:  # below the venue minimum: dust stays as base, never sold by a new G2 ask
+                del self.g2_lots[key]
+                if order.remaining_quantity>0:self.g2_released.add(order.client_order_id)
             else:self.g2_lots[key]=(left,target)
         self.journal.append('g2_lot',key=key,lot=None if key not in self.g2_lots else [str(v) for v in self.g2_lots[key]])
 
