@@ -4,6 +4,7 @@ Never orders, signs or uses credentials.
 run:      python -E -s -B -m research.run_hl_continuous_paper run --config config/hyperliquid_continuous_paper_g2_v1.json --output DIR --hours 72
           (--minutes N instead of --hours for a short smoke run; its verdict is INCONCLUSIVE_SHORT_RUN)
 replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR2 [--queue-multiplier 2]
+          [--g2 '{"hysteresis": 0}']   (counterfactual G2 policy on the same recorded market)
 evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
 
 The verdict criteria are read from the config, i.e. declared before the run; evaluate never changes them.
@@ -335,6 +336,7 @@ def main(argv=None):
     again.add_argument('--output', type=Path, required=True)
     again.add_argument('--queue-multiplier', type=int)
     again.add_argument('--allow-incomplete', action='store_true')
+    again.add_argument('--g2', type=json.loads, help='JSON object of G2Config fields to replace (counterfactual)')
     judge = sub.add_parser('evaluate')
     judge.add_argument('--config', type=Path, required=True)
     judge.add_argument('--report', type=Path, required=True)
@@ -348,7 +350,8 @@ def main(argv=None):
         print(json.dumps(dict(status=report['status'], verdict=verdict, portfolio=report['portfolio']), default=str))
     elif args.command == 'replay':
         result = replay_campaign(args.capture, args.output, allow_incomplete=args.allow_incomplete,
-                                 queue_multiplier=args.queue_multiplier, campaign_factory=ContinuousCampaign)
+                                 queue_multiplier=args.queue_multiplier, campaign_factory=ContinuousCampaign,
+                                 g2_changes=args.g2)
         original = args.capture.parent/'report.json'
         if original.is_file():  # the replayed report keeps the live run's duration for evaluate
             result['report']['run'] = json.loads(original.read_bytes()).get('run')

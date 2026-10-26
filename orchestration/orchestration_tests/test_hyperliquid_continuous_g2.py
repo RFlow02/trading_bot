@@ -276,6 +276,21 @@ class ContinuousG2Tests(unittest.TestCase):
             session.g2_owner['big'] = -3
             fill(SimpleNamespace(client_order_id='big', side='ASK', remaining_quantity=0.), '1', '101')
 
+    def test_counterfactual_g2_replay_changes_only_the_policy(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, g2_header(), stream())
+            same = replay_campaign(Path(d)/'capture', Path(d)/'same', campaign_factory=ContinuousCampaign)
+            self.assertEqual(same['status'], 'EXACT_REPLAY')
+            other = replay_campaign(Path(d)/'capture', Path(d)/'other', campaign_factory=ContinuousCampaign,
+                                    g2_changes=dict(levels=3, inventory_cap=.75))
+            self.assertEqual(other['status'], 'COUNTERFACTUAL')
+            self.assertTrue(other['configuration_changed'])
+            self.assertNotEqual(other['report']['pairs'], report['pairs'])
+            self.assertEqual(other['report']['selection'], report['selection'])     # same coins, same market
+            with self.assertRaises(ValueError):
+                replay_campaign(Path(d)/'capture', Path(d)/'bad', campaign_factory=ContinuousCampaign,
+                                g2_changes=dict(unknown=1))
+
     def test_g2_settings_are_required_for_g2_only(self):
         for h in (dict(g2_header(), continuous=dict(g2_header()['continuous'], g2=None)),):
             h['continuous'].pop('g2')

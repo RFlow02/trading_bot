@@ -15,12 +15,21 @@ class ReplayAudit:
 
 
 def replay_campaign(capture_path,output,*,allow_incomplete=False,queue_multiplier=None,strategy=None,
-                    campaign_factory=HyperliquidCampaign):
+                    campaign_factory=HyperliquidCampaign,g2_changes=None):
+    """g2_changes: G2Config fields replacing the recorded ones (a counterfactual policy on the same market frames;
+    Paper orders never moved the venue, so every recorded frame stays valid for any policy)."""
     header,manifest=recording_info(capture_path,allow_incomplete=allow_incomplete)
-    changed=queue_multiplier is not None or strategy is not None
+    changed=queue_multiplier is not None or strategy is not None or bool(g2_changes)
     header=deepcopy(header)
     if queue_multiplier is not None:header['config']['queue_multiplier']=queue_multiplier
     if strategy is not None:header['config']['policy']=strategy
+    if g2_changes:
+        from dataclasses import fields
+        from quote_engine.quote_files.adaptive_grid import G2Config
+        g2=(header.get('continuous') or {}).get('g2')
+        if g2 is None or not set(g2_changes)<={f.name for f in fields(G2Config)}:
+            raise ValueError('G2 counterfactual requires a G2 capture and known G2 fields')
+        g2['config'].update(g2_changes)
     strict=manifest['status']=='COMPLETE' and not changed
     sink=ReplayAudit(iter_recording(capture_path,manifest),strict)
     campaign=campaign_factory(Path(output),header,sink)
