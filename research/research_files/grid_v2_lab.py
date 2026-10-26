@@ -31,8 +31,10 @@ class FifoBook:
         self.base += quantity
         self.fees += notional*fee
         self.buys += 1
-        for key in keys:
-            self._named[key] = (quantity/len(keys), notional/quantity)
+        for key in keys:                # a second purchase under one key (an A8 buyback refilled) joins its lot
+            held, unit = self._named.get(key, (0., 0.))
+            share = quantity/len(keys)
+            self._named[key] = (held + share, (held*unit + share*notional/quantity)/(held + share))
         if not keys:
             self._lots.append([quantity, notional/quantity])
         return quantity
@@ -107,6 +109,17 @@ def warmup_bars(minutes):
     return max(round(PineParams().kama_slow_period*PineParams().reference_minutes/minutes), round(1500/minutes)) + 2
 
 
+def add_lot(lots, lot):
+    """A purchase under a key that already holds a lot (an A8 buyback bought in two fills) joins it at the
+    quantity-weighted target, as the live session does; any other key appends."""
+    prior = next((held for held in lots if held.level == lot.level), None)
+    if prior is None:
+        return lots + [lot]
+    total = prior.quantity + lot.quantity
+    joined = Lot(lot.level, total, (prior.quantity*prior.target + lot.quantity*lot.target)/total)
+    return [joined if held is prior else held for held in lots]
+
+
 def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps=0., trade_from=0, cache=None):
     """Simulate one window. trade_from: first trading bar (earlier bars only warm the indicators)."""
     closes = [b.c for b in bars]
@@ -163,7 +176,7 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
             if bar.l < price*(1 - through):
                 quantity = book.buy(amount, price, fee, keys=(level,) if config.asks == 'LOT_TP' else ())
                 if config.asks == 'LOT_TP':
-                    lots.append(Lot(level, quantity, price*(1 + spacing)))
+                    lots = add_lot(lots, Lot(level, quantity, price*(1 + spacing)))
                 if level in buybacks:                    # A8: what this bid bought leaves the buyback
                     left = buybacks[level][1] - amount
                     if left < MIN_NOTIONAL:

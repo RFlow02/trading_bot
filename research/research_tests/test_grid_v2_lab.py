@@ -6,7 +6,7 @@ import unittest
 from quote_engine.quote_files.adaptive_grid import G2Config, hourly_sigma
 from research.research_files.grid_strategy_lab import Bar
 from research.research_files.grid_v2_lab import (
-    FifoBook, market_cache, run_g2, selection_score, sigma_series, warmup_bars,
+    FifoBook, add_lot, market_cache, run_g2, selection_score, sigma_series, warmup_bars,
 )
 
 
@@ -58,6 +58,20 @@ class GridV2LabTests(unittest.TestCase):
         altered = bars[:1000] + [Bar(b.t, b.o*2, b.h*2, b.l*2, b.c*2, b.v) for b in bars[1000:]]
         cut = run_g2(altered, 5, G2Config(levels=6, inventory_cap=.75, start_base=.5, buyback=True), trade_from=start)
         self.assertEqual(bought_back['curve'][:1000], cut['curve'][:1000])
+
+    def test_a_buyback_bought_in_two_fills_is_one_lot(self):
+        """A8 TRAIN screen, first run: a buyback funded in two bars bought twice under one key; the second purchase
+        replaced the first in the book and the lot list held two entries, and the second sale raised KeyError."""
+        from quote_engine.quote_files.adaptive_grid import Lot
+        book = FifoBook(1000.)
+        first = book.buy(100., 100., 0., keys=(1119,))
+        second = book.buy(50., 98., 0., keys=(1119,))
+        book.sell(first + second, 101., 0., key=1119)
+        self.assertAlmostEqual(book.realized, (first + second)*101 - 150.)
+        lots = add_lot(add_lot([Lot(-1, 1., 105.)], Lot(1119, first, 101.)), Lot(1119, second, 99.))
+        self.assertEqual([lot.level for lot in lots], [-1, 1119])
+        self.assertAlmostEqual(lots[1].quantity, first + second)
+        self.assertAlmostEqual(lots[1].target, (first*101 + second*99)/(first + second))
 
     def test_fifo_realized_profit_and_fees(self):
         book = FifoBook(1000.)
