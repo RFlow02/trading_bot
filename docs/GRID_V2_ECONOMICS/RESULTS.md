@@ -135,3 +135,18 @@ Rule fixed before the run. **N = 6 kept.** Declared as the last TRAIN-only varia
 
 N = 3 is below N = 6 on 86% of pairs (TRAIN 5m, sign-test p 0.0001): a lot of capital / 3 brings inventory near the
 75% cap in one fill, so exposure rises and each larger lot needs a larger rebound to sell above its cost.
+
+## Amendment A8: buyback one spacing below each sale (evidence/amendment_a8_screen.json)
+
+Rule fixed before the run. **Screen failed: the live policy stays**; no live confirmation is due. (A first run of the
+harness stopped on a lab bug before printing any result: a buyback bought in two fills; fixed and rerun.)
+
+| Policy | TRAIN 5m alpha / net / drawdown / exposure / round trips per day | through 5 | TRAIN 15m alpha / mean / net / drawdown |
+|---|---|---|---|
+| live | +1.22 / -2.48 / 8.92% / 0.36 / 1.10 | +0.71 | +0.67 / +0.55 / +1.96 / 12.31% |
+| buyback | -0.61 / -8.42 / 16.04% / 0.67 / 1.96 | -0.94 | +0.18 / -2.37 / -2.06 / 20.49% |
+
+Buyback nearly doubles the round trips but is below the live policy on 86% of pairs at 5m (median difference -1.93,
+sign-test p 0.0001). Buying back one step under every sale keeps refilling inventory near the top: when the price
+then falls, exposure is 0.67 instead of 0.36 and the trend loss swamps the extra cycles. The few bids of the live
+policy in rising markets are its protection, not a defect.
