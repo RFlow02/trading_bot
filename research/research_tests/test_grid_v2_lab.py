@@ -49,6 +49,16 @@ class GridV2LabTests(unittest.TestCase):
         cut = run_g2(altered, 5, G2Config(levels=3, hysteresis=.5), trade_from=start)
         self.assertEqual(held['curve'][:1000], cut['curve'][:1000])
 
+    def test_buyback_adds_round_trips_and_stays_causal(self):
+        bars, start = walk(seed=11), warmup_bars(5)
+        base = G2Config(levels=6, inventory_cap=.75, start_base=.5)
+        plain = run_g2(bars, 5, base, trade_from=start)
+        bought_back = run_g2(bars, 5, G2Config(levels=6, inventory_cap=.75, start_base=.5, buyback=True), trade_from=start)
+        self.assertGreater(bought_back['cycles'], plain['cycles'])
+        altered = bars[:1000] + [Bar(b.t, b.o*2, b.h*2, b.l*2, b.c*2, b.v) for b in bars[1000:]]
+        cut = run_g2(altered, 5, G2Config(levels=6, inventory_cap=.75, start_base=.5, buyback=True), trade_from=start)
+        self.assertEqual(bought_back['curve'][:1000], cut['curve'][:1000])
+
     def test_fifo_realized_profit_and_fees(self):
         book = FifoBook(1000.)
         quantity = book.buy(100., 100., .0004)

@@ -255,8 +255,10 @@ class ContinuousG2Tests(unittest.TestCase):
         from types import SimpleNamespace
         from integration.integration_files.hyperliquid_campaign_session import CampaignPaperSession
         journal = []
+        from quote_engine.quote_files.adaptive_grid import G2Config
         session = SimpleNamespace(g2_owner={'ask': -2, 'bid': 3}, g2_lots={-2: (D('1063.231311'), D('0.0171211'))},
-                                  g2_order_spacing={'bid': .01}, g2_released=set(),
+                                  g2_order_spacing={'bid': .01}, g2_released=set(), g2=dict(config=G2Config()),
+                                  g2_buybacks={},
                                   journal=SimpleNamespace(append=lambda kind, **f: journal.append((kind, f))))
         fill = lambda order, price, size: CampaignPaperSession._g2_fill(session, order, D(price), D(size), D(0))
         ask = lambda remaining: SimpleNamespace(client_order_id='ask', side='ASK', remaining_quantity=remaining)
@@ -290,6 +292,44 @@ class ContinuousG2Tests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay_campaign(Path(d)/'capture', Path(d)/'bad', campaign_factory=ContinuousCampaign,
                                 g2_changes=dict(unknown=1))
+
+    def test_buyback_records_sales_and_its_bids_become_lots(self):
+        """A8: each ask order's sales go to one buyback at the first sale price x (1 - spacing); a bid on it
+        becomes a lot and leaves the buyback."""
+        from types import SimpleNamespace
+        from integration.integration_files.hyperliquid_campaign_session import CampaignPaperSession
+        from quote_engine.quote_files.adaptive_grid import BUYBACK_KEY0, G2Config
+        journal = []
+        session = SimpleNamespace(g2_owner={'ask': -1}, g2_lots={-1: (D('10'), D('10.1'))}, g2_order_spacing={},
+                                  g2_released=set(), g2=dict(config=G2Config(levels=6, buyback=True)), g2_buybacks={},
+                                  g2_buyback_of={}, _g2_next_buyback=BUYBACK_KEY0, _g2_spacing_now=.01,
+                                  journal=SimpleNamespace(append=lambda kind, **f: journal.append((kind, f))))
+        fill = lambda order, price, size: CampaignPaperSession._g2_fill(session, order, D(price), D(size), D(0))
+        ask = SimpleNamespace(client_order_id='ask', side='ASK', remaining_quantity=6.)
+        fill(ask, '10.1', '4')
+        fill(SimpleNamespace(client_order_id='ask', side='ASK', remaining_quantity=0.), '10.1', '6')
+        self.assertEqual(list(session.g2_buybacks), [BUYBACK_KEY0])              # one sale, one buyback
+        price, notional = session.g2_buybacks[BUYBACK_KEY0]
+        self.assertAlmostEqual(price, 10.1*.99)
+        self.assertAlmostEqual(notional, 101.)
+        session.g2_owner['bb'], session.g2_order_spacing['bb'] = BUYBACK_KEY0, .01
+        fill(SimpleNamespace(client_order_id='bb', side='BID', remaining_quantity=5.), '9.999', '5')
+        self.assertAlmostEqual(session.g2_buybacks[BUYBACK_KEY0][1], 101. - 49.995)
+        self.assertEqual(session.g2_lots[BUYBACK_KEY0][0], D('5'))               # a lot sold at fill x (1 + s)
+        fill(SimpleNamespace(client_order_id='bb', side='BID', remaining_quantity=0.), '9.999', '5')
+        self.assertNotIn(BUYBACK_KEY0, session.g2_buybacks)                       # bought back: gone
+        self.assertEqual(session.g2_lots[BUYBACK_KEY0][0], D('10'))
+
+    def test_buyback_campaign_reconciles_and_replays_exactly(self):
+        h = g2_header(cap=.75)
+        h['continuous']['g2']['config'].update(trend='WIDEN', trend_strength=2.0, hysteresis=.25, buyback=True)
+        with tempfile.TemporaryDirectory() as d:
+            campaign, report = run(d, h, stream())
+            for coin, pair in report['pairs'].items():
+                self.assertEqual(pair['reconciliation']['status'], 'RECONCILED')
+            self.assertTrue(any(s.g2_buyback_of for s in campaign.sessions.values()))
+            result = replay_campaign(Path(d)/'capture', Path(d)/'replay', campaign_factory=ContinuousCampaign)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
 
     def test_g2_settings_are_required_for_g2_only(self):
         for h in (dict(g2_header(), continuous=dict(g2_header()['continuous'], g2=None)),):

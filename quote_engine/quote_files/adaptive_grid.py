@@ -15,6 +15,7 @@ ASK_MODES = ('LOT_TP', 'ANCHOR')
 TRENDS = ('NONE', 'PAUSE', 'WIDEN')      # docs/GRID_V2_ECONOMICS amendment A2
 LOT_SIZING = ('FIXED', 'SPREAD', 'TAPER')   # amendments A4, A5
 MIN_SPACING = 0.002        # 20 bp: 2.5x the 8 bp maker round trip
+BUYBACK_KEY0 = 1000        # A8: buyback bids and the lots they buy use keys from here, never a ladder level
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,7 @@ class G2Config:
     trend_strength: float = 0.0
     hysteresis: float = 0.0          # amendment A3: fraction of the spacing a resting bid may drift before a replace
     lot_sizing: str = 'FIXED'        # A4: FIXED budget/N per level, SPREAD the room equally; A5: TAPER n..1 weights
+    buyback: bool = False            # A8: buy each sale's notional back one spacing below the sale
 
     def __post_init__(self):
         if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
@@ -42,6 +44,8 @@ class G2Config:
             raise ValueError('hysteresis must be a fraction of the spacing in [0, 1)')
         if self.lot_sizing not in LOT_SIZING:
             raise ValueError('unknown lot sizing')
+        if type(self.buyback) is not bool or self.buyback and (self.asks != 'LOT_TP' or self.lot_sizing != 'FIXED'):
+            raise ValueError('buyback is a flag for LOT_TP lots of FIXED size')
         if type(self.levels) is not int or not 1 <= self.levels <= 20:
             raise ValueError('levels must be in [1, 20]')
         for name in ('k', 'inventory_cap', 'start_base', 'min_spacing'):
@@ -56,6 +60,7 @@ class G2Config:
         trend = '' if self.trend == 'NONE' else f'_{self.trend}{self.trend_strength:g}'
         hold = f'_H{self.hysteresis:g}' if self.hysteresis else ''
         sizing = '' if self.lot_sizing == 'FIXED' else f'_{self.lot_sizing}'
+        sizing += '_BB' if self.buyback else ''
         return (f'G2_{self.anchor}_k{self.k:g}_N{self.levels}_{self.asks}_cap{self.inventory_cap:g}'
                 f'_b{self.start_base:g}{trend}{hold}{sizing}')
 
@@ -139,13 +144,27 @@ def keep_resting(config, desired_price, resting_price, spacing):
         abs(desired_price/resting_price - 1) < config.hysteresis*spacing
 
 
-def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot_notional, min_notional=10., trend=None):
+def add_buyback(config, buybacks, key, sale_price, notional, spacing):
+    """A8: record a sale (key -> (price, notional), insertion-ordered) to buy back at sale_price x (1 - spacing);
+    a later fill of the same sale adds notional at the first price. At most N are kept, the oldest dropped."""
+    if key in buybacks:
+        price, held = buybacks[key]
+        buybacks[key] = (price, held + notional)
+    else:
+        buybacks[key] = (sale_price*(1 - spacing), notional)
+    while len(buybacks) > config.levels:
+        del buybacks[next(iter(buybacks))]
+
+
+def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot_notional, min_notional=10., trend=None,
+                   buybacks=()):
     """Bids (level, price, notional) and asks (key, price, quantity) resting from this bar-open state.
 
     reference is the last closed price: bids stay below it and asks above it (maker-only). Bids are funded from the
     held quote, nearest level first, while inventory value plus funded bids stays within the cap of equity.
     trend (z, < 0 in declines) only changes bids: PAUSE places none below -strength, WIDEN spaces them up to
-    `strength` times wider; lot targets and asks never change."""
+    `strength` times wider; lot targets and asks never change. buybacks (key, price, notional), A8 only: bids at
+    their recorded prices, funded with the ladder nearest-first; WIDEN does not move them."""
     n = config.levels
     asks = []
     if config.asks == 'LOT_TP':
@@ -178,7 +197,11 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
         targets = [max(min_notional, budget*w/sum(weights)) for w in weights]
     else:
         targets = [lot_notional]*len(levels)
-    for (j, price), target in zip(levels, targets):
+    candidates = list(zip(levels, targets))
+    if config.buyback:
+        candidates += [((key, price), notional) for key, price, notional in buybacks if 0 < price < reference]
+        candidates.sort(key=lambda c: -c[0][1])
+    for (j, price), target in candidates:
         amount = min(target, budget)
         if amount < min_notional:
             break

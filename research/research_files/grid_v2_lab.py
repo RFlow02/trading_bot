@@ -8,7 +8,9 @@ from collections import deque
 import math
 
 from market_data.market_files.pine_kama import kama
-from quote_engine.quote_files.adaptive_grid import Lot, desired_orders, grid_spacing, keep_resting, seed_lots, trend_z
+from quote_engine.quote_files.adaptive_grid import (
+    BUYBACK_KEY0, Lot, add_buyback, desired_orders, grid_spacing, keep_resting, seed_lots, trend_z,
+)
 from research.research_files.grid_strategy_lab import CAPITAL, MAKER_FEE, MIN_NOTIONAL, PineParams
 
 TAKER_FEE = 0.0007        # Hyperliquid Spot tier 0 taker: the optional start inventory is bought at the open
@@ -117,6 +119,7 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
     curve, bases, resting_notional = [None]*len(bars), [None]*len(bars), [None]*len(bars)
     seeded = config.start_base == 0
     resting, replacements = {}, 0                    # bid level -> price resting since an earlier bar (A3)
+    buybacks, next_buyback = {}, BUYBACK_KEY0        # A8
     for i, bar in enumerate(bars):
         j = i - 1
         if j < 0 or i < trade_from or anchor_series[j] is None:
@@ -135,7 +138,8 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
         z = trend_z(slow[j], slow[j - step], sigmas[j]) if j >= step else None
         bids, asks = desired_orders(config, anchor=anchor_series[j], reference=reference, spacing=spacing,
                                     quote=book.quote, base=book.base, lots=lots, lot_notional=lot_notional,
-                                    min_notional=MIN_NOTIONAL, trend=z)
+                                    min_notional=MIN_NOTIONAL, trend=z,
+                                    buybacks=[(k, p, n) for k, (p, n) in buybacks.items()])
         held = []
         for level, price, amount in bids:
             if keep_resting(config, price, resting.get(level), spacing) and resting[level] < reference:
@@ -150,6 +154,9 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
             if bar.h > price*(1 + through):
                 book.sell(quantity, price, fee, key=key if config.asks == 'LOT_TP' else None)
                 sold.add(key)
+                if config.buyback:
+                    add_buyback(config, buybacks, next_buyback, price, quantity*price, spacing)
+                    next_buyback += 1
         if config.asks == 'LOT_TP' and sold:
             lots = [lot for lot in lots if lot.level not in sold]
         for level, price, amount in bids:
@@ -157,6 +164,12 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
                 quantity = book.buy(amount, price, fee, keys=(level,) if config.asks == 'LOT_TP' else ())
                 if config.asks == 'LOT_TP':
                     lots.append(Lot(level, quantity, price*(1 + spacing)))
+                if level in buybacks:                    # A8: what this bid bought leaves the buyback
+                    left = buybacks[level][1] - amount
+                    if left < MIN_NOTIONAL:
+                        del buybacks[level]
+                    else:
+                        buybacks[level] = (buybacks[level][0], left)
         curve[i] = book.equity(bar.c)
         bases[i] = book.base
     return dict(curve=curve, bases=bases, resting=resting_notional, fills=book.buys + book.sells, fees=book.fees,
