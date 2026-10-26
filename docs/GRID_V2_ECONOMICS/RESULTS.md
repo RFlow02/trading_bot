@@ -150,3 +150,22 @@ Buyback nearly doubles the round trips but is below the live policy on 86% of pa
 sign-test p 0.0001). Buying back one step under every sale keeps refilling inventory near the top: when the price
 then falls, exposure is 0.67 instead of 0.36 and the trend loss swamps the extra cycles. The few bids of the live
 policy in rising markets are its protection, not a defect.
+
+## Selection amendment S1: trailing total result vs cycles (evidence/selection_s1_screen.json)
+
+Rule fixed before the run. **Screen failed: the live coin rule `G2_TRAILING_CYCLE_PROFIT` stays**; no forward
+confirmation is due.
+
+| Top 3 by | TRAIN 15m (47 days) next-day net / alpha / drawdown | days net better/worse than cycles | TRAIN 5m (12 days) net / alpha / drawdown |
+|---|---|---|---|
+| cycles (live) | +0.24 / +1.19 / 3.45% | | -1.49 / +0.72 / 4.65% |
+| total | +0.30 / +1.07 / 3.29% | 17 / 19 | -1.48 / +0.55 / 4.02% |
+| total_dd | +0.39 / +1.00 / 2.70% | 19 / 23 | -0.81 / +0.52 / 3.00% |
+| volume | -0.07 / +0.32 / 1.60% | | -0.36 / +0.25 / 2.04% |
+| all eligible | +0.08 / +0.67 / 2.41% | | -0.61 / +0.49 / 3.25% |
+
+Both variants raise the mean next-day net but lose to cycles on more days than they win and fall below the alpha
+guard (cycles - 0.05): the higher mean comes from a few days, not a steady edge. TOTAL_DD has smaller next-day
+drawdowns on both sets; that is a risk observation, not a passed rule. On 47 days the live cycles score is the best
+of the five rules on alpha (+1.19 vs +0.67 for all eligible pairs), first evidence beyond rule 2's 12 days that the
+current selection adds to the grid.
