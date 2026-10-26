@@ -169,3 +169,19 @@ guard (cycles - 0.05): the higher mean comes from a few days, not a steady edge.
 drawdowns on both sets; that is a risk observation, not a passed rule. On 47 days the live cycles score is the best
 of the five rules on alpha (+1.19 vs +0.67 for all eligible pairs), first evidence beyond rule 2's 12 days that the
 current selection adds to the grid.
+
+## Selection amendment S2: downside directional efficiency veto (evidence/selection_s2_screen.json)
+
+Rule fixed before the run; exploratory TRAIN screen. **Failed: the live coin rule stays**; no forward confirmation
+is due. T (p90 of hourly DDE, TRAIN 15m) = 0.357.
+
+| Top 3 | TRAIN 15m (47 days) net / alpha / drawdown / mean of 5 worst days | TRAIN 5m (12 days) net / alpha / drawdown / 5 worst |
+|---|---|---|
+| cycles (live) | +0.241 / +1.187 / 3.45% / -5.03 | -1.489 / +0.716 / 4.65% / -4.51 |
+| S2 veto + cycles | +0.246 / +1.161 / 3.42% / -5.03 | -1.490 / +0.653 / 4.61% / -4.51 |
+
+The veto hit 69 eligible pair-days on 15m but changed the top 3 on only 7 of 47 days (3 better, 4 worse) and never
+left a slot in cash: a pair falling in a straight line rarely closes cycles, so the cycles ranking already keeps
+it out. The 5 worst days are identical: they were not preceded by a clean one-day fall. The vetoed pairs earned
++0.39% the next day on 15m (all eligible: +0.08%): after a straight fall the next day was more often a rebound,
+which the grid harvests.

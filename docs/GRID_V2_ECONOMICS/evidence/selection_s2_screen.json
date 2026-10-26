@@ -1,0 +1,48 @@
+{
+ "amendment": "S2",
+ "step": "TRAIN_SCREEN_EXPLORATORY",
+ "threshold": 0.3570225305225862,
+ "train15": {
+  "days": 47,
+  "base": {
+   "mean_net": 0.2411742142865122,
+   "mean_alpha": 1.1872636944956234,
+   "mean_drawdown": 3.445088966348085,
+   "worst_days_mean_net": -5.030178101029168
+  },
+  "s2": {
+   "mean_net": 0.24590050629958643,
+   "mean_alpha": 1.161017144529099,
+   "mean_drawdown": 3.416247075871401,
+   "worst_days_mean_net": -5.030178101029168
+  },
+  "vetoes": 69,
+  "days_changed": 7,
+  "cash_slots": 0,
+  "vetoed_mean_next_day_net": 0.3938483381155583,
+  "changed_days_s2_better": 3,
+  "changed_days_s2_worse": 4
+ },
+ "train5": {
+  "days": 12,
+  "base": {
+   "mean_net": -1.4888147108119303,
+   "mean_alpha": 0.7159636764863775,
+   "mean_drawdown": 4.645916624300706,
+   "worst_days_mean_net": -4.51350621891566
+  },
+  "s2": {
+   "mean_net": -1.490497818922265,
+   "mean_alpha": 0.6534364703021966,
+   "mean_drawdown": 4.60489007550122,
+   "worst_days_mean_net": -4.51350621891566
+  },
+  "vetoes": 30,
+  "days_changed": 3,
+  "cash_slots": 0,
+  "vetoed_mean_next_day_net": -0.07114867608238096,
+  "changed_days_s2_better": 1,
+  "changed_days_s2_worse": 2
+ },
+ "passes": false
+}
