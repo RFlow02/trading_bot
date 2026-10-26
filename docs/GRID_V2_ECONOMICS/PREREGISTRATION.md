@@ -211,3 +211,31 @@ day-by-day ranking (52 days) has never been computed, so it is the screen.
   once on the decision days from 2026-10-27 on (never available before this amendment): adopt iff, on 15m and on
   5m, the chosen variant's mean next-day net > CYCLES' and its mean next-day alpha >= CYCLES' - 0.05. Until then
   the live coin rule stays `G2_TRAILING_CYCLE_PROFIT`.
+
+## Selection amendment S2 (2026-10-27, before implementing or computing it): downside directional filter
+
+Reason: S1 confirmed on 47 TRAIN 15m days that the live cycles ranking adds alpha (+1.19 vs +0.67 for all pairs),
+so it is kept; the operator's draft (G2-S2 v0.1) adds only a veto in front of it, against pairs that fell in a
+straight line over the last day. Before this amendment only the DDE distribution was read (no next-day outcome):
+on 24 h of 5m/15m closes the draft's 0.60 threshold never occurs (max 0.29/0.45) and the value depends on the bar
+size, hence the hourly closes and the quantile threshold below. This is the twelfth look at TRAIN: the TRAIN screen
+is exploratory and only the forward confirmation can adopt the filter.
+
+- DDE of a pair at decision bar `end`: the 25 hourly closes c_0..c_24 = close of bars end-1-24h, ..., end-1 (every
+  60/minutes bars), DDE = max(0, c_0 - c_24) / sum |c_h - c_(h-1)|; not qualified if the sum is 0 or the G2
+  spacing at end-1 is unknown. Drop = max(0, c_0 - c_24) / c_0. Spacing = the live G2 spacing at end-1.
+- Veto: a pair is excluded iff DDE is not qualified, or DDE > T and drop > 2 x spacing. T = the 90th percentile of
+  the qualified DDE over the eligible pair-days of TRAIN 15m (a function of the feature only, computed by the
+  harness and then frozen for the confirmation).
+- Selection: per UTC day, the eligible pairs of rule 2 (trailing 24 h notional >= 200k USDC, cycles score
+  defined); BASE = top 3 by the cycles score; S2 = top 3 by the cycles score among the non-excluded pairs. A vetoed
+  pair is replaced by the next one in the ranking; a slot with no pair left is cash (0 return, 0 alpha, 0
+  drawdown, each slot a third of the capital). Policy, days and outcomes as in S1 (the live G2 started fresh on
+  the next day; per-slot mean of next-day net, alpha and max drawdown).
+- Pass (all four, on TRAIN 15m; and on TRAIN 5m the mean next-day net of S2 >= BASE's): mean next-day net of S2 >
+  BASE's; mean net of S2's 5 worst days > mean net of BASE's 5 worst days; mean alpha of S2 >= BASE's - 0.05
+  points; on the days where the selections differ, S2's net beats BASE's on more days than it loses.
+  Reported: vetoes, days changed, cash slots, next-day net of the vetoed pairs (missed opportunities).
+- Forward confirmation, only if the TRAIN screen passes: on the public dataset of S1's confirmation (collected no
+  earlier than 2026-11-04, decision days from 2026-10-27 on) with the frozen T, the same four conditions on 15m and
+  on 5m. Only then can the live selection adopt the veto; until then the live coin rule is unchanged.
