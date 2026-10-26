@@ -158,3 +158,26 @@ Paper run collects new data: each further variant on the same TRAIN data raises 
 - Decision on TRAIN only: adopt N = 3 iff its TRAIN 5m median alpha is higher than N = 6's, its TRAIN 15m median
   drawdown is not above N = 6's (12.31%), its TRAIN 15m mean alpha >= 0 and its TRAIN 5m through-5 median alpha
   > 0. Else N = 6 stays. The fresh 18.9 h set is descriptive only.
+
+## Amendment A8 (2026-10-26, before implementing or computing it): buy back one spacing below each sale
+
+Reason, from the live continuous runs (not from TRAIN): in rising markets G2 sells its seeded lots a step at a time
+and then idles with ~75% quote, because its KAMA_MIN anchor lags and the bid ladder stays far below the price; in
+about 30 hours of live runs only one bid filled. A classic grid instead buys back one step below each sale. Another
+TRAIN look raises the fitting risk declared at A6, so TRAIN only screens A8 and adoption also needs live captures
+that no decision has read.
+
+- `buyback` (G2Config, LOT_TP and FIXED lots only): when a lot (bought or seeded) sells at P, a buyback of the sold
+  notional is recorded at P x (1 - s), s the spacing of the decision bar at the sale (partial fills of one ask add
+  to one buyback). At most N buybacks are kept, the oldest dropped first. Each is a maker bid while below the
+  reference, funded together with the ladder bids nearest-first under the same cap and budget; WIDEN does not move
+  it. Its fills become lots sold at fill x (1 + s) like any LOT_TP lot; a buyback below 10 USDC is dropped.
+- Base: the live policy (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25, FIXED), rerun.
+- TRAIN screen: buyback passes iff its TRAIN 5m median alpha > the base's, its TRAIN 15m mean alpha >= 0, its TRAIN
+  15m median drawdown <= the base's + 1.0 point, its TRAIN 5m through-5 median alpha > 0 and its TRAIN 5m median
+  round trips per day > the base's. Failing ends A8: the live policy stays.
+- Live confirmation, only if the screen passes: counterfactual replays (same recorded market, Paper fill model,
+  fees and Clock bounds; only the G2 config changes) of the live captures that no decision has read: the run that
+  started 2026-10-26 06:43 (g2_24h_v5) and later runs, each of at least 20 hours. Adopt iff on every one of them
+  the buyback portfolio alpha vs average exposure >= the base's - 0.05 points. The 2026-10-25 capture (g2_24h_v4)
+  was read while designing A8: reported, never decisive. Until then the live config stays unchanged.
