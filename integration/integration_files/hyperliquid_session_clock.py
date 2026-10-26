@@ -8,9 +8,13 @@ replaces the read view between frames after the native continuity checks. Every 
 local-discipline failure is terminal for the run, never a fallback to the wall clock.
 
 Local time: by default the operating-system wall clock. `exchange_anchored_sampler` replaces it with the monotonic
-clock anchored once to exchangeStatus: no Paper decision reads the OS wall clock, which on this machine ran up to
+clock anchored to exchangeStatus: no Paper decision reads the OS wall clock, which on this machine ran up to
 ~800 ms off NTP and is corrected by Windows in slews or steps that would stop a multi-day run. Every exchange
 epoch, renewal and continuity check still runs; only the OS clock leaves the trust chain (it is still recorded).
+The monotonic clock runs at its own rate: live 2026-10-25 it lost ~80 ms/h (22 ppm) against exchangeStatus, and a
+fixed offset failed the renewal skew margin after 9.85 h. Each adopted renewal re-aims the offset at its campaign's
+minimum-RTT probe (the anchor's estimator) and the wall reading slews there at most WALL_SLEW_MAX_PPM, half the
+declared local drift bound: never a step, and every Clock limit is unchanged.
 """
 from dataclasses import asdict, dataclass, fields, replace
 import json
@@ -25,6 +29,8 @@ from integration.integration_files.epoch_renewal import ClockCampaign, EpochRene
 from integration.integration_files.public_clock import acquire_clock, renewal_check
 
 NS_PER_MS = 1_000_000
+PPM = 1_000_000
+WALL_SLEW_MAX_PPM = 50  # half the declared local drift bound (100 ppm): a correction the discipline already admits
 CAMPAIGN_DOMAIN = "STARK/CLOCK/CAMPAIGN/V1"  # recovery.epoch_journal.campaign_sha256, same domain
 
 
@@ -83,16 +89,48 @@ async def exchange_anchor_offset_ns(fetch_time, probes=5, monotonic=time.monoton
     return best[1]
 
 
-def exchange_anchored_sampler(offset_ns, monotonic=time.monotonic_ns):
-    """ReceiveClock whose wall reading is monotonic + a fixed exchange offset: no OS wall clock, no slews/steps."""
-    if type(offset_ns) is not int:
-        raise HyperliquidClockError('integer offset required')
+class ExchangeAnchoredSampler:
+    """ReceiveClock whose wall reading is monotonic + an exchange offset: no OS wall clock and never a step. A
+    retarget slews the offset from its current value toward the new one at WALL_SLEW_MAX_PPM, then holds it."""
 
-    def sample():
-        before = monotonic()
-        after = monotonic()
-        return ReceiveClock(before + offset_ns, before, after)
-    return sample
+    def __init__(self, offset_ns, monotonic=time.monotonic_ns):
+        if type(offset_ns) is not int:
+            raise HyperliquidClockError('integer offset required')
+        self.monotonic = monotonic
+        self.base, self.since_ns, self.correction = offset_ns, None, 0
+
+    def offset(self, monotonic_ns):
+        if not self.correction:
+            return self.base
+        slewed = min(abs(self.correction), (monotonic_ns - self.since_ns)*WALL_SLEW_MAX_PPM//PPM)
+        return self.base + (slewed if self.correction > 0 else -slewed)
+
+    def __call__(self):
+        before = self.monotonic()
+        after = self.monotonic()
+        return ReceiveClock(before + self.offset(before), before, after)
+
+    def retarget(self, offset_ns, monotonic_ns):
+        """Aim at offset_ns from the offset in force at monotonic_ns; returns the correction to slew (ns)."""
+        if type(offset_ns) is not int or type(monotonic_ns) is not int or (
+                self.since_ns is not None and monotonic_ns < self.since_ns):
+            raise HyperliquidClockError('integer offset and forward monotonic reading required')
+        current = self.offset(monotonic_ns)
+        self.base, self.since_ns, self.correction = current, monotonic_ns, offset_ns - current
+        return self.correction
+
+
+def exchange_anchored_sampler(offset_ns, monotonic=time.monotonic_ns):
+    return ExchangeAnchoredSampler(offset_ns, monotonic)
+
+
+def campaign_offset_ns(campaign):
+    """exchange_anchor_offset_ns over a renewal campaign's valid rows: the minimum-RTT probe, at its midpoint."""
+    samples = [r['sample'] for r in campaign['rows'] if r.get('status') == 'VALID']
+    if not samples:
+        raise HyperliquidClockError('a renewal campaign without a valid probe')
+    s = min(samples, key=lambda x: x['response_received_monotonic_ns'] - x['request_started_monotonic_ns'])
+    return s['server_timestamp_ms']*NS_PER_MS - (s['request_started_monotonic_ns'] + s['response_received_monotonic_ns'])//2
 
 
 def campaign_sha256(campaign):
@@ -176,8 +214,12 @@ class HyperliquidSessionClock:
             self.view = view
             self.monitor.adopt_view(view)
             await self.close()
+            extra = {}
+            if type(self.sampler) is ExchangeAnchoredSampler:
+                correction = self.sampler.retarget(campaign_offset_ns(campaign), self.sampler.monotonic())
+                extra['wall_slew'] = dict(correction_ns=correction, max_ppm=WALL_SLEW_MAX_PPM)
             return self._adopted(dict(campaign=campaign, closure=dict(before=asdict(closure['before']),
-                after=asdict(closure['after']), server_time_ms=closure['server_time_ms']), continuity=check))
+                after=asdict(closure['after']), server_time_ms=closure['server_time_ms']), continuity=check, **extra))
         except BaseException:
             await self.close()
             raise

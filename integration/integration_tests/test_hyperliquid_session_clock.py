@@ -8,8 +8,8 @@ import unittest
 from common.receive_clock import ReceiveClock
 from integration.integration_files.epoch_renewal import RenewalLimits
 from integration.integration_files.hyperliquid_session_clock import (
-    HyperliquidClockProfile, HyperliquidSessionClock, campaign_sha256, exchange_anchor_offset_ns,
-    exchange_anchored_sampler,
+    WALL_SLEW_MAX_PPM, ExchangeAnchoredSampler, HyperliquidClockProfile, HyperliquidSessionClock, campaign_sha256,
+    exchange_anchor_offset_ns, exchange_anchored_sampler,
 )
 from recovery.recovery_files.epoch_journal import campaign_sha256 as recovery_campaign_sha256
 
@@ -40,6 +40,21 @@ class FakeTime:
         self.server_calls += 1
         self.monotonic += 3_000_000  # 3 ms network
         return (self.monotonic + self.offset) // 1_000_000 - LAG_MS
+
+
+class DriftingTime(FakeTime):
+    """exchangeStatus runs `ppm` against the local monotonic clock (live 2026-10-25: about -22 ppm)."""
+    def __init__(self, ppm):
+        super().__init__()
+        self.ppm, self.start = ppm, self.monotonic
+
+    def exchange_ns(self):
+        return self.monotonic + (self.monotonic - self.start)*self.ppm//1_000_000 + self.offset
+
+    async def fetch(self):
+        self.server_calls += 1
+        self.monotonic += 3_000_000
+        return self.exchange_ns()//1_000_000 - LAG_MS
 
 
 def profile(lifetime_ms=900_000):
@@ -149,6 +164,60 @@ class HyperliquidSessionClockTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(asyncio.run(scenario(folder))['epoch']['index'], 1)
+
+    def test_anchored_sampler_slews_toward_a_new_offset_without_a_step(self):
+        fake = FakeTime()
+        sampler = ExchangeAnchoredSampler(0, fake.read_monotonic)
+        offset = lambda: (lambda o: o.wall_ns - o.monotonic_before_ns)(sampler())
+        self.assertEqual(offset(), 0)
+        self.assertEqual(sampler.retarget(20_000_000, fake.monotonic), 20_000_000)
+        fake.advance(100_000)                                         # 100 s at 50 ppm: 5 ms of the 20 ms
+        self.assertAlmostEqual(offset(), 5_000_000, delta=1)
+        self.assertEqual(sampler.retarget(-10_000_000, fake.monotonic), -10_000_000 - offset())   # from where it is
+        fake.advance(10_000)
+        self.assertAlmostEqual(offset(), 5_000_000 - 500_000, delta=1)
+        fake.advance(10**6)                                           # long after: held at the target, no overshoot
+        self.assertEqual(offset(), -10_000_000)
+        previous = sampler()
+        for _ in range(1000):                                         # never faster than the declared slew
+            fake.advance(7)
+            current = sampler()
+            elapsed = current.monotonic_before_ns - previous.monotonic_before_ns
+            self.assertLessEqual(abs(current.wall_ns - previous.wall_ns - elapsed), elapsed*WALL_SLEW_MAX_PPM//10**6 + 1)
+            previous = current
+        with self.assertRaises(ValueError):
+            sampler.retarget(0, sampler.since_ns - 1)                 # a slew never starts before the last one
+
+    def test_a_drifting_local_clock_stops_after_hours_without_the_slew_and_runs_with_it(self):
+        """Live 2026-10-25 (24 h run v4): the monotonic clock drifted ~80 ms/h from exchangeStatus and the fixed
+        offset failed the renewal skew margin after 9.85 h. Here -40 ppm: re-aimed at each renewal, it runs 12 h."""
+        async def run(folder, slewing, hours=12):
+            fake = DriftingTime(-40)
+            offset = await exchange_anchor_offset_ns(fake.fetch, monotonic=fake.read_monotonic)
+            anchored = ExchangeAnchoredSampler(offset, fake.read_monotonic)
+            c = HyperliquidSessionClock(profile(), fetch_time=fake.fetch, session_id='hl-test', evidence_dir=folder,
+                                        sampler=anchored if slewing else (lambda: anchored()))
+            await c.start(hours*3600 + 3600)
+            end, records = fake.monotonic + hours*3600*10**9, []
+            while fake.monotonic < end:
+                remaining = c.view.expires_monotonic_ns - fake.monotonic
+                fake.advance(250 if c.collecting else 1_000 if remaining < 120*10**9 else 30_000)
+                record = await c.tick()
+                await asyncio.sleep(0)
+                if record is not None:
+                    records.append(record)
+            now = anchored()
+            return records, abs(now.wall_ns - fake.exchange_ns())
+
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(ValueError, 'INSUFFICIENT_SAFE_MARGIN'):
+            asyncio.run(run(folder, slewing=False))
+        with tempfile.TemporaryDirectory() as folder:
+            records, error_ns = asyncio.run(run(folder, slewing=True))
+            self.assertGreaterEqual(len(records), 12*4 - 1)                # one renewal per 15 min epoch
+            self.assertTrue(all(abs(r['wall_slew']['correction_ns']) < 60_000_000 for r in records))
+            self.assertLess(error_ns, 300_000_000)                         # within the 200 ms exchangeStatus lag + 100
+            rows = [json.loads(line) for line in (Path(folder)/'clock_epochs.ndjson').read_text().splitlines()]
+            self.assertEqual(rows[-1]['wall_slew']['max_ppm'], WALL_SLEW_MAX_PPM)
 
     def test_anchor_offset_uses_the_minimum_round_trip_probe(self):
         fake, delays = FakeTime(), iter([40, 3, 25])
