@@ -181,3 +181,33 @@ that no decision has read.
   started 2026-10-26 06:43 (g2_24h_v5) and later runs, each of at least 20 hours. Adopt iff on every one of them
   the buyback portfolio alpha vs average exposure >= the base's - 0.05 points. The 2026-10-25 capture (g2_24h_v4)
   was read while designing A8: reported, never decisive. Until then the live config stays unchanged.
+
+## Selection amendment S1 (2026-10-27, before implementing or computing it): score the pair by its whole result
+
+Reason, from the live continuous runs: G2's result is dominated by which pairs it trades. In the run that started
+2026-10-26 06:43 one pair cycled in a range (alpha +0.8%) and one fell about 10% (net -6%). The live rule 2 score,
+`G2_TRAILING_CYCLE_PROFIT`, counts only the realized round-trip profit of the last 3 days and ignores what the
+inventory lost meanwhile. The grid itself is not changed. Rule 2 was decided on 12 TRAIN 5m days; the TRAIN 15m
+day-by-day ranking (52 days) has never been computed, so it is the screen.
+
+- Policy, scored and traded: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25,
+  FIXED). Each UTC day d with 3 days of closed bars after the warm-up and a whole next day, per pair: one G2 run
+  started fresh at d - 3 days (the trailing window) and one started fresh at d (the next day), as in rule 2.
+- Scores on the trailing window, eligibility unchanged (trailing 24 h notional >= 200k USDC):
+  - CYCLES (live): realized round-trip profit per day (`selection_score`).
+  - TOTAL: net return of the fresh G2 run over the 3 days, realized plus inventory change.
+  - TOTAL_DD: TOTAL minus that run's max drawdown (both in %).
+  Reported, not decisive: top 3 by volume and the mean of all eligible pairs.
+- Outcome per day: equal-weight mean over the top 3 of the next-day net return (primary: the loss the operator
+  sees), alpha vs average exposure and max drawdown. Days are the union over pairs; a day counts if it has at
+  least 3 eligible pairs.
+- Screen (TRAIN only): a variant passes iff on TRAIN 15m its mean next-day net > CYCLES', its mean next-day alpha
+  >= CYCLES' - 0.05 points, and its next-day net beats CYCLES' on more days than it loses; and on TRAIN 5m its mean
+  next-day net > CYCLES'. If both pass, the higher TRAIN 15m mean net is chosen. If none passes, CYCLES stays.
+- Declared bias: TOTAL and TOTAL_DD prefer pairs that rose recently (a 3-day momentum bet). Whether that persists
+  for a day on these pairs is exactly what the screen measures; earlier trend-persistence checks found little.
+- Forward confirmation, only if the screen passes: a public dataset collected no earlier than 2026-11-04 with
+  `research.research_files.hyperliquid_public_data --universe-from` the TRAIN universe (5m and 15m), evaluated
+  once on the decision days from 2026-10-27 on (never available before this amendment): adopt iff, on 15m and on
+  5m, the chosen variant's mean next-day net > CYCLES' and its mean next-day alpha >= CYCLES' - 0.05. Until then
+  the live coin rule stays `G2_TRAILING_CYCLE_PROFIT`.
