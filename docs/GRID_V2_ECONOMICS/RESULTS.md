@@ -185,3 +185,24 @@ left a slot in cash: a pair falling in a straight line rarely closes cycles, so 
 it out. The 5 worst days are identical: they were not preceded by a clean one-day fall. The vetoed pairs earned
 +0.39% the next day on 15m (all eligible: +0.08%): after a straight fall the next day was more often a rebound,
 which the grid harvests.
+
+## Descriptive: capacity by liquidity floor (evidence/capacity_by_liquidity.json)
+
+Not a decision rule: TRAIN was seen before. `research.research_files.grid_v2_capacity` reruns the S1 day table (live
+G2 started fresh each UTC day) restricted to pairs whose trailing 24 h notional is at least the floor.
+
+| Floor (24 h notional) | TRAIN 15m pairs (median notional) | all pair-days alpha mean / positive | top 3 by cycles alpha / net / drawdown | TRAIN 5m top 3 alpha / net |
+|---|---|---|---|---|
+| 200k (live) | 25 (2.1M) | +0.68 / 87% | +1.19 / +0.24 / 3.45% | +0.72 / -1.49 |
+| 1M | 17 (5.7M) | +0.66 / 89% | +1.08 / -0.02 / 3.24% | +0.61 / -0.93 |
+| 2M | 14 (10.4M) | +0.65 / 89% | +0.97 / +0.28 / 2.89% | +0.66 / -0.69 |
+| 5M | 11 (20.0M) | +0.53 / 89% | +0.67 / -0.03 / 2.55% | +0.49 / -0.78 |
+| 10M | 7 (28.7M) | +0.32 / 88% | +0.35 / -0.13 / 1.82% | +0.22 / -0.61 |
+
+- The next-day alpha stays positive on about 9 pair-days in 10 at every floor; it shrinks with depth (the 2M floor
+  keeps about 80% of the top-3 alpha, 10M under a third). On deep pairs the cycles ranking adds little over all
+  pairs. The next-day net is near zero at every floor: the limit is market direction, not capacity.
+- Rough capacity, assuming the live turnover of about one capital per pair per day (g2_24h_v5, PURR: about 1,000
+  USDC traded on 1,000 against 567k of 24 h notional) and at most 1% of a pair's notional: the live selection
+  (chosen pairs near 0.4-0.6M) holds about 5k USDC per pair; a 2M floor 20k-100k per pair. Beyond a few tens of
+  thousands USDC the trade-through Paper fill model (no queue position) becomes optimistic.
