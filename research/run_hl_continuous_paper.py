@@ -5,6 +5,7 @@ run:      python -E -s -B -m research.run_hl_continuous_paper run --config confi
           (--minutes N instead of --hours for a short smoke run; its verdict is INCONCLUSIVE_SHORT_RUN)
 replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR2 [--queue-multiplier 2]
           [--g2 '{"hysteresis": 0}']   (counterfactual G2 policy on the same recorded market)
+          [--per-pair-quote 10000 --start-fill VISIBLE_BOOK_WALK]   (capacity: larger budgets, start buy walks the book)
 evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
 
 The verdict criteria are read from the config, i.e. declared before the run; evaluate never changes them.
@@ -337,6 +338,8 @@ def main(argv=None):
     again.add_argument('--queue-multiplier', type=int)
     again.add_argument('--allow-incomplete', action='store_true')
     again.add_argument('--g2', type=json.loads, help='JSON object of G2Config fields to replace (counterfactual)')
+    again.add_argument('--per-pair-quote', help='capacity counterfactual: every pair budget in USDC')
+    again.add_argument('--start-fill', choices=('BEST_ASK', 'VISIBLE_BOOK_WALK'), help='G2 start buy pricing')
     judge = sub.add_parser('evaluate')
     judge.add_argument('--config', type=Path, required=True)
     judge.add_argument('--report', type=Path, required=True)
@@ -351,7 +354,8 @@ def main(argv=None):
     elif args.command == 'replay':
         result = replay_campaign(args.capture, args.output, allow_incomplete=args.allow_incomplete,
                                  queue_multiplier=args.queue_multiplier, campaign_factory=ContinuousCampaign,
-                                 g2_changes=args.g2)
+                                 g2_changes=args.g2, per_pair_quote=args.per_pair_quote,
+                                 g2_start_fill=args.start_fill)
         original = args.capture.parent/'report.json'
         if original.is_file():  # the replayed report keeps the live run's duration for evaluate
             result['report']['run'] = json.loads(original.read_bytes()).get('run')

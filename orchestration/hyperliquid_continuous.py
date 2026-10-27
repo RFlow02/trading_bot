@@ -29,6 +29,8 @@ Differences from the finite campaign, each explicit and recorded:
   RETIRE_AFTER_MS, with no cancel attempt pending, leave the indexes (no response can still reach them).
 - G2 (docs/GRID_V2_ECONOMICS): the start base is a simulated TAKER buy at the best ask (spread and taker fee paid,
   recorded); the report adds alpha versus the average base exposure, the metric the G2 experiment decided on.
+  `start_fill: VISIBLE_BOOK_WALK` (capacity counterfactuals) instead walks the visible ask levels of the admission
+  snapshot (five on the fast feed); what they cannot fill stays quote. Absent, BEST_ASK: recorded runs replay as run.
 """
 from decimal import Decimal as D
 
@@ -44,6 +46,22 @@ MINUTE_MS = 60_000
 CURVE_SAMPLE_MS = 60_000
 RETIRE_AFTER_MS = 60_000
 TERMINAL = (OrderStatus.FILLED, OrderStatus.CANCELLED, OrderStatus.REJECTED)
+START_FILLS = ('BEST_ASK', 'VISIBLE_BOOK_WALK')
+
+
+def visible_book_walk(asks, quote, sz_decimals):
+    """A taker buy of up to `quote` across the visible ask levels, best first: (gross base, quote spent, levels)."""
+    gross = spent = D(0)
+    levels = 0
+    for level in asks:
+        price = D(str(level.price))
+        if quote - spent <= 0:
+            break
+        take = canonical_size(min(D(str(level.size)), (quote - spent)/price), sz_decimals)
+        if take <= 0:
+            break
+        gross, spent, levels = gross + take, spent + take*price, levels + 1
+    return gross, spent, levels
 
 
 class ContinuousCampaign(HyperliquidCampaign):
@@ -70,6 +88,8 @@ class ContinuousCampaign(HyperliquidCampaign):
         if (header.get('config', {}).get('policy') == 'G2') != (g2 is not None):
             raise ValueError('G2_SETTINGS_REQUIRED_FOR_G2_ONLY')  # before the base class takes the session lease
         g2_config = None if g2 is None else G2Config(**g2['config'])
+        if g2 is not None and g2.get('start_fill', 'BEST_ASK') not in START_FILLS:
+            raise ValueError('G2_START_FILL_UNKNOWN')
         super().__init__(root, header, capture)
         self.retention_ms = settings['trade_id_retention_ms']
         self.open_gap = None
@@ -80,6 +100,7 @@ class ContinuousCampaign(HyperliquidCampaign):
         self._steps = 0
         self.g2_config = g2_config
         self.g2_taker_fee = None if g2 is None else D(g2['start_taker_fee'])
+        self.g2_start_fill = None if g2 is None else g2.get('start_fill', 'BEST_ASK')
         self.start_allocations = {}
         self.exposure = {}                          # coin -> [sum of sampled base exposure, samples, last sample ms]
         self.pair_drawdown = {}                     # coin -> [peak, max drawdown], exact over every step
@@ -120,14 +141,25 @@ class ContinuousCampaign(HyperliquidCampaign):
         _, sigma, _, _ = closed_g2_inputs(self._quiet_tail(coin, known), known)
         spacing = grid_spacing(config, sigma)
         ask = D(str(book.snapshot.asks[0].price))
-        gross = canonical_size(budget*D(repr(config.start_base))/ask, instrument.sz_decimals)
+        walk = None
+        if self.g2_start_fill == 'BEST_ASK':
+            gross = canonical_size(budget*D(repr(config.start_base))/ask, instrument.sz_decimals)
+            spent = gross*ask
+        else:
+            gross, spent, levels = visible_book_walk(book.snapshot.asks, budget*D(repr(config.start_base)),
+                                                     instrument.sz_decimals)
+            walk = dict(levels_used=levels, levels_visible=len(book.snapshot.asks),
+                        unfilled_quote=str(budget*D(repr(config.start_base)) - spent))
+            ask = spent/gross if gross else ask             # seed lots are priced from the average fill
         fee = gross*self.g2_taker_fee                       # a buy pays its fee in the received base token
-        base, spent = gross - fee, gross*ask
+        base = gross - fee
         state = AccountingState(coin, base, budget - spent, spent/base if base else None, D(0), fee*ask)
         n = config.levels
         seed = [(-j, base/n, ask*(1 + j*D(repr(spacing)))) for j in range(1, n + 1)] if base else []
         self.start_allocations[coin] = dict(mode='SIMULATED_TAKER_AT_BEST_ASK', price=str(ask), gross=str(gross),
                                             fee_base=str(fee), spent_quote=str(spent), spacing=spacing)
+        if walk is not None:
+            self.start_allocations[coin].update(mode='SIMULATED_TAKER_VISIBLE_BOOK_WALK', **walk)
         return state, dict(g2=dict(config=config, lot_notional=budget/n, seed=seed))
 
     def _exchange_now(self, frame, *, processing):

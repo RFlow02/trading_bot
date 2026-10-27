@@ -293,6 +293,45 @@ class ContinuousG2Tests(unittest.TestCase):
                 replay_campaign(Path(d)/'capture', Path(d)/'bad', campaign_factory=ContinuousCampaign,
                                 g2_changes=dict(unknown=1))
 
+    def test_visible_book_walk_fills_best_first_and_leaves_the_rest_in_quote(self):
+        from types import SimpleNamespace as L
+        from orchestration.hyperliquid_continuous import visible_book_walk
+        asks = (L(price=101., size=D('2')), L(price=102., size=D('3')))
+        self.assertEqual(visible_book_walk(asks, D('101'), 2), (D('1'), D('101'), 1))
+        self.assertEqual(visible_book_walk(asks, D('304'), 2), (D('3'), D('304'), 2))       # spent exactly: stop
+        self.assertEqual(visible_book_walk(asks, D('303'), 2), (D('2.99'), D('202') + D('0.99')*102, 2))  # floor
+        self.assertEqual(visible_book_walk(asks, D('10000'), 2), (D('5'), D('508'), 2))     # depth exhausted
+        self.assertEqual(visible_book_walk(asks, D('0.5'), 2), (D('0'), D('0'), 0))
+
+    def test_capacity_counterfactual_scales_budgets_and_walks_the_visible_book(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, g2_header(cap=.75), stream())
+            self.assertEqual({p['start_allocation']['mode'] for p in report['pairs'].values()},
+                             {'SIMULATED_TAKER_AT_BEST_ASK'})
+            big = replay_campaign(Path(d)/'capture', Path(d)/'big', campaign_factory=ContinuousCampaign,
+                                  per_pair_quote='100000', g2_start_fill='VISIBLE_BOOK_WALK')
+            self.assertEqual(big['status'], 'COUNTERFACTUAL')
+            self.assertEqual(set(big['report']['portfolio']['budgets']['allocations'].values()), {'100000.00'})
+            for pair in big['report']['pairs'].values():
+                start = pair['start_allocation']
+                self.assertEqual((start['mode'], start['levels_used'], start['levels_visible']),
+                                 ('SIMULATED_TAKER_VISIBLE_BOOK_WALK', 2, 2))
+                self.assertLess(D(start['spent_quote']), D('25000'))          # 50k wanted, about 20k visible
+                self.assertEqual(D(start['unfilled_quote']), D('50000') - D(start['spent_quote']))
+                self.assertGreater(D(start['price']), D('101'))                # average over two levels
+                self.assertEqual(pair['reconciliation']['status'], 'RECONCILED')
+            # 500 USDC fits the best level: the walk buys exactly what the best-ask start bought.
+            small = replay_campaign(Path(d)/'capture', Path(d)/'small', campaign_factory=ContinuousCampaign,
+                                    g2_start_fill='VISIBLE_BOOK_WALK')
+            for coin, pair in small['report']['pairs'].items():
+                walked, recorded = pair['start_allocation'], report['pairs'][coin]['start_allocation']
+                self.assertEqual((walked['levels_used'], walked['gross'], walked['spent_quote']),
+                                 (1, recorded['gross'], recorded['spent_quote']))
+            self.assertEqual(small['report']['portfolio']['equity'], report['portfolio']['equity'])
+            with self.assertRaises(ValueError):
+                replay_campaign(Path(d)/'capture', Path(d)/'bad', campaign_factory=ContinuousCampaign,
+                                g2_start_fill='MID')
+
     def test_buyback_records_sales_and_its_bids_become_lots(self):
         """A8: each ask order's sales go to one buyback at the first sale price x (1 - spacing); a bid on it
         becomes a lot and leaves the buyback."""
