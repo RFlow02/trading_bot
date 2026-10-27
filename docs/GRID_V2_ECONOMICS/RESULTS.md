@@ -206,3 +206,35 @@ G2 started fresh each UTC day) restricted to pairs whose trailing 24 h notional 
   USDC traded on 1,000 against 567k of 24 h notional) and at most 1% of a pair's notional: the live selection
   (chosen pairs near 0.4-0.6M) holds about 5k USDC per pair; a 2M floor 20k-100k per pair. Beyond a few tens of
   thousands USDC the trade-through Paper fill model (no queue position) becomes optimistic.
+
+## Hedge amendment H1: short perp against the G2 inventory (evidence/hedge_h1_screen.json)
+
+Rule fixed before the perp data was collected (`stark_evidence/hyperliquid_perp_20261027`, public, 15 candidate
+perps, no gap or conflict); thirteenth look at TRAIN. **The pre-registered screen passes for DAY only**: nothing is
+adopted, the next step is the forward test of the amendment. Nets here are on CAPITAL at the hourly marks (start
+taker fee included), so LIVE differs slightly from the S1 table.
+
+15 of 29 pairs are hedgeable; every chosen perp tracks its spot pair with a median gap of at most 0.4% (BTC, HYPE,
+ZEC, ETH, NEAR, XMR, PUMP, PURR, FARTCOIN, ENA, XPL, MON, PENGU, SEI, TAO). The pairs without a perp include
+@719, @700 and @334, frequent live picks: 71% of the live picks (15m) and 75% (5m) are hedgeable.
+
+| Next day, top 3 | TRAIN 15m (47 days) net mean / median / positive / drawdown / worst | TRAIN 5m (12 days) net mean / median / positive / drawdown / worst |
+|---|---|---|
+| LIVE (all pairs, no hedge) | +0.330 / +0.917 / 60% / 3.12% / -8.50 | -1.424 / -0.906 / 33% / 4.19% / -8.46 |
+| UNHEDGED (hedgeable top 3) | +0.083 / +0.611 / 60% / 2.75% / -7.18 | -1.100 / -0.196 / 42% / 3.72% / -7.28 |
+| DAY hedge | +0.108 / +0.216 / 60% / 1.59% / -3.07 | +0.013 / +0.114 / 58% / 1.21% / -1.28 |
+| HOUR hedge | +0.064 / -0.121 / 40% / 0.59% / -1.17 | -0.309 / -0.234 / 8% / 0.60% / -1.39 |
+
+Hedge costs per day (15m): DAY fees 0.045%, funding received 0.023%; HOUR fees 0.083%, funding 0.018%. On grid plus
+perp margin (net / 1.375) DAY earns +0.079% a day on 15m and +0.009% on 5m.
+
+- The causal hedge keeps about a tenth of the ex-post alpha (UNHEDGED alpha +0.996 on 15m, DAY net +0.108): the
+  grid's exposure moves against the price within the day (it buys falls and sells rises), which a constant short
+  cannot follow. HOUR follows it and removes the harvest itself: lowest drawdown, no return.
+- DAY mainly trades return for risk: drawdown halves and the worst day goes from -7.2% to -3.1%; the mean net of the
+  same pairs rises only by 0.03 points on 15m but by 1.1 points on the falling 5m days. 28 of 47 positive days is
+  not distinguishable from chance (two-sided sign test p = 0.24).
+- Restricting the selection to hedgeable pairs costs more than the hedge brings on 15m (LIVE +0.330 vs UNHEDGED
+  +0.083): the unhedgeable small pairs carry much of the live result.
+- Limits declared in the amendment apply: optimistic bar-touch fills for the grid, hedge at the 1h open without
+  slippage, no liquidation check, in-sample data.

@@ -1,0 +1,342 @@
+{
+ "amendment": "H1",
+ "step": "TRAIN_SCREEN",
+ "match": {
+  "coverage": 0.95,
+  "median": 0.01,
+  "p95": 0.03
+ },
+ "perp_taker_fee": 0.00045,
+ "mapping": {
+  "@142": {
+   "base": "UBTC",
+   "perp": "BTC",
+   "tried": {
+    "BTC": {
+     "coverage": 1.0,
+     "median": 0.0003311461335622212,
+     "p95": 0.0009382845428112851
+    }
+   }
+  },
+  "@107": {
+   "base": "HYPE",
+   "perp": "HYPE",
+   "tried": {
+    "HYPE": {
+     "coverage": 1.0,
+     "median": 0.00030449124587650367,
+     "p95": 0.0007812197560582268
+    }
+   }
+  },
+  "@272": {
+   "base": "UZEC",
+   "perp": "ZEC",
+   "tried": {
+    "ZEC": {
+     "coverage": 1.0,
+     "median": 0.000625055808554098,
+     "p95": 0.0022392626134366544
+    }
+   }
+  },
+  "@151": {
+   "base": "UETH",
+   "perp": "ETH",
+   "tried": {
+    "ETH": {
+     "coverage": 1.0,
+     "median": 0.0003685413134812965,
+     "p95": 0.00096925055633581
+    }
+   }
+  },
+  "@334": {
+   "base": "KNTQ",
+   "perp": null,
+   "tried": {}
+  },
+  "@496": {
+   "base": "ONEAR",
+   "perp": "NEAR",
+   "tried": {
+    "NEAR": {
+     "coverage": 1.0,
+     "median": 0.0008881156550217817,
+     "p95": 0.004650228903374054
+    }
+   }
+  },
+  "@260": {
+   "base": "XMR1",
+   "perp": "XMR",
+   "tried": {
+    "XMR": {
+     "coverage": 1.0,
+     "median": 0.0017611904856136285,
+     "p95": 0.005969343322288045
+    }
+   }
+  },
+  "@188": {
+   "base": "UPUMP",
+   "perp": "PUMP",
+   "tried": {
+    "PUMP": {
+     "coverage": 1.0,
+     "median": 0.0008721775365830853,
+     "p95": 0.0022385275694050133
+    }
+   }
+  },
+  "PURR/USDC": {
+   "base": "PURR",
+   "perp": "PURR",
+   "tried": {
+    "PURR": {
+     "coverage": 1.0,
+     "median": 0.0023751023751024114,
+     "p95": 0.007575261425782287
+    }
+   }
+  },
+  "@700": {
+   "base": "DRV",
+   "perp": null,
+   "tried": {}
+  },
+  "@162": {
+   "base": "UFART",
+   "perp": "FARTCOIN",
+   "tried": {
+    "FARTCOIN": {
+     "coverage": 1.0,
+     "median": 0.0015582655826555936,
+     "p95": 0.006939588864514246
+    }
+   }
+  },
+  "@206": {
+   "base": "UENA",
+   "perp": "ENA",
+   "tried": {
+    "ENA": {
+     "coverage": 1.0,
+     "median": 0.0011936922786957016,
+     "p95": 0.007471509495535766
+    }
+   }
+  },
+  "@256": {
+   "base": "SEDA",
+   "perp": null,
+   "tried": {}
+  },
+  "@719": {
+   "base": "TREAD",
+   "perp": null,
+   "tried": {}
+  },
+  "@210": {
+   "base": "UXPL",
+   "perp": "XPL",
+   "tried": {
+    "XPL": {
+     "coverage": 1.0,
+     "median": 0.000949723290498028,
+     "p95": 0.0035927785025810176
+    }
+   }
+  },
+  "@182": {
+   "base": "XAUT0",
+   "perp": null,
+   "tried": {}
+  },
+  "@243": {
+   "base": "UMON",
+   "perp": "MON",
+   "tried": {
+    "MON": {
+     "coverage": 1.0,
+     "median": 0.002270911308297263,
+     "p95": 0.01133949159482428
+    }
+   }
+  },
+  "@184": {
+   "base": "HPENGU",
+   "perp": "PENGU",
+   "tried": {
+    "PENGU": {
+     "coverage": 1.0,
+     "median": 0.0011563124145905768,
+     "p95": 0.0040736757914301425
+    }
+   }
+  },
+  "@706": {
+   "base": "MUX",
+   "perp": null,
+   "tried": {}
+  },
+  "@465": {
+   "base": "SPCXD",
+   "perp": null,
+   "tried": {}
+  },
+  "@702": {
+   "base": "NVDAX",
+   "perp": null,
+   "tried": {}
+  },
+  "@703": {
+   "base": "SPYX",
+   "perp": null,
+   "tried": {}
+  },
+  "@286": {
+   "base": "HSEI",
+   "perp": "SEI",
+   "tried": {
+    "SEI": {
+     "coverage": 1.0,
+     "median": 0.002619871478003022,
+     "p95": 0.01043909526574387
+    }
+   }
+  },
+  "@335": {
+   "base": "HPL",
+   "perp": null,
+   "tried": {}
+  },
+  "@705": {
+   "base": "SKHYX",
+   "perp": null,
+   "tried": {}
+  },
+  "@307": {
+   "base": "HTAO",
+   "perp": "TAO",
+   "tried": {
+    "TAO": {
+     "coverage": 1.0,
+     "median": 0.003988812984273782,
+     "p95": 0.016994325615370974
+    }
+   }
+  },
+  "@299": {
+   "base": "RAM",
+   "perp": null,
+   "tried": {}
+  },
+  "@292": {
+   "base": "ZAMA",
+   "perp": null,
+   "tried": {}
+  },
+  "@1": {
+   "base": "HFUN",
+   "perp": null,
+   "tried": {}
+  }
+ },
+ "train15": {
+  "days": 47,
+  "rules": {
+   "live": {
+    "days": 47,
+    "mean_net": 0.33007966097005,
+    "median_net": 0.9168611855625083,
+    "positive_days": 0.5957446808510638,
+    "mean_drawdown": 3.121405200432584,
+    "worst_day": -8.49848350045746,
+    "mean_alpha": 1.1872636944956234
+   },
+   "unhedged": {
+    "days": 47,
+    "mean_net": 0.08319470820967956,
+    "median_net": 0.610732148242595,
+    "positive_days": 0.5957446808510638,
+    "mean_drawdown": 2.752213760810392,
+    "worst_day": -7.1790700471206135,
+    "mean_alpha": 0.9962119832142606
+   },
+   "DAY": {
+    "days": 47,
+    "mean_net": 0.1076816077562157,
+    "median_net": 0.21612057509087235,
+    "positive_days": 0.5957446808510638,
+    "mean_drawdown": 1.5910963012887591,
+    "worst_day": -3.071804654967684,
+    "mean_fees": 0.04497910749394703,
+    "mean_funding": 0.02303821581167197,
+    "mean_net_on_grid_and_margin": 0.07831389654997506
+   },
+   "HOUR": {
+    "days": 47,
+    "mean_net": 0.06366813268950944,
+    "median_net": -0.12104315847287772,
+    "positive_days": 0.40425531914893614,
+    "mean_drawdown": 0.5886459973828705,
+    "worst_day": -1.169024391824447,
+    "mean_fees": 0.08296112790515375,
+    "mean_funding": 0.01814543845488435,
+    "mean_net_on_grid_and_margin": 0.04630409650146141
+   }
+  },
+  "live_picks_hedgeable_share": 0.7092198581560284
+ },
+ "train5": {
+  "days": 12,
+  "rules": {
+   "live": {
+    "days": 12,
+    "mean_net": -1.4239461657988035,
+    "median_net": -0.9057824395272345,
+    "positive_days": 0.3333333333333333,
+    "mean_drawdown": 4.192888842831506,
+    "worst_day": -8.455877262921408,
+    "mean_alpha": 0.7159636764863775
+   },
+   "unhedged": {
+    "days": 12,
+    "mean_net": -1.1002276581953758,
+    "median_net": -0.19564667260584812,
+    "positive_days": 0.4166666666666667,
+    "mean_drawdown": 3.717776327310217,
+    "worst_day": -7.282871194829051,
+    "mean_alpha": 0.6263490157873403
+   },
+   "DAY": {
+    "days": 12,
+    "mean_net": 0.01318451100510154,
+    "median_net": 0.11425141759809909,
+    "positive_days": 0.5833333333333334,
+    "mean_drawdown": 1.2058917252444068,
+    "worst_day": -1.2794664790368688,
+    "mean_fees": 0.044485194830513795,
+    "mean_funding": 0.013885876283872918,
+    "mean_net_on_grid_and_margin": 0.009588735276437483
+   },
+   "HOUR": {
+    "days": 12,
+    "mean_net": -0.3090167711666533,
+    "median_net": -0.23405645857633348,
+    "positive_days": 0.08333333333333333,
+    "mean_drawdown": 0.5978355111736293,
+    "worst_day": -1.392958031368674,
+    "mean_fees": 0.085369086163907,
+    "mean_funding": 0.012729374413714247,
+    "mean_net_on_grid_and_margin": -0.22473946993938423
+   }
+  },
+  "live_picks_hedgeable_share": 0.75
+ },
+ "surviving_modes": [
+  "DAY"
+ ]
+}
