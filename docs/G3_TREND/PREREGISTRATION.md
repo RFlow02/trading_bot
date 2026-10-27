@@ -70,3 +70,21 @@ Per perp and horizon, on closed bars only:
 Per perp and period: mean hourly funding annualized (x 24 x 365), share of positive hours, and the equal-weight mean
 over the universe: the gross income of a short perp hedged by spot, without the spot leg, basis or costs. It decides
 nothing; a carry strategy would need its own pre-registration.
+
+## Amendment 1 (2026-10-27, during the data collection, before any G3 result): data integrity and period isolation
+
+Reason: an external review of the committed lab found that discontinuous series, funding gaps at the edges of the
+data and partial UTC days could pass silently, and that the descriptive funding analysis read HOLDOUT data even
+when the TRAIN screen fails. No result had been computed. Strategy, costs, metrics and decision rules are unchanged.
+
+- Periods are whole UTC days: TRAIN starts at the first UTC day boundary at or after the first 4h candle; the window
+  ends at the UTC day boundary before collection; HOLDOUT = its last 240 days.
+- The screen is refused, with no result, if any universe perp has: a gap in its 4h candles over the window or in
+  its 1d candles over the window plus 60 warm-up days; any candle or funding conflict; more than 24 missing funding
+  hours over the window. Missing hours are counted on the whole window, edges included; up to 24 are treated as 0
+  and reported per perp. A refused screen means recollecting, not loosening the check.
+- The funding-carry description covers TRAIN only. Nothing about the HOLDOUT period is computed unless a horizon is
+  chosen on TRAIN.
+- Universe bias (survivors selected by today's liquidity) stays a declared limit of this first screen: BUY_HOLD and
+  RANDOM use the same universe, so the bias inflates the long side of all three alike, but a pass does not establish
+  an edge on a causally defined universe; the Paper forward test (rule 3) is causal by construction.

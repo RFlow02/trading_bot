@@ -1,13 +1,13 @@
 """G3 trend lab: breakout entry at the next open, ATR stop and gap fill, period end, funding, metrics and the screen."""
 import unittest
 
-from research.research_files.g3_trend_lab import (DAY, HOUR, Funding, Horizon, buy_hold, choose, daily_metrics,
-                                                  holdout_passes, random_p, simulate)
+from research.research_files.g3_trend_lab import (DAY, HOUR, WARMUP_DAYS, Funding, Horizon, buy_hold, choose,
+                                                  daily_metrics, holdout_passes, integrity, random_p, simulate)
 from research.research_files.grid_strategy_lab import Bar
 
 T0 = 1_790_006_400_000 - 1_790_006_400_000 % DAY
 H = Horizon('T', '1d', 2)
-NONE = Funding([])
+NONE = Funding([], T0, T0)
 
 
 def series(tail):
@@ -46,7 +46,8 @@ class SimulateTests(unittest.TestCase):
 
     def test_an_open_position_closes_at_the_period_end_and_pays_funding(self):
         bars = series(BREAKOUT[:2])
-        funding = Funding([dict(time=bars[21].t + k*HOUR + 5, fundingRate='0.0001') for k in range(1, 25)])
+        funding = Funding([dict(time=bars[21].t + k*HOUR + 5, fundingRate='0.0001') for k in range(1, 25)],
+                          bars[0].t, bars[-1].t + DAY)
         trades, pnl = simulate(bars, H, bars[0].t, bars[-1].t + DAY, 0., funding, 50.)
         t = trades[0]
         self.assertEqual((t['exit'], t['held']), (107., 1))
@@ -56,9 +57,27 @@ class SimulateTests(unittest.TestCase):
         self.assertEqual(simulate(bars, H, bars[-1].t, bars[-1].t + DAY, 0., NONE, 50.)[0], [])
 
     def test_funding_prefix_sums_count_missing_hours(self):
-        f = Funding([dict(time=0, fundingRate='0.1'), dict(time=2*HOUR + 3, fundingRate='0.2')])
+        f = Funding([dict(time=0, fundingRate='0.1'), dict(time=2*HOUR + 3, fundingRate='0.2')], 0, 3*HOUR)
         self.assertEqual(f.between(-1, 2*HOUR), (.30000000000000004, 1))
         self.assertEqual(f.between(0, HOUR), (0., 1))
+        # hours of the range before the first and after the last entry are missing too, not skipped
+        self.assertEqual(Funding([dict(time=HOUR, fundingRate='0.1')], 0, 3*HOUR).total_missing, 2)
+
+    def test_integrity_refuses_gaps_conflicts_and_missing_funding(self):
+        start, end = T0 + WARMUP_DAYS*DAY, T0 + (WARMUP_DAYS + 2)*DAY
+        bars = {'4h': {'X': [Bar(t, 1., 1., 1., 1., 1.) for t in range(start, end, 4*HOUR)]},
+                '1d': {'X': [Bar(t, 1., 1., 1., 1., 1.) for t in range(T0, end, DAY)]}}
+        summary = dict(universe=['X'], perps=dict(X=dict(conflicts=0, funding_conflicts=0)))
+        full = {'X': Funding([dict(time=t, fundingRate='0') for t in range(start, end, HOUR)], start, end)}
+        self.assertEqual(integrity(summary, bars, full, start, end), [])
+        gap = dict(bars, **{'4h': {'X': bars['4h']['X'][:3] + bars['4h']['X'][4:]}})
+        self.assertIn('4h bars not contiguous', integrity(summary, gap, full, start, end)[0])
+        short = dict(bars, **{'1d': {'X': bars['1d']['X'][1:]}})                  # warm-up incomplete
+        self.assertIn('1d bars not contiguous', integrity(summary, short, full, start, end)[0])
+        empty = {'X': Funding([], start, end)}
+        self.assertIn('48 funding hours missing', integrity(summary, bars, empty, start, end)[0])
+        summary['perps']['X']['conflicts'] = 1
+        self.assertIn('conflicts', integrity(summary, bars, full, start, end)[0])
 
 
 class MetricTests(unittest.TestCase):

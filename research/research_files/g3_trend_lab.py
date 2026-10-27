@@ -22,6 +22,8 @@ COSTS = dict(BASE=.00075, STRESS=.0015)    # per side: taker 4.5 bp + slippage 3
 HOLDOUT_DAYS = 240
 RANDOM_DRAWS, SEED = 1000, 0
 TRAIN_P, HOLDOUT_P = .05, .10
+MAX_MISSING_FUNDING_HOURS = 24      # per perp over the window; more refuses the screen (amendment 1)
+WARMUP_DAYS = 60                    # 1d bars required before the window for the daily channels and ATR
 
 
 @dataclass(frozen=True)
@@ -36,15 +38,15 @@ STEP = {'4h': 4*HOUR, '1d': DAY}
 
 
 class Funding:
-    """Hourly funding of one perp as prefix sums: the sum of the rates settled in (a, b], and the missing hours."""
-    def __init__(self, entries):
+    """Hourly funding of one perp over the settlement hours in [start_ms, end_ms), as prefix sums: the sum of the
+    rates settled in (a, b] and the hours of the range without a rate (counted as 0, never silently)."""
+    def __init__(self, entries, start_ms, end_ms):
         rates = {}
         for r in entries:
             rates.setdefault(r['time'] - r['time'] % HOUR, float(r['fundingRate']))
-        self.first = min(rates) if rates else 0
-        last = max(rates) if rates else -HOUR
+        self.first = start_ms + (-start_ms) % HOUR
         self.sums, self.missing = [0.], [0]
-        for t in range(self.first, last + HOUR, HOUR):
+        for t in range(self.first, end_ms, HOUR):
             self.sums.append(self.sums[-1] + rates.get(t, 0.))
             self.missing.append(self.missing[-1] + (t not in rates))
 
@@ -55,6 +57,10 @@ class Funding:
     def between(self, a, b):
         i, j = self._index(a), self._index(b)
         return self.sums[j] - self.sums[i], self.missing[j] - self.missing[i]
+
+    @property
+    def total_missing(self):
+        return self.missing[-1]
 
 
 def simulate(bars, horizon, start_ms, end_ms, cost, funding, slot):
@@ -207,6 +213,25 @@ def carry(funding_entries, start_ms, end_ms):
     return dict(hours=len(rates), annualized_pct=100*mean(rates)*24*365, positive_share=sum(r > 0 for r in rates)/len(rates))
 
 
+def integrity(summary, bars, funding, start_ms, end_ms):
+    """Amendment 1: problems that refuse the screen - a gap or conflict in a candle series over the window (1d also
+    over the warm-up), funding conflicts, or more than MAX_MISSING_FUNDING_HOURS missing funding hours."""
+    problems = []
+    for name in summary['universe']:
+        info = summary['perps'][name]
+        if info['conflicts'] or info['funding_conflicts']:
+            problems.append(f'{name}: candle or funding conflicts')
+        for interval, first in (('4h', start_ms), ('1d', start_ms - WARMUP_DAYS*DAY)):
+            step = STEP[interval]
+            times = [b.t for b in bars[interval][name] if first <= b.t < end_ms]
+            expected = list(range(first + (-first) % step, end_ms, step))
+            if times != expected:
+                problems.append(f'{name}: {interval} bars not contiguous over the window ({len(times)}/{len(expected)})')
+        if funding[name].total_missing > MAX_MISSING_FUNDING_HOURS:
+            problems.append(f'{name}: {funding[name].total_missing} funding hours missing')
+    return problems
+
+
 def load(data):
     manifest = json.loads((data/'manifest.json').read_bytes())
     end_ms = manifest['summary']['end_ms']
@@ -228,11 +253,16 @@ def main(argv=None):
     summary, bars, entries = load(args.data)
     if len(summary['universe']) != UNIVERSE_SIZE:
         raise ValueError('the universe does not have the pre-registered size')
-    funding = {name: Funding(e) for name, e in entries.items()}
-    start, end = summary['window_start_ms'], summary['end_ms']
-    split = end - end % DAY - HOLDOUT_DAYS*DAY
+    start = summary['window_start_ms'] + (-summary['window_start_ms']) % DAY     # whole UTC days only
+    end = summary['end_ms'] - summary['end_ms'] % DAY
+    split = end - HOLDOUT_DAYS*DAY
+    funding = {name: Funding(e, start, end) for name, e in entries.items()}
+    problems = integrity(summary, bars, funding, start, end)
+    if problems:
+        raise ValueError('data integrity refuses the screen: ' + '; '.join(problems))
     report = dict(screen='G3_TREND', universe=summary['universe'], train=[start, split], holdout=[split, end],
-                  costs=COSTS, buy_hold=dict(train=buy_hold(bars['1d'], start, split)), train_results={})
+                  costs=COSTS, buy_hold=dict(train=buy_hold(bars['1d'], start, split)), train_results={},
+                  missing_funding_hours={name: f.total_missing for name, f in funding.items()})
     for horizon in HORIZONS:
         report['train_results'][horizon.name] = evaluate(horizon, bars[horizon.interval], funding, start, split)
     report['chosen'] = choose(report['train_results'])
@@ -241,8 +271,7 @@ def main(argv=None):
         report['buy_hold']['holdout'] = buy_hold(bars['1d'], split, end)
         report['holdout_result'] = evaluate(horizon, bars[horizon.interval], funding, split, end)
         report['passes'] = holdout_passes(report['holdout_result'], report['buy_hold']['holdout'])
-    report['funding_carry'] = {period: {name: carry(e, a, b) for name, e in entries.items()}
-                               for period, (a, b) in (('train', (start, split)), ('holdout', (split, end)))}
+    report['funding_carry'] = dict(train={name: carry(e, start, split) for name, e in entries.items()})  # TRAIN only
     args.output.write_text(json.dumps(report, indent=1), encoding='utf-8')
     show = lambda m: (f"Sharpe {m['sharpe']:+.2f} annual {m['annual_return_pct']:+.1f}% maxDD {m['max_drawdown_pct']:.1f}%"
                       + (f" trades {m['trades']} per-trade {m['mean_net_per_trade_pct']:+.2f}% win {m['win_rate']:.0%} "
