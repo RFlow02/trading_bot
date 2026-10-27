@@ -5,6 +5,11 @@ funding of its first FUNDING_DAYS days. `audit` then checks availability and int
 
 python -B -s -m research.research_files.g4_listing_data --output OUT
 python -B -s -m research.research_files.g4_listing_data --audit OUT
+python -B -s -m research.research_files.g4_listing_data --candles OUT --listing-funding OUT2
+
+The 1d candles of older perps start before Hyperliquid traded them (back to 2020), so the first candle is not a
+listing. `collect_listing_funding` therefore anchors each perp on its first hourly funding settlement (trading on
+Hyperliquid) and collects the funding of the FUNDING_DAYS days from there.
 """
 import argparse
 from collections import Counter
@@ -46,6 +51,37 @@ def collect(output, *, transport=None, now_ms=None, pacer=None):
     manifest = dict(schema='STARK_HYPERLIQUID_G4_LISTING_DATA_V1', network='mainnet', endpoint=INFO_URL, account=None,
                     signing=False, orders=0, collector_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                     summary=summary, requests=len(log),
+                    files={str(p.relative_to(output)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
+                           for p in files})
+    (output/'manifest.json').write_bytes(encoded(manifest))
+    return manifest
+
+
+def collect_listing_funding(output, candle_data, *, transport=None, pacer=None):
+    """First funding settlement of every perp of `candle_data` and its funding over the next FUNDING_DAYS days."""
+    output, candle_data = Path(output), Path(candle_data)
+    output.mkdir(parents=True, exist_ok=False)
+    log = []
+    client = PublicInfoClient(transport or HttpTransport(), pacer or Pacer(), log, G3_TYPES)
+    source = json.loads((candle_data/'manifest.json').read_bytes())
+    end_ms = source['summary']['end_ms']
+    summary = dict(end_ms=end_ms, candle_data=candle_data.name,
+                   candle_manifest_sha256=hashlib.sha256((candle_data/'manifest.json').read_bytes()).hexdigest(),
+                   perps={})
+    (output/'funding').mkdir()
+    for name in source['summary']['perps']:
+        probe = client.query(dict(type='fundingHistory', coin=name, startTime=0, endTime=end_ms), 500)
+        first = min((r['time'] for r in probe), default=None)
+        rates, conflicts = ([], []) if first is None else funding(client, name, first, min(end_ms,
+                                                                                            first + FUNDING_DAYS*DAY))
+        (output/'funding'/f'{name}.json').write_bytes(encoded(rates))
+        summary['perps'][name] = dict(first_funding=first, funding=len(rates), funding_conflicts=len(conflicts))
+        (output/'requests.ndjson').write_bytes(b''.join(encoded(r) for r in log))
+    files = sorted(p for p in output.rglob('*') if p.is_file())
+    manifest = dict(schema='STARK_HYPERLIQUID_G4_LISTING_FUNDING_V1', network='mainnet', endpoint=INFO_URL,
+                    account=None, signing=False, orders=0,
+                    collector_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), summary=summary,
+                    requests=len(log),
                     files={str(p.relative_to(output)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
                            for p in files})
     (output/'manifest.json').write_bytes(encoded(manifest))
@@ -97,7 +133,13 @@ def main(argv=None):
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--output', type=Path)
     group.add_argument('--audit', type=Path)
+    group.add_argument('--candles', type=Path, help='a collected candle dataset; with --listing-funding OUT2')
+    parser.add_argument('--listing-funding', type=Path)
     args = parser.parse_args(argv)
+    if args.candles:
+        result = collect_listing_funding(args.listing_funding, args.candles)
+        print(json.dumps(dict(requests=result['requests'], perps=len(result['summary']['perps'])), indent=1))
+        return
     if args.output:
         result = collect(args.output)
         print(json.dumps(dict(requests=result['requests'], perps=len(result['summary']['perps'])), indent=1))

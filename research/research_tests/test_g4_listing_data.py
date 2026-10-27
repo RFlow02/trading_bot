@@ -10,6 +10,7 @@ from research.research_files import hyperliquid_public_data as hl
 DAY, HOUR = g4.DAY, g4.HOUR
 END = 1_800_000_000_000 - 1_800_000_000_000 % DAY
 LISTED = {'BTC': END - 900*DAY, 'NEW': END - 10*DAY}
+TRADED = {'BTC': END - 200*DAY + 7, 'NEW': END - 10*DAY}            # BTC candles start before its trading
 META = [dict(universe=[dict(name='BTC', szDecimals=5), dict(name='OLD', szDecimals=0, isDelisted=True),
                        dict(name='NEW', szDecimals=0)]), [dict(), dict(), dict()]]
 
@@ -20,9 +21,9 @@ class Transport:
         if body['type'] == 'metaAndAssetCtxs':
             return 200, json.dumps(META).encode()
         if body['type'] == 'fundingHistory':
-            times = list(range(-(-body['startTime']//HOUR)*HOUR, body['endTime'], HOUR))[:500]
-            return 200, json.dumps([dict(coin=body['coin'], fundingRate='0', premium='0', time=t) for t in times
-                                    if t != LISTED['BTC'] + 5*HOUR]).encode()
+            start = max(body['startTime'], TRADED.get(body['coin'], END))
+            times = list(range(-(-start//HOUR)*HOUR, body['endTime'], HOUR))[:500]
+            return 200, json.dumps([dict(coin=body['coin'], fundingRate='0', premium='0', time=t) for t in times]).encode()
         req = body['req']
         if req['coin'] == 'OLD':
             return 200, b'[]'
@@ -39,15 +40,20 @@ class G4DataTests(unittest.TestCase):
             pacer = hl.Pacer(clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
             manifest = g4.collect(Path(tmp)/'out', transport=Transport(), now_ms=END, pacer=pacer)
             self.assertEqual(sorted(manifest['summary']['perps']), ['BTC', 'NEW', 'OLD'])
-            self.assertEqual(manifest['summary']['perps']['BTC']['funding'], g4.FUNDING_DAYS*24 - 1)
+            self.assertEqual(manifest['summary']['perps']['BTC']['funding'], 0)
             self.assertEqual(manifest['summary']['perps']['NEW']['funding'], 10*24)
             report = g4.audit(Path(tmp)/'out')
             self.assertEqual((report['perps'], report['delisted'], report['delisted_with_candles']), (3, 1, 0))
             self.assertEqual(report['without_candles'], ['OLD'])
             self.assertEqual(report['with_gaps'], {'BTC': 1})
-            self.assertEqual(report['missing_funding_hours'], {'BTC': 1})
-            self.assertEqual(report['funding_not_starting_with_candles'], [])
+            self.assertEqual(report['missing_funding_hours'], {'BTC': g4.FUNDING_DAYS*24})
             self.assertNotIn('return', json.dumps(report))
+            self.assertEqual(report['funding_not_starting_with_candles'], ['BTC'])
+            listing = g4.collect_listing_funding(Path(tmp)/'listing', Path(tmp)/'out', transport=Transport(),
+                                                 pacer=pacer)['summary']['perps']
+            self.assertEqual(listing['BTC'], dict(first_funding=END - 200*DAY + HOUR, funding=g4.FUNDING_DAYS*24,
+                                                  funding_conflicts=0))
+            self.assertEqual((listing['NEW']['funding'], listing['OLD']['first_funding']), (240, None))
 
 
 if __name__ == '__main__':
