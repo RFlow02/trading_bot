@@ -88,6 +88,20 @@ class RotationTests(unittest.TestCase):
         self.assertAlmostEqual(g2r.portfolio_alpha(2., dict(A=.5, B=.25), dict(A=4., B=-8.)), 2.)
 
 
+    def test_without_the_entry_purchase_an_entering_coin_only_bids(self):
+        data = {}
+        for name, amplitude in (('X', .03), ('Y', .02), ('Z', .01)):
+            bars = wave(1300, amplitude=amplitude)
+            data[name] = dict(bars=bars, times=[b.t for b in bars], cache=market_cache(bars, g2r.MINUTES))
+        start, end = T0 + 700*g2r.BAR, T0 + 1300*g2r.BAR
+        scores = {start: dict(X=3., Y=2., Z=1.)}
+        live = g2r.run_portfolio(data, scores, 'NONE', start, end)
+        noseed = g2r.run_portfolio(data, scores, 'NONE', start, end, config=g2r.NOSEED)
+        self.assertAlmostEqual(live['taker_notional'], 1500.)
+        self.assertEqual(noseed['taker_notional'], 0.)
+        self.assertGreater(noseed['fills'], 0)
+
+
 class DecisionTests(unittest.TestCase):
     def test_choice_and_holdout(self):
         r = lambda a0, a5: {'0': dict(alpha_pct=a0), '5': dict(alpha_pct=a5)}
@@ -96,6 +110,9 @@ class DecisionTests(unittest.TestCase):
         self.assertIsNone(g2r.choose(dict(train, NONE=r(2.5, 1.))))
         self.assertTrue(g2r.holdout_passes(dict(NONE=r(.1, 0), D24_SELL=r(.2, .1)), 'D24_SELL'))
         self.assertFalse(g2r.holdout_passes(dict(NONE=r(.3, 0), D24_SELL=r(.2, .1)), 'D24_SELL'))
+        self.assertTrue(g2r.r2_passes(dict(LIVE=r(.1, 0), NOSEED=r(.2, 0), NOSEED_H4_PARK=r(.3, .01))))
+        self.assertFalse(g2r.r2_passes(dict(LIVE=r(.4, 0), NOSEED=r(.2, 0), NOSEED_H4_PARK=r(.3, .01))))
+        self.assertFalse(g2r.r2_passes(dict(LIVE=r(.1, 0), NOSEED=r(.2, 0), NOSEED_H4_PARK=r(.3, -.01))))
 
 
 if __name__ == '__main__':

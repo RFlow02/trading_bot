@@ -1,9 +1,13 @@
-"""G2-R: the G2 policy with coin rotation (docs/G2_ROTATION/PREREGISTRATION.md). Research only: no order.
+"""G2-R: the G2 policy with coin rotation (docs/G2_ROTATION/PREREGISTRATION.md, PREREGISTRATION_R2.md). Research
+only: no order.
 
 python -B -s -m research.research_files.g2_rotation_lab --dataset HL_PUBLIC_5M_DATASET --output OUT.json
+python -B -s -m research.research_files.g2_rotation_lab --r2 --dataset HL_PUBLIC_5M_DATASET --output OUT.json
+python -B -s -m research.research_files.g2_rotation_lab --r2-seen --dataset G2_R_DATASET --output OUT.json
 """
 import argparse
 from bisect import bisect_left
+from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -24,6 +28,10 @@ SPLIT = 1_792_800_000_000                                # 2026-10-24 00:00 UTC:
 PERIODS = dict(NONE=None, D24=DAY, H4=4*3_600_000)
 VARIANTS = ('NONE', 'D24_SELL', 'D24_PARK', 'H4_SELL', 'H4_PARK')
 THROUGH_BPS = (0., 5.)
+NOSEED = replace(CONFIG, start_base=0.)                  # R2: an entering coin only places its bids
+R2_VARIANTS = dict(LIVE=('NONE', CONFIG), NOSEED=('NONE', NOSEED), NOSEED_H4_PARK=('H4_PARK', NOSEED))
+R2_START = SPLIT + DAY                                   # 2026-10-28 00:00 UTC: the first day R2 can be judged on
+R2_MIN_DAYS = 4
 
 
 class CoinGrid:
@@ -142,7 +150,7 @@ def portfolio_alpha(net_pct, exposures, coin_returns_pct):
     return net_pct - sum(exposures[c]*coin_returns_pct[c] for c in exposures)
 
 
-def run_portfolio(data, scores, variant, start, end, through_bps=0.):
+def run_portfolio(data, scores, variant, start, end, through_bps=0., config=CONFIG):
     exit_mode = variant.split('_')[1] if '_' in variant else None
     timeline = list(range(start, end, BAR))
     rotations = set(rotation_times(variant, start, end))
@@ -174,7 +182,8 @@ def run_portfolio(data, scores, variant, start, end, through_bps=0.):
                     quote, cash = cash/(free - n), cash - cash/(free - n)
                 else:
                     quote = pools[n - free]
-                grid = grids.get(coin) or CoinGrid(data[coin]['bars'], data[coin]['cache'], through_bps=through_bps)
+                grid = grids.get(coin) or CoinGrid(data[coin]['bars'], data[coin]['cache'], config=config,
+                                                   through_bps=through_bps)
                 grids[coin] = grid
                 i = bar_at(coin, t)
                 last.setdefault(coin, data[coin]['bars'][max(0, i - 1)].c)
@@ -226,6 +235,18 @@ def holdout_passes(hold, chosen):
             and hold[chosen]['0']['alpha_pct'] > hold['NONE']['0']['alpha_pct'])
 
 
+def evaluate_r2(data, start, end):
+    scores = score_table(data, rotation_times('H4_PARK', start, end))
+    return {name: {f'{t:g}': run_portfolio(data, scores, variant, start, end, t, config)
+                   for t in THROUGH_BPS} for name, (variant, config) in R2_VARIANTS.items()}
+
+
+def r2_passes(results):
+    alpha = lambda name, t='0': results[name][t]['alpha_pct']
+    return (all(alpha('NOSEED_H4_PARK', f'{t:g}') > 0 for t in THROUGH_BPS)
+            and alpha('NOSEED_H4_PARK') > max(alpha('LIVE'), alpha('NOSEED')))
+
+
 def load(dataset):
     dataset = Path(dataset)
     universe = json.loads((dataset/'universe.json').read_bytes())
@@ -248,8 +269,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--r2', action='store_true', help='the R2 decision on days from 2026-10-28')
+    mode.add_argument('--r2-seen', action='store_true', help='R2 on the already-seen G2-R windows, descriptive')
     args = parser.parse_args(argv)
     data, end = load(args.dataset)
+    if args.r2 or args.r2_seen:
+        return main_r2(args, data, end)
     first = min(d['times'][0] for d in data.values())
     start = first - first % DAY + 3*DAY                  # the first day boundary with 2 whole days of history
     report = dict(study='G2_ROTATION', coins=sorted(data), train=[start, SPLIT], holdout=[SPLIT, end],
@@ -271,6 +297,29 @@ def main(argv=None):
     else:
         print(f"CHOSEN {report['chosen']}: " + ('PASSES THE HOLDOUT: a forward confirmation is next'
                                                if report['passes'] else 'FAILS THE HOLDOUT: the live G2 stays'))
+
+
+def main_r2(args, data, end):
+    show = lambda r: (f"alpha {r['alpha_pct']:+.2f}% net {r['net_pct']:+.2f}% DD {r['max_drawdown_pct']:.1f}% "
+                      f"rotations {r['rotations']} realized {r['realized']:+.1f} taker {r['taker_notional']:.0f}")
+    if args.r2:
+        if end - R2_START < R2_MIN_DAYS*DAY:
+            raise ValueError(f'the R2 window needs {R2_MIN_DAYS} days from 2026-10-28: no verdict on this collection')
+        windows = dict(R2=(R2_START, end))
+    else:
+        first = min(d['times'][0] for d in data.values())
+        windows = dict(SEEN_TRAIN=(first - first % DAY + 3*DAY, SPLIT), SEEN_HOLDOUT=(SPLIT, end))
+    report = dict(study='G2_ROTATION_R2', seen=args.r2_seen, coins=sorted(data),
+                  windows={name: dict(window=list(w), results=evaluate_r2(data, *w)) for name, w in windows.items()})
+    if args.r2:
+        report['passes'] = r2_passes(report['windows']['R2']['results'])
+    args.output.write_text(json.dumps(report, indent=1), encoding='utf-8')
+    for name, w in report['windows'].items():
+        for variant, rows in w['results'].items():
+            for t, r in rows.items():
+                print(f"{name:12} {variant:14} through {t}: {show(r)}")
+    if args.r2:
+        print('R2 PASSES: a second forward window is next' if report['passes'] else 'R2 FAILS: rotation closed for G2')
 
 
 if __name__ == '__main__':
