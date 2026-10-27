@@ -44,3 +44,16 @@ Hysteresis 0 makes every bid band move with the KAMA_MIN anchor at each 5m bar; 
 The chart (on already-seen data, @188 2026-10-17 to 10-19) shows the anchor, the six bid bands and each lot's own
 ask (its cost + spacing): unlike the operator's TradingView bands, G2's asks are not a ladder above the anchor, by
 design (selling on the anchor ladder sells below cost when the anchor falls, which is how U1 lost in downtrends).
+
+## R2 on the already-seen windows (evidence/r2_seen_descriptive.json): descriptive only
+
+Computed after the R2 pre-registration commit (75e936e), on the G2-R days that suggested R2: they cannot judge it.
+The decision waits for at least 4 days from 2026-10-28 (PREREGISTRATION_R2.md).
+
+| Seen window, through 0 | Alpha | Net | Max DD | Realized | Taker notional |
+|---|---|---|---|---|---|
+| TRAIN LIVE / NOSEED / NOSEED_H4_PARK | +3.01% / +1.21% / +2.02% | +0.36% / -0.01% / +1.83% | 8.4% / 6.2% / 3.4% | +128.8 / +83.4 / +117.9 | 1500 / 0 / 0 |
+| HOLDOUT LIVE / NOSEED / NOSEED_H4_PARK | -0.01% / +0.26% / +0.89% | +2.77% / +1.16% / +1.67% | 4.5% / 1.3% / 3.4% | +82.8 / +34.5 / +118.5 | 1500 / 0 / 0 |
+
+Without the entry purchase the rotation no longer loses on the G2-R holdout (+0.89% against -6.86% with it) and has
+the lowest drawdown of the rotating variants; on TRAIN its alpha is below LIVE's. Hypothesis-generating only.
