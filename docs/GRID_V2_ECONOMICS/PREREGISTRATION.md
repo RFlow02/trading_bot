@@ -239,3 +239,43 @@ is exploratory and only the forward confirmation can adopt the filter.
 - Forward confirmation, only if the TRAIN screen passes: on the public dataset of S1's confirmation (collected no
   earlier than 2026-11-04, decision days from 2026-10-27 on) with the frozen T, the same four conditions on 15m and
   on 5m. Only then can the live selection adopt the veto; until then the live coin rule is unchanged.
+
+## Hedge amendment H1 (2026-10-27, before collecting any perp data or computing it): short perp against the inventory
+
+Reason: on 47 TRAIN 15m days the live G2 beats a hold at its average exposure (top 3 alpha +1.19, positive on
+87-89% of pair-days at every liquidity floor) but its net is near zero: the base inventory carries the coins'
+direction. `alpha_vs_average_exposure` uses the exposure known only at the end of the day, so it is not a return
+anyone can earn. H1 measures what a causal hedge with real costs leaves. It is research only: it changes no live
+policy, places nothing and decides only whether a hedged G2 deserves a forward test. Thirteenth look at TRAIN.
+
+- Perp data (`research.research_files.hyperliquid_perp_data`, public `meta`, `candleSnapshot` 1h, `fundingHistory`,
+  collected after this commit): for each TRAIN pair, the candidate perps of `candidates(base)` (the name, the name
+  without one bridge prefix U/H/O, without a trailing digit suffix, alias UFART -> FARTCOIN) listed in the main-dex
+  perp universe. A pair is hedgeable by the first candidate whose 1h closes track its spot 1h closes from the first
+  TRAIN 15m bar to the TRAIN end: present on >= 95% of the spot hours, median |perp/spot - 1| <= 1%, 95th percentile
+  <= 3%. No other pair is hedged and no candidate is chosen by hand.
+- Policy and days as in S1: the live G2 started fresh at each UTC day with 3 trailing days, next-day outcome on
+  CAPITAL, marked on the 24 hourly closes of the day (same marks hedged and unhedged).
+- Hedge, on the perp of the pair: a short of start_base x CAPITAL notional at the perp 1h open of the day, closed at
+  the next day's open. DAY keeps that quantity all day; HOUR resets it at every hour to the base the grid holds at
+  that hour's close (causal: known at that time). Every change pays the perp taker fee 4.5 bp at the hour's open; the
+  short receives rate x quantity x mark at every hourly funding settlement (negative rates are paid). Basis between
+  perp and spot is in the result because the hedge is marked on perp prices. A day without every perp mark, funding
+  rate or spot bar on the hour is not hedgeable for that pair.
+- Selection: per day the eligible pairs of rule 2 (trailing 24 h notional >= 200k USDC); LIVE = top 3 by cycles among
+  all of them (reference); HEDGED = top 3 by cycles among the hedgeable ones, with UNHEDGED the same three without the
+  hedge. Days need 3 pairs. Reported: per rule the mean and median next-day net, positive days, drawdown, worst day,
+  alpha, hedge fees and funding, the share of LIVE picks that are hedgeable, and the net on grid plus perp margin
+  (margin = inventory cap / 2x leverage, i.e. net / 1.375).
+- Screen (TRAIN): a hedge mode survives iff on TRAIN 15m its mean and its median next-day net are > 0 and on TRAIN 5m
+  its mean next-day net is > 0.
+- If no mode survives: the alpha of G2 on these pairs does not survive a causal hedge with costs; the hedged route is
+  closed and the documented conclusion is that G2's net depends on market direction.
+- If a mode survives: nothing is adopted. Next step is a forward test on decision days from 2026-10-27 on (never
+  available before this amendment), on a spot dataset collected no earlier than 2026-11-04 with
+  `--universe-from` the TRAIN universe and a perp dataset collected after it, with the same rules and the same
+  screen. A live hedged G2 would also need an operator decision, perp support in the venue layer and its own risk
+  limits (perp margin, liquidation, funding), none of which exists.
+- Declared limits: the lab fill model (bar touch, no queue) is optimistic for the grid; hedge fills at the 1h open
+  with no slippage beyond the taker fee; no liquidation check on the short (a 2x short is liquidated near +50% in
+  a day); pairs without a perp, where the alpha may be largest, cannot be hedged.
