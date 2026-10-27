@@ -6,10 +6,12 @@ funding of its first FUNDING_DAYS days. `audit` then checks availability and int
 python -B -s -m research.research_files.g4_listing_data --output OUT
 python -B -s -m research.research_files.g4_listing_data --audit OUT
 python -B -s -m research.research_files.g4_listing_data --candles OUT --listing-funding OUT2
+python -B -s -m research.research_files.g4_listing_data --candles OUT --hedge-funding OUT3
 
 The 1d candles of older perps start before Hyperliquid traded them (back to 2020), so the first candle is not a
 listing. `collect_listing_funding` therefore anchors each perp on its first hourly funding settlement (trading on
-Hyperliquid) and collects the funding of the FUNDING_DAYS days from there.
+Hyperliquid) and collects the funding of the FUNDING_DAYS days from there. `collect_hedge_funding` collects the
+funding of the hedge leg (BTC) from HEDGE_FUNDING_START to the end of the candle collection.
 """
 import argparse
 from collections import Counter
@@ -26,6 +28,7 @@ from research.research_files.hyperliquid_public_data import (HttpTransport, INFO
 
 DAY, HOUR = 86_400_000, 3_600_000
 FUNDING_DAYS = 61
+HEDGE_COIN, HEDGE_FUNDING_START = 'BTC', 1_685_577_600_000     # 2023-06-01 UTC
 
 
 def collect(output, *, transport=None, now_ms=None, pacer=None):
@@ -88,6 +91,30 @@ def collect_listing_funding(output, candle_data, *, transport=None, pacer=None):
     return manifest
 
 
+def collect_hedge_funding(output, candle_data, *, transport=None, pacer=None):
+    output, candle_data = Path(output), Path(candle_data)
+    output.mkdir(parents=True, exist_ok=False)
+    log = []
+    client = PublicInfoClient(transport or HttpTransport(), pacer or Pacer(), log, G3_TYPES)
+    end_ms = json.loads((candle_data/'manifest.json').read_bytes())['summary']['end_ms']
+    rates, conflicts = funding(client, HEDGE_COIN, HEDGE_FUNDING_START, end_ms)
+    (output/'funding').mkdir()
+    (output/'funding'/f'{HEDGE_COIN}.json').write_bytes(encoded(rates))
+    (output/'requests.ndjson').write_bytes(b''.join(encoded(r) for r in log))
+    summary = dict(end_ms=end_ms, start_ms=HEDGE_FUNDING_START, candle_data=candle_data.name,
+                   candle_manifest_sha256=hashlib.sha256((candle_data/'manifest.json').read_bytes()).hexdigest(),
+                   perps={HEDGE_COIN: dict(funding=len(rates), funding_conflicts=len(conflicts))})
+    files = sorted(p for p in output.rglob('*') if p.is_file())
+    manifest = dict(schema='STARK_HYPERLIQUID_G4_HEDGE_FUNDING_V1', network='mainnet', endpoint=INFO_URL,
+                    account=None, signing=False, orders=0,
+                    collector_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), summary=summary,
+                    requests=len(log),
+                    files={str(p.relative_to(output)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
+                           for p in files})
+    (output/'manifest.json').write_bytes(encoded(manifest))
+    return manifest
+
+
 def audit_perp(asset, series, rates, end_ms):
     """Availability and integrity of one perp: no price change is computed."""
     row = dict(name=asset['name'], delisted=bool(asset.get('isDelisted')), only_isolated=bool(asset.get('onlyIsolated')),
@@ -135,9 +162,11 @@ def main(argv=None):
     group.add_argument('--audit', type=Path)
     group.add_argument('--candles', type=Path, help='a collected candle dataset; with --listing-funding OUT2')
     parser.add_argument('--listing-funding', type=Path)
+    parser.add_argument('--hedge-funding', type=Path)
     args = parser.parse_args(argv)
     if args.candles:
-        result = collect_listing_funding(args.listing_funding, args.candles)
+        result = (collect_hedge_funding(args.hedge_funding, args.candles) if args.hedge_funding
+                  else collect_listing_funding(args.listing_funding, args.candles))
         print(json.dumps(dict(requests=result['requests'], perps=len(result['summary']['perps'])), indent=1))
         return
     if args.output:

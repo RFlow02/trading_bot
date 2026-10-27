@@ -54,6 +54,10 @@ class G4DataTests(unittest.TestCase):
             self.assertEqual(listing['BTC'], dict(first_funding=END - 200*DAY + HOUR, funding=g4.FUNDING_DAYS*24,
                                                   funding_conflicts=0))
             self.assertEqual((listing['NEW']['funding'], listing['OLD']['first_funding']), (240, None))
+            hedge = g4.collect_hedge_funding(Path(tmp)/'hedge', Path(tmp)/'out', transport=Transport(), pacer=pacer)
+            self.assertEqual(hedge['summary']['perps'], dict(BTC=dict(funding=200*24 - 1, funding_conflicts=0)))
+            rates = json.loads((Path(tmp)/'hedge'/'funding'/'BTC.json').read_bytes())
+            self.assertEqual((rates[0]['time'], rates[-1]['time']), (END - 200*DAY + HOUR, END - HOUR))
 
 
 if __name__ == '__main__':
