@@ -12,7 +12,8 @@ from common.quantities import add_quantities
 from accounting.accounting_files.accounting_engine import _exact_product
 from quote_engine.quote_files.u1_faithful import closed_anchor,u1_desired
 from quote_engine.quote_files.anchored_grid import AnchoredGridConfig,anchored_grid_orders,OpenLot
-from quote_engine.quote_files.adaptive_grid import Lot,closed_g2_inputs,desired_orders,grid_spacing,keep_resting
+from quote_engine.quote_files.adaptive_grid import (BUYBACK_KEY0,Lot,add_buyback,closed_g2_inputs,desired_orders,
+    grid_spacing,keep_resting)
 G2_CANDLE_MS=300000  # G2 decides on closed 5m candles (closed_g2_inputs default)
 from oms.oms_files.order_normalizer import DesiredOrderSet,DesiredOrder
 from oms.oms_files.hyperliquid_order_terms import canonical_price,canonical_size,price_quantum
@@ -60,6 +61,8 @@ class CampaignPaperSession(HyperliquidPaperSession):
         self.g2=g2;self.g2_lots={} if g2 is None else {k:(q,t) for k,q,t in g2['seed']}
         self.g2_keys={};self.g2_spacing={};self.g2_owner={};self.g2_order_spacing={};self._g2_inputs=None
         self.g2_released=set()  # asks still resting after their lot was released as dust: their rest sells that dust
+        # A8: key -> (price, notional) to buy back; each ask order's sales go to one buyback key.
+        self.g2_buybacks={};self.g2_buyback_of={};self._g2_next_buyback=BUYBACK_KEY0;self._g2_spacing_now=None
         self.desired_order_policy=None if strategy in ('TRADITIONAL','U2') else self._policy
 
     def _before_route(self,market):
@@ -168,12 +171,12 @@ class CampaignPaperSession(HyperliquidPaperSession):
         if inputs is None:  # stale or warming candles: keep funded orders, add nothing; Risk may still cancel
             return DesiredOrderSet(self.symbol,tuple(DesiredOrder(o.symbol,o.side,o.price,o.remaining_quantity)
                 for o in active))
-        anchor,sigma,_,trend=inputs;spacing=grid_spacing(config,sigma)
+        anchor,sigma,_,trend=inputs;spacing=grid_spacing(config,sigma);self._g2_spacing_now=spacing
         inventory=capital.total_inventory
         bids,asks=desired_orders(config,anchor=anchor,reference=(market.best_bid+market.best_ask)/2,spacing=spacing,
             quote=float(inventory.quote_quantity),base=float(inventory.base_quantity),
             lots=[Lot(k,float(q),float(t)) for k,(q,t) in self.g2_lots.items()],lot_notional=float(self.g2['lot_notional']),
-            trend=trend)
+            trend=trend,buybacks=[(k,p,n) for k,(p,n) in self.g2_buybacks.items()])
         desired,keys={},{}
         # The session's OMS checks one book-wide tick (the venue quantum at best ask * headroom): coarser than the
         # venue grid only across a power of ten. Bids floor and asks ceil to it, still valid venue prices.
@@ -211,7 +214,18 @@ class CampaignPaperSession(HyperliquidPaperSession):
                 total=add_quantities(prior[0],net);target=(prior[0]*prior[1]+net*target)/total
             else:total=net
             self.g2_lots[key]=(total,target)
+            if key in self.g2_buybacks:  # A8: what this bid bought leaves its buyback
+                bought,left=self.g2_buybacks[key]
+                left-=float(size*price)
+                if left<10:del self.g2_buybacks[key]
+                else:self.g2_buybacks[key]=(bought,left)
+                self.journal.append('g2_buyback',key=key,buyback=self.g2_buybacks.get(key))
         else:
+            if self.g2['config'].buyback:
+                bkey=self.g2_buyback_of.setdefault(order.client_order_id,self._g2_next_buyback)
+                if bkey==self._g2_next_buyback:self._g2_next_buyback+=1
+                add_buyback(self.g2['config'],self.g2_buybacks,bkey,float(price),float(size*price),self._g2_spacing_now)
+                self.journal.append('g2_buyback',key=bkey,buyback=self.g2_buybacks.get(bkey))
             if order.client_order_id in self.g2_released:
                 # Live 2026-10-25: a partial fill left 5.5 USDC (dust, released below) while the ask still rested;
                 # the next partial fill of the same order found no lot and stopped the run.

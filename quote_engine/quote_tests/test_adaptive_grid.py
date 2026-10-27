@@ -101,6 +101,28 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertEqual([round(a, 2) for _, _, a in fixed], [166.67, 83.33])      # FIXED unchanged
         self.assertIn('_TAPER', G2Config(lot_sizing='TAPER').name)
 
+    def test_buybacks_join_the_ladder_nearest_first_under_the_same_budget(self):
+        from quote_engine.quote_files.adaptive_grid import BUYBACK_KEY0, add_buyback
+        config = G2Config(levels=3, inventory_cap=1.0, buyback=True)
+        buybacks = {}
+        add_buyback(config, buybacks, BUYBACK_KEY0, 101., 50., .01)              # at 99.99: nearer than level 1 (99)
+        add_buyback(config, buybacks, BUYBACK_KEY0 + 1, 103., 40., .01)          # at 101.97: above the reference
+        rows = [(k, p, n) for k, (p, n) in buybacks.items()]
+        bids, _ = orders(config, quote=400., buybacks=rows)
+        self.assertEqual([(j, round(p, 2), round(a, 2)) for j, p, a in bids],
+                         [(BUYBACK_KEY0, 99.99, 50.), (1, 99., 333.33), (2, 98., 16.67)])   # 400 of budget
+        self.assertEqual(orders(G2Config(levels=3, inventory_cap=1.0), quote=400., buybacks=rows)[0],
+                         orders(G2Config(levels=3, inventory_cap=1.0), quote=400.)[0])      # off: ignored
+        for k in range(2, 6):
+            add_buyback(config, buybacks, BUYBACK_KEY0 + k, 100., 20., .01)
+        self.assertEqual(list(buybacks), [BUYBACK_KEY0 + k for k in (3, 4, 5)])   # at most N, oldest dropped
+        add_buyback(config, buybacks, BUYBACK_KEY0 + 5, 120., 5., .01)           # same sale: adds at its price
+        self.assertEqual(buybacks[BUYBACK_KEY0 + 5], (99., 25.))
+        self.assertIn('_BB', config.name)
+        for bad in (dict(buyback=True, asks='ANCHOR'), dict(buyback=True, lot_sizing='SPREAD'), dict(buyback=1)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                G2Config(**bad)
+
     def test_unsellable_lot_does_not_block_its_level(self):
         dust, sellable = [Lot(1, .05, 101.)], [Lot(1, .5, 101.)]                             # 5 vs 50 USDC
         self.assertIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=dust, base=.05, quote=995.)[0]])
