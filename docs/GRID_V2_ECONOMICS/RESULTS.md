@@ -150,3 +150,10 @@ Buyback nearly doubles the round trips but is below the live policy on 86% of pa
 sign-test p 0.0001). Buying back one step under every sale keeps refilling inventory near the top: when the price
 then falls, exposure is 0.67 instead of 0.36 and the trend loss swamps the extra cycles. The few bids of the live
 policy in rising markets are its protection, not a defect.
+
+## Operator decision D2 (2026-10-27): hysteresis 0
+
+The live config returns to h = 0, the value A3's rule had chosen: the bid bands follow the KAMA anchor at every 5m
+bar, as on the operator's TradingView chart, instead of resting until it drifts a quarter spacing. A3 measured the
+same alpha and a TRAIN 15m drawdown within the 12% bound; the cost is about 810 instead of ~100 bid replacements a
+day (queue priority and request budget live). Context: docs/G2_ROTATION and docs/U1_1M.
