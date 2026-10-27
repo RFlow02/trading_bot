@@ -1,0 +1,106 @@
+{
+ "screen": "G5_CROWDING",
+ "universe": [
+  "BTC",
+  "ETH",
+  "NEAR",
+  "SOL",
+  "XRP",
+  "ENA",
+  "WLD",
+  "SUI",
+  "ZRO",
+  "kPEPE",
+  "UNI",
+  "LINK",
+  "AAVE",
+  "INJ",
+  "CRV",
+  "ONDO",
+  "DOGE",
+  "ADA",
+  "STRK",
+  "BNB"
+ ],
+ "train": [
+  1721174400000,
+  1772323200000
+ ],
+ "holdout": [
+  1772323200000,
+  1793059200000
+ ],
+ "costs": {
+  "BASE": 0.00075,
+  "STRESS": 0.0015
+ },
+ "train_result": {
+  "BASE": {
+   "days": 592,
+   "sharpe": -0.18347057135790784,
+   "annual_return_pct": -4.337548993618846,
+   "max_drawdown_pct": 44.304593735465005,
+   "total_return_pct": -7.0351479567735815,
+   "turnover_capitals": 80.28855657232488,
+   "funding_pct": 13.087279048999937,
+   "costs_pct": 6.021641742924365,
+   "price_pct": -14.10078526284915,
+   "beta_to_btc": -0.041899728548288204,
+   "books": 84,
+   "random_p": 0.4565434565434565
+  },
+  "STRESS": {
+   "days": 592,
+   "sharpe": -0.33986496552759116,
+   "annual_return_pct": -8.050216622279983,
+   "max_drawdown_pct": 48.676160834384476,
+   "total_return_pct": -13.056789699697942,
+   "turnover_capitals": 80.28855657232488,
+   "funding_pct": 13.087279048999937,
+   "costs_pct": 12.04328348584873,
+   "price_pct": -14.100785262849149,
+   "beta_to_btc": -0.04278940331701456,
+   "books": 84
+  },
+  "mean_rank_correlation": -0.0026315789473684227,
+  "last_books": {
+   "1770768000000": {
+    "SOL": 1,
+    "STRK": 1,
+    "XRP": 1,
+    "SUI": 1,
+    "DOGE": 1,
+    "UNI": -1,
+    "LINK": -1,
+    "INJ": -1,
+    "NEAR": -1,
+    "ZRO": -1
+   },
+   "1771372800000": {
+    "XRP": 1,
+    "SOL": 1,
+    "UNI": 1,
+    "BNB": 1,
+    "SUI": 1,
+    "LINK": -1,
+    "ENA": -1,
+    "NEAR": -1,
+    "AAVE": -1,
+    "ZRO": -1
+   },
+   "1771977600000": {
+    "INJ": 1,
+    "STRK": 1,
+    "SOL": 1,
+    "XRP": 1,
+    "UNI": 1,
+    "LINK": -1,
+    "NEAR": -1,
+    "AAVE": -1,
+    "WLD": -1,
+    "ZRO": -1
+   }
+  }
+ },
+ "train_passes": false
+}
