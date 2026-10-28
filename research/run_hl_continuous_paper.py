@@ -49,6 +49,13 @@ def load_config(path):
     if not (rule.get('rule') == 'G2_TRAILING_CYCLE_PROFIT' and type(rule.get('count')) is int and 1 <= rule['count'] <= 10
             or rule.get('rule') == 'EXPLICIT' and type(rule.get('coins')) is list):
         raise ValueError('coin rule must be G2_TRAILING_CYCLE_PROFIT or EXPLICIT')
+    if 'max_spread_bps' in rule and not (
+            rule['rule'] == 'G2_TRAILING_CYCLE_PROFIT'
+            and type(rule['max_spread_bps']) in (int, float) and 0 < rule['max_spread_bps'] <= 1000
+            and type(rule.get('spread_samples')) is int and 1 <= rule['spread_samples'] <= 20
+            and type(rule.get('spread_interval_seconds')) in (int, float) and 0 <= rule['spread_interval_seconds'] <= 10):
+        raise ValueError('spread filter: max_spread_bps in (0, 1000], spread_samples 1..20, '
+                         'spread_interval_seconds 0..10 required on the cycle-profit rule')
     candles = config['candles']
     if candles.get('interval') != '5m' or type(candles.get('bars')) is not int:
         raise ValueError('G2 decides on closed 5m candles: explicit 5m interval and history required')
@@ -65,10 +72,38 @@ def explicit_coins(metadata, rule, known_ms):
     return policy, frozen_observation_coins(universe, rule['coins'])
 
 
-def score_coins(metadata, rule, known_ms, fetch, config):
+def quoted_spread_bps(book):
+    """Top-of-book spread over the mid in bp; None when a side is empty."""
+    bids, asks = book['levels']
+    if not bids or not asks:
+        return None
+    bid, ask = D(bids[0]['px']), D(asks[0]['px'])
+    return float((ask - bid)/((ask + bid)/2)*10_000)
+
+
+def median_spread_bps(coin, book, samples, interval_seconds, sleep=time.sleep):
+    """Median quoted spread over `samples` public l2Book snapshots; None (rejected) if any snapshot is one-sided."""
+    values = []
+    for k in range(samples):
+        if k:
+            sleep(interval_seconds)
+        values.append(quoted_spread_bps(book(coin)))
+    if None in values:
+        return None
+    values.sort()
+    return values[len(values)//2] if samples % 2 else (values[samples//2 - 1] + values[samples//2])/2
+
+
+def score_coins(metadata, rule, known_ms, fetch, config, spread=None):
     """G2_TRAILING_CYCLE_PROFIT (docs/GRID_V2_ECONOMICS rule 2): among the top `candidates` pairs by day volume,
     those with >= min_notional_24h over the last closed 24 h, ranked by the G2 policy's realized round-trip profit
-    per day over the last 3 days of closed candles. Returns the universe policy, the coins and the score table."""
+    per day over the last 3 days of closed candles. Returns the universe policy, the coins and the score table.
+
+    With `max_spread_bps` (operator decision D3) the ranking is walked in order and a pair is admitted only if
+    `spread(coin)` (the median quoted spread, bp) is known and <= max_spread_bps: candle "noise" that is only
+    trades bouncing across a wide spread is not tradable by a maker grid."""
+    if 'max_spread_bps' in rule and spread is None:
+        raise ValueError('max_spread_bps requires a spread measurement')
     policy = UniversePolicy(max_candidates=rule['candidates'])
     universe = discover(metadata, policy, known_at_ms=known_ms)
     minutes = INTERVAL_MS['5m']//60_000
@@ -81,7 +116,16 @@ def score_coins(metadata, rule, known_ms, fetch, config):
         table.append(dict(coin=coin, notional_24h=notional, score_per_day=score))
         history[coin] = rows
     ranked = sorted((r for r in table if r['score_per_day'] is not None), key=lambda r: -r['score_per_day'])
-    coins = [r['coin'] for r in ranked[:rule['count']]]
+    if 'max_spread_bps' not in rule:
+        coins = [r['coin'] for r in ranked[:rule['count']]]
+        return policy, coins, table, {coin: history[coin] for coin in coins}
+    coins = []
+    for row in ranked:
+        if len(coins) == rule['count']:
+            break
+        row['spread_bps'] = spread(row['coin'])
+        if row['spread_bps'] is not None and row['spread_bps'] <= rule['max_spread_bps']:
+            coins.append(row['coin'])
     return policy, coins, table, {coin: history[coin] for coin in coins}
 
 
@@ -125,8 +169,12 @@ async def run(config, output, seconds):
     selection_table = None
     if config['coins']['rule'] == 'G2_TRAILING_CYCLE_PROFIT':
         g2_config = G2Config(**config['g2']['config'])
+        rule = config['coins']
+        spread = (None if 'max_spread_bps' not in rule else
+                  lambda coin: median_spread_bps(coin, client.l2_book, rule['spread_samples'],
+                                                 rule['spread_interval_seconds']))
         policy, coins, selection_table, candles = await asyncio.to_thread(
-            score_coins, metadata, config['coins'], known, fetch, g2_config)
+            score_coins, metadata, rule, known, fetch, g2_config, spread)
     else:
         policy, coins = explicit_coins(metadata, config['coins'], known)
         candles = {coin: await asyncio.to_thread(fetch, coin) for coin in coins}

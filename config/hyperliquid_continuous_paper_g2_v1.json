@@ -5,7 +5,10 @@
     "rule": "G2_TRAILING_CYCLE_PROFIT",
     "count": 3,
     "candidates": 30,
-    "min_notional_24h": 200000
+    "min_notional_24h": 200000,
+    "max_spread_bps": 20,
+    "spread_samples": 5,
+    "spread_interval_seconds": 2
   },
   "l2_fast": true,
   "campaign": {
@@ -72,11 +75,12 @@
     "amendment": "U1 config used alpha_vs_buy_hold (100% base). G2 starts at 50% base under a 50% cap, so the G2 experiment metric (alpha vs average base exposure) is used; declared before any G2 run."
   },
   "notes": {
+    "spread_filter": "Operator decision D3 of 2026-10-28: the cycle-profit ranking is walked in order and a pair is admitted only if its median quoted spread over 5 public l2Book snapshots 2 s apart is <= 20 bp, the G2 band-spacing floor. The D2 run of 2026-10-27 selected @245 with a ~2350 bp spread: its candle noise was trades bouncing across the spread, Risk vetoed every new order and the seeded start crossed the spread.",
     "selector": "Required by CampaignConfig; NOT used: coins come from the declared G2 cycle-profit rule.",
     "l2_fast": "Non-fast l2Book arrived every ~5.4 s in the live smoke (2026-10-23), above the 5 s Paper Risk freshness: 35% of decisions were vetoed STALE_DEPTH. Fast l2Book (~0.5 s, 5 levels) is used; the limit is unchanged.",
     "max_drawdown_fraction": "Existing Paper Risk limit, unchanged: a pair above 10% drawdown stops quoting.",
     "server_event_skew_ms": "exchangeStatus trailed the NTP-corrected request instant by 160-310 ms (2026-10-23); 1000 ms declared.",
-    "g2": "docs/GRID_V2_ECONOMICS: G2_KAMA_MIN_k1_N6_LOT_TP, start 0.5, cap 0.75, WIDEN 2 (A2); hysteresis 0.25 by operator decision D1 (A3: same alpha, 88% fewer bid replacements, TRAIN 15m drawdown 12.31%); lot sizing FIXED by A4 (SPREAD: lower drawdown 10.26%, lower median alpha)."
+    "g2": "docs/GRID_V2_ECONOMICS: G2_KAMA_MIN_k1_N6_LOT_TP, start 0.5, cap 0.75, WIDEN 2 (A2); hysteresis 0 by operator decision D2 of 2026-10-27, replacing D1's 0.25: the bid bands follow the KAMA at every bar as on the operator's TradingView chart (A3: same alpha as 0.25 and within the 12% TRAIN 15m drawdown bound; about 810 instead of ~100 bid replacements a day); lot sizing FIXED by A4 (SPREAD: lower drawdown 10.26%, lower median alpha)."
   },
   "candles": {
     "interval": "5m",
@@ -92,7 +96,7 @@
       "start_base": 0.5,
       "trend": "WIDEN",
       "trend_strength": 2.0,
-      "hysteresis": 0.25,
+      "hysteresis": 0.0,
       "lot_sizing": "FIXED"
     },
     "start_taker_fee": "0.0007"

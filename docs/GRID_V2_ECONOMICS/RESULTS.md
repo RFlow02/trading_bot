@@ -206,3 +206,26 @@ G2 started fresh each UTC day) restricted to pairs whose trailing 24 h notional 
   USDC traded on 1,000 against 567k of 24 h notional) and at most 1% of a pair's notional: the live selection
   (chosen pairs near 0.4-0.6M) holds about 5k USDC per pair; a 2M floor 20k-100k per pair. Beyond a few tens of
   thousands USDC the trade-through Paper fill model (no queue position) becomes optimistic.
+
+## Operator decision D2 (2026-10-27): hysteresis 0
+
+The live config returns to h = 0, the value A3's rule had chosen: the bid bands follow the KAMA anchor at every 5m
+bar, as on the operator's TradingView chart, instead of resting until it drifts a quarter spacing. A3 measured the
+same alpha and a TRAIN 15m drawdown within the 12% bound; the cost is about 810 instead of ~100 bid replacements a
+day (queue priority and request budget live). Context: docs/G2_ROTATION and docs/U1_1M.
+
+## Operator decision D3 (2026-10-28): quoted-spread filter on the coin rule
+
+The first continuous run with D2 (2026-10-27 21:13 UTC, stopped after ~9 h) selected @245, whose quoted spread
+was about 2350 bp from the first snapshot (bid 0.000805, ask 0.001019; 4 trades in 9 h). Its high cycle-profit
+score was candle "noise" made of trades bouncing across the spread, which a maker grid cannot capture: Risk vetoed
+every new order on that pair (VETO_NEW_ORDERS on all 94,071 decisions) while the seeded start had already bought
+half the allocation at the ask, costing ~11% of it at the mid. The other two pairs (@272 ~2 bp, @206 ~7 bp) quoted
+normally (4 sells, no buys in 9 h). The run is evidence of the defect only; it carries no verdict.
+
+The coin rule now walks the cycle-profit ranking in order and admits a pair only if its median quoted spread over
+5 public l2Book snapshots taken 2 s apart, at startup, is <= 20 bp, the G2 band-spacing floor (a wider spread puts
+the inner bands inside it). A one-sided snapshot rejects the pair. Rejected pairs are replaced by the next ranked
+ones; the measured spreads are recorded in the header's selection_table. A single snapshot at 2026-10-28 06:40 UTC
+put 22 of the 30 candidates within 20 bp (@245 at 2508 bp, @136 at 170 bp, @1059 at 62 bp). The filter only removes
+candidates; the G2 policy, Risk limits and the declared verdict criteria are unchanged.

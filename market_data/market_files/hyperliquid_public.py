@@ -31,6 +31,12 @@ class PublicMarketClient:
             startTime=known_at_wall_ms-(bars+1)*step,endTime=known_at_wall_ms)),bars+1)
         return [x for x in values if x['T'] < known_at_wall_ms]
 
+    def l2_book(self, coin):
+        """One public l2Book snapshot (REST): {'coin', 'time', 'levels': [bids, asks]}."""
+        if type(coin) is not str:
+            raise ValueError('coin required')
+        return self.client.query(dict(type='l2Book', coin=coin))
+
     def exchange_time(self):
         """Server time (ms) of the public exchangeStatus query: the Hyperliquid Clock source.
 
