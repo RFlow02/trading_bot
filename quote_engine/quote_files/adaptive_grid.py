@@ -32,6 +32,8 @@ class G2Config:
     hysteresis: float = 0.0          # amendment A3: fraction of the spacing a resting bid may drift before a replace
     lot_sizing: str = 'FIXED'        # A4: FIXED budget/N per level, SPREAD the room equally; A5: TAPER n..1 weights
     buyback: bool = False            # A8: buy each sale's notional back one spacing below the sale
+    ask_trend_gain: float = 0.0      # A9: in rises each LOT_TP ask moves up by (min(max, 1 + gain*z) - 1) spacings
+    ask_trend_max: float = 1.0
 
     def __post_init__(self):
         if self.anchor not in ANCHORS or self.asks not in ASK_MODES or self.trend not in TRENDS:
@@ -46,6 +48,12 @@ class G2Config:
             raise ValueError('unknown lot sizing')
         if type(self.buyback) is not bool or self.buyback and (self.asks != 'LOT_TP' or self.lot_sizing != 'FIXED'):
             raise ValueError('buyback is a flag for LOT_TP lots of FIXED size')
+        if (type(self.ask_trend_gain) not in (int, float) or not math.isfinite(self.ask_trend_gain)
+                or type(self.ask_trend_max) not in (int, float) or not math.isfinite(self.ask_trend_max)
+                or self.ask_trend_gain < 0 or self.ask_trend_max < 1
+                or (self.ask_trend_gain > 0) != (self.ask_trend_max > 1)
+                or self.ask_trend_gain > 0 and self.asks != 'LOT_TP'):
+            raise ValueError('ask trend: gain 0 and max 1 (off), or gain > 0 and max > 1 on LOT_TP asks')
         if type(self.levels) is not int or not 1 <= self.levels <= 20:
             raise ValueError('levels must be in [1, 20]')
         for name in ('k', 'inventory_cap', 'start_base', 'min_spacing'):
@@ -61,6 +69,7 @@ class G2Config:
         hold = f'_H{self.hysteresis:g}' if self.hysteresis else ''
         sizing = '' if self.lot_sizing == 'FIXED' else f'_{self.lot_sizing}'
         sizing += '_BB' if self.buyback else ''
+        sizing += f'_AW{self.ask_trend_gain:g}x{self.ask_trend_max:g}' if self.ask_trend_gain else ''
         return (f'G2_{self.anchor}_k{self.k:g}_N{self.levels}_{self.asks}_cap{self.inventory_cap:g}'
                 f'_b{self.start_base:g}{trend}{hold}{sizing}')
 
@@ -162,15 +171,21 @@ def desired_orders(config, *, anchor, reference, spacing, quote, base, lots, lot
 
     reference is the last closed price: bids stay below it and asks above it (maker-only). Bids are funded from the
     held quote, nearest level first, while inventory value plus funded bids stays within the cap of equity.
-    trend (z, < 0 in declines) only changes bids: PAUSE places none below -strength, WIDEN spaces them up to
-    `strength` times wider; lot targets and asks never change. buybacks (key, price, notional), A8 only: bids at
-    their recorded prices, funded with the ladder nearest-first; WIDEN does not move them."""
+    trend (z, < 0 in declines) changes bids: PAUSE places none below -strength, WIDEN spaces them up to
+    `strength` times wider. Lot targets never change; asks change only with A9 (ask_trend_gain > 0): in a rise
+    (z > 0) every LOT_TP ask rests (min(ask_trend_max, 1 + gain*z) - 1) spacings above its lot's target, and
+    rests while above the reference. buybacks (key, price, notional), A8 only: bids at their recorded prices,
+    funded with the ladder nearest-first; WIDEN does not move them."""
     n = config.levels
     asks = []
     if config.asks == 'LOT_TP':
+        lift = 0.
+        if trend is not None and config.ask_trend_gain:
+            lift = (min(config.ask_trend_max, 1 + config.ask_trend_gain*max(0., trend)) - 1)*spacing
         for lot in lots:
-            if lot.target > reference and lot.quantity*lot.target >= min_notional:
-                asks.append((lot.level, lot.target, lot.quantity))
+            price = lot.target*(1 + lift)
+            if price > reference and lot.quantity*price >= min_notional:
+                asks.append((lot.level, price, lot.quantity))
     else:
         share = base/n
         for j in range(1, n + 1):
