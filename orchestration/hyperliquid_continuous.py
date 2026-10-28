@@ -29,6 +29,8 @@ Differences from the finite campaign, each explicit and recorded:
   RETIRE_AFTER_MS, with no cancel attempt pending, leave the indexes (no response can still reach them).
 - G2 (docs/GRID_V2_ECONOMICS): the start base is a simulated TAKER buy at the best ask (spread and taker fee paid,
   recorded); the report adds alpha versus the average base exposure, the metric the G2 experiment decided on.
+  The buy runs before the first Risk decision, so admission applies Risk's abnormal-spread limit to the admission
+  book itself: a coin whose seed Risk would veto is refused (live 2026-10-27: @245 was seeded across a 2346 bp spread).
 """
 from decimal import Decimal as D
 
@@ -36,6 +38,7 @@ from accounting.accounting_files.accounting_models import AccountingState
 from oms.oms_files.hyperliquid_order_terms import canonical_size
 from oms.oms_files.order_models import OrderStatus
 from orchestration.hyperliquid_campaign import HyperliquidCampaign
+from orchestration.hyperliquid_policy import paper_risk_config
 from integration.integration_files.hyperliquid_campaign_session import G2_CANDLE_MS
 from quote_engine.quote_files.adaptive_grid import G2Config, closed_g2_inputs, grid_spacing
 
@@ -112,6 +115,15 @@ class ContinuousCampaign(HyperliquidCampaign):
         if self.config.policy != 'G2':
             return super()._policy_inputs_ready(coin, known)
         return closed_g2_inputs(self._quiet_tail(coin, known), known) is not None
+
+    def _allocated_budget_veto(self, coin, budget, frame):
+        if self.config.policy != 'G2':
+            return super()._allocated_budget_veto(coin, budget, frame)
+        s, rule = self.observer.books[coin].snapshot, paper_risk_config(self.config, budget).abnormal_spread
+        bid, ask = s.bids[0].price, s.asks[0].price
+        if rule.enabled and (ask - bid)/(bid + (ask - bid)/2)*10000 > rule.limit:
+            return 'G2_SEED_RISK_VETO:ABNORMAL_SPREAD'
+        return super()._allocated_budget_veto(coin, budget, frame)
 
     def _initial_allocation(self, coin, budget, book, known):
         if self.config.policy != 'G2':

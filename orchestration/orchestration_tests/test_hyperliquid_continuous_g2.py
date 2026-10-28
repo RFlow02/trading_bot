@@ -59,6 +59,22 @@ class ContinuousG2Tests(unittest.TestCase):
             for session in campaign.sessions.values():
                 self.assertTrue(all(q*t >= 10 for q, t in session.g2_lots.values()))
 
+    def test_a_seed_risk_would_veto_refuses_the_coin(self):
+        def wide(frames, coin, ask):
+            for frame in frames:
+                if frame['channel'] == 'l2Book' and frame['data']['coin'] == coin:
+                    frame['data']['levels'][1] = [dict(px=ask, sz='100', n=1)]
+                yield frame
+        with tempfile.TemporaryDirectory() as d:          # 99/130: 2715 bp, above Risk's 2000 bp abnormal spread
+            _, report = run(d, g2_header(), wide(stream(), '@107', '130'))
+            self.assertEqual(report['admissions']['@107'],
+                             dict(status='REFUSED', reasons=['G2_SEED_RISK_VETO:ABNORMAL_SPREAD']))
+            self.assertEqual(set(report['pairs']), {'@1'})
+            self.assertEqual(report['pairs']['@1']['start_allocation']['mode'], 'SIMULATED_TAKER_AT_BEST_ASK')
+        with tempfile.TemporaryDirectory() as d:          # 99/118: 1752 bp, within the limit
+            _, report = run(d, g2_header(), wide(stream(), '@107', '118'))
+            self.assertEqual(set(report['pairs']), {'@1', '@107'})
+
     def test_cap_at_the_start_allocation_places_no_bid_until_a_lot_sells(self):
         with tempfile.TemporaryDirectory() as d:
             _, report = run(d, g2_header(cap=.5), stream(20))
