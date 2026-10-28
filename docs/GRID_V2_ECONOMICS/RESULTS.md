@@ -229,3 +229,19 @@ the inner bands inside it). A one-sided snapshot rejects the pair. Rejected pair
 ones; the measured spreads are recorded in the header's selection_table. A single snapshot at 2026-10-28 06:40 UTC
 put 22 of the 30 candidates within 20 bp (@245 at 2508 bp, @136 at 170 bp, @1059 at 62 bp). The filter only removes
 candidates; the G2 policy, Risk limits and the declared verdict criteria are unchanged.
+
+## Selection amendment S3: directional veto in rises or both ways (evidence/selection_s3_screen.json)
+
+Rule fixed before the run; exploratory TRAIN screen. **Failed for both rules: the live coin rule stays**; no fresh
+confirmation is due. Policy: the live G2 with h = 0 (BASE differs slightly from S1/S2, which used h = 0.25).
+
+| Top 3 | T | TRAIN 15m (47 days) net / alpha / drawdown / 5 worst days; changed days better/worse | TRAIN 5m (12 days) net / alpha |
+|---|---|---|---|
+| cycles (live) | | +0.269 / +1.194 / 3.39% / -5.03 | -1.623 / +0.539 |
+| UP veto + cycles | 0.349 | +0.114 / +1.065 / 3.38% / -4.69; 5/6 | -1.527 / +0.561 |
+| BOTH veto + cycles | 0.442 | +0.138 / +1.139 / 3.48% / -5.03; 4/6 | -1.631 / +0.540 |
+
+Each veto hit 69 eligible pair-days on 15m but changed the top 3 on 10-11 of 47 days, and lowered the mean net and
+the alpha: pairs that rose in a straight line earned +0.17% the next day (all vetoed by UP), so the climb tended
+to continue or pause rather than reverse, and the grid still harvested it. UP softened the 5 worst days (-4.69 vs
+-5.03), a risk observation only. With S1 and S2 this is the third selection variant that the cycles ranking beats.

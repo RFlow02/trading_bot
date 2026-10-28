@@ -1,0 +1,96 @@
+{
+ "amendment": "S3",
+ "step": "TRAIN_SCREEN_EXPLORATORY",
+ "live": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5_WIDEN2",
+ "UP": {
+  "threshold": 0.34847471249423845,
+  "train15": {
+   "days": 47,
+   "base": {
+    "mean_net": 0.2687772936770216,
+    "mean_alpha": 1.1944231124351101,
+    "mean_drawdown": 3.392062191050953,
+    "worst_days_mean_net": -5.032656486979752
+   },
+   "s3": {
+    "mean_net": 0.113743426005225,
+    "mean_alpha": 1.0652816091414714,
+    "mean_drawdown": 3.3797212540784733,
+    "worst_days_mean_net": -4.686654060826283
+   },
+   "vetoes": 69,
+   "days_changed": 11,
+   "cash_slots": 0,
+   "vetoed_mean_next_day_net": 0.17425370408399132,
+   "changed_days_s3_better": 5,
+   "changed_days_s3_worse": 6
+  },
+  "train5": {
+   "days": 12,
+   "base": {
+    "mean_net": -1.6227226271330981,
+    "mean_alpha": 0.5388841128609614,
+    "mean_drawdown": 4.738496795243465,
+    "worst_days_mean_net": -4.792052752581953
+   },
+   "s3": {
+    "mean_net": -1.5274128405407723,
+    "mean_alpha": 0.5613120411748851,
+    "mean_drawdown": 4.64822524987647,
+    "worst_days_mean_net": -4.563309264760371
+   },
+   "vetoes": 5,
+   "days_changed": 1,
+   "cash_slots": 0,
+   "vetoed_mean_next_day_net": -2.6196056108053978,
+   "changed_days_s3_better": 1,
+   "changed_days_s3_worse": 0
+  }
+ },
+ "BOTH": {
+  "threshold": 0.4422147461750835,
+  "train15": {
+   "days": 47,
+   "base": {
+    "mean_net": 0.2687772936770216,
+    "mean_alpha": 1.1944231124351101,
+    "mean_drawdown": 3.392062191050953,
+    "worst_days_mean_net": -5.032656486979752
+   },
+   "s3": {
+    "mean_net": 0.13767705719127035,
+    "mean_alpha": 1.1392051367471543,
+    "mean_drawdown": 3.4815600315791957,
+    "worst_days_mean_net": -5.032656486979752
+   },
+   "vetoes": 69,
+   "days_changed": 10,
+   "cash_slots": 0,
+   "vetoed_mean_next_day_net": -0.14188764520398942,
+   "changed_days_s3_better": 4,
+   "changed_days_s3_worse": 6
+  },
+  "train5": {
+   "days": 12,
+   "base": {
+    "mean_net": -1.6227226271330981,
+    "mean_alpha": 0.5388841128609614,
+    "mean_drawdown": 4.738496795243465,
+    "worst_days_mean_net": -4.792052752581953
+   },
+   "s3": {
+    "mean_net": -1.6313754266891884,
+    "mean_alpha": 0.5403913418638955,
+    "mean_drawdown": 4.783442781811504,
+    "worst_days_mean_net": -4.792052752581953
+   },
+   "vetoes": 14,
+   "days_changed": 1,
+   "cash_slots": 0,
+   "vetoed_mean_next_day_net": -1.7878828343126272,
+   "changed_days_s3_better": 0,
+   "changed_days_s3_worse": 1
+  }
+ },
+ "chosen": null
+}
