@@ -356,6 +356,43 @@ class ScoreSelectionTests(unittest.TestCase):
         self.assertEqual(coins, [])
         self.assertTrue(all(r['score_per_day'] is None for r in table))
 
+    def test_wide_spread_pairs_are_skipped_in_rank_order(self):
+        from quote_engine.quote_files.adaptive_grid import G2Config
+        metadata = header()['metadata']
+        series = {'@1': candles_5m(1500, wiggle=.002), '@107': candles_5m(1500, wiggle=.004)}
+        rule = dict(rule='G2_TRAILING_CYCLE_PROFIT', count=1, candidates=10, min_notional_24h=200_000)
+        _, coins, _, _ = score_coins(metadata, rule, WALL, lambda c: series[c], G2Config())
+        self.assertEqual(coins, ['@107'])
+        with self.assertRaises(ValueError):
+            score_coins(metadata, dict(rule, max_spread_bps=20), WALL, lambda c: series[c], G2Config())
+        for spreads, expected in (({'@107': 2500., '@1': 5.}, ['@1']), ({'@107': None, '@1': 20.}, ['@1']),
+                                  ({'@107': 19.9, '@1': 5.}, ['@107']), ({'@107': 21., '@1': 30.}, [])):
+            probed = []
+
+            def spread(coin):
+                probed.append(coin)
+                return spreads[coin]
+            with self.subTest(spreads=spreads):
+                _, coins, table, history = score_coins(metadata, dict(rule, max_spread_bps=20), WALL,
+                                                       lambda c: series[c], G2Config(), spread)
+                self.assertEqual(coins, expected)
+                self.assertEqual(set(history), set(expected))
+                self.assertEqual(probed, ['@107'] if expected == ['@107'] else ['@107', '@1'])
+                self.assertEqual({r['coin']: r['spread_bps'] for r in table if 'spread_bps' in r},
+                                 {c: spreads[c] for c in probed})
+
+    def test_median_spread_rejects_a_one_sided_book(self):
+        from research.run_hl_continuous_paper import median_spread_bps, quoted_spread_bps
+
+        def book(bid, ask):
+            return dict(levels=[[dict(px=bid)] if bid else [], [dict(px=ask)] if ask else []])
+        self.assertAlmostEqual(quoted_spread_bps(book('99.9', '100.1')), 20.)
+        books, sleeps = iter([book('99.95', '100.05'), book('99.5', '100.5'), book('99.9', '100.1')]), []
+        self.assertAlmostEqual(median_spread_bps('@1', lambda c: next(books), 3, 2, sleeps.append), 20.)
+        self.assertEqual(sleeps, [2, 2])
+        books = iter([book('99.9', '100.1'), book('99.9', None), book('99.9', '100.1')])
+        self.assertIsNone(median_spread_bps('@1', lambda c: next(books), 3, 0, lambda s: None))
+
     def test_the_runner_runs_only_g2(self):
         import json
         import tempfile as temp
@@ -366,7 +403,13 @@ class ScoreSelectionTests(unittest.TestCase):
         u1 = dict(config, campaign=dict(config['campaign'], policy='U1'))
         u1.pop('g2')
         volume = dict(config, coins=dict(rule='TOP_DAY_NOTIONAL_VOLUME', count=3))
-        for bad in (u1, volume, dict(config, candles=dict(interval='15m', bars=100))):
+        self.assertEqual(config['coins']['max_spread_bps'], 20)
+        spreads = [dict(config, coins=dict(config['coins'], **change))
+                   for change in (dict(max_spread_bps=0), dict(max_spread_bps='20'), dict(spread_samples=0),
+                                  dict(spread_interval_seconds=-1))]
+        without_samples = dict(config, coins=dict(config['coins']))
+        without_samples['coins'].pop('spread_samples')
+        for bad in (u1, volume, dict(config, candles=dict(interval='15m', bars=100)), *spreads, without_samples):
             with temp.TemporaryDirectory() as d, self.subTest(bad=bad['coins']['rule']):
                 path = Path(d)/'c.json'
                 path.write_text(json.dumps(bad), encoding='utf-8')
