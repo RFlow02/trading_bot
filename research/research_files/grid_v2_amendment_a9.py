@@ -2,6 +2,8 @@
 
 screen:  python -B -s -m research.research_files.grid_v2_amendment_a9 screen --train DATASET_20261019 --forward DATASET_FORWARD --output OUT.json
 confirm: python -B -s -m research.research_files.grid_v2_amendment_a9 confirm --screen OUT.json --fresh ARCHIVE_DATASET --output OUT2.json
+A9b:     python -B -s -m research.research_files.grid_v2_amendment_a9 fresh --fresh ARCHIVE_DATASET --output OUT3.json
+         (the fresh-only rule fixed after the failed screen: A9(2, 2) against the live policy, pair by pair)
 """
 import argparse
 from dataclasses import replace
@@ -18,6 +20,8 @@ MAX_DRAWDOWN_15M = 12.
 FRESH_START_MS = 1_793_232_000_000      # 2026-10-29 00:00 UTC, after this pre-registration was committed
 FRESH_MIN_HOURS = 72
 MAX_EXTRA_DRAWDOWN = 1.
+A9B = VARIANTS[2]                       # A9(2, 2)
+A9B_MAX_SIGN_P = .10                    # two-sided, i.e. one-sided 0.05 with more pairs better than worse
 
 
 def eligible(t15, t5_through5):
@@ -43,6 +47,40 @@ def confirmed(by_through, drawdowns):
     median drawdown at most MAX_EXTRA_DRAWDOWN points above LIVE's."""
     return (all(p is not None and p['median_diff'] > 0 for p in by_through.values())
             and drawdowns['chosen'] <= drawdowns['live'] + MAX_EXTRA_DRAWDOWN)
+
+
+def confirmed_b(by_through, drawdowns):
+    """A9b: at through 0 the chosen variant beats LIVE on more than half of the pairs, with a paired median alpha
+    difference > 0 and a two-sided sign test p <= A9B_MAX_SIGN_P; at through 5 the paired median difference is > 0;
+    the chosen median drawdown is at most MAX_EXTRA_DRAWDOWN points above LIVE's."""
+    at0, at5 = by_through[0.], by_through[5.]
+    return (at0 is not None and at5 is not None and at0['median_diff'] > 0 and at0['a_better_share'] > .5
+            and at0['sign_test_p'] <= A9B_MAX_SIGN_P and at5['median_diff'] > 0
+            and drawdowns['chosen'] <= drawdowns['live'] + MAX_EXTRA_DRAWDOWN)
+
+
+def fresh_results(dataset, config, jobs):
+    """Paired results of `config` vs LIVE on the 5m candles after FRESH_START_MS (at least FRESH_MIN_HOURS)."""
+    universe = json.loads((dataset/'universe.json').read_bytes())
+    end = json.loads((dataset/'manifest.json').read_bytes())['summary']['end_ms']
+    if end - FRESH_START_MS < FRESH_MIN_HOURS*3_600_000:
+        raise SystemExit(f'fresh data must cover {FRESH_MIN_HOURS} h after 2026-10-29 00:00 UTC')
+    results = run_tasks([(dataset, row, '5m', FRESH_START_MS, (0., 5.), (LIVE, config), FRESH_MIN_HOURS)
+                         for row in universe], jobs)
+    by_through = {t: paired(results, f'{config.name}@{t}', f'{LIVE.name}@{t}') for t in (0., 5.)}
+    drawdowns = dict(chosen=summary(results, f'{config.name}@0.0')['median_drawdown'],
+                     live=summary(results, f'{LIVE.name}@0.0')['median_drawdown'])
+    return dict(fresh_start_ms=FRESH_START_MS, fresh_end_ms=end, paired=by_through, median_drawdown=drawdowns,
+                chosen_summary=summary(results, f'{config.name}@0.0'),
+                live_summary=summary(results, f'{LIVE.name}@0.0'))
+
+
+def show_fresh(report):
+    for t, p in report['paired'].items():
+        print(f"through {t:g}: pairs {p['n']} median diff {p['median_diff']:+.3f} chosen better {p['a_better_share']:.2f} "
+              f"sign p {p['sign_test_p']:.3f}")
+    d = report['median_drawdown']
+    print(f"median drawdown chosen {d['chosen']:.2f} live {d['live']:.2f}")
 
 
 def screen(args):
@@ -80,25 +118,19 @@ def confirm(args):
     if chosen is None:
         raise SystemExit('the screen chose no variant: nothing to confirm')
     config = next(c for c in VARIANTS if c.name == chosen)
-    universe = json.loads((args.fresh/'universe.json').read_bytes())
-    end = json.loads((args.fresh/'manifest.json').read_bytes())['summary']['end_ms']
-    if end - FRESH_START_MS < FRESH_MIN_HOURS*3_600_000:
-        raise SystemExit(f'fresh data must cover {FRESH_MIN_HOURS} h after 2026-10-29 00:00 UTC')
-    results = run_tasks([(args.fresh, row, '5m', FRESH_START_MS, (0., 5.), (LIVE, config), FRESH_MIN_HOURS)
-                         for row in universe], args.jobs)
-    by_through = {t: paired(results, f'{chosen}@{t}', f'{LIVE.name}@{t}') for t in (0., 5.)}
-    drawdowns = dict(chosen=summary(results, f'{chosen}@0.0')['median_drawdown'],
-                     live=summary(results, f'{LIVE.name}@0.0')['median_drawdown'])
-    report = dict(amendment='A9', step='FRESH_CONFIRMATION', chosen=chosen, fresh_start_ms=FRESH_START_MS,
-                  fresh_end_ms=end, paired=by_through, median_drawdown=drawdowns,
-                  chosen_summary=summary(results, f'{chosen}@0.0'), live_summary=summary(results, f'{LIVE.name}@0.0'),
-                  confirmed=confirmed(by_through, drawdowns))
+    report = dict(amendment='A9', step='FRESH_CONFIRMATION', chosen=chosen, **fresh_results(args.fresh, config, args.jobs))
+    report['confirmed'] = confirmed(report['paired'], report['median_drawdown'])
     args.output.write_text(json.dumps(report, indent=1, default=str), encoding='utf-8')
-    for t, p in by_through.items():
-        print(f"through {t:g}: pairs {p['n']} median diff {p['median_diff']:+.3f} chosen better {p['a_better_share']:.2f} "
-              f"sign p {p['sign_test_p']:.3f}")
-    print(f"median drawdown chosen {drawdowns['chosen']:.2f} live {drawdowns['live']:.2f}")
+    show_fresh(report)
     print('CONFIRMED: A9 may replace the live asks' if report['confirmed'] else 'NOT CONFIRMED: the live policy stays')
+
+
+def fresh(args):
+    report = dict(amendment='A9b', step='FRESH_ONLY_TEST', chosen=A9B.name, **fresh_results(args.fresh, A9B, args.jobs))
+    report['confirmed'] = confirmed_b(report['paired'], report['median_drawdown'])
+    args.output.write_text(json.dumps(report, indent=1, default=str), encoding='utf-8')
+    show_fresh(report)
+    print('A9b PASSES: A9(2, 2) may replace the live asks' if report['confirmed'] else 'A9b FAILS: the live policy stays')
 
 
 def main(argv=None):
@@ -110,11 +142,13 @@ def main(argv=None):
     second = sub.add_parser('confirm')
     second.add_argument('--screen', type=Path, required=True)
     second.add_argument('--fresh', type=Path, required=True)
-    for p in (first, second):
+    third = sub.add_parser('fresh')
+    third.add_argument('--fresh', type=Path, required=True)
+    for p in (first, second, third):
         p.add_argument('--output', type=Path, required=True)
         p.add_argument('--jobs', type=int, default=12)
     args = parser.parse_args(argv)
-    (screen if args.command == 'screen' else confirm)(args)
+    dict(screen=screen, confirm=confirm, fresh=fresh)[args.command](args)
 
 
 if __name__ == '__main__':

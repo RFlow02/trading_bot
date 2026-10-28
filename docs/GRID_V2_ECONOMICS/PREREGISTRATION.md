@@ -209,3 +209,22 @@ confirmation can adopt A9.
   (chosen - live) is > 0 at through 0 and at through 5 bp, and the chosen median drawdown is at most 1.0 point
   above the live one. The counterfactual replay of the D3 capture (read while designing A9) is descriptive only.
   Until then the live config stays unchanged.
+
+## Amendment A9b (2026-10-28, after the failed A9 screen, before any data after 2026-10-29 00:00 UTC exists)
+
+Operator decision: A9 failed its screen on the 12% drawdown bound by 0.01-0.94 points, while pair by pair it raised
+the alpha on most pairs of TRAIN 5m and of the seen forward set. A9b is a new, separate test decided after reading
+those numbers, so it is judged only on data that does not exist yet. One variant is fixed now to avoid choosing
+among several on the fresh data: **A9(2, 2)** (the median of the three on the seen sets: higher TRAIN 15m alpha
+than the mirror, similar drawdown, smaller than A9(4, 3)'s drawdown cost).
+
+- Data (`grid_v2_amendment_a9 fresh`): a public archive dataset (stark_evidence/hl_archive) with at least 72 h of 5m
+  candles after 2026-10-29 00:00 UTC; every pair of its universe with those 72 h, simulated from that instant
+  (earlier candles only warm the indicators). The first archive collection that qualifies decides; no later
+  dataset may be tried if it fails.
+- Pass iff all of: at through 0, A9(2, 2) has a higher alpha vs average exposure than the live policy on more than
+  half of the pairs, the paired median alpha difference is > 0 and the two-sided sign test p <= 0.10 (one-sided
+  0.05 in the favourable direction); at through 5 bp the paired median difference is > 0; the A9(2, 2) median
+  drawdown is at most 1.0 point above the live one.
+- Pass: A9(2, 2) may replace the live asks (a config change by operator decision, then a continuous run). Fail: the
+  live policy stays and A9 is closed. The D3 capture is not part of the decision.

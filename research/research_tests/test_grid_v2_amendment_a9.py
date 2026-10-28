@@ -6,7 +6,7 @@ import unittest
 
 from quote_engine.quote_files.adaptive_grid import G2Config
 from research.research_files.grid_strategy_lab import Bar
-from research.research_files.grid_v2_amendment_a9 import LIVE, VARIANTS, choose, confirmed
+from research.research_files.grid_v2_amendment_a9 import A9B, LIVE, VARIANTS, choose, confirmed, confirmed_b
 from research.research_files.grid_v2_lab import run_g2
 
 
@@ -48,6 +48,20 @@ class AmendmentA9Tests(unittest.TestCase):
         self.assertFalse(confirmed(good, dict(chosen=5.6, live=4.5)))
         self.assertFalse(confirmed({0.: dict(median_diff=.1), 5.: dict(median_diff=0.)}, dict(chosen=4., live=4.)))
         self.assertFalse(confirmed({0.: None, 5.: dict(median_diff=.1)}, dict(chosen=4., live=4.)))
+
+    def test_a9b_fixes_one_variant_and_needs_a_pair_majority(self):
+        self.assertEqual(A9B.name, LIVE.name + '_AW2x2')
+
+        def p(diff, share, sign_p):
+            return dict(median_diff=diff, a_better_share=share, sign_test_p=sign_p)
+        dd = dict(chosen=5., live=4.5)
+        self.assertTrue(confirmed_b({0.: p(.05, .7, .03), 5.: p(.01, .6, .3)}, dd))
+        self.assertFalse(confirmed_b({0.: p(.05, .7, .2), 5.: p(.01, .6, .3)}, dd))         # sign test
+        self.assertFalse(confirmed_b({0.: p(.05, .5, .03), 5.: p(.01, .6, .3)}, dd))        # no majority
+        self.assertFalse(confirmed_b({0.: p(0., .7, .03), 5.: p(.01, .6, .3)}, dd))         # median diff
+        self.assertFalse(confirmed_b({0.: p(.05, .7, .03), 5.: p(-.01, .6, .3)}, dd))       # through 5
+        self.assertFalse(confirmed_b({0.: p(.05, .7, .03), 5.: p(.01, .6, .3)}, dict(chosen=5.6, live=4.5)))
+        self.assertFalse(confirmed_b({0.: None, 5.: p(.01, .6, .3)}, dd))
 
 
 if __name__ == '__main__':
