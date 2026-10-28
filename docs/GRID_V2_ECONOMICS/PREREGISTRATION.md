@@ -263,3 +263,32 @@ confirmation can adopt S3.
   (at least 6), the frozen T: S3 mean next-day net > BASE's, mean alpha >= BASE's - 0.05 points, and on the days
   where the selections differ S3 beats BASE on more days than it loses (too few days for the worst-days test).
   Only then can the live coin rule adopt the veto; until then it is unchanged.
+
+## Selection amendment S4 (2026-10-28, before implementing or computing it): correlation filter
+
+Reason: in the D3 continuous run (2026-10-28) the 5m returns of @272 and @496 over the first 12 hours had a
+correlation of 0.81 (@334 with either: 0.14-0.15). The cycles rule never looks at co-movement, so two of the three
+slots can be one bet, and a common fall then hits two thirds of the capital at once. S4 skips a pair that moves with
+one already chosen, so the same capital is spread over less correlated noise. Its purpose is a lower portfolio
+drawdown at an unchanged result, not a higher return. No S4 feature or outcome was computed before this commit; S1,
+S2 and S3 already looked at TRAIN, so the screen is exploratory and only the fresh confirmation can adopt S4.
+
+- Correlation at decision bar `end`: Pearson correlation of the two pairs' bar log returns ln(c_i/c_(i-1)) at the
+  dataset interval, for the bars of the 24 h before `end` (the span bars end-span..end-1), on the bar times both
+  pairs have. It is undefined when the common returns are fewer than half of the longer of the two series, or a
+  series is constant; undefined counts as above the limit (the pair is skipped).
+- Selection: walk the cycles ranking of the eligible pairs (S2's eligibility) in order and admit a pair iff its
+  correlation with every pair already admitted is <= C, until TOP = 3 are admitted; a missing slot is cash, as in
+  S2. C is 0.5 or 0.7, both fixed here.
+- Policy: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED), started fresh on
+  the next UTC day, outcomes as in S2 (per-slot mean next-day net, alpha, drawdown; worst 5 days), plus the
+  portfolio drawdown: the maximum drawdown, in percent, of the summed next-day equity of the three slots (a cash
+  slot stays at its capital; each pair's equity is carried forward between its own bars, starting at its capital).
+- TRAIN screen (`grid_v2_selection_s4 screen`): a C passes iff on TRAIN 15m its mean portfolio drawdown < BASE's,
+  its worst-5-days mean net >= BASE's, its mean net >= BASE's - 0.05 points and its mean alpha >= BASE's - 0.05
+  points; and on TRAIN 5m its mean portfolio drawdown <= BASE's and mean net >= BASE's - 0.05 points. If both pass,
+  the lower TRAIN 15m mean portfolio drawdown is chosen (a tie: C = 0.7, fewer changes). Failing ends S4.
+- Fresh confirmation (`grid_v2_selection_s4 confirm`), only if the screen passes: on a public archive dataset
+  (stark_evidence/hl_archive, collected no earlier than 2026-11-05), 5m, decision days from 2026-10-29 00:00 UTC
+  (at least 6), the frozen C: mean portfolio drawdown < BASE's, mean net >= BASE's - 0.05 points and mean alpha >=
+  BASE's - 0.05 points. Only then can the live coin rule adopt the filter; until then it is unchanged.
