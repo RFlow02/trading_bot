@@ -239,3 +239,27 @@ is exploratory and only the forward confirmation can adopt the filter.
 - Forward confirmation, only if the TRAIN screen passes: on the public dataset of S1's confirmation (collected no
   earlier than 2026-11-04, decision days from 2026-10-27 on) with the frozen T, the same four conditions on 15m and
   on 5m. Only then can the live selection adopt the veto; until then the live coin rule is unchanged.
+
+## Selection amendment S3 (2026-10-28, before implementing or computing it): directional veto in rises
+
+Reason: the operator's target is noise, not direction. In the D3 continuous run (2026-10-28) @334 entered the top 3
+and then rose about 4% in a straight line; the cycles score also rewards a steady climb, because every lot sells
+one spacing above its cost. S2 vetoed only straight falls and changed little (falling pairs rarely close cycles);
+S3 tests the same veto on straight rises (UP) and in either direction (BOTH). No S3 feature or outcome was computed
+before this commit; S1 and S2 already looked at TRAIN, so the screen is exploratory and only the fresh
+confirmation can adopt S3.
+
+- Efficiency at decision bar `end` (S2's hourly closes c_0..c_24 = closes of bars end-1-24h, ..., end-1, path =
+  sum |c_h - c_(h-1)|): UP = max(0, c_24 - c_0)/path with move max(0, c_24 - c_0)/c_0; BOTH = |c_24 - c_0|/path
+  with move |c_24 - c_0|/c_0; not qualified if the path is 0 or the live spacing at end-1 is unknown.
+- Veto (per rule): a pair is excluded iff its efficiency is not qualified, or efficiency > T and move > 2 x spacing.
+  T per rule = the 90th percentile of the qualified efficiency over the eligible pair-days of TRAIN 15m, frozen.
+- Policy: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED), started fresh on
+  the next UTC day; selection, replacement by the next ranked pair, cash slots and outcomes exactly as in S2.
+- TRAIN screen (`grid_v2_selection_s3 screen`): a rule passes iff the four S2 conditions hold on TRAIN 15m and its
+  TRAIN 5m mean next-day net >= BASE's; if both pass, the higher TRAIN 15m mean alpha is chosen. Failing ends S3.
+- Fresh confirmation (`grid_v2_selection_s3 confirm`), only if the screen passes: on a public archive dataset
+  (stark_evidence/hl_archive, collected no earlier than 2026-11-05), 5m, decision days from 2026-10-29 00:00 UTC
+  (at least 6), the frozen T: S3 mean next-day net > BASE's, mean alpha >= BASE's - 0.05 points, and on the days
+  where the selections differ S3 beats BASE on more days than it loses (too few days for the worst-days test).
+  Only then can the live coin rule adopt the veto; until then it is unchanged.
