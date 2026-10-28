@@ -5,7 +5,10 @@
     "rule": "G2_TRAILING_CYCLE_PROFIT",
     "count": 3,
     "candidates": 30,
-    "min_notional_24h": 200000
+    "min_notional_24h": 200000,
+    "max_spread_bps": 20,
+    "spread_samples": 5,
+    "spread_interval_seconds": 2
   },
   "l2_fast": true,
   "campaign": {
@@ -72,6 +75,7 @@
     "amendment": "U1 config used alpha_vs_buy_hold (100% base). G2 starts at 50% base under a 50% cap, so the G2 experiment metric (alpha vs average base exposure) is used; declared before any G2 run."
   },
   "notes": {
+    "spread_filter": "Operator decision D3 of 2026-10-28: the cycle-profit ranking is walked in order and a pair is admitted only if its median quoted spread over 5 public l2Book snapshots 2 s apart is <= 20 bp, the G2 band-spacing floor. The D2 run of 2026-10-27 selected @245 with a ~2350 bp spread: its candle noise was trades bouncing across the spread, Risk vetoed every new order and the seeded start crossed the spread.",
     "selector": "Required by CampaignConfig; NOT used: coins come from the declared G2 cycle-profit rule.",
     "l2_fast": "Non-fast l2Book arrived every ~5.4 s in the live smoke (2026-10-23), above the 5 s Paper Risk freshness: 35% of decisions were vetoed STALE_DEPTH. Fast l2Book (~0.5 s, 5 levels) is used; the limit is unchanged.",
     "max_drawdown_fraction": "Existing Paper Risk limit, unchanged: a pair above 10% drawdown stops quoting.",
