@@ -245,3 +245,21 @@ Each veto hit 69 eligible pair-days on 15m but changed the top 3 on 10-11 of 47 
 the alpha: pairs that rose in a straight line earned +0.17% the next day (all vetoed by UP), so the climb tended
 to continue or pause rather than reverse, and the grid still harvested it. UP softened the 5 worst days (-4.69 vs
 -5.03), a risk observation only. With S1 and S2 this is the third selection variant that the cycles ranking beats.
+
+## Selection amendment S4: correlation filter (evidence/selection_s4_screen.json)
+
+Rule fixed before the run (commit 8c407e5); exploratory TRAIN screen. **Passed with C = 0.5**; only the fresh
+confirmation (archive collected no earlier than 2026-11-05, at least 6 decision days from 2026-10-29) can adopt
+it. Policy: the live G2 with h = 0, as in S3.
+
+| Top 3 | TRAIN 15m (47 days) net / alpha / portfolio drawdown / 5 worst days; changed days better/worse | TRAIN 5m (12 days) net / alpha / portfolio drawdown |
+|---|---|---|
+| cycles (live) | +0.269 / +1.194 / 2.555% / -5.03 | -1.623 / +0.539 / 3.960% |
+| C = 0.5 | +0.387 / +1.257 / 2.474% / -4.72; 6/6 | -1.447 / +0.648 / 3.718% |
+| C = 0.7 | +0.289 / +1.199 / 2.549% / -5.03; 2/1 | -1.479 / +0.598 / 3.838% |
+
+The cycles top 3 was not very correlated on TRAIN (mean pairwise 24 h correlation 0.20 on 15m, 0.22 on 5m), so
+C = 0.5 changed the selection on 12 of 47 days (5 of 12 on 5m) and lowered it to 0.14 and 0.12. On those days it
+improved every outcome a little: portfolio drawdown -0.08 points on 15m and -0.24 on 5m, net +0.12 and +0.18,
+alpha +0.06 and +0.11, the 5 worst days -4.72 vs -5.03. The changed days split 6/6 on 15m and 4/1 on 5m, so the
+gain is small and concentrated; the 0.81 correlation seen live on 2026-10-28 is the case it targets, rarer on TRAIN.
