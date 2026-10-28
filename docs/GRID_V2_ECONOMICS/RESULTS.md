@@ -173,3 +173,21 @@ the inner bands inside it). A one-sided snapshot rejects the pair. Rejected pair
 ones; the measured spreads are recorded in the header's selection_table. A single snapshot at 2026-10-28 06:40 UTC
 put 22 of the 30 candidates within 20 bp (@245 at 2508 bp, @136 at 170 bp, @1059 at 62 bp). The filter only removes
 candidates; the G2 policy, Risk limits and the declared verdict criteria are unchanged.
+
+## Amendment A9: trend-aware asks (evidence/amendment_a9_screen.json)
+
+Rule fixed before the run. **Screen failed: the live policy stays**; no fresh confirmation is due under A9's rule.
+Every A9 variant breaks the 12% TRAIN 15m median-drawdown bound, which the live policy itself meets by 0.03
+points (11.97%).
+
+| variant | TRAIN 5m median alpha / through 5 | TRAIN 15m median / mean alpha, drawdown | paired vs live, TRAIN 5m: median diff, pairs better, sign p | forward (seen), same |
+|---|---|---|---|---|
+| live (WIDEN 2, h 0) | +0.88 / +0.71 | +0.41 / +0.54, 11.97% | | |
+| A9(1, 2) mirror | +0.84 / +0.44 | +0.68 / +0.69, 12.04% | +0.051, 76%, 0.008 | +0.029, 79%, 0.002 |
+| A9(2, 2) | +0.51 / +0.49 | +0.82 / +0.86, 12.01% | +0.069, 69%, 0.061 | +0.068, 79%, 0.002 |
+| A9(4, 3) | +0.61 / +0.27 | +1.04 / +0.79, 12.94% | +0.078, 66%, 0.136 | +0.141, 79%, 0.002 |
+
+Descriptive, not a decision: pair by pair, lifting the asks in rises raised the alpha on most pairs on both TRAIN 5m
+and the seen forward set, and every variant raised the TRAIN 15m alpha; the cross-pair median alpha on TRAIN 5m fell
+because the gains and losses land on different pairs. Holding lots longer in rises costs drawdown when the rise
+reverses, which is what breaks the bound. Any further test of A9 needs a new rule fixed before unseen data.
