@@ -9,7 +9,7 @@ import math
 
 from market_data.market_files.pine_kama import kama
 from quote_engine.quote_files.adaptive_grid import (
-    BUYBACK_KEY0, Lot, add_buyback, desired_orders, grid_spacing, keep_resting, seed_lots, trend_z,
+    BUYBACK_KEY0, MIN_SPACING, Lot, add_buyback, desired_orders, grid_spacing, keep_resting, seed_lots, trend_z,
 )
 from research.research_files.grid_strategy_lab import CAPITAL, MAKER_FEE, MIN_NOTIONAL, PineParams
 
@@ -188,6 +188,73 @@ def run_g2(bars, minutes, config, *, capital=CAPITAL, fee=MAKER_FEE, through_bps
     return dict(curve=curve, bases=bases, resting=resting_notional, fills=book.buys + book.sells, fees=book.fees,
                 cycles=book.sells, realized=book.realized, final_base=book.base, final_quote=book.quote,
                 open_lots=len(lots), bid_replacements=replacements)
+
+
+def rebalance_notional(target, quote, base, price):
+    """Quote notional to buy (> 0) or sell (< 0) at `price` so that base value / equity becomes `target`."""
+    return target*(quote + base*price) - base*price
+
+
+def passive_target(level, *, start, levels, cap):
+    """Target base share of equity at grid level `level` (0 = the start price): `start`, 1/levels less per level up,
+    1/levels more per level down, within [0, cap]."""
+    return min(cap, max(0., start - level/levels))
+
+
+def run_passive_grid(bars, minutes, *, start=.5, levels=6, cap=.75, k=1., min_spacing=MIN_SPACING, capital=CAPITAL,
+                     fee=MAKER_FEE, through_bps=0., trade_from=0, cache=None):
+    """Passive grid, the benchmark of verdict V1: G2's start, lot scale, cap, spacing and fills without its KAMA
+    anchor, per-lot targets or trend rule. It buys `start` of the capital at the first trading open (taker, like the
+    G2 start); levels are fixed at P0 * (1 + s0)^n, P0 that open and s0 = max(min_spacing, k * hourly sigma) at it.
+    At each bar open, with the reference between levels n and n + 1, one maker bid rests at level n and one maker ask
+    at level n + 1, each sized so that the base share of equity at its own price becomes passive_target of its level
+    (10 USDC minimum). Same fill model as run_g2."""
+    closes = [b.c for b in bars]
+    sigmas = (cache or market_cache(bars, minutes))['sigma']
+    through = through_bps/10000
+    book, origin, step = FifoBook(capital), None, None
+    curve, bases, resting_notional = [None]*len(bars), [None]*len(bars), [None]*len(bars)
+    target = lambda n: passive_target(n, start=start, levels=levels, cap=cap)
+    for i, bar in enumerate(bars):
+        j = i - 1
+        if j < 0 or i < trade_from or sigmas[j] is None:
+            continue
+        reference = closes[j]
+        if origin is None:
+            book.buy(capital*start, bar.o, TAKER_FEE)
+            origin, step = bar.o, math.log(1 + max(min_spacing, k*sigmas[j]))
+        n = math.floor(math.log(reference/origin)/step)
+        bid, ask = origin*math.exp(n*step), origin*math.exp((n + 1)*step)
+        buy = rebalance_notional(target(n), book.quote, book.base, bid)
+        sell = -rebalance_notional(target(n + 1), book.quote, book.base, ask)/ask
+        buy = buy if bid < reference and MIN_NOTIONAL <= buy <= book.quote else None
+        sell = sell if sell*ask >= MIN_NOTIONAL and sell <= book.base else None
+        resting_notional[i] = buy or 0.
+        if sell and bar.h > ask*(1 + through):           # inventory held at the bar open
+            book.sell(sell, ask, fee)
+        if buy and bar.l < bid*(1 - through):            # quote held at the bar open
+            book.buy(buy, bid, fee)
+        curve[i] = book.equity(bar.c)
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, resting=resting_notional, fills=book.buys + book.sells, fees=book.fees,
+                cycles=book.sells, realized=book.realized, final_base=book.base, final_quote=book.quote)
+
+
+def run_hold(bars, minutes, target, *, capital=CAPITAL, trade_from=0, cache=None):
+    """Buy `target` of the capital at the first trading open (taker, like the G2 start) and hold it."""
+    sigmas = (cache or market_cache(bars, minutes))['sigma']
+    book = None
+    curve, bases = [None]*len(bars), [None]*len(bars)
+    for i, bar in enumerate(bars):
+        if i < 1 or i < trade_from or sigmas[i - 1] is None:
+            continue
+        if book is None:
+            book = FifoBook(capital)
+            book.buy(capital*target, bar.o, TAKER_FEE)
+        curve[i] = book.equity(bar.c)
+        bases[i] = book.base
+    return dict(curve=curve, bases=bases, resting=[0.]*len(bars), fills=1, fees=None if book is None else book.fees,
+                cycles=0, realized=None)
 
 
 def selection_score(bars, minutes, config, end, days=3, *, cache=None):

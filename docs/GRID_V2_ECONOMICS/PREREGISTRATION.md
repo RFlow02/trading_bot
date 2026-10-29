@@ -181,3 +181,42 @@ that no decision has read.
   started 2026-10-26 06:43 (g2_24h_v5) and later runs, each of at least 20 hours. Adopt iff on every one of them
   the buyback portfolio alpha vs average exposure >= the base's - 0.05 points. The 2026-10-25 capture (g2_24h_v4)
   was read while designing A8: reported, never decisive. Until then the live config stays unchanged.
+
+## Verdict V1 (2026-10-29, before computing it on any market data): G2 against a passive grid, decisive, with a stop criterion
+
+Reason: thirteen and more amendments looked at the same TRAIN data, and the metric they used, alpha vs average
+exposure, compares G2 with a hold that never trades. Any grid that buys falls and sells rises earns that alpha from
+oscillation alone, without G2's KAMA anchor, per-lot targets or trend rule. A constant-mix rebalancer was considered
+first and dropped before any market data: at 1000 USDC per pair and the 10 USDC venue minimum, its trades at 20-100
+bp bands are 0.5-2.5 USDC and almost never happen. V1 asks once, on fresh data only, whether G2's machinery adds
+value over a passive grid of the same scale.
+
+- Policies, `research.research_files.grid_v2_verdict_v1` (each window traded from a fresh start, like a live run):
+  - `G2`: the live policy unchanged (config/hyperliquid_continuous_paper_g2_v1.json: KAMA_MIN, k = 1, N = 6, LOT_TP,
+    start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED).
+  - `PASSIVE` (`run_passive_grid`): the same start (half the capital bought at the first open, taker 7 bp), the same
+    spacing formula fixed once at the start, s0 = max(20 bp, 1 x hourly sigma), and the same cap. Levels are fixed at
+    P0 x (1 + s0)^n around the start price P0. The target base share of equity at level n is 0.5 - n/6 within
+    [0, 0.75] (one G2 lot, capital / 6, per level). At each bar open one maker bid rests at the level below the
+    reference and one maker ask at the level above, each sized to bring the base share to its level's target at its
+    own price (10 USDC minimum). It crosses at most one level per side per bar.
+  - `HOLD50`: half the capital bought at the first open (taker 7 bp) and held. `CASH`: 0 net, 0 alpha.
+  - The G2 bar fill model, maker fee 4 bp and 10 USDC minimum for all; through-fill 0 (primary) and 5 bp.
+- Data, decisive once: the 5m bars of the hl_archive datasets (stark_evidence/hl_archive). Five fixed 72 h periods
+  starting 2026-11-01 00:00 UTC (to 2026-11-16 00:00). A pair-period counts if all its bars are present and the
+  pair's trailing 24 h notional at the period start is >= 200,000 USDC. The first archive dataset, in collection
+  order, in which every one of the five periods counts for at least one pair decides (expected: the dataset of
+  2026-11-17); an earlier one is refused by the harness, a later one is never run once one has decided.
+- Rule: **G2 beats the passive grid** iff, paired by pair-period, at through 0 its mean alpha difference
+  (G2 - PASSIVE) > 0 and it is better on more than half of the pair-periods, at through 5 bp its mean alpha
+  difference > 0, and at through 0 the mean alpha difference is > 0 in more than half of the five periods (pairs
+  move together, so the periods are the independent units).
+- Consequence, declared now:
+  - G2 beats it: G2's machinery adds measured value; the G2 line continues.
+  - Otherwise, **stop criterion**: no new G2 amendment is pre-registered. Verdicts already declared (A9b, S4, R2, H1)
+    run as declared. The operator chooses between closing the G2 line and testing the passive grid as the live
+    Paper policy (a new pre-registration).
+- Reported with the verdict, never decisive: G2 against HOLD50 and CASH (net, alpha, drawdown, exposure), and
+  the TRAIN numbers (`train` command, TRAIN 15m and 5m windows as in A10), computed only after this commit.
+- Limits: 12 archive coins, 15 days, one market regime; the bar fill model takes fills on a touch without queue
+  position (in the 2026-10-28 live Paper run 33 of 37 fills were trade-throughs, where a queue does not matter).
