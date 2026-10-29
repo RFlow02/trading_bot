@@ -355,3 +355,33 @@ positive on 60% of days, in-sample). V2 asks once, on fresh days, whether that n
   all pairs, unhedged (account = capital); daily series, fees and funding. H1's own forward test runs as H1 declared.
 - Limits: 15 days and one market regime; the lab bar fill model (touch, no queue); the hedge fills at the hourly
   open with no slippage beyond the taker fee and no liquidation check; only pairs with a perp can be traded.
+
+## Search M1 (2026-10-29, before computing it on any market data): the highest daily net, any drawdown
+
+Reason: the operator asked for the G2 configuration with the highest daily net, accepting any drawdown, provided the
+strategy is the best one. Maximising net alone on a rising period picks the most exposure, which is holding the
+coins under another name; so the choice must also beat holding the same coins. Trying hundreds of configurations on
+47 days makes the winner partly luck; so TRAIN only chooses and fresh days decide.
+
+- Search space, `research.research_files.grid_v2_search_m1` (144 configs x 3 pair counts = 432 candidates): the live
+  G2 (KAMA_MIN, LOT_TP, h = 0, FIXED) with k in {0.5, 1, 2}, N in {3, 6, 10}, (cap, start) in {(0.5, 0.25),
+  (0.5, 0.5), (0.75, 0.25), (0.75, 0.5), (0.75, 0.75), (1, 0.25), (1, 0.5), (1, 0.75)}, trend in {NONE, WIDEN 2},
+  and the number of pairs held each day TOP in {1, 3, 5}. The live policy is one of them (k 1, N 6, cap 0.75,
+  start 0.5, WIDEN 2, TOP 3).
+- Portfolio, as H1 and S1: each UTC day the TOP pairs with trailing 24 h notional >= 200,000 USDC ranked by the live
+  G2's trailing 3-day realized cycles per day (the ranking does not depend on the candidate), each started fresh at
+  the day open with 1000 USDC and the candidate config; the day's net is their mean net at the day's last close
+  (start purchase at the taker fee). A day with fewer eligible pairs is cash (0). HOLD: the same coins bought at the
+  day open (taker 7 bp) and held to the same close.
+- TRAIN choice (stark_evidence/hyperliquid_public_20261019): a candidate is eligible iff on TRAIN 15m (47 days) its
+  mean daily net > the HOLD of its coins and its mean daily net at 5 bp through-fill > 0, and on TRAIN 5m (12 days)
+  its mean daily net > the HOLD of its coins. The eligible candidate with the highest TRAIN 15m mean daily net is
+  chosen (a tie: the earlier in the grid order). None eligible: no configuration of this space beats holding the
+  coins, and M1 ends.
+- Fresh confirmation, decisive, once: decision days 2026-11-01 .. 2026-11-15 on 15m bars of the spot dataset that
+  verdict V2 uses (TRAIN universe, reaching 2026-11-16 00:00 UTC). **Confirmed** iff the chosen candidate's mean
+  daily net is > 0, > the HOLD of its coins and > the live policy's (TOP 3) on the same days. Confirmed: it may
+  replace the live config by an operator decision; not confirmed: the live config stays and M1 ends.
+- Reported, never decisive: drawdown, worst day, positive days and total for every candidate; the top ten on TRAIN.
+- Limits: 432 candidates on 47 days (the TRAIN winner's net overstates what it will earn); 15 fresh days; the lab
+  bar fill model; daily fresh starts (each pays the start purchase) instead of one continuous run.
