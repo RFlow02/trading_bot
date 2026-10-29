@@ -277,3 +277,20 @@ same alpha as G2: the alpha of every earlier table is the oscillation a grid of 
 of the KAMA anchor, per-lot targets or WIDEN. G2 holds less base (0.37-0.41 vs 0.41-0.45), and on both sets it has the
 higher net and the lower drawdown than the passive grid: a difference in exposure and risk, which V1's alpha rule
 does not credit by design. TRAIN was seen by thirteen earlier looks; the fresh verdict stays the only decision.
+
+## Search M1: TRAIN choice (evidence/search_m1_train.json)
+
+Computed after the pre-registration (cdba756). **Chosen: G2_KAMA_MIN_k1_N3_LOT_TP_cap1_b0.75, TOP 1** (one pair a
+day, 3 levels, no inventory cap, 75% of the capital in base at the start). It is not adopted: the fresh days
+2026-11-01 .. 15 decide.
+
+| Candidate | TRAIN 15m mean daily net / at 5 bp / HOLD of its coins | total 47 days | max drawdown | worst day | TRAIN 5m mean daily net / HOLD |
+|---|---|---|---|---|---|
+| chosen, TOP 1 | +0.742% / +0.653% / -0.506% | +28.1% | 41.7% | -13.7% | -2.34% / -3.70% |
+| live (k 1, N 6, cap 0.75, start 0.5, WIDEN 2), TOP 3 | +0.287% / +0.241% / +0.105% | +12.6% | 19.2% | -8.5% | -1.55% / -2.73% |
+
+Descriptive, on the chosen candidate's 47 TRAIN 15m days: +79.3% over the first 35 (HOLD of its coins +14.1%) and
+-28.6% over the last 12 (HOLD -40.3%); 15 days above +3%, five days between -9.5% and -13.7%. The ten best
+candidates are all TOP 1 with 3 levels and k = 1 except the tenth (TOP 3): concentrating on the noisiest pair with
+large lots raises both the harvest and the swings. With 432 candidates on 47 days the chosen net is an upper bound,
+not an expectation.
