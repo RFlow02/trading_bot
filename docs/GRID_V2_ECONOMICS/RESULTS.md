@@ -312,3 +312,26 @@ chosen candidate sits at the bound (-9.7%) and beats the HOLD of its five coins 
 TRAIN it is mostly the coins' own rise at 75% exposure, with the grid adding little except in the falling 5m days
 (-0.67% vs -1.31% a day). The runner-up beats its HOLD by 0.22 points a day with a smaller worst 14 days (-7.2%):
 more of its net is the grid's harvest. The rule picks the chosen one; the fresh days decide.
+
+## Search M3: TRAIN choice (evidence/search_m3_train.json)
+
+Computed after the pre-registration (fb4d585). 3316 of 15,120 candidates are eligible. **Chosen:
+G2_KAMA_MIN_k2_N3_LOT_TP_cap0.75_b0.5, TOP 1, 75% of the capital, STOP 2% SWITCH** (spacing 2 x sigma, 3 levels,
+cap 0.75, start 0.5; one pair a day; at -2% of the slot's day-open equity sell and move to the next ranked pair).
+Not adopted: the fresh days 2026-11-01 .. 15 decide.
+
+| TRAIN 15m (47 days) | mean daily net / at 5 bp / HOLD | total | first 35 / last 12 days | worst 14 days | max drawdown | worst day |
+|---|---|---|---|---|---|---|
+| chosen, STOP 2% SWITCH | +0.741% / +0.717% / -0.379% | +39.2% | +52.7% / -8.8% | -9.6% | 14.8% | -3.44% |
+| same, STOP 2% CASH (descriptive) | | +20.0% | +27.4% / -5.7% | | | -4.2% |
+| its twin without stop | +0.161% / +0.138% / -0.379% | +5.2% | +26.3% / -16.7% | -21.8% | 28.6% | -7.73% |
+| live (TOP 3, all the capital) | +0.287% / +0.241% / +0.105% | +12.6% | | -19.1% | 19.2% | -8.48% |
+
+TRAIN 5m (12 falling days): chosen -0.68% a day, -8.1% total (HOLD of its coins -2.77% a day).
+
+Descriptive: the stop fired on 22 of the 47 days. Against the declared prior, on TRAIN the stop more than quadruples
+the same candidate's net and cuts its worst day from -7.7% to -3.4%: the grid's large losses come from single days
+when the chosen pair trends away, and a -2% exit followed by the next noisy pair keeps most of the harvest. The
+nine best eligible candidates all use a 2% stop. Caveats: 15,120 candidates on 47 days (an upper bound); the stop and
+the replacement's start pay the taker fee with no slippage, while a stop fires on about every second day, often on
+a thin top-1 pair in a fast move; the 5 bp through-fill stress does not touch the stop's execution.
