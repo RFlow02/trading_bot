@@ -173,3 +173,21 @@ the inner bands inside it). A one-sided snapshot rejects the pair. Rejected pair
 ones; the measured spreads are recorded in the header's selection_table. A single snapshot at 2026-10-28 06:40 UTC
 put 22 of the 30 candidates within 20 bp (@245 at 2508 bp, @136 at 170 bp, @1059 at 62 bp). The filter only removes
 candidates; the G2 policy, Risk limits and the declared verdict criteria are unchanged.
+
+## Amendment A10 (2026-10-29): a lower inventory cap in falls - TRAIN screen failed, the live cap stays
+
+TRAIN screen as pre-registered (evidence/amendment_a10_screen.json): 236 liquid 72 h windows on 15m (76 falls), 73
+on 5m (39 falls). Paired differences, variant - live (cap 0.75), mean net in percentage points:
+
+| cap | 15m all net / alpha | 15m falls net / better / p | 5m falls net | 15m falls worst decile |
+|---|---|---|---|---|
+| 0.70 | -0.022 / -0.012 | +0.034 / 0.30 / 0.001 | +0.078 | -12.64 -> -12.14 |
+| 0.65 | -0.043 / -0.035 | +0.076 / 0.30 / 0.001 | +0.171 | -12.64 -> -11.60 |
+| 0.60 | -0.060 / -0.088 | +0.146 / 0.39 / 0.085 | +0.332 | -12.64 -> -10.85 |
+
+No variant passes: none is better on more than half of the 15m falls. A lower cap loses less in falls (mean and
+worst decile) and costs on all windows; its alpha vs average exposure is lower in every row, so the gain is the
+smaller exposure, not a better trade-off. Defect in the rule, found after the result: "better on more than half"
+and the sign test count a tie (a window where the cap never binds and both runs are identical) as not better, so
+the low shares and small p mostly measure ties, not losses. It does not change the verdict: per the declared
+rule A10 ends here, and the alpha differences show nothing a tie-free rule would turn into an edge.

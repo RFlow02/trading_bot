@@ -1,0 +1,185 @@
+{
+ "amendment": "A10",
+ "step": "TRAIN_SCREEN",
+ "live": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5_WIDEN2",
+ "window_hours": 72,
+ "fall_pct": -3.0,
+ "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.7_b0.5_WIDEN2": {
+  "train15": {
+   "all": {
+    "windows": 236,
+    "mean_net_diff": -0.021633726830868987,
+    "better_share": 0.11016949152542373,
+    "sign_test_p": 6.080385259370548e-37,
+    "median_alpha_diff": -0.012258078090581104,
+    "live_mean_net": 0.6538839300383155,
+    "mean_net": 0.6322502032074465,
+    "live_mean_drawdown": 4.118375106261839,
+    "mean_drawdown": 4.0230951181659265,
+    "live_worst_decile_net": -8.355529179892752,
+    "worst_decile_net": -8.13684174136997
+   },
+   "falls": {
+    "windows": 76,
+    "mean_net_diff": 0.033560788690534527,
+    "better_share": 0.3026315789473684,
+    "sign_test_p": 0.0007645817391550472,
+    "median_alpha_diff": -0.10453906632713328,
+    "live_mean_net": -2.9782930938279892,
+    "mean_net": -2.9447323051374545,
+    "live_mean_drawdown": 7.050610822896631,
+    "mean_drawdown": 6.845740024638171,
+    "live_worst_decile_net": -12.639587977784325,
+    "worst_decile_net": -12.14040571279923
+   }
+  },
+  "train5": {
+   "all": {
+    "windows": 73,
+    "mean_net_diff": 0.033984095402843494,
+    "better_share": 0.2054794520547945,
+    "sign_test_p": 4.0931991166650604e-07,
+    "median_alpha_diff": -0.01793949403049666,
+    "live_mean_net": -1.2184504276699184,
+    "mean_net": -1.184466332267075,
+    "live_mean_drawdown": 5.237762767988118,
+    "mean_drawdown": 5.103125125879199,
+    "live_worst_decile_net": -10.664387785228685,
+    "worst_decile_net": -10.3354350019246
+   },
+   "falls": {
+    "windows": 39,
+    "mean_net_diff": 0.07767516072003916,
+    "better_share": 0.38461538461538464,
+    "sign_test_p": 0.19959086691960692,
+    "median_alpha_diff": -0.03464479696446432,
+    "live_mean_net": -3.8615065583150767,
+    "mean_net": -3.7838313975950375,
+    "live_mean_drawdown": 7.790272420452873,
+    "mean_drawdown": 7.579109810808565,
+    "live_worst_decile_net": -13.193978320645735,
+    "worst_decile_net": -12.894053603155797
+   }
+  },
+  "passed": false
+ },
+ "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.65_b0.5_WIDEN2": {
+  "train15": {
+   "all": {
+    "windows": 236,
+    "mean_net_diff": -0.04302348247272446,
+    "better_share": 0.11864406779661017,
+    "sign_test_p": 3.573410204911961e-35,
+    "median_alpha_diff": -0.035407001168090646,
+    "live_mean_net": 0.6538839300383155,
+    "mean_net": 0.610860447565591,
+    "live_mean_drawdown": 4.118375106261839,
+    "mean_drawdown": 3.9186592515336116,
+    "live_worst_decile_net": -8.355529179892752,
+    "worst_decile_net": -7.870505657501345
+   },
+   "falls": {
+    "windows": 76,
+    "mean_net_diff": 0.07578859806099764,
+    "better_share": 0.3026315789473684,
+    "sign_test_p": 0.0007645817391550472,
+    "median_alpha_diff": -0.21000581388125417,
+    "live_mean_net": -2.9782930938279892,
+    "mean_net": -2.9025044957669914,
+    "live_mean_drawdown": 7.050610822896631,
+    "mean_drawdown": 6.6282479326778905,
+    "live_worst_decile_net": -12.639587977784325,
+    "worst_decile_net": -11.59527435357881
+   }
+  },
+  "train5": {
+   "all": {
+    "windows": 73,
+    "mean_net_diff": 0.07374842577585622,
+    "better_share": 0.2465753424657534,
+    "sign_test_p": 1.6913617102985627e-05,
+    "median_alpha_diff": -0.03147898901841284,
+    "live_mean_net": -1.2184504276699184,
+    "mean_net": -1.1447020018940623,
+    "live_mean_drawdown": 5.237762767988118,
+    "mean_drawdown": 4.955729140502885,
+    "live_worst_decile_net": -10.664387785228685,
+    "worst_decile_net": -9.947494815241756
+   },
+   "falls": {
+    "windows": 39,
+    "mean_net_diff": 0.17120231034311062,
+    "better_share": 0.46153846153846156,
+    "sign_test_p": 0.7492586247608415,
+    "median_alpha_diff": -0.05637615601060819,
+    "live_mean_net": -3.8615065583150767,
+    "mean_net": -3.6903042479719663,
+    "live_mean_drawdown": 7.790272420452873,
+    "mean_drawdown": 7.3471479294672095,
+    "live_worst_decile_net": -13.193978320645735,
+    "worst_decile_net": -12.476598820718111
+   }
+  },
+  "passed": false
+ },
+ "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.6_b0.5_WIDEN2": {
+  "train15": {
+   "all": {
+    "windows": 236,
+    "mean_net_diff": -0.060490581002546735,
+    "better_share": 0.16101694915254236,
+    "sign_test_p": 2.7111123802230762e-27,
+    "median_alpha_diff": -0.08817574425865493,
+    "live_mean_net": 0.6538839300383155,
+    "mean_net": 0.5933933490357687,
+    "live_mean_drawdown": 4.118375106261839,
+    "mean_drawdown": 3.7658286654112767,
+    "live_worst_decile_net": -8.355529179892752,
+    "worst_decile_net": -7.507207333173754
+   },
+   "falls": {
+    "windows": 76,
+    "mean_net_diff": 0.1457834949893975,
+    "better_share": 0.39473684210526316,
+    "sign_test_p": 0.08464609267083592,
+    "median_alpha_diff": -0.35843192002744284,
+    "live_mean_net": -2.9782930938279892,
+    "mean_net": -2.8325095988385915,
+    "live_mean_drawdown": 7.050610822896631,
+    "mean_drawdown": 6.345402834365315,
+    "live_worst_decile_net": -12.639587977784325,
+    "worst_decile_net": -10.84654999737888
+   }
+  },
+  "train5": {
+   "all": {
+    "windows": 73,
+    "mean_net_diff": 0.14256462430027658,
+    "better_share": 0.273972602739726,
+    "sign_test_p": 0.0001416370725355272,
+    "median_alpha_diff": -0.07091722585704119,
+    "live_mean_net": -1.2184504276699184,
+    "mean_net": -1.075885803369642,
+    "live_mean_drawdown": 5.237762767988118,
+    "mean_drawdown": 4.7482056465425435,
+    "live_worst_decile_net": -10.664387785228685,
+    "worst_decile_net": -9.341280599642769
+   },
+   "falls": {
+    "windows": 39,
+    "mean_net_diff": 0.33244427749818606,
+    "better_share": 0.5128205128205128,
+    "sign_test_p": 1.0,
+    "median_alpha_diff": -0.11827022682291966,
+    "live_mean_net": -3.8615065583150767,
+    "mean_net": -3.5290622808168908,
+    "live_mean_drawdown": 7.790272420452873,
+    "mean_drawdown": 7.0139403304291035,
+    "live_worst_decile_net": -13.193978320645735,
+    "worst_decile_net": -11.660169083362115
+   }
+  },
+  "passed": false
+ },
+ "chosen": null
+}
