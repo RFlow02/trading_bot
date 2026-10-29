@@ -22,7 +22,7 @@ TEST_FOLDERS = (
     "market_data/market_tests", "pair_selection/selector_tests", "quote_engine/quote_tests",
     "research/research_tests", "replay/replay_tests", "oms/oms_tests", "paper_execution/paper_tests",
     "accounting/accounting_tests", "integration/integration_tests", "risk/risk_tests",
-    "recovery/recovery_tests", "orchestration/orchestration_tests", "tools/tools_tests",
+    "recovery/recovery_tests", "orchestration/orchestration_tests", "tools/tools_tests", "venue/venue_tests",
 )
 
 

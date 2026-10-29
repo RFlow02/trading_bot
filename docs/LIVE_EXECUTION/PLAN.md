@@ -53,3 +53,11 @@ built path stays ready for any later strategy and nothing is traded beyond the P
 ## Not in this plan
 
 Perps (only H1/V2 would need them, and only if V2 passes), MEXC, leverage on spot, and any strategy change.
+
+## Status
+
+- P1 code (2026-10-29): `venue/venue_files/hyperliquid_account.py` (read-only account reader: spot balances, open
+  orders, fills paged and parsed by the accounting fill parser, non-funding ledger updates; only info queries are
+  allowed), `account_reconciliation.py` (per-token balance identity; OK / UNEXPLAINED / AMBIGUOUS) and
+  `account_watch.py` (the 24 h exit test). Unit-tested on scripted responses; the field names of the account
+  responses are checked for the first time on the operator's address, the first step of the exit test.
