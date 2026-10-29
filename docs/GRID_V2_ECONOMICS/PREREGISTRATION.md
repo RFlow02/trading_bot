@@ -407,3 +407,23 @@ candidates. M2 was designed after M1's TRAIN results were seen, so TRAIN only ch
   confirmed: the live config stays and M2 ends.
 - Limits: the -10% bound holds on the TRAIN days only; a fall worse than TRAIN's breaks it, and 15 fresh days can
   falsify it, not prove it. 2160 candidates on 47 days (the chosen net is an upper bound). The lab bar fill model.
+
+## Search M3 (2026-10-29, after M2's TRAIN numbers, before computing M3): M2 with a stop and a coin switch
+
+Reason: the operator proposed leaving a coin as soon as it turns against the grid. Earlier tests changed coins on a
+schedule (G2-R), on a directional filter (S2, S3) or held less in falls (A10), and failed; an exit on the pair's own
+loss was never tested. Prior expectation, declared: stops usually cost a mean-reverting strategy more than they save.
+
+- Candidates, `research.research_files.grid_v2_search_m3`: M2's (144 configs x TOP {1, 3, 5} x fraction
+  {0.25, 1/3, 0.5, 0.75, 1}) x rule in {NOSTOP (= M2), STOP L CASH, STOP L SWITCH} with L in {2, 3, 5}% (15,120).
+- Stop: a slot's equity (1000 USDC at the day open) at a bar close at or below (1 - L) x 1000 sells the base at the
+  next bar's open at the taker fee (not on the day's last bar). CASH: the slot holds USDC to the day close. SWITCH:
+  what is left starts the live-ranked next pair not yet used that day (the slots in rank order take the spare pairs
+  in rank order) with the same config at that bar (its start purchase at the taker fee); a stop of the replacement
+  holds USDC (one switch per slot a day).
+- Everything else, the TRAIN choice rule (-10% worst 14 days on TRAIN 15m and over TRAIN 5m, beats the HOLD of its
+  first coins with the same fraction on both, positive at 5 bp on 15m, highest TRAIN 15m mean daily net) and the
+  data, are M2's.
+- Fresh confirmation, decisive, once, M2's fresh days and dataset: **confirmed** iff M2's confirmation holds for the
+  chosen candidate and, if it has a stop, its mean daily net is above its NOSTOP twin's on the same days.
+- Limits: M2's, plus the stop sells at the next 15m/5m open without slippage beyond the taker fee.
