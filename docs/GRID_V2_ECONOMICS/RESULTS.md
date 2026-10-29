@@ -173,3 +173,19 @@ the inner bands inside it). A one-sided snapshot rejects the pair. Rejected pair
 ones; the measured spreads are recorded in the header's selection_table. A single snapshot at 2026-10-28 06:40 UTC
 put 22 of the 30 candidates within 20 bp (@245 at 2508 bp, @136 at 170 bp, @1059 at 62 bp). The filter only removes
 candidates; the G2 policy, Risk limits and the declared verdict criteria are unchanged.
+
+## Verdict V1: TRAIN, descriptive only (evidence/verdict_v1_train.json)
+
+Computed after the pre-registration (d4f4bf5); decides nothing, the fresh periods from 2026-11-01 decide once.
+72 h windows as in A10, each from a fresh start; means over pair-windows, alpha vs average exposure and net in %.
+
+| TRAIN, through 0 | windows | alpha G2 / PASSIVE / HOLD50 | G2 - PASSIVE alpha: mean, better share, sign p | net G2 / PASSIVE / HOLD50 | drawdown G2 / PASSIVE | exposure G2 / PASSIVE |
+|---|---|---|---|---|---|---|
+| 15m | 236 | +1.28 / +1.34 / -0.16 | -0.06, 49%, 0.75 | +0.65 / +0.30 / +0.72 | 4.12 / 4.47 | 0.37 / 0.41 |
+| 5m | 73 | +0.93 / +1.00 / -0.09 | -0.06, 41%, 0.16 | -1.22 / -1.61 / -1.64 | 5.24 / 6.13 | 0.41 / 0.45 |
+
+At 5 bp through-fill the alpha differences are -0.01 (15m) and -0.08 (5m). On TRAIN the passive grid earns the
+same alpha as G2: the alpha of every earlier table is the oscillation a grid of this scale harvests, not a product
+of the KAMA anchor, per-lot targets or WIDEN. G2 holds less base (0.37-0.41 vs 0.41-0.45), and on both sets it has the
+higher net and the lower drawdown than the passive grid: a difference in exposure and risk, which V1's alpha rule
+does not credit by design. TRAIN was seen by thirteen earlier looks; the fresh verdict stays the only decision.
