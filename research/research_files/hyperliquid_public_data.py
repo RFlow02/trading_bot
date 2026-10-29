@@ -24,7 +24,8 @@ WEIGHT_PER_MINUTE = 600     # half of the documented 1200
 def request_weight(body, items=0):
     if body['type'] in ('l2Book', 'exchangeStatus'):
         return 2
-    return 20 + (math.ceil(items/60) if body['type'] == 'candleSnapshot' else 0)
+    per = {'candleSnapshot': 60, 'fundingHistory': 20}.get(body['type'])
+    return 20 + (math.ceil(items/per) if per else 0)
 
 
 def encoded(value):
@@ -64,9 +65,10 @@ class PublicInfoClient:
     transport: object
     pacer: Pacer
     log: list
+    allowed: frozenset = ALLOWED_TYPES
 
     def query(self, body, expected_items=0):
-        if body.get('type') not in ALLOWED_TYPES:
+        if body.get('type') not in self.allowed:
             raise ValueError('request type is not an allowed public market-data query')
         payload = json.dumps(body, sort_keys=True, separators=(',', ':')).encode()
         weight = request_weight(body, expected_items)  # conservative estimate before; actual weight recorded after

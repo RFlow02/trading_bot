@@ -151,6 +151,94 @@ sign-test p 0.0001). Buying back one step under every sale keeps refilling inven
 then falls, exposure is 0.67 instead of 0.36 and the trend loss swamps the extra cycles. The few bids of the live
 policy in rising markets are its protection, not a defect.
 
+## Selection amendment S1: trailing total result vs cycles (evidence/selection_s1_screen.json)
+
+Rule fixed before the run. **Screen failed: the live coin rule `G2_TRAILING_CYCLE_PROFIT` stays**; no forward
+confirmation is due.
+
+| Top 3 by | TRAIN 15m (47 days) next-day net / alpha / drawdown | days net better/worse than cycles | TRAIN 5m (12 days) net / alpha / drawdown |
+|---|---|---|---|
+| cycles (live) | +0.24 / +1.19 / 3.45% | | -1.49 / +0.72 / 4.65% |
+| total | +0.30 / +1.07 / 3.29% | 17 / 19 | -1.48 / +0.55 / 4.02% |
+| total_dd | +0.39 / +1.00 / 2.70% | 19 / 23 | -0.81 / +0.52 / 3.00% |
+| volume | -0.07 / +0.32 / 1.60% | | -0.36 / +0.25 / 2.04% |
+| all eligible | +0.08 / +0.67 / 2.41% | | -0.61 / +0.49 / 3.25% |
+
+Both variants raise the mean next-day net but lose to cycles on more days than they win and fall below the alpha
+guard (cycles - 0.05): the higher mean comes from a few days, not a steady edge. TOTAL_DD has smaller next-day
+drawdowns on both sets; that is a risk observation, not a passed rule. On 47 days the live cycles score is the best
+of the five rules on alpha (+1.19 vs +0.67 for all eligible pairs), first evidence beyond rule 2's 12 days that the
+current selection adds to the grid.
+
+## Selection amendment S2: downside directional efficiency veto (evidence/selection_s2_screen.json)
+
+Rule fixed before the run; exploratory TRAIN screen. **Failed: the live coin rule stays**; no forward confirmation
+is due. T (p90 of hourly DDE, TRAIN 15m) = 0.357.
+
+| Top 3 | TRAIN 15m (47 days) net / alpha / drawdown / mean of 5 worst days | TRAIN 5m (12 days) net / alpha / drawdown / 5 worst |
+|---|---|---|
+| cycles (live) | +0.241 / +1.187 / 3.45% / -5.03 | -1.489 / +0.716 / 4.65% / -4.51 |
+| S2 veto + cycles | +0.246 / +1.161 / 3.42% / -5.03 | -1.490 / +0.653 / 4.61% / -4.51 |
+
+The veto hit 69 eligible pair-days on 15m but changed the top 3 on only 7 of 47 days (3 better, 4 worse) and never
+left a slot in cash: a pair falling in a straight line rarely closes cycles, so the cycles ranking already keeps
+it out. The 5 worst days are identical: they were not preceded by a clean one-day fall. The vetoed pairs earned
++0.39% the next day on 15m (all eligible: +0.08%): after a straight fall the next day was more often a rebound,
+which the grid harvests.
+
+## Descriptive: capacity by liquidity floor (evidence/capacity_by_liquidity.json)
+
+Not a decision rule: TRAIN was seen before. `research.research_files.grid_v2_capacity` reruns the S1 day table (live
+G2 started fresh each UTC day) restricted to pairs whose trailing 24 h notional is at least the floor.
+
+| Floor (24 h notional) | TRAIN 15m pairs (median notional) | all pair-days alpha mean / positive | top 3 by cycles alpha / net / drawdown | TRAIN 5m top 3 alpha / net |
+|---|---|---|---|---|
+| 200k (live) | 25 (2.1M) | +0.68 / 87% | +1.19 / +0.24 / 3.45% | +0.72 / -1.49 |
+| 1M | 17 (5.7M) | +0.66 / 89% | +1.08 / -0.02 / 3.24% | +0.61 / -0.93 |
+| 2M | 14 (10.4M) | +0.65 / 89% | +0.97 / +0.28 / 2.89% | +0.66 / -0.69 |
+| 5M | 11 (20.0M) | +0.53 / 89% | +0.67 / -0.03 / 2.55% | +0.49 / -0.78 |
+| 10M | 7 (28.7M) | +0.32 / 88% | +0.35 / -0.13 / 1.82% | +0.22 / -0.61 |
+
+- The next-day alpha stays positive on about 9 pair-days in 10 at every floor; it shrinks with depth (the 2M floor
+  keeps about 80% of the top-3 alpha, 10M under a third). On deep pairs the cycles ranking adds little over all
+  pairs. The next-day net is near zero at every floor: the limit is market direction, not capacity.
+- Rough capacity, assuming the live turnover of about one capital per pair per day (g2_24h_v5, PURR: about 1,000
+  USDC traded on 1,000 against 567k of 24 h notional) and at most 1% of a pair's notional: the live selection
+  (chosen pairs near 0.4-0.6M) holds about 5k USDC per pair; a 2M floor 20k-100k per pair. Beyond a few tens of
+  thousands USDC the trade-through Paper fill model (no queue position) becomes optimistic.
+
+## Hedge amendment H1: short perp against the G2 inventory (evidence/hedge_h1_screen.json)
+
+Rule fixed before the perp data was collected (`stark_evidence/hyperliquid_perp_20261027`, public, 15 candidate
+perps, no gap or conflict); thirteenth look at TRAIN. **The pre-registered screen passes for DAY only**: nothing is
+adopted, the next step is the forward test of the amendment. Nets here are on CAPITAL at the hourly marks (start
+taker fee included), so LIVE differs slightly from the S1 table.
+
+15 of 29 pairs are hedgeable; every chosen perp tracks its spot pair with a median gap of at most 0.4% (BTC, HYPE,
+ZEC, ETH, NEAR, XMR, PUMP, PURR, FARTCOIN, ENA, XPL, MON, PENGU, SEI, TAO). The pairs without a perp include
+@719, @700 and @334, frequent live picks: 71% of the live picks (15m) and 75% (5m) are hedgeable.
+
+| Next day, top 3 | TRAIN 15m (47 days) net mean / median / positive / drawdown / worst | TRAIN 5m (12 days) net mean / median / positive / drawdown / worst |
+|---|---|---|
+| LIVE (all pairs, no hedge) | +0.330 / +0.917 / 60% / 3.12% / -8.50 | -1.424 / -0.906 / 33% / 4.19% / -8.46 |
+| UNHEDGED (hedgeable top 3) | +0.083 / +0.611 / 60% / 2.75% / -7.18 | -1.100 / -0.196 / 42% / 3.72% / -7.28 |
+| DAY hedge | +0.108 / +0.216 / 60% / 1.59% / -3.07 | +0.013 / +0.114 / 58% / 1.21% / -1.28 |
+| HOUR hedge | +0.064 / -0.121 / 40% / 0.59% / -1.17 | -0.309 / -0.234 / 8% / 0.60% / -1.39 |
+
+Hedge costs per day (15m): DAY fees 0.045%, funding received 0.023%; HOUR fees 0.083%, funding 0.018%. On grid plus
+perp margin (net / 1.375) DAY earns +0.079% a day on 15m and +0.009% on 5m.
+
+- The causal hedge keeps about a tenth of the ex-post alpha (UNHEDGED alpha +0.996 on 15m, DAY net +0.108): the
+  grid's exposure moves against the price within the day (it buys falls and sells rises), which a constant short
+  cannot follow. HOUR follows it and removes the harvest itself: lowest drawdown, no return.
+- DAY mainly trades return for risk: drawdown halves and the worst day goes from -7.2% to -3.1%; the mean net of the
+  same pairs rises only by 0.03 points on 15m but by 1.1 points on the falling 5m days. 28 of 47 positive days is
+  not distinguishable from chance (two-sided sign test p = 0.24).
+- Restricting the selection to hedgeable pairs costs more than the hedge brings on 15m (LIVE +0.330 vs UNHEDGED
+  +0.083): the unhedgeable small pairs carry much of the live result.
+- Limits declared in the amendment apply: optimistic bar-touch fills for the grid, hedge at the 1h open without
+  slippage, no liquidation check, in-sample data.
+
 ## Operator decision D2 (2026-10-27): hysteresis 0
 
 The live config returns to h = 0, the value A3's rule had chosen: the bid bands follow the KAMA anchor at every 5m

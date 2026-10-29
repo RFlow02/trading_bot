@@ -182,6 +182,104 @@ that no decision has read.
   the buyback portfolio alpha vs average exposure >= the base's - 0.05 points. The 2026-10-25 capture (g2_24h_v4)
   was read while designing A8: reported, never decisive. Until then the live config stays unchanged.
 
+## Selection amendment S1 (2026-10-27, before implementing or computing it): score the pair by its whole result
+
+Reason, from the live continuous runs: G2's result is dominated by which pairs it trades. In the run that started
+2026-10-26 06:43 one pair cycled in a range (alpha +0.8%) and one fell about 10% (net -6%). The live rule 2 score,
+`G2_TRAILING_CYCLE_PROFIT`, counts only the realized round-trip profit of the last 3 days and ignores what the
+inventory lost meanwhile. The grid itself is not changed. Rule 2 was decided on 12 TRAIN 5m days; the TRAIN 15m
+day-by-day ranking (52 days) has never been computed, so it is the screen.
+
+- Policy, scored and traded: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0.25,
+  FIXED). Each UTC day d with 3 days of closed bars after the warm-up and a whole next day, per pair: one G2 run
+  started fresh at d - 3 days (the trailing window) and one started fresh at d (the next day), as in rule 2.
+- Scores on the trailing window, eligibility unchanged (trailing 24 h notional >= 200k USDC):
+  - CYCLES (live): realized round-trip profit per day (`selection_score`).
+  - TOTAL: net return of the fresh G2 run over the 3 days, realized plus inventory change.
+  - TOTAL_DD: TOTAL minus that run's max drawdown (both in %).
+  Reported, not decisive: top 3 by volume and the mean of all eligible pairs.
+- Outcome per day: equal-weight mean over the top 3 of the next-day net return (primary: the loss the operator
+  sees), alpha vs average exposure and max drawdown. Days are the union over pairs; a day counts if it has at
+  least 3 eligible pairs.
+- Screen (TRAIN only): a variant passes iff on TRAIN 15m its mean next-day net > CYCLES', its mean next-day alpha
+  >= CYCLES' - 0.05 points, and its next-day net beats CYCLES' on more days than it loses; and on TRAIN 5m its mean
+  next-day net > CYCLES'. If both pass, the higher TRAIN 15m mean net is chosen. If none passes, CYCLES stays.
+- Declared bias: TOTAL and TOTAL_DD prefer pairs that rose recently (a 3-day momentum bet). Whether that persists
+  for a day on these pairs is exactly what the screen measures; earlier trend-persistence checks found little.
+- Forward confirmation, only if the screen passes: a public dataset collected no earlier than 2026-11-04 with
+  `research.research_files.hyperliquid_public_data --universe-from` the TRAIN universe (5m and 15m), evaluated
+  once on the decision days from 2026-10-27 on (never available before this amendment): adopt iff, on 15m and on
+  5m, the chosen variant's mean next-day net > CYCLES' and its mean next-day alpha >= CYCLES' - 0.05. Until then
+  the live coin rule stays `G2_TRAILING_CYCLE_PROFIT`.
+
+## Selection amendment S2 (2026-10-27, before implementing or computing it): downside directional filter
+
+Reason: S1 confirmed on 47 TRAIN 15m days that the live cycles ranking adds alpha (+1.19 vs +0.67 for all pairs),
+so it is kept; the operator's draft (G2-S2 v0.1) adds only a veto in front of it, against pairs that fell in a
+straight line over the last day. Before this amendment only the DDE distribution was read (no next-day outcome):
+on 24 h of 5m/15m closes the draft's 0.60 threshold never occurs (max 0.29/0.45) and the value depends on the bar
+size, hence the hourly closes and the quantile threshold below. This is the twelfth look at TRAIN: the TRAIN screen
+is exploratory and only the forward confirmation can adopt the filter.
+
+- DDE of a pair at decision bar `end`: the 25 hourly closes c_0..c_24 = close of bars end-1-24h, ..., end-1 (every
+  60/minutes bars), DDE = max(0, c_0 - c_24) / sum |c_h - c_(h-1)|; not qualified if the sum is 0 or the G2
+  spacing at end-1 is unknown. Drop = max(0, c_0 - c_24) / c_0. Spacing = the live G2 spacing at end-1.
+- Veto: a pair is excluded iff DDE is not qualified, or DDE > T and drop > 2 x spacing. T = the 90th percentile of
+  the qualified DDE over the eligible pair-days of TRAIN 15m (a function of the feature only, computed by the
+  harness and then frozen for the confirmation).
+- Selection: per UTC day, the eligible pairs of rule 2 (trailing 24 h notional >= 200k USDC, cycles score
+  defined); BASE = top 3 by the cycles score; S2 = top 3 by the cycles score among the non-excluded pairs. A vetoed
+  pair is replaced by the next one in the ranking; a slot with no pair left is cash (0 return, 0 alpha, 0
+  drawdown, each slot a third of the capital). Policy, days and outcomes as in S1 (the live G2 started fresh on
+  the next day; per-slot mean of next-day net, alpha and max drawdown).
+- Pass (all four, on TRAIN 15m; and on TRAIN 5m the mean next-day net of S2 >= BASE's): mean next-day net of S2 >
+  BASE's; mean net of S2's 5 worst days > mean net of BASE's 5 worst days; mean alpha of S2 >= BASE's - 0.05
+  points; on the days where the selections differ, S2's net beats BASE's on more days than it loses.
+  Reported: vetoes, days changed, cash slots, next-day net of the vetoed pairs (missed opportunities).
+- Forward confirmation, only if the TRAIN screen passes: on the public dataset of S1's confirmation (collected no
+  earlier than 2026-11-04, decision days from 2026-10-27 on) with the frozen T, the same four conditions on 15m and
+  on 5m. Only then can the live selection adopt the veto; until then the live coin rule is unchanged.
+
+## Hedge amendment H1 (2026-10-27, before collecting any perp data or computing it): short perp against the inventory
+
+Reason: on 47 TRAIN 15m days the live G2 beats a hold at its average exposure (top 3 alpha +1.19, positive on
+87-89% of pair-days at every liquidity floor) but its net is near zero: the base inventory carries the coins'
+direction. `alpha_vs_average_exposure` uses the exposure known only at the end of the day, so it is not a return
+anyone can earn. H1 measures what a causal hedge with real costs leaves. It is research only: it changes no live
+policy, places nothing and decides only whether a hedged G2 deserves a forward test. Thirteenth look at TRAIN.
+
+- Perp data (`research.research_files.hyperliquid_perp_data`, public `meta`, `candleSnapshot` 1h, `fundingHistory`,
+  collected after this commit): for each TRAIN pair, the candidate perps of `candidates(base)` (the name, the name
+  without one bridge prefix U/H/O, without a trailing digit suffix, alias UFART -> FARTCOIN) listed in the main-dex
+  perp universe. A pair is hedgeable by the first candidate whose 1h closes track its spot 1h closes from the first
+  TRAIN 15m bar to the TRAIN end: present on >= 95% of the spot hours, median |perp/spot - 1| <= 1%, 95th percentile
+  <= 3%. No other pair is hedged and no candidate is chosen by hand.
+- Policy and days as in S1: the live G2 started fresh at each UTC day with 3 trailing days, next-day outcome on
+  CAPITAL, marked on the 24 hourly closes of the day (same marks hedged and unhedged).
+- Hedge, on the perp of the pair: a short of start_base x CAPITAL notional at the perp 1h open of the day, closed at
+  the next day's open. DAY keeps that quantity all day; HOUR resets it at every hour to the base the grid holds at
+  that hour's close (causal: known at that time). Every change pays the perp taker fee 4.5 bp at the hour's open; the
+  short receives rate x quantity x mark at every hourly funding settlement (negative rates are paid). Basis between
+  perp and spot is in the result because the hedge is marked on perp prices. A day without every perp mark, funding
+  rate or spot bar on the hour is not hedgeable for that pair.
+- Selection: per day the eligible pairs of rule 2 (trailing 24 h notional >= 200k USDC); LIVE = top 3 by cycles among
+  all of them (reference); HEDGED = top 3 by cycles among the hedgeable ones, with UNHEDGED the same three without the
+  hedge. Days need 3 pairs. Reported: per rule the mean and median next-day net, positive days, drawdown, worst day,
+  alpha, hedge fees and funding, the share of LIVE picks that are hedgeable, and the net on grid plus perp margin
+  (margin = inventory cap / 2x leverage, i.e. net / 1.375).
+- Screen (TRAIN): a hedge mode survives iff on TRAIN 15m its mean and its median next-day net are > 0 and on TRAIN 5m
+  its mean next-day net is > 0.
+- If no mode survives: the alpha of G2 on these pairs does not survive a causal hedge with costs; the hedged route is
+  closed and the documented conclusion is that G2's net depends on market direction.
+- If a mode survives: nothing is adopted. Next step is a forward test on decision days from 2026-10-27 on (never
+  available before this amendment), on a spot dataset collected no earlier than 2026-11-04 with
+  `--universe-from` the TRAIN universe and a perp dataset collected after it, with the same rules and the same
+  screen. A live hedged G2 would also need an operator decision, perp support in the venue layer and its own risk
+  limits (perp margin, liquidation, funding), none of which exists.
+- Declared limits: the lab fill model (bar touch, no queue) is optimistic for the grid; hedge fills at the 1h open
+  with no slippage beyond the taker fee; no liquidation check on the short (a 2x short is liquidated near +50% in
+  a day); pairs without a perp, where the alpha may be largest, cannot be hedged.
+
 ## Verdict V1 (2026-10-29, before computing it on any market data): G2 against a passive grid, decisive, with a stop criterion
 
 Reason: thirteen and more amendments looked at the same TRAIN data, and the metric they used, alpha vs average
