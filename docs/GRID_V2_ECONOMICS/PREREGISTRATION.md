@@ -385,3 +385,25 @@ coins under another name; so the choice must also beat holding the same coins. T
 - Reported, never decisive: drawdown, worst day, positive days and total for every candidate; the top ten on TRAIN.
 - Limits: 432 candidates on 47 days (the TRAIN winner's net overstates what it will earn); 15 fresh days; the lab
   bar fill model; daily fresh starts (each pays the start purchase) instead of one continuous run.
+
+## Search M2 (2026-10-29, after M1's TRAIN numbers, before computing M2): the highest daily net within -10% in 14 days
+
+Reason: the operator wants the high-return grid but accepts at most a 10% loss over two weeks. M1's TRAIN choice
+lost 28.6% over its last 12 TRAIN days. Putting only a fraction of the capital in the grid (the rest stays in USDC)
+scales every daily result by that fraction, gains and losses alike; M2 searches that fraction together with M1's
+candidates. M2 was designed after M1's TRAIN results were seen, so TRAIN only chooses and fresh days decide.
+
+- Candidates, `research.research_files.grid_v2_search_m2`: M1's 144 configs x TOP {1, 3, 5} x fraction f in
+  {0.25, 1/3, 0.5, 0.75, 1} (2160 candidates). M1's daily portfolio (fresh start each day, pairs ranked by the live
+  G2's trailing cycles); the day's net is f times M1's day net; the HOLD of the same coins is also scaled by f.
+- TRAIN choice (stark_evidence/hyperliquid_public_20261019): eligible iff the worst compounded net over any 14
+  consecutive days is >= -10% on TRAIN 15m (47 days) and over the whole TRAIN 5m (12 days), the mean daily net
+  beats the HOLD of its coins on both, and the TRAIN 15m mean daily net at 5 bp through-fill is > 0. The eligible
+  candidate with the highest TRAIN 15m mean daily net is chosen (a tie: the earlier in the order). None: M2 ends.
+- Fresh confirmation, decisive, once: decision days 2026-11-01 .. 2026-11-15 on M1's fresh dataset (15m, TRAIN
+  universe, reaching 2026-11-16 00:00 UTC). **Confirmed** iff the chosen candidate's mean daily net is > 0, > the
+  HOLD of its coins with the same fraction, > the live policy's (TOP 3, all the capital), and its worst 14 days are
+  >= -10%. Confirmed: it may become the live config by an operator decision, with a live Paper run first; not
+  confirmed: the live config stays and M2 ends.
+- Limits: the -10% bound holds on the TRAIN days only; a fall worse than TRAIN's breaks it, and 15 fresh days can
+  falsify it, not prove it. 2160 candidates on 47 days (the chosen net is an upper bound). The lab bar fill model.
