@@ -37,6 +37,12 @@ PROOF_WINDOW_MS = 119 * 60_000  # minute_candles serves at most 120 minutes
 INTERVAL_MS = {'5m': 300_000, '15m': 900_000}
 START_LAG_LIMIT_MS = 2500       # Hyperliquid lag episodes reach 3-12 s; this OS clock stays within ~1 s of NTP
 START_WAIT_SECONDS = 1800
+CAPTURE_STOP_FRACTION = 0.97    # stop cleanly here: the queued frames and the final report fit in the rest
+
+
+def capture_nearly_full(capture):
+    """A capture past the budget refuses every write and the run ends without a report; stop before that."""
+    return capture.bytes >= CAPTURE_STOP_FRACTION * capture.max_bytes
 
 
 def load_config(path):
@@ -313,6 +319,8 @@ async def run(config, output, seconds):
             status, selected = await worker.call(process, frame)
             if selected and status != 'PAPER_TRIAL':
                 halt('CAMPAIGN_' + status)
+            if capture_nearly_full(capture):
+                halt('CAPTURE_BUDGET_NEARLY_FULL')
 
     async def sources():
         try:

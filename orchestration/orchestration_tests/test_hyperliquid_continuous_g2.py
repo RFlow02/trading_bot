@@ -409,6 +409,19 @@ class ScoreSelectionTests(unittest.TestCase):
         books = iter([book('99.9', '100.1'), book('99.9', None), book('99.9', '100.1')])
         self.assertIsNone(median_spread_bps('@1', lambda c: next(books), 3, 0, lambda s: None))
 
+    def test_the_runner_stops_cleanly_before_the_capture_budget_and_80_h_fit(self):
+        """A capture past its budget refuses every write and the run ends without a report. The runner stops at
+        97% instead. The config budget fits 80 h at the busiest rate seen (422 MiB/h, run 2026-10-29b)."""
+        import json
+        from types import SimpleNamespace
+        from research.run_hl_continuous_paper import CAPTURE_STOP_FRACTION, capture_nearly_full
+        budget = 1000
+        self.assertFalse(capture_nearly_full(SimpleNamespace(bytes=969, max_bytes=budget)))
+        self.assertTrue(capture_nearly_full(SimpleNamespace(bytes=970, max_bytes=budget)))
+        config = json.loads((Path(__file__).resolve().parents[2]/'config'/'hyperliquid_continuous_paper_g2_v1.json')
+                            .read_bytes())
+        self.assertLess(80*422, CAPTURE_STOP_FRACTION*config['campaign']['max_capture_mib'])
+
     def test_the_runner_runs_only_g2(self):
         import json
         import tempfile as temp

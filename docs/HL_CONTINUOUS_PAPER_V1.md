@@ -122,6 +122,21 @@ PASS iff, after >= 72 h and >= 20 sell fills, portfolio net return > 0 and alpha
 (G2 starts at 50% base, so holding 100% base is not its benchmark), on the live report and on the replay with
 queue multiplier 2. Fewer hours or sells: INCONCLUSIVE. Any stop: INVALID_RUN.
 
+## Capture budget (2026-10-29)
+
+The capture budget counts payload bytes. A write past it raises `CAPTURE_BYTE_BUDGET_EXHAUSTED`, and the run then
+ends without a report.
+
+The rate depends on the coins. Measured rates:
+- 304 MiB/h, run 10-30 (PURR, @188, @334);
+- ~340 MiB/h, run 10-28;
+- 422 MiB/h in the first hour of run 10-30b (@188, @272, @496).
+
+At 422 MiB/h, 80 h needs 33 GiB, over the old 32 GiB budget. The budget is now 48 GiB. The disk has ~290 GB free,
+and the physical limit is 4× the budget. The runner also stops cleanly at 97% of the budget
+(`CAPTURE_BUDGET_NEARLY_FULL`). That leaves room for the queued frames and the final report, so the report is
+written and evaluable.
+
 ## Known limits
 
 - Fill model: public trades through our price after the visible queue; no hidden liquidity, no queue position

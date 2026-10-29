@@ -24,7 +24,7 @@
     "policy": "G2",
     "paper_trial_authorized": true,
     "max_session_records": 50000000,
-    "max_capture_mib": 32768,
+    "max_capture_mib": 49152,
     "max_drawdown_fraction": "0.10",
     "selector": {
       "min_window_duration": 120,
