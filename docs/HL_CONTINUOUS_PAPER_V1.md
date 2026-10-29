@@ -53,13 +53,60 @@ the token fee ledger, journal and capture. `ContinuousCampaign` (orchestration/h
 (`SessionLocalClock`, `ExchangeEpoch`, `ClockCampaign`, `EpochRenewalMonitor`, `select_clock`) is unchanged; the
 public-time source is `exchangeStatus`. Measured 2026-10-23: the local clock was 161-165 ms ahead of NTP, and
 `exchangeStatus.time` trailed the NTP-corrected request instant by 160-310 ms (a block stamp, not "now").
-Declared skew: 1000 ms; width limit 4000 ms; epoch lifetime 15 min; local assumptions as the MEXC plans
-(100 ppm, 5 ms). Any acquisition, renewal or local discontinuity beyond tolerance stops the run.
+Declared skew: 1000 ms; width limit 4000 ms; epoch lifetime 60 min (15 min until 2026-10-29); local assumptions as the MEXC plans
+(100 ppm, 5 ms). Any acquisition or local discontinuity beyond tolerance stops the run; a rejected renewal
+candidate is retried (below).
 
 Session local time is the monotonic clock anchored once to exchangeStatus, not the Windows clock: after a reboot
 Windows ran ~800-990 ms off NTP and corrects slowly, which stopped the Clock at start. No decision reads the OS
 clock; it is recorded only (`os_wall_minus_exchange_ms` in the header). Live check: 20 min with the OS 988 ms off,
 one renewal.
+
+### Renewal retries (2026-10-29)
+
+**What stopped the 80 h run** (`hl_continuous_g2_d3_20261030`, 4.0 h): `CLOCK_FAILED: EpochRenewalError:
+CLOCK_BOUNDARY_CLOSURE_OUTSIDE_INTERVAL` at 20:01:28 UTC. The renewal campaign ran inside a Hyperliquid lag
+episode: from 20:01:00 the WebSocket event times (l2Book, bbo, trades) fell behind the Clock's exchange-now by
+0 -> 3.2 s within ~15 s and stayed there, with the event rate unchanged. exchangeStatus lagged the same way, so the
+20 probes agreed with one another, and the closure probe's server time fell below the lower bound of the current
+epoch (true time - ~1 s). Pure network delay cannot put a server time *before* the request start minus the skew,
+so the lag was on the exchange side. The local clock was fine: in the 16 earlier renewals, probe residuals were
+within ±0.23 s and closure residuals within ±0.14 s.
+
+**How often.** Seconds whose newest WebSocket event lagged more than 1 s: 5 episodes in this run's 4 h. There were
+23 episodes in the 20.2 h run of 2026-10-28, six of them long (27-54 s, peaks 2.9-7.0 s). Most short ones fall at
+hh:00:11 UTC. The native renewal starts about 63 s before epoch expiry and has no room for a second attempt, so a
+long episode overlapping one of the ~4 renewals per hour stopped the run. The 20 h run survived by chance.
+
+**A live probe confirmed it and found longer episodes.** exchangeStatus was polled once a second from 20:33 UTC.
+From 20:41 to about 20:53 UTC (~12 min) its time ran up to 12.2 s behind the OS clock, while round trips stayed at
+~0.3 s. The normal level is -0.4 s, and the minute medians reached -10.0 s. Within the episode the values jumped
+between about -1, -4, -7 and -11 s, as if different backend servers were behind by different amounts. One such
+episode is longer than the whole 8 min that a first draft of this fix allowed for retries.
+
+**Fix** (`integration/integration_files/hyperliquid_session_clock.py`, config `clock`):
+- A candidate rejected for an exchange-side observation is now discarded, and the current epoch stays. Rejection
+  reasons are closure outside interval, campaign intervals disagree, no valid sample, deadline, warm-up or timeout.
+- Each rejection is written to `clock_epochs.ndjson` as `rejected_renewal`, with the probes and with the closure's
+  server time against both allowed intervals. It is also counted in `run.runner_counts.clock_renewals_rejected`.
+- A new campaign follows after `retry_backoff_ms` (15 s).
+- Epoch lifetime goes from 15 to 60 min. Campaigns start once the epoch is `renewal_age_ms` (10 min) old, so the
+  retries cover up to ~49 min of lag with the current epoch kept. The epoch's bounds stay as computed: in 60 min,
+  drift widens the interval by 2 × 100 ppm × 3600 s = 0.72 s, to ~3.0 s, under the unchanged 4 s width limit. The
+  monitor's native skew and width margins still apply at every tick.
+- Skew, drift and width limit are unchanged. Every adopted epoch passes the same closure and continuity checks.
+- The run stops when the current epoch's own margin runs out (`CLOCK_RENEWAL_INSUFFICIENT_SAFE_MARGIN after N
+  rejected renewals (last: ...)`).
+- Local-clock faults (`LOCAL_FAULTS`) stay terminal.
+- Start (`research/run_hl_continuous_paper.py`): epoch 0 anchored inside a lag would carry the lag for the whole
+  run, so the run waits, up to 30 min, until exchangeStatus is within 2.5 s of the OS clock.
+
+Keeping the current epoch during a lag is the right reading. Exchange times only ever trail the true instant, and the
+current epoch still tracks the true instant through the local monotonic clock. Market data that is seconds late then
+looks late to Paper's unchanged 5 s freshness gate, and is not re-labelled as fresh.
+
+Tests: a 3 s lag over the first campaigns is rejected, then renewed after the lag. The live config survives a 30 min
+lag of 11.8 s. A lag that never ends stops on the margin. A local wall step during a campaign is still terminal.
 
 ## Gap proof
 

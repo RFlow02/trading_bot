@@ -120,6 +120,7 @@ class ClockCampaign:
         self.candidate = self.campaign = None
         self._closure_used = False
         self.pending_row = None
+        self.closure_observation = None
 
     def _observe(self):
         observed = self.clock()
@@ -133,7 +134,7 @@ class ClockCampaign:
         return observed
 
     def _fail(self, reason):
-        self.fault = self.fault or str(reason)
+        self.fault = self.fault or str(reason) or type(reason).__name__  # a bare TimeoutError has no message
         self.state = "FAILED"
         if self.task is not None and not self.task.done():
             self.task.cancel()
@@ -239,6 +240,7 @@ class ClockCampaign:
         try:
             server = await asyncio.wait_for(self.fetch(), self.limits.boundary_closure_ms / 1000)
             after = self.clock()
+            self.closure_observation = dict(before=before, after=after, server_time_ms=server)  # evidence, kept on failure
             if (type(server) is not int or server <= 0 or type(after) is not ReceiveClock
                     or self.view.local_anomalies(before, after)):
                 self._fail("CLOCK_BOUNDARY_CLOSURE_INVALID")

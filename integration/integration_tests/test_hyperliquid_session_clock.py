@@ -57,6 +57,30 @@ class DriftingTime(FakeTime):
         return self.exchange_ns()//1_000_000 - LAG_MS
 
 
+class LaggingTime(FakeTime):
+    """exchangeStatus falls `extra_ms` further behind while start_s <= elapsed < end_s: Hyperliquid's lag episodes
+    (live 2026-10-29 20:01 UTC: 3 s, which stopped the 80 h run; 20:41 UTC: up to 11.8 s for minutes)."""
+    def __init__(self, start_s, end_s, extra_ms=3000):
+        super().__init__()
+        self.window = (self.monotonic + start_s*10**9, self.monotonic + end_s*10**9)
+        self.extra_ms = extra_ms
+
+    async def fetch(self):
+        server = await super().fetch()
+        return server - (self.extra_ms if self.window[0] <= self.monotonic < self.window[1] else 0)
+
+
+async def drive(c, fake, seconds):
+    end, records = fake.monotonic + seconds*10**9, []
+    while fake.monotonic < end:
+        fake.advance(250 if c.collecting else 1000)
+        record = await c.tick()
+        await asyncio.sleep(0)
+        if record is not None:
+            records.append(record)
+    return records
+
+
 def profile(lifetime_ms=900_000):
     return HyperliquidClockProfile(renewal=RenewalLimits(samples=20, request_timeout_ms=2000, campaign_budget_ms=30_000,
         verification_budget_ms=30, barrier_budget_ms=65, boundary_closure_ms=2000, reaction_ms=1250, drain_bound_ms=1,
@@ -218,6 +242,86 @@ class HyperliquidSessionClockTests(unittest.TestCase):
             self.assertLess(error_ns, 300_000_000)                         # within the 200 ms exchangeStatus lag + 100
             rows = [json.loads(line) for line in (Path(folder)/'clock_epochs.ndjson').read_text().splitlines()]
             self.assertEqual(rows[-1]['wall_slew']['max_ppm'], WALL_SLEW_MAX_PPM)
+
+    def test_an_exchange_lag_during_a_renewal_rejects_the_candidate_and_a_retry_renews(self):
+        """The first campaigns fall inside a 3 s exchangeStatus lag: their candidates are recorded and discarded,
+        the current epoch stays, and a campaign after the lag is adopted. The run never stops."""
+        fake = LaggingTime(590, 700)     # profile(): 15 min epochs, renewal from 10 min of age
+
+        async def scenario(folder):
+            c = clock(folder, fake)
+            await c.start(7200)
+            return c, await drive(c, fake, 1200)
+
+        with tempfile.TemporaryDirectory() as folder:
+            c, records = asyncio.run(scenario(folder))
+            rows = [json.loads(line) for line in (Path(folder)/'clock_epochs.ndjson').read_text().splitlines()]
+            rejected = [r['rejected_renewal'] for r in rows if 'rejected_renewal' in r]
+            self.assertGreaterEqual(len(rejected), 2)
+            self.assertEqual(c.rejections, [r['reason'] for r in rejected])
+            self.assertTrue(set(c.rejections) <= {'CLOCK_BOUNDARY_CLOSURE_OUTSIDE_INTERVAL',
+                                                  'CLOCK_CAMPAIGN_NATIVE_INTERVALS_DISAGREE'})
+            self.assertTrue(all(r['epoch_index'] == 0 for r in rejected))           # epoch 0 kept during the lag
+            closure = next(r['closure'] for r in rejected if r['reason'] == 'CLOCK_BOUNDARY_CLOSURE_OUTSIDE_INTERVAL')
+            self.assertLess(closure['server_time_ms'], closure['allowed_ms']['current'][0])   # the stale server time
+            self.assertGreaterEqual(len(records), 1)
+            self.assertEqual([r['epoch']['index'] for r in records], list(range(1, len(records) + 1)))
+            self.assertEqual(records[0]['epoch']['previous_epoch_id'], rows[0]['epoch_id'])
+            self.assertEqual(c.rejected_in_epoch, 0)
+            now = fake.sample()
+            low, high = c.interval(now.monotonic_after_ns)
+            self.assertLessEqual(low, now.wall_ns // 1_000_000 - LAG_MS)
+            self.assertGreaterEqual(high, now.wall_ns // 1_000_000 - LAG_MS)
+
+    def test_the_paper_config_survives_a_30_min_lag_of_12_s(self):
+        """The live config's 60 min epochs, renewed from 10 min of age, outlast the longest lag seen (11.8 s for
+        minutes, 2026-10-29 20:41 UTC) with margin: the run keeps epoch 0 and renews after the lag."""
+        config = json.loads((Path(__file__).resolve().parents[2]/'config'/'hyperliquid_continuous_paper_g2_v1.json')
+                            .read_bytes())
+        fake = LaggingTime(590, 590 + 1800, extra_ms=11_800)
+
+        async def scenario(folder):
+            c = HyperliquidSessionClock(HyperliquidClockProfile.from_payload(config['clock']), fetch_time=fake.fetch,
+                                        session_id='hl-test', evidence_dir=folder, sampler=fake.sample)
+            await c.start(4*3600)
+            return c, await drive(c, fake, 3600)
+
+        with tempfile.TemporaryDirectory() as folder:
+            c, records = asyncio.run(scenario(folder))
+            self.assertGreaterEqual(len(c.rejections), 20)
+            self.assertGreaterEqual(len(records), 1)
+            self.assertEqual(records[0]['epoch']['index'], 1)
+            now = fake.sample()
+            low, high = c.interval(now.monotonic_after_ns)
+            self.assertLessEqual(low, now.wall_ns // 1_000_000 - LAG_MS)
+            self.assertGreaterEqual(high, now.wall_ns // 1_000_000 - LAG_MS)
+
+    def test_a_lag_that_never_ends_stops_when_the_current_epoch_margin_runs_out(self):
+        fake = LaggingTime(590, 10**6)
+
+        async def scenario(folder):
+            c = clock(folder, fake)
+            await c.start(7200)
+            await drive(c, fake, 1200)
+
+        with tempfile.TemporaryDirectory() as folder, self.assertRaisesRegex(
+                ValueError, r'INSUFFICIENT_SAFE_MARGIN after \d+ rejected renewals'):
+            asyncio.run(scenario(folder))
+
+    def test_a_local_wall_step_during_a_campaign_is_still_terminal(self):
+        fake = FakeTime()
+
+        async def scenario(folder):
+            c = clock(folder, fake)
+            await c.start(3600)
+            while not c.collecting:
+                fake.advance(1000)
+                await c.tick()
+            fake.offset += 50_000_000
+            await drive(c, fake, 60)
+
+        with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
+            asyncio.run(scenario(folder))
 
     def test_anchor_offset_uses_the_minimum_round_trip_probe(self):
         fake, delays = FakeTime(), iter([40, 3, 25])

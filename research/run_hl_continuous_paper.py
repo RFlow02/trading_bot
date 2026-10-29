@@ -35,6 +35,8 @@ SCHEMA = 'STARK_HL_CONTINUOUS_PAPER_V1'
 MAX_SECONDS = 168 * 3600
 PROOF_WINDOW_MS = 119 * 60_000  # minute_candles serves at most 120 minutes
 INTERVAL_MS = {'5m': 300_000, '15m': 900_000}
+START_LAG_LIMIT_MS = 2500       # Hyperliquid lag episodes reach 3-12 s; this OS clock stays within ~1 s of NTP
+START_WAIT_SECONDS = 1800
 
 
 def load_config(path):
@@ -143,8 +145,20 @@ async def run(config, output, seconds):
                                                           PublicMarketClient(), PublicMarketClient())
     fetch_time = lambda: asyncio.to_thread(clock_client.exchange_time)
     # Session local time = monotonic anchored to exchangeStatus; the OS wall clock is recorded, never trusted.
-    offset = await exchange_anchor_offset_ns(fetch_time)
-    os_wall_minus_exchange_ms = (time.time_ns() - (time.monotonic_ns() + offset))//1_000_000
+    # Except here: epoch 0 anchored inside a Hyperliquid lag episode would carry the lag for the whole run, so the
+    # start waits until exchangeStatus is back within START_LAG_LIMIT_MS of the OS clock (within ~1 s of NTP).
+    waited = time.monotonic()
+    while True:
+        offset = await exchange_anchor_offset_ns(fetch_time)
+        os_wall_minus_exchange_ms = (time.time_ns() - (time.monotonic_ns() + offset))//1_000_000
+        if abs(os_wall_minus_exchange_ms) <= START_LAG_LIMIT_MS:
+            break
+        if time.monotonic() - waited > START_WAIT_SECONDS:
+            raise RuntimeError(f'EXCHANGE_TIME_LAGGING_AT_START: exchangeStatus {os_wall_minus_exchange_ms} ms from '
+                               f'the OS clock for {START_WAIT_SECONDS} s (limit +/-{START_LAG_LIMIT_MS} ms)')
+        print(f'exchangeStatus is {os_wall_minus_exchange_ms} ms from the OS clock: waiting for the lag to clear',
+              flush=True)
+        await asyncio.sleep(30)
     clock = HyperliquidSessionClock(profile, fetch_time=fetch_time, session_id=root.name, evidence_dir=root,
                                     sampler=exchange_anchored_sampler(offset))
     await clock.start(seconds + 3600)  # horizon: run + startup + shutdown
@@ -264,6 +278,8 @@ async def run(config, output, seconds):
             except Exception as error:
                 halt(f'CLOCK_FAILED: {type(error).__name__}: {error}')
                 return
+            if clock.rejections:
+                errors['clock_renewals_rejected'] = len(clock.rejections)  # each one is in clock_epochs.ndjson
             if record is not None:
                 stamp(dict(channel='clock_epoch', data=record))
             stamp(dict(channel='clock', data=dict(request_stop=time.monotonic() >= end - 2)))

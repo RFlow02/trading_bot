@@ -49,6 +49,8 @@
     "local_drift_ppm": 100,
     "wall_tolerance_ns": 5000000,
     "exchange_width_limit_ms": 4000,
+    "renewal_age_ms": 600000,
+    "retry_backoff_ms": 15000,
     "renewal": {
       "samples": 20,
       "request_timeout_ms": 2000,
@@ -62,7 +64,7 @@
       "shutdown_bound_ms": 5000,
       "final_closure_ms": 5000,
       "safety_margin_ms": 10000,
-      "epoch_lifetime_ms": 900000
+      "epoch_lifetime_ms": 3600000
     }
   },
   "evaluation": {

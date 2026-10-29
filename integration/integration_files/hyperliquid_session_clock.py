@@ -15,6 +15,16 @@ The monotonic clock runs at its own rate: live 2026-10-25 it lost ~80 ms/h (22 p
 fixed offset failed the renewal skew margin after 9.85 h. Each adopted renewal re-aims the offset at its campaign's
 minimum-RTT probe (the anchor's estimator) and the wall reading slews there at most WALL_SLEW_MAX_PPM, half the
 declared local drift bound: never a step, and every Clock limit is unchanged.
+
+Renewal retries (2026-10-29, docs/HL_CONTINUOUS_PAPER_V1.md): Hyperliquid's public time and WebSocket event times
+fall seconds behind the true instant in episodes. Live examples: 3 s at 2026-10-29 20:01 UTC; 7 s for 54 s on
+2026-10-28; up to 11.8 s for more than 6 min at 2026-10-29 20:41 UTC. A renewal campaign or its closure probe inside
+such an episode disagrees with the current epoch. That was terminal, although only the candidate is in doubt.
+
+A candidate rejected for an exchange-side observation is now discarded and recorded. The current epoch stays, with
+its own bounds unchanged, and a new campaign starts after retry_backoff_ms. Campaigns start once the epoch is
+renewal_age_ms old, well before the native lead, so the retries span the rest of the epoch's lifetime. The run
+still stops when the current epoch's margin runs out (DRAIN). Local-clock faults stay terminal.
 """
 from dataclasses import asdict, dataclass, fields, replace
 import json
@@ -25,13 +35,17 @@ from common.receive_clock import ReceiveClock, sample_receive_clock
 from integration.integration_files.epoch_clock import (
     EpochQualification, ExchangeEpoch, SessionLocalClock, domain_hash, epoch_id, session_clock_root,
 )
-from integration.integration_files.epoch_renewal import ClockCampaign, EpochRenewalMonitor, RenewalLimits
-from integration.integration_files.public_clock import acquire_clock, renewal_check
+from integration.integration_files.epoch_renewal import ClockCampaign, EpochRenewalError, EpochRenewalMonitor, RenewalLimits
+from integration.integration_files.public_clock import ClockAcquisitionError, acquire_clock, renewal_check
 
 NS_PER_MS = 1_000_000
 PPM = 1_000_000
 WALL_SLEW_MAX_PPM = 50  # half the declared local drift bound (100 ppm): a correction the discipline already admits
 CAMPAIGN_DOMAIN = "STARK/CLOCK/CAMPAIGN/V1"  # recovery.epoch_journal.campaign_sha256, same domain
+# Candidate faults that say the LOCAL clock is inconsistent: never retried
+LOCAL_FAULTS = frozenset({'CLOCK_CAMPAIGN_START_INCOHERENT', 'CLOCK_CAMPAIGN_CONTINUITY_FAILED',
+                          'CLOCK_REQUEST_OBSERVATION_DISAGREES', 'CLOCK_REJECTED_PROBE_OBSERVATION_DISAGREES',
+                          'RENEWAL_LOCAL_CLOCK_DISAGREEMENT', 'RENEWAL_PROJECTED_LOCAL_TIME_DISAGREES'})
 
 
 class HyperliquidClockError(ValueError):
@@ -54,11 +68,13 @@ class HyperliquidClockProfile:
     renewal: RenewalLimits = RenewalLimits(
         samples=20, request_timeout_ms=2000, campaign_budget_ms=30_000, verification_budget_ms=30,
         barrier_budget_ms=65, boundary_closure_ms=2000, reaction_ms=1250, drain_bound_ms=5000, halt_bound_ms=5000,
-        shutdown_bound_ms=5000, final_closure_ms=5000, safety_margin_ms=10_000, epoch_lifetime_ms=900_000)
+        shutdown_bound_ms=5000, final_closure_ms=5000, safety_margin_ms=10_000, epoch_lifetime_ms=3_600_000)
+    renewal_age_ms: int = 600_000      # renew once the epoch is this old; retries fill the rest of its lifetime
+    retry_backoff_ms: int = 15_000     # wait after a rejected candidate before the next campaign
 
     def __post_init__(self):
         for name in ('samples', 'quantization_ms', 'server_event_skew_ms', 'drift_ppm', 'local_drift_ppm',
-                     'wall_tolerance_ns', 'exchange_width_limit_ms'):
+                     'wall_tolerance_ns', 'exchange_width_limit_ms', 'renewal_age_ms', 'retry_backoff_ms'):
             if type(getattr(self, name)) is not int or getattr(self, name) < 0:
                 raise HyperliquidClockError('explicit nonnegative Clock assumption required: ' + name)
         if type(self.renewal) is not RenewalLimits or self.renewal.samples != self.samples:
@@ -147,6 +163,9 @@ class HyperliquidSessionClock:
         self.evidence = Path(evidence_dir)
         self.view = self.monitor = self.root = self.campaign = None
         self.epochs = []
+        self.rejections = []          # reasons of every rejected renewal candidate, in order
+        self.rejected_in_epoch = 0    # rejections since the current epoch was adopted
+        self.retry_after_ns = 0
 
     def _record(self, row):
         with (self.evidence/'clock_epochs.ndjson').open('a', encoding='utf-8') as out:
@@ -188,7 +207,8 @@ class HyperliquidSessionClock:
     async def tick(self):
         """Between frames: discipline check, then at most one probe of a renewal campaign.
 
-        Returns the adopted epoch record when a renewal completes, else None. Raises on any Clock failure.
+        Returns the adopted epoch record when a renewal completes, else None. A candidate rejected for an
+        exchange-side observation is recorded and retried (module docstring); every other Clock failure raises.
         """
         p = self.profile
         try:
@@ -199,20 +219,33 @@ class HyperliquidSessionClock:
             status = self.monitor.assess(observed, p.renewal, exchange_width_limit_ms=p.exchange_width_limit_ms,
                                          remaining_campaign_ms=remaining)
             if status['action'] == 'DRAIN':
-                raise HyperliquidClockError(status['reason'])
-            if self.campaign is None and status['action'] == 'ACQUIRE_CANDIDATE':
+                raise HyperliquidClockError(status['reason'] + (
+                    f' after {self.rejected_in_epoch} rejected renewals (last: {self.rejections[-1]})'
+                    if self.rejected_in_epoch else ''))
+            age_ns = observed.monotonic_after_ns - self.view.epoch.qualification.anchor.monotonic_after_ns
+            due = status['action'] == 'ACQUIRE_CANDIDATE' or age_ns >= p.renewal_age_ms*NS_PER_MS
+            if self.campaign is None and due and observed.monotonic_after_ns >= self.retry_after_ns:
                 self.campaign = ClockCampaign(fetch_time=self.fetch, clock_sampler=self.sampler, view=self.view,
                                               limits=p.renewal, qualification_ref='HL_EXCHANGE_STATUS_RENEWAL')
                 self.campaign.start(observed)
-            if self.campaign is None or self.campaign.poll() != 'READY':
+            if self.campaign is None:
                 return None
-            candidate, campaign = self.campaign.take()
-            closure = await self.campaign.independent_closure()
-            epoch = ExchangeEpoch(self.view.epoch.index + 1, candidate, campaign_sha256(campaign), self.view.epoch_id)
-            view = EpochQualification(self.view.local, epoch, epoch_id(self.session_id, self.root, epoch))
-            check = renewal_check(self.view, view, self.sampler())
+            try:
+                if self.campaign.poll() != 'READY':
+                    return None
+                candidate, campaign = self.campaign.take()
+                closure = await self.campaign.independent_closure()
+                epoch = ExchangeEpoch(self.view.epoch.index + 1, candidate, campaign_sha256(campaign), self.view.epoch_id)
+                view = EpochQualification(self.view.local, epoch, epoch_id(self.session_id, self.root, epoch))
+                check = renewal_check(self.view, view, self.sampler())
+            except (EpochRenewalError, ClockAcquisitionError) as error:
+                if str(error) in LOCAL_FAULTS:
+                    raise
+                await self._reject(str(error), observed)
+                return None
             self.view = view
             self.monitor.adopt_view(view)
+            self.rejected_in_epoch = 0
             await self.close()
             extra = {}
             if type(self.sampler) is ExchangeAnchoredSampler:
@@ -223,6 +256,28 @@ class HyperliquidSessionClock:
         except BaseException:
             await self.close()
             raise
+
+    async def _reject(self, reason, observed):
+        """Discard the candidate, keep the current epoch, record what was seen and wait before the next campaign."""
+        campaign, self.campaign = self.campaign, None
+        closure = campaign.closure_observation
+        if closure is not None:
+            bounds = {}
+            for name, q in (('current', self.view), ('candidate', campaign.candidate)):
+                try:
+                    bounds[name] = [q.exchange_interval(closure['before'].monotonic_before_ns)[0],
+                                    q.exchange_interval(closure['after'].monotonic_after_ns)[1]]
+                except (AttributeError, ValueError):
+                    bounds[name] = None
+            closure = dict(before=asdict(closure['before']), after=asdict(closure['after']),
+                           server_time_ms=closure['server_time_ms'], allowed_ms=bounds)
+        await campaign.close()
+        self.rejections.append(reason)
+        self.rejected_in_epoch += 1
+        self.retry_after_ns = observed.monotonic_after_ns + self.profile.retry_backoff_ms*NS_PER_MS
+        self._record(dict(rejected_renewal=dict(reason=reason, epoch_index=self.view.epoch.index,
+            epoch_id=self.view.epoch_id, attempt_in_epoch=self.rejected_in_epoch, observed=asdict(observed),
+            warmup=campaign.warmup, rows=campaign.rows, closure=closure, retry_after_monotonic_ns=self.retry_after_ns)))
 
     @property
     def collecting(self):
