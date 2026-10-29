@@ -335,3 +335,27 @@ when the chosen pair trends away, and a -2% exit followed by the next noisy pair
 nine best eligible candidates all use a 2% stop. Caveats: 15,120 candidates on 47 days (an upper bound); the stop and
 the replacement's start pay the taker fee with no slippage, while a stop fires on about every second day, often on
 a thin top-1 pair in a fast move; the 5 bp through-fill stress does not touch the stop's execution.
+
+## Descriptive: what M3's stop and switch would cost at market (evidence/m3_stop_cost_l2.json)
+
+Not a decision; it sizes M3's main doubt (the lab stop sells at the next bar open with no slippage).
+`research.research_files.l2_taker_cost` walks every 5th recorded l2Book snapshot (5 levels a side) of the two live
+captures (2026-10-27 21:13, 9 h; 2026-10-28 06:56, 20 h) and prices a market sell or buy against the mid. Stop-like
+moments: mid down >= 2% over the trailing hour. M3 sells at most about 560 USDC per slot (cap 0.75 of 750) and the
+switch buys about 370 USDC.
+
+| Pair (24 h notional) | spread median | sell 500 USDC: median / p90 | sell 750, stop-like moments: median / p90 | buy 500: median / p90 |
+|---|---|---|---|---|
+| @272 ZEC (about 6 M) | 1.5 bp | 1.0 / 2.2 bp | 1.2 / 2.5 bp | 0.9 / 2.2 bp |
+| @496 NEAR (about 4.5 M) | 4.6 bp | 3.2 / 7.3 bp | 6.9 / 11.3 bp | 2.6 / 5.1 bp |
+| @206 ENA (about 0.8 M) | 7.2 bp | 4.9 / 7.7 bp (35% beyond 5 levels) | 7.3 / 8.6 bp | 5.3 / 7.9 bp |
+| @334 | 6.2 bp | 6.4 / 17.0 bp | 5.3 / 16.4 bp | 8.1 / 16.7 bp |
+| @245 (removed by D3) | 2347 bp | 1628 bp | none | 3702 bp |
+
+The archived single snapshots of M3's most frequent TRAIN picks show quoted spreads of 0.2-3.4 bp (@188 PUMP, 13 of
+47 days), 0.1-16 bp (@719, 12 days), 5-9 bp (@700, 6 days), 4-13 bp (ENA) and 8-47 bp (PURR). At 10 bp a leg a stop
+plus its switch costs about 0.09% of a 1000 USDC slot, at 20 bp about 0.17%; with a stop on 22 of 47 TRAIN days and
+75% of the capital this is about 0.03-0.06% a day against M3's +0.74% a day. The stop's execution does not erase
+M3's TRAIN edge; the lab's touch fills on thin pairs, the daily start purchase's slippage (shared by every
+candidate) and the 15,120-candidate search remain the larger doubts. The lab applies no D3 spread filter: a pick
+with a spread above 20 bp (@292 about 60 bp, one TRAIN day) would be skipped live.
