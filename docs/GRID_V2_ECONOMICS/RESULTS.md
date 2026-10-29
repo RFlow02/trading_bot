@@ -294,3 +294,21 @@ Descriptive, on the chosen candidate's 47 TRAIN 15m days: +79.3% over the first 
 candidates are all TOP 1 with 3 levels and k = 1 except the tenth (TOP 3): concentrating on the noisiest pair with
 large lots raises both the harvest and the swings. With 432 candidates on 47 days the chosen net is an upper bound,
 not an expectation.
+
+## Search M2: TRAIN choice (evidence/search_m2_train.json)
+
+Computed after the pre-registration (9891525). 601 of 2160 candidates are eligible. **Chosen:
+G2_KAMA_MIN_k2_N3_LOT_TP_cap1_b0.5, TOP 5, 75% of the capital in the grid** (spacing 2 x sigma, 3 levels, no cap,
+half the grid capital in base at the start). Not adopted: the fresh days 2026-11-01 .. 15 decide.
+
+| Candidate | TRAIN 15m mean daily net / at 5 bp / HOLD | total 47 days | worst 14 days | max drawdown | worst day | positive days | TRAIN 5m 12 days total (mean daily / HOLD) |
+|---|---|---|---|---|---|---|---|
+| chosen (k 2, N 3, cap 1, start 0.5, TOP 5, f 0.75) | +0.327% / +0.292% / +0.320% | +15.6% | -9.7% | 10.0% | -6.15% | 30/47 | -8.1% (-0.67% / -1.31%) |
+| runner-up (k 2, N 3, cap 1, start 0.25, TOP 3, f 0.75) | +0.299% / +0.252% / +0.079% | +14.5% | -7.2% | 7.9% | -4.88% | 31/47 | -7.8% (-0.65% / -2.05%) |
+| live (TOP 3, all the capital) | +0.287% / +0.241% / +0.105% | +12.6% | -19.1% | 19.2% | -8.48% | 28/47 | -17.7% (-1.55% / -2.73%) |
+
+Descriptive: under the -10% bound the best TRAIN net is about a third of M1's unbounded choice (+0.74% a day). The
+chosen candidate sits at the bound (-9.7%) and beats the HOLD of its five coins by only 0.007 points a day on 15m: on
+TRAIN it is mostly the coins' own rise at 75% exposure, with the grid adding little except in the falling 5m days
+(-0.67% vs -1.31% a day). The runner-up beats its HOLD by 0.22 points a day with a smaller worst 14 days (-7.2%):
+more of its net is the grid's harvest. The rule picks the chosen one; the fresh days decide.
