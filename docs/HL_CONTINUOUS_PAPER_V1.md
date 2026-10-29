@@ -82,7 +82,9 @@ long episode overlapping one of the ~4 renewals per hour stopped the run. The 20
 From 20:41 to about 20:53 UTC (~12 min) its time ran up to 12.2 s behind the OS clock, while round trips stayed at
 ~0.3 s. The normal level is -0.4 s, and the minute medians reached -10.0 s. Within the episode the values jumped
 between about -1, -4, -7 and -11 s, as if different backend servers were behind by different amounts. One such
-episode is longer than the whole 8 min that a first draft of this fix allowed for retries.
+episode is longer than the whole 8 min that a first draft of this fix allowed for retries. A second 40 min probe
+saw another episode at 21:00 UTC (minute median -5.5 s, worst -7.6 s, ~1.5 min) and single seconds of -2.5 s at
+21:05 and 21:15. Between episodes it held -0.32 to -0.48 s.
 
 **Fix** (`integration/integration_files/hyperliquid_session_clock.py`, config `clock`):
 - A candidate rejected for an exchange-side observation is now discarded, and the current epoch stays. Rejection
