@@ -33,7 +33,7 @@ No strategy is confirmed today; this plan builds the execution path, not a strat
 
 | Phase | What | Exit test | Estimate |
 |---|---|---|---|
-| P0 Host | An always-on Linux VPS; a qualified runtime there (Python 3.14 + SQLite with the WAL fix, as `stark_runtime`); clock sync; restart-safe service; resume of a stopped run from its journal (today runs cannot resume) | The full test suite green on the VPS; a Paper run survives a forced restart and resumes | 3-5 days |
+| P0 Host | The operator's Windows PC (operator decision 2026-10-29: no VPS; the existing `stark_runtime` stays the runtime): Windows Update paused, sleep off, clock sync checked; resume of a stopped run from its journal (today runs cannot resume), so a restart costs minutes, not the run | A Paper run survives a forced restart and resumes | 2-4 days |
 | P1 Read-only account | Public info endpoints with the operator's address only, no key: spot balances, open orders, fills, user fills stream; a reconciliation module against the bot's accounting | 24 h of reconciliation on the operator's real (idle or manually traded) account with zero unexplained difference | 2-3 days |
 | P2 Signing on testnet | The executor: L1 action signing for `order` and `cancel` (the official Hyperliquid Python SDK, pinned, used only for signing, or an audited equivalent), nonces, rate limits, response handling; taker `Ioc` orders with a price cap for start, stop and switch; kill switch | On testnet: 48 h of a G2 Paper twin sending real testnet orders, every fill reconciled, every forced error (reject, timeout, stale data, restart) ending in a safe state | 4-6 days |
 | P3 Mainnet pilot | Mainnet with the minimum the venue accepts (10 USDC orders), one pair, the live G2; Paper runs in parallel on the same data | 72 h with zero reconciliation differences; real fills vs Paper fills measured (the lab-to-Paper-to-live gap) | 3 days |
@@ -44,7 +44,7 @@ built path stays ready for any later strategy and nothing is traded beyond the P
 
 ## What the operator does
 
-- Choose and pay for a VPS (P0); give Claude shell access to it only if wanted, never its keys.
+- Keep the PC on during runs: Windows Update paused, sleep disabled (P0).
 - Create the API wallet in the Hyperliquid app and place its key on the host (P2 testnet, P3 mainnet), following a
   runbook written in P2.
 - Decide the capital and the limits for P3 and P4. Claude is not a financial adviser: how much to trade and which
