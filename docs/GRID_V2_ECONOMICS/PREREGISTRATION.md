@@ -318,3 +318,40 @@ value over a passive grid of the same scale.
   the TRAIN numbers (`train` command, TRAIN 15m and 5m windows as in A10), computed only after this commit.
 - Limits: 12 archive coins, 15 days, one market regime; the bar fill model takes fills on a touch without queue
   position (in the 2026-10-28 live Paper run 33 of 37 fills were trade-throughs, where a queue does not matter).
+
+## Verdict V2 (2026-10-29, before computing it on any market data): is the hedged G2's net steady enough?
+
+Reason: the operator stated the goal of the bot: a small net that keeps growing steadily, well above a passive ~3% a
+year; steadiness is the reason the bot exists, alpha vs exposure is not. Unhedged, G2's net follows the coins'
+direction (TRAIN 72 h windows: -12.6% mean worst decile in falls, A10). H1 is the only tested way to remove that
+direction: its DAY hedge passed the TRAIN screen (47 days: mean net +0.108% a day on capital, worst day -3.07%,
+positive on 60% of days, in-sample). V2 asks once, on fresh days, whether that net meets the operator's bar.
+
+- Policy: H1's daily portfolio, `research.research_files.grid_v2_verdict_v2` (H1's `pair_days` and `rank_days`), with
+  the current live G2 (h = 0 after D2; H1 ran the h = 0.25 of its time): each UTC day the top 3 hedgeable pairs by
+  trailing 3-day cycles among those with trailing 24 h notional >= 200,000 USDC, each started fresh with 1000 USDC
+  and hedged by H1's DAY mode (a short of half the capital on the pair's perp, opened at the day's first hourly open,
+  closed at the next day's, perp taker 4.5 bp, hourly funding). The perp of each pair is H1's frozen TRAIN mapping
+  (evidence/hedge_h1_screen.json); no pair is mapped on fresh data. 15m bars (5000 bars reach each day's 3 trailing
+  days and warmup).
+- Account: grid capital plus perp margin (H1: x 1.375); the daily account net is the top-3 mean net / 1.375. A day
+  with fewer than 3 hedgeable eligible pairs is cash: 0.
+- Data, decisive once: decision days 2026-11-01 .. 2026-11-15 (15 days, five 3-day blocks), on the first spot
+  dataset collected with `hyperliquid_public_data --universe-from` the TRAIN universe whose data reach 2026-11-16
+  00:00 UTC, and the first perp dataset (`hyperliquid_perp_data --spot` that dataset) collected after it. The
+  harness refuses any other data.
+- Rule (the operator's thresholds, fixed now): **the hedged G2 is steady** iff over the 15 days
+  - the mean daily account net x 365 >= 10%,
+  - the account net is positive in at least 4 of the 5 three-day blocks,
+  - no day's account net is below -2%,
+  - the daily account curve never draws down more than 3%.
+- Consequence, declared now:
+  - Steady: a live hedged G2 deserves engineering (perp support in the venue layer, margin, liquidation and funding
+    risk limits) and a live Paper run under its own pre-registration; nothing is adopted by V2 itself.
+  - Not steady, **stop criterion**: no further G2 hedge variant is pre-registered. With V1 the operator chooses
+    between closing the G2 line and a different steady-income candidate (spot-perp funding carry), each under a new
+    pre-registration.
+- Reported, never decisive: the same numbers for the same three pairs unhedged and for the live rule's top 3 among
+  all pairs, unhedged (account = capital); daily series, fees and funding. H1's own forward test runs as H1 declared.
+- Limits: 15 days and one market regime; the lab bar fill model (touch, no queue); the hedge fills at the hourly
+  open with no slippage beyond the taker fee and no liquidation check; only pairs with a perp can be traded.

@@ -104,8 +104,10 @@ def load_perp(perp_dir, name):
 
 
 def pair_days(task):
-    """Per UTC day boundary: notional, cycles score, and the next-day outcome unhedged and, with a perp, hedged."""
-    dataset, row, interval, perp_dir, perp = task
+    """Per UTC day boundary: notional, cycles score, and the next-day outcome unhedged and, with a perp, hedged.
+    An optional sixth task item replaces the G2 config (verdict V2 runs the current live config)."""
+    dataset, row, interval, perp_dir, perp, *rest = task
+    config = rest[0] if rest else LIVE
     minutes = MINUTES[interval]
     bars = load_bars(dataset, row['pair_index'], interval)
     marks, rates = load_perp(perp_dir, perp) if perp else ({}, {})
@@ -115,16 +117,17 @@ def pair_days(task):
     for end in range(warmup_bars(minutes) + TRAILING_DAYS*span, len(bars) - span + 1):
         if bars[end].t % DAY_MS:
             continue
-        past = run_g2(bars[:end], minutes, LIVE, trade_from=end - TRAILING_DAYS*span, cache=cache)
-        result = run_g2(bars[:end + span], minutes, LIVE, trade_from=end, cache=cache)
-        lab, spot = metrics(bars, result, end, end + span, LIVE.start_base), unhedged_day(bars, minutes, result, end,
+        past = run_g2(bars[:end], minutes, config, trade_from=end - TRAILING_DAYS*span, cache=cache)
+        result = run_g2(bars[:end + span], minutes, config, trade_from=end, cache=cache)
+        lab, spot = metrics(bars, result, end, end + span, config.start_base), unhedged_day(bars, minutes, result, end,
                                                                                            span)
         if lab is None or spot is None:
             continue
         day = dict(notional=trailing_notional(bars, minutes, end), cycles=past['realized']/TRAILING_DAYS,
                    alpha=lab['alpha'], net=spot['net'], drawdown=spot['drawdown'], hedged=None)
         if perp:
-            hedged = {mode: hedge_day(bars, minutes, result, end, span, marks, rates, mode) for mode in MODES}
+            hedged = {mode: hedge_day(bars, minutes, result, end, span, marks, rates, mode, config.start_base)
+                      for mode in MODES}
             day['hedged'] = hedged if all(hedged.values()) else None
         out[bars[end].t] = day
     return row['coin'], out
