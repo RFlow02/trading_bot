@@ -17,10 +17,16 @@ Differences from the finite campaign, each explicit and recorded:
   boundary by QUIET_PROOF_MARGIN_MS, the missing candles are the venue's empty ones (OHLC = previous close, volume 0)
   and are appended for the policy; a trade later seen inside them is counted (quiet_tail_contradicted). Live
   2026-10-24 (24 h run): @260 had traded last 1792861696830, before its newest candle's end, and was refused.
-- Late or stale public trades are never simulated; one that could have touched a resting order stops the run, except
-  in the recent-trades snapshot after a reconnect (up to 30 trades, some minutes old): its trades before the gap
-  were streamed live, and unobserved ones inside it are judged by the gap proof. Live 2026-10-25 (24 h run, third
-  reconnect): already simulated trades re-sent by the snapshot stopped the run as unsimulated.
+- Late public trades (behind Paper's time) are never simulated. One that could have touched a resting order stops
+  the run, except in the recent-trades snapshot after a reconnect (up to 30 trades, some minutes old): its trades
+  before the gap were streamed live, and unobserved ones inside it are judged by the gap proof. Live 2026-10-25
+  (24 h run, third reconnect): already simulated trades re-sent by the snapshot stopped the run as unsimulated.
+- Stale public trades (older than the freshness limit against the Clock) are admitted to the ordered Paper path
+  when they are within half the trade-identity retention, so dedupe still recognises a repeat. Hyperliquid's feed
+  falls seconds behind the true instant in episodes (live 2026-10-30 00:18 UTC: 6.6 s for 2 min), and the 10-30b run
+  stopped on such a trade. Paper time is the events' exchange time, and the observed data lag is already added to
+  every order latency, so a uniformly late stream stays causal. A trade out of order is still late and stops the
+  run; an older one is unsimulated, as before.
 - Trade-identity dedupe keeps a bounded exchange-time retention instead of a lifetime budget.
 - Equity history: drawdowns are tracked exactly per step, but the kept curve is thinned to one point per
   CURVE_SAMPLE_MS of local time (a per-step curve grew ~14k points per 20 min of 3 pairs).
@@ -284,12 +290,17 @@ class ContinuousCampaign(HyperliquidCampaign):
             self._stop('UNSIMULATED_TRADE_COULD_FILL')
 
     def _stale_trade(self, coin, raw, frame):
+        """True admits the trade to the ordered Paper path (module docstring: Hyperliquid lag episodes)."""
         if not self.sessions:
             return super()._stale_trade(coin, raw, frame)
         if self.open_gap is not None and coin == self._resubscribe_snapshot:
             self.counts['gap_snapshot_trades_left_to_proof'] += 1
-            return
+            return False
+        if self._exchange_now(frame, processing=False)[1] - raw['time'] <= self.retention_ms // 2:
+            self.counts['stale_trades_admitted'] += 1
+            return True
         self._unsimulated_trade(coin, raw, 'stale_trades_not_simulated')
+        return False
 
     def _late_event(self, coin, channel, raw):
         if channel == 'trades':

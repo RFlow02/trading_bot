@@ -183,9 +183,12 @@ class ContinuousCampaignTests(unittest.TestCase):
         self.assertEqual((verdict['status'], verdict['basis']), ('AMBIGUOUS', 'MINUTE_CANDLES_MISSING'))
 
     def test_unsimulated_trades_stop_only_when_they_could_touch_a_resting_order(self):
+        """One old trade inside a live stream: 1.5 s and 9 s old it is out of order (late, even when the 9 s one is
+        admitted past the freshness limit); 45 s is beyond half the 60 s identity retention and stays unsimulated."""
         cases = ((dict(px='1000'), 'STOPPED_WITH_HELD_CAPITAL'), (dict(px='1'), 'STOPPED_UNSIMULATED_TRADE_COULD_FILL'))
         for terms, status in cases:
-            for age, counter in ((1_500, 'late_trades_not_simulated'), (9_000, 'stale_trades_not_simulated')):
+            for age, counter in ((1_500, 'late_trades_not_simulated'), (9_000, 'late_trades_not_simulated'),
+                                 (45_000, 'stale_trades_not_simulated')):
                 with self.subTest(terms=terms, age=age), tempfile.TemporaryDirectory() as d:
                     old = at(30_150, 'trades', [dict(coin='@107', time=WALL + 30_150 - age, tid=10**6 + age,
                                                      side='A', sz='0.5', **terms)])
@@ -194,6 +197,33 @@ class ContinuousCampaignTests(unittest.TestCase):
                     _, report = run(d, items[:index] + [old] + items[index:])
                     self.assertEqual(report['status'], status)
                     self.assertEqual(report['counts'][counter], 1)
+
+    def test_a_uniformly_late_stream_is_simulated_in_order(self):
+        """Hyperliquid lag episode (live 2026-10-30 00:18 UTC, 6.6 s): from 20 s every frame arrives 7 s late, with
+        its exchange times unchanged. Its trades are past the 5 s freshness limit but in order: they are simulated,
+        including fills, and the run continues. Before the fix, the first one through a resting order stopped it."""
+        lag = 7_000
+
+        def late(frame):
+            frame = dict(frame)
+            for key in ('received_ms', 'received_wall_ms', 'processing_ms', 'processing_wall_ms'):
+                frame[key] += lag
+            return bounded(frame)
+
+        items = [late(f) if f['received_ms'] - 1000000 >= 20_000 else bounded(f) for f in frames(40)]
+        through = late(at(30_150, 'trades', [dict(coin='@107', time=WALL + 30_150, tid=10**6, side='A', px='1',
+                                                  sz='0.5')]))                           # through the resting bids
+        index = next(i for i, f in enumerate(items) if f['received_ms'] > through['received_ms'])
+        items = items[:index] + [through] + items[index:]
+        with tempfile.TemporaryDirectory() as d:
+            _, report = run(d, items)
+            self.assertEqual(report['status'], 'STOPPED_WITH_HELD_CAPITAL')
+            self.assertGreater(report['counts']['stale_trades_admitted'], 0)
+            self.assertNotIn('stale_trades_not_simulated', report['counts'])
+            self.assertNotIn('late_trades_not_simulated', report['counts'])
+            self.assertTrue(all(p['reconciliation']['status'] == 'RECONCILED' for p in report['pairs'].values()))
+            result = replay_campaign(Path(d)/'capture', Path(d)/'replay', campaign_factory=ContinuousCampaign)
+            self.assertEqual(result['status'], 'EXACT_REPLAY')
 
     def test_exact_replay_of_a_continuous_capture_with_gap(self):
         with tempfile.TemporaryDirectory() as d:

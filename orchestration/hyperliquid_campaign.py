@@ -229,8 +229,7 @@ class HyperliquidCampaign:
                 else:self.observer._invalidate(coin,frame['received_ms'])
                 continue
             if channel=='trades' and upper-raw.get('time',0)>self.config.freshness_ms:
-                self._stale_trade(coin,raw,frame)
-                continue
+                if not self._stale_trade(coin,raw,frame):continue  # a subclass may admit it to the ordered path
             if self.selection is None:self.observer.event(channel,raw,frame['received_ms'])
             if coin in self.sessions and self.status=='PAPER_TRIAL':
                 session=self.sessions[coin]

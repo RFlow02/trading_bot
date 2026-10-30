@@ -137,6 +137,33 @@ and the physical limit is 4× the budget. The runner also stops cleanly at 97% o
 (`CAPTURE_BUDGET_NEARLY_FULL`). That leaves room for the queued frames and the final report, so the report is
 written and evaluable.
 
+## Late trades during Hyperliquid lag episodes (2026-10-30)
+
+Run `hl_continuous_g2_d3_20261030b` stopped after 3.3 h with `STOPPED_UNSIMULATED_TRADE_COULD_FILL`, at 00:22 UTC.
+The fixed Clock held throughout: 20 epochs, no rejected renewal. The cause was again a Hyperliquid lag episode, this
+time reaching Paper. From 00:18:42 UTC the feed ran up to 6.6 s behind for 126 s, then 3.8 s from 00:21:51.
+
+Trades more than 5 s older than the Clock's exchange-now (`freshness_ms`) were counted as stale and never simulated,
+404 of them. The first one priced through a resting order stopped the run.
+
+Simulating these trades is causal. Paper's time is the events' own exchange time. The observed data lag
+(`wall - exchange_ms`) is already added to every place and cancel latency, so a decision taken on late data reaches
+the simulated venue late as well. A uniformly late stream therefore stays in exchange-time order.
+
+`ContinuousCampaign._stale_trade` now admits a stale trade to the ordered Paper path, counted in
+`counts.stale_trades_admitted`, when it is within half the trade-identity retention (450 s), so dedupe still
+recognises a repeat. Then:
+- a trade out of order (behind Paper's time) is still late, and through a resting order it still stops the run;
+- an older stale trade is unsimulated, as before;
+- the reconnect snapshot is still left to the gap proof.
+
+The base `HyperliquidCampaign` is unchanged, since its `_stale_trade` returns `None`.
+
+Tests:
+- a stream 7 s late from 20 s, with a trade through the bids, is simulated and replays exactly; the old code stops
+  on it;
+- one isolated 9 s-old trade is late, and stops the run when it touches a resting order.
+
 ## Known limits
 
 - Fill model: public trades through our price after the visible queue; no hidden liquidity, no queue position
