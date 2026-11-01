@@ -30,7 +30,7 @@ VARIANTS = ('NONE', 'D24_SELL', 'D24_PARK', 'H4_SELL', 'H4_PARK')
 THROUGH_BPS = (0., 5.)
 NOSEED = replace(CONFIG, start_base=0.)                  # R2: an entering coin only places its bids
 R2_VARIANTS = dict(LIVE=('NONE', CONFIG), NOSEED=('NONE', NOSEED), NOSEED_H4_PARK=('H4_PARK', NOSEED))
-R2_START = SPLIT + DAY                                   # 2026-10-28 00:00 UTC: the first day R2 can be judged on
+R2_START = SPLIT + 4*DAY                                 # 2026-10-28 00:00 UTC: the first day R2 can be judged on
 R2_MIN_DAYS = 4
 
 

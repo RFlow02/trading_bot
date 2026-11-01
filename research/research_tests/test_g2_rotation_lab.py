@@ -1,5 +1,6 @@
 """G2-R lab: the stepped coin grid equals run_g2, liquidation and parking, the rotation plan, the portfolio
 accounting and the decision rules."""
+from datetime import datetime, timezone
 import math
 import unittest
 
@@ -103,6 +104,10 @@ class RotationTests(unittest.TestCase):
 
 
 class DecisionTests(unittest.TestCase):
+    def test_the_r2_window_opens_on_the_preregistered_day(self):
+        self.assertEqual(datetime.fromtimestamp(g2r.SPLIT/1000, timezone.utc), datetime(2026, 10, 24, tzinfo=timezone.utc))
+        self.assertEqual(datetime.fromtimestamp(g2r.R2_START/1000, timezone.utc), datetime(2026, 10, 28, tzinfo=timezone.utc))
+
     def test_choice_and_holdout(self):
         r = lambda a0, a5: {'0': dict(alpha_pct=a0), '5': dict(alpha_pct=a5)}
         train = dict(NONE=r(1., .5), D24_SELL=r(2., .1), D24_PARK=r(3., -.1), H4_SELL=r(1.5, .5), H4_PARK=r(-1, 1))
