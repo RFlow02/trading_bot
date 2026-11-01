@@ -58,19 +58,26 @@ The decision waits for at least 4 days from 2026-10-28 (PREREGISTRATION_R2.md).
 Without the entry purchase the rotation no longer loses on the G2-R holdout (+0.89% against -6.86% with it) and has
 the lowest drawdown of the rotating variants; on TRAIN its alpha is below LIVE's. Hypothesis-generating only.
 
-## R2 decision (2026-11-01, evidence/r2_verdict.json): PASSES, a second forward window is next
+## R2 decision (2026-11-01, evidence/r2_verdict_corrected.json): FAILS, rotation is closed for G2
 
-Run once on hyperliquid_public_20261101_0802, 5m, 14 coins, 2026-10-28 00:00 UTC to the last closed bar (about 4.3 days).
+Run on hyperliquid_public_20261101_0802, 5m, 14 coins, 2026-10-28 00:00 UTC to 2026-11-01 08:00 UTC (4.33 days), as
+pre-registered.
 
 | Variant | Through | Alpha | Net | Max DD | Rotations | Realized | Taker notional |
 |---|---|---|---|---|---|---|---|
-| LIVE | 0 | +0.74% | +0.17% | 3.7% | 0 | +93.7 | 1500 |
-| LIVE | 5 | +0.76% | +0.28% | 3.7% | 0 | +97.2 | 1500 |
-| NOSEED | 0 | -0.49% | -0.95% | 4.1% | 0 | +57.8 | 0 |
-| NOSEED | 5 | -0.47% | -0.83% | 4.2% | 0 | +61.4 | 0 |
-| NOSEED_H4_PARK | 0 | +1.97% | +3.15% | 1.6% | 46 | +122.4 | 0 |
-| NOSEED_H4_PARK | 5 | +1.54% | +2.75% | 1.6% | 46 | +109.5 | 0 |
+| LIVE | 0 | +2.85% | +2.11% | 4.4% | 0 | +99.3 | 1500 |
+| LIVE | 5 | +2.85% | +2.11% | 4.4% | 0 | +99.3 | 1500 |
+| NOSEED | 0 | +2.29% | +2.05% | 1.9% | 0 | +74.0 | 0 |
+| NOSEED | 5 | +2.29% | +2.05% | 1.9% | 0 | +74.0 | 0 |
+| NOSEED_H4_PARK | 0 | +1.09% | +1.70% | 1.6% | 24 | +82.7 | 0 |
+| NOSEED_H4_PARK | 5 | +0.97% | +1.56% | 1.6% | 24 | +78.5 | 0 |
 
-NOSEED_H4_PARK meets the rule: alpha > 0 at through 0 and 5 bp and above LIVE and NOSEED at through 0. By the
-pre-registration a pass means only a second forward window, then the rotation in the continuous Paper runner. Four
-days are one market stretch; this is not evidence of a lasting edge and changes nothing live.
+NOSEED_H4_PARK has alpha > 0 at both throughs but is below LIVE and NOSEED at through 0: the rule is not met. No second
+forward window follows.
+
+### Correction: the first R2 run was invalid
+
+The first run (39d9aaa, evidence/r2_verdict.json) reported a pass, but `R2_START = SPLIT + DAY` was 2026-10-25, not the
+commented and pre-registered 2026-10-28, so its window was 7.33 days and included days R2 was designed from. Its pass
+(alpha +1.97%/+1.54% against LIVE +0.74%) is void. Fixed in 4495fb1 with a test; nothing else changed, and the dataset
+was the same, so the corrected run left no choice open.
