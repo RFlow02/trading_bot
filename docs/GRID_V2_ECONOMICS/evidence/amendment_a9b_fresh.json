@@ -1,0 +1,50 @@
+{
+ "amendment": "A9b",
+ "step": "FRESH_ONLY_TEST",
+ "chosen": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5_WIDEN2_AW2x2",
+ "fresh_start_ms": 1793232000000,
+ "fresh_end_ms": 1793520146992,
+ "paired": {
+  "0.0": {
+   "n": 14,
+   "median_diff": 0.012118294251600936,
+   "a_better_share": 0.5,
+   "sign_test_p": 1.0
+  },
+  "5.0": {
+   "n": 14,
+   "median_diff": 0.013430376780774522,
+   "a_better_share": 0.5714285714285714,
+   "sign_test_p": 0.79052734375
+  }
+ },
+ "median_drawdown": {
+  "chosen": 3.59204192938698,
+  "live": 3.20932286873758
+ },
+ "chosen_summary": {
+  "pairs": 14,
+  "median_alpha": 1.3016440056160095,
+  "mean_alpha": 1.3876371321848515,
+  "positive_share": 0.7857142857142857,
+  "median_round_trips_per_day": 3.753910323253389,
+  "median_net": 1.1340610149829344,
+  "median_drawdown": 3.59204192938698,
+  "median_exposure": 0.29085681558308285,
+  "median_realized": 1.8606365217821434,
+  "median_unrealized": -0.9384585375788639
+ },
+ "live_summary": {
+  "pairs": 14,
+  "median_alpha": 1.7743393527027473,
+  "mean_alpha": 1.3480674258920295,
+  "positive_share": 0.7857142857142857,
+  "median_round_trips_per_day": 3.909721161775036,
+  "median_net": 1.0944573958477144,
+  "median_drawdown": 3.20932286873758,
+  "median_exposure": 0.280995935086647,
+  "median_realized": 1.7920706020312118,
+  "median_unrealized": -0.9384585375788503
+ },
+ "confirmed": false
+}
