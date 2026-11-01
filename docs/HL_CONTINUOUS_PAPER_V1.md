@@ -11,6 +11,21 @@ python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture
 python -E -s -B -m research.run_hl_continuous_paper evaluate --config config/hyperliquid_continuous_paper_g2_v1.json --report DIR_Q2/report.json
 ```
 
+## End-of-run audit
+
+`evaluate` also prints `audit`, from research/research_files/hl_paper_audit.py. It reads the pair journals next to the
+report and, with `--archive HL_PUBLIC_DATASET`, the 5m candles of a dataset collected after the run started.
+
+- Rebuilds base, quote and fees from the fills and compares them with the journal.
+- Every fill needs an active order at its price, no overfill, the 4 bp maker fee and trades that reach the order, are
+  not older than it and cover its size. An order swept by a trade and never filled is a named anomaly, unless its
+  cancel was already in flight (counted apart).
+- Candles: journal volume and each bar's high and low against the public candle.
+
+The audit does not alter the verdict: `clean: false` means the verdict cannot be used until the anomaly is explained.
+It cannot see how far Paper is from a real order book, nor whether G2 chose the right orders (the lab-vs-Paper
+comparison covers that). Its candles come from the same exchange: they are independent of this pipeline only.
+
 ## The policy (config/hyperliquid_continuous_paper_g2_v1.json)
 
 - Spacing = 1 x hourly sigma (floor 20 bp), 6 bid levels below the Pine KAMA_MIN anchor, lot = budget / 6, from

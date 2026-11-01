@@ -6,8 +6,10 @@ run:      python -E -s -B -m research.run_hl_continuous_paper run --config confi
 replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture DIR/capture --output DIR2 [--queue-multiplier 2]
           [--g2 '{"hysteresis": 0}']   (counterfactual G2 policy on the same recorded market)
 evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
+          [--archive HL_PUBLIC_DATASET]   (the audit also compares the trades with the candles of that dataset)
 
-The verdict criteria are read from the config, i.e. declared before the run; evaluate never changes them.
+The verdict criteria are read from the config, i.e. declared before the run; evaluate never changes them. Next to the
+verdict it prints the read-only audit of the run's journals, which does not alter the verdict.
 """
 import argparse
 import asyncio
@@ -30,6 +32,7 @@ from replay.replay_files.hyperliquid_recording import HyperliquidRecording
 from quote_engine.quote_files.adaptive_grid import G2Config
 from research.research_files.grid_strategy_lab import Bar
 from research.research_files.grid_v2_lab import selection_score, trailing_notional
+from research.research_files.hl_paper_audit import audit_run
 
 SCHEMA = 'STARK_HL_CONTINUOUS_PAPER_V1'
 MAX_SECONDS = 168 * 3600
@@ -412,6 +415,7 @@ def main(argv=None):
     judge = sub.add_parser('evaluate')
     judge.add_argument('--config', type=Path, required=True)
     judge.add_argument('--report', type=Path, required=True)
+    judge.add_argument('--archive', type=Path)
     args = parser.parse_args(argv)
     if args.command == 'run':
         config = load_config(args.config)
@@ -432,7 +436,9 @@ def main(argv=None):
                               portfolio=result['report']['portfolio']), default=str))
     else:
         config = load_config(args.config)
-        print(json.dumps(evaluate(json.loads(args.report.read_bytes()), config['evaluation']), indent=2))
+        verdict = evaluate(json.loads(args.report.read_bytes()), config['evaluation'])
+        audit = audit_run(args.report.parent, config['campaign']['maker_fee_rate'], args.archive)
+        print(json.dumps(dict(verdict, audit=audit), indent=2))
 
 
 if __name__ == '__main__':
