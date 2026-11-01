@@ -57,3 +57,20 @@ The decision waits for at least 4 days from 2026-10-28 (PREREGISTRATION_R2.md).
 
 Without the entry purchase the rotation no longer loses on the G2-R holdout (+0.89% against -6.86% with it) and has
 the lowest drawdown of the rotating variants; on TRAIN its alpha is below LIVE's. Hypothesis-generating only.
+
+## R2 decision (2026-11-01, evidence/r2_verdict.json): PASSES, a second forward window is next
+
+Run once on hyperliquid_public_20261101_0802, 5m, 14 coins, 2026-10-28 00:00 UTC to the last closed bar (about 4.3 days).
+
+| Variant | Through | Alpha | Net | Max DD | Rotations | Realized | Taker notional |
+|---|---|---|---|---|---|---|---|
+| LIVE | 0 | +0.74% | +0.17% | 3.7% | 0 | +93.7 | 1500 |
+| LIVE | 5 | +0.76% | +0.28% | 3.7% | 0 | +97.2 | 1500 |
+| NOSEED | 0 | -0.49% | -0.95% | 4.1% | 0 | +57.8 | 0 |
+| NOSEED | 5 | -0.47% | -0.83% | 4.2% | 0 | +61.4 | 0 |
+| NOSEED_H4_PARK | 0 | +1.97% | +3.15% | 1.6% | 46 | +122.4 | 0 |
+| NOSEED_H4_PARK | 5 | +1.54% | +2.75% | 1.6% | 46 | +109.5 | 0 |
+
+NOSEED_H4_PARK meets the rule: alpha > 0 at through 0 and 5 bp and above LIVE and NOSEED at through 0. By the
+pre-registration a pass means only a second forward window, then the rotation in the continuous Paper runner. Four
+days are one market stretch; this is not evidence of a lasting edge and changes nothing live.
