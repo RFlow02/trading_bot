@@ -439,6 +439,23 @@ class ScoreSelectionTests(unittest.TestCase):
         self.assertEqual(evaluate(report(71), criteria)['verdict'], 'INCONCLUSIVE_SHORT_RUN')
         self.assertEqual(evaluate(report(73), criteria)['verdict'], 'FAIL')
 
+    def test_a_consumer_behind_stops_the_run_cleanly_and_never_leaves_a_hole(self):
+        """Run 2026-10-30c died at 74.8 h: the consumer fell 200 s behind, the queue filled and put_nowait raised,
+        so the run was quarantined without a report. A frame that does not fit now halts cleanly; it and every
+        later frame are dropped even when space frees up, so no processed frame follows a lost one."""
+        from research.run_hl_continuous_paper import FrameQueue
+        halts = []
+        frames = FrameQueue(halts.append, size=2)
+        frames.put(1)
+        frames.put(2)
+        self.assertEqual((halts, frames.dropped), ([], 0))
+        frames.put(3)
+        self.assertEqual((halts, frames.dropped), (['CONSUMER_BEHIND'], 1))
+        self.assertEqual(frames.queue.get_nowait(), 1)                             # space frees up
+        frames.put(4)
+        self.assertEqual((halts, frames.dropped, frames.queue.qsize()), (['CONSUMER_BEHIND'], 2, 1))
+        self.assertEqual(frames.queue.get_nowait(), 2)
+
     def test_the_runner_runs_only_g2(self):
         import json
         import tempfile as temp

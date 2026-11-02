@@ -147,7 +147,22 @@ writes no report.
 The early stop changes no criterion. `evaluate` reads the elapsed hours, so a run stopped before 72 h is
 INCONCLUSIVE_SHORT_RUN. Stopping when the P&L looks good or bad is optional stopping: the verdict of a run stopped
 early after looking at its results is weaker evidence than one that ran its declared `--hours`. The stop reason is
-in `report.json` under `run.stop_reasons`. The run `hl_continuous_g2_d3_20261030c` predates this and ran its 80 h.
+in `report.json` under `run.stop_reasons`.
+
+## Consumer behind (2026-11-02)
+
+Run `hl_continuous_g2_d3_20261030c` died at 74.8 h, 5 h before its end, quarantined with `CLI_FAILURE:ExceptionGroup`
+and no report, so its verdict is INVALID_RUN. The lag from receipt to processing rose from ~0.15 s to 20 s at 19:20
+local and to 200 s by 19:35, while other disk-heavy jobs ran on the same PC (a full read of the pair journals, a Git
+worktree checkout, a full test suite with 6 jobs at below-normal priority). The consumer writes SQLite and is
+disk-bound, so CPU priority did not protect it. The 4096-frame queue filled and `put_nowait` raised `QueueFull`.
+
+Fix: a frame that does not fit halts the run with stop reason `CONSUMER_BEHIND`, on the same clean path as the
+other stops, so the report is written. That frame and every later one are dropped, even once space frees up, so the
+processed stream ends just before the first lost frame and never skips over a hole. The count is in
+`run.runner_counts.frames_dropped_consumer_behind`. The verdict criteria are unchanged.
+
+Operating rule: while a live run is going, run nothing disk-heavy on the same PC.
 
 ## Capture budget (2026-10-29)
 

@@ -43,6 +43,25 @@ START_LAG_LIMIT_MS = 2500       # Hyperliquid lag episodes reach 3-12 s; this OS
 START_WAIT_SECONDS = 1800
 CAPTURE_STOP_FRACTION = 0.97    # stop cleanly here: the queued frames and the final report fit in the rest
 STOP_FILE = 'STOP'
+FRAME_QUEUE_SIZE = 4096
+
+
+class FrameQueue:
+    """The bounded queue from the sources to the consumer. When the consumer falls behind and a frame does not fit,
+    the run stops cleanly (CONSUMER_BEHIND) instead of failing without a report: that frame and every later one are
+    dropped, so the processed stream ends just before the first lost frame and never has a hole in it."""
+
+    def __init__(self, halt, size=FRAME_QUEUE_SIZE):
+        self.queue, self.halt, self.dropped = asyncio.Queue(size), halt, 0
+
+    def put(self, frame):
+        if not self.dropped:
+            try:
+                self.queue.put_nowait(frame)
+                return
+            except asyncio.QueueFull:
+                self.halt('CONSUMER_BEHIND')
+        self.dropped += 1
 
 
 def capture_nearly_full(capture):
@@ -223,7 +242,7 @@ async def run(config, output, seconds):
     worker = SerialWorker()
     capture = campaign = None
     stop, reasons, errors = asyncio.Event(), [], Counter()
-    queue = asyncio.Queue(4096)
+    frames = FrameQueue(lambda reason: halt(reason))
     end = time.monotonic() + seconds
     started = time.monotonic()
 
@@ -234,7 +253,7 @@ async def run(config, output, seconds):
             frame['source_received_ms'] = frame['received_ms']
         frame.update(received_ms=monotonic // 1_000_000, received_wall_ms=time.time_ns() // 1_000_000,
                      exchange_now_ms=list(clock.interval(monotonic)))
-        queue.put_nowait(frame)
+        frames.put(frame)
 
     def initialize():
         cap = HyperliquidRecording(root/'capture', header=header, max_bytes=campaign_config.max_capture_mib*1024*1024)
@@ -325,7 +344,7 @@ async def run(config, output, seconds):
 
     async def consumer():
         while True:
-            frame = await queue.get()
+            frame = await frames.queue.get()
             if frame is None:
                 return
             status, selected = await worker.call(process, frame)
@@ -344,7 +363,7 @@ async def run(config, output, seconds):
             if gap['task'] is not None:
                 gap['task'].cancel()
             await clock.close()
-            await queue.put(None)
+            await frames.queue.put(None)
 
     primary_failure = False
     try:
@@ -355,6 +374,8 @@ async def run(config, output, seconds):
         # finish() exactly as replay_campaign calls it, so the capture replays EXACTLY (its final report is a
         # recorded output); why the runner stopped is run metadata below, not a campaign input.
         report = await worker.call(campaign.finish)
+        if frames.dropped:
+            errors['frames_dropped_consumer_behind'] = frames.dropped
         report['run'] = dict(seconds_requested=seconds, seconds_elapsed=time.monotonic() - started, stop_reasons=reasons,
                              runner_counts=dict(errors), coins=coins)
         (root/'report.json').write_text(json.dumps(report, sort_keys=True, indent=2), encoding='utf-8')
