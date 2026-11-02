@@ -104,14 +104,15 @@ class VerdictTests(unittest.TestCase):
             (data/'funding').mkdir()
             for coin, step in (('BTC', 1.004), ('ETH', .997)):
                 prices = [100*step**i*(1.02 if i % 3 else 1.) for i in range(400)]
-                rows = [dict(t=T0 + i*DAY, o=str(prices[i - 1] if i else p), c=str(p)) for i, p in enumerate(prices)]
+                rows = [dict(t=T0 + i*DAY, o=str(prices[i - 1] if i else p), c=str(p), n=0 if i < 20 else 5)
+                        for i, p in enumerate(prices)]                               # A1: 20 days without trades
                 (data/'candles'/f'{coin}_1d.json').write_text(json.dumps(rows))
                 (data/'funding'/f'{coin}.json').write_text(json.dumps(
                     [dict(coin=coin, fundingRate='0.00001', premium='0', time=T0 + h*HOUR + 7) for h in range(400*24)]))
             (data/'manifest.json').write_text('{}')
             t1.main(['--data', str(data), '--output', str(Path(folder)/'out.json')])
             result = json.loads((Path(folder)/'out.json').read_bytes())
-        self.assertEqual(result['window']['days'], 250)
+        self.assertEqual(result['window']['days'], 230)                                 # 150 traded days of warmup
         self.assertEqual(set(result['verdict']['checks']), {'sharpe_at_least_min', 'total_positive',
                                                             'first_half_positive', 'second_half_positive'})
         self.assertEqual(set(result['descriptive_variants']), {'lookback_20_only', 'lookback_60_only',

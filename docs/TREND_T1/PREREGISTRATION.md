@@ -70,3 +70,14 @@ T1 **passes** iff all three hold:
 - Two coins, about three years: few independent trends; a pass is weak evidence, a fail is strong.
 - Daily bars: fills at the next open with fixed costs, no intraday stop, no depth limit; funding at the day open
   mark; no margin model.
+
+## Amendment A1 (2026-11-02, after the data were collected, before the screen ran)
+
+The dataset `stark_evidence/hyperliquid_daily_perp_20261102` serves 1d candles of BTC and ETH from 2020-08-19, but
+every candle before 2023-02-26 has zero trades (`n = 0`), and funding starts on 2023-05-12. Those candles are not a
+Hyperliquid market, and with them the window would start in 2021 with two years without funding or real trading.
+Only the trade counts, the first funding time and the candle counts were looked at; no price, return or result.
+
+Change: a candle with zero trades counts as a missing day (not traded, marked at the last close) and is not one of
+the 150 warmup closes. So the window starts 150 traded days after 2023-02-26, inside the funding history, which
+matches the "about three years" stated above. Everything else is unchanged.

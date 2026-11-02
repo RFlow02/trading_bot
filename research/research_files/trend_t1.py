@@ -31,14 +31,15 @@ def sign(x):
 
 
 def load(dataset, coins=COINS):
-    """coin -> dict(candles={day: (open, close)}, rates={hour: rate})."""
+    """coin -> dict(candles={day: (open, close)} of the days with trades, rates={hour: rate})."""
     market = {}
     for coin in coins:
         rows = json.loads((Path(dataset)/'candles'/f'{coin}_1d.json').read_bytes())
         rates = {}
         for r in json.loads((Path(dataset)/'funding'/f'{coin}.json').read_bytes()):
             rates.setdefault(r['time'] - r['time'] % HOUR, float(r['fundingRate']))
-        market[coin] = dict(candles={r['t']: (float(r['o']), float(r['c'])) for r in rows}, rates=rates)
+        # Amendment A1: a candle without trades is no market (the venue serves such candles before 2023-02-26)
+        market[coin] = dict(candles={r['t']: (float(r['o']), float(r['c'])) for r in rows if r['n'] > 0}, rates=rates)
     return market
 
 
