@@ -44,3 +44,37 @@ uncorrelated with them. It is not steady on its own: fewer than half of the mont
 below its March 2024 peak for 815 days. Two coins over three years are few independent trends, so the pass is weak
 evidence. The diversification the grid needs is the open question of phase 2; the grid's own history is short
 (about 47 days of TRAIN plus the archives), so phase 2 can only indicate, and Paper must confirm.
+
+# Grid + trend GT1 (phase 2): results
+
+Protocol: `PHASE2_PREREGISTRATION.md` (commit d2aecbe), code f56119d, run once. Evidence: `evidence/gt1_screen.json`.
+Grid days: the 47 TRAIN days of `hyperliquid_public_20261019` (2026-09-02 .. 2026-10-18, 15m, live rule, no cash day;
+its series matches the H1 TRAIN live rule: mean +0.29% vs +0.33% a day, worst day -8.48% vs -8.50%).
+
+## TRAIN screen: **fails, phase 2 ends, no fresh test is due**
+
+| Check | P = half grid + half T1 | Q = half grid + half cash | Result |
+|---|---|---|---|
+| Total net | +5.25% | +6.54% | T1 adds no return |
+| Max drawdown | 12.25% | 9.90% | T1 adds drawdown |
+
+## Reported, decides nothing
+
+| Curve | total | worst day | drawdown | positive days |
+|---|---|---|---|---|
+| P (GT1) | +5.25% | -4.60% | 12.25% | 29/47 |
+| Q (control) | +6.54% | -4.24% | 9.90% | 28/47 |
+| g (grid, full capital) | +12.59% | -8.48% | 19.21% | 28/47 |
+| t (T1) | -2.28% | -2.48% | 5.85% | 22/47 |
+
+- Correlation of grid and T1 daily nets: **+0.43**. On the 19 days the grid lost, T1's nets summed -9.96%; on the five
+  worst grid days (-8.48, -7.16, -3.97, -2.77, -2.75%) T1 lost too (-0.72, -1.95, -0.19, -0.18, -0.53%).
+- V2 bar on P: met in 11 of 33 15-day windows (the hedged grid met it in 10 of 33 on TRAIN).
+
+## Reading
+
+Over these days the trend sleeve moved with the grid instead of against it. A 20-120 day trend rule is long for
+most of a rising period, and the grid holds coins too, so a market fall hits both on the same day; T1 can offset the
+grid only after a trend lasts long enough to turn it short, and the grid's losses are faster than that. 47 days are
+one regime and weak evidence, but the rule registered before the run ends phase 2 here: the grid + T1 combination
+is dropped. T1 alone remains a passed, modest, uncorrelated-with-hold sleeve; using it alone needs its own decision.
