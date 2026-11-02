@@ -137,6 +137,18 @@ PASS iff, after >= 72 h and >= 20 sell fills, portfolio net return > 0 and alpha
 (G2 starts at 50% base, so holding 100% base is not its benchmark), on the live report and on the replay with
 queue multiplier 2. Fewer hours or sells: INCONCLUSIVE. Any stop: INVALID_RUN.
 
+## Early stop by the operator (2026-11-02)
+
+Create the empty file `DIR/STOP` in the run folder. Within ~1 s the runner halts with stop reason `STOP_FILE`, on the
+same clean path as `CAPTURE_BUDGET_NEARLY_FULL`: the campaign finishes, writes `report.json` and closes the capture
+as COMPLETE, so the run replays and evaluates. Ctrl+C or killing the process instead quarantines the run and
+writes no report.
+
+The early stop changes no criterion. `evaluate` reads the elapsed hours, so a run stopped before 72 h is
+INCONCLUSIVE_SHORT_RUN. Stopping when the P&L looks good or bad is optional stopping: the verdict of a run stopped
+early after looking at its results is weaker evidence than one that ran its declared `--hours`. The stop reason is
+in `report.json` under `run.stop_reasons`. The run `hl_continuous_g2_d3_20261030c` predates this and ran its 80 h.
+
 ## Capture budget (2026-10-29)
 
 The capture budget counts payload bytes. A write past it raises `CAPTURE_BYTE_BUDGET_EXHAUSTED`, and the run then

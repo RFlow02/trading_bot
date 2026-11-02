@@ -7,6 +7,7 @@ replay:   python -E -s -B -m research.run_hl_continuous_paper replay --capture D
           [--g2 '{"hysteresis": 0}']   (counterfactual G2 policy on the same recorded market)
 evaluate: python -E -s -B -m research.run_hl_continuous_paper evaluate --config CONFIG --report DIR/report.json
           [--archive HL_PUBLIC_DATASET]   (the audit also compares the trades with the candles of that dataset)
+stop early: create the empty file DIR/STOP; within ~1 s the run stops cleanly and writes its report (Ctrl+C does not)
 
 The verdict criteria are read from the config, i.e. declared before the run; evaluate never changes them. Next to the
 verdict it prints the read-only audit of the run's journals, which does not alter the verdict.
@@ -41,11 +42,17 @@ INTERVAL_MS = {'5m': 300_000, '15m': 900_000}
 START_LAG_LIMIT_MS = 2500       # Hyperliquid lag episodes reach 3-12 s; this OS clock stays within ~1 s of NTP
 START_WAIT_SECONDS = 1800
 CAPTURE_STOP_FRACTION = 0.97    # stop cleanly here: the queued frames and the final report fit in the rest
+STOP_FILE = 'STOP'
 
 
 def capture_nearly_full(capture):
     """A capture past the budget refuses every write and the run ends without a report; stop before that."""
     return capture.bytes >= CAPTURE_STOP_FRACTION * capture.max_bytes
+
+
+def stop_requested(root):
+    """The operator's early stop: a STOP file in the run folder. Ctrl+C quarantines the run and writes no report."""
+    return (Path(root)/STOP_FILE).exists()
 
 
 def load_config(path):
@@ -292,6 +299,8 @@ async def run(config, output, seconds):
             if record is not None:
                 stamp(dict(channel='clock_epoch', data=record))
             stamp(dict(channel='clock', data=dict(request_stop=time.monotonic() >= end - 2)))
+            if stop_requested(root):
+                halt('STOP_FILE')  # the same clean path as CAPTURE_BUDGET_NEARLY_FULL
             await asyncio.sleep(.25 if clock.collecting else 1)
 
     async def candle_source():
