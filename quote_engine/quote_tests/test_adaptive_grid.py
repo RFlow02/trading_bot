@@ -128,11 +128,31 @@ class AdaptiveGridTests(unittest.TestCase):
         self.assertIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=dust, base=.05, quote=995.)[0]])
         self.assertNotIn(1, [j for j, _, _ in orders(G2Config(levels=3), lots=sellable, base=.5, quote=950.)[0]])
 
+    def test_ask_trend_lifts_lot_asks_only_in_rises(self):
+        lots = [Lot(1, .5, 101.), Lot(2, .5, 102.)]
+        state = dict(lots=lots, base=1., quote=900., reference=100.5)
+        plain = orders(G2Config(levels=3), **state, trend=.5)
+        self.assertEqual([(k, p) for k, p, _ in plain[1]], [(1, 101.), (2, 102.)])
+        a9 = G2Config(levels=3, ask_trend_gain=2., ask_trend_max=2.)
+        self.assertEqual(orders(a9, **state), plain)                               # no trend known: unchanged
+        self.assertEqual(orders(a9, **state, trend=-1.), plain)                    # declines: unchanged
+        bids, asks = orders(a9, **state, trend=.25)                                # 1 + 2*0.25: half a spacing up
+        self.assertEqual(bids, plain[0])
+        self.assertEqual([(k, round(p, 6)) for k, p, _ in asks], [(1, 101.505), (2, 102.51)])
+        _, capped = orders(a9, **state, trend=9.)                                  # at most max - 1 = 1 spacing
+        self.assertEqual([round(p, 6) for _, p, _ in capped], [102.01, 103.02])
+        _, above = orders(a9, **dict(state, reference=101.2), trend=.25)           # a target the price passed
+        self.assertEqual([(k, round(p, 6)) for k, p, _ in above], [(1, 101.505), (2, 102.51)])
+        self.assertEqual([k for k, _, _ in orders(G2Config(levels=3), **dict(state, reference=101.2))[1]], [2])
+        self.assertTrue(a9.name.endswith('_AW2x2'))
+
     def test_invalid_configs_are_refused(self):
         for bad in (dict(anchor='MID'), dict(asks='TP'), dict(levels=0), dict(inventory_cap=0.),
                     dict(start_base=.6, inventory_cap=.5), dict(k=0.), dict(trend='STOP'),
                     dict(trend='PAUSE'), dict(trend='WIDEN', trend_strength=.5), dict(trend_strength=1.),
-                    dict(hysteresis=1.), dict(hysteresis=-.1), dict(lot_sizing='ALL')):
+                    dict(hysteresis=1.), dict(hysteresis=-.1), dict(lot_sizing='ALL'), dict(ask_trend_gain=1.),
+                    dict(ask_trend_max=2.), dict(ask_trend_gain=-1., ask_trend_max=2.),
+                    dict(ask_trend_gain=1., ask_trend_max=2., asks='ANCHOR')):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 G2Config(**bad)
 

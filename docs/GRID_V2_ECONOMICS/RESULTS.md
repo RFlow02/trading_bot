@@ -376,3 +376,32 @@ smaller exposure, not a better trade-off. Defect in the rule, found after the re
 and the sign test count a tie (a window where the cap never binds and both runs are identical) as not better, so
 the low shares and small p mostly measure ties, not losses. It does not change the verdict: per the declared
 rule A10 ends here, and the alpha differences show nothing a tie-free rule would turn into an edge.
+## Amendment A9: trend-aware asks (evidence/amendment_a9_screen.json)
+
+Rule fixed before the run. **Screen failed: the live policy stays**; no fresh confirmation is due under A9's rule.
+Every A9 variant breaks the 12% TRAIN 15m median-drawdown bound, which the live policy itself meets by 0.03
+points (11.97%).
+
+| variant | TRAIN 5m median alpha / through 5 | TRAIN 15m median / mean alpha, drawdown | paired vs live, TRAIN 5m: median diff, pairs better, sign p | forward (seen), same |
+|---|---|---|---|---|
+| live (WIDEN 2, h 0) | +0.88 / +0.71 | +0.41 / +0.54, 11.97% | | |
+| A9(1, 2) mirror | +0.84 / +0.44 | +0.68 / +0.69, 12.04% | +0.051, 76%, 0.008 | +0.029, 79%, 0.002 |
+| A9(2, 2) | +0.51 / +0.49 | +0.82 / +0.86, 12.01% | +0.069, 69%, 0.061 | +0.068, 79%, 0.002 |
+| A9(4, 3) | +0.61 / +0.27 | +1.04 / +0.79, 12.94% | +0.078, 66%, 0.136 | +0.141, 79%, 0.002 |
+
+Descriptive, not a decision: pair by pair, lifting the asks in rises raised the alpha on most pairs on both TRAIN 5m
+and the seen forward set, and every variant raised the TRAIN 15m alpha; the cross-pair median alpha on TRAIN 5m fell
+because the gains and losses land on different pairs. Holding lots longer in rises costs drawdown when the rise
+reverses, which is what breaks the bound. Any further test of A9 needs a new rule fixed before unseen data.
+
+## Amendment A9b fresh test (2026-11-01, evidence/amendment_a9b_fresh.json): FAILS, the live policy stays
+
+Run once on hyperliquid_public_20261101_0802, 5m, 2026-10-29 00:00 UTC to 2026-11-01 08:02 UTC, 14 pairs.
+
+| Through | Paired median alpha diff (A9(2, 2) - live) | Pairs better | Sign p |
+|---|---|---|---|
+| 0 bp | +0.012 | 50% | 1.000 |
+| 5 bp | +0.013 | 57% | 0.791 |
+
+Median drawdown 3.59% against 3.21% live. The rule needs more than half of the pairs better at through 0 with sign
+p <= 0.10; it gets exactly half. A9 is closed on this evidence.

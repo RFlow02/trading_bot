@@ -455,3 +455,49 @@ loss. That run's capture was read while designing A10: reported, never decisive.
   confirmation is not run. Confirmed iff on the falls the mean net difference > 0 and the variant is better on
   more than half of them, and on all windows the mean net difference and median alpha difference are >= -0.05
   points. Until then the live config stays unchanged.
+## Amendment A9 (2026-10-28, before computing any variant): trend-aware asks, the mirror of A2 in rises
+
+Reason: in the continuous run started 2026-10-28 06:56 UTC (D3) @334 rose about 4% in 4.5 h; LOT_TP sold its lots
+one spacing above their cost and the pair held 9% base for the rest of the rise. A2 already widens bids in
+declines; asks never react to the trend. Before this amendment only the distribution of the trend measure was read
+on TRAIN 5m (no outcome): z > 0 on 47% of the bars, median 0.13, 90th percentile 0.54, z > 1 on 1.5%. A literal
+mirror of A2 (lift = z spacings, at most 1) would therefore move the asks by about a tenth of a spacing; two
+steeper responses are included. This is a further look at TRAIN, so the screen is exploratory and only the fresh
+confirmation can adopt A9.
+
+- Trend measure: the A2 z (1 h change of the slow KAMA in hourly sigmas; z > 0 in rises), closed bars only.
+- A9(g, M): in a rise every LOT_TP ask rests at target x (1 + (min(M, 1 + g x max(0, z)) - 1) x s) instead of the
+  lot's target (s the current spacing); declines and an unknown z change nothing; lot targets, bids, sizing and
+  the cap are unchanged. An ask rests while its price is above the reference (as before, when the lift is 0).
+- Variants: the live policy (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED) and
+  A9(1, 2) (the literal mirror), A9(2, 2), A9(4, 3): 4 configurations.
+- TRAIN screen (`grid_v2_amendment_a9 screen`, the A1/A2 rule): eligible iff TRAIN 15m median drawdown <= 12%,
+  TRAIN 15m mean alpha >= 0 and TRAIN 5m through-5 median alpha > 0; the eligible variant with the highest TRAIN 5m
+  median alpha is chosen; A9 passes only if it is not the live policy, beats the live TRAIN 5m median alpha and does
+  not lose on the TRAIN 15m median alpha. The 4-day forward set (seen) is descriptive only. Caveat declared now:
+  the TRAIN market fell (median net -1.97%), so rises are rare in it and the screen may under-state A9.
+- Fresh confirmation (`grid_v2_amendment_a9 confirm`), only if the screen passes: on a public archive dataset
+  (stark_evidence/hl_archive) with at least 72 h of 5m candles after 2026-10-29 00:00 UTC, every pair simulated
+  from that instant (earlier candles only warm the indicators): adopt iff the paired median alpha difference
+  (chosen - live) is > 0 at through 0 and at through 5 bp, and the chosen median drawdown is at most 1.0 point
+  above the live one. The counterfactual replay of the D3 capture (read while designing A9) is descriptive only.
+  Until then the live config stays unchanged.
+
+## Amendment A9b (2026-10-28, after the failed A9 screen, before any data after 2026-10-29 00:00 UTC exists)
+
+Operator decision: A9 failed its screen on the 12% drawdown bound by 0.01-0.94 points, while pair by pair it raised
+the alpha on most pairs of TRAIN 5m and of the seen forward set. A9b is a new, separate test decided after reading
+those numbers, so it is judged only on data that does not exist yet. One variant is fixed now to avoid choosing
+among several on the fresh data: **A9(2, 2)** (the median of the three on the seen sets: higher TRAIN 15m alpha
+than the mirror, similar drawdown, smaller than A9(4, 3)'s drawdown cost).
+
+- Data (`grid_v2_amendment_a9 fresh`): a public archive dataset (stark_evidence/hl_archive) with at least 72 h of 5m
+  candles after 2026-10-29 00:00 UTC; every pair of its universe with those 72 h, simulated from that instant
+  (earlier candles only warm the indicators). The first archive collection that qualifies decides; no later
+  dataset may be tried if it fails.
+- Pass iff all of: at through 0, A9(2, 2) has a higher alpha vs average exposure than the live policy on more than
+  half of the pairs, the paired median alpha difference is > 0 and the two-sided sign test p <= 0.10 (one-sided
+  0.05 in the favourable direction); at through 5 bp the paired median difference is > 0; the A9(2, 2) median
+  drawdown is at most 1.0 point above the live one.
+- Pass: A9(2, 2) may replace the live asks (a config change by operator decision, then a continuous run). Fail: the
+  live policy stays and A9 is closed. The D3 capture is not part of the decision.
