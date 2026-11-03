@@ -137,6 +137,42 @@ PASS iff, after >= 72 h and >= 20 sell fills, portfolio net return > 0 and alpha
 (G2 starts at 50% base, so holding 100% base is not its benchmark), on the live report and on the replay with
 queue multiplier 2. Fewer hours or sells: INCONCLUSIVE. Any stop: INVALID_RUN.
 
+## Early stop by the operator (2026-11-02)
+
+Create the empty file `DIR/STOP` in the run folder. Within ~1 s the runner halts with stop reason `STOP_FILE`, on the
+same clean path as `CAPTURE_BUDGET_NEARLY_FULL`: the campaign finishes, writes `report.json` and closes the capture
+as COMPLETE, so the run replays and evaluates. Ctrl+C or killing the process instead quarantines the run and
+writes no report.
+
+The early stop changes no criterion. `evaluate` reads the elapsed hours, so a run stopped before 72 h is
+INCONCLUSIVE_SHORT_RUN. Stopping when the P&L looks good or bad is optional stopping: the verdict of a run stopped
+early after looking at its results is weaker evidence than one that ran its declared `--hours`. The stop reason is
+in `report.json` under `run.stop_reasons`.
+
+## Consumer behind (2026-11-02)
+
+Run `hl_continuous_g2_d3_20261030c` died at 74.8 h, 5 h before its end, quarantined with `CLI_FAILURE:ExceptionGroup`
+and no report, so its verdict is INVALID_RUN. The lag from receipt to processing rose from ~0.15 s to 20 s at 19:20
+local and to 200 s by 19:35, while other disk-heavy jobs ran on the same PC (a full read of the pair journals, a Git
+worktree checkout, a full test suite with 6 jobs at below-normal priority). The consumer writes SQLite and is
+disk-bound, so CPU priority did not protect it. The 4096-frame queue filled and `put_nowait` raised `QueueFull`.
+
+Fix: a frame that does not fit halts the run with stop reason `CONSUMER_BEHIND`, on the same clean path as the
+other stops, so the report is written. That frame and every later one are dropped, even once space frees up, so the
+processed stream ends just before the first lost frame and never skips over a hole. The count is in
+`run.runner_counts.frames_dropped_consumer_behind`. The verdict criteria are unchanged.
+
+Operating rule: while a live run is going, run nothing disk-heavy on the same PC.
+
+End-of-run audit of that run (2026-11-03, journals of the whole 74.8 h, 5m candles of the three coins collected at
+06:28 UTC into `stark_evidence/hl_audit_run_c_20261103`, 897 bars per coin):
+- no anomaly in the journals: 58 fills, each on an active order and a trade that reaches it, books and fees
+  rebuilt exactly; no trade through a resting order left unfilled (2 went through while a cancel was in flight);
+- volume missing 0.053% (@107), 0.018% (@188), 0.013% (@210); median mid vs close 0.3, 5.8, 6.6 bp;
+- one `CANDLE_EXTREME_NOT_SEEN`: @188, bar 2026-11-01 11:35 UTC, candle low 0.004254 against the journal's 0.0042578,
+  one trade of 4690 coins (1.8% of the bar) never received. The highest resting bid was 0.0041941, 1.4% below that
+  low, so the missing trade could not have filled any order. Explained, no effect on the result.
+
 ## Capture budget (2026-10-29)
 
 The capture budget counts payload bytes. A write past it raises `CAPTURE_BYTE_BUDGET_EXHAUSTED`, and the run then

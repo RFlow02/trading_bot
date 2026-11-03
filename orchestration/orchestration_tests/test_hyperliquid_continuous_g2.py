@@ -422,6 +422,40 @@ class ScoreSelectionTests(unittest.TestCase):
                             .read_bytes())
         self.assertLess(80*422, CAPTURE_STOP_FRACTION*config['campaign']['max_capture_mib'])
 
+    def test_a_stop_file_requests_the_clean_stop_and_the_verdict_still_needs_the_hours(self):
+        """The operator stops a run early with DIR/STOP (Ctrl+C would quarantine it without a report). An early
+        stop changes no criterion: under 72 h it is INCONCLUSIVE_SHORT_RUN, after 72 h it is judged as usual."""
+        from research.run_hl_continuous_paper import STOP_FILE, stop_requested
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertFalse(stop_requested(folder))
+            (Path(folder)/STOP_FILE).write_bytes(b'')
+            self.assertTrue(stop_requested(folder))
+        criteria = dict(min_hours=72, min_sell_fills=20, robustness_replay_queue_multiplier=2,
+                        alpha_metric='alpha_vs_average_exposure')
+        report = lambda hours: dict(status='STOPPED_WITH_HELD_CAPITAL', campaign_stop_reason=None,
+                                    run=dict(seconds_requested=80*3600, seconds_elapsed=hours*3600, stop_reasons=['STOP_FILE']),
+                                    pairs={'@107': dict(filled_orders_by_side=dict(BID=30, ASK=25))},
+                                    portfolio=dict(net_return='-0.03', alpha_vs_average_exposure='-0.01'))
+        self.assertEqual(evaluate(report(71), criteria)['verdict'], 'INCONCLUSIVE_SHORT_RUN')
+        self.assertEqual(evaluate(report(73), criteria)['verdict'], 'FAIL')
+
+    def test_a_consumer_behind_stops_the_run_cleanly_and_never_leaves_a_hole(self):
+        """Run 2026-10-30c died at 74.8 h: the consumer fell 200 s behind, the queue filled and put_nowait raised,
+        so the run was quarantined without a report. A frame that does not fit now halts cleanly; it and every
+        later frame are dropped even when space frees up, so no processed frame follows a lost one."""
+        from research.run_hl_continuous_paper import FrameQueue
+        halts = []
+        frames = FrameQueue(halts.append, size=2)
+        frames.put(1)
+        frames.put(2)
+        self.assertEqual((halts, frames.dropped), ([], 0))
+        frames.put(3)
+        self.assertEqual((halts, frames.dropped), (['CONSUMER_BEHIND'], 1))
+        self.assertEqual(frames.queue.get_nowait(), 1)                             # space frees up
+        frames.put(4)
+        self.assertEqual((halts, frames.dropped, frames.queue.qsize()), (['CONSUMER_BEHIND'], 2, 1))
+        self.assertEqual(frames.queue.get_nowait(), 2)
+
     def test_the_runner_runs_only_g2(self):
         import json
         import tempfile as temp
