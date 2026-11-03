@@ -1,0 +1,141 @@
+{
+ "schema": "STARK_TREND_T1_SCREEN_V1",
+ "dataset": "hyperliquid_daily_perp_20261102",
+ "manifest_sha256": "93f9d3835d9ce62983af8f9724342f8b10802db692bd60b3a23a0a29ea40a2b8",
+ "window": {
+  "first_ms": 1690329600000,
+  "last_ms": 1793491200000,
+  "days": 1195,
+  "missing_days": 0
+ },
+ "verdict": {
+  "passes": true,
+  "checks": {
+   "sharpe_at_least_min": true,
+   "total_positive": true,
+   "first_half_positive": true,
+   "second_half_positive": true
+  },
+  "first_half": 0.2125399153091847,
+  "second_half": 0.20406942519767335
+ },
+ "t1": {
+  "days": 1195,
+  "total": 0.4599822388555672,
+  "annual": 0.1225306617334101,
+  "volatility": 0.21996920319793223,
+  "sharpe": 0.6350902696070778,
+  "max_drawdown": 0.2849494444565087,
+  "longest_drawdown_days": 815,
+  "worst_day": -0.05791563322770055,
+  "positive_months": "19/41",
+  "long": 0.4516628954385257,
+  "short": 0.08744451684744661,
+  "fees_and_slippage": 0.07912517343040615,
+  "funding": -0.18339973888260497,
+  "trades": 489
+ },
+ "hold_50_50": {
+  "days": 1195,
+  "total": 0.9514106579098642,
+  "annual": 0.22654617989453696,
+  "volatility": 0.49705711993182067,
+  "sharpe": 0.6582128784322101,
+  "max_drawdown": 0.5800819461129609,
+  "longest_drawdown_days": 391,
+  "worst_day": -0.14324859085599284,
+  "positive_months": "24/41"
+ },
+ "correlation_with_hold": -0.006100410706093707,
+ "t1_on_hold_down_days": {
+  "days": 578,
+  "compound": -0.04885946728710311
+ },
+ "t1_on_hold_down_months": {
+  "2023-07": -0.0037530408654078418,
+  "2023-08": 0.02221619849741452,
+  "2024-04": -0.05472743262933366,
+  "2024-06": -0.00939191301861364,
+  "2024-07": -0.00672415991733466,
+  "2024-08": 0.016417440944290984,
+  "2024-12": -0.04923112520240447,
+  "2025-02": 0.023291608526152086,
+  "2025-03": -0.016922966451037635,
+  "2025-10": -0.04900054234812756,
+  "2025-11": 0.09268607455787392,
+  "2025-12": -0.010659621950371956,
+  "2026-01": 0.005084595544335047,
+  "2026-02": 0.08516058317905362,
+  "2026-05": 0.029277851436623425,
+  "2026-06": 0.16385153047860568,
+  "2026-10": -0.04372386390953098
+ },
+ "least_seen_from_2026_06_01": {
+  "days": 154,
+  "total": 0.08368913286539081,
+  "annual": 0.20984216275379963,
+  "volatility": 0.22231489564974244,
+  "sharpe": 0.9663458115119342,
+  "max_drawdown": 0.08442785438394373,
+  "longest_drawdown_days": 124,
+  "worst_day": -0.03983695481942062,
+  "positive_months": "4/6"
+ },
+ "descriptive_variants": {
+  "lookback_20_only": {
+   "days": 1195,
+   "total": 0.4300409611564595,
+   "annual": 0.1154485285037068,
+   "volatility": 0.2840286880474604,
+   "sharpe": 0.5253312952805497,
+   "max_drawdown": 0.4499537870527949,
+   "longest_drawdown_days": 965,
+   "worst_day": -0.06213073010843351,
+   "positive_months": "19/41"
+  },
+  "lookback_60_only": {
+   "days": 1195,
+   "total": 0.7022405942187855,
+   "annual": 0.17642130834337144,
+   "volatility": 0.29133027986687515,
+   "sharpe": 0.7028479270022041,
+   "max_drawdown": 0.29311073169741697,
+   "longest_drawdown_days": 390,
+   "worst_day": -0.08014177622752239,
+   "positive_months": "25/41"
+  },
+  "lookback_120_only": {
+   "days": 1195,
+   "total": 0.07985894408307637,
+   "annual": 0.023744551081060328,
+   "volatility": 0.2964437152368433,
+   "sharpe": 0.22775198865173632,
+   "max_drawdown": 0.35743163360120034,
+   "longest_drawdown_days": 813,
+   "worst_day": -0.11913956361354994,
+   "positive_months": "21/41"
+  },
+  "costs_x2": {
+   "days": 1195,
+   "total": 0.36976121125029104,
+   "annual": 0.10087172079277451,
+   "volatility": 0.21999010265193222,
+   "sharpe": 0.5464614619035922,
+   "max_drawdown": 0.2952156949858459,
+   "longest_drawdown_days": 965,
+   "worst_day": -0.05792601704162581,
+   "positive_months": "18/41"
+  },
+  "no_volatility_scaling": {
+   "days": 1195,
+   "total": 0.24689621455940802,
+   "annual": 0.06972056404309557,
+   "volatility": 0.38783825653700815,
+   "sharpe": 0.36832586996518246,
+   "max_drawdown": 0.48714475089156484,
+   "longest_drawdown_days": 965,
+   "worst_day": -0.13039517797532474,
+   "positive_months": "17/41"
+  }
+ }
+}
