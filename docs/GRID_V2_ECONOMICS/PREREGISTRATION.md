@@ -501,3 +501,55 @@ than the mirror, similar drawdown, smaller than A9(4, 3)'s drawdown cost).
   drawdown is at most 1.0 point above the live one.
 - Pass: A9(2, 2) may replace the live asks (a config change by operator decision, then a continuous run). Fail: the
   live policy stays and A9 is closed. The D3 capture is not part of the decision.
+## Selection amendment S3 (2026-10-28, before implementing or computing it): directional veto in rises
+
+Reason: the operator's target is noise, not direction. In the D3 continuous run (2026-10-28) @334 entered the top 3
+and then rose about 4% in a straight line; the cycles score also rewards a steady climb, because every lot sells
+one spacing above its cost. S2 vetoed only straight falls and changed little (falling pairs rarely close cycles);
+S3 tests the same veto on straight rises (UP) and in either direction (BOTH). No S3 feature or outcome was computed
+before this commit; S1 and S2 already looked at TRAIN, so the screen is exploratory and only the fresh
+confirmation can adopt S3.
+
+- Efficiency at decision bar `end` (S2's hourly closes c_0..c_24 = closes of bars end-1-24h, ..., end-1, path =
+  sum |c_h - c_(h-1)|): UP = max(0, c_24 - c_0)/path with move max(0, c_24 - c_0)/c_0; BOTH = |c_24 - c_0|/path
+  with move |c_24 - c_0|/c_0; not qualified if the path is 0 or the live spacing at end-1 is unknown.
+- Veto (per rule): a pair is excluded iff its efficiency is not qualified, or efficiency > T and move > 2 x spacing.
+  T per rule = the 90th percentile of the qualified efficiency over the eligible pair-days of TRAIN 15m, frozen.
+- Policy: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED), started fresh on
+  the next UTC day; selection, replacement by the next ranked pair, cash slots and outcomes exactly as in S2.
+- TRAIN screen (`grid_v2_selection_s3 screen`): a rule passes iff the four S2 conditions hold on TRAIN 15m and its
+  TRAIN 5m mean next-day net >= BASE's; if both pass, the higher TRAIN 15m mean alpha is chosen. Failing ends S3.
+- Fresh confirmation (`grid_v2_selection_s3 confirm`), only if the screen passes: on a public archive dataset
+  (stark_evidence/hl_archive, collected no earlier than 2026-11-05), 5m, decision days from 2026-10-29 00:00 UTC
+  (at least 6), the frozen T: S3 mean next-day net > BASE's, mean alpha >= BASE's - 0.05 points, and on the days
+  where the selections differ S3 beats BASE on more days than it loses (too few days for the worst-days test).
+  Only then can the live coin rule adopt the veto; until then it is unchanged.
+
+## Selection amendment S4 (2026-10-28, before implementing or computing it): correlation filter
+
+Reason: in the D3 continuous run (2026-10-28) the 5m returns of @272 and @496 over the first 12 hours had a
+correlation of 0.81 (@334 with either: 0.14-0.15). The cycles rule never looks at co-movement, so two of the three
+slots can be one bet, and a common fall then hits two thirds of the capital at once. S4 skips a pair that moves with
+one already chosen, so the same capital is spread over less correlated noise. Its purpose is a lower portfolio
+drawdown at an unchanged result, not a higher return. No S4 feature or outcome was computed before this commit; S1,
+S2 and S3 already looked at TRAIN, so the screen is exploratory and only the fresh confirmation can adopt S4.
+
+- Correlation at decision bar `end`: Pearson correlation of the two pairs' bar log returns ln(c_i/c_(i-1)) at the
+  dataset interval, for the bars of the 24 h before `end` (the span bars end-span..end-1), on the bar times both
+  pairs have. It is undefined when the common returns are fewer than half of the longer of the two series, or a
+  series is constant; undefined counts as above the limit (the pair is skipped).
+- Selection: walk the cycles ranking of the eligible pairs (S2's eligibility) in order and admit a pair iff its
+  correlation with every pair already admitted is <= C, until TOP = 3 are admitted; a missing slot is cash, as in
+  S2. C is 0.5 or 0.7, both fixed here.
+- Policy: the live G2 (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED), started fresh on
+  the next UTC day, outcomes as in S2 (per-slot mean next-day net, alpha, drawdown; worst 5 days), plus the
+  portfolio drawdown: the maximum drawdown, in percent, of the summed next-day equity of the three slots (a cash
+  slot stays at its capital; each pair's equity is carried forward between its own bars, starting at its capital).
+- TRAIN screen (`grid_v2_selection_s4 screen`): a C passes iff on TRAIN 15m its mean portfolio drawdown < BASE's,
+  its worst-5-days mean net >= BASE's, its mean net >= BASE's - 0.05 points and its mean alpha >= BASE's - 0.05
+  points; and on TRAIN 5m its mean portfolio drawdown <= BASE's and mean net >= BASE's - 0.05 points. If both pass,
+  the lower TRAIN 15m mean portfolio drawdown is chosen (a tie: C = 0.7, fewer changes). Failing ends S4.
+- Fresh confirmation (`grid_v2_selection_s4 confirm`), only if the screen passes: on a public archive dataset
+  (stark_evidence/hl_archive, collected no earlier than 2026-11-05), 5m, decision days from 2026-10-29 00:00 UTC
+  (at least 6), the frozen C: mean portfolio drawdown < BASE's, mean net >= BASE's - 0.05 points and mean alpha >=
+  BASE's - 0.05 points. Only then can the live coin rule adopt the filter; until then it is unchanged.

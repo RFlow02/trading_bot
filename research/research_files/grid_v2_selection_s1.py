@@ -25,8 +25,9 @@ def pair_days(task):
     return row['coin'], day_scores(load_bars(dataset, row['pair_index'], interval), MINUTES[interval])
 
 
-def day_scores(bars, minutes):
-    """Per UTC day boundary: notional, the three trailing scores and the next-day outcome."""
+def day_scores(bars, minutes, config=LIVE, curves=False):
+    """Per UTC day boundary: notional, the three trailing scores and the next-day outcome of `config`; with
+    `curves`, also the next-day equity by bar time."""
     span = round(1440/minutes)
     cache = market_cache(bars, minutes)
     out = {}
@@ -34,15 +35,18 @@ def day_scores(bars, minutes):
         if bars[end].t % DAY_MS:
             continue
         start = end - TRAILING_DAYS*span
-        past = run_g2(bars[:end], minutes, LIVE, trade_from=start, cache=cache)
-        trail = metrics(bars, past, start, end, LIVE.start_base)
-        nxt = metrics(bars, run_g2(bars[:end + span], minutes, LIVE, trade_from=end, cache=cache), end, end + span,
-                      LIVE.start_base)
+        past = run_g2(bars[:end], minutes, config, trade_from=start, cache=cache)
+        trail = metrics(bars, past, start, end, config.start_base)
+        following = run_g2(bars[:end + span], minutes, config, trade_from=end, cache=cache)
+        nxt = metrics(bars, following, end, end + span, config.start_base)
         if trail is None or nxt is None:
             continue
         out[bars[end].t] = dict(notional=trailing_notional(bars, minutes, end), cycles=past['realized']/TRAILING_DAYS,
                                 total=trail['net'], total_dd=trail['net'] - trail['drawdown'],
                                 net=nxt['net'], alpha=nxt['alpha'], drawdown=nxt['drawdown'])
+        if curves:
+            out[bars[end].t]['curve'] = {bars[i].t: following['curve'][i] for i in range(end, end + span)
+                                         if following['curve'][i] is not None}
     return out
 
 
