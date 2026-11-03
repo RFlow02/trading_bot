@@ -427,6 +427,7 @@ loss was never tested. Prior expectation, declared: stops usually cost a mean-re
 - Fresh confirmation, decisive, once, M2's fresh days and dataset: **confirmed** iff M2's confirmation holds for the
   chosen candidate and, if it has a stop, its mean daily net is above its NOSTOP twin's on the same days.
 - Limits: M2's, plus the stop sells at the next 15m/5m open without slippage beyond the taker fee.
+
 ## Amendment A10 (2026-10-29, before computing it on any market data): a lower inventory cap in falls
 
 Reason, from the live continuous run started 2026-10-28 06:56 (interrupted after 20.2 h by an operating-system
@@ -455,6 +456,7 @@ loss. That run's capture was read while designing A10: reported, never decisive.
   confirmation is not run. Confirmed iff on the falls the mean net difference > 0 and the variant is better on
   more than half of them, and on all windows the mean net difference and median alpha difference are >= -0.05
   points. Until then the live config stays unchanged.
+
 ## Amendment A9 (2026-10-28, before computing any variant): trend-aware asks, the mirror of A2 in rises
 
 Reason: in the continuous run started 2026-10-28 06:56 UTC (D3) @334 rose about 4% in 4.5 h; LOT_TP sold its lots
@@ -501,6 +503,7 @@ than the mirror, similar drawdown, smaller than A9(4, 3)'s drawdown cost).
   drawdown is at most 1.0 point above the live one.
 - Pass: A9(2, 2) may replace the live asks (a config change by operator decision, then a continuous run). Fail: the
   live policy stays and A9 is closed. The D3 capture is not part of the decision.
+
 ## Selection amendment S3 (2026-10-28, before implementing or computing it): directional veto in rises
 
 Reason: the operator's target is noise, not direction. In the D3 continuous run (2026-10-28) @334 entered the top 3

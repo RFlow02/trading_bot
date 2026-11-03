@@ -359,6 +359,7 @@ plus its switch costs about 0.09% of a 1000 USDC slot, at 20 bp about 0.17%; wit
 M3's TRAIN edge; the lab's touch fills on thin pairs, the daily start purchase's slippage (shared by every
 candidate) and the 15,120-candidate search remain the larger doubts. The lab applies no D3 spread filter: a pick
 with a spread above 20 bp (@292 about 60 bp, one TRAIN day) would be skipped live.
+
 ## Amendment A10 (2026-10-29): a lower inventory cap in falls - TRAIN screen failed, the live cap stays
 
 TRAIN screen as pre-registered (evidence/amendment_a10_screen.json): 236 liquid 72 h windows on 15m (76 falls), 73
@@ -376,6 +377,7 @@ smaller exposure, not a better trade-off. Defect in the rule, found after the re
 and the sign test count a tie (a window where the cap never binds and both runs are identical) as not better, so
 the low shares and small p mostly measure ties, not losses. It does not change the verdict: per the declared
 rule A10 ends here, and the alpha differences show nothing a tie-free rule would turn into an edge.
+
 ## Amendment A9: trend-aware asks (evidence/amendment_a9_screen.json)
 
 Rule fixed before the run. **Screen failed: the live policy stays**; no fresh confirmation is due under A9's rule.
@@ -405,6 +407,7 @@ Run once on hyperliquid_public_20261101_0802, 5m, 2026-10-29 00:00 UTC to 2026-1
 
 Median drawdown 3.59% against 3.21% live. The rule needs more than half of the pairs better at through 0 with sign
 p <= 0.10; it gets exactly half. A9 is closed on this evidence.
+
 ## Selection amendment S3: directional veto in rises or both ways (evidence/selection_s3_screen.json)
 
 Rule fixed before the run; exploratory TRAIN screen. **Failed for both rules: the live coin rule stays**; no fresh
