@@ -164,6 +164,15 @@ processed stream ends just before the first lost frame and never skips over a ho
 
 Operating rule: while a live run is going, run nothing disk-heavy on the same PC.
 
+End-of-run audit of that run (2026-11-03, journals of the whole 74.8 h, 5m candles of the three coins collected at
+06:28 UTC into `stark_evidence/hl_audit_run_c_20261103`, 897 bars per coin):
+- no anomaly in the journals: 58 fills, each on an active order and a trade that reaches it, books and fees
+  rebuilt exactly; no trade through a resting order left unfilled (2 went through while a cancel was in flight);
+- volume missing 0.053% (@107), 0.018% (@188), 0.013% (@210); median mid vs close 0.3, 5.8, 6.6 bp;
+- one `CANDLE_EXTREME_NOT_SEEN`: @188, bar 2026-11-01 11:35 UTC, candle low 0.004254 against the journal's 0.0042578,
+  one trade of 4690 coins (1.8% of the bar) never received. The highest resting bid was 0.0041941, 1.4% below that
+  low, so the missing trade could not have filled any order. Explained, no effect on the result.
+
 ## Capture budget (2026-10-29)
 
 The capture budget counts payload bytes. A write past it raises `CAPTURE_BYTE_BUDGET_EXHAUSTED`, and the run then
