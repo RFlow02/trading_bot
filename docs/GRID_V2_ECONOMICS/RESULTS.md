@@ -359,3 +359,20 @@ plus its switch costs about 0.09% of a 1000 USDC slot, at 20 bp about 0.17%; wit
 M3's TRAIN edge; the lab's touch fills on thin pairs, the daily start purchase's slippage (shared by every
 candidate) and the 15,120-candidate search remain the larger doubts. The lab applies no D3 spread filter: a pick
 with a spread above 20 bp (@292 about 60 bp, one TRAIN day) would be skipped live.
+## Amendment A10 (2026-10-29): a lower inventory cap in falls - TRAIN screen failed, the live cap stays
+
+TRAIN screen as pre-registered (evidence/amendment_a10_screen.json): 236 liquid 72 h windows on 15m (76 falls), 73
+on 5m (39 falls). Paired differences, variant - live (cap 0.75), mean net in percentage points:
+
+| cap | 15m all net / alpha | 15m falls net / better / p | 5m falls net | 15m falls worst decile |
+|---|---|---|---|---|
+| 0.70 | -0.022 / -0.012 | +0.034 / 0.30 / 0.001 | +0.078 | -12.64 -> -12.14 |
+| 0.65 | -0.043 / -0.035 | +0.076 / 0.30 / 0.001 | +0.171 | -12.64 -> -11.60 |
+| 0.60 | -0.060 / -0.088 | +0.146 / 0.39 / 0.085 | +0.332 | -12.64 -> -10.85 |
+
+No variant passes: none is better on more than half of the 15m falls. A lower cap loses less in falls (mean and
+worst decile) and costs on all windows; its alpha vs average exposure is lower in every row, so the gain is the
+smaller exposure, not a better trade-off. Defect in the rule, found after the result: "better on more than half"
+and the sign test count a tie (a window where the cap never binds and both runs are identical) as not better, so
+the low shares and small p mostly measure ties, not losses. It does not change the verdict: per the declared
+rule A10 ends here, and the alpha differences show nothing a tie-free rule would turn into an edge.

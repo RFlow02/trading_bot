@@ -427,3 +427,31 @@ loss was never tested. Prior expectation, declared: stops usually cost a mean-re
 - Fresh confirmation, decisive, once, M2's fresh days and dataset: **confirmed** iff M2's confirmation holds for the
   chosen candidate and, if it has a stop, its mean daily net is above its NOSTOP twin's on the same days.
 - Limits: M2's, plus the stop sells at the next 15m/5m open without slippage beyond the taker fee.
+## Amendment A10 (2026-10-29, before computing it on any market data): a lower inventory cap in falls
+
+Reason, from the live continuous run started 2026-10-28 06:56 (interrupted after 20.2 h by an operating-system
+restart): in a fall of about 5% @272 bought at every level down to 1264 and ended with a 74% base share, at the
+0.75 cap; the portfolio ended -1.22% net. A grid's worst case is a sustained fall: it buys to the cap and holds the
+loss. That run's capture was read while designing A10: reported, never decisive.
+
+- Variants: the live policy (KAMA_MIN, k = 1, N = 6, LOT_TP, start 0.5, cap 0.75, WIDEN 2, h = 0, FIXED) with cap in
+  {0.75 (live), 0.70, 0.65, 0.60}; nothing else changes. A stronger WIDEN (3, 4) was considered and dropped before
+  any market data: on a synthetic steady decline it reaches the same cap, only later (it changes entry prices,
+  not the inventory held).
+- Windows: per pair, consecutive non-overlapping 72 h windows from the first UTC day boundary after the warmup,
+  each traded from a fresh start (50% base, like a live run); a window counts only if the pair's trailing 24 h
+  notional at its start is >= 200,000 USDC. A window is a fall when the pair's close moved by at most -3% over it.
+  Outcomes per window: net return (%, maker fees included), alpha vs average exposure, max drawdown; differences
+  are paired by window (variant - live).
+- TRAIN screen (stark_evidence/hyperliquid_public_20261019, 15m and 5m). A variant passes iff: on the TRAIN 15m
+  falls its mean net difference > 0, it is better on more than half of them and the two-sided sign test p <= 0.10;
+  on the TRAIN 5m falls its mean net difference > 0; on all windows of both, its mean net difference and median
+  alpha difference are >= -0.05 points. Among passing variants the one with the largest TRAIN 15m falls mean net
+  difference is chosen (a tie: the cap nearest the live one). None passing ends A10: the live policy stays.
+  TRAIN already informed A2 (cap 0.5 vs 0.75), so the screen carries a fitting risk; it only screens.
+- Fresh confirmation, decisive, once: 5m archive data (stark_evidence/hl_archive) with windows starting at or
+  after 2026-10-30 00:00 UTC, the chosen variant against the live policy. The first archive dataset with at least
+  20 fall windows decides (the count depends only on prices and notional, not on any result); with fewer the
+  confirmation is not run. Confirmed iff on the falls the mean net difference > 0 and the variant is better on
+  more than half of them, and on all windows the mean net difference and median alpha difference are >= -0.05
+  points. Until then the live config stays unchanged.
