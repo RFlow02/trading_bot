@@ -1,0 +1,259 @@
+{
+ "screen": "G3_TREND",
+ "universe": [
+  "BTC",
+  "ETH",
+  "NEAR",
+  "SOL",
+  "XRP",
+  "ENA",
+  "WLD",
+  "SUI",
+  "ZRO",
+  "kPEPE",
+  "UNI",
+  "LINK",
+  "AAVE",
+  "INJ",
+  "CRV",
+  "ONDO",
+  "DOGE",
+  "ADA",
+  "STRK",
+  "BNB"
+ ],
+ "train": [
+  1721174400000,
+  1772323200000
+ ],
+ "holdout": [
+  1772323200000,
+  1793059200000
+ ],
+ "costs": {
+  "BASE": 0.00075,
+  "STRESS": 0.0015
+ },
+ "buy_hold": {
+  "train": {
+   "days": 592,
+   "sharpe": -0.20751128925623893,
+   "annual_return_pct": -22.245408261050052,
+   "max_drawdown_pct": 168.04122903556203,
+   "total_return_pct": -36.0802238097031
+  }
+ },
+ "train_results": {
+  "H1D": {
+   "BASE": {
+    "days": 592,
+    "sharpe": 0.27100194864589305,
+    "annual_return_pct": 16.701410206679935,
+    "max_drawdown_pct": 54.21696714878978,
+    "total_return_pct": 27.08831463658773,
+    "trades": 4378,
+    "mean_net_per_trade_pct": 0.12370688071625097,
+    "win_rate": 0.367976244860667,
+    "funding_pct_of_capital": -6.768580049500005,
+    "missing_funding_hours": 18,
+    "random_p": 0.015984015984015984
+   },
+   "STRESS": {
+    "days": 592,
+    "sharpe": -0.05703733268639163,
+    "annual_return_pct": -3.5376681151999096,
+    "max_drawdown_pct": 68.37208397523602,
+    "total_return_pct": -5.737806915611909,
+    "trades": 4378,
+    "mean_net_per_trade_pct": -0.026293119283749094,
+    "win_rate": 0.3583828232069438,
+    "funding_pct_of_capital": -6.768580049500005,
+    "missing_funding_hours": 18,
+    "random_p": 0.015984015984015984
+   }
+  },
+  "H7D": {
+   "BASE": {
+    "days": 592,
+    "sharpe": -0.3156602522894685,
+    "annual_return_pct": -19.83538967170913,
+    "max_drawdown_pct": 128.14883271190152,
+    "total_return_pct": -32.1713717415118,
+    "trades": 713,
+    "mean_net_per_trade_pct": -0.9021473316725318,
+    "win_rate": 0.29873772791023845,
+    "funding_pct_of_capital": -8.77550461950004,
+    "missing_funding_hours": 19,
+    "random_p": 0.8271728271728271
+   },
+   "STRESS": {
+    "days": 592,
+    "sharpe": -0.3679937793828722,
+    "annual_return_pct": -23.138466646533278,
+    "max_drawdown_pct": 131.3168939098487,
+    "total_return_pct": -37.52869110889782,
+    "trades": 713,
+    "mean_net_per_trade_pct": -1.052147331672532,
+    "win_rate": 0.2959326788218794,
+    "funding_pct_of_capital": -8.77550461950004,
+    "missing_funding_hours": 19,
+    "random_p": 0.8271728271728271
+   }
+  },
+  "H30D": {
+   "BASE": {
+    "days": 592,
+    "sharpe": 0.2709110845002574,
+    "annual_return_pct": 14.113972507439792,
+    "max_drawdown_pct": 62.59295408009065,
+    "total_return_pct": 22.891703354532485,
+    "trades": 265,
+    "mean_net_per_trade_pct": 1.72875123676347,
+    "win_rate": 0.35471698113207545,
+    "funding_pct_of_capital": -6.605716250000012,
+    "missing_funding_hours": 13,
+    "random_p": 0.16183816183816183
+   },
+   "STRESS": {
+    "days": 592,
+    "sharpe": 0.24701380207765325,
+    "annual_return_pct": 12.87978510137061,
+    "max_drawdown_pct": 63.681850326163584,
+    "total_return_pct": 20.88995282194904,
+    "trades": 265,
+    "mean_net_per_trade_pct": 1.5787512367634697,
+    "win_rate": 0.35094339622641507,
+    "funding_pct_of_capital": -6.605716250000012,
+    "missing_funding_hours": 13,
+    "random_p": 0.16183816183816183
+   }
+  }
+ },
+ "missing_funding_hours": {
+  "BTC": 1,
+  "ETH": 1,
+  "NEAR": 1,
+  "SOL": 1,
+  "XRP": 1,
+  "ENA": 1,
+  "WLD": 1,
+  "SUI": 1,
+  "ZRO": 1,
+  "kPEPE": 1,
+  "UNI": 1,
+  "LINK": 1,
+  "AAVE": 1,
+  "INJ": 1,
+  "CRV": 1,
+  "ONDO": 1,
+  "DOGE": 1,
+  "ADA": 1,
+  "STRK": 1,
+  "BNB": 1
+ },
+ "chosen": null,
+ "funding_carry": {
+  "train": {
+   "BTC": {
+    "hours": 14207,
+    "annualized_pct": 12.530251959175057,
+    "positive_share": 0.9146899415780954
+   },
+   "ETH": {
+    "hours": 14207,
+    "annualized_pct": 10.796024122869008,
+    "positive_share": 0.851552051805448
+   },
+   "NEAR": {
+    "hours": 14207,
+    "annualized_pct": 12.578278068782994,
+    "positive_share": 0.9015978038994862
+   },
+   "SOL": {
+    "hours": 14207,
+    "annualized_pct": 8.40585932523404,
+    "positive_share": 0.7771521081157176
+   },
+   "XRP": {
+    "hours": 14207,
+    "annualized_pct": 10.09685635497994,
+    "positive_share": 0.843316674878581
+   },
+   "ENA": {
+    "hours": 14207,
+    "annualized_pct": -6.967629891152249,
+    "positive_share": 0.6277891180404026
+   },
+   "WLD": {
+    "hours": 14207,
+    "annualized_pct": 8.170969146448934,
+    "positive_share": 0.8000281551347928
+   },
+   "SUI": {
+    "hours": 14207,
+    "annualized_pct": 8.311492778630253,
+    "positive_share": 0.7905961849792356
+   },
+   "ZRO": {
+    "hours": 14207,
+    "annualized_pct": 0.7389238443302599,
+    "positive_share": 0.6895192510734145
+   },
+   "kPEPE": {
+    "hours": 14207,
+    "annualized_pct": 16.25011495797846,
+    "positive_share": 0.8609840219610051
+   },
+   "UNI": {
+    "hours": 14207,
+    "annualized_pct": 13.982221083606673,
+    "positive_share": 0.9020905187583586
+   },
+   "LINK": {
+    "hours": 14207,
+    "annualized_pct": 14.025716194664604,
+    "positive_share": 0.9493911452101077
+   },
+   "AAVE": {
+    "hours": 14207,
+    "annualized_pct": 15.615722386401071,
+    "positive_share": 0.9501654114169071
+   },
+   "INJ": {
+    "hours": 14207,
+    "annualized_pct": 3.83269695972408,
+    "positive_share": 0.7822904202153868
+   },
+   "CRV": {
+    "hours": 14207,
+    "annualized_pct": 10.397776573717183,
+    "positive_share": 0.8748504258464137
+   },
+   "ONDO": {
+    "hours": 14207,
+    "annualized_pct": 1.5992089148729502,
+    "positive_share": 0.729710705990005
+   },
+   "DOGE": {
+    "hours": 14207,
+    "annualized_pct": 12.937497595101009,
+    "positive_share": 0.83810797494193
+   },
+   "ADA": {
+    "hours": 14207,
+    "annualized_pct": 4.560253706707961,
+    "positive_share": 0.7223199831069191
+   },
+   "STRK": {
+    "hours": 14207,
+    "annualized_pct": 5.416983094052228,
+    "positive_share": 0.7902442457943267
+   },
+   "BNB": {
+    "hours": 14207,
+    "annualized_pct": 6.03640794746252,
+    "positive_share": 0.7347082424157105
+   }
+  }
+ }
+}
