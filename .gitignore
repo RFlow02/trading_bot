@@ -14,6 +14,9 @@ secrets/
 # Archives prepared for other assistants
 *.zip
 
+# Local notes and assistant outputs (may contain personal information)
+Claude outputs/
+
 # Editors / OS
 .vscode/
 .idea/

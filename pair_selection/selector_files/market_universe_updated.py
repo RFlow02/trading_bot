@@ -242,6 +242,3 @@ def build_candidate_shortlist(
     ]
 
     return symbols
-
-
-    
