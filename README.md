@@ -83,9 +83,9 @@ days 2026-11-01 to 2026-11-15. They are not in this table until they have run.
   WAL mode and refuses SQLite builds without the WAL-reset fix. A stock Python 3.14.7 with SQLite 3.50.4 was
   tried on 2026-11-12: the journal raises `JournalCompatibilityError` and 957 tests fail or error. The project is developed against a dedicated interpreter,
   Python 3.14.7 with SQLite 3.54.0, kept outside the repository.
-- Third-party packages imported by the code: `ccxt`, `aiohttp`, `websockets`, `protobuf`, `pytest`. There is no
-  pinned dependency file yet; the versions in the development runtime are ccxt 4.5.78, aiohttp 3.14.3,
-  websockets 17.1, protobuf 7.36.1, pytest 9.1.1.
+- Third-party packages imported by the code: `ccxt`, `aiohttp`, `websockets`, `protobuf`, `pytest`.
+  [requirements.txt](requirements.txt) pins them, and what they bring in, to the versions of the development
+  runtime: `python -m pip install -r requirements.txt`.
 
 ### Tests
 
