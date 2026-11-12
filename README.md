@@ -1,8 +1,9 @@
 # Stark Trading Bot
 
 A crypto trading system built end to end in Python (market data, quoting, order management, simulated execution,
-risk, accounting, crash recovery) together with a pre-registered research programme that used it to test five
-strategy families on MEXC and Hyperliquid.
+risk, accounting, crash recovery) together with a pre-registered research programme that tested market making,
+grids, funding carry, trend following and two cross-sectional perp rules on MEXC and Hyperliquid, and the grid on
+US index ETFs.
 
 **It has never traded real money.** There is no signing code, private endpoint, key or account anywhere in the
 repository. Everything runs on public market data, in Paper (simulated execution) or in an offline lab.
@@ -31,8 +32,8 @@ main output of this project; see [Results](#results).
 
 The layer boundaries and the rules for changing them are in [AGENTS.md](AGENTS.md).
 
-Size: about 187,000 lines of Python in 984 files, of which about 89,000 are tests (5,154 deterministic tests in
-324 modules).
+Size: about 189,000 lines of Python in 996 files, of which about 89,500 are tests (5,182 deterministic tests in
+330 modules).
 
 ## Method
 
@@ -58,6 +59,10 @@ Every economic claim in this repository follows the same protocol:
 | Spot-perp funding carry C1 | Failed its bar | About 4 to 7% a year on most pairs against a 10% bar | [docs/CARRY/RESULTS.md](docs/CARRY/RESULTS.md) |
 | Slow trend following T1, BTC and ETH perps | Passed, weak evidence | 1,195 days: Sharpe 0.64, +46.0%, max drawdown 28.5%, 815 days below a previous peak; holding the coins had Sharpe 0.66 | [docs/TREND_T1/RESULTS.md](docs/TREND_T1/RESULTS.md) |
 | Grid plus trend GT1 | Failed | Adding T1 lowered return and raised drawdown; daily correlation with the grid +0.43 | [docs/TREND_T1/RESULTS.md](docs/TREND_T1/RESULTS.md) |
+| Breakout trend G3, 20 Hyperliquid perps | Eliminated on TRAIN | The 24 h channel turns negative when costs double; the 30-day channel does no better than random entries (p = 0.16) | [docs/G3_TREND/RESULTS.md](docs/G3_TREND/RESULTS.md) |
+| Short new perp listings G4-L1 | Eliminated on TRAIN | Median event +4.9% but mean -13.2%: 31 of 139 shorts liquidated | [docs/G4_LISTINGS/RESULTS.md](docs/G4_LISTINGS/RESULTS.md) |
+| Premium crowding G5, long-short perps | Eliminated on TRAIN | Sharpe -0.18; funding +13.1% taken back by price -14.1%; weekly rank correlation -0.003 | [docs/G5_CROWDING/RESULTS.md](docs/G5_CROWDING/RESULTS.md) |
+| Grid G2 on US index ETFs E1 | Harvests swings, loses to holding | 2.9 years: +0.24% alpha per 10-day window, but each continuous run earns less than holding half the capital (SPY +11.5% against +31.7%) | [docs/GRID_EQUITY_E1/RESULTS.md](docs/GRID_EQUITY_E1/RESULTS.md) |
 
 Reading these numbers:
 
@@ -96,7 +101,7 @@ python -B -s -m tools.run_suite FULL
 python -B run_tests.py
 ```
 
-Last full run (2026-11-12, development runtime, 16 workers): 5,151 passed, 3 skipped, 0 failed, about 5 minutes.
+Last full run (2026-11-12, development runtime, 16 workers): 5,179 passed, 3 skipped, 0 failed, about 5 minutes.
 Tests that need the network are opt-in and are not collected. `INTEGRATION` and `FAST` profiles are described in
 [docs/ENGINEERING_OPTIMIZATION_V1/README.md](docs/ENGINEERING_OPTIMIZATION_V1/README.md).
 
