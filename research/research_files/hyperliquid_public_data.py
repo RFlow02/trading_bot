@@ -15,7 +15,7 @@ import urllib.request
 
 INFO_URL = 'https://api.hyperliquid.xyz/info'
 ALLOWED_TYPES = frozenset({'spotMetaAndAssetCtxs', 'candleSnapshot', 'l2Book', 'exchangeStatus'})
-INTERVAL_MS = {'1m': 60_000, '5m': 300_000, '15m': 900_000, '1h': 3_600_000}
+INTERVAL_MS = {'1m': 60_000, '5m': 300_000, '15m': 900_000, '1h': 3_600_000, '4h': 14_400_000, '1d': 86_400_000}
 MAX_CANDLES = 5000          # "Only the most recent 5000 candles are available"
 PAGE_ITEMS = 5000           # observed: one candleSnapshot response returns up to the 5000 available candles
 WEIGHT_PER_MINUTE = 600     # half of the documented 1200
