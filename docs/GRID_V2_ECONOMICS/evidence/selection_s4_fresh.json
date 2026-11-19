@@ -1,0 +1,29 @@
+{
+ "amendment": "S4",
+ "step": "FRESH_CONFIRMATION",
+ "limit": 0.5,
+ "fresh5": {
+  "days": 7,
+  "base": {
+   "mean_net": 1.1060050620000383,
+   "mean_alpha": 1.5234324645023334,
+   "mean_drawdown": 6.715664959100623,
+   "mean_portfolio_drawdown": 5.733130661907872,
+   "worst_days_mean_net": -1.6374971979362767,
+   "mean_correlation": 0.11698798049436429
+  },
+  "s4": {
+   "mean_net": 1.1060050620000383,
+   "mean_alpha": 1.5234324645023334,
+   "mean_drawdown": 6.715664959100623,
+   "mean_portfolio_drawdown": 5.733130661907872,
+   "worst_days_mean_net": -1.6374971979362767,
+   "mean_correlation": 0.11698798049436429
+  },
+  "days_changed": 0,
+  "cash_slots": 0,
+  "changed_days_s4_better": 0,
+  "changed_days_s4_worse": 0
+ },
+ "confirmed": false
+}

@@ -54,7 +54,9 @@ Every economic claim in this repository follows the same protocol:
 |---|---|---|---|
 | Market making, ETH/USDT on MEXC | No edge | Capturable half spread 0.02 bps per fill; measured adverse selection 0.6 to 0.9 bps at 1 s | [research/ECONOMIC_RESEARCH_01_QUOTING_POLICIES.md](research/ECONOMIC_RESEARCH_01_QUOTING_POLICIES.md) |
 | The same quote engine on Hyperliquid spot | Loses | Positive alpha on 0 of 29 pairs at 5m and 15m, also with zero fees | [docs/STRATEGY_PINE_VS_STARK/REPORT.md](docs/STRATEGY_PINE_VS_STARK/REPORT.md) |
-| Adaptive grid G2 on Hyperliquid spot | Passed a short holdout; value over a passive grid not shown | 4-day holdout: median alpha +0.61% (previous grid -0.97%). On 52 training days realized cycles +11.9% against inventory -8.0%; a passive grid earns the same alpha | [docs/GRID_V2_ECONOMICS/RESULTS.md](docs/GRID_V2_ECONOMICS/RESULTS.md) |
+| Adaptive grid G2 on Hyperliquid spot | Ended by its fresh verdicts | Fresh V1 (57 windows): alpha equal to a passive grid (difference -0.003). On the 4-day holdout median alpha +0.61%; on 52 training days realized cycles +11.9% against inventory -8.0% | [docs/GRID_V2_ECONOMICS/RESULTS.md](docs/GRID_V2_ECONOMICS/RESULTS.md) |
+| G2 with a daily perp hedge (V2) | Failed the steadiness bar | 15 fresh days: +2.5% a year, 3 of 5 positive blocks, worst day -1.7%, drawdown 2.3%; unhedged -14% | [docs/GRID_V2_ECONOMICS/RESULTS.md](docs/GRID_V2_ECONOMICS/RESULTS.md) |
+| High-return G2 searches M1, M2, M3 | M1, M2 failed; M3 confirmed on about zero | 15 fresh days: M1 -16.9%, M2 -10.2%; M3 (2% stop and coin switch) +0.023% a day mean, -0.14% total, drawdown 7.8% | [docs/GRID_V2_ECONOMICS/RESULTS.md](docs/GRID_V2_ECONOMICS/RESULTS.md) |
 | G2 with coin rotation | Failed | Chosen on TRAIN, alpha -6.86% on the holdout; the revised rule R2 failed too | [docs/G2_ROTATION/RESULTS.md](docs/G2_ROTATION/RESULTS.md) |
 | Spot-perp funding carry C1 | Failed its bar | About 4 to 7% a year on most pairs against a 10% bar | [docs/CARRY/RESULTS.md](docs/CARRY/RESULTS.md) |
 | Slow trend following T1, BTC and ETH perps | Passed, weak evidence | 1,195 days: Sharpe 0.64, +46.0%, max drawdown 28.5%, 815 days below a previous peak; holding the coins had Sharpe 0.66 | [docs/TREND_T1/RESULTS.md](docs/TREND_T1/RESULTS.md) |
@@ -74,9 +76,9 @@ Reading these numbers:
   of 0.64 from zero with confidence.
 - All lab results use a bar model that fills on a touch, with no queue position.
 
-**Pending.** Verdicts V1, V2 and searches M1, M2, M3 are pre-registered in
-[docs/GRID_V2_ECONOMICS/PREREGISTRATION.md](docs/GRID_V2_ECONOMICS/PREREGISTRATION.md) and decide once on the fresh
-days 2026-11-01 to 2026-11-15. They are not in this table until they have run.
+**Closed.** The fresh verdicts pre-registered in
+[docs/GRID_V2_ECONOMICS/PREREGISTRATION.md](docs/GRID_V2_ECONOMICS/PREREGISTRATION.md) ran once on 2026-11-19; with them the
+research ends. M3 passed its rule on 15 days of one falling market: weak evidence, not an adopted strategy.
 
 ## Running it
 

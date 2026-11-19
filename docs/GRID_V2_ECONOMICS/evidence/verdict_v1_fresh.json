@@ -1,0 +1,3874 @@
+{
+ "verdict": "V1",
+ "step": "FRESH_DECISIVE",
+ "live": "G2_KAMA_MIN_k1_N6_LOT_TP_cap0.75_b0.5_WIDEN2",
+ "fresh_start_ms": 1793491200000,
+ "periods": 5,
+ "windows": [
+  {
+   "coin": "@142",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -0.08908743479832948,
+   "G2@0": {
+    "alpha": 0.47475435383108794,
+    "net": 0.4600433961059247,
+    "drawdown": 0.52665108772596,
+    "exposure": 0.22782271790650022,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 0.5446467796989439,
+    "unrealized_pct": -0.1314299356022545,
+    "bid_replacements_per_day": 1025.1865585168018
+   },
+   "PASSIVE@0": {
+    "alpha": 0.6391065194155742,
+    "net": 0.6179932638242347,
+    "drawdown": 1.1165403637041549,
+    "exposure": 0.3269725440408197,
+    "round_trips_per_day": 7.00811123986095,
+    "realized_pct": 0.7143906036853508,
+    "unrealized_pct": -0.14329751564599463,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 2.8126424993356325e-05,
+    "net": -0.032270920068599995,
+    "drawdown": 1.4716971722838368,
+    "exposure": 0.5002024134276548,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.3332746327723485,
+    "net": 0.3155252083862248,
+    "drawdown": 0.6031789640299934,
+    "exposure": 0.2748782356981276,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 0.39916848199496113,
+    "unrealized_pct": -0.1304024626325983,
+    "bid_replacements_per_day": 958.1089223638471
+   },
+   "PASSIVE@5": {
+    "alpha": 0.6413241638170761,
+    "net": 0.6182376474319629,
+    "drawdown": 1.151800878307574,
+    "exposure": 0.35753164464967474,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 0.714635221425462,
+    "unrealized_pct": -0.1432978636907336,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 2.8126424993356325e-05,
+    "net": -0.032270920068599995,
+    "drawdown": 1.4716971722838368,
+    "exposure": 0.5002024134276548,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@142",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -2.0960676117493526,
+   "G2@0": {
+    "alpha": -0.38451750650454114,
+    "net": -0.8491541549940029,
+    "drawdown": 1.691046029730292,
+    "exposure": 0.21902722596242283,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 0.5173519324337519,
+    "unrealized_pct": -1.387764476212709,
+    "bid_replacements_per_day": 1037.2004634994207
+   },
+   "PASSIVE@0": {
+    "alpha": -0.3293607780837756,
+    "net": -1.1800988162469106,
+    "drawdown": 2.213730011419457,
+    "exposure": 0.40103335181450167,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.2966788983592409,
+    "unrealized_pct": -1.4979651473622853,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 0.002086662365998526,
+    "net": -1.0604549386279638,
+    "drawdown": 3.7044708840849205,
+    "exposure": 0.5008764162103271,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.42624639905596534,
+    "net": -0.9061281542410371,
+    "drawdown": 1.6941351070516641,
+    "exposure": 0.2262136875553601,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.46039014866927347,
+    "unrealized_pct": -1.3877644762127261,
+    "bid_replacements_per_day": 1016.5098493626883
+   },
+   "PASSIVE@5": {
+    "alpha": -0.3517107876948409,
+    "net": -1.2023901409031978,
+    "drawdown": 2.213730011419457,
+    "exposure": 0.40100568804133063,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.274054449189714,
+    "unrealized_pct": -1.4976272434884437,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 0.002086662365998526,
+    "net": -1.0604549386279638,
+    "drawdown": 3.7044708840849205,
+    "exposure": 0.5008764162103271,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@142",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -0.6362112432518052,
+   "G2@0": {
+    "alpha": 0.07433644032653486,
+    "net": -0.29452296896977925,
+    "drawdown": 1.7391518715383802,
+    "exposure": 0.5169486213095479,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.09633384303622279,
+    "unrealized_pct": -0.38629926096378997,
+    "bid_replacements_per_day": 403.1332560834299
+   },
+   "PASSIVE@0": {
+    "alpha": 0.1819806212543018,
+    "net": -0.2274065672027148,
+    "drawdown": 2.0624388014591766,
+    "exposure": 0.5737474423070426,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.05284012120189914,
+    "unrealized_pct": -0.27568606946245494,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.0009892730412039419,
+    "net": -0.3567823318741392,
+    "drawdown": 1.584448374987979,
+    "exposure": 0.4986364088856406,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.047001454417701594,
+    "net": -0.4006913529618794,
+    "drawdown": 2.1519658597909608,
+    "exposure": 0.627431952967095,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.03640582703621931,
+    "unrealized_pct": -0.4325444819272889,
+    "bid_replacements_per_day": 283.66164542294325
+   },
+   "PASSIVE@5": {
+    "alpha": 0.12146878030606711,
+    "net": -0.30309344718697506,
+    "drawdown": 2.0624388014591877,
+    "exposure": 0.5950149369412655,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": -0.020687639903265165,
+    "unrealized_pct": -0.27784864799922815,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.0009892730412039419,
+    "net": -0.3567823318741392,
+    "drawdown": 1.584448374987979,
+    "exposure": 0.4986364088856406,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@142",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -5.166115384104463,
+   "G2@0": {
+    "alpha": 0.48407415844150625,
+    "net": -2.778187673541055,
+    "drawdown": 2.9965192022945897,
+    "exposure": 0.6351914984886103,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 0.3361461589429268,
+    "unrealized_pct": -3.163848456326457,
+    "bid_replacements_per_day": 311.69409038238706
+   },
+   "PASSIVE@0": {
+    "alpha": 0.06673374400030907,
+    "net": -3.745145832013319,
+    "drawdown": 3.984899597851177,
+    "exposure": 0.7422069792830682,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -3.794167988493348,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.029254436206187062,
+    "net": -2.5666271810352193,
+    "drawdown": 2.7401128022238264,
+    "exposure": 0.49404912267039847,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.27080878907106554,
+    "net": -3.0999485040645536,
+    "drawdown": 3.317733684998536,
+    "exposure": 0.656316533233949,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.16149836751311852,
+    "unrealized_pct": -3.3107976241024883,
+    "bid_replacements_per_day": 276.6535341830823
+   },
+   "PASSIVE@5": {
+    "alpha": 0.05375802901948834,
+    "net": -3.745145832013319,
+    "drawdown": 3.984899597851177,
+    "exposure": 0.7396804917516797,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -3.794167988493348,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.029254436206187062,
+    "net": -2.5666271810352193,
+    "drawdown": 2.7401128022238264,
+    "exposure": 0.49404912267039847,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@142",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -8.460568707101835,
+   "G2@0": {
+    "alpha": 0.32287249554336483,
+    "net": -5.819697602731255,
+    "drawdown": 9.129524320605276,
+    "exposure": 0.7244864144321128,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.07433363917798061,
+    "unrealized_pct": -5.916447547032688,
+    "bid_replacements_per_day": 77.7566628041715
+   },
+   "PASSIVE@0": {
+    "alpha": 0.11370627002106826,
+    "net": -6.220742283834491,
+    "drawdown": 9.577145913040352,
+    "exposure": 0.7471175496192641,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.04030102413615708,
+    "unrealized_pct": -6.202762110255266,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.14288815941838173,
+    "net": -4.238249058455934,
+    "drawdown": 6.401478260740179,
+    "exposure": 0.48302799741472996,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.04704509914764898,
+    "net": -6.199696514581198,
+    "drawdown": 9.461332022817981,
+    "exposure": 0.7367729405132059,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": 0.02370174425033724,
+    "unrealized_pct": -6.24572411859287,
+    "bid_replacements_per_day": 145.16801853997683
+   },
+   "PASSIVE@5": {
+    "alpha": 0.11370627002106826,
+    "net": -6.220742283834491,
+    "drawdown": 9.577145913040352,
+    "exposure": 0.7471175496192641,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.04030102413615708,
+    "unrealized_pct": -6.202762110255266,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.14288815941838173,
+    "net": -4.238249058455934,
+    "drawdown": 6.401478260740179,
+    "exposure": 0.48302799741472996,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@107",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -3.1481903027543834,
+   "G2@0": {
+    "alpha": 1.1910931508745146,
+    "net": -0.47766392788822776,
+    "drawdown": 3.9734838245411574,
+    "exposure": 0.5308121720194772,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 0.5572348880603087,
+    "unrealized_pct": -1.07199552318081,
+    "bid_replacements_per_day": 452.5237543453071
+   },
+   "PASSIVE@0": {
+    "alpha": 0.643775067071092,
+    "net": -1.401862644704921,
+    "drawdown": 4.565730225843623,
+    "exposure": 0.6506935076241619,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 0.5355653691044381,
+    "unrealized_pct": -1.9741802282315235,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.015784271056954235,
+    "net": -1.5713042292850865,
+    "drawdown": 3.458649564434735,
+    "exposure": 0.4947927641205318,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.8707966743422673,
+    "net": -0.945502543433574,
+    "drawdown": 4.588068776847476,
+    "exposure": 0.5777436063610225,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 0.3575695390092761,
+    "unrealized_pct": -1.3399944039760185,
+    "bid_replacements_per_day": 319.70336037079954
+   },
+   "PASSIVE@5": {
+    "alpha": 0.39327425468315935,
+    "net": -1.6499009826243083,
+    "drawdown": 4.625639621011468,
+    "exposure": 0.6499102232037836,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.241094962890881,
+    "unrealized_pct": -1.9276557042538658,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.015784271056954235,
+    "net": -1.5713042292850865,
+    "drawdown": 3.458649564434735,
+    "exposure": 0.4947927641205318,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@107",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -7.770230568547721,
+   "G2@0": {
+    "alpha": 2.2172447259180212,
+    "net": 0.42199954577126775,
+    "drawdown": 3.1930462362520395,
+    "exposure": 0.22665402523988762,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 1.5837532129741503,
+    "unrealized_pct": -1.1149397312275964,
+    "bid_replacements_per_day": 1008.8342989571263
+   },
+   "PASSIVE@0": {
+    "alpha": 0.9434357049185387,
+    "net": -4.403648951438743,
+    "drawdown": 7.603643712883135,
+    "exposure": 0.6750823085695451,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 1.031435161046953,
+    "unrealized_pct": -5.390519759279219,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.09553632618300467,
+    "net": -3.9621658638862467,
+    "drawdown": 6.918029917080304,
+    "exposure": 0.48817128630878415,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 2.0232465571833878,
+    "net": 0.2627482468422704,
+    "drawdown": 3.007398252968252,
+    "exposure": 0.22226714928944502,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.424427675530242,
+    "unrealized_pct": -1.1149397312275964,
+    "bid_replacements_per_day": 1018.5121668597915
+   },
+   "PASSIVE@5": {
+    "alpha": 0.8374456120264222,
+    "net": -4.488032195906788,
+    "drawdown": 7.791557988777697,
+    "exposure": 0.6723543919472241,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 0.9422543389047178,
+    "unrealized_pct": -5.385761518720619,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.09553632618300467,
+    "net": -3.9621658638862467,
+    "drawdown": 6.918029917080304,
+    "exposure": 0.48817128630878415,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@107",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -4.274865574271813,
+   "G2@0": {
+    "alpha": 0.39153619495202907,
+    "net": -1.9206851792809676,
+    "drawdown": 4.910282813320654,
+    "exposure": 0.521430461539238,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.2732435355493692,
+    "unrealized_pct": -2.145832658886007,
+    "bid_replacements_per_day": 522.6048667439165
+   },
+   "PASSIVE@0": {
+    "alpha": 0.06454691596118023,
+    "net": -2.9226494753553434,
+    "drawdown": 5.8089204858573495,
+    "exposure": 0.6736444919981802,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.17555354320777639,
+    "unrealized_pct": -3.0505983050687875,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.030074002930586374,
+    "net": -2.218277272218183,
+    "drawdown": 4.438190507221307,
+    "exposure": 0.49346306256025724,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.3545027603008135,
+    "net": -1.9600220692780779,
+    "drawdown": 4.949422650576718,
+    "exposure": 0.5219499151683453,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.23388735555959955,
+    "unrealized_pct": -2.145832658885999,
+    "bid_replacements_per_day": 522.2711471610661
+   },
+   "PASSIVE@5": {
+    "alpha": 0.02300314083125965,
+    "net": -2.959477969201141,
+    "drawdown": 5.8446540073566755,
+    "exposure": 0.6725811460211614,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.2295801223466583,
+    "unrealized_pct": -3.1414714379808175,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.030074002930586374,
+    "net": -2.218277272218183,
+    "drawdown": 4.438190507221307,
+    "exposure": 0.49346306256025724,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@107",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -3.2438404302048474,
+   "G2@0": {
+    "alpha": 0.9798685412457444,
+    "net": -1.079753905029368,
+    "drawdown": 4.059853302625305,
+    "exposure": 0.6233094113377001,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.4882533149901178,
+    "unrealized_pct": -1.5710500387067667,
+    "bid_replacements_per_day": 330.71610660486675
+   },
+   "PASSIVE@0": {
+    "alpha": 0.5145111163628981,
+    "net": -1.8994862401275348,
+    "drawdown": 5.346695326499217,
+    "exposure": 0.730554900470254,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": -0.1099371031721077,
+    "unrealized_pct": -1.7925667404115828,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.03122357192632763,
+    "net": -1.6521161498710413,
+    "drawdown": 3.7784976225420874,
+    "exposure": 0.49053534079877387,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.8299722988974199,
+    "net": -1.2271367243573472,
+    "drawdown": 4.067016429503645,
+    "exposure": 0.6225487669651902,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.3408750292052233,
+    "unrealized_pct": -1.5710500387067683,
+    "bid_replacements_per_day": 333.0521436848204
+   },
+   "PASSIVE@5": {
+    "alpha": 0.5132168645101953,
+    "net": -1.8994862401275348,
+    "drawdown": 5.346695326499217,
+    "exposure": 0.7301632173431402,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": -0.1099371031721077,
+    "unrealized_pct": -1.7925667404115828,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.03122357192632763,
+    "net": -1.6521161498710413,
+    "drawdown": 3.7784976225420874,
+    "exposure": 0.49053534079877387,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@107",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -6.2828449580409895,
+   "G2@0": {
+    "alpha": 1.6967021748993751,
+    "net": -0.6578393944669303,
+    "drawdown": 6.438126718415438,
+    "exposure": 0.3750651074095095,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 1.5835209198542899,
+    "unrealized_pct": -2.2836406887981764,
+    "bid_replacements_per_day": 819.9490150637312
+   },
+   "PASSIVE@0": {
+    "alpha": 0.6451118354180836,
+    "net": -3.57514354656826,
+    "drawdown": 12.831039422202595,
+    "exposure": 0.672262727799823,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 0.7133122825378014,
+    "unrealized_pct": -4.329494588630588,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.08591600050395831,
+    "net": -3.1375073220393457,
+    "drawdown": 9.958239358120846,
+    "exposure": 0.4861011764127132,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.6433725892352555,
+    "net": -1.4059978107455295,
+    "drawdown": 8.798520784353503,
+    "exposure": 0.4857473962152164,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.1770253989686694,
+    "unrealized_pct": -2.6249851653263363,
+    "bid_replacements_per_day": 632.7323290845886
+   },
+   "PASSIVE@5": {
+    "alpha": 0.46256078489913266,
+    "net": -3.7604573045637912,
+    "drawdown": 12.831039422202617,
+    "exposure": 0.6727028114194651,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 0.5197567713790645,
+    "unrealized_pct": -4.32117396527737,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.08591600050395831,
+    "net": -3.1375073220393457,
+    "drawdown": 9.958239358120846,
+    "exposure": 0.4861011764127132,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@151",
+   "period": 0,
+   "t": 1793491200000,
+   "market": 0.7851312987934733,
+   "G2@0": {
+    "alpha": 0.4946995209071626,
+    "net": 0.6418486813696722,
+    "drawdown": 0.49290462256980083,
+    "exposure": 0.1802337298556304,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 0.6381452399226106,
+    "unrealized_pct": -0.04267498513487737,
+    "bid_replacements_per_day": 1118.6280417149478
+   },
+   "PASSIVE@0": {
+    "alpha": 0.8294205699698476,
+    "net": 0.972975624788952,
+    "drawdown": 0.6036341986089933,
+    "exposure": 0.1758315364379445,
+    "round_trips_per_day": 13.015063731170336,
+    "realized_pct": 0.9264446061507826,
+    "unrealized_pct": -4.263256414560601e-15,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.00155579382571297,
+    "net": 0.4080293935293522,
+    "drawdown": 1.6119568492566683,
+    "exposure": 0.5016750743163676,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.41177546322321223,
+    "net": 0.6060543683196418,
+    "drawdown": 0.8949677795072608,
+    "exposure": 0.2379599828346881,
+    "round_trips_per_day": 5.005793742757822,
+    "realized_pct": 0.6023674218390852,
+    "unrealized_pct": -0.04267498513489727,
+    "bid_replacements_per_day": 1005.8308227114717
+   },
+   "PASSIVE@5": {
+    "alpha": 0.7964358276478044,
+    "net": 0.9429280365479853,
+    "drawdown": 0.6136005390613541,
+    "exposure": 0.17942907130344551,
+    "round_trips_per_day": 7.675550405561993,
+    "realized_pct": 0.8964108646334694,
+    "unrealized_pct": -1.1368683772161604e-14,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.00155579382571297,
+    "net": 0.4080293935293522,
+    "drawdown": 1.6119568492566683,
+    "exposure": 0.5016750743163676,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@151",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -1.6240482373135023,
+   "G2@0": {
+    "alpha": -0.8134626485796634,
+    "net": -1.1794768585769444,
+    "drawdown": 2.063079235250853,
+    "exposure": 0.20973443987980087,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 0.5752478134632554,
+    "unrealized_pct": -1.7328154623184162,
+    "bid_replacements_per_day": 1055.88876013905
+   },
+   "PASSIVE@0": {
+    "alpha": 0.20200632851192113,
+    "net": -0.47405316851942825,
+    "drawdown": 2.2027386002125393,
+    "exposure": 0.3873974180847877,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 0.49672178460470634,
+    "unrealized_pct": -0.9487093459752102,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 0.006222050854845618,
+    "net": -0.8727592382111515,
+    "drawdown": 4.890264122747068,
+    "exposure": 0.503676205162777,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.7775807559317189,
+    "net": -1.1475163042370506,
+    "drawdown": 2.008807238427013,
+    "exposure": 0.21198145562715212,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.5515526187969215,
+    "unrealized_pct": -1.6771526274309907,
+    "bid_replacements_per_day": 1050.215527230591
+   },
+   "PASSIVE@5": {
+    "alpha": 0.27492624828280054,
+    "net": -0.4015000557501591,
+    "drawdown": 2.2217754127071054,
+    "exposure": 0.3876076068122344,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 0.6227072443198324,
+    "unrealized_pct": -1.0021256073822258,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 0.006222050854845618,
+    "net": -0.8727592382111515,
+    "drawdown": 4.890264122747068,
+    "exposure": 0.503676205162777,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@151",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -4.55440229062275,
+   "G2@0": {
+    "alpha": -0.3746357866126595,
+    "net": -3.160777735476117,
+    "drawdown": 5.020357343144388,
+    "exposure": 0.6032685089083171,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.1299380958025182,
+    "unrealized_pct": -3.2986364609341905,
+    "bid_replacements_per_day": 285.66396292004634
+   },
+   "PASSIVE@0": {
+    "alpha": -0.497360956687936,
+    "net": -3.1651954328117182,
+    "drawdown": 5.090420257030226,
+    "exposure": 0.5776520205949741,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.04871754791070373,
+    "unrealized_pct": -3.2218332490476795,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.021639618139335237,
+    "net": -2.309016637059702,
+    "drawdown": 3.63444530910626,
+    "exposure": 0.4952735893726235,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.43707244632525244,
+    "net": -3.2806324711869284,
+    "drawdown": 5.134016459510626,
+    "exposure": 0.615700939749093,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.03979792719608213,
+    "unrealized_pct": -3.3283412249344906,
+    "bid_replacements_per_day": 254.29432213209734
+   },
+   "PASSIVE@5": {
+    "alpha": -0.5514848727597799,
+    "net": -3.2519685135026566,
+    "drawdown": 5.140859347142401,
+    "exposure": 0.5847213706921212,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.02131843463735379,
+    "unrealized_pct": -3.2812001191608857,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.021639618139335237,
+    "net": -2.309016637059702,
+    "drawdown": 3.63444530910626,
+    "exposure": 0.4952735893726235,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@151",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -5.413893315833884,
+   "G2@0": {
+    "alpha": 0.1465323582616498,
+    "net": -3.685309050016705,
+    "drawdown": 4.761140652763984,
+    "exposure": 0.7177799938512288,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": 0.06931362346555829,
+    "unrealized_pct": -3.819917405566702,
+    "bid_replacements_per_day": 67.74507531865585
+   },
+   "PASSIVE@0": {
+    "alpha": 0.11948207955432943,
+    "net": -3.808625749093919,
+    "drawdown": 4.899330160153781,
+    "exposure": 0.7358126061800955,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.055349675715976335,
+    "unrealized_pct": -3.818487205227066,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.04671732443578014,
+    "net": -2.6674203474883473,
+    "drawdown": 3.3991659430135046,
+    "exposure": 0.4909097218138108,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.14922176077428784,
+    "net": -3.683667644536215,
+    "drawdown": 4.759517564966142,
+    "exposure": 0.7179763045079449,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": 0.06913180144487682,
+    "unrealized_pct": -3.818095290825482,
+    "bid_replacements_per_day": 67.41135573580533
+   },
+   "PASSIVE@5": {
+    "alpha": 0.11370601664692037,
+    "net": -3.808625749093919,
+    "drawdown": 4.899330160153781,
+    "exposure": 0.7347306348883799,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.055349675715976335,
+    "unrealized_pct": -3.818487205227066,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.04671732443578014,
+    "net": -2.6674203474883473,
+    "drawdown": 3.3991659430135046,
+    "exposure": 0.4909097218138108,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@151",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -9.039100054512117,
+   "G2@0": {
+    "alpha": 0.09577745077169197,
+    "net": -6.541793537607932,
+    "drawdown": 11.126605688397905,
+    "exposure": 0.7321277071062445,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.06572701140610988,
+    "unrealized_pct": -6.626346271037844,
+    "bid_replacements_per_day": 152.1761297798378
+   },
+   "PASSIVE@0": {
+    "alpha": 0.10763218999742374,
+    "net": -6.649978035651049,
+    "drawdown": 11.368828645921802,
+    "exposure": 0.7453681005722101,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.0451647167201827,
+    "unrealized_pct": -6.623617248847109,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.16835370467047817,
+    "net": -4.532155809521132,
+    "drawdown": 7.570929130986926,
+    "exposure": 0.4813297567563414,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.09577745077169197,
+    "net": -6.541793537607932,
+    "drawdown": 11.126605688397905,
+    "exposure": 0.7321277071062445,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.06572701140610988,
+    "unrealized_pct": -6.626346271037844,
+    "bid_replacements_per_day": 152.1761297798378
+   },
+   "PASSIVE@5": {
+    "alpha": 0.07773162865739902,
+    "net": -6.67722510622365,
+    "drawdown": 11.394698375033785,
+    "exposure": 0.7450754190905684,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -6.696023547635491,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.16835370467047817,
+    "net": -4.532155809521132,
+    "drawdown": 7.570929130986926,
+    "exposure": 0.4813297567563414,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@272",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -2.6027944111776335,
+   "G2@0": {
+    "alpha": 1.6495966894480627,
+    "net": 0.16477454405707803,
+    "drawdown": 7.177326771462978,
+    "exposure": 0.5704723119945448,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.1453540602225398,
+    "unrealized_pct": -0.9722951487189998,
+    "bid_replacements_per_day": 403.80069524913097
+   },
+   "PASSIVE@0": {
+    "alpha": 1.8313735867499197,
+    "net": 0.1982431185495681,
+    "drawdown": 7.782455574094338,
+    "exposure": 0.6274527335647083,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 1.8772239153570098,
+    "unrealized_pct": -1.6700431039130053,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.020205379503517085,
+    "net": -1.301513279990496,
+    "drawdown": 6.21849177415138,
+    "exposure": 0.49228163968096567,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.6613037266810748,
+    "net": 0.16477454405707803,
+    "drawdown": 7.177326771462978,
+    "exposure": 0.5749701844283939,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.1453540602225398,
+    "unrealized_pct": -0.9722951487189998,
+    "bid_replacements_per_day": 395.4577056778679
+   },
+   "PASSIVE@5": {
+    "alpha": 1.6060240155992191,
+    "net": -0.029380359279340684,
+    "drawdown": 7.753227972579301,
+    "exposure": 0.628326374090615,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 1.6457862444216909,
+    "unrealized_pct": -1.6662492148426444,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.020205379503517085,
+    "net": -1.301513279990496,
+    "drawdown": 6.21849177415138,
+    "exposure": 0.49228163968096567,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@272",
+   "period": 1,
+   "t": 1793750400000,
+   "market": 8.41872284613492,
+   "G2@0": {
+    "alpha": 4.257845543147468,
+    "net": 5.59695846152235,
+    "drawdown": 2.725065373777358,
+    "exposure": 0.16425287742032543,
+    "round_trips_per_day": 6.340672074159907,
+    "realized_pct": 4.179398243049602,
+    "unrealized_pct": 1.601560187187627,
+    "bid_replacements_per_day": 1146.6604866743917
+   },
+   "PASSIVE@0": {
+    "alpha": 3.5611149023694386,
+    "net": 4.099713596893717,
+    "drawdown": 3.0790726779484134,
+    "exposure": 0.06606342462725585,
+    "round_trips_per_day": 6.674391657010429,
+    "realized_pct": 4.281104655160218,
+    "unrealized_pct": -1.9895196601282804e-14,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.10984707645946301,
+    "net": 4.083466452160045,
+    "drawdown": 4.920038549601069,
+    "exposure": 0.5143433414391977,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 4.035596370316238,
+    "net": 5.330692455831221,
+    "drawdown": 2.725065373777358,
+    "exposure": 0.15885386188327716,
+    "round_trips_per_day": 6.006952491309386,
+    "realized_pct": 3.91266827573088,
+    "unrealized_pct": 1.6015601871876242,
+    "bid_replacements_per_day": 1158.6743916570106
+   },
+   "PASSIVE@5": {
+    "alpha": 3.221681994477168,
+    "net": 3.7634629597335767,
+    "drawdown": 3.0790726779484134,
+    "exposure": 0.06645375550772947,
+    "round_trips_per_day": 6.006952491309386,
+    "realized_pct": 3.9442681099623997,
+    "unrealized_pct": -2.2737367544323207e-14,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.10984707645946301,
+    "net": 4.083466452160045,
+    "drawdown": 4.920038549601069,
+    "exposure": 0.5143433414391977,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@272",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -12.059579615908056,
+   "G2@0": {
+    "alpha": 0.36287252847523366,
+    "net": -7.201911049074972,
+    "drawdown": 8.788963942407435,
+    "exposure": 0.6241889691326492,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.4033890936723637,
+    "unrealized_pct": -7.585169906772374,
+    "bid_replacements_per_day": 332.7184241019699
+   },
+   "PASSIVE@0": {
+    "alpha": 0.15819767733824008,
+    "net": -8.33665763045952,
+    "drawdown": 9.865728164069775,
+    "exposure": 0.7009314837824396,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.6748123751228405,
+    "unrealized_pct": -8.991585924638324,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.17314054606066964,
+    "net": -6.061004429239636,
+    "drawdown": 7.660975411989868,
+    "exposure": 0.48582218512390024,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.36183661780575793,
+    "net": -7.193961461104315,
+    "drawdown": 8.781172757533184,
+    "exposure": 0.6234475534562018,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.40337405936394505,
+    "unrealized_pct": -7.577203560028023,
+    "bid_replacements_per_day": 334.053302433372
+   },
+   "PASSIVE@5": {
+    "alpha": 0.15819767733824008,
+    "net": -8.33665763045952,
+    "drawdown": 9.865728164069775,
+    "exposure": 0.7009314837824396,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.6748123751228405,
+    "unrealized_pct": -8.991585924638324,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.17314054606066964,
+    "net": -6.061004429239636,
+    "drawdown": 7.660975411989868,
+    "exposure": 0.48582218512390024,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@272",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -17.642507093113224,
+   "G2@0": {
+    "alpha": 0.27644494243279105,
+    "net": -11.9993694318829,
+    "drawdown": 14.651748205323766,
+    "exposure": 0.683779259638052,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.6107513401571623,
+    "unrealized_pct": -12.432803666707514,
+    "bid_replacements_per_day": 300.0139049826188
+   },
+   "PASSIVE@0": {
+    "alpha": 0.6184372904513147,
+    "net": -12.20539077034447,
+    "drawdown": 15.202613427793477,
+    "exposure": 0.7143043540543453,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 1.0546818255130588,
+    "unrealized_pct": -13.083170613770541,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.5805588956979282,
+    "net": -8.994496137354913,
+    "drawdown": 10.921468770507781,
+    "exposure": 0.4686675443527924,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.11514592541706925,
+    "net": -12.153232563942895,
+    "drawdown": 14.655354370816875,
+    "exposure": 0.6833650709125839,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.4377852911124876,
+    "unrealized_pct": -12.41401077665126,
+    "bid_replacements_per_day": 301.34878331402086
+   },
+   "PASSIVE@5": {
+    "alpha": 0.6361992661088287,
+    "net": -12.20539077034447,
+    "drawdown": 15.202613427793477,
+    "exposure": 0.715293719826299,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 1.0546818255130588,
+    "unrealized_pct": -13.083170613770541,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.5805588956979282,
+    "net": -8.994496137354913,
+    "drawdown": 10.921468770507781,
+    "exposure": 0.4686675443527924,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@272",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -4.308382920972964,
+   "G2@0": {
+    "alpha": 2.697305472042563,
+    "net": 0.8865219471445807,
+    "drawdown": 5.856017823037963,
+    "exposure": 0.41893336107057805,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 2.2950299175364863,
+    "unrealized_pct": -1.3779626960926508,
+    "bid_replacements_per_day": 757.2097334878332
+   },
+   "PASSIVE@0": {
+    "alpha": 2.0759841064075504,
+    "net": -0.9545197408292072,
+    "drawdown": 11.473131455913798,
+    "exposure": 0.701121445497876,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 1.2702475097290873,
+    "unrealized_pct": -2.1947793859334994,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.054442954098046226,
+    "net": -2.1618373895776033,
+    "drawdown": 8.992926750155094,
+    "exposure": 0.48755570272080073,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 2.5195075530429003,
+    "net": 0.7040993146966601,
+    "drawdown": 6.035572984805748,
+    "exposure": 0.42000331047216444,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 2.1125520532375806,
+    "unrealized_pct": -1.3779626960926479,
+    "bid_replacements_per_day": 757.5434530706837
+   },
+   "PASSIVE@5": {
+    "alpha": 1.6878497094292446,
+    "net": -1.3417974338810423,
+    "drawdown": 11.473131455913798,
+    "exposure": 0.7009232429792294,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 1.113962096226882,
+    "unrealized_pct": -2.4258889210206998,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.054442954098046226,
+    "net": -2.1618373895776033,
+    "drawdown": 8.992926750155094,
+    "exposure": 0.48755570272080073,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@1189",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -9.528647628723819,
+   "G2@0": {
+    "alpha": 0.9088619760385761,
+    "net": -5.6598059233304525,
+    "drawdown": 18.381548306508822,
+    "exposure": 0.689359933886943,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.47054447928803567,
+    "unrealized_pct": -6.163369470545329,
+    "bid_replacements_per_day": 204.23638470451914
+   },
+   "PASSIVE@0": {
+    "alpha": 0.6632625218631203,
+    "net": -6.205351651793823,
+    "drawdown": 19.071632793694228,
+    "exposure": 0.7208383016443712,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.22885858343109788,
+    "unrealized_pct": -6.009321195284601,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.1627812950208236,
+    "net": -4.762655717192876,
+    "drawdown": 12.98394983982628,
+    "exposure": 0.4827415811143935,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.9088619760385761,
+    "net": -5.6598059233304525,
+    "drawdown": 18.381548306508822,
+    "exposure": 0.689359933886943,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.47054447928803567,
+    "unrealized_pct": -6.163369470545329,
+    "bid_replacements_per_day": 204.23638470451914
+   },
+   "PASSIVE@5": {
+    "alpha": 0.6554211133482095,
+    "net": -6.205351651793823,
+    "drawdown": 19.071632793694228,
+    "exposure": 0.7200153717995029,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.22885858343109788,
+    "unrealized_pct": -6.009321195284601,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.1627812950208236,
+    "net": -4.762655717192876,
+    "drawdown": 12.98394983982628,
+    "exposure": 0.4827415811143935,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@260",
+   "period": 0,
+   "t": 1793491200000,
+   "market": 5.473259266673325,
+   "G2@0": {
+    "alpha": 0.832145340959771,
+    "net": 1.7816969121707382,
+    "drawdown": 1.4478682576752666,
+    "exposure": 0.17348923647611336,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 1.74607331825147,
+    "unrealized_pct": 8.526512829121202e-15,
+    "bid_replacements_per_day": 1132.3105446118193
+   },
+   "PASSIVE@0": {
+    "alpha": 1.578543598344784,
+    "net": 2.883866655999179,
+    "drawdown": 1.1986765912855524,
+    "exposure": 0.23849099669049242,
+    "round_trips_per_day": 6.674391657010429,
+    "realized_pct": 2.847857302669613,
+    "unrealized_pct": -3.126388037344441e-14,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.024354260393813387,
+    "net": 2.7356714776104907,
+    "drawdown": 2.2628054462441427,
+    "exposure": 0.5042746202084927,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.6964846838006267,
+    "net": 1.6519263686911145,
+    "drawdown": 1.442378950676182,
+    "exposure": 0.1745653984835274,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.6163481944620854,
+    "unrealized_pct": 5.684341886080802e-15,
+    "bid_replacements_per_day": 1130.9756662804173
+   },
+   "PASSIVE@5": {
+    "alpha": 1.0709567341519217,
+    "net": 2.312605706371418,
+    "drawdown": 1.188314908630006,
+    "exposure": 0.2268573279142643,
+    "round_trips_per_day": 5.673232908458864,
+    "realized_pct": 2.2767962943742024,
+    "unrealized_pct": 5.684341886080802e-15,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.024354260393813387,
+    "net": 2.7356714776104907,
+    "drawdown": 2.2628054462441427,
+    "exposure": 0.5042746202084927,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@260",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -3.147389564584746,
+   "G2@0": {
+    "alpha": 0.4982235368723349,
+    "net": -0.7271441446953464,
+    "drawdown": 2.6854349888082663,
+    "exposure": 0.3648751087525195,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 1.029841930386145,
+    "unrealized_pct": -1.4877215170362987,
+    "bid_replacements_per_day": 798.9246813441483
+   },
+   "PASSIVE@0": {
+    "alpha": 1.8341807765759852,
+    "net": 0.19133094997958455,
+    "drawdown": 2.9852304079245884,
+    "exposure": 0.48918787247312484,
+    "round_trips_per_day": 6.006952491309386,
+    "realized_pct": 1.6591067200495813,
+    "unrealized_pct": -1.1960199691939948,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.006614928006029475,
+    "net": -1.6837026013956757,
+    "drawdown": 3.8725382870635316,
+    "exposure": 0.499382802745935,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.5058891654458326,
+    "net": -0.7188958541684443,
+    "drawdown": 2.6773545892556427,
+    "exposure": 0.3647016107512156,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 1.0298291487690816,
+    "unrealized_pct": -1.4794380724896796,
+    "bid_replacements_per_day": 799.2584009269989
+   },
+   "PASSIVE@5": {
+    "alpha": 1.6285302071661434,
+    "net": -0.010892461791989216,
+    "drawdown": 2.9852304079245884,
+    "exposure": 0.48816737508708696,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 1.6868297239536987,
+    "unrealized_pct": -1.4265148892632369,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.006614928006029475,
+    "net": -1.6837026013956757,
+    "drawdown": 3.8725382870635316,
+    "exposure": 0.499382802745935,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@260",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -4.572399039796204,
+   "G2@0": {
+    "alpha": 2.812346865746699,
+    "net": 1.317587659718833,
+    "drawdown": 1.142563210376235,
+    "exposure": 0.3333917908304232,
+    "round_trips_per_day": 9.010428736964078,
+    "realized_pct": 1.9625409122120432,
+    "unrealized_pct": -0.6942716702969705,
+    "bid_replacements_per_day": 807.6013904982619
+   },
+   "PASSIVE@0": {
+    "alpha": 0.5115806864351682,
+    "net": -2.4020655447158035,
+    "drawdown": 3.716470675295358,
+    "exposure": 0.6498610150266748,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 0.6054867009429572,
+    "unrealized_pct": -3.0417115227181157,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.016425116939353668,
+    "net": -2.240960782825141,
+    "drawdown": 3.1233802741011285,
+    "exposure": 0.4961614729817456,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 2.6052943826445025,
+    "net": 1.1685676677451795,
+    "drawdown": 1.142723362130027,
+    "exposure": 0.3204481969286942,
+    "round_trips_per_day": 8.342989571263036,
+    "realized_pct": 1.8144567389800443,
+    "unrealized_pct": -0.6812980699185743,
+    "bid_replacements_per_day": 826.9571263035922
+   },
+   "PASSIVE@5": {
+    "alpha": 0.41413893790124945,
+    "net": -2.4964499236265314,
+    "drawdown": 3.7476489495430254,
+    "exposure": 0.6491790978792201,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 0.5848428904691815,
+    "unrealized_pct": -3.1154190566224456,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.016425116939353668,
+    "net": -2.240960782825141,
+    "drawdown": 3.1233802741011285,
+    "exposure": 0.4961614729817456,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@260",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -5.029347844687438,
+   "G2@0": {
+    "alpha": 1.0041991320938233,
+    "net": -2.0830172736585273,
+    "drawdown": 5.584736573002225,
+    "exposure": 0.6235194697871813,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 0.6541292328582188,
+    "unrealized_pct": -2.737039356325709,
+    "bid_replacements_per_day": 293.6732329084589
+   },
+   "PASSIVE@0": {
+    "alpha": 1.0311579893288156,
+    "net": -2.3067711380587164,
+    "drawdown": 6.010379893024142,
+    "exposure": 0.6741554611519569,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 1.0740353338883308,
+    "unrealized_pct": -3.380699566609029,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.04209879051807963,
+    "net": -2.4756402435451186,
+    "drawdown": 5.216205625310244,
+    "exposure": 0.49149793116843954,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.9275377340594813,
+    "net": -2.1663050792088523,
+    "drawdown": 5.584736573002225,
+    "exposure": 0.6248577932339151,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.5708413361663702,
+    "unrealized_pct": -2.7370393563257154,
+    "bid_replacements_per_day": 282.32676709154117
+   },
+   "PASSIVE@5": {
+    "alpha": 1.0507068469462943,
+    "net": -2.300286667168383,
+    "drawdown": 6.0217166915274785,
+    "exposure": 0.6767940515241855,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.0807442086745012,
+    "unrealized_pct": -3.3809239634089394,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.04209879051807963,
+    "net": -2.4756402435451186,
+    "drawdown": 5.216205625310244,
+    "exposure": 0.49149793116843954,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@260",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -9.814768099751348,
+   "G2@0": {
+    "alpha": 0.9749680467390958,
+    "net": -5.519519687183472,
+    "drawdown": 11.671017061951083,
+    "exposure": 0.6935575355688878,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.3093211674322404,
+    "unrealized_pct": -5.802849771783402,
+    "bid_replacements_per_day": 191.22132097334878
+   },
+   "PASSIVE@0": {
+    "alpha": 0.3468828806962998,
+    "net": -6.642053407542847,
+    "drawdown": 12.845138930560008,
+    "exposure": 0.7463605486543067,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.022910312906408947,
+    "unrealized_pct": -6.593460814922097,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.1692662463964636,
+    "net": -4.683298435101502,
+    "drawdown": 8.658351003591259,
+    "exposure": 0.4820612754296452,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.9778793375121815,
+    "net": -5.519519687183472,
+    "drawdown": 11.671017061951083,
+    "exposure": 0.6938684373269062,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.3093211674322404,
+    "unrealized_pct": -5.802849771783402,
+    "bid_replacements_per_day": 190.22016222479724
+   },
+   "PASSIVE@5": {
+    "alpha": 0.3358785409569087,
+    "net": -6.642053407542847,
+    "drawdown": 12.845138930560008,
+    "exposure": 0.7451853762522788,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": -0.022910312906408947,
+    "unrealized_pct": -6.593460814922097,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.1692662463964636,
+    "net": -4.683298435101502,
+    "drawdown": 8.658351003591259,
+    "exposure": 0.4820612754296452,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@334",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -10.456795955142672,
+   "G2@0": {
+    "alpha": 1.5858737124725693,
+    "net": -4.560040358860529,
+    "drawdown": 15.4073068625183,
+    "exposure": 0.5959709062171048,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.808155042077003,
+    "unrealized_pct": -5.478353090984357,
+    "bid_replacements_per_day": 438.8412514484357
+   },
+   "PASSIVE@0": {
+    "alpha": 0.6796033376607449,
+    "net": -6.754879827273452,
+    "drawdown": 18.595551888509753,
+    "exposure": 0.7209237906088363,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": -0.25256071438836863,
+    "unrealized_pct": -6.609943498781604,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.3418038250175943,
+    "net": -5.150261647847431,
+    "drawdown": 12.860473441836294,
+    "exposure": 0.4662774215385395,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.5858737124725693,
+    "net": -4.560040358860529,
+    "drawdown": 15.4073068625183,
+    "exposure": 0.5959709062171048,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.808155042077003,
+    "unrealized_pct": -5.478353090984357,
+    "bid_replacements_per_day": 438.8412514484357
+   },
+   "PASSIVE@5": {
+    "alpha": 0.6799034007029325,
+    "net": -6.754879827273452,
+    "drawdown": 18.595551888509753,
+    "exposure": 0.7209528878010683,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": -0.25256071438836863,
+    "unrealized_pct": -6.609943498781604,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.3418038250175943,
+    "net": -5.150261647847431,
+    "drawdown": 12.860473441836294,
+    "exposure": 0.4662774215385395,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@334",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -8.370130123871677,
+   "G2@0": {
+    "alpha": 1.6440148589421422,
+    "net": -3.6875123019561973,
+    "drawdown": 19.112771818893137,
+    "exposure": 0.688574318336144,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.8916631946476739,
+    "unrealized_pct": -4.948485750437078,
+    "bid_replacements_per_day": 230.2665121668598
+   },
+   "PASSIVE@0": {
+    "alpha": 0.9340211325122745,
+    "net": -4.792404881763501,
+    "drawdown": 20.186115409219873,
+    "exposure": 0.739576067097802,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": -0.7662753496110766,
+    "unrealized_pct": -4.391203075161731,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.2087490147627893,
+    "net": -3.856522516304006,
+    "drawdown": 13.297526893945887,
+    "exposure": 0.4711151376456969,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.6466181311958983,
+    "net": -3.686908551534651,
+    "drawdown": 19.10842074225496,
+    "exposure": 0.6888325594256222,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.8922646299881054,
+    "unrealized_pct": -4.948485750437075,
+    "bid_replacements_per_day": 229.26535341830822
+   },
+   "PASSIVE@5": {
+    "alpha": 1.1766429501406614,
+    "net": -4.542068355761164,
+    "drawdown": 20.186115409219862,
+    "exposure": 0.7385797015350953,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": -0.7682621061785319,
+    "unrealized_pct": -4.139839708052238,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.2087490147627893,
+    "net": -3.856522516304006,
+    "drawdown": 13.297526893945887,
+    "exposure": 0.4711151376456969,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@334",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -19.162864088020815,
+   "G2@0": {
+    "alpha": 1.040043635495163,
+    "net": -5.987671709557918,
+    "drawdown": 14.027694804672276,
+    "exposure": 0.3655206335550381,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 3.044140248567554,
+    "unrealized_pct": -9.019636369159262,
+    "bid_replacements_per_day": 835.3001158748552
+   },
+   "PASSIVE@0": {
+    "alpha": -3.0461496001837887,
+    "net": -12.274638281233818,
+    "drawdown": 24.639569078360424,
+    "exposure": 0.47998572278932083,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 2.002480321906326,
+    "unrealized_pct": -14.265757242714091,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.3128876470222046,
+    "net": -9.614539844383874,
+    "drawdown": 19.64381264330951,
+    "exposure": 0.48379105261876104,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.1778992493476936,
+    "net": -5.987671709557918,
+    "drawdown": 14.027694804672276,
+    "exposure": 0.37269068368377095,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 3.044140248567554,
+    "unrealized_pct": -9.019636369159262,
+    "bid_replacements_per_day": 811.2723059096177
+   },
+   "PASSIVE@5": {
+    "alpha": -3.214735287393083,
+    "net": -12.576958931402105,
+    "drawdown": 24.637096502741606,
+    "exposure": 0.48694145249508364,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 1.5063394406307993,
+    "unrealized_pct": -14.071976165322527,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.3128876470222046,
+    "net": -9.614539844383874,
+    "drawdown": 19.64381264330951,
+    "exposure": 0.48379105261876104,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@334",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -20.643085120413595,
+   "G2@0": {
+    "alpha": 1.1035760417981084,
+    "net": -10.647259626779448,
+    "drawdown": 15.37474004161824,
+    "exposure": 0.5664845963214828,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 1.5393387286573599,
+    "unrealized_pct": -12.182559707688158,
+    "bid_replacements_per_day": 401.7983777520278
+   },
+   "PASSIVE@0": {
+    "alpha": 0.3217243360198143,
+    "net": -13.106253494630927,
+    "drawdown": 17.86366423185578,
+    "exposure": 0.6473363099741829,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 1.5570450669873896,
+    "unrealized_pct": -14.659371057747371,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.6905797509971698,
+    "net": -10.37218562165043,
+    "drawdown": 14.955070966876916,
+    "exposure": 0.46673111156226466,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.1035760417981084,
+    "net": -10.647259626779448,
+    "drawdown": 15.37474004161824,
+    "exposure": 0.5664845963214828,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 1.5393387286573599,
+    "unrealized_pct": -12.182559707688158,
+    "bid_replacements_per_day": 401.7983777520278
+   },
+   "PASSIVE@5": {
+    "alpha": 0.3259222475559369,
+    "net": -13.106253494630927,
+    "drawdown": 17.86366423185578,
+    "exposure": 0.6475386830044085,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 1.5570450669873896,
+    "unrealized_pct": -14.659371057747371,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.6905797509971698,
+    "net": -10.37218562165043,
+    "drawdown": 14.955070966876916,
+    "exposure": 0.46673111156226466,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@334",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -19.365132125644013,
+   "G2@0": {
+    "alpha": 0.6966053979893534,
+    "net": -10.028794901857074,
+    "drawdown": 16.39648313577161,
+    "exposure": 0.5376716802093403,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.3515759517651986,
+    "unrealized_pct": -10.081612499282892,
+    "bid_replacements_per_day": 499.5782155272306
+   },
+   "PASSIVE@0": {
+    "alpha": 0.1874235534177089,
+    "net": -14.379426942268314,
+    "drawdown": 23.01280542527143,
+    "exposure": 0.7302462157506524,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": -0.48412475214150025,
+    "unrealized_pct": -13.610990543123531,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.8206875302356949,
+    "net": -10.006940653297725,
+    "drawdown": 15.188367327379105,
+    "exposure": 0.4605131755852305,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.6966053979893534,
+    "net": -10.028794901857074,
+    "drawdown": 16.39648313577161,
+    "exposure": 0.5376716802093403,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.3515759517651986,
+    "unrealized_pct": -10.081612499282892,
+    "bid_replacements_per_day": 499.5782155272306
+   },
+   "PASSIVE@5": {
+    "alpha": 0.1912586415170079,
+    "net": -14.379426942268314,
+    "drawdown": 23.01280542527143,
+    "exposure": 0.7304384713499265,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": -0.48412475214150025,
+    "unrealized_pct": -13.610990543123531,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.8206875302356949,
+    "net": -10.006940653297725,
+    "drawdown": 15.188367327379105,
+    "exposure": 0.4605131755852305,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@188",
+   "period": 0,
+   "t": 1793491200000,
+   "market": 2.8912050256995947,
+   "G2@0": {
+    "alpha": 0.9483852159373796,
+    "net": 2.1289758504929424,
+    "drawdown": 3.1526818899893616,
+    "exposure": 0.39722901711235964,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 2.0932307089452293,
+    "unrealized_pct": 2.984279490192421e-14,
+    "bid_replacements_per_day": 680.4542294322132
+   },
+   "PASSIVE@0": {
+    "alpha": 1.93981375935188,
+    "net": 3.4979395869250807,
+    "drawdown": 5.49998262795196,
+    "exposure": 0.5242569040514908,
+    "round_trips_per_day": 10.011587485515644,
+    "realized_pct": 3.4617153080696625,
+    "unrealized_pct": 2.842170943040401e-15,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 0.011113172943149063,
+    "net": 1.4855124277422194,
+    "drawdown": 4.752008850161838,
+    "exposure": 0.4960857300341952,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.6865709030855658,
+    "net": 2.0612922640389053,
+    "drawdown": 4.033273112260161,
+    "exposure": 0.4625474732996114,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 2.0255708117464466,
+    "unrealized_pct": 4.405364961712621e-14,
+    "bid_replacements_per_day": 611.3742757821553
+   },
+   "PASSIVE@5": {
+    "alpha": 1.388258167204204,
+    "net": 2.940662099085811,
+    "drawdown": 5.602128218968849,
+    "exposure": 0.522331678715067,
+    "round_trips_per_day": 8.342989571263036,
+    "realized_pct": 2.9046328673511304,
+    "unrealized_pct": -1.0658141036401503e-14,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 0.011113172943149063,
+    "net": 1.4855124277422194,
+    "drawdown": 4.752008850161838,
+    "exposure": 0.4960857300341952,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@188",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -9.565438608663479,
+   "G2@0": {
+    "alpha": 3.655960455928995,
+    "net": 0.5538562422203741,
+    "drawdown": 3.4754824583093535,
+    "exposure": 0.3161681532528559,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 2.668837797653295,
+    "unrealized_pct": -2.004907622365853,
+    "bid_replacements_per_day": 965.4507531865586
+   },
+   "PASSIVE@0": {
+    "alpha": 1.514944171192564,
+    "net": -4.672090149190112,
+    "drawdown": 8.63982383238553,
+    "exposure": 0.6305859121505222,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 2.162653123440542,
+    "unrealized_pct": -6.730390059730835,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.11201196667185354,
+    "net": -4.911146598391792,
+    "drawdown": 7.950247228771168,
+    "exposure": 0.489130418964461,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 3.6531750972613115,
+    "net": 0.5556733513747192,
+    "drawdown": 3.4754206800820087,
+    "exposure": 0.3156990672223912,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 2.6706568959541515,
+    "unrealized_pct": -2.0049076223658617,
+    "bid_replacements_per_day": 965.784472769409
+   },
+   "PASSIVE@5": {
+    "alpha": 1.2156963406279928,
+    "net": -4.978035165370354,
+    "drawdown": 8.63982383238554,
+    "exposure": 0.6312684929609093,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 1.8347727092826618,
+    "unrealized_pct": -6.708789572541228,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.11201196667185354,
+    "net": -4.911146598391792,
+    "drawdown": 7.950247228771168,
+    "exposure": 0.489130418964461,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@188",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -7.60043986394906,
+   "G2@0": {
+    "alpha": 0.5364766175325677,
+    "net": -4.496620418146923,
+    "drawdown": 7.452924501720426,
+    "exposure": 0.6467587466642273,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.5829333661505529,
+    "unrealized_pct": -5.0397924462798525,
+    "bid_replacements_per_day": 286.6651216685979
+   },
+   "PASSIVE@0": {
+    "alpha": 0.0707798142341014,
+    "net": -5.467897383847575,
+    "drawdown": 8.229670643193444,
+    "exposure": 0.7117263778971484,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -5.42854042179979,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.11618944366649986,
+    "net": -3.892635113801146,
+    "drawdown": 5.828853927150901,
+    "exposure": 0.48527760365980904,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.5347924590589468,
+    "net": -4.487074367321597,
+    "drawdown": 7.4438052520437665,
+    "exposure": 0.6453156518779605,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.5924833913248064,
+    "unrealized_pct": -5.0397924462798604,
+    "bid_replacements_per_day": 292.6720741599073
+   },
+   "PASSIVE@5": {
+    "alpha": 0.07000789584921208,
+    "net": -5.467897383847575,
+    "drawdown": 8.229670643193444,
+    "exposure": 0.7116271854985916,
+    "round_trips_per_day": 0.0,
+    "realized_pct": 0.0,
+    "unrealized_pct": -5.42854042179979,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.11618944366649986,
+    "net": -3.892635113801146,
+    "drawdown": 5.828853927150901,
+    "exposure": 0.48527760365980904,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@188",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -3.6893526334726534,
+   "G2@0": {
+    "alpha": 0.9389461741148653,
+    "net": -1.338041814786728,
+    "drawdown": 5.76873091322927,
+    "exposure": 0.6389022907583607,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.448882076185783,
+    "unrealized_pct": -1.9128185255306,
+    "bid_replacements_per_day": 301.34878331402086
+   },
+   "PASSIVE@0": {
+    "alpha": 1.428416167499325,
+    "net": -1.0985616752732685,
+    "drawdown": 6.160483292291074,
+    "exposure": 0.7090471887916514,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 1.072123489065723,
+    "unrealized_pct": -2.2968853803511933,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.028227968164222794,
+    "net": -1.7796765071358411,
+    "drawdown": 4.763452480214703,
+    "exposure": 0.4914406615882734,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.1866361680553443,
+    "net": -1.04635558865257,
+    "drawdown": 5.72595696011966,
+    "exposure": 0.626557344860408,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.7125338630311366,
+    "unrealized_pct": -1.8851562837079763,
+    "bid_replacements_per_day": 346.06720741599077
+   },
+   "PASSIVE@5": {
+    "alpha": 1.3666273507984368,
+    "net": -1.1532259811797507,
+    "drawdown": 6.160483292291074,
+    "exposure": 0.7070481153273798,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 1.072123489065723,
+    "unrealized_pct": -2.351479933508574,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.028227968164222794,
+    "net": -1.7796765071358411,
+    "drawdown": 4.763452480214703,
+    "exposure": 0.4914406615882734,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@188",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -14.610035059486181,
+   "G2@0": {
+    "alpha": 0.7053979479412451,
+    "net": -7.574059172491355,
+    "drawdown": 12.346582825962782,
+    "exposure": 0.54988359508231,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 1.403965235705938,
+    "unrealized_pct": -8.791514269880464,
+    "bid_replacements_per_day": 437.84009269988417
+   },
+   "PASSIVE@0": {
+    "alpha": 0.5322697660133819,
+    "net": -10.102989634566416,
+    "drawdown": 15.823333795177941,
+    "exposure": 0.7063451852889344,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.0585902769720887,
+    "unrealized_pct": -10.980173006859891,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.36785117601081385,
+    "net": -7.543533765752997,
+    "drawdown": 11.136799782392737,
+    "exposure": 0.4765759496331331,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.5616736365296706,
+    "net": -7.724928662637398,
+    "drawdown": 12.496118462582373,
+    "exposure": 0.5503581451056827,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.2527912997601207,
+    "unrealized_pct": -8.79151426988046,
+    "bid_replacements_per_day": 438.5075318655852
+   },
+   "PASSIVE@5": {
+    "alpha": 0.41688531599482737,
+    "net": -10.209567968789724,
+    "drawdown": 15.823333795177952,
+    "exposure": 0.7057603234384815,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 0.9387792157711273,
+    "unrealized_pct": -10.967155348721999,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.36785117601081385,
+    "net": -7.543533765752997,
+    "drawdown": 11.136799782392737,
+    "exposure": 0.4765759496331331,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@700",
+   "period": 0,
+   "t": 1793491200000,
+   "market": 1.3837783438689133,
+   "G2@0": {
+    "alpha": 1.7634103947044477,
+    "net": 2.1557786120868228,
+    "drawdown": 1.7540463938124473,
+    "exposure": 0.2552725109359234,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.7997613770407241,
+    "unrealized_pct": 1.3025843912907276,
+    "bid_replacements_per_day": 987.1425260718424
+   },
+   "PASSIVE@0": {
+    "alpha": 0.47647299177804026,
+    "net": 1.07794958269396,
+    "drawdown": 4.104892399854753,
+    "exposure": 0.3913172189547047,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 1.0250805001952017,
+    "unrealized_pct": 1.1368683772161604e-14,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 0.004758421660091439,
+    "net": 0.7681259516223893,
+    "drawdown": 4.262649335467483,
+    "exposure": 0.49664253501584144,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.7631175533395647,
+    "net": 2.1557786120868228,
+    "drawdown": 1.7540463938124473,
+    "exposure": 0.255463031847679,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.7997613770407241,
+    "unrealized_pct": 1.3025843912907276,
+    "bid_replacements_per_day": 986.8088064889919
+   },
+   "PASSIVE@5": {
+    "alpha": 0.7252940990111043,
+    "net": 1.3126695539730004,
+    "drawdown": 3.935840503150545,
+    "exposure": 0.38214310081117403,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 0.9027538663605128,
+    "unrealized_pct": 0.3569238342267454,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 0.004758421660091439,
+    "net": 0.7681259516223893,
+    "drawdown": 4.262649335467483,
+    "exposure": 0.49664253501584144,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@700",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -0.10546887117287573,
+   "G2@0": {
+    "alpha": -0.2503173927751922,
+    "net": -0.2434384267887557,
+    "drawdown": 2.9457854794687544,
+    "exposure": 0.14761343811432956,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.225992065158765,
+    "unrealized_pct": -1.5074421114860328,
+    "bid_replacements_per_day": 1157.0057937427578
+   },
+   "PASSIVE@0": {
+    "alpha": 2.595540182648995,
+    "net": 2.6104390156681756,
+    "drawdown": 3.0482761641202227,
+    "exposure": 0.3197090914810248,
+    "round_trips_per_day": 6.340672074159907,
+    "realized_pct": 2.2746768947140468,
+    "unrealized_pct": 0.2966630491032916,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.0004591640813770455,
+    "net": 0.0232917269855637,
+    "drawdown": 10.240884007234396,
+    "exposure": 0.5096624544419684,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.25260498160619255,
+    "net": -0.2434384267887557,
+    "drawdown": 3.799261069473059,
+    "exposure": 0.19670204430917224,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.225992065158765,
+    "unrealized_pct": -1.5074421114860328,
+    "bid_replacements_per_day": 1031.5272305909618
+   },
+   "PASSIVE@5": {
+    "alpha": 2.4025626422754947,
+    "net": 2.417556417261224,
+    "drawdown": 3.0482761641202227,
+    "exposure": 0.32174641949387983,
+    "round_trips_per_day": 5.673232908458864,
+    "realized_pct": 2.082425447201281,
+    "unrealized_pct": 0.2961053949278309,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.0004591640813770455,
+    "net": 0.0232917269855637,
+    "drawdown": 10.240884007234396,
+    "exposure": 0.5096624544419684,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@700",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -1.4998602614663237,
+   "G2@0": {
+    "alpha": 1.4481305404074385,
+    "net": 1.0960994319907824,
+    "drawdown": 2.2098197367957817,
+    "exposure": 0.23470927089734103,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.3879775074775793,
+    "unrealized_pct": -0.22982276012981942,
+    "bid_replacements_per_day": 1021.1819235225956
+   },
+   "PASSIVE@0": {
+    "alpha": 1.896251598456368,
+    "net": 0.9885337942166172,
+    "drawdown": 6.669131066484213,
+    "exposure": 0.6052015828143412,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 1.4075230177844442,
+    "unrealized_pct": -0.3569999346907247,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.009637074502530263,
+    "net": -0.7503901742252017,
+    "drawdown": 5.863664641339506,
+    "exposure": 0.49388140932441366,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.2950623235433003,
+    "net": 0.9813568424789532,
+    "drawdown": 2.323167760578271,
+    "exposure": 0.20915647218871983,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 1.2731644860933315,
+    "unrealized_pct": -0.22982276012981942,
+    "bid_replacements_per_day": 1066.5677867902666
+   },
+   "PASSIVE@5": {
+    "alpha": 1.7363242785480772,
+    "net": 0.8319852817426643,
+    "drawdown": 6.669131066484213,
+    "exposure": 0.6029488346609668,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.2503250044491037,
+    "unrealized_pct": -0.3564465272232779,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.009637074502530263,
+    "net": -0.7503901742252017,
+    "drawdown": 5.863664641339506,
+    "exposure": 0.49388140932441366,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@700",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -4.873896595208061,
+   "G2@0": {
+    "alpha": 0.3267831424925727,
+    "net": -2.5474394796878297,
+    "drawdown": 3.593791758709486,
+    "exposure": 0.5926355513302012,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.3001467983577214,
+    "unrealized_pct": -2.815580701884019,
+    "bid_replacements_per_day": 402.7995365005794
+   },
+   "PASSIVE@0": {
+    "alpha": 0.44337200948906563,
+    "net": -2.9154641093848133,
+    "drawdown": 4.045099965006993,
+    "exposure": 0.692557938892903,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": -0.23140705918176535,
+    "unrealized_pct": -2.652172341469236,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.029430457360647644,
+    "net": -2.4257456915031117,
+    "drawdown": 3.310759865360746,
+    "exposure": 0.49409589535192355,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.3613655083991407,
+    "net": -2.505605656121934,
+    "drawdown": 3.5525464148578156,
+    "exposure": 0.5911403743126941,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.3006025192753782,
+    "unrealized_pct": -2.7741888600829157,
+    "bid_replacements_per_day": 405.46929316338355
+   },
+   "PASSIVE@5": {
+    "alpha": 0.6206529369726494,
+    "net": -2.728639318242132,
+    "drawdown": 3.8604323207813818,
+    "exposure": 0.6905900910102157,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": -0.23140705918176535,
+    "unrealized_pct": -2.4652861929332857,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.029430457360647644,
+    "net": -2.4257456915031117,
+    "drawdown": 3.310759865360746,
+    "exposure": 0.49409589535192355,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@700",
+   "period": 4,
+   "t": 1794528000000,
+   "market": 0.5203155034135376,
+   "G2@0": {
+    "alpha": 0.47928858357657556,
+    "net": 0.5608616427426272,
+    "drawdown": 18.104370395018364,
+    "exposure": 0.6177323837997423,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.568614248099466,
+    "unrealized_pct": 0.0734326296284209,
+    "bid_replacements_per_day": 383.11008111239863
+   },
+   "PASSIVE@0": {
+    "alpha": 1.3569053111617095,
+    "net": 1.4497475841712681,
+    "drawdown": 19.467672571258653,
+    "exposure": 0.7030713229331632,
+    "round_trips_per_day": 6.006952491309386,
+    "realized_pct": 0.8824391664891668,
+    "unrealized_pct": 0.6492112719563234,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 0.002986509676461177,
+    "net": 0.06607947397776481,
+    "drawdown": 12.987404296103556,
+    "exposure": 0.4777872454127162,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.4173156246107069,
+    "net": 0.5010971465990943,
+    "drawdown": 18.48641559518025,
+    "exposure": 0.634456520637586,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 0.5088015026213085,
+    "unrealized_pct": 0.07343262962841238,
+    "bid_replacements_per_day": 353.0753186558517
+   },
+   "PASSIVE@5": {
+    "alpha": 1.1865124159569838,
+    "net": 1.2797943574516912,
+    "drawdown": 19.540216997330575,
+    "exposure": 0.7064008224540749,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 0.828471430876396,
+    "unrealized_pct": 0.533088573466609,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 0.002986509676461177,
+    "net": 0.06607947397776481,
+    "drawdown": 12.987404296103556,
+    "exposure": 0.4777872454127162,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@1059",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -3.7705889825125904,
+   "G2@0": {
+    "alpha": 3.974945520300779,
+    "net": 2.0540542372866177,
+    "drawdown": 2.450335845717355,
+    "exposure": 0.5401532534437612,
+    "round_trips_per_day": 9.677867902665122,
+    "realized_pct": 3.534654203173429,
+    "unrealized_pct": -1.4860062242131762,
+    "bid_replacements_per_day": 571.3279258400927
+   },
+   "PASSIVE@0": {
+    "alpha": 0.8928416242598352,
+    "net": -1.7206880682634318,
+    "drawdown": 3.851801426398904,
+    "exposure": 0.7349226782752327,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": -0.2172643458888544,
+    "unrealized_pct": -1.508630015768911,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.02884664040007534,
+    "net": -1.7780042119532435,
+    "drawdown": 3.1452791172334127,
+    "exposure": 0.49186185674062793,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 3.1297494534511823,
+    "net": 0.9394080355403123,
+    "drawdown": 2.919815953291238,
+    "exposure": 0.6159224384529914,
+    "round_trips_per_day": 9.010428736964078,
+    "realized_pct": 2.7172682940494526,
+    "unrealized_pct": -1.7832074690558357,
+    "bid_replacements_per_day": 332.7184241019699
+   },
+   "PASSIVE@5": {
+    "alpha": 0.7656305567736017,
+    "net": -1.852060234662456,
+    "drawdown": 3.873329956428495,
+    "exposure": 0.7360927763102024,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": -0.35064617258708497,
+    "unrealized_pct": -1.506613396100238,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.02884664040007534,
+    "net": -1.7780042119532435,
+    "drawdown": 3.1452791172334127,
+    "exposure": 0.49186185674062793,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@1059",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -3.8941324005016265,
+   "G2@0": {
+    "alpha": 5.611744388775399,
+    "net": 4.0746188754948065,
+    "drawdown": 1.5254103172021805,
+    "exposure": 0.40621091634721895,
+    "round_trips_per_day": 18.35457705677868,
+    "realized_pct": 5.804473672440028,
+    "unrealized_pct": -1.6514912106286574,
+    "bid_replacements_per_day": 687.4623406720742
+   },
+   "PASSIVE@0": {
+    "alpha": 6.3049143133301975,
+    "net": 3.9254873968183057,
+    "drawdown": 2.603810028635689,
+    "exposure": 0.6288030351371153,
+    "round_trips_per_day": 18.6882966396292,
+    "realized_pct": 5.860944455769587,
+    "unrealized_pct": -1.8572057620442732,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.009512823789447733,
+    "net": -1.893452352110947,
+    "drawdown": 3.019777321147621,
+    "exposure": 0.49786227313925735,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 4.628093159149724,
+    "net": 3.065311681999505,
+    "drawdown": 1.5206053262268537,
+    "exposure": 0.4129909304080157,
+    "round_trips_per_day": 15.017381228273464,
+    "realized_pct": 4.794406515254971,
+    "unrealized_pct": -1.6514912106287312,
+    "bid_replacements_per_day": 681.1216685979143
+   },
+   "PASSIVE@5": {
+    "alpha": 6.099893788874298,
+    "net": 3.7337419057890564,
+    "drawdown": 2.603810028635667,
+    "exposure": 0.6252948873338363,
+    "round_trips_per_day": 17.687137891077636,
+    "realized_pct": 5.665627991214639,
+    "unrealized_pct": -1.8537791643952246,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.009512823789447733,
+    "net": -1.893452352110947,
+    "drawdown": 3.019777321147621,
+    "exposure": 0.49786227313925735,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@1059",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -8.870727743057937,
+   "G2@0": {
+    "alpha": 3.1352478617890087,
+    "net": -0.04413698267786703,
+    "drawdown": 3.156085806767961,
+    "exposure": 0.3620781696569272,
+    "round_trips_per_day": 8.009269988412514,
+    "realized_pct": 2.8958486789233646,
+    "unrealized_pct": -2.9268578284062032,
+    "bid_replacements_per_day": 734.8505214368482
+   },
+   "PASSIVE@0": {
+    "alpha": 4.079882807343582,
+    "net": -0.9264963982462571,
+    "drawdown": 6.309676238037609,
+    "exposure": 0.5701419324946259,
+    "round_trips_per_day": 14.349942062572422,
+    "realized_pct": 5.051911630929863,
+    "unrealized_pct": -5.965396081801851,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.047408224695547396,
+    "net": -4.391044013073564,
+    "drawdown": 5.831471053015913,
+    "exposure": 0.49466666441758017,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 2.8377951707657174,
+    "net": -0.3847050652808104,
+    "drawdown": 3.280550987487374,
+    "exposure": 0.3669882836666767,
+    "round_trips_per_day": 7.00811123986095,
+    "realized_pct": 2.555235867368626,
+    "unrealized_pct": -2.926857828406216,
+    "bid_replacements_per_day": 718.4982618771727
+   },
+   "PASSIVE@5": {
+    "alpha": 3.747237697715685,
+    "net": -1.27862443972796,
+    "drawdown": 6.309676238037598,
+    "exposure": 0.5723607089719226,
+    "round_trips_per_day": 13.015063731170336,
+    "realized_pct": 4.678535071590517,
+    "unrealized_pct": -5.9441938111382395,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.047408224695547396,
+    "net": -4.391044013073564,
+    "drawdown": 5.831471053015913,
+    "exposure": 0.49466666441758017,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@1059",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -5.536575562700962,
+   "G2@0": {
+    "alpha": 5.377740698032432,
+    "net": 3.5816504402786054,
+    "drawdown": 46.961348653127565,
+    "exposure": 0.31947955459796235,
+    "round_trips_per_day": 5.673232908458864,
+    "realized_pct": 5.515167854428624,
+    "unrealized_pct": -1.8188603915098938,
+    "bid_replacements_per_day": 875.6801853997683
+   },
+   "PASSIVE@0": {
+    "alpha": 18.147495585162716,
+    "net": 14.660667700617559,
+    "drawdown": 61.56498552149938,
+    "exposure": 0.6202195099634709,
+    "round_trips_per_day": 13.015063731170336,
+    "realized_pct": 19.013106486474143,
+    "unrealized_pct": -4.235413052514906,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.11169988040596968,
+    "net": -2.813828773112814,
+    "drawdown": 38.15434724998661,
+    "exposure": 0.48064117679023066,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 5.245247331208965,
+    "net": 3.4506403098506055,
+    "drawdown": 47.05875061177613,
+    "exposure": 0.3192157239241187,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 5.384012705733141,
+    "unrealized_pct": -1.8188603915098944,
+    "bid_replacements_per_day": 877.6825028968714
+   },
+   "PASSIVE@5": {
+    "alpha": 18.12713085249972,
+    "net": 14.660667700617559,
+    "drawdown": 61.56498552149938,
+    "exposure": 0.6165971331410404,
+    "round_trips_per_day": 13.015063731170336,
+    "realized_pct": 19.013106486474143,
+    "unrealized_pct": -4.235413052514906,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.11169988040596968,
+    "net": -2.813828773112814,
+    "drawdown": 38.15434724998661,
+    "exposure": 0.48064117679023066,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@1059",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -7.858206573768756,
+   "G2@0": {
+    "alpha": 1.0854396577191348,
+    "net": -1.603292344665297,
+    "drawdown": 6.253593118753109,
+    "exposure": 0.3395110621400124,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 3.074788807533609,
+    "unrealized_pct": -4.485444036306676,
+    "bid_replacements_per_day": 817.946697566628
+   },
+   "PASSIVE@0": {
+    "alpha": 2.5883918548710514,
+    "net": -0.7134341274940614,
+    "drawdown": 7.1854416095453955,
+    "exposure": 0.4169275499678414,
+    "round_trips_per_day": 5.005793742757822,
+    "realized_pct": 3.6685269115686068,
+    "unrealized_pct": -4.187581794550554,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.046648251646681516,
+    "net": -3.9674489418041192,
+    "drawdown": 8.674355848776427,
+    "exposure": 0.4950866079527991,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.9437917155813524,
+    "net": -1.7177934499209346,
+    "drawdown": 6.261272430059728,
+    "exposure": 0.3360831818546493,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 2.9600635366203223,
+    "unrealized_pct": -4.4854440363066885,
+    "bid_replacements_per_day": 824.954808806489
+   },
+   "PASSIVE@5": {
+    "alpha": 2.416379042776326,
+    "net": -0.8893578525518864,
+    "drawdown": 7.1854416095453955,
+    "exposure": 0.4174213880345813,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 3.484838884238084,
+    "unrealized_pct": -4.180161908669621,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.046648251646681516,
+    "net": -3.9674489418041192,
+    "drawdown": 8.674355848776427,
+    "exposure": 0.4950866079527991,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@496",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -13.478937749599506,
+   "G2@0": {
+    "alpha": -0.2643632380521801,
+    "net": -8.956969481484256,
+    "drawdown": 11.089253275273137,
+    "exposure": 0.6572175450979477,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.16306387098763508,
+    "unrealized_pct": -9.151898413153374,
+    "bid_replacements_per_day": 302.34994206257244
+   },
+   "PASSIVE@0": {
+    "alpha": -0.05785667582087761,
+    "net": -9.565084710104777,
+    "drawdown": 11.6938593621007,
+    "exposure": 0.7188082485732664,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": -0.03851734395631752,
+    "unrealized_pct": -9.558219586499929,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.26090104204200415,
+    "net": -6.610872481146823,
+    "drawdown": 8.273898519309652,
+    "exposure": 0.48009912375863173,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.3628576271151225,
+    "net": -9.060719935186379,
+    "drawdown": 11.192341867870558,
+    "exposure": 0.6576149377558342,
+    "round_trips_per_day": 0.33371958285052145,
+    "realized_pct": 0.059349729944305804,
+    "unrealized_pct": -9.15189841315337,
+    "bid_replacements_per_day": 300.0139049826188
+   },
+   "PASSIVE@5": {
+    "alpha": -0.0822286423769043,
+    "net": -9.557990308150021,
+    "drawdown": 11.690205061105663,
+    "exposure": 0.7164291865420799,
+    "round_trips_per_day": 0.6674391657010429,
+    "realized_pct": 0.0405591756729919,
+    "unrealized_pct": -9.630204187215158,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.26090104204200415,
+    "net": -6.610872481146823,
+    "drawdown": 8.273898519309652,
+    "exposure": 0.48009912375863173,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@496",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -3.0771637937778817,
+   "G2@0": {
+    "alpha": 1.7825183081706006,
+    "net": 1.2801478488944085,
+    "drawdown": 2.2724023139780836,
+    "exposure": 0.1617961887230576,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 2.3921635352225876,
+    "unrealized_pct": -1.1052117934965195,
+    "bid_replacements_per_day": 1138.651216685979
+   },
+   "PASSIVE@0": {
+    "alpha": 1.0071399366472005,
+    "net": -0.2196481257459748,
+    "drawdown": 3.8911531488925566,
+    "exposure": 0.39510609989317697,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 0.9946118747622095,
+    "unrealized_pct": -1.2075568623781905,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": 0.007999181724498428,
+    "net": -1.552583561110088,
+    "drawdown": 7.629718145568076,
+    "exposure": 0.5026098476041059,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.7825183081706006,
+    "net": 1.2801478488944085,
+    "drawdown": 2.2724023139780836,
+    "exposure": 0.1617961887230576,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 2.3921635352225876,
+    "unrealized_pct": -1.1052117934965195,
+    "bid_replacements_per_day": 1138.651216685979
+   },
+   "PASSIVE@5": {
+    "alpha": 0.9429635488898167,
+    "net": -0.2847385475783004,
+    "drawdown": 3.8911531488925455,
+    "exposure": 0.39540047872648193,
+    "round_trips_per_day": 4.338354577056779,
+    "realized_pct": 0.9287293461256411,
+    "unrealized_pct": -1.2067691282793986,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": 0.007999181724498428,
+    "net": -1.552583561110088,
+    "drawdown": 7.629718145568076,
+    "exposure": 0.5026098476041059,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@496",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -2.268141092904996,
+   "G2@0": {
+    "alpha": 0.6268556370897138,
+    "net": -0.4960850472168099,
+    "drawdown": 4.232326456233471,
+    "exposure": 0.5375480831882267,
+    "round_trips_per_day": 2.33603707995365,
+    "realized_pct": 0.5840338099208294,
+    "unrealized_pct": -1.1898788659647108,
+    "bid_replacements_per_day": 389.45075318655853
+   },
+   "PASSIVE@0": {
+    "alpha": 0.7720327720142823,
+    "net": -0.5065434396329782,
+    "drawdown": 4.94642111415412,
+    "exposure": 0.6120503080761489,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": -0.06648350819204722,
+    "unrealized_pct": -0.5498084039053908,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.0074314963701469505,
+    "net": -1.043349113126879,
+    "drawdown": 4.136540424685919,
+    "exposure": 0.4958904214717143,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 0.5229550357690247,
+    "net": -0.6551741083958396,
+    "drawdown": 4.389677424438354,
+    "exposure": 0.5639666208951244,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.4251202354728269,
+    "unrealized_pct": -1.18987886596471,
+    "bid_replacements_per_day": 326.7114716106605
+   },
+   "PASSIVE@5": {
+    "alpha": 0.958583601789704,
+    "net": -0.3212637903296067,
+    "drawdown": 4.946421114154886,
+    "exposure": 0.6126588180675372,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.025262137669744788,
+    "unrealized_pct": -0.4564787773061994,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.0074314963701469505,
+    "net": -1.043349113126879,
+    "drawdown": 4.136540424685919,
+    "exposure": 0.4958904214717143,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@496",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -5.817090628785381,
+   "G2@0": {
+    "alpha": 1.2912462223652246,
+    "net": -0.9889140380079042,
+    "drawdown": 4.619541290753004,
+    "exposure": 0.39675444377163677,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 1.912354582469517,
+    "unrealized_pct": -2.972694717437936,
+    "bid_replacements_per_day": 745.5295480880649
+   },
+   "PASSIVE@0": {
+    "alpha": 2.21478093310964,
+    "net": -0.9580385101868649,
+    "drawdown": 6.131787759967178,
+    "exposure": 0.5520797091722588,
+    "round_trips_per_day": 6.674391657010429,
+    "realized_pct": 3.3270262650612112,
+    "unrealized_pct": -4.356513145658307,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.01941552639280042,
+    "net": -2.8714412813502066,
+    "drawdown": 6.077690756829702,
+    "exposure": 0.49626068469649537,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.5725044699704602,
+    "net": -0.6782385574528482,
+    "drawdown": 3.9053544553968256,
+    "exposure": 0.3916357606250422,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 1.6578884240506668,
+    "unrealized_pct": -2.407777198185396,
+    "bid_replacements_per_day": 707.4855156431055
+   },
+   "PASSIVE@5": {
+    "alpha": 2.72456995417696,
+    "net": -0.45564706539225064,
+    "drawdown": 6.131787759967155,
+    "exposure": 0.5533669087214937,
+    "round_trips_per_day": 6.674391657010429,
+    "realized_pct": 3.851153748309571,
+    "unrealized_pct": -4.378611606760979,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.01941552639280042,
+    "net": -2.8714412813502066,
+    "drawdown": 6.077690756829702,
+    "exposure": 0.49626068469649537,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@496",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -6.047762415597324,
+   "G2@0": {
+    "alpha": 2.2736660927669243,
+    "net": 1.1652467781284592,
+    "drawdown": 3.1999361464584597,
+    "exposure": 0.1809783925317422,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 2.3161662109531904,
+    "unrealized_pct": -1.13756219543111,
+    "bid_replacements_per_day": 1092.9316338354577
+   },
+   "PASSIVE@0": {
+    "alpha": 1.3571853156702947,
+    "net": -2.066807767709611,
+    "drawdown": 11.534949326126775,
+    "exposure": 0.5590562669615851,
+    "round_trips_per_day": 5.339513325608343,
+    "realized_pct": 1.7561873928497402,
+    "unrealized_pct": -3.8100646637828124,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.06481277853664968,
+    "net": -3.062701653727007,
+    "drawdown": 10.199653499732076,
+    "exposure": 0.48948362993630173,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 2.163560418342406,
+    "net": 1.043048152150594,
+    "drawdown": 3.321623883170932,
+    "exposure": 0.18295288260439382,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 2.193951450619829,
+    "unrealized_pct": -1.1375621954311215,
+    "bid_replacements_per_day": 1093.9327925840093
+   },
+   "PASSIVE@5": {
+    "alpha": 1.0853872454438367,
+    "net": -2.328466093482673,
+    "drawdown": 11.534949326126787,
+    "exposure": 0.5574006889437509,
+    "round_trips_per_day": 5.005793742757822,
+    "realized_pct": 1.4843147721032737,
+    "unrealized_pct": -3.799884916566505,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.06481277853664968,
+    "net": -3.062701653727007,
+    "drawdown": 10.199653499732076,
+    "exposure": 0.48948362993630173,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "PURR/USDC",
+   "period": 0,
+   "t": 1793491200000,
+   "market": -6.808186738836264,
+   "G2@0": {
+    "alpha": 2.6111754133502916,
+    "net": -1.178769906401933,
+    "drawdown": 8.092908916929996,
+    "exposure": 0.5566747013757802,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 1.8670930330381708,
+    "unrealized_pct": -3.0804503699728714,
+    "bid_replacements_per_day": 393.78910776361533
+   },
+   "PASSIVE@0": {
+    "alpha": 1.6705589608630387,
+    "net": -2.1469416584429246,
+    "drawdown": 7.863594026642828,
+    "exposure": 0.5607220785425306,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.306972935022039,
+    "unrealized_pct": -3.4881631638845265,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.022413764433379946,
+    "net": -3.4029015195913837,
+    "drawdown": 7.074471199646981,
+    "exposure": 0.49653276045948125,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 2.6012052949655686,
+    "net": -1.1879111709736878,
+    "drawdown": 8.092908916929996,
+    "exposure": 0.5565529576803202,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 1.8670930330381708,
+    "unrealized_pct": -3.0895884351020326,
+    "bid_replacements_per_day": 393.78910776361533
+   },
+   "PASSIVE@5": {
+    "alpha": 1.6699711843618745,
+    "net": -2.1469416584429246,
+    "drawdown": 7.863594026642828,
+    "exposure": 0.5606357447617882,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.306972935022039,
+    "unrealized_pct": -3.4881631638845265,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.022413764433379946,
+    "net": -3.4029015195913837,
+    "drawdown": 7.074471199646981,
+    "exposure": 0.49653276045948125,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "PURR/USDC",
+   "period": 1,
+   "t": 1793750400000,
+   "market": -8.35829022597332,
+   "G2@0": {
+    "alpha": -0.3965190657460611,
+    "net": -2.7835492167940235,
+    "drawdown": 5.3278545071204775,
+    "exposure": 0.2875927354851224,
+    "round_trips_per_day": 3.3371958285052146,
+    "realized_pct": 1.9631841813590172,
+    "unrealized_pct": -4.81161671082659,
+    "bid_replacements_per_day": 896.03707995365
+   },
+   "PASSIVE@0": {
+    "alpha": -0.996534299772529,
+    "net": -4.221852017889516,
+    "drawdown": 7.0738168420553915,
+    "exposure": 0.3885907955350579,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 1.593759297504462,
+    "unrealized_pct": -5.879534689192875,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.023456957245096888,
+    "net": -4.1472465451077305,
+    "drawdown": 9.660016265041804,
+    "exposure": 0.4968399446558355,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.6566447924688541,
+    "net": -3.043206404176857,
+    "drawdown": 5.527696857248088,
+    "exposure": 0.2875362852092839,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 1.6977220662062351,
+    "unrealized_pct": -4.8056384850361855,
+    "bid_replacements_per_day": 898.3731170336038
+   },
+   "PASSIVE@5": {
+    "alpha": -1.1225324439957354,
+    "net": -4.345507246791314,
+    "drawdown": 7.073816842055381,
+    "exposure": 0.3883085178160278,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 1.4625957719446148,
+    "unrealized_pct": -5.871943863695156,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.023456957245096888,
+    "net": -4.1472465451077305,
+    "drawdown": 9.660016265041804,
+    "exposure": 0.4968399446558355,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "PURR/USDC",
+   "period": 2,
+   "t": 1794009600000,
+   "market": -7.397504456327986,
+   "G2@0": {
+    "alpha": -0.22305715054824482,
+    "net": -4.7451804921406,
+    "drawdown": 7.686634384094937,
+    "exposure": 0.5929722096753808,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.27978183220341035,
+    "unrealized_pct": -4.931019428632963,
+    "bid_replacements_per_day": 388.11587485515645
+   },
+   "PASSIVE@0": {
+    "alpha": -0.01879676561340915,
+    "net": -4.8254426250762705,
+    "drawdown": 8.142369975110675,
+    "exposure": 0.6302807776598774,
+    "round_trips_per_day": 2.0023174971031286,
+    "realized_pct": 0.1934970405502611,
+    "unrealized_pct": -4.925075926615619,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.07778317164187065,
+    "net": -3.816855760502713,
+    "drawdown": 6.287934575538023,
+    "exposure": 0.4902931582517915,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": -0.21638216912489217,
+    "net": -4.7451804921406,
+    "drawdown": 7.686634384094937,
+    "exposure": 0.5938474795840415,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": 0.27978183220341035,
+    "unrealized_pct": -4.931019428632963,
+    "bid_replacements_per_day": 385.1123986095017
+   },
+   "PASSIVE@5": {
+    "alpha": -0.14007344010137857,
+    "net": -5.064154560072398,
+    "drawdown": 8.298345199630786,
+    "exposure": 0.6456797043713293,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": -0.1182755079330036,
+    "unrealized_pct": -4.852250737336203,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.07778317164187065,
+    "net": -3.816855760502713,
+    "drawdown": 6.287934575538023,
+    "exposure": 0.4902931582517915,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "PURR/USDC",
+   "period": 3,
+   "t": 1794268800000,
+   "market": -2.5248636509464295,
+   "G2@0": {
+    "alpha": 1.0583115843569566,
+    "net": -0.31422218867778184,
+    "drawdown": 4.20663814855623,
+    "exposure": 0.5465408440265287,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.9428641130749412,
+    "unrealized_pct": -1.1921574858000012,
+    "bid_replacements_per_day": 471.8794901506373
+   },
+   "PASSIVE@0": {
+    "alpha": 0.6314672344315864,
+    "net": -1.1867211279886103,
+    "drawdown": 5.054733566171709,
+    "exposure": 0.7239998182333949,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": -0.22025183315860258,
+    "unrealized_pct": -0.9021087677976647,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.017210304237464058,
+    "net": -1.2564725812836297,
+    "drawdown": 3.578816520533157,
+    "exposure": 0.4934723386583703,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.0602122567436416,
+    "net": -0.31320216577948035,
+    "drawdown": 4.206625790202134,
+    "exposure": 0.5468915173025738,
+    "round_trips_per_day": 2.6697566628041716,
+    "realized_pct": 0.943884800349663,
+    "unrealized_pct": -1.1921574858000057,
+    "bid_replacements_per_day": 469.8771726535342
+   },
+   "PASSIVE@5": {
+    "alpha": 0.6334454527860944,
+    "net": -1.1867211279886103,
+    "drawdown": 5.054733566171709,
+    "exposure": 0.7247875417491165,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": -0.22025183315860258,
+    "unrealized_pct": -0.9021087677976647,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.017210304237464058,
+    "net": -1.2564725812836297,
+    "drawdown": 3.578816520533157,
+    "exposure": 0.4934723386583703,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "PURR/USDC",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -2.2128602617691784,
+   "G2@0": {
+    "alpha": 1.9263936947376066,
+    "net": 1.140674197835767,
+    "drawdown": 6.4973770341183235,
+    "exposure": 0.354897582470777,
+    "round_trips_per_day": 4.004634994206257,
+    "realized_pct": 1.7440664479111603,
+    "unrealized_pct": -0.6382370648456857,
+    "bid_replacements_per_day": 830.2943221320974
+   },
+   "PASSIVE@0": {
+    "alpha": 1.6857507064272912,
+    "net": 0.44423952532057775,
+    "drawdown": 11.944609215081814,
+    "exposure": 0.5607717748160413,
+    "round_trips_per_day": 4.6720741599073,
+    "realized_pct": 1.5262677419475936,
+    "unrealized_pct": -1.1166330968966107,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.020659753544647774,
+    "net": -1.1065850369902375,
+    "drawdown": 9.62426833869432,
+    "exposure": 0.4904959840736654,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.8699106615354926,
+    "net": 1.0840152895652988,
+    "drawdown": 6.500981542167061,
+    "exposure": 0.3549770225722661,
+    "round_trips_per_day": 3.670915411355736,
+    "realized_pct": 1.6874270596723464,
+    "unrealized_pct": -0.6382370648456672,
+    "bid_replacements_per_day": 824.287369640788
+   },
+   "PASSIVE@5": {
+    "alpha": 1.110543895136498,
+    "net": -0.14214147298635682,
+    "drawdown": 12.053213662526263,
+    "exposure": 0.565818985651132,
+    "round_trips_per_day": 3.003476245654693,
+    "realized_pct": 0.8477871870935443,
+    "unrealized_pct": -1.0243315213553357,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.020659753544647774,
+    "net": -1.1065850369902375,
+    "drawdown": 9.62426833869432,
+    "exposure": 0.4904959840736654,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  },
+  {
+   "coin": "@702",
+   "period": 4,
+   "t": 1794528000000,
+   "market": -1.1405488891529147,
+   "G2@0": {
+    "alpha": 1.248161305573531,
+    "net": 0.37318070900014266,
+    "drawdown": 3.974769471990025,
+    "exposure": 0.6205744735360755,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.9067262376117838,
+    "unrealized_pct": -0.3927688756607637,
+    "bid_replacements_per_day": 252.95944380069525
+   },
+   "PASSIVE@0": {
+    "alpha": 1.1155764310405378,
+    "net": 0.12777059514248457,
+    "drawdown": 4.988756197598598,
+    "exposure": 0.7005950634436521,
+    "round_trips_per_day": 1.3348783314020858,
+    "realized_pct": -0.03536159802719396,
+    "unrealized_pct": 0.3035646504481207,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@0": {
+    "alpha": -0.012900425772642388,
+    "net": -0.7059636707140382,
+    "drawdown": 4.163383166221735,
+    "exposure": 0.49155073842901703,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   },
+   "G2@5": {
+    "alpha": 1.2472038811659512,
+    "net": 0.37305072738431644,
+    "drawdown": 3.9748928334242595,
+    "exposure": 0.6199876149509999,
+    "round_trips_per_day": 1.6685979142526073,
+    "realized_pct": 0.9066017453404754,
+    "unrealized_pct": -0.39277454730872136,
+    "bid_replacements_per_day": 253.96060254924683
+   },
+   "PASSIVE@5": {
+    "alpha": 0.969717389682923,
+    "net": -0.0003127142297443264,
+    "drawdown": 4.9887561975964,
+    "exposure": 0.6879877375649415,
+    "round_trips_per_day": 1.0011587485515643,
+    "realized_pct": 0.08414005888359526,
+    "unrealized_pct": 0.0558000431547768,
+    "bid_replacements_per_day": null
+   },
+   "HOLD50@5": {
+    "alpha": -0.012900425772642388,
+    "net": -0.7059636707140382,
+    "drawdown": 4.163383166221735,
+    "exposure": 0.49155073842901703,
+    "round_trips_per_day": 0.0,
+    "realized_pct": null,
+    "unrealized_pct": null,
+    "bid_replacements_per_day": null
+   }
+  }
+ ],
+ "report": {
+  "vs_PASSIVE@0": {
+   "windows": 57,
+   "mean_alpha_diff": -0.0029455184903601655,
+   "median_alpha_diff": 0.17312818192786317,
+   "better_share": 0.5614035087719298,
+   "sign_test_p": 0.42704285650325524,
+   "periods": 5,
+   "periods_better": 4,
+   "period_alpha_diff": [
+    0.3761875213718188,
+    0.02284843939079023,
+    0.5142916194637631,
+    -1.1408959536158307,
+    0.17964288871796277
+   ],
+   "mean_net_diff": 0.7575649508569398,
+   "g2_mean_net": -1.7968605507556383,
+   "other_mean_net": -2.554425501612578,
+   "g2_mean_alpha": 1.2458555781668699,
+   "other_mean_alpha": 1.24880109665723,
+   "g2_mean_drawdown": 7.103573546790725,
+   "other_mean_drawdown": 9.180247439706186,
+   "g2_mean_exposure": 0.4630845462887608,
+   "other_mean_exposure": 0.5934931157681785
+  },
+  "vs_PASSIVE@5": {
+   "windows": 57,
+   "mean_alpha_diff": -0.01125626824092553,
+   "median_alpha_diff": 0.14478832053484325,
+   "better_share": 0.5789473684210527,
+   "sign_test_p": 0.2892437471090205,
+   "periods": 5,
+   "periods_better": 3,
+   "period_alpha_diff": [
+    0.3384046099493513,
+    -0.014912749219087217,
+    0.5237287661980055,
+    -1.2130643212387766,
+    0.26020564212944786
+   ],
+   "mean_net_diff": 0.7307617540159612,
+   "g2_mean_net": -1.9161307888255463,
+   "other_mean_net": -2.6468925428415075,
+   "g2_mean_alpha": 1.1497854876277298,
+   "other_mean_alpha": 1.1610417558686554,
+   "g2_mean_drawdown": 7.234275986513255,
+   "other_mean_drawdown": 9.189510725135213,
+   "g2_mean_exposure": 0.47393095268920205,
+   "other_mean_exposure": 0.594215979783003
+  },
+  "vs_HOLD50@0": {
+   "windows": 57,
+   "mean_alpha_diff": 1.3476817168586221,
+   "median_alpha_diff": 1.073249123952059,
+   "better_share": 0.8771929824561403,
+   "sign_test_p": 4.236709844063213e-09,
+   "periods": 5,
+   "periods_better": 5,
+   "period_alpha_diff": [
+    1.4510619391253368,
+    1.6702377787639293,
+    0.9676144545148575,
+    1.3285581729071136,
+    1.325050927885989
+   ],
+   "mean_net_diff": 1.022373993862541,
+   "g2_mean_net": -1.7968605507556383,
+   "other_mean_net": -2.8192345446181792,
+   "g2_mean_alpha": 1.2458555781668699,
+   "other_mean_alpha": -0.10182613869175233,
+   "g2_mean_drawdown": 7.103573546790725,
+   "other_mean_drawdown": 7.420443951594358,
+   "g2_mean_exposure": 0.4630845462887608,
+   "other_mean_exposure": 0.4903537797651083
+  },
+  "vs_HOLD50@5": {
+   "windows": 57,
+   "mean_alpha_diff": 1.2516116263194823,
+   "median_alpha_diff": 0.990439967228034,
+   "better_share": 0.8771929824561403,
+   "sign_test_p": 4.236709844063213e-09,
+   "periods": 5,
+   "periods_better": 5,
+   "period_alpha_diff": [
+    1.2797508842421523,
+    1.5192672929012712,
+    0.899753677564842,
+    1.31351319915796,
+    1.2466713159755392
+   ],
+   "mean_net_diff": 0.9031037557926328,
+   "g2_mean_net": -1.9161307888255463,
+   "other_mean_net": -2.8192345446181792,
+   "g2_mean_alpha": 1.1497854876277298,
+   "other_mean_alpha": -0.10182613869175233,
+   "g2_mean_drawdown": 7.234275986513255,
+   "other_mean_drawdown": 7.420443951594358,
+   "g2_mean_exposure": 0.47393095268920205,
+   "other_mean_exposure": 0.4903537797651083
+  }
+ },
+ "g2_beats_passive": false
+}

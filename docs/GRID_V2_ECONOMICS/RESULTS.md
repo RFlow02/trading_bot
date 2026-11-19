@@ -441,3 +441,80 @@ C = 0.5 changed the selection on 12 of 47 days (5 of 12 on 5m) and lowered it to
 improved every outcome a little: portfolio drawdown -0.08 points on 15m and -0.24 on 5m, net +0.12 and +0.18,
 alpha +0.06 and +0.11, the 5 worst days -4.72 vs -5.03. The changed days split 6/6 on 15m and 4/1 on 5m, so the
 gain is small and concentrated; the 0.81 correlation seen live on 2026-10-28 is the case it targets, rarer on TRAIN.
+
+# Fresh verdicts (run once on 2026-11-19)
+
+Each harness ran once, as pre-registered, from master 4a775b1 with the development runtime. Data, all public, no
+conflicts and no missing bars:
+
+- V1: `stark_evidence/hl_archive/hyperliquid_public_20261116_0930` (the extra collection for V1; the first archive
+  dataset that covers all five periods, 5m from 2026-10-30 00:50 UTC).
+- V2, M1, M2, M3: `stark_evidence/hyperliquid_public_20261116_0900_v2` (TRAIN universe, 15m, to 2026-11-16 09:00 UTC)
+  and `stark_evidence/hyperliquid_perp_20261116_0917_v2` (perps, collected after it); decision days 2026-11-01 .. 15.
+- S4: `stark_evidence/hl_archive/hyperliquid_public_20261105_0801`. S4's rule names no single archive; the first one
+  collected on or after 2026-11-05 was fixed before the run, as V1 does.
+
+H1's forward test was not run: its harness has only the TRAIN screen, and on fresh data it would include days before
+2026-10-27 and map the perps again. V2 tests the same DAY hedge on fresh days with the frozen mapping.
+
+## Verdict V1 (evidence/verdict_v1_fresh.json): **G2 does not beat the passive grid; the stop criterion applies**
+
+| 57 pair-windows, 5 periods | mean alpha G2 / PASSIVE | difference | G2 better | periods better | net G2 / PASSIVE | drawdown G2 / PASSIVE |
+|---|---|---|---|---|---|---|
+| through 0 | +1.246 / +1.249 | -0.003 | 56% (p 0.43) | 4 / 5 | -1.80 / -2.55 | 7.10 / 9.18 |
+| through 5 bp | +1.150 / +1.161 | -0.011 | 58% | 3 / 5 | -1.92 / -2.65 | 7.23 / 9.19 |
+
+The rule needs a positive mean alpha difference at both throughs; it is -0.003 and -0.011. As on TRAIN, the alpha is
+the oscillation any grid of this scale harvests. G2 holds less base (0.46 vs 0.59), so it loses less and draws down
+less than the passive grid; against HOLD50 (descriptive) its alpha is +1.35 points higher in 5 of 5 periods, while
+both lose money (net -1.80% vs -2.82% per window). By V1's declared consequence no new G2 amendment is pre-registered.
+
+## Verdict V2 (evidence/verdict_v2_fresh.json): **the hedged G2 is not steady; the stop criterion applies**
+
+| 15 days | annual | total | positive days | positive 3-day blocks | worst day | drawdown |
+|---|---|---|---|---|---|---|
+| Bar | >= 10% | | | >= 4 / 5 | >= -2% | <= 3% |
+| DAY hedge | +2.5% | +0.07% | 9 / 15 | 3 / 5 | -1.70% | 2.26% |
+| unhedged, same pairs | -353% | -14.15% | 7 / 15 | 1 / 5 | -8.40% | 16.07% |
+| live rule, unhedged | -361% | -14.42% | 7 / 15 | 0 / 5 | -6.87% | 15.89% |
+
+The hedge did what it was built for: on two weeks in which the unhedged grid lost 14%, the hedged account was flat,
+with no day below -2% and a 2.3% drawdown. It earned nothing: +2.5% a year against the 10% bar, and 3 positive
+blocks of 5. No further G2 hedge variant is pre-registered.
+
+## Search M1 (evidence/search_m1_fresh.json): **not confirmed**
+
+Chosen candidate (TOP 1, 3 levels, no cap): mean daily net -1.019% (HOLD of its coins -0.187%, live -0.988%), total
+-16.9%, drawdown 23.8%, worst day -15.9%. It needed a positive mean above both. M1 ends; the live config stays.
+
+## Search M2 (evidence/search_m2_fresh.json): **not confirmed**
+
+Chosen candidate (TOP 5, 75% of the capital): mean daily net -0.690% (HOLD -1.452%, live -0.988%), total -10.2%, worst
+14 days -11.6% against the -10% bound. Negative mean and the bound broken. M2 ends.
+
+## Search M3 (evidence/search_m3_fresh.json): **confirmed by its rule, on a net of about zero**
+
+| 15 days | mean daily net | at 5 bp | HOLD | total | worst 14 days | drawdown | worst day | positive days |
+|---|---|---|---|---|---|---|---|---|
+| chosen, STOP 2% SWITCH | +0.023% | +0.082% | -0.140% | -0.14% | -1.93% | 7.77% | -3.77% | 7 / 15 |
+| its twin without stop | -0.171% | -0.130% | -0.140% | -3.4% | -5.2% | 10.8% | -7.84% | |
+| live (TOP 3, all the capital) | -0.988% | -0.979% | -1.606% | -14.4% | -15.9% | 15.9% | -6.87% | |
+
+Every term of the rule holds: the mean is above 0, above the HOLD, above the live policy and above the no-stop twin,
+and the worst 14 days are within -10%. The margin is small: +0.023% a day is about +8% a year as a mean, but the
+15 days compounded to -0.14%, with a 7.8% drawdown and a worst day of -3.8%, in a fall of the coins (HOLD -0.14% a day,
+live -0.99%). The stop is what separates it from its twin (+0.19 points a day), and the lab sells at the next bar
+open with no slippage beyond the taker fee. Declared consequence: it may become the live config only by an operator
+decision, with a live Paper run first. Nothing is adopted here.
+
+## Selection amendment S4 (evidence/selection_s4_fresh.json): **not confirmed; the live coin rule stays**
+
+On the 7 fresh decision days the correlation limit C = 0.5 changed the selection on none (mean pairwise correlation
+of the top 3: 0.12), so S4 and the live rule gave identical results and the rule (lower portfolio drawdown) is not met.
+
+## Reading the fresh verdicts together
+
+On two weeks of falling coins the G2 line ends: its machinery adds nothing over a passive grid (V1), the hedge makes
+it flat rather than steady (V2), and the high-return searches lose (M1, M2). The one confirmation, M3, is a stop that
+cut the losses of a concentrated grid to about zero; 15 days, one regime and a 15,120-candidate search make it weak
+evidence, not an income.
